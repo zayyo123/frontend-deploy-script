@@ -1,0 +1,1 @@
+import{r as a}from"./index.b5f9f9d5.js";function r(t){return a({url:"/caseManage/asset/contract/list",method:"get",params:t})}function s(t){return a({url:"/caseManage/asset/contract/deleted",method:"post",data:t})}export{s as a,r as c};

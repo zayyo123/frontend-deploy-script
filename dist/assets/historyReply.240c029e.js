@@ -1,0 +1,1 @@
+import{r as t}from"./index.b5f9f9d5.js";function o(e){return t({url:"/caseManage/collectionFile/importCollection",method:"post",data:e})}function i(e){return t({url:"/caseManage/collectionFile/selectCollectionFile",method:"get",params:e})}function c(e){return t({url:"/caseManage/collectionFile/selectCollectionHistorical",method:"get",params:e})}export{c as a,o as i,i as s};

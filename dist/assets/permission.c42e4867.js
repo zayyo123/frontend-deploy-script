@@ -1,0 +1,1 @@
+import{f as r}from"./index.b5f9f9d5.js";function m(s){if(s&&s instanceof Array&&s.length>0){const t=r.getters&&r.getters.permissions,n=s,i="*:*:*";return!!t.some(e=>i===e||n.includes(e))}else return console.error(`need roles! Like checkPermi="['system:user:add','system:user:edit']"`),!1}export{m as c};

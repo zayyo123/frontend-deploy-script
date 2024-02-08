@@ -1,0 +1,1 @@
+import{u as a,a as c}from"./vue-router.7f33e0b5.js";import{o as u,c as p}from"./@vue.0c6f125d.js";const i={setup(n){const e=a(),t=c(),{params:o,query:r}=e,{path:s}=o;return t.replace({path:"/"+s,query:r}),(m,f)=>(u(),p("div"))}};export{i as default};

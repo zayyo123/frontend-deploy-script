@@ -1,0 +1,1 @@
+import{r as n}from"./index.b5f9f9d5.js";function t(e){return n({url:"/caseManage/app-user-info/list",method:"get",params:e})}function r(e){return n({url:"/caseManage/online/getInfo",method:"get",params:e})}function s(e){return n({url:"/caseManage/online/updateOnline",method:"get",params:e})}export{t as a,r as g,s as u};

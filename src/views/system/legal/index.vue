@@ -1,0 +1,68 @@
+<template>
+  <div class="app-container">
+    <el-row :gutter="20">
+      <el-col :span="4" :xs="24">
+        <div class="head-container mb20" style="color: #888888">
+          <svg-icon class="mr5" icon-class="safe" color="#888888" />
+          合规设置
+        </div>
+        <div class="head-container">
+          <el-tabs class="mytabs" tab-position="left" v-model="tabActive">
+            <el-tab-pane label="信息安全" name="0" v-if="checkPermi(['system:legal:info'])"></el-tab-pane>
+            <el-tab-pane label="水印设置" name="1" v-if="checkPermi(['system:legal:water'])"></el-tab-pane>
+            <el-tab-pane label="页面限制" name="2" v-if="checkPermi(['system:legal:page'])"></el-tab-pane>
+            <el-tab-pane label="标签管理" name="3" v-if="checkPermi(['system:legal:label'])"></el-tab-pane>
+            <el-tab-pane label="合规宣导" name="4" v-if="checkPermi(['system:legal:rules'])"></el-tab-pane>
+            <el-tab-pane label="实名认证" name="5" v-if="checkPermi(['system:legal:name'])"></el-tab-pane>
+            <el-tab-pane label="安全验证" name="6" v-if="checkPermi(['system:legal:safety'])"></el-tab-pane>
+          </el-tabs>
+        </div>
+      </el-col>
+
+      <el-col :span="20" :xs="24">
+        <infoSafe v-if="tabActive == 0 && checkPermi(['system:legal:info'])" />
+        <watermark v-else-if="tabActive == 1" />
+        <pageLimit v-else-if="tabActive == 2" />
+        <labelVue v-else-if="tabActive == 3" />
+        <propagate v-else-if="tabActive == 4" />
+        <realname v-else-if="tabActive == 5" />
+        <safetyCheck v-else-if="tabActive == 6" />
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script setup name="Legal">
+import infoSafe from "./page/infoSafe.vue";
+import watermark from "./page/watermark.vue";
+import pageLimit from "./page/pageLimit.vue";
+import labelVue from "./page/label.vue";
+import propagate from "./page/propagate";
+import realname from "./page/realname.vue";
+import safetyCheck from "./page/safetyCheck.vue";
+import { checkPermi } from "@/utils/permission";
+const { proxy } = getCurrentInstance();
+
+const tabActive = ref("0");
+//检测权限
+function checkPower(){
+  if(checkPermi(['system:legal:info'])){
+    tabActive.value = "0";
+  }else if(checkPermi(['system:legal:water'])){
+    tabActive.value = "1";
+  }else if(checkPermi(['system:legal:page'])){
+    tabActive.value = "2";
+  }else if(checkPermi(['system:legal:label'])){
+    tabActive.value = "3";
+  }else if(checkPermi(['system:legal:rules'])){
+    tabActive.value = "4";
+  }else if(checkPermi(['system:legal:name'])){
+    tabActive.value = "5";
+  }else{
+    tabActive.value = undefined;
+  }
+}
+checkPower()
+</script>
+
+<style scoped></style>

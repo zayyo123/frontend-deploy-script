@@ -1,0 +1,46 @@
+import request from '@/utils/request'
+
+//每日联系情况
+export function dailyContactInfo(query) {
+  return request({
+    url: '/caseManage/record/urge/team/dailyContactInfo',
+    method: 'get',
+    params: query
+  })
+}
+
+//催收状态分布
+export function urgeStateDistribution(query) {
+  return request({
+    url: '/caseManage/record/urge/team/urgeStateDistribution',
+    method: 'get',
+    params: query
+  })
+}
+
+//催记报表-联络结果
+export function urgeStateDistributionContact(query) {
+  return request({
+    url: '/caseManage/record/urge/team/urgeStateDistributionContact',
+    method: 'get',
+    params: query
+  })
+}
+
+//催记记录列表
+export function getUrgeTeamList(query) {
+  return request({
+    url: '/caseManage/record/urge/team/list',
+    method: 'get',
+    params: query
+  })
+}
+
+//催记详情
+export function getUrgeDetailList(query) {
+  return request({
+    url: '/caseManage/record/urge/list',
+    method: 'get',
+    params: query
+  })
+}

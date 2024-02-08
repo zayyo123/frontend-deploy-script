@@ -1,0 +1,1 @@
+import{r as t}from"./index.b5f9f9d5.js";function o(a){return t({url:"/caseManage/case/manage/getFastAllocationQuery",method:"get",params:a})}function n(a){return t({url:"/caseManage/case/manage/fastAllocation",method:"post",data:a})}export{n as f,o as g};
