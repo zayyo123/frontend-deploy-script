@@ -196,6 +196,13 @@ function getList() {
 }
 getList();
 
+//添加模板
+function addNoteTemplate(type, row) {
+  let req = row;
+  proxy.$refs["addNoteDialogRef"].opendialog(type, req);
+}
+
+
 //删除签名
 function removeNoteTemplate(row) {
   let req = { id: row.id };
@@ -212,12 +219,6 @@ function removeNoteTemplate(row) {
     .catch((err) => {
       loading.value = false;
     });
-}
-
-//添加模板
-function addNoteTemplate(type, row) {
-  let req = row;
-  proxy.$refs["addNoteDialogRef"].opendialog(type, req);
 }
 
 //查询短信枚举

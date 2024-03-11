@@ -116,12 +116,6 @@ function getList() {
 provide("getList", Function, true);
 getList();
 
-//查询数据
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //添加自动发送配置
 function addSendSet(row) {
   if (row) {
@@ -150,6 +144,12 @@ function removeSendSet(row) {
     .catch(() => { loading.value = false });
 }
 
+
+//查询数据
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
 
 //状态修改
 function stateChange(row) {

@@ -50,6 +50,7 @@ const data = reactive({
 });
 const { queryParams } = toRefs(data);
 
+//查询列表
 function getList() {
     loading.value = false;
     getSelectAutograph(queryParams.value)
@@ -67,6 +68,13 @@ function getList() {
 }
 getList()
 
+//添加模板
+function addSignature(type, row) {
+    let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
+    proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
+}
+
+
 //删除签名
 function removeSignature(row) {
     let req = {
@@ -83,11 +91,6 @@ function removeSignature(row) {
             proxy.$modal.msgSuccess("操作成功！");
         })
         .catch((err) => { loading.value = false; })
-}
-//添加模板
-function addSignature(type, row) {
-    let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
-    proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
 }
 
 // 设置状态
