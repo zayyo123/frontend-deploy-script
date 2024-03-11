@@ -1,1 +1,0 @@
-import{r}from"./index.b5f9f9d5.js";function a(t){return r({url:"/caseManage/record/urge/dailyContactInfo",method:"get",params:t})}function n(t){return r({url:"/caseManage/record/urge/urgeStateDistribution",method:"get",params:t})}function o(t){return r({url:"/caseManage/record/urge/urgeStateDistributionContact",method:"get",params:t})}export{o as a,a as d,n as u};

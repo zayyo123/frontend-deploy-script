@@ -66,14 +66,7 @@ export default defineConfig(({ mode, command }) => {
       proxy: {
         // https://cn.vitejs.dev/config/#server-proxy
         '/dev-api': {
-          // target: 'http://47.107.76.120:8080',
-          // target: 'http://101.43.232.184:8080',
-          // target: 'http://j4208f5297.zicp.vip',
-          // target: 'http://192.168.18.95:8080',
-          // target: 'http://192.168.18.89:8080',
-          // target: 'http://192.168.18.119:8080',
-          // target: 'http://192.168.18.84:8080',
-          target: 'http://zc-uat.hdamc-npl.com/prod-api/', // 测试环境
+          target: 'http://120.86.99.158:8080/', // 测试环境
           // target: 'https://zc-prod.hdamc-npl.com/prod-api/', // 正式环境
           //target: 'http://127.0.0.1:8080',
           changeOrigin: true,

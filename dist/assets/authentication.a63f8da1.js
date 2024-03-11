@@ -1,1 +1,0 @@
-import{r as o}from"./index.b5f9f9d5.js";function i(t){return o({url:"/auth/authentication",method:"post",data:t})}function n(t){return o({url:"/auth/verificationCode",method:"post",data:t})}export{i as a,n as v};

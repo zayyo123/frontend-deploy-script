@@ -1,1 +1,0 @@
-import{r as t}from"./index.b5f9f9d5.js";function n(a){return t({url:"/caseManage/case/manage/dataMatching",method:"post",data:a})}function r(a){return t({url:"/caseManage/case/manage/batchOperation",method:"post",data:a})}export{r as b,n as d};
