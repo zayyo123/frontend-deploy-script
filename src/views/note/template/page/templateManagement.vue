@@ -130,7 +130,7 @@
             type="primary"
             link
             v-hasPermi="['note:template:del']"
-            @click="delNoteTemplate(row)"
+            @click="removeNoteTemplate(row)"
             >删除</el-button
           >
           <el-button
@@ -180,8 +180,24 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
+
+//查询列表
+function getList() {
+  loading.value = false;
+  getSelectTemplate(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 //删除签名
-function delNoteTemplate(row) {
+function removeNoteTemplate(row) {
   let req = { id: row.id };
   proxy.$modal
     .confirm("是否确定删除该短信模板？删除后相关信息将无法恢复!")
@@ -197,24 +213,13 @@ function delNoteTemplate(row) {
       loading.value = false;
     });
 }
+
 //添加模板
 function addNoteTemplate(type, row) {
   let req = row;
   proxy.$refs["addNoteDialogRef"].opendialog(type, req);
 }
-getList();
-function getList() {
-  loading.value = false;
-  getSelectTemplate(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
+
 //查询短信枚举
 function getTabList() {
   getNoteTab()
@@ -224,6 +229,7 @@ function getTabList() {
     .catch(() => {});
 }
 getTabList();
+
 //模板字体变红
 function setContent(text) {
   let formatterText = text;

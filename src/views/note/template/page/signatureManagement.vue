@@ -21,7 +21,7 @@
             <el-table-column label="操作" fixed="right" width="180px">
                 <template #default="{ row }">
                     <el-button type="primary" v-hasPermi="['note:signature:del']" link
-                        @click="delSignature(row)">删除</el-button>
+                        @click="removeSignature(row)">删除</el-button>
                     <el-button type="primary" v-hasPermi="['note:signature:edit']" link
                         @click="addSignature(1, row)">编辑</el-button>
                 </template>
@@ -50,27 +50,6 @@ const data = reactive({
 });
 const { queryParams } = toRefs(data);
 
-// 设置状态
-function setStatus(val, row) {
-    const content = val == 1 ? `是否禁用${row.autographName}？` : `是否启用${row.autographName}？`
-    proxy.$modal.confirm(content).then(() => {
-        loading.value = true
-        if (loading.value) {
-            updateAutograph(row).then((res) => {
-                if (res.code == 200) {
-                    proxy.$modal.msgSuccess('操作成功')
-                    return false
-                }
-            }).finally(() => {
-                getList()
-                loading.value = false
-            })
-        }
-    }).catch(() => {
-        getList()
-    })
-}
-getList()
 function getList() {
     loading.value = false;
     getSelectAutograph(queryParams.value)
@@ -86,9 +65,10 @@ function getList() {
             loading.value = false;
         });
 }
+getList()
 
 //删除签名
-function delSignature(row) {
+function removeSignature(row) {
     let req = {
         id: row.id,
     };
@@ -108,5 +88,26 @@ function delSignature(row) {
 function addSignature(type, row) {
     let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
     proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
+}
+
+// 设置状态
+function setStatus(val, row) {
+    const content = val == 1 ? `是否禁用${row.autographName}？` : `是否启用${row.autographName}？`
+    proxy.$modal.confirm(content).then(() => {
+        loading.value = true
+        if (loading.value) {
+            updateAutograph(row).then((res) => {
+                if (res.code == 200) {
+                    proxy.$modal.msgSuccess('操作成功')
+                    return false
+                }
+            }).finally(() => {
+                getList()
+                loading.value = false
+            })
+        }
+    }).catch(() => {
+        getList()
+    })
 }
 </script>

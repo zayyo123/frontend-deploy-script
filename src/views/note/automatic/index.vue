@@ -68,7 +68,7 @@
           <el-button type="primary" link @click="addSendSet(row)"
             v-if="checkPermi(['note:automatic:edit'])">修改</el-button>
           <el-button type="primary" link v-if="row?.status == 1 && checkPermi(['note:automatic:del'])"
-            @click="delSendSet(row)">删除</el-button>
+            @click="removeSendSet(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -133,7 +133,7 @@ function addSendSet(row) {
 }
 
 //删除
-function delSendSet(row) {
+function removeSendSet(row) {
   let req = {
     id: row.id
   }
