@@ -120,7 +120,7 @@
 import axios from "axios";
 import { getToken } from "@/utils/auth";
 import { checkPermi } from "@/utils/permission";
-import myEditor from "@/components/myEditor";
+import myEditor from "@/components/MyEditor";
 
 import {
   getPersuadeLists,

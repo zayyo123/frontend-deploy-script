@@ -48,14 +48,11 @@ const user = {
     // 登录
     Login({ commit }, userInfo) {
       const username = userInfo.username.trim()
-      const password = userInfo.password
-      const code = userInfo.code
       const uuid = userInfo.uuid
-      const phone = userInfo.phone
-      const phoneCode = userInfo.phoneCode
       commit('SET_UUID', uuid)
+
       return new Promise((resolve, reject) => {
-        login(username, password, code, uuid, phone, phoneCode).then(res => {
+        login({...userInfo, username}).then(res => {
           let data = res.data
           if(!data?.securityVerification && data?.access_token){
             setToken(data.access_token)
@@ -126,9 +123,9 @@ const user = {
     },
 
     // 退出系统
-    LogOut({ commit, state }) {
+    LogOut({ commit, state },loginForm) {
       return new Promise((resolve, reject) => {
-        logout(state.token).then(() => {
+        logout({token:state.token,...loginForm}).then(() => {
           commit('SET_TOKEN', '')
           commit('SET_ROLES', [])
           commit('SET_PERMISSIONS', [])

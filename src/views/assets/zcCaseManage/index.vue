@@ -62,10 +62,9 @@
             </el-row>
           </el-form-item>
           <el-form-item label="户籍地" prop="clientCensusRegister">
-            <el-select v-model="queryParams.clientCensusRegister" placeholder="请输入或选择地区" clearable filterable
-              :reserve-keyword="false" @focus="CensusRegisters" style="width: 240px">
-              <el-option v-for="item in areas" :key="item.name" :label="item.info" :value="item.name" />
-            </el-select>
+            <el-cascader :options="areas" filterable  ref="clientCensusRegisterRef" v-model="clientCensusRegisterList" collapse-tags-tooltip
+                         collapse-tags @change="changeOption" :reserve-keyword="false" placeholder="请输入或选择地区" clearable
+                         @focus="CensusRegisters" style="width: 240px" :props="{ multiple: true, value: 'label' }" />
           </el-form-item>
           <el-form-item label="状态" prop="allocateCaseState">
             <el-select v-model="queryParams.allocateCaseState" placeholder="请输入或选择状态" clearable filterable
@@ -150,8 +149,8 @@
 
         <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @sort-change="sortChange"
           @selection-change="handleSelectionChange">
-          <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
-          <el-table-column label="案件ID" align="center" key="id"  width="120" prop="id" v-if="columns[0].visible">
+          <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+          <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
             <template #default="scope">
               <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${scope.row.id}`">{{
                 scope.row.id }}</router-link>
@@ -332,7 +331,7 @@ const showSearch = ref(false);
 const data = reactive({
   queryParams: {
     pageNum: 1,
-    pageSize: 10,
+    pageSize: 50,
     caseId: undefined,
     clientName: undefined,
     clientPhone: undefined,
@@ -358,6 +357,7 @@ const batchs = ref([]); //批次下拉
 const entrusts = ref([]); //转让方下拉
 const products = ref([]); //产品类型下拉
 const areas = ref([]); //户籍地
+const clientCensusRegisterList = ref([]);
 
 const single = ref(true);
 const loading = ref(false);
@@ -401,6 +401,7 @@ const activeTab = ref("未结清");
 const backList = ref([]);
 const packageNameList = ref([]);
 const timer = ref(null); //定时器
+const clientCensusRegisterOption = ref(undefined);
 
 // 征信报送
 function handleCreditReport() {
@@ -555,7 +556,7 @@ function CensusRegisters() {
     areas.value = res.data;
   });
 }
-
+CensusRegisters()
 //表格选中
 function selectTable() {
   return new Promise((reslove, reject) => {
@@ -750,6 +751,8 @@ function resetQuery() {
   caseIds.value = [];
   selectedArr.value = []
   packageNameList.value = []
+  clientCensusRegisterOption.value = undefined;
+  clientCensusRegisterList.value = [];
   getList();
 }
 
@@ -790,8 +793,38 @@ function handleDownload() {
   if (!queryParams.value.allQuery) {
     data.caseIds = selectedArr.value.map(item => item.id)
   }
-
   proxy.$refs['downloadPropertyRef'].openDialog(data)
+}
+
+
+//拼接字段
+function changeOption() {
+   if (clientCensusRegisterList.value?.length > 0) {
+    let checkedMap = proxy.$refs['clientCensusRegisterRef'].getCheckedNodes();
+    let checkedMapLabel = checkedMap.map(item => item.label)
+    let provinceList = clientCensusRegisterList.value.map((item,index) =>{
+      let prolabel = ""
+      if(checkedMapLabel.includes(item?.[0])){
+        prolabel = item?.[0]
+      }
+      return prolabel
+    })
+    let clientCensusRegisterFormat = Array.from(new Set(provinceList.filter(item => item?.length > 0))).toString()
+    clientCensusRegisterList.value.forEach((item, index) => {
+      if(provinceList.includes(item?.[0])){
+        return true
+      }else{
+        let text = "";
+          item.forEach((v, h) => {
+            text = text + v;
+          })
+        clientCensusRegisterFormat = clientCensusRegisterFormat + `${index == 0 && clientCensusRegisterFormat.length == 0 ? '' : (text.length > 0?',':'')}${text}`
+      }
+    })
+    queryParams.value.clientCensusRegister = clientCensusRegisterFormat
+  } else {
+    queryParams.value.clientCensusRegister = undefined;
+  }
 }
 
 </script>

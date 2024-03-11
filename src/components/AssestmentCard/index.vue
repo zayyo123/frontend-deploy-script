@@ -155,7 +155,7 @@ function downTpl(fileUrl){
                     }
                     .num{
                         font-size: 20px;
-                        color:#409EFF;
+                        color:var(--theme);
                     }
                 }
                 .card-button{

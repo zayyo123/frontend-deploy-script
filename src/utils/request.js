@@ -120,9 +120,12 @@ export function download(url, params, filename) {
       const resText = await data.text();
       const rspObj = JSON.parse(resText);
       const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-      mymessage.msgWarning(errMsg)
+      if(rspObj.code != 200){
+        mymessage.msgWarning(errMsg)
+      }
     }
     downloadLoadingInstance.close();
+    return data; // 显式返回结果
   }).catch((r) => {
     console.error(r)
     mymessage.msgWarning('下载文件出现错误，请联系管理员！')
@@ -147,9 +150,12 @@ export function downloadforjson(url, data, filename) {
       const resText = await res.text();
       const rspObj = JSON.parse(resText);
       const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-      mymessage.msgWarning(errMsg)
+      if(rspObj.code != 200){
+        mymessage.msgWarning(errMsg)
+      }
     }
     downloadLoadingInstance.close();
+    return res; // 显式返回结果
   }).catch((r) => {
     console.error(r)
     mymessage.msgWarning('下载文件出现错误，请联系管理员！')

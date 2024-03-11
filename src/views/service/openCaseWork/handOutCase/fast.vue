@@ -442,7 +442,7 @@ const toBack = () => {
 }
 .description {
   margin-left: 55px;
-  color: #409eff;
+  color: var(--theme);
 }
 .reset-pwd {
   text-align: center;

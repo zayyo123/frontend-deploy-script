@@ -70,7 +70,7 @@
     <!-- tabs End -->
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
         show-overflow-tooltip v-if="columns[0].visible" />
       <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="160"
@@ -97,9 +97,9 @@
         v-if="columns[7].visible" />
       <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[8].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType" v-if="columns[9].visible" />
-      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" width="120" v-if="columns[10].visible">
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" width="120" v-if="columns[10].visible">
         <template #default="scope">
-          <div style="display: flex; align-items: center; justify-content: center">
+          <div style="display: flex; align-items: center;">
             <router-link v-if="scope.row.caseId" class="text-primary"
               :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
           </div>

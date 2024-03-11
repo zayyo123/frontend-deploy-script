@@ -77,6 +77,7 @@ import TopNav from "@/components/TopNav";
 import Hamburger from "@/components/Hamburger";
 import Screenfull from "@/components/Screenfull";
 import SizeSelect from "@/components/SizeSelect";
+import { getFingerprint, getIpAddress, findPrivateIP } from "@/utils/common";
 // import HeaderSearch from "@/components/HeaderSearch";
 // import RuoYiGit from "@/components/RuoYi/Git";
 import RuoYiDoc from "@/components/RuoYi/Doc";
@@ -88,6 +89,10 @@ const route = useRoute();
 const router = useRouter();
 const store = useStore();
 const getters = computed(() => store.getters);
+const loginForm = ref({
+  browserFingerprint: "",
+  internalIp: "",
+});
 
 function startWebSocket() {
   store.dispatch("webSocketInit");
@@ -103,11 +108,17 @@ const visitedViews = computed(() =>
   })
 );
 
-// onMounted(() => {
-//   if (getToken()) {
-//     startWebSocket();
-//   }
-// });
+onMounted(() => {
+  // if (getToken()) {
+  //   startWebSocket();
+  // }
+  getFingerprint().then((res) => {
+    loginForm.value.browserFingerprint = res.murmur
+  });
+  getIpAddress().then((res) => {
+    loginForm.value.internalIp =  findPrivateIP(res)
+  });
+});
 
 function toggleSideBar() {
   store.dispatch("app/toggleSideBar");
@@ -120,7 +131,7 @@ function logout() {
     type: "warning",
   })
     .then(() => {
-      store.dispatch("LogOut").then(() => {
+      store.dispatch("LogOut",loginForm.value).then(() => {
         location.href = "/index";
       });
     })

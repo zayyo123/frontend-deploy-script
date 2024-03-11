@@ -167,7 +167,7 @@
           ref="multipleTableRef"
           @selection-change="handleSelectionChange"
         >
-          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column type="selection" width="30" align="right" />
           <el-table-column
             label="员工工号"
             align="center"

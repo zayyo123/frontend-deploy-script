@@ -28,7 +28,7 @@ import elementIcons from '@/components/SvgIcon/svgicon'
 import './permission' // permission control
 
 import { useDict } from '@/utils/dict'
-import { parseTime, resetForm, addDateRange, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake,newAddFieldsRange } from '@/utils/ruoyi'
+import { parseTime, formatMultipleField, resetForm, addDateRange, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
@@ -45,11 +45,11 @@ import ToolTipBoxDialog from '@/components/ToolTipBoxDialog/index.vue'
 // 气泡弹窗框组件
 import Tooltip from '@/components/Tooltip/index.vue'
 // 富文本组件
-import myEditor from "@/components/myEditor";
+import myEditor from "@/components/MyEditor";
 //导出弹窗
-import exportTip from "@/components/exportTip/index.vue";
+import exportTip from "@/components/ExportTip/index.vue";
 // 进度加载组件
-import divisionalLoad from "@/components/divisionalLoad";
+import divisionalLoad from "@/components/DivisionalLoad";
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -71,6 +71,7 @@ app.config.globalProperties.copyUrl = copyUrl
 app.config.globalProperties.$myconfirm = myconfirm
 app.config.globalProperties.ExportSavePdf = ExportSavePdf
 app.config.globalProperties.antiShake = antiShake
+app.config.globalProperties.formatMultipleField = formatMultipleField
 app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
 

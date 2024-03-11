@@ -98,27 +98,7 @@ const defaultProps = {
 };
 //加载
 const fullscreenLoading = ref(false)
-//获取转让方信息
-function getTree(){
-  tree.value.length = 0;
-   selectAppraiser()
-    .then((res) => {
-      res.data.forEach((item,index) => {
-        let obj = {};
-        obj.id = item.id;
-        obj.name = `资产评估（${item.name}）`;
-        obj.templateType = item.templateType;
-        obj.children = [];
-        obj.templateName = item.name;
-        tree.value.push(obj)
-      });
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getTree", Function, true);
-getTree();
+
 //表格数据
 const caseList = ref([]);
 const total = ref(0);
@@ -140,6 +120,29 @@ provide("getList", Function, true);
 getList();
 
 //查看模板
+
+//获取转让方信息
+function getTree(){
+  tree.value.length = 0;
+   selectAppraiser()
+    .then((res) => {
+      res.data.forEach((item,index) => {
+        let obj = {};
+        obj.id = item.id;
+        obj.name = `资产评估（${item.name}）`;
+        obj.templateType = item.templateType;
+        obj.children = [];
+        obj.templateName = item.name;
+        tree.value.push(obj)
+      });
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getTree", Function, true);
+getTree();
+
 function checkTemplate(templateType,opera,templateName){
   let type = templateType;
   proxy.$refs['editRef'].opendialog(type,opera,templateName);

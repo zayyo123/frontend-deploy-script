@@ -62,7 +62,7 @@ defineExpose({
 <style lang="scss" scoped>
 .content {
   ::v-deep(a) {
-    color: #409eff;
+    color: var(--theme);
   }
 }
 </style>

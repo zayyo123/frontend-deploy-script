@@ -1,14 +1,14 @@
 import request from '@/utils/request'
 
 // 登录方法
-export function login(username, password, code, uuid, phone, phoneCode) {
+export function login(data) {
   return request({
     url: '/auth/login',
     headers: {
       isToken: false
     },
     method: 'post',
-    data: { username, password, code, uuid ,phone, phoneCode}
+    data: data
   })
 }
 
@@ -41,11 +41,13 @@ export function getInfo() {
 }
 
 // 退出方法
-export function logout() {
+export function logout(data) {
   return request({
     url: '/auth/logout',
-    method: 'post'
-  })
+    method: 'post',
+    data: data
+  }
+  )
 }
 
 // 获取验证码

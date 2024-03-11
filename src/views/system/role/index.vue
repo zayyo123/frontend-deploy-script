@@ -115,7 +115,7 @@
       @select="handleSelect"
       @select-all="handleSelectAll"
     >
-      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column type="selection" width="30" align="right" />
       <el-table-column label="角色编号" prop="roleId" width="120" />
       <el-table-column
         label="角色名称"

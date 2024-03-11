@@ -1,0 +1,851 @@
+<template>
+  <div class="mt20">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
+      :class="{ 'h-auto': showSearch }" label-width="96px">
+      <el-form-item label="案件ID" prop="caseId">
+        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="姓名" prop="clientName">
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdcard">
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="委案批次" prop="entrustingCaseBatchNum">
+        <el-select v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入或选择批次号" clearable filterable
+          :reserve-keyword="false" @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
+          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="资产包名称" prop="packageNameList">
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="申请人" prop="registrar">
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="机构名称" prop="cnameArr">
+        <el-select v-model="outsourcingTeamNameList" placeholder="请选择机构名称" @focus="getTeamOptions" clearable multiple
+          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false" style="width: 240px">
+          <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.label" />
+          </el-option-group>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="处理时间" prop="approveTime">
+        <el-date-picker v-model="queryParams.approveTime" value-format="YYYY-MM-DD" style="width: 240px" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="申请时间" prop="createTime">
+        <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange" style="width: 240px"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="匹配结果" prop="matchingResults">
+        <el-select v-model="matchingResultsStr" placeholder="请输入或匹配结果" clearable :reserve-keyword="false"
+          style="width: 240px">
+          <el-option v-for="item in resultOptions" :key="item.code" :label="item.info" :value="item.code" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="能否下载" prop="canDownload">
+        <el-select v-model="canDownloadStr" placeholder="请选择能否下载" clearable :reserve-keyword="false"
+          :loading="selectLoading" style="width: 240px">
+          <el-option v-for="item in downloadList" :key="item.code" :label="item.info" :value="item.code" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="审批状态" prop="examineState">
+        <el-select v-model="examineStateStr" placeholder="请输入或选择审核状态" clearable @visible-change="ExamineStates"
+          :loading="selectLoading" style="width: 240px">
+          <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+    </el-form>
+
+    <div class="text-center">
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+    </div>
+
+    <el-row class="mb8" :gutter="10" v-if="activeTab == '2'">
+      <!-- <el-col :span="1.5">
+        <el-button type="success" v-if="checkPermi(['assets:caseApprove:dataPass'])" plain :disabled="single" @click="handle(1)"
+          >通过</el-button
+        >
+      </el-col> -->
+      <el-col :span="1.5">
+        <el-button type="warning" v-if="checkPermi(['assets:caseApprove:dataNotPass'])" plain
+          :disabled="single || loading" @click="handle(0)">不通过</el-button>
+      </el-col>
+    </el-row>
+
+    <el-row class="mb8">
+      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="caseList?.length === 0">
+        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+          :indeterminate="item.indeterminate" />
+      </el-checkbox-group>
+
+      <div class="text-flex ml20">
+        <span>案件量（件）：</span>
+        <span class="text-danger">{{ statistics.caseNum }}</span>
+      </div>
+
+      <right-toolbar :columns="columns" @queryTable="getList" v-model:showSearch="showSearch"></right-toolbar>
+    </el-row>
+
+    <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
+      <el-tab-pane label="待处理" name="2"></el-tab-pane>
+      <el-tab-pane label="已同意" name="0"></el-tab-pane>
+      <el-tab-pane label="未同意" name="1"></el-tab-pane>
+      <el-tab-pane label="全部" name="全部"></el-tab-pane>
+    </el-tabs>
+
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible">
+        <template #default="scope">
+          <router-link class="text-primary" v-if="scope.row.button == 0"
+            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
+          <span v-else>{{ scope.row.caseId }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+        v-if="columns[1].visible" />
+      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="170px"
+        v-if="columns[2].visible" />
+      <el-table-column label="匹配结果（数量）" align="center" key="matchingResults" prop="matchingResults" :width="120"
+        v-if="columns[3].visible">
+        <template #default="scope">
+          <span v-if="scope.row.matchingResults">{{ matchingResultsFor(scope.row?.matchingResults)
+          }}{{ scope.row.quantity == null ? "" : `(${scope.row.quantity})` }}</span>
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="能否下载（数量）" align="center" key="canDownload" prop="canDownload" v-if="columns[4].visible">
+        <template #default="scope">
+          <el-popover placement="top" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+            <template #reference>
+              <el-button type="primary" link v-if="scope.row.canDownload == 1">是（{{ scope.row.quantity }}）</el-button>
+              <el-button type="primary" link v-if="scope.row.canDownload == 2">否{{ scope.row.quantity == null ? "" :
+                `(${scope.row.quantity})` }}</el-button>
+            </template>
+            <div class="preview-link" v-if="scope.row.canDownload == 1">
+              <span>案件资料地址：</span>
+              <el-button type="primary" link @click="setLink(scope.row.path)">{{ scope.row.path }}</el-button>
+            </div>
+            <div v-else-if="scope.row.canDownload == 2">
+              <span>失败原因 : {{ scope.row.fileError }}</span>
+            </div>
+          </el-popover>
+          <span v-if="scope.row.canDownload == 0">--</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+        v-if="columns[5].visible" />
+      <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
+        v-if="columns[6].visible" />
+      <el-table-column label="委案批次" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="90"
+        show-overflow-tooltip v-if="columns[7].visible" />
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90" show-overflow-tooltip
+        v-if="columns[8].visible" />
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+        v-if="columns[9].visible" />
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
+      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[11].visible" />
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+        v-if="columns[12].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" :formatter="approveStartChange"
+        v-if="columns[13].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+        v-if="columns[14].visible" />
+      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
+        <template #default="scope">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+            <template #reference>
+              <el-button @click="showPopover(scope.row)" type="primary" link>{{ scope.row.examineState }}</el-button>
+            </template>
+            <el-table :data="gridData">
+              <el-table-column width="200" property="approveTime" label="处理时间" />
+              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="approveStartInfo" label="处理状态" />
+              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
+            </el-table>
+          </el-popover>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" fixed="right" width="150px">
+        <template #default="{ row }">
+          <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataPass'])" type="primary"
+            :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
+          <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataNotPass'])" type="primary"
+            :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
+      @pagination="getList" />
+
+    <!-- 审核通过 -->
+    <el-dialog title="通过操作" v-model="openPass" width="600px" append-to-body :before-close="passCancel"
+      :close-on-click-modal="false">
+      <el-form v-if="fileDataList?.length > 0" :model="passForm" :rules="rules" ref="formPassRef" label-position="top">
+        <el-form-item label="请选择下发资料" prop="checkList">
+          <div style="width:400px">
+            <el-checkbox v-model="checkAll" style="width:400px" :indeterminate="isIndeterminate"
+              @change="handleCheckAllChange">全选</el-checkbox>
+          </div>
+          <div>
+            <el-checkbox-group v-model="passForm.checkList" @change="checkChange()">
+              <el-checkbox style="width:250px" v-for="(item, index) in fileDataList" :key="index" :label="item.id">
+                <div class="pass-label">{{ item.firstName?.length >=
+                  20 ? `${item.firstName.substring(0, 10)}...${item.firstName.substring(item.firstName?.length - 6,
+                    item.firstName?.length)}` : item.firstName }}
+                </div>
+              </el-checkbox>
+            </el-checkbox-group>
+          </div>
+        </el-form-item>
+      </el-form>
+      <div v-else style="line-height:40px">
+        <el-icon :size="36">
+          <Warning />
+        </el-icon><span style="vertical-align: top;margin-left: 10px;">该案件暂未上传资料，请前往资料管理页面上传案件资料！</span>
+      </div>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" :disabled="fileDataList?.length == 0" :loading="passLoading"
+            @click="passAprove">确定</el-button>
+          <!-- <el-button @click="cancel">取 消</el-button> -->
+        </div>
+      </template>
+    </el-dialog>
+
+    <!-- 审核不通过 -->
+    <el-dialog title="审核不通过" v-model="open" width="600px" append-to-body :before-close="cancel"
+      :close-on-click-modal="false">
+      <el-form :model="form" ref="formRef">
+        <el-form-item label="审核原因" prop="reason">
+          <el-input v-model="form.reason" type="textarea" placeholder="请输入" show-word-limit rows="4" maxlength="300" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" :loading="subloading" @click="notPass">确定审核</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import {
+  dataRetrievalList,
+  dataRetrievalnotPass,
+  dataRetrievalPass,
+  getExamineStates,
+  getEntrustingCaseBatchNums,
+  getProce,
+  getTickBoxInfo
+} from "@/api/assets/caseApprove/dataRetrieval";
+import { getTeamTree } from "@/api/team/team";
+import { getPackName } from "@/api/assets/asset/asset";
+
+const { proxy } = getCurrentInstance();
+const rangFields = ["createTime", "approveTime"]; //范围字段
+const selectLoading = ref(false);
+const batchs = ref([]);
+const packageNameList = ref([]);
+const teamOptions = ref([]);
+const resultOptions = ref([
+  { code: "all", info: "全部" },
+  { code: 1, info: "匹配成功" },
+  { code: 2, info: "匹配失败" },
+  { code: 3, info: "匹配中" },
+  { code: 4, info: "未匹配" },
+]);
+const gridData = ref([]);
+const ExamineOptions = ref([]);
+const downloadList = ref([
+  { info: "全部", code: "all" },
+  { info: "是", code: 1 },
+  { info: "否", code: 2 },
+]);
+const examineStateStr = ref(undefined);
+const canDownloadStr = ref(undefined);
+const matchingResultsStr = ref(undefined);
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  caseId: undefined,
+  clientName: undefined,
+  registrar: undefined,
+  cnameArr: undefined,
+  clientIdcard: undefined,
+  createTime: [],
+  approveTime: [],
+  approveState: undefined,
+  matchingResults: undefined,
+  canDownload: undefined,
+  entrustingCaseBatchNum: undefined,
+  examineState: undefined,
+  packageNameList: undefined,
+  allQuery: false,
+});
+
+const single = ref(true);
+const showSearch = ref(false);
+const checkedType = ref([]);
+const checkStatus = ref([
+  { label: "本页选中", is_settle: "1", indeterminate: false },
+  { label: "搜索结果全选", is_settle: "2", indeterminate: false },
+]);
+const activeTab = ref("2");
+const ids = ref([]);
+const selectedArr = ref([]);
+const statistics = ref({
+  caseNum: 0,
+});
+const caseList = ref([]);
+const loading = ref(false);
+const total = ref(0);
+const outsourcingTeamNameList = ref([]);
+
+const open = ref(false);
+const form = ref({});
+const backList = ref([]);
+const subloading = ref(false);
+import { checkPermi } from "@/utils/permission";
+
+//列显示/隐藏
+const columns = ref([
+  { key: 0, label: `案件ID`, visible: true },
+  { key: 1, label: `姓名`, visible: true },
+  { key: 2, label: `证件号码`, visible: true },
+  { key: 3, label: `匹配结果（数量）`, visible: true },
+  { key: 4, label: `能否下载（数量）`, visible: true },
+  { key: 5, label: `转让方`, visible: true },
+  { key: 6, label: `产品类型`, visible: true },
+  { key: 7, label: `委案批次`, visible: true },
+  { key: 8, label: `资产包名称`, visible: true },
+  { key: 9, label: `机构名称`, visible: true },
+  { key: 10, label: `申请人`, visible: true },
+  { key: 11, label: `申请原因`, visible: true },
+  { key: 12, label: `申请时间`, visible: true },
+  { key: 13, label: `处理状态`, visible: true },
+  { key: 14, label: `处理时间`, visible: true },
+  { key: 15, label: `审核状态`, visible: true },
+]);
+//审核通过
+const openPass = ref(false);
+const passForm = ref({
+  checkList: []
+});
+const rules = ref({
+  checkList: [{ required: true, message: "请选择下发资料", trigger: "change" }]
+});
+const isIndeterminate = ref(false);
+const checkAll = ref(false);
+const fileDataList = ref([]);
+const passLoading = ref(false)
+
+
+//切换资产包
+function changePackageName() {
+  queryParams.value.packageNameList = packageNameList.value?.toString()
+}
+//获取资产包
+function getPackList() {
+  getPackName().then(res => {
+    backList.value = res.data
+  })
+}
+getPackList();
+//获取批次号
+function BatchList(val) {
+  if (!val) return;
+  selectLoading.value = true;
+  getEntrustingCaseBatchNums()
+    .then((res) => {
+      batchs.value = res.data;
+    })
+    .finally(() => {
+      selectLoading.value = false;
+    });
+}
+
+//获取机构名称
+function getTeamOptions(val) {
+  if (!val) return;
+  getTeamTree()
+    .then((res) => {
+      teamOptions.value = res.data;
+    })
+    .finally(() => { });
+}
+
+//点击复制
+function setLink(text) {
+  proxy.copyUrl(text);
+  proxy.$modal.msgSuccess("复制成功！");
+}
+
+//处理状态 0-通过，1-不通过,null=待处理
+function approveStartChange(row) {
+  if (row.approveStart === null) {
+    return "待处理";
+  }
+  return ["已同意", "未同意"][row.approveStart];
+}
+
+//获取审核状态下拉
+function ExamineStates(val) {
+  if (!val) return;
+  selectLoading.value = true;
+  getExamineStates()
+    .then((res) => {
+      ExamineOptions.value = [];
+      ExamineOptions.value.push({ code: "全部", info: "全部" });
+      res.data.forEach((item, index) => {
+        ExamineOptions.value.push(item);
+      });
+    })
+    .finally(() => {
+      selectLoading.value = false;
+    });
+}
+
+//通过全选
+function handleCheckAllChange() {
+  passForm.value.checkList = checkAll.value ? fileDataList.value.map(item => item.id) : [];
+  isIndeterminate.value = false;
+}
+
+//通过选中单个选择框
+function checkChange() {
+  checkAll.value = passForm.value.checkList?.length == fileDataList.value?.length;
+  isIndeterminate.value = checkAll.value ? false : passForm.value.checkList?.length === 0 ? false : passForm.value.checkList?.length !== fileDataList.value?.length
+}
+
+//匹配结果
+function matchingResultsFor(matchingResults) {
+  return ["--", "匹配成功", "匹配失败", "匹配中", "未匹配"][matchingResults];
+}
+
+//tab
+function tabChange(val) {
+  selectedArr.value = [];
+  ids.value = [];
+  nextTick(() => {
+    handleQuery();
+  });
+}
+
+//气泡框展示
+function showPopover(row) {
+  let req = {
+    id: row.id,
+  };
+  getProce(req)
+    .then((res) => {
+      gridData.value = res.rows;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
+//获取列表数据
+function getList() {
+  loading.value = true;
+  queryParams.value.examineState =
+    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
+  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
+  queryParams.value.canDownload =
+    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
+  queryParams.value.matchingResults =
+    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  dataRetrievalList(proxy.addFieldsRange(req, rangFields))
+    .then((res) => {
+      caseList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+    })
+    .then(() => {
+      loading.value = false;
+    });
+}
+getList();
+
+//搜索
+function handleQuery() {
+  selectedArr.value = [];
+  ids.value = [];
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+//重置
+function resetQuery() {
+  proxy.resetForm("queryRef");
+  queryParams.value.pageNum = 1;
+  queryParams.value.pageSize = 10;
+  packageNameList.value = []
+  // queryParams.value = {
+  //   pageNum: 1,
+  //   pageSize: 10,
+  //   caseId: undefined,
+  //   clientName: undefined,
+  //   registrar: undefined,
+  //   cnameArr: undefined,
+  //   clientIdcard: undefined,
+  //   createTime: [],
+  //   approveTime: [],
+  //   approveState: undefined,
+  //   matchingResults: undefined,
+  //   canDownload: undefined,
+  //   entrustingCaseBatchNum: undefined,
+  //   examineState: undefined,
+  //   allQuery: thi,
+  // };
+  handleQuery();
+  outsourcingTeamNameList.value = [];
+  examineStateStr.value = undefined;
+  canDownloadStr.value = undefined;
+  matchingResultsStr.value = undefined;
+}
+
+//审核操作
+function handle(type, row) {
+  let req = {
+    queryParam: {
+      allQuery: false,
+    },
+  };
+  if (row) {
+    //操作栏
+    req.ids = [row.id];
+  } else {
+    if (checkedType.value[0] === "本页选中" || checkedType.value?.length === 0) {
+      req.ids = ids.value;
+    } else {
+      req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+      req.queryParam.pageNum = undefined;
+      req.queryParam.pageSize = undefined;
+      req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum?.length
+        ? String(queryParams.value.entrustingBatchNum)
+        : undefined;
+      req.queryParam.examineState = queryParams.value.examineState?.length
+        ? String(queryParams.value.examineState)
+        : undefined;
+      req.queryParam = proxy.addFieldsRange(req.queryParam, rangFields);
+      req.queryParam.cnameArr = queryParams.value?.cnameArr?.length > 0 ? queryParams.value.cnameArr?.split(",") : undefined
+    }
+  }
+  if (type) {
+    //通过
+    // proxy.$modal
+    //   .confirm("此操作将通过选中的申请, 是否继续?")
+    //   .then(function () {
+    //     return dataRetrievalPass(req);
+    //   })
+    //   .then(() => {
+    //     getList();
+    //     proxy.$modal.msgSuccess("操作成功！");
+    //   });
+    openPass.value = true;
+    getPassFile(req.ids)
+    Object.assign(passForm.value, req);
+  } else {
+    reset();
+    Object.assign(form.value, req);
+    open.value = true;
+  }
+}
+
+// 获取审核通过文件
+function getPassFile(id) {
+  let req = {
+    id: id.toString()
+  }
+  getTickBoxInfo(req).then((res) => {
+    fileDataList.value = res.data;
+    passForm.value.checkList = [];
+    res.data.forEach((item, index) => {
+      if (item.tickSign == 0) {
+        passForm.value.checkList.push(item.id)
+      }
+    })
+    isIndeterminate.value = passForm.value.checkList?.length > 0
+  })
+}
+
+//通过审批
+function passAprove() {
+  let checkFileId = fileDataList.value.map(item => {
+    if (passForm.value.checkList.includes(item.id)) {
+      return item.id
+    }
+  })
+  proxy.$refs['formPassRef'].validate(valid => {
+    if (valid) {
+      passLoading.value = true
+      let req = {
+        ids: passForm.value.ids,
+        queryParam: passForm.value.queryParam,
+        checkFileId: checkFileId.filter(Boolean).toString()
+      }
+      dataRetrievalPass(req).then((res) => {
+        passLoading.value = false;
+        proxy.$modal.msgSuccess("操作成功！");
+        passCancel()
+        getList();
+      }).catch(() => {
+        passLoading.value = false
+      })
+    }
+  })
+}
+
+//提交审核不通过
+function notPass() {
+  form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
+  subloading.value = true;
+  dataRetrievalnotPass(form.value)
+    .then(() => {
+      subloading.value = false;
+      proxy.$modal.msgSuccess("操作成功！");
+      getList();
+      cancel();
+    })
+    .finally(() => {
+      subloading.value = false;
+    });
+}
+
+//重置取消审核表单
+function reset() {
+  proxy.resetForm("formRef");
+  form.value = {
+    reason: undefined
+  };
+  subloading.value = false;
+}
+
+//重置通过表单
+function passReset() {
+  proxy.resetForm("formPassRef");
+  passForm.value = {
+    checkList: []
+  };
+  fileDataList.value = []
+}
+
+//取消审核不通过
+function cancel() {
+  if (subloading.value) return false;
+  reset();
+  open.value = false;
+}
+
+//取消审核通过
+function passCancel() {
+  if (passLoading.value) return false;
+  passReset()
+  openPass.value = false;
+}
+
+//全选类型
+function checkedTypeChange(val) {
+  checkedType.value?.length > 1 && checkedType.value.shift(); //单选
+  if (checkedType.value?.length === 0) {
+    //全不选
+    proxy.$refs["multipleTableRef"].clearSelection();
+    checkStatus.value[0].indeterminate = false;
+  } else {
+    caseList.value?.length > 0 &&
+      caseList.value.map((item) => {
+        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+      });
+  }
+  if (checkedType.value[0] == "搜索结果全选") {
+    checkStatus.value[0].indeterminate = false;
+    queryParams.value.allQuery = true;
+  } else {
+    queryParams.value.allQuery = false;
+  }
+}
+
+//选择列表
+function handleSelectionChange(selection) {
+  // ids.value = selection.map((item) => item.id);
+  // single.value = !(selection?.length > 0);
+  selectedArr.value = selection;
+
+  if (checkedType.value[0] != "搜索结果全选") {
+    if (selectedArr.value?.length == caseList.value?.length) {
+      checkedType.value[0] = "本页选中";
+    } else {
+      checkedType.value = [];
+    }
+    // checkStatus.value[0].indeterminate =
+    //   selectedArr.value?.length > 0 && selectedArr.value?.length < caseList.value?.length;
+  }
+}
+
+//表格行能否选择
+function checkSelectable() {
+  console.log(queryParams.value.allQuery)
+  if (queryParams.value.allQuery) {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+//分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案
+function allocationWayFor(row) {
+  return ["快速分案", "规则分案", "共债分案", "模板分案"][row.allocationWay];
+}
+
+//公司类型 0-委外机构，1-委内机构
+function categoryFor(row) {
+  return ["委外机构", "委内机构"][row.category];
+}
+
+//分案结果 0-成功，1-失败，2-部分成功
+function allocationUpshotFor(status) {
+  return ["成功", "失败", "部分成功"][status];
+}
+
+//下载失败结果
+function downFail(url) {
+  if (!url || url == "") {
+    proxy.$modal.msgWarning("暂无资料下载，请联系管理员～");
+    return false;
+  }
+  window.open(url);
+}
+
+//表格选中
+function selectTable() {
+  return new Promise((reslove, reject) => {
+    try {
+      caseList.value.map((item, index) => {
+        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+      });
+      reslove(true);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+watch(caseList, (newval, preval) => {
+  if (newval?.length > 0) {
+    //处理禁用表格复选框时无法选中的情况
+    if (queryParams.value.allQuery) {
+      queryParams.value.allQuery = false;
+      nextTick(() => {
+        selectTable()
+          .then((res) => { })
+          .finally(() => {
+            queryParams.value.allQuery = true;
+          });
+      });
+    } else {
+      // proxy.$refs["multipleTableRef"].toggleAllSelection();
+      nextTick(() => {
+        caseList.value?.forEach((item, index) => {
+          if (ids.value?.includes(item.id)) {
+            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+          }
+        });
+      })
+    }
+  }
+});
+
+watch([selectedArr, checkedType], (newval) => {
+  nextTick(() => {
+    let type = newval[1][0];
+    let select = newval[0];
+    let pageIds = select.map((item) => item.id).filter((item => item));
+    //添加选择的数据
+    let caseTableIds = caseList.value.map(item => item.id)
+    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
+    ids.value = [...new Set([...ids.value, ...pageIds])];
+    single.value = !(ids.value?.length > 0);
+    if (type === "本页选中" || ids.value?.length > 0) {
+      statistics.value.caseNum = ids.value?.length;
+    } else if (type === "搜索结果全选") {
+      statistics.value.caseNum = total.value;
+    } else {
+      statistics.value = {
+        caseNum: 0,
+      };
+    }
+  });
+});
+</script>
+
+<style lang="scss" scoped>
+:deep(.el-table__header-wrapper .el-checkbox) {
+  display: none;
+}
+
+.handle-div {
+  position: relative;
+  display: flex;
+  height: 32px;
+}
+
+.text-flex {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.text-flex .text-danger {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
+}
+
+:deep(.el-table__header-wrapper .el-checkbox) {
+  display: none;
+}
+
+.form-content {
+  overflow: hidden;
+}
+
+.h-50 {
+  height: 50px;
+}
+
+.h-auto {
+  height: auto !important;
+}
+
+.preview-link {
+  word-break: break-all;
+}
+
+.pass-label {
+  width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>

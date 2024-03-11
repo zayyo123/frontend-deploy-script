@@ -1,8 +1,8 @@
 <template>
   <div class="login">
-    <div class="login-icon">
+    <!-- <div class="login-icon">
       <img src="../assets/images/login-icon.png" />
-    </div>
+    </div> -->
     <div class="login-img">
       <img src="../assets/images/login-img.png" />
     </div>
@@ -13,7 +13,7 @@
       :rules="loginRules"
       class="login-form"
     >
-      <h3 class="title">海徳资产管理系统</h3>
+      <h3 class="title">资产管理系统</h3>
       <el-form-item prop="username">
         <el-input
           v-model="loginForm.username"
@@ -162,7 +162,7 @@
     <div class="el-login-footer">
       <span>为了更好的网站体验，建议您使用谷歌、火狐、360极速模式等高版本的浏览器</span>
       <span
-        >© 海徳资产管理有限公司|藏ICP备2023000605号 客服电话：400 0000 0567
+        >© 深圳市债卫士信息科技有限公司|粤ICP备18144451号 客服电话：400 0000 0567
       </span>
     </div>
     <!-- 合规宣导 -->

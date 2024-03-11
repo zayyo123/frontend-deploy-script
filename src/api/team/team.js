@@ -89,7 +89,7 @@ export function updateTargets(data) {
 //获取机构信息
 export function teamInfo(id) {
   return request({
-    url: '/team/create/selectOne/'+id,
+    url: '/team/create/selectOne/' + id,
     method: 'get'
   })
 }
@@ -115,7 +115,7 @@ export function addTeamFiles(data) {
 //删除机构文件信息
 export function deleteTeamFile(id) {
   return request({
-    url: '/team/file/delete/'+id,
+    url: '/team/file/delete/' + id,
     method: 'put'
   })
 }
@@ -132,7 +132,7 @@ export function editLabel(data) {
 //获取机构安全设置信息
 export function teamSafeInfo(id) {
   return request({
-    url: '/team/create/selectId/'+id,
+    url: '/team/create/selectId/' + id,
     method: 'get',
   })
 }
@@ -232,7 +232,7 @@ export function deleteWhite(data) {
   return request({
     url: '/team/create/deleteWhite',
     method: 'put',
-    data:data
+    data: data
   })
 }
 
@@ -249,6 +249,15 @@ export function updateListWhiteState(data) {
 export function OrganizationType(query) {
   return request({
     url: '/team/create/OrganizationType',
+    method: 'get',
+    params: query
+  })
+}
+
+//获取导出设置列表
+export function getTeamExportList(query) {
+  return request({
+    url: '/team/create/getTeamExportList',
     method: 'get',
     params: query
   })

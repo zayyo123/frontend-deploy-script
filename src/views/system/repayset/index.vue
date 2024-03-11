@@ -111,7 +111,11 @@ const { form, rules } = toRefs(data);
 //获取列表
 function getList() {
   loading.value = true;
-  repaysetList()
+  let req = {
+    pageNum:pageNum.value,
+    pageSize:pageSize.value
+  }
+  repaysetList(req)
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;

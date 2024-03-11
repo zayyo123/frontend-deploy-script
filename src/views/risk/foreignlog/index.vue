@@ -56,7 +56,7 @@
     </el-tabs>
 
     <el-table v-loading="loading" :data="dataList">
-      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[0].visible" />
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[1].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[12].visible" />
       <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[2].visible" />

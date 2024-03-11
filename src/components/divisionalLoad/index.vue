@@ -81,7 +81,7 @@ defineExpose({ pollTime })
 
     .color-progress {
       height: 8px;
-      background-color: #409eff;
+      background-color: var(--theme);
     }
   }
 
@@ -95,7 +95,7 @@ defineExpose({ pollTime })
   text-align: center;
   font-size: 18px;
   margin-top: 20px;
-  color: #409eff;
+  color: var(--theme);
 }
 
 .progress-second-tips {

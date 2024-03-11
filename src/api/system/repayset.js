@@ -1,10 +1,11 @@
 import request from '@/utils/request'
 
 // 查询角色列表
-export function repaysetList() {
+export function repaysetList(query) {
   return request({
     url: '/caseManage/setup/repayment/list',
-    method: 'get'
+    method: 'get',
+    params:query
   })
 }
 

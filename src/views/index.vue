@@ -44,15 +44,16 @@
                   v-if="
                     dataList.residualDebtTotalAsset && dataList.recoveryTotalTotalAsset
                   "
-                  :schedule="
-                    numFilter(
+                  :schedule="parseFloat(
+                  numFilter(
                       (dataList.recoveryTotalTotalAsset /
                         (dataList.residualDebtTotalAsset + dataList.recoveryBelonged)) *
                         100
                     )
+                  )
                   "
                 />
-                <progressBar v-else :schedule="0" />
+                <progressBar v-else :schedule= 0 />
               </div>
               <div class="over-box-data-table">
                 <table>
@@ -170,11 +171,11 @@ import {
 import { numFilter, bankNumFilter } from "@/utils/common.js";
 import * as echarts from "echarts";
 import progressBar from "@/components/ProgressBar/index.vue";
-import assetDimensionVue from "../views/report/dataOverview/page/assetDimension.vue";
-import institutionalVue from "../views/report/dataOverview/page/institutional.vue";
-import timeDimensionVue from "../views/report/dataOverview/page/timeDimension.vue";
-import incomeDimensionVue from "../views/report/dataOverview/page/incomeDimension.vue";
-import assestChartsVue from "../views/report/dataOverview//components/assestCharts.vue";
+import assetDimensionVue from "../views/analyse/dataOverview/page/assetDimension.vue";
+import institutionalVue from "../views/analyse/dataOverview/page/institutional.vue";
+import timeDimensionVue from "../views/analyse/dataOverview/page/timeDimension.vue";
+import incomeDimensionVue from "../views/analyse/dataOverview/page/incomeDimension.vue";
+import assestChartsVue from "../views/analyse/dataOverview//components/assestCharts.vue";
 import { checkPermi } from "@/utils/permission";
 
 function goTarget(url) {
@@ -323,7 +324,7 @@ onMounted(() => {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #409eff;
+    background-color: var(--theme);
     margin: 0px 10px 0px 20px;
   }
 }
@@ -349,7 +350,7 @@ onMounted(() => {
       line-height: 60px;
       span {
         padding-left: 10px;
-        border-left: 4px solid #409eff;
+        border-left: 4px solid var(--theme);
       }
     }
     &-content {
@@ -391,7 +392,7 @@ onMounted(() => {
                 color: #909399;
                 font-weight: 400;
                 text-align: center;
-                color: #409eff;
+                color: var(--theme);
               }
               tr > td:last-child {
                 border-right: none;
@@ -409,7 +410,7 @@ onMounted(() => {
             line-height: 40px;
             span {
               font-size: 18px;
-              color: #409eff;
+              color: var(--theme);
             }
           }
           .tooltip-item::before {
@@ -422,7 +423,7 @@ onMounted(() => {
             margin-right: 10px;
           }
           .tooltip-item:nth-of-type(1)::before {
-            background-color: #409eff;
+            background-color: var(--theme);
           }
         }
       }

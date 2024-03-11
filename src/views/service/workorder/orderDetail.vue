@@ -439,7 +439,7 @@ const toBack = () => {
 :deep(.el-form-item__label) {
   font-size: 14px;
   font-weight: bold;
-  color: #326fea;
+  color: var(--theme);
 }
 
 .follow-warp {
@@ -467,7 +467,7 @@ const toBack = () => {
     .spot {
       width: 13px;
       height: 13px;
-      background: #326fea;
+      background: var(--theme);
       border: 2px solid #ffffff;
       border-radius: 50%;
     }
@@ -497,7 +497,7 @@ const toBack = () => {
         display: inline-block;
         width: 9px;
         height: 9px;
-        border: 2px solid #326fea;
+        border: 2px solid var(--theme);
         border-radius: 50%;
       }
     }
@@ -509,7 +509,7 @@ const toBack = () => {
       padding: 15px;
       background: rgba(64, 158, 255, 0.05);
       border-radius: 0px 0px 0px 0px;
-      border: 1px solid #326fea;
+      border: 1px solid var(--theme);
       margin-bottom: 20px;
       .text {
         margin-top: 16px;

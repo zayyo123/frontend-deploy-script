@@ -30,7 +30,7 @@
             </el-checkbox-group>
         </div>
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+            <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
             <el-table-column align="center" label="序号" prop="userId" />
             <el-table-column align="center" label="借款人" prop="borrowerName" />
             <el-table-column align="center" label="证件号码" prop="idNumber" />

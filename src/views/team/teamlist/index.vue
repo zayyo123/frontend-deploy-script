@@ -101,8 +101,8 @@
 
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @select="handleSelect"
       @select-all="handleSelectAll">
-      <el-table-column type="selection" width="50" align="center" />
-      <el-table-column label="机构ID" align="center" key="id" prop="id" show-overflow-tooltip v-if="columns[0].visible" />
+      <el-table-column type="selection" width="30" align="right" />
+      <el-table-column label="机构ID" align="left" key="id" prop="id" show-overflow-tooltip v-if="columns[0].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[1].visible" />
       <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[2].visible" />
       <el-table-column label="登录账号" align="center" key="account" prop="account" v-if="columns[3].visible" />

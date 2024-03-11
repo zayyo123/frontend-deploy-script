@@ -318,3 +318,16 @@ export async function antiShake(fn) {
     return false;
   }
 }
+// 格式化多选字段
+export function formatMultipleField(form, multipleField) {
+  const reqForm = JSON.parse(JSON.stringify(form))
+  if (multipleField.length == 0) {
+    return reqForm
+  }
+  for (const key in reqForm) {
+    if (Object.hasOwnProperty.call(reqForm, key) && multipleField.includes(key)) {
+      reqForm[key] = String(reqForm[key])
+    }
+  }
+  return reqForm
+}

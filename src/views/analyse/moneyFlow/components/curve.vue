@@ -38,7 +38,6 @@ const props = defineProps({
 //定义高度
 const curveHeight = ref(700);
 
-
 //获取数据
 function getList(){
   loading.value = true;

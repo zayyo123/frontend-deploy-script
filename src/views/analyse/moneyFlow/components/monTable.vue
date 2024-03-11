@@ -80,37 +80,7 @@ function openBelong(){
   }else{
     proxy.$modal.msgWarning("您没有回款归属详情页面权限，请联系管理员设置！");
   }
-  
 }
-
-//获取权限菜单
-function getTree() {
-  transferorQuery()
-    .then((res) => {
-      let checkNodeList = [];
-      res.data.forEach((item, index) => {
-        let obj = {
-          id: item.ownId,
-          ownName: item.ownName,
-          cheched: true,
-          list: [],
-        };
-        let banNum = JSON.parse(JSON.stringify(item.list));
-        banNum.forEach((v) => {
-          let banList = {
-            id: v,
-            ownName: v,
-            category: item.ownName,
-          };
-          obj.list.push(banList);
-        });
-        checkNodeList.push(obj);
-      });
-      getList(checkNodeList)
-    })
-    .catch(() => {});
-}
-getTree();
 
 //获取数据
 function getList(checkNodeList) {
@@ -152,6 +122,35 @@ function getList(checkNodeList) {
       loading.value = false;
     });
 }
+
+//获取权限菜单
+function getTree() {
+  transferorQuery()
+    .then((res) => {
+      let checkNodeList = [];
+      res.data.forEach((item, index) => {
+        let obj = {
+          id: item.ownId,
+          ownName: item.ownName,
+          cheched: true,
+          list: [],
+        };
+        let banNum = JSON.parse(JSON.stringify(item.list));
+        banNum.forEach((v) => {
+          let banList = {
+            id: v,
+            ownName: v,
+            category: item.ownName,
+          };
+          obj.list.push(banList);
+        });
+        checkNodeList.push(obj);
+      });
+      getList(checkNodeList)
+    })
+    .catch(() => {});
+}
+getTree();
 
 function getPage(){
   getList(props.query.checkNodeList)
@@ -230,7 +229,7 @@ defineExpose({
     font-size: 18px;
     font-weight: 700;
     margin: 20px 0px;
-    border-left: 4px solid #409eff;
+    border-left: 4px solid var(--theme);
     padding-left: 20px;
   }
 }

@@ -43,7 +43,7 @@ function zeroizeTwo(num) {
     font-size: 22px;
     height: 50px;
     span {
-      color: #409eff;
+      color: var(--theme);
     }
   }
   .sub-content {
@@ -61,7 +61,7 @@ function zeroizeTwo(num) {
     .sub-pro {
       height: 20px;
       position: absolute;
-      background-color: #409eff;
+      background-color: var(--theme);
     }
   }
 }

@@ -204,7 +204,7 @@ checkPower()
   font-size: 18px;
   font-weight: 700;
   margin: 20px 0px;
-  border-left: 4px solid #409eff;
+  border-left: 4px solid var(--theme);
   padding-left: 20px;
 }
 

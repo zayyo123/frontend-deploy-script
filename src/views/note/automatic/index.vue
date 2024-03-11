@@ -182,7 +182,7 @@ function resetQuery() {
 <style lang="scss" scoped>
 .hint-item {
   font-size: 18px;
-  color: #409eff;
+  color: var(--theme);
   cursor: pointer;
   margin-left: 10px;
 }

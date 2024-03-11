@@ -114,5 +114,9 @@ export default {
   // 关闭遮罩层
   closeLoading() {
     loadingInstance.close();
+  },
+  // 关闭提示
+  ClosePrompt(){
+    ElMessage.closeAll()
   }
 }

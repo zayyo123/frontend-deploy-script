@@ -139,7 +139,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'addproduct/:ownerId*',
-        component: () => import('@/views/assets/assetside/addproduct'),
+        component: () => import('@/views/assets/assetSide/addProduct'),
         name: 'AddProduct',
         meta: { title: '创建产品' }
       }
@@ -217,7 +217,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'editProduct/:proId(\\d+)',
-        component: () => import('@/views/assets/assetside/editproduct'),
+        component: () => import('@/views/assets/assetSide/editProduct'),
         name: 'EditProduct',
         meta: { title: '编辑产品' }
       }
@@ -282,7 +282,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'handeloftenTpl',
-        component: () => import('@/views/assets/oftentpl/handeloftenTpl'),
+        component: () => import('@/views/assets/oftenTpl/handeloftenTpl'),
         name: 'HandeloftenTpl',
         meta: { title: '模板添加/编辑', activeMenu: '/assets/oftentpl' }
       }
@@ -576,6 +576,20 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/risk/calllog-details',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'caseDetails/:caseId(\\d+)',
+        component: () => import('@/views/caseDetails/index'),
+        name: 'riskCalllog',
+        meta: { title: '案件详情', activeMenu: '/risk/calllog' }
+      }
+
+    ]
+  },
+  {
     path: '/template',
     component: Layout,
     hidden: true,
@@ -586,18 +600,24 @@ export const constantRoutes = [
         name: 'addTemplate',
         meta: { title: '创建模板', activeMenu: '/system/templateIndex' }
       },
-    ]
-  },
-  {
-    path: '/template',
-    component: Layout,
-    hidden: true,
-    children: [
       {
         path: 'editTemplate/:id(\\d+)',
         component: () => import('@/views/system/template/page/addTemplate'),
         name: 'editTemplate',
         meta: { title: '编辑模板', activeMenu: '/system/templateIndex' }
+      },
+    ]
+  },
+  {
+    path: '/workExamine',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'policyName/:id(\\d+)',
+        component: () => import('@/views/workExamine/decisionService/page/strategyIndex'),
+        name: 'policyName',
+        meta: { title: '策略详情', activeMenu: '/workExamine/decisionService' }
       },
     ]
   },

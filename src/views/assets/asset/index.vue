@@ -3,13 +3,7 @@
     <el-row :gutter="20">
       <el-col :span="4" :xs="24">
         <div class="head-container">
-          <el-input
-            v-model="assetsName"
-            placeholder="请输入名称"
-            clearable
-            prefix-icon="Search"
-            style="margin-bottom: 20px"
-          >
+          <el-input v-model="assetsName" placeholder="请输入名称" clearable prefix-icon="Search" style="margin-bottom: 20px">
           </el-input>
         </div>
         <div class="head-container">
@@ -19,18 +13,9 @@
             </el-icon>
             <span class="ml5">全部</span>
           </div>
-          <el-tree
-            :data="assetsOptions"
-            :props="{ label: 'label', children: 'children' }"
-            :expand-on-click-node="false"
-            :filter-node-method="filterNode"
-            :current-node-key="currentKey"
-            node-key="id"
-            ref="assetsTreeRef"
-            highlight-current
-            @node-click="handleNodeClick"
-            @current-change="currentChange"
-          >
+          <el-tree :data="assetsOptions" :props="{ label: 'label', children: 'children' }" :expand-on-click-node="false"
+            :filter-node-method="filterNode" :current-node-key="currentKey" node-key="id" ref="assetsTreeRef"
+            highlight-current @node-click="handleNodeClick" @current-change="currentChange">
             <template #default="{ node }">
               <el-tooltip effect="light" :content="node.label" placement="right-start">
                 <span class="el-tree-node__label">{{ node.label }}</span>
@@ -41,35 +26,14 @@
       </el-col>
 
       <el-col :span="20" :xs="24">
-        <el-form
-          :model="queryParams"
-          class="form-content"
-          ref="queryRef"
-          :inline="true"
-          label-width="82px"
-        >
+        <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="82px">
           <el-form-item label="导入批次号" prop="batchNum">
-            <el-input
-              v-model="queryParams.batchNum"
-              placeholder="导入批次号"
-              clearable
-              style="width: 240px"
-              @keyup.enter="handleQuery"
-            />
+            <el-input v-model="queryParams.batchNum" placeholder="导入批次号" clearable style="width: 240px"
+              @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="资产包名称" prop="packageNameArr">
-            <el-select
-              v-model="packageNameArr"
-              placeholder="请输入或选择资产包名称"
-              clearable
-              filterable
-              :reserve-keyword="false"
-              multiple
-              collapse-tags
-              collapse-tags-tooltip
-              @change="changePackageName"
-              style="width: 240px"
-            >
+            <el-select v-model="packageNameArr" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+              multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
               <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
@@ -100,59 +64,27 @@
             </el-row>
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-              >搜索</el-button
-            >
+            <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
           </el-form-item>
         </el-form>
 
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button
-              v-hasPermi="['assets:asset:importcase']"
-              type="primary"
-              plain
-              icon="Plus"
-              :disabled="single || loading"
-              @click="toimportCase"
-              >导入案件</el-button
-            >
-            <el-button
-              v-hasPermi="['assets:asset:batchImportContacts']"
-              type="success"
-              plain
-              icon="Plus"
-              :disabled="single || loading"
-              @click="openImportContact"
-              >批量导入联系人</el-button
-            >
-            <el-button
-              v-hasPermi="['assets:asset:importRepayplan']"
-              type="danger"
-              plain
-              icon="Plus"
-              :disabled="single || loading"
-              @click="openPlanPay"
-              >导入还款计划</el-button
-            >
-            <el-button
-              v-hasPermi="['assets:asset:importUrgeReacord']"
-              type="info"
-              plain
-              icon="Plus"
-              :disabled="single || loading"
-              @click="openUrgeReacord"
-              >导入催记</el-button
-            >
+            <el-button v-hasPermi="['assets:asset:importcase']" type="primary" plain icon="Plus"
+              :disabled="single || loading" @click="toimportCase">导入案件</el-button>
+            <el-button v-hasPermi="['assets:asset:batchImportContacts']" type="success" plain icon="Plus"
+              :disabled="single || loading" @click="openImportContact">批量导入联系人</el-button>
+            <el-button v-hasPermi="['assets:asset:importRepayplan']" type="danger" plain icon="Plus"
+              :disabled="single || loading" @click="openPlanPay">导入还款计划</el-button>
+            <el-button v-hasPermi="['assets:asset:importUrgeReacord']" type="info" plain icon="Plus"
+              :disabled="single || loading" @click="openUrgeReacord">导入催记</el-button>
           </el-col>
         </el-row>
 
         <div class="text-flex mb5">
-          <span>剩余债权总额：</span
-          ><span class="text-danger mr10">{{ statistics.totalRemainingClaims }}</span
-          ><span>剩余债权本金：</span
-          ><span class="text-danger mr10">{{ statistics.residualDebtPrincipal }}</span>
+          <span>剩余债权总额：</span><span class="text-danger mr10">{{ statistics.totalRemainingClaims
+          }}</span><span>剩余债权本金：</span><span class="text-danger mr10">{{ statistics.residualDebtPrincipal }}</span>
           <span>案件数量：</span><span class="text-danger">{{ statistics.caseNum }}</span>
         </div>
 
@@ -170,55 +102,24 @@
                     </el-icon>
                     <div>
                       <p>
-                        导入案件前请先下载 【{{ selectedProduct.productName }}】 (<span
-                          class="text-danger"
-                          >点击左侧选择产品</span
-                        >)案件信息模板，
-                        <el-button
-                          type="primary"
-                          link
-                          @click="caseinfoTpl"
-                          :disabled="!selectedProduct.productName"
-                          style="text-decoration: underline"
-                        >
-                          点击下载案件信息模板</el-button
-                        >
+                        导入案件前请先下载 【{{ selectedProduct.productName }}】 (<span class="text-danger">点击左侧选择产品</span>)案件信息模板，
+                        <el-button type="primary" link @click="caseinfoTpl" :disabled="!selectedProduct.productName"
+                          style="text-decoration: underline">
+                          点击下载案件信息模板</el-button>
                         &nbsp;|&nbsp;
-                        <el-button
-                          type="primary"
-                          link
-                          @click="contactTplVertical"
+                        <el-button type="primary" link @click="contactTplVertical"
                           :disabled="!selectedProduct.productName"
-                          style="text-decoration: underline"
-                          >点击下载联系人竖向模板</el-button
-                        >
+                          style="text-decoration: underline">点击下载联系人竖向模板</el-button>
                         &nbsp;|&nbsp;
-                        <el-button
-                          type="primary"
-                          link
-                          @click="contactTplHorizontal"
+                        <el-button type="primary" link @click="contactTplHorizontal"
                           :disabled="!selectedProduct.productName"
-                          style="text-decoration: underline"
-                          >点击下载联系人横向模板</el-button
-                        >
+                          style="text-decoration: underline">点击下载联系人横向模板</el-button>
                         &nbsp;|&nbsp;
-                        <el-button
-                          type="primary"
-                          link
-                          @click="planPayBackTpl"
-                          :disabled="!selectedProduct.productName"
-                          style="text-decoration: underline"
-                          >点击下载导入还款计划模板</el-button
-                        >
+                        <el-button type="primary" link @click="planPayBackTpl" :disabled="!selectedProduct.productName"
+                          style="text-decoration: underline">点击下载导入还款计划模板</el-button>
                         &nbsp;|&nbsp;
-                        <el-button
-                          type="primary"
-                          link
-                          :disabled="!selectedProduct.productName"
-                          style="text-decoration: underline"
-                          @click="urgeRecordTpl"
-                          >点击下载导入催记模板</el-button
-                        >
+                        <el-button type="primary" link :disabled="!selectedProduct.productName"
+                          style="text-decoration: underline" @click="urgeRecordTpl">点击下载导入催记模板</el-button>
                       </p>
                     </div>
                   </div>
@@ -226,96 +127,31 @@
               </el-tooltip>
             </div>
           </el-col>
-          <right-toolbar
-            @queryTable="getList"
-            :columns="columns"
-            :types="[2, 3]"
-          ></right-toolbar>
+          <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
         </el-row>
 
         <el-table v-loading="loading" :data="dataList">
-          <!-- <el-table-column
-            label="ID"
-            prop="id"
-            key="id"
-            align="center"
-            v-if="columns[0].visible"
-          /> -->
-          <el-table-column
-            label="导入批次号"
-            prop="batchNum"
-            key="batchNum"
-            align="center"
-            :width="180"
-            v-if="columns[0].visible"
-          />
-          <el-table-column
-            label="资产包名称"
-            prop="packageName"
-            key="packageName"
-            align="center"
-            width="110px"
-            v-if="columns[1].visible"
-          />
-          <el-table-column
-            label="债权准入日期"
-            prop="creditorAccessDate"
-            key="creditorAccessDate"
-            align="center"
-            width="110px"
-            v-if="columns[2].visible"
-          />
-          <el-table-column
-            label="案件量"
-            prop="caseNumber"
-            key="caseNumber"
-            align="center"
-            v-if="columns[3].visible"
-          />
-          <el-table-column
-            label="债权总金额（元）"
-            prop="entrustMoneyTotal"
-            key="entrustMoneyTotal"
-            align="center"
-            width="120px"
-            v-if="columns[4].visible"
-          >
+          <el-table-column label="导入批次号" prop="batchNum" key="batchNum" align="center" :width="180"
+            v-if="columns[0].visible" />
+          <el-table-column label="资产包名称" prop="packageName" key="packageName" align="center" width="110px"
+            v-if="columns[1].visible" />
+          <el-table-column label="债权准入日期" prop="creditorAccessDate" key="creditorAccessDate" align="center" width="110px"
+            v-if="columns[2].visible" />
+          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" />
+          <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" key="entrustMoneyTotal" align="center" width="120px"
+            v-if="columns[4].visible">
             <template #default="{ row }">
               {{ numFilter(row.entrustMoneyTotal || 0) }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="转让方"
-            prop="ownerName"
-            key="ownerName"
-            :width="180"
-            align="center"
-            v-if="columns[5].visible"
-          />
-          <el-table-column
-            label="收购成本（元）"
-            prop="acquisitionCosts"
-            key="acquisitionCosts"
-            align="center"
-            width="120px"
-            v-if="columns[6].visible"
-          />
-          <el-table-column
-            label="回款目标金额（元）"
-            prop="targetAmount"
-            key="targetAmount"
-            align="center"
-            width="145px"
-            v-if="columns[7].visible"
-          />
-          <el-table-column
-            label="回款目标周期"
-            prop="period"
-            key="period"
-            align="center"
-            width="180px"
-            v-if="columns[8].visible"
-          >
+          <el-table-column label="转让方" prop="ownerName" key="ownerName" :width="180" align="center"
+            v-if="columns[5].visible" />
+          <el-table-column label="收购成本（元）" prop="acquisitionCosts" key="acquisitionCosts" align="center" width="120px"
+            v-if="columns[6].visible" />
+          <el-table-column label="回款目标金额（元）" prop="targetAmount" key="targetAmount" align="center" width="145px"
+            v-if="columns[7].visible" />
+          <el-table-column label="回款目标周期" prop="period" key="period" align="center" width="180px"
+            v-if="columns[8].visible">
             <template #default="{ row }">
               <span>
                 {{ row.beginPeriod ? row.beginPeriod + " / " : "" }}
@@ -323,60 +159,20 @@
               </span>
             </template>
           </el-table-column>
-          <el-table-column
-            label="收购日期"
-            prop="acquisitionDate"
-            key="acquisitionDate"
-            align="center"
-            width="100px"
-            v-if="columns[9].visible"
-          />
-          <el-table-column
-            label="费率（%）"
-            prop="rate"
-            key="rate"
-            align="center"
-            width="100px"
-            v-if="columns[10].visible"
-          />
-          <el-table-column
-            label="预期收益（元）"
-            prop="expectedRevenue"
-            key="expectedRevenue"
-            align="center"
-            width="120px"
-            v-if="columns[11].visible"
-          />
-          <el-table-column
-            label="操作人"
-            prop="createBy"
-            key="createBy"
-            align="center"
-            v-if="columns[12].visible"
-          />
-          <el-table-column
-            label="操作时间"
-            prop="updateTime"
-            key="updateTime"
-            align="center"
-            width="200px"
-            v-if="columns[13].visible"
-          />
+          <el-table-column label="收购日期" prop="acquisitionDate" key="acquisitionDate" align="center" width="100px"
+            v-if="columns[9].visible" />
+          <el-table-column label="费率（%）" prop="rate" key="rate" align="center" width="100px" v-if="columns[10].visible" />
+          <el-table-column label="预期收益（元）" prop="expectedRevenue" key="expectedRevenue" align="center" width="120px"
+            v-if="columns[11].visible" />
+          <el-table-column label="操作人" prop="createBy" key="createBy" align="center" v-if="columns[12].visible" />
+          <el-table-column label="操作时间" prop="updateTime" key="updateTime" align="center" width="200px"
+            v-if="columns[13].visible" />
           <!--  0-导入中，1-导入成功，2-导入失败，3-部分成功 -->
-          <el-table-column
-            label="状态"
-            prop="importStartInfo"
-            key="importStartInfo"
-            align="center"
-            v-if="columns[14].visible"
-          />
+          <el-table-column label="状态" prop="importStartInfo" key="importStartInfo" align="center"
+            v-if="columns[14].visible" />
           <el-table-column label="操作" align="center" fixed="right">
             <template #default="scope">
-              <el-dropdown
-                v-if="scope.row.importStart != '0'"
-                trigger="hover"
-                @command="handlesCommand"
-              >
+              <el-dropdown v-if="scope.row.importStart != '0'" trigger="hover" @command="handlesCommand">
                 <span class="el-dropdown-link">
                   操作栏
                   <el-icon class="el-icon--right">
@@ -385,111 +181,45 @@
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:edit']) && scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openEditReacord }"
-                      >编辑</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:importUrgeReacord']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openUrgeReacord }"
-                      >导入催记</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:updateCase']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openUpdateCase }"
-                      >更新案件</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:downExisting']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: downExisting }"
-                      >现案件下载</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:downCasesSource']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: downCasesSource }"
-                      >案源下载</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="scope.row.importStart == '2' || scope.row.importStart == '3'"
-                      :command="{ data: scope.row, func: faliReason }"
-                      >失败原因</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:importcaseAgain']) &&
-                        scope.row.importStart != '1'
-                      "
-                      :command="{ data: scope.row, func: toimportCase }"
-                      >重新导入案件</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:importContacts']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openImportContact }"
-                      >导入联系人</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:importRepayplan']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openPlanPay }"
-                      >导入还款计划</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:reductionSet']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: openReduction }"
-                      >减免设置</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:entrustMoneySet']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row.id, func: openEntrustMoney }"
-                      >计息方式设置</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:toContractManage']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: toContractManage }"
-                      >合同管理</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="
-                        checkPermi(['assets:asset:downAllocatedHistory']) &&
-                        scope.row.importStart == '1'
-                      "
-                      :command="{ data: scope.row, func: downAllocatedHistory }"
-                      >分案历史</el-dropdown-item
-                    >
-                    <el-dropdown-item
-                      v-if="checkPermi(['assets:asset:del'])"
-                      :command="{ data: scope.row.id, func: delaset }"
-                      >删除</el-dropdown-item
-                    >
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:edit']) && scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openEditReacord }">编辑</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importUrgeReacord']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openUrgeReacord }">导入催记</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openUpdateCase }">更新案件</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: downExisting }">现案件下载</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:downCasesSource']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: downCasesSource }">案源下载</el-dropdown-item>
+                    <el-dropdown-item v-if="scope.row.importStart == '2' || scope.row.importStart == '3'"
+                      :command="{ data: scope.row, func: faliReason }">失败原因</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importcaseAgain']) &&
+                      scope.row.importStart != '1'
+                      " :command="{ data: scope.row, func: toimportCase }">重新导入案件</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importContacts']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openImportContact }">导入联系人</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openPlanPay }">导入还款计划</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openReduction }">减免设置</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row.id, func: openEntrustMoney }">计息方式设置</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:toContractManage']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: toContractManage }">合同管理</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:downAllocatedHistory']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: downAllocatedHistory }">分案历史</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:del'])"
+                      :command="{ data: scope.row.id, func: delaset }">删除</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -497,13 +227,8 @@
           </el-table-column>
         </el-table>
 
-        <pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize" @pagination="getList" />
       </el-col>
     </el-row>
     <!-- 减免设置 -->
@@ -513,11 +238,8 @@
     <entrustMoneyVue ref="entrustMoneyRef" />
 
     <!-- 导入联系人 -->
-    <importContactVue
-      ref="importContactRef"
-      @contactTplVertical="contactTplVertical"
-      @contactTplHorizontal="contactTplHorizontal"
-    />
+    <importContactVue ref="importContactRef" @contactTplVertical="contactTplVertical"
+      @contactTplHorizontal="contactTplHorizontal" />
 
     <editRecord ref="editRecordRef" @queryList="getList" />
     <!-- 导入还款计划 -->
@@ -545,7 +267,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 import { assetList, selectCount, deletedAset } from "@/api/assets/asset/asset";
 
 import { checkPermi } from "@/utils/permission";
-import { numFilter } from "@/utils/common";
+import { numFilter, blobToOriginalData } from "@/utils/common";
 
 const router = useRouter();
 const route = useRoute();
@@ -568,7 +290,7 @@ const data = reactive({
     caseNumber2: undefined,
     ownerId: undefined,
     productId: undefined,
-    packageNameArr:undefined,
+    packageNameArr: undefined,
   },
 });
 const backList = ref([]);
@@ -609,20 +331,33 @@ const columns = ref([
   { key: 14, label: `状态`, visible: true },
 ]);
 
+//获取列表
+function getList() {
+  loading.value = true;
+  assetList(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+  geStatistics();
+}
+
 //获取资产包
-function getPackList(){
-  getPackName().then(res =>{
+function getPackList() {
+  getPackName().then(res => {
     backList.value = res.data
   })
 }
 getPackList();
 
 //切换资产包
-function changePackageName(){
+function changePackageName() {
   queryParams.value.packageNameArr = packageNameArr.value?.toString()
 }
-
-
 
 //获取下拉树
 function getTreeselect() {
@@ -700,20 +435,6 @@ watch(assetsName, (val) => {
   proxy.$refs["assetsTreeRef"].filter(val);
 });
 
-//获取列表
-function getList() {
-  loading.value = true;
-  assetList(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-  geStatistics();
-}
 onMounted(() => {
   getTreeselect();
 });
@@ -832,21 +553,41 @@ function openUpdateCase(row) {
 }
 
 //现案件下载
-function downExisting(row) {
-  proxy.download(
+async function downExisting(row) {
+  const result = await proxy.download(
     "caseManage/case/download/existingCases",
     { id: row.id },
     `tpl_现案件${row.batchNum}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //案源下载
-function downCasesSource(row) {
-  proxy.download(
+async function downCasesSource(row) {
+  const result = await proxy.download(
     "caseManage/case/download/casesSource",
     { id: row.id },
     `tpl_案源${row.batchNum}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //失败原因
@@ -863,12 +604,21 @@ function toContractManage(row) {
 }
 
 //下载分案历史
-function downAllocatedHistory(row) {
-  proxy.download(
+async function downAllocatedHistory(row) {
+  const result = await proxy.download(
     "caseManage/case/download/allocatedHistory",
     { id: row.id },
     `tpl_分案历史${row.batchNum}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    console.error('转换出错：', error);
+  });
 }
 
 //打开导入联系人
@@ -920,15 +670,19 @@ function delaset(id) {
   justify-content: flex-start;
   cursor: pointer;
 }
+
 .form-content {
   overflow: hidden;
 }
+
 .h-50 {
   height: 50px;
 }
+
 .h-auto {
   height: auto !important;
 }
+
 .text-flex {
   display: inline-flex;
   align-items: center;
@@ -936,6 +690,7 @@ function delaset(id) {
   font-size: 14px;
   font-weight: 500;
 }
+
 .text-flex .text-danger {
   font-weight: 600;
   font-size: 16px;
@@ -954,16 +709,20 @@ function delaset(id) {
   justify-content: flex-start;
   font-size: 14px;
 }
+
 .info-tip {
   border: unset;
+
   span.text-primary {
     cursor: pointer;
     text-decoration: underline;
   }
 }
+
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }
+
 :deep(.el-tree-node__label) {
   width: 100%;
   overflow: hidden;

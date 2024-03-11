@@ -132,12 +132,12 @@
 .wcc-el-steps .el-step__head.is-process,
 .wcc-el-steps .el-step__head.is-finish {
   color: #ffffff;
-  border-color: #326fea;
+  border-color: var(--theme);
 }
 
 .wcc-el-steps .el-step__head.is-process .el-step__icon,
 .wcc-el-steps .el-step__head.is-finish .el-step__icon {
-  background-color: #326fea;
+  background-color: var(--theme);
 }
 
 .wcc-el-steps .el-step.is-center .el-step__line {
@@ -146,7 +146,7 @@
 }
 
 .wcc-el-steps .el-step__head.is-finish .el-step__line {
-  background-color: #326fea;
+  background-color: var(--theme);
 }
 .wcc-el-steps .el-step__head .el-step__line-inner{
   border-color: unset;

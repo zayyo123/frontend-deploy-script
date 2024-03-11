@@ -42,7 +42,7 @@
         <div class="table-area">
             <!--   @selection-change="handleSelectionChange" -->
             <el-table v-loading="loading" lazy ref="multipleTableRef" :data="dataList">
-                <!-- <el-table-column type="selection" width="50" align="center" /> -->
+                <!-- <el-table-column type="selection" width="30" align="right" /> -->
                 <el-table-column show-overflow-tooltip v-if="columns[0].visible" width="100" align="center" label="案件ID"
                     prop="caseId" />
                 <el-table-column show-overflow-tooltip v-if="columns[1].visible" align="center" label="借款人"

@@ -38,7 +38,7 @@
 
         <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @select="handleSelect"
           @select-all="handleSelectAll">
-          <el-table-column type="selection" width="50" align="center" />
+          <el-table-column type="selection" width="30" align="right" />
           <el-table-column label="标题内容" align="center" key="messageTitle" prop="messageTitle" show-overflow-tooltip>
             <template #default="{ row }">
               <div class="flex">

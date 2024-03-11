@@ -11,6 +11,7 @@
         <el-select
           v-model="form.smsType"
           placeholder="请选择模板类型"
+          :disabled="exType == 0 ? false : true"
           clearable
           filterable
           :reserve-keyword="false"
@@ -298,7 +299,7 @@ defineExpose({
     width: 100%;
     height: 35px;
     margin-bottom: 10px;
-    background-color: #409eff;
+    background-color: var(--theme);
     color: #fff;
     text-align: center;
     border-radius: 4px;

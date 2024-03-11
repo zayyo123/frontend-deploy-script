@@ -84,6 +84,8 @@ import originElementPlus from 'element-plus/theme-chalk/index.css'
 import axios from 'axios'
 import { ElLoading, ElMessage } from 'element-plus'
 import { useDynamicTitle } from '@/utils/dynamicTitle'
+import {handleThemeStyle} from "../../../utils/theme";
+import {watchEffect} from "vue";
 
 const { proxy } = getCurrentInstance();
 const store = useStore();
@@ -155,7 +157,13 @@ function themeChange(val) {
     value: val
   })
   theme.value = val;
+  handleThemeStyle(val)
 }
+// 设置全局主题颜色变量
+watchEffect(()=>{
+  document.documentElement.style.setProperty('--theme', theme.value)
+  handleThemeStyle(theme.value)
+})
 function handleTheme(val) {
   store.dispatch('settings/changeSetting', {
     key: 'sideTheme',

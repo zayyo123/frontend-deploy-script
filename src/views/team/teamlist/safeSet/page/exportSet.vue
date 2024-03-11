@@ -6,34 +6,32 @@
   </div>
   <el-row class="mt10" v-if="state.exportSettingStatus == 1">
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" class="mt20">
-      <el-table-column label="菜单" align="center" key="menu" prop="menu" :width="120" />
-      <el-table-column label="类型" align="center" key="type" prop="type" :width="120" />
-      <el-table-column label="状态" align="center" key="exportStatus">
-        <template #default="scope">
-          <el-switch class="myswitch" v-model="scope.row.exportStatus" :active-value="1" :inactive-value="0"
-            active-color="#2ECC71" active-text="开" inactive-text="关" @change="stateChange(scope.row)"></el-switch>
+      <el-table-column label="菜单" align="center" key="menuName" prop="menuName" />
+      <el-table-column label="功能按钮" align="center" key="buttonName" prop="buttonName" />
+      <el-table-column label="状态" align="center">
+        <template #default="{ row }">
+          <el-switch class="myswitch" v-model="row.exportStatus" :active-value="1" :inactive-value="0"
+            active-color="#2ECC71" active-text="开" inactive-text="关" @change="stateChange(row)" />
         </template>
       </el-table-column>
+      <el-table-column label="说明" align="center" key="remark" prop="remark" />
     </el-table>
   </el-row>
 </template>
 
 <script setup>
-import { changeSafeStatus, editMenuStatus } from "@/api/team/team";
+import { changeSafeStatus, editMenuStatus, getTeamExportList } from "@/api/team/team";
 const { proxy } = getCurrentInstance();
 const state = inject("state");
-const teamExport = inject("teamExport");
 const getTeamSafe = inject("getTeamSafe", Function, true);
 const route = useRoute();
-const dataList = ref([
-  { id: route.params.teamId, menu: "案件管理", type: "自定义数据", exportStatus: 0 }
-]);
+const dataList = ref([]);
 const loading = ref(false);
 
 function change() {
   changeSafeStatus(state.value)
     .then(() => {
-      if (state.exportSettingStatus == 1) {
+      if (state.value.exportSettingStatus == 1) {
         getList()
       }
     })
@@ -43,40 +41,29 @@ function change() {
 }
 
 //获取导出信息
-getList()
 function getList() {
-  loading.value = true;
-  // getDownloadMenu().then((res) =>{
-  dataList.value[0].exportStatus = teamExport.value?.exportStatus || 0;
-  loading.value = false;
-  // }).catch((err) =>{
-  //     loading.value = false;
-  // })
+  loading.value = true
+  const reqForm = { teamId: route.params.teamId }
+  getTeamExportList(reqForm).then(res => {
+    dataList.value = res.rows
+  }).finally(() => loading.value = false)
 }
 
 //状态修改
 function stateChange(row) {
   loading.value = true;
-  let req = {
-    id: row.id,
-    exportStatus: row.exportStatus
-  }
-  editMenuStatus(req)
-    .then((res) => {
-      proxy.$modal.msgSuccess("修改成功");
-    })
-    .finally(() => {
-      loading.value = false;
-      getTeamSafe().then(()=>{
-        getList();
-      })
-    }).catch(() => {
-      row.exportStatus = row.exportStatus == 1 ? 0 : 1
-    });
+  let req = { id: row.id, exportStatus: row.exportStatus }
+  editMenuStatus(req).then((res) => {
+    loading.value = false;
+    proxy.$modal.msgSuccess("修改成功");
+  }).catch(() => {
+    loading.value = false;
+    row.exportStatus = row.exportStatus == 1 ? 0 : 1
+  });
 }
 
 onMounted(() => {
-  if (state.exportSettingStatus == 1) {
+  if (state.value.exportSettingStatus == 1) {
     getList()
   }
 })

@@ -1,1 +1,1 @@
-var s="/assets/minus-circle.93f15ec9.svg";export{s as default};
+var s="/assets/minus-circle1.93f15ec9.svg";export{s as default};

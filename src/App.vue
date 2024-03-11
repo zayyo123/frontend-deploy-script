@@ -6,6 +6,9 @@
 <script setup>
 import { getToken } from "@/utils/auth";
 import { getPageLimit } from "@/api/system/legal/pageLimit";
+import {nextTick} from "vue";
+import {handleThemeStyle} from "./utils/theme";
+const store = useStore();
 
 onMounted(() => {
   if (getToken()) {
@@ -20,6 +23,10 @@ onMounted(() => {
       }
     });
   }
+  // 初始化主题样式
+  nextTick(()=>{
+    handleThemeStyle(store.state.settings.theme);
+  })
 });
 </script>
 <style>

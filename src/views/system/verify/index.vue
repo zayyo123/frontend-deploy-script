@@ -396,7 +396,7 @@ function cancel() {
   text-align: center;
   line-height: 30px;
   border-radius: 50%;
-  background: #409eff;
+  background: var(--theme);
 }
 
 .item-tit {
@@ -405,7 +405,7 @@ function cancel() {
 }
 .item-content {
   font-size: 12px;
-  color: #409eff;
+  color: var(--theme);
 }
 .dispostWin .item-line {
   margin-bottom: 60px;

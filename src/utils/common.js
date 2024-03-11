@@ -1,3 +1,5 @@
+import Fingerprint2 from "fingerprintjs2"
+import mymessage from "@/plugins/modal";
 /*
 * 全局公共方法
 */
@@ -95,4 +97,154 @@ export function formatTime(time, type = 0) {
   const m2 = String(date.getMinutes()).padStart(2, '0')
   const s = String(date.getSeconds()).padStart(2, '0')
   return type == 0 ? `${y}-${m1}-${d} ${h}:${m2}:${s}` : `${y}-${m1}-${d}`
+}
+
+// 获取浏览指纹
+export function getFingerprint() {
+  return new Promise((reslove, reject) => {
+    const createFingerprint = () => {
+      const compData = {
+        values: undefined,
+        murmur: undefined,
+      }
+      Fingerprint2.get((components) => {
+        compData.values = components.map(component => component.value) // 配置的值的数组
+        compData.murmur = Fingerprint2.x64hash128(compData.values.join(""), 31).toUpperCase() // 生成浏览器指纹
+        compData.murmur = compData.murmur + "C"
+        reslove(compData)
+      })
+    }
+    if (window.requestIdleCallback) {
+      requestIdleCallback(() => {
+        createFingerprint()
+      })
+    } else {
+      setTimeout(() => {
+        createFingerprint()
+      }, 600)
+    }
+  })
+}
+
+// 获取网络IP地址
+export function getIpAddress(timeout = 1000) {
+
+  const ipv4Regex =
+      /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
+
+  const ipv6Regex = /\b(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}\b/i;
+
+  // prettier-ignore
+  // @ts-expect-error
+  globalThis.RTCPeerConnection = window.RTCPeerConnection || window.mozRTCPeerConnection || window.webkitRTCPeerConnection
+  const ipSet = new Set();
+
+  const onicecandidate = (ice) => {
+    const candidate = ice?.candidate?.candidate;
+    if (candidate) {
+      for (const regex of [ipv4Regex, ipv6Regex]) {
+        const [ip] = candidate.match(regex) ?? [];
+        if (ip) {
+          ipSet.add(ip);
+        }
+      }
+    }
+  };
+
+  return new Promise((resolve, reject) => {
+    const conn = new globalThis.RTCPeerConnection({
+      iceServers: [
+        {
+          urls: 'stun:stun.l.google.com:19302',
+        },
+      ],
+    });
+    conn.addEventListener('icecandidate', onicecandidate);
+    conn.createDataChannel('');
+    conn.createOffer().then((offer) => conn.setLocalDescription(offer), reject);
+
+    setTimeout(() => {
+      try {
+        conn.removeEventListener('icecandidate', onicecandidate);
+        conn.close();
+      } catch {
+        // ignore
+      }
+
+      resolve([...ipSet]);
+    }, timeout);
+  });
+}
+
+// 判断是否为内网IP
+export function findPrivateIP(ipArray) {
+  // IPv4 内网地址范围
+  const privateIPv4Ranges = [
+    ['10.0.0.0', '10.255.255.255'],
+    ['172.16.0.0', '172.31.255.255'],
+    ['192.168.0.0', '192.168.255.255']
+  ];
+
+  // IPv6 内网地址范围
+  const privateIPv6Range = /^(?:fd[0-9a-f]{2}:){3}[0-9a-f]{1,4}$/i;
+
+  // 检查是否在 IPv4 内网地址范围内
+  function isIPv4InRange(ip, start, end) {
+    const ipInt = ipToInt(ip);
+    const startInt = ipToInt(start);
+    const endInt = ipToInt(end);
+    return ipInt >= startInt && ipInt <= endInt;
+  }
+
+  // 将 IP 地址转换为整数
+  function ipToInt(ip) {
+    return ip.split('.').reduce((result, octet) => (result << 8) + parseInt(octet, 10), 0);
+  }
+
+  // 判断 IP 是否为内网 IP
+  function isPrivateIP(ip) {
+    if (ip.match(privateIPv6Range)) {
+      return true; // IPv6 内网地址
+    }
+
+    for (const [start, end] of privateIPv4Ranges) {
+      if (isIPv4InRange(ip, start, end)) {
+        return true; // IPv4 内网地址
+      }
+    }
+
+    return false; // 公网地址
+  }
+
+  // 遍历数组中的 IP 地址，找出内网 IP
+  for (const ip of ipArray) {
+    if (isPrivateIP(ip)) {
+      return ip; // 返回内网 IP
+    }
+  }
+
+  return null; // 没有找到内网 IP
+}
+
+// blob 转换为原始数据
+export function blobToOriginalData(blob) {
+  try {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const originalData = reader.result;
+        if(JSON.parse(originalData)){
+          if(JSON.parse(originalData).code == 200){
+            mymessage.ClosePrompt();
+            resolve(JSON.parse(originalData));
+          }
+          console.error(JSON.parse(originalData).deta);
+        }
+      };
+      reader.onerror = reject;
+      reader.readAsText(blob);
+    });
+  } catch (error) {
+    console.error(error);
+  }
 }

@@ -63,7 +63,7 @@
 </template>
 
 <script setup name="AddMesg">
-import myEditor from "@/components/myEditor";
+import myEditor from "@/components/MyEditor";
 import { addMessage, getMesgDetail, updatedMesg } from "@/api/message/sysMessage";
 
 const route = useRoute();

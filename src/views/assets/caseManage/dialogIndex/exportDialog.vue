@@ -1,48 +1,17 @@
 <template>
-  <el-dialog
-    :title="title"
-    v-model="open"
-    width="750px"
-    :before-close="cancel"
-    append-to-body
-  >
+  <el-dialog :title="title" v-model="open" width="750px" :before-close="cancel" append-to-body>
     <el-form :model="form" :rules="rules" ref="formRef" label-width="78px">
       <el-form-item v-if="exType == '3' || exType == '4'" label="批次号" prop="batchNum">
-        <el-select
-          v-model="form.batchNum"
-          placeholder="请选择批次号"
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in batchs"
-            :key="item"
-            :label="item"
-            :value="item"
-          ></el-option>
+        <el-select v-model="form.batchNum" placeholder="请选择批次号" style="width: 240px">
+          <el-option v-for="item in batchs" :key="item" :label="item" :value="item"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item
-        v-if="exType == '1' || exType == '4'"
-        label="催记日期"
-        prop="time"
-      >
-        <el-date-picker
-          v-model="form.time"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="YYYY-MM-DD"
-          style="width: 240px"
-        />
+      <el-form-item v-if="exType == '1' || exType == '4'" label="催记日期" prop="time">
+        <el-date-picker v-model="form.time" type="daterange" range-separator="-" start-placeholder="开始日期"
+          end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 240px" />
       </el-form-item>
       <el-form-item label="导出字段" prop="headers">
-        <el-checkbox
-          v-model="checkAll"
-          :indeterminate="isIndeterminate"
-          @change="handleCheckAllChange"
-          >全选</el-checkbox
-        >
+        <el-checkbox v-model="checkAll" :indeterminate="isIndeterminate" @change="handleCheckAllChange">全选</el-checkbox>
         <el-checkbox-group v-model="form.headers" @change="handleHeadChange">
           <el-row>
             <el-col :span="6" v-for="item in headerArr" :key="item">
@@ -67,6 +36,7 @@ import {
   getExportUrgeRecordHeaders,
   getCaseBatchNumOption,
 } from "@/api/assets/casemanage.js";
+import {blobToOriginalData} from "@/utils/common";
 const { proxy } = getCurrentInstance();
 
 const props = defineProps({
@@ -97,7 +67,7 @@ const rangfiles = [
 ];
 const data = reactive({
   form: {
-    time:[]
+    time: []
   },
   rules: {
     headers: [{ required: true, message: "请勾选导出字段", trigger: "blur" }],
@@ -166,55 +136,102 @@ function handleHeadChange(value) {
 }
 
 //导出案件
-function exportCase(req) {
+async function exportCase(req) {
   let data = {}
-  if(req.queryParams){
+  if (req.queryParams) {
     data.queryParam = req.queryParams,
-    data.headers = req.headers
-  }else{
+      data.headers = req.headers
+  } else {
     data = req
   }
-  proxy.downloadforjson(
+  const result = await proxy.downloadforjson(
     "caseManage/case/download/exportCase",
     { ...data },
     `案件数据_${new Date().getTime()}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+    open.value = false;
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //导出案件(批次)
-function exportCaseByBatchNum(req) {
-  proxy.downloadforjson(
+async function exportCaseByBatchNum(req) {
+  const result = await proxy.downloadforjson(
     "caseManage/case/download/exportCaseByBatchNum",
     { ...req },
     `案件数据(批次)_${new Date().getTime()}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+
+    open.value = false;
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //导出催记
-function exportUrgeRecord(req) {
-   let data = {}
-  if(req.queryParams){
+async function exportUrgeRecord(req) {
+  let data = {}
+  if (req.queryParams) {
     data.queryParam = req.queryParams,
-    data.headers = req.headers,
-    data.recordDate1 = req.recordDate1,
-    data.recordDate2 = req.recordDate2
-  }else{
+      data.headers = req.headers,
+      data.recordDate1 = req.recordDate1,
+      data.recordDate2 = req.recordDate2
+  } else {
     data = req
   }
-  proxy.downloadforjson(
+  const result = await proxy.downloadforjson(
     "caseManage/case/download/exportUrgeRecord",
     { ...data },
     `催记记录_${new Date().getTime()}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+
+    open.value = false;
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //导出催记(批次)
-function exportUrgeRecordByBatchNum(req) {
-  proxy.downloadforjson(
+async function exportUrgeRecordByBatchNum(req) {
+  const result = await proxy.downloadforjson(
     "caseManage/case/download/exportUrgeRecordByBatchNum",
     { ...req },
     `催记记录(批次)_${new Date().getTime()}.xlsx`
   );
+
+  blobToOriginalData(result).then(array => {
+
+    open.value = false;
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //提交导出
@@ -230,7 +247,7 @@ function submit() {
     if (valid) {
       if (form.value.time) {
         form.value.recordDate1 = form.value.time[0] + ' 00:00:00';
-        form.value.recordDate2 = form.value.time[1]  + ' 00:00:00';
+        form.value.recordDate2 = form.value.time[1] + ' 00:00:00';
       }
       reqs[exType.value](proxy.addFieldsRange(form.value, ["recordDate"]));
     }
@@ -247,7 +264,7 @@ function reset() {
     headers: undefined,
     recordDate: undefined,
     queryParam: undefined,
-    time:[]
+    time: []
   };
   checkAll.value = false;
   isIndeterminate.value = false;

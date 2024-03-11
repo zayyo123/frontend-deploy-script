@@ -569,7 +569,7 @@ defineExpose({
   position: relative;
   top: -48px;
   left: 170px;
-  color: #409eff;
+  color: var(--theme);
   font-size: 14px;
 }
 </style>

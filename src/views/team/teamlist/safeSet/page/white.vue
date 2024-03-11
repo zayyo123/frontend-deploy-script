@@ -85,7 +85,7 @@
         :data="whiteList"
         @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column type="selection" width="30" align="right" />
         <el-table-column
           label="公司名称"
           align="center"

@@ -73,7 +73,7 @@ const toBack = () => {
   padding: 20px;
   word-break: break-all;
   ::v-deep(a) {
-    color: #409eff;
+    color: var(--theme);
   }
 }
 </style>

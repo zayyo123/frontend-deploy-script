@@ -30,7 +30,7 @@
     </el-row>
 
     <el-table v-loading="loading" :data="dataList">
-      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[0].visible" />
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible" />
       <el-table-column label="资产批次号【转让方-产品类型】" align="center" key="batchNum" prop="batchNum" v-if="columns[1].visible">
         <template #default="{ row }">
           {{

@@ -49,7 +49,7 @@
       :data="dataList"
       @selection-change="handleSelectionChange"
     >
-      <el-table-column type="selection" width="50" align="center" />
+      <el-table-column type="selection" width="30" align="right" />
       <el-table-column
         label="所属公司"
         align="center"

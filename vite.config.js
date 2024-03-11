@@ -32,16 +32,16 @@ export default defineConfig(({ mode, command }) => {
     css: {
       postcss: {
         plugins: [
-            {
-              postcssPlugin: 'internal:charset-removal',
-              AtRule: {
-                charset: (atRule) => {
-                  if (atRule.name === 'charset') {
-                    atRule.remove();
-                  }
+          {
+            postcssPlugin: 'internal:charset-removal',
+            AtRule: {
+              charset: (atRule) => {
+                if (atRule.name === 'charset') {
+                  atRule.remove();
                 }
               }
             }
+          }
         ],
       },
     },
@@ -58,17 +58,15 @@ export default defineConfig(({ mode, command }) => {
       // https://cn.vitejs.dev/config/#resolve-extensions
       extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
     },
-	// vite 相关配置
+    // vite 相关配置
     server: {
       host: '0.0.0.0',
       port: 3000,
       open: true,
       proxy: {
-        // https://cn.vitejs.dev/config/#server-proxy
         '/dev-api': {
-          target: 'http://120.86.99.158:8080/', // 测试环境
+          target: 'https://assest.amcmj.com/prod-api/', // 测试环境
           // target: 'https://zc-prod.hdamc-npl.com/prod-api/', // 正式环境
-          //target: 'http://127.0.0.1:8080',
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         }

@@ -16,8 +16,6 @@ const LINE_COLOR = [
   '#DD3532', '#F85A90', '#70dfdf', '#BF43D5', '#7C50C9', '#5C6BC0', '#2565E2', '#409EFF', '#0dDBEA', '#149E91',
 '#1F9F25', '#79C027', '#B9D168', '#F1DC21', '#F2BD18', '#FD9000', '#D7562D', '#AD4927', '#FF5C1E','#ea7ccc'
 ];
-
-
 const props = defineProps({
   num: {
     type: Number,
@@ -36,8 +34,6 @@ const props = defineProps({
     required: true,
   }
 });
-
-
 //获取数据
 function getList(indexList){
   loading.value = true;

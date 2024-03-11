@@ -104,7 +104,7 @@
         <el-table v-loading="loading" ref="multipleTableRef" row-key="caseId" :data="caseList" lazy :key="keyStaus"
           :default-expand-all="false" @selection-change="handleSelectionChange"
           :tree-props="{ children: 'children', hasChildren: 'hasChildren' }" @expand-change="setChildren">
-          <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+          <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
             <template #default="scope">

@@ -482,11 +482,11 @@ const toBack = () => {
 .hint {
   color: #888888;
   .text-primary:hover {
-    color: #409eff;
+    color: var(--theme);
   }
 }
 .description {
-  color: #409eff;
+  color: var(--theme);
 }
 .step-item {
   width: 90%;
