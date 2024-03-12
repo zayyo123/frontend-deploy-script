@@ -147,7 +147,6 @@
         class="top-right-btn"
         style="right: 146px; top: -10px; display: none"
       >
-        <audio controls ref="audioVueRef" :src="videoUrl" />
       </div> -->
 
       <right-toolbar
@@ -289,7 +288,6 @@
 </template>
 
 <script setup name="Calllog">
-import audioVue from "@/components/audioVue/index.vue";
 import musicPlayer from "@/components/MusicPlay/musicPlayer";
 import {
   calllogs,
