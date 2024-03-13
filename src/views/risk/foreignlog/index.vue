@@ -126,35 +126,6 @@ const columns = ref([
   { key: 12, label: `证件类型`, visible: true },
 ]);
 
-//获取列表
-function getList() {
-  loading.value = true;
-  let query = JSON.parse(JSON.stringify(queryParams.value));
-  for (const key in query) {
-    if ((key == "outsourcingTeamId" || key == "productId") && query[key].length) {
-      var arr = [];
-      query[key].map((item) => {
-        arr.push(item.split(":")[1]);
-      });
-      query[key] = String(arr);
-    }
-    if (Array.isArray(query[key]) && !query[key].length) {
-      query[key] = undefined;
-    }
-  }
-  query.monitorState = activeTab.value == "全部" ? undefined : activeTab.value;
-  outsideList(query)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
-
-
 //获取机构名称
 function getTeamOptions(val) {
   if (!val) return;
@@ -193,6 +164,34 @@ function getproductOptions(val) {
       selectloading.value = false;
     });
 }
+
+//获取列表
+function getList() {
+  loading.value = true;
+  let query = JSON.parse(JSON.stringify(queryParams.value));
+  for (const key in query) {
+    if ((key == "outsourcingTeamId" || key == "productId") && query[key].length) {
+      var arr = [];
+      query[key].map((item) => {
+        arr.push(item.split(":")[1]);
+      });
+      query[key] = String(arr);
+    }
+    if (Array.isArray(query[key]) && !query[key].length) {
+      query[key] = undefined;
+    }
+  }
+  query.monitorState = activeTab.value == "全部" ? undefined : activeTab.value;
+  outsideList(query)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
 
 //tab
 function tabClick() {
