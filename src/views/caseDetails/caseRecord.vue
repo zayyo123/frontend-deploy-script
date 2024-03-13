@@ -2,7 +2,7 @@
   <div class="caseinfo-wrap">
     <div class="pd20">
       <el-radio-group v-model="recordtype" @change="tabChange()">
-        <el-radio-button label="0">调诉记录</el-radio-button>
+        <!-- <el-radio-button label="0">调诉记录</el-radio-button> -->
         <el-radio-button label="1">电调记录</el-radio-button>
         <el-radio-button label="2">催收记录</el-radio-button>
         <el-radio-button label="3">回款记录</el-radio-button>
@@ -20,7 +20,7 @@
     </div>
 
     <!-- 调诉记录 -->
-    <vTiaoJie v-show="recordtype == 0"  :dataList="result[0]"  :loading="loading" />
+    <!-- <vTiaoJie v-show="recordtype == 0"  :dataList="result[0]"  :loading="loading" /> -->
 
     <!-- 电调记录 -->
     <vPhoneUrge v-show="recordtype == 1" :dataList="result[1]" :loading="loading" />
@@ -117,7 +117,7 @@ function tabChange() {
   getList();
 }
 
-const recordtype = ref("0");
+const recordtype = ref("1");
 const apis = [
   getAppealRecord,
   getUrge,
