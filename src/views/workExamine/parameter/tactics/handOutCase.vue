@@ -276,7 +276,7 @@ const data = reactive({
     dataRulesList: [],
   },
   rules: {
-    strategyName: [{ required: true, message: "请填写策略名称", trigger: "blur" }],
+    strategyName: [{ required: true, message: proxy.pleaseInput('策略名称'), trigger: "blur" }],
   },
 });
 const deletedRules = ref([]);

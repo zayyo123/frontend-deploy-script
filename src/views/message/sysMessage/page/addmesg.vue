@@ -104,13 +104,13 @@ const data = reactive({
     noticeContent: undefined,
   },
   rules: {
-    noticeType: [{ required: true, message: "请选择消息类型", trigger: "change" }],
-    pushMode: [{ required: true, message: "请选择推送方式", trigger: "change" }],
+    noticeType: [{ required: true, message: proxy.pleaseSelect('消息类型'), trigger: "change" }],
+    pushMode: [{ required: true, message: proxy.pleaseSelect('推送方式'), trigger: "change" }],
     pushTime: [{ required: true, validator: validatePushtiem, trigger: "change" }],
-    pushCrowd: [{ required: true, message: "请选择推送人群", trigger: "change" }],
-    reminderModes: [{ required: true, message: "请选择提醒方式", trigger: "change" }],
-    noticeTitle: [{ required: true, message: "请输入消息标题", trigger: "blur" }],
-    noticeContent: [{ required: true, message: "请编辑消息内容", trigger: "blur" }],
+    pushCrowd: [{ required: true, message: proxy.pleaseSelect('推送人群'), trigger: "change" }],
+    reminderModes: [{ required: true, message: proxy.pleaseSelect('提醒方式'), trigger: "change" }],
+    noticeTitle: [{ required: true, message: proxy.pleaseInput('消息标题'), trigger: "blur" }],
+    noticeContent: [{ required: true, message:  proxy.pleaseInput('消息内容'), trigger: "blur" }],
   },
 });
 const uploadurl = ref(import.meta.env.VITE_APP_BASE_API + "/file/upload");

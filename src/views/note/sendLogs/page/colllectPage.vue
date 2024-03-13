@@ -153,7 +153,7 @@ const data = reactive({
       {
         required: false,
         pattern: /^[\u4E00-\u9FA5A-Za-z0-9]+$/,
-        message: "请输入文字、数字和字母",
+        message: proxy.pleaseInput('文字、数字和字母'),
         trigger: "blur",
       }
     ]

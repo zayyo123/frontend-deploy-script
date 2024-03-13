@@ -148,7 +148,7 @@ const open = ref(false);
 const data = reactive({
   form: {},
   rules: {
-    stayCaseDate: [{ required: true, message: "请选择留案时间！", trigger: "change" }],
+    stayCaseDate: [{ required: true, message: proxy.pleaseSelect('留案时间'), trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

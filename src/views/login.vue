@@ -197,11 +197,11 @@ const loginForm = ref({
 });
 
 const loginRules = {
-  username: [{ required: true, trigger: "blur", message: "请输入您的账号" }],
-  password: [{ required: true, trigger: "blur", message: "请输入您的密码" }],
-  code: [{ required: true, trigger: "change", message: "请输入验证码" }],
-  phonenumber: [{ required: true, trigger: "change", message: "请输入验证码" }],
-  smsCode: [{ required: true, trigger: "change", message: "请输入验证码" }],
+  username: [{ required: true, trigger: "blur", message:proxy.pleaseInput('您的账号')  }],
+  password: [{ required: true, trigger: "blur", message: proxy.pleaseInput('您的密码') }],
+  code: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
+  phonenumber: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
+  smsCode: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
 };
 
 const codeUrl = ref("");

@@ -42,7 +42,7 @@ const subloading = ref(false);
 const data = reactive({
   form: {},
   rules: {
-    cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
+    cooperation: [{ required: true, message:proxy.pleaseSelect('合作状态'), trigger: "change" }],
   },
 });
 

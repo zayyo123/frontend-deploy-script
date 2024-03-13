@@ -322,21 +322,20 @@ const data = reactive({
     teamType:undefined
   },
   rules: {
-    category: [{ required: true, message: "请选择机构类别", trigger: "blur" }],
-    cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
+    category: [{ required: true, message: proxy.pleaseSelect('机构类别'), trigger: "blur" }],
+    cname: [{ required: true, message:  proxy.pleaseInput('机构名称'), trigger: "blur" }],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
     machine: [{ required: true, validator: validateMachine, trigger: "blur" }],
-    numbers: [{ required: true, message: "请输入子账号个数", trigger: "blur" }],
+    numbers: [{ required: true, message: proxy.pleaseInput('子账号个数'), trigger: "blur" }],
     email: [{ required: true, validator: validateEmail, trigger: "blur" }],
-    cooperation: [{ required: true, message: "请选择合作状态", trigger: "blur" }],
-    // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }],
-    teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
-    loginId: [{ required: true, message: "请输入登录标识", trigger: "blur" }],
-    commissionRatio:[{ required: false, message: "请填入佣金比", trigger: "blur" },
+    cooperation: [{ required: true, message:proxy.pleaseSelect('合作状态'), trigger: "blur" }],
+    teamType: [{ required: true, message: proxy.pleaseSelect('机构类型'), trigger: "blur" }],
+    loginId: [{ required: true, message:  proxy.pleaseInput('登录标识'), trigger: "blur" }],
+    commissionRatio:[{ required: false, message: proxy.pleaseInput('佣金比'), trigger: "blur" },
       {
         pattern: /[?!^0-9]/,
-        message: "请输入数字",
+        message:proxy.pleaseInput('数字') ,
         trigger: "blur",
       }],
   },
@@ -383,7 +382,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     return false;
   }
 };
@@ -391,7 +390,7 @@ const handleFileUploadBefore = (file) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     fileList.pop();
     return false;
   }

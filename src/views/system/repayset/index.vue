@@ -97,13 +97,13 @@ const data = reactive({
   },
   rules: {
     repaymentMethod: [
-      { required: true, message: "请填写还款渠道名称！", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('还款渠道名称'), trigger: "blur" },
     ],
     registerPaymentArr: [
-      { required: true, message: "请选择登记回款必填字段！", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('登记回款必填字段'), trigger: "change" },
     ],
     reconciliationArr: [
-      { required: true, message: "请选择自动对账匹配字段！", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('自动对账匹配字段'), trigger: "change" },
     ],
   },
 });

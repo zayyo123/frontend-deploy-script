@@ -188,8 +188,8 @@ const data = reactive({
     ],
   },
   rules: {
-    path: [{ required: true, message: "请输入文件路径", trigger: "blur" }],
-    originalFilename: [{ required: true, message: "请输入文件名", trigger: "blur" }],
+    path: [{ required: true, message: proxy.pleaseInput('文件路径'), trigger: "blur" }],
+    originalFilename: [{ required: true, message: proxy.pleaseInput('文件名'), trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -402,7 +402,7 @@ function cancel() {
 const handleFileUploadBefore = (file, fileList) => {
   let size = file.size;
   if (size > 1024 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过1GB!");
+     proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('1G'));
     return false;
   }
 };
@@ -410,7 +410,7 @@ const handleFileUploadBefore = (file, fileList) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 1024 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过1GB!");
+     proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('1G'));
     fileList.pop();
     return false;
   }

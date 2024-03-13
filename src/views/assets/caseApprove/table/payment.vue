@@ -253,7 +253,7 @@ const notPassTypes = ref([]);
 const data = reactive({
   form: {},
   rules: {
-    notPassType: [{ required: true, message: "请选择类型", trigger: "change" }],
+    notPassType: [{ required: true, message: proxy.pleaseSelect('类型'), trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -275,25 +275,25 @@ const checkalter = ref({
     ycAccountAgency: undefined,
   },
   rules: {
-    repaymentType: [{ required: true, message: "请选择还款类型！", trigger: "blur" }],
-    repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
-    transferorName: [{ required: true, message: "请输入对方户名！", trigger: "blur" }],
-    accountNumber: [{ required: true, message: "请输入对方账号！", trigger: "blur" }],
+    repaymentType: [{ required: true, message: proxy.pleaseSelect('还款类型'), trigger: "blur" }],
+    repaymentMode: [{ required: true, message: proxy.pleaseSelect('还款渠道'), trigger: "change" }],
+    transferorName: [{ required: true, message: proxy.pleaseInput('对方户名'), trigger: "blur" }],
+    accountNumber: [{ required: true, message: proxy.pleaseInput('对方账号'), trigger: "blur" }],
     ycAccountAgency: [
-      { required: true, message: "请输入对方开户机构！", trigger: "blur" },
+      { required: true, message:proxy.pleaseInput('对方开户机构') , trigger: "blur" },
     ],
-    alipayAccoun: [{ required: true, message: "请输入支付宝账号！", trigger: "blur" }],
+    alipayAccoun: [{ required: true, message: proxy.pleaseInput('支付宝账号'), trigger: "blur" }],
     orderNo: [
-      { required: true, message: "请输入账户明细编号-交易流水！", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('账户明细编号-交易流水'), trigger: "blur" },
     ],
     repaymentMoney: [
-      { required: true, message: "请输入贷方发生额/元(收入)！", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('贷方发生额/元(收入)'), trigger: "blur" },
       {
         pattern: /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/,
-        message: "请输⼊正确的格式,可保留两位⼩数",
+        message: proxy.pleaseInput('正确的格式,可保留两位⼩数')
       },
     ],
-    repaymentDate: [{ required: true, message: "请选择交易时间！", trigger: "change" }],
+    repaymentDate: [{ required: true, message: proxy.pleaseSelect('交易时间'), trigger: "change" }],
   },
 });
 const repayOptions = ref([]);

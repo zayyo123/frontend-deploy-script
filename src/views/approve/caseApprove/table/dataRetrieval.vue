@@ -347,7 +347,7 @@ const passForm = ref({
   checkList: []
 });
 const rules = ref({
-  checkList: [{ required: true, message: "请选择下发资料", trigger: "change" }]
+  checkList: [{ required: true, message: proxy.pleaseSelect('下发资料'), trigger: "change" }]
 });
 const isIndeterminate = ref(false);
 const checkAll = ref(false);

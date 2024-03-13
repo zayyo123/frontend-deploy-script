@@ -79,18 +79,18 @@ const data = reactive({
   },
   rules: {
     startAmount: [
-      { required: false, message: "请填入本金区间", trigger: "blur" },
+      { required: false, message: proxy.pleaseInput('本金区间'), trigger: "blur" },
       {
         pattern: /^[0-9]+.?[0-9]*$|\+/,
-        message: "请输入正确的金额",
+        message: proxy.pleaseInput('正确的金额'),
         trigger: "blur",
       },
     ],
     endAmount: [
-      { required: false, message: "请填入本金区间", trigger: "blur" },
+      { required: false, message: proxy.pleaseInput('本金区间'), trigger: "blur" },
       {
         pattern: /^[0-9]+.?[0-9]*$|\+/,
-        message: "请输入正确的金额",
+        message: proxy.pleaseInput('正确的金额'),
         trigger: "blur",
       },
     ],

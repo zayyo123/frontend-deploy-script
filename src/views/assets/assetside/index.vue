@@ -328,7 +328,7 @@ const data = reactive({
     unifiedCode:undefined
   },
   rules: {
-    name: [{ required: true, message: "请输入转让方名称", trigger: "blur" }],
+    name: [{ required: true, message: proxy.pleaseInput('转让方名称'), trigger: "blur" }],
   },
   queryParams: {
     pageNum: 1,

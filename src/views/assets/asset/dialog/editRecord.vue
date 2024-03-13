@@ -167,13 +167,13 @@ const data = reactive({
     //   },
     // ],
     closingDate: [
-      { required: true, message: "请选择交割日期", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('交割日期'), trigger: "change" },
     ],
     packageName: [
-      { required: true, message: "请输入资产包名称", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('资产包名称'), trigger: "blur" },
     ],
     accountId: [
-      { required: true, message: "请选择回款开户账号", trigger: "blur" },
+      { required: true, message: proxy.pleaseSelect('回款开户账号'), trigger: "blur" },
     ],
   },
 });

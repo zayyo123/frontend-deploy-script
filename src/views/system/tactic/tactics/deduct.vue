@@ -160,9 +160,9 @@ const { proxy } = getCurrentInstance();
 const validateNumber = (rule, value, callback) => {
   let reg = /^(([^0][0-9]+|0)\.([0-9]{1,2})$)|^(([^0][0-9]+|0)$)|^(([1-9]+)\.([0-9]{1,2})$)|^(([1-9]+)$)/;
   if (value === "" || value === undefined) {
-    callback(new Error("请输入"));
+    callback(new Error(proxy.pleaseInput()));
   } else if (!reg.test(value)) {
-    callback(new Error("只能输入正数，保留两位小数"));
+    callback(new Error(proxy.pleaseInput('正数，保留两位小数')));
   } else {
     callback();
   }
@@ -189,8 +189,8 @@ const data = reactive({
     formulaServiceFee: undefined,
   },
   rules: {
-    strategyName: [{ required: true, message: "策略名称不能为空", trigger: "blur" }],
-    reductionMode: [{ required: true, message: "请选择减免政策", trigger: "change" }],
+    strategyName: [{ required: true, message: proxy.pleaseInput('策略名称'), trigger: "blur" }],
+    reductionMode: [{ required: true, message: proxy.pleaseSelect('减免政策'), trigger: "change" }],
     formulaResidualPrincipal: [{ validator: validateNumber, trigger: "change" }],
     formulaInterestMoney: [{ validator: validateNumber, trigger: "change" }],
     formulaServiceFee: [{ validator: validateNumber, trigger: "change" }],

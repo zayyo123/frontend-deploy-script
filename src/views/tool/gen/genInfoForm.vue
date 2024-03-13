@@ -242,11 +242,11 @@ const props = defineProps({
 
 // 表单校验
 const rules = ref({
-  tplCategory: [{ required: true, message: "请选择生成模板", trigger: "blur" }],
-  packageName: [{ required: true, message: "请输入生成包路径", trigger: "blur" }],
-  moduleName: [{ required: true, message: "请输入生成模块名", trigger: "blur" }],
-  businessName: [{ required: true, message: "请输入生成业务名", trigger: "blur" }],
-  functionName: [{ required: true, message: "请输入生成功能名", trigger: "blur" }]
+  tplCategory: [{ required: true, message: proxy.pleaseSelect('生成模板'), trigger: "blur" }],
+  packageName: [{ required: true, message:proxy.pleaseInput('生成包路径') , trigger: "blur" }],
+  moduleName: [{ required: true, message: proxy.pleaseInput('生成模块名'), trigger: "blur" }],
+  businessName: [{ required: true, message: proxy.pleaseInput('生成业务名'), trigger: "blur" }],
+  functionName: [{ required: true, message: proxy.pleaseInput('生成功能名'), trigger: "blur" }]
 });
 function subSelectChange(value) {
   props.info.subTableFkName = "";

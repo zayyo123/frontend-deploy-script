@@ -33,7 +33,7 @@ const data = reactive({
       {
         required: true,
         pattern: /^([1-9]\d*|0)(\.\d{1,2})?$/,
-        message: "请输入正确金额，最多保留两位小数！",
+        message: proxy.pleaseInput('正确金额，最多保留两位小数'),
         trigger: ["blur", "change"],
       },
     ],

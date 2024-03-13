@@ -189,8 +189,8 @@ const data = reactive({
     procedures: [],
   },
   rules: {
-    roleId: [{ required: true, message: "请选择审批角色", trigger: "blur" }],
-    userId: [{ required: true, message: "请选择审批人", trigger: "blur" }],
+    roleId: [{ required: true, message: proxy.pleaseSelect('审批角色'), trigger: "blur" }],
+    userId: [{ required: true, message: proxy.pleaseSelect('审批人'), trigger: "blur" }],
   },
 });
 const { queryParams, form, rules } = toRefs(data);

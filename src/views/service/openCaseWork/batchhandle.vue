@@ -181,7 +181,7 @@ const openforStayCase = ref(false);
 const formData = reactive({
   stayCaseform: {},
   stayCaserules: {
-    stayCaseDate: [{ required: true, message: "请选择留案时间！", trigger: "blur" }],
+    stayCaseDate: [{ required: true, message: proxy.pleaseSelect('留案时间'), trigger: "blur" }],
   },
 });
 const { stayCaseform, stayCaserules } = toRefs(formData);
@@ -195,7 +195,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
     return false;
   }
 };
@@ -208,7 +208,7 @@ function handleEditChange(file, list) {
     return false;
   }
   if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
     list.pop();
     return false;
   }

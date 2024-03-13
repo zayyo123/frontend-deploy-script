@@ -96,7 +96,7 @@ const data = ref({
 const formData = reactive({
   stayCaseform: {},
   stayCaserules: {
-    stayCaseDate: [{ required: true, message: "请选择留案时间！", trigger: "change" }],
+    stayCaseDate: [{ required: true, message: proxy.pleaseSelect('留案时间'), trigger: "change" }],
   },
 });
 const { stayCaseform, stayCaserules } = toRefs(formData);

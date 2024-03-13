@@ -278,7 +278,7 @@ const subloading = ref(false);
 const data = reactive({
   form: {},
   rules: {
-    fileUrl: [{ required: true, message: "请上传对账单文件！", trigger: "blur" }],
+    fileUrl: [{ required: true, message: proxy.pleaseUpload('对账单文件'), trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -387,7 +387,7 @@ function handleEditChange(file, fileList) {
     return false;
   }
   if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
     fileList.pop();
     return false;
   }
