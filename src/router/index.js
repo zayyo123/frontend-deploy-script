@@ -452,9 +452,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessment/assessment/page/setParameter'),
+        component: () => import('@/views/assessMent/assessMent/page/setParameter'),
         name: 'setParameter',
-        meta: { title: '设置参数', activeMenu: '/assessment/assessment' }
+        meta: { title: '设置参数', activeMenu: '/assessMent/assessMent' }
       }
     ]
   },
@@ -465,9 +465,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessment/assessment/page/viewTplResults'),
+        component: () => import('@/views/assessMent/assessMent/page/viewTplResults'),
         name: 'viewEvaluation',
-        meta: { title: '查看模型结果', activeMenu: '/assessment/assessment' }
+        meta: { title: '查看模型结果', activeMenu: '/assessMent/assessMent' }
       }
     ]
   },
@@ -478,9 +478,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessment/assessment/page/createReport'),
+        component: () => import('@/views/assessMent/assessMent/page/createReport'),
         name: 'createReport',
-        meta: { title: '预览模型结果', activeMenu: '/assessment/assessment' }
+        meta: { title: '预览模型结果', activeMenu: '/assessMent/assessMent' }
       }
     ]
   },
