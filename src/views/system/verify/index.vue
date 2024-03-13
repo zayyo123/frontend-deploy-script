@@ -28,7 +28,7 @@
       <el-table-column label="创建人" prop="updateBy" align="center" />
       <el-table-column label="操作" align="center">
         <template #default="{ row }">
-          <el-button type="primary" link v-hasPermi="['system:verify:edit']" @click="openset(row)">修改</el-button>
+          <el-button type="primary" link v-hasPermi="['system:verify:edit']" @click="edit(row)">修改</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -70,7 +70,7 @@
             type="primary"
             plain
             icon="Plus"
-            @click="handleAdd"
+            @click="add"
             >新增</el-button
           >
         </el-col>
@@ -146,7 +146,7 @@
               <el-button
                 type="primary"
                 link
-                @click="handleDel(row, $index)"
+                @click="remove(row, $index)"
                 :disabled="$index === 0 && row.approveCode !== 6 || $index === 0"
                 >删除</el-button
               >
@@ -220,25 +220,14 @@ function getList() {
 }
 getList();
 
-//搜索
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
-//重置
-function resetQuery() {
-  proxy.resetForm("queryForm");
-  queryParams.value = {
-    pageNum: 1,
-    pageSize: 10,
-    approveName: undefined,
-  };
-  getList();
+//新增审批流程
+function add() {
+  const obj = { roleId: "", userId: "" };
+  form.value.procedures.push(obj);
 }
 
 //修改
-function openset(row) {
+function edit(row) {
   approveCode.value = row.approveCode;
   Promise.all([getMyRoleOptions(), userOptions(), getProcedures(row.approveCode)]).then(
     (res) => {
@@ -263,11 +252,32 @@ function openset(row) {
   );
 }
 
-//新增审批流程
-function handleAdd() {
-  const obj = { roleId: "", userId: "" };
-  form.value.procedures.push(obj);
+//删除审批流程
+function remove(row, index) {
+  if (row.id) {
+    deleteds.value.push(row);
+  }
+  form.value.procedures.splice(index, 1);
 }
+
+
+//搜索
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+//重置
+function resetQuery() {
+  proxy.resetForm("queryForm");
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
+    approveName: undefined,
+  };
+  getList();
+}
+
 
 //选择角色
 function roleChange(roleId, index, isRoleChange) {
@@ -326,14 +336,6 @@ function moveDown(index) {
   let downData = form.value.procedures[index + 1];
   form.value.procedures.splice(index + 1, 1);
   form.value.procedures.splice(index, 0, downData);
-}
-
-//删除审批流程
-function handleDel(row, index) {
-  if (row.id) {
-    deleteds.value.push(row);
-  }
-  form.value.procedures.splice(index, 1);
 }
 
 //提交

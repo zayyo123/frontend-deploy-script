@@ -55,24 +55,6 @@
     </div>
 
     <el-row class="mb8 h32 hint">
-      <!-- <el-tooltip effect="light" placement="bottom-start">
-        <div>
-          <svg-icon class="hint-item text-warning" icon-class="question" />
-        </div>
-        <template #content>
-          <div class="info-tip">
-            <el-icon class="info-tip-icon" :size="16">
-              <warning-filled />
-            </el-icon>
-            <div>
-              <p>
-                注：任务完成时间一般为隔天9:00，有效期为创建时间起三天内！
-              </p>
-            </div>
-          </div>
-        </template>
-      </el-tooltip> -->
-
       <right-toolbar
         v-model:showSearch="showSearch"
         :columns="columns"
@@ -159,18 +141,6 @@ const columns = ref([
   { key: 3, label: `任务状态`, visible: true },
 ]);
 
-function getTaskStatusOptions(val) {
-  if (val) {
-    selectLoading.value = true;
-    getTaskStatus().then(res => {
-      taskStatusOptions.value = res.data
-    }).finally(() => {
-      selectLoading.value = false;
-    })
-  }
-}
-getTaskStatusOptions(true)
-
 //获取列表
 function getList() {
   loading.value = true;
@@ -184,6 +154,18 @@ function getList() {
     });
 }
 getList()
+
+function getTaskStatusOptions(val) {
+  if (val) {
+    selectLoading.value = true;
+    getTaskStatus().then(res => {
+      taskStatusOptions.value = res.data
+    }).finally(() => {
+      selectLoading.value = false;
+    })
+  }
+}
+getTaskStatusOptions(true)
 
 //搜索
 function handleQuery() {

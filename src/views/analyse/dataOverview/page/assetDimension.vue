@@ -52,9 +52,7 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)"
-          >重置</el-button
-        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
           >搜索</el-button
         >
@@ -73,12 +71,7 @@
           {{ row.assetBatch ? row.assetBatch : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="转让方"
-        align="center"
-        key="transferor"
-        prop="transferor"
-      >
+      <el-table-column label="转让方" align="center" key="transferor" prop="transferor">
         <template #default="{ row }">
           {{ row.transferor ? row.transferor : "--" }}
         </template>
@@ -141,9 +134,7 @@
             <div class="recoery-back">
               <div
                 class="recoery-sch"
-                :style="`width:${
-                  row.recyclingProgress ? row.recyclingProgress : 0
-                }%`"
+                :style="`width:${row.recyclingProgress ? row.recyclingProgress : 0}%`"
               ></div>
             </div>
           </div>
@@ -185,9 +176,7 @@ function getList() {
   // loading.value = true;
   let req = JSON.parse(JSON.stringify(queryParams.value));
   if (req.assetBatchArr && Array.isArray(req.assetBatchArr)) {
-    req.assetBatchList = req.assetBatchArr
-      .map((item) => item.split(":")[1])
-      .join(",");
+    req.assetBatchList = req.assetBatchArr.map((item) => item.split(":")[1]).join(",");
   }
   if (req.transferorArr && Array.isArray(req.transferorArr)) {
     req.transferorList = req.transferorArr.join(",");
@@ -214,6 +203,7 @@ function OwnerList() {
 }
 OwnerList();
 
+//获取资产批次
 function getassetBatch() {
   getTreeMenu().then((res) => {
     assetBatchList.value = res.data;

@@ -176,6 +176,27 @@ const columns = ref([
   { key: 17, label: `资产包名称`, visible: true },
 ]);
 
+//获取列表
+function getList(query) {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+  }
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  stayCaseList(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      emit("update:total", res.total);
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
+
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -212,8 +233,6 @@ function approveStartChange(row) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -222,8 +241,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 && selectedArr.value.length < caseList.value.length;
   }
 }
 
@@ -241,26 +258,6 @@ function checkSelectable() {
 function resetIds(){
   ids.value = [];
   selectedArr.value = []
-}
-
-//获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
-  }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  stayCaseList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //tab
@@ -352,7 +349,6 @@ function setUnpass(data){
   });
   handle(0)
 }
-
 
 //取消审核不通过
 function cancel() {

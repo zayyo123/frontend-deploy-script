@@ -14,14 +14,6 @@
         <el-input v-model="queryParams.phoneNumber" placeholder="请输入手机号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <!-- <el-form-item label="发送状态" prop="sendStatus">
-        <el-select v-model="queryParams.sendStatus" placeholder="请选择发送状态" clearable filterable :reserve-keyword="false"
-          style="width: 240px">
-          <el-option label="发送中" :value="0" />
-          <el-option label="发送失败" :value="1" />
-          <el-option label="发送成功" :value="2" />
-        </el-select>
-      </el-form-item> -->
       <el-form-item label="发起时间" style="width: 320px">
         <el-date-picker v-model="queryParams.sendTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>

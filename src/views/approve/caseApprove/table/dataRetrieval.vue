@@ -73,11 +73,6 @@
     </div>
 
     <el-row class="mb8" :gutter="10" v-if="activeTab == '2'">
-      <!-- <el-col :span="1.5">
-        <el-button type="success" v-if="checkPermi(['assets:caseApprove:dataPass'])" plain :disabled="single" @click="handle(1)"
-          >通过</el-button
-        >
-      </el-col> -->
       <el-col :span="1.5">
         <el-button type="warning" v-if="checkPermi(['assets:caseApprove:dataNotPass'])" plain
           :disabled="single || loading" @click="handle(0)">不通过</el-button>
@@ -220,7 +215,6 @@
         <div class="dialog-footer">
           <el-button type="primary" :disabled="fileDataList?.length == 0" :loading="passLoading"
             @click="passAprove">确定</el-button>
-          <!-- <el-button @click="cancel">取 消</el-button> -->
         </div>
       </template>
     </el-dialog>
@@ -235,7 +229,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" :loading="subloading" @click="notPass">确定审核</el-button>
+          <el-button type="primary" :loading="subloading" @click="unPass">确定审核</el-button>
           <el-button @click="cancel">取 消</el-button>
         </div>
       </template>
@@ -297,7 +291,7 @@ const queryParams = ref({
   packageNameList: undefined,
   allQuery: false,
 });
-
+//表单组件属性
 const single = ref(true);
 const showSearch = ref(false);
 const checkedType = ref([]);
@@ -315,7 +309,6 @@ const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
 const outsourcingTeamNameList = ref([]);
-
 const open = ref(false);
 const form = ref({});
 const backList = ref([]);
@@ -354,6 +347,30 @@ const checkAll = ref(false);
 const fileDataList = ref([]);
 const passLoading = ref(false)
 
+//获取列表数据
+function getList() {
+  loading.value = true;
+  queryParams.value.examineState =
+    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
+  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
+  queryParams.value.canDownload =
+    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
+  queryParams.value.matchingResults =
+    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  dataRetrievalList(proxy.addFieldsRange(req, rangFields))
+    .then((res) => {
+      caseList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+    })
+    .then(() => {
+      loading.value = false;
+    });
+}
+getList();
 
 //切换资产包
 function changePackageName() {
@@ -460,31 +477,6 @@ function showPopover(row) {
     });
 }
 
-//获取列表数据
-function getList() {
-  loading.value = true;
-  queryParams.value.examineState =
-    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
-  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
-  queryParams.value.canDownload =
-    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
-  queryParams.value.matchingResults =
-    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataRetrievalList(proxy.addFieldsRange(req, rangFields))
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    })
-    .then(() => {
-      loading.value = false;
-    });
-}
-getList();
-
 //搜索
 function handleQuery() {
   selectedArr.value = [];
@@ -499,23 +491,6 @@ function resetQuery() {
   queryParams.value.pageNum = 1;
   queryParams.value.pageSize = 10;
   packageNameList.value = []
-  // queryParams.value = {
-  //   pageNum: 1,
-  //   pageSize: 10,
-  //   caseId: undefined,
-  //   clientName: undefined,
-  //   registrar: undefined,
-  //   cnameArr: undefined,
-  //   clientIdcard: undefined,
-  //   createTime: [],
-  //   approveTime: [],
-  //   approveState: undefined,
-  //   matchingResults: undefined,
-  //   canDownload: undefined,
-  //   entrustingCaseBatchNum: undefined,
-  //   examineState: undefined,
-  //   allQuery: thi,
-  // };
   handleQuery();
   outsourcingTeamNameList.value = [];
   examineStateStr.value = undefined;
@@ -551,16 +526,6 @@ function handle(type, row) {
     }
   }
   if (type) {
-    //通过
-    // proxy.$modal
-    //   .confirm("此操作将通过选中的申请, 是否继续?")
-    //   .then(function () {
-    //     return dataRetrievalPass(req);
-    //   })
-    //   .then(() => {
-    //     getList();
-    //     proxy.$modal.msgSuccess("操作成功！");
-    //   });
     openPass.value = true;
     getPassFile(req.ids)
     Object.assign(passForm.value, req);
@@ -616,7 +581,7 @@ function passAprove() {
 }
 
 //提交审核不通过
-function notPass() {
+function unPass() {
   form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
   subloading.value = true;
   dataRetrievalnotPass(form.value)

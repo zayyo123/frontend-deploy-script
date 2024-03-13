@@ -42,13 +42,6 @@
         <el-date-picker v-model="queryParams.recvtime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <!-- <el-form-item label="类型" prop="smsRecordType">
-        <el-select v-model="queryParams.smsRecordType" placeholder="请选择类型" clearable filterable :reserve-keyword="false"
-          style="width: 240px">
-          <el-option label="自动发送" :value="1" />
-          <el-option label="手动发送" :value="0" />
-        </el-select>
-      </el-form-item> -->
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>

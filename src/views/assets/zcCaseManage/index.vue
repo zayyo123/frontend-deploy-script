@@ -403,6 +403,30 @@ const packageNameList = ref([]);
 const timer = ref(null); //定时器
 const clientCensusRegisterOption = ref(undefined);
 
+/** 通过条件过滤节点  */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
+};
+
+//获取列表
+function getList() {
+  queryParams.value.settleState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  getlibrarylist(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      caseList.value = res.rows;
+      total.value = res.total;
+      getStaticForQuery();
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 // 征信报送
 function handleCreditReport() {
   const html = `
@@ -454,14 +478,6 @@ getPackList();
 function changePackageName() {
   queryParams.value.packageNameList = packageNameList.value?.toString()
 }
-
-
-
-/** 通过条件过滤节点  */
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
 
 // 排序
 function sortChange({ prop, order }) {
@@ -651,6 +667,7 @@ function handleSelectionChange(selection) {
   }
 }
 
+//本页选中查询
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
@@ -693,24 +710,6 @@ function checkSelectable() {
     return true;
   }
 }
-
-//获取列表
-function getList() {
-  queryParams.value.settleState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  getlibrarylist(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      caseList.value = res.rows;
-      total.value = res.total;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //tab
 function tabClick() {

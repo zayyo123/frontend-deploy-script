@@ -44,9 +44,7 @@
         />
       </el-form-item>
       <el-form-item>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)"
-          >重置</el-button
-        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
           >搜索</el-button
         >
@@ -65,12 +63,7 @@
           {{ row.assetBatch ? row.assetBatch : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="转让方"
-        align="center"
-        key="transferor"
-        prop="transferor"
-      >
+      <el-table-column label="转让方" align="center" key="transferor" prop="transferor">
         <template #default="{ row }">
           {{ row.transferor ? row.transferor : "--" }}
         </template>
@@ -163,14 +156,8 @@ const dataList = ref([]);
 function getList() {
   loading.value = true;
   const req = JSON.parse(JSON.stringify(queryParams.value));
-  if (
-    req.assetBatch &&
-    Array.isArray(req.assetBatch) &&
-    req.assetBatch.length > 0
-  ) {
-    req.assetBatchList = req.assetBatch
-      .map((item) => item.split(":")[1])
-      .join(",");
+  if (req.assetBatch && Array.isArray(req.assetBatch) && req.assetBatch.length > 0) {
+    req.assetBatchList = req.assetBatch.map((item) => item.split(":")[1]).join(",");
   }
   delete req.assetBatch;
   selectCensusRevenue(proxy.addFieldsRange(req, rangFields))
@@ -200,6 +187,7 @@ function handleQuery() {
   getList();
 }
 
+//获取资产批次
 function getassetBatch() {
   getTreeMenu().then((res) => {
     assetBatchList.value = res.data;

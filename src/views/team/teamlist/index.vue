@@ -79,7 +79,7 @@
 
     <el-row :gutter="10" class="mb10">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="toaddteam" v-hasPermi="['team:list:add']">创建机构</el-button>
+        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['team:list:add']">创建机构</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="success" plain icon="Setting" :disabled="single" @click="openCooperation"
@@ -247,46 +247,6 @@ const resetopen = ref(false);
 const resetpwd = ref("");
 const teamTypeList = ref([]);
 
-//获取机构类别
-function getTeamType() {
-  OrganizationType().then((res) => {
-    teamTypeList.value = res.data;
-  });
-}
-getTeamType();
-
-//获取分组统计
-function getclassTeam() {
-  selectClassTeam().then((res) => {
-    classteamData.value = res.data;
-  });
-}
-getclassTeam();
-
-//机构类别下拉
-selectDictData().then((res) => {
-  categoryOptions.value = res.data;
-});
-
-//创建机构
-function toaddteam() {
-  router.push("/team/teamlist-add/addteam");
-}
-
-//tabs
-function tabClick() {
-  nextTick(() => {
-    ids.value = []
-    single.value = true
-    handleQuery();
-  });
-}
-
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //获取列表
 function getList() {
   let query = JSON.parse(JSON.stringify(queryParams.value));
@@ -309,6 +269,48 @@ function getList() {
 }
 getList();
 
+//创建机构
+function add() {
+  router.push("/team/teamlist-add/addteam");
+}
+
+
+//获取机构类别
+function getTeamType() {
+  OrganizationType().then((res) => {
+    teamTypeList.value = res.data;
+  });
+}
+getTeamType();
+
+//获取分组统计
+function getclassTeam() {
+  selectClassTeam().then((res) => {
+    classteamData.value = res.data;
+  });
+}
+getclassTeam();
+
+//机构类别下拉
+selectDictData().then((res) => {
+  categoryOptions.value = res.data;
+});
+
+
+//tabs
+function tabClick() {
+  nextTick(() => {
+    ids.value = []
+    single.value = true
+    handleQuery();
+  });
+}
+
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
 //重置
 function resetQuery() {
   proxy.resetForm("queryRef");
@@ -322,16 +324,6 @@ function openCooperation() {
 
 //重置机构密码
 function resetTeamPassword() {
-  // proxy.$modal.confirm("是否确认重置密码").then(() => {
-  //   let data = [];
-  //   for (let i = 0; i < ids.value.length; i++) {
-  //     data.push({ id: ids.value[i] });
-  //   }
-  //   resetPassword(data).then((res) => {
-  //     resetpwd.value = res.data;
-  //     resetopen.value = true;
-  //   });
-  // });
   let data = JSON.parse(JSON.stringify(ids.value));
   proxy.$refs["editPasswordRef"].opendialog(data);
 }

@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-row class="mb10 mt10">
       <el-col>
-        <el-button type="primary" plain @click="addSendSet()" v-if="checkPermi(['note:automatic:add'])">自动发送配置</el-button>
+        <el-button type="primary" plain @click="add()" v-if="checkPermi(['note:automatic:add'])">自动发送配置</el-button>
         <el-tooltip class="hint" effect="light" v-if="checkPermi(['note:automatic:add'])" placement="right">
           <svg-icon class="hint-item" icon-class="question" />
           <template #content>
@@ -30,20 +30,6 @@
         :width="120"
       />
       <el-table-column label="短信模板" align="left" key="smsTemplateContent" prop="smsTemplateContent" :width="690">
-        <!-- <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width: 300px">{{ scope.row.smsTemplateContent }}</p>
-            </template>
-            <div>
-              <span>{{
-                scope.row.smsTemplateContent?.length > 50
-                  ? `${scope.row.smsTemplateContent?.substring(0, 50)}...`
-                  : scope.row.smsTemplateContent
-              }}</span>
-            </div>
-          </el-tooltip>
-        </template> -->
       </el-table-column>
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
         :show-overflow-tooltip="true" />
@@ -65,10 +51,10 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
-          <el-button type="primary" link @click="addSendSet(row)"
+          <el-button type="primary" link @click="add(row)"
             v-if="checkPermi(['note:automatic:edit'])">修改</el-button>
           <el-button type="primary" link v-if="row?.status == 1 && checkPermi(['note:automatic:del'])"
-            @click="removeSendSet(row)">删除</el-button>
+            @click="remove(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -117,7 +103,7 @@ provide("getList", Function, true);
 getList();
 
 //添加自动发送配置
-function addSendSet(row) {
+function add(row) {
   if (row) {
     let req = JSON.parse(JSON.stringify(row))
     proxy.$refs['addSendSetVueRef'].opendialog(req)
@@ -127,7 +113,7 @@ function addSendSet(row) {
 }
 
 //删除
-function removeSendSet(row) {
+function remove(row) {
   let req = {
     id: row.id
   }

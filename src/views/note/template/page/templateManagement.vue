@@ -5,7 +5,7 @@
         v-hasPermi="['note:template:addNote']"
         type="primary"
         plain
-        @click="addNoteTemplate(0)"
+        @click="add(0)"
         >添加短信模板</el-button
       >
     </div>
@@ -130,14 +130,14 @@
             type="primary"
             link
             v-hasPermi="['note:template:del']"
-            @click="removeNoteTemplate(row)"
+            @click="remove(row)"
             >删除</el-button
           >
           <el-button
             type="primary"
             link
             v-hasPermi="['note:template:edit']"
-            @click="addNoteTemplate(1, row)"
+            @click="add(1, row)"
             >编辑</el-button
           >
         </template>
@@ -197,14 +197,14 @@ function getList() {
 getList();
 
 //添加模板
-function addNoteTemplate(type, row) {
+function add(type, row) {
   let req = row;
   proxy.$refs["addNoteDialogRef"].opendialog(type, req);
 }
 
 
 //删除签名
-function removeNoteTemplate(row) {
+function remove(row) {
   let req = { id: row.id };
   proxy.$modal
     .confirm("是否确定删除该短信模板？删除后相关信息将无法恢复!")

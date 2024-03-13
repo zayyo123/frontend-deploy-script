@@ -28,7 +28,7 @@
         plain
         icon="Download"
         style="float: right"
-        @click="handleExport"
+        @click="download"
         v-if="earningFlag == 1"
         v-hasPermi="['analyse:earnings:export']"
         >导出</el-button
@@ -286,10 +286,12 @@ function getList() {
 }
 getList();
 
+//tab切换
 function tabChange() {
   getList();
 }
 
+//获取收益信息
 function getProfit(index,columnName){
   let addList = ['amountReceived','teamFines','funder','otherItems'];
   let subtractList = ['teamRewards','capitalInvestment','costCapital','comprehensiveCost'];
@@ -320,6 +322,7 @@ function getProfit(index,columnName){
   dataList.value[index].profit = add - subtract;
 }
 
+//创建表格
 function createTable() {
     let req = {
       month:queryParams.value.month,
@@ -338,7 +341,7 @@ function createTable() {
 }
 
 //导出
-function handleExport(){
+function download(){
   let req = {
     year:queryParams.value.year,
     month:queryParams.value.month

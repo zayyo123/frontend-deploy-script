@@ -60,7 +60,7 @@
         type="primary"
         :disabled="ids.length == 0"
         plain
-        @click="handleDownload()"
+        @click="download()"
         >批量导出</el-button
       >
     </div>
@@ -205,6 +205,17 @@ function getList() {
     });
 }
 getList();
+
+// 导出
+function download() {
+  const reqForm = { ids: ids.value };
+  proxy.downloadforjson(
+    "/caseManage/lawsuit/case/export",
+    reqForm,
+    `保全案件_${+new Date()}.xlsx`
+  );
+}
+
 //动态设置宽度
 function getWidth(key, list) {
   //获取指定列
@@ -261,15 +272,6 @@ function resetQuery() {
   handleQuery();
 }
 
-// 导出
-function handleDownload() {
-  const reqForm = { ids: ids.value };
-  proxy.downloadforjson(
-    "/caseManage/lawsuit/case/export",
-    reqForm,
-    `保全案件_${+new Date()}.xlsx`
-  );
-}
 </script>
 
 <style lang="scss" scoped>

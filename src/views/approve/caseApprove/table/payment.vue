@@ -112,7 +112,6 @@
             </el-button>
             <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])" type="primary" link
                        @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
-            <!-- v-if="scope.row.approveStart === 2" -->
             <el-button
               v-if="row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])"
               type="primary" link :disabled="loading || row.authority == 0" @click="openCheckalter(row)">修正</el-button>
@@ -224,7 +223,6 @@ import {
   getProce,
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
-
 import { checkPermi } from "@/utils/permission";
 import { numFilter, blobToOriginalData } from "@/utils/common";
 import { nextTick, ref } from "vue";
@@ -265,9 +263,7 @@ const url = ref([]);
 const showImageViewer = ref(false);
 const imageView = ref(null);
 
-/**
- * 回款审核
- * */
+//回款审核表单
 const open = ref(false);
 const subloading = ref(false);
 const notPassTypes = ref([]);
@@ -278,10 +274,7 @@ const data = reactive({
   },
 });
 const { form, rules } = toRefs(data);
-
-/**
- * 核销
- */
+//核销表单
 const checkalter = ref({
   open: false,
   form: {
@@ -354,6 +347,56 @@ const columns = ref([
   { key: 20, label: `处理时间`, visible: true },
   { key: 21, label: `审核状态`, visible: true },
 ]);
+
+//获取列表
+function getList(query) {
+  query && (queryParams.value = JSON.parse(JSON.stringify(query)));
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.repaymentType =
+    settleState.value == "全部" ? undefined : settleState.value;
+  loading.value = true;
+  repaymentList(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      emit("update:total", res.total);
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
+//导出
+async function download() {
+  let req = {};
+  if (checkedType.value[0] == "本页选中" || checkedType.value.length === 0) {
+    //本页选中
+    req.ids = ids.value;
+  } else {
+    //搜索结果全选
+    req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+    req.queryParam.pageNum = undefined;
+    req.queryParam.pageSize = undefined;
+    req.queryParam.allQuery = true;
+  }
+  const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
+
+  blobToOriginalData(result).then(array => {
+    proxy.$modal.alertWarning(
+      `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
+}
+
+//下载结清证明
+function downSettleProve(url) {
+  window.open(url);
+}
 
 //全选类型
 function checkedTypeChange(val) {
@@ -441,51 +484,6 @@ function settleStateChange(val) {
   });
 }
 
-//导出
-async function download() {
-  let req = {};
-  if (checkedType.value[0] == "本页选中" || checkedType.value.length === 0) {
-    //本页选中
-    req.ids = ids.value;
-  } else {
-    //搜索结果全选
-    req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
-    req.queryParam.pageNum = undefined;
-    req.queryParam.pageSize = undefined;
-    req.queryParam.allQuery = true;
-  }
-  const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
-
-  blobToOriginalData(result).then(array => {
-    proxy.$modal.alertWarning(
-      `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-         任务文件名称：${array.data}`
-    )
-  }).catch(error => {
-    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
-    console.error('转换出错：', error);
-  });
-}
-
-//获取列表
-function getList(query) {
-  query && (queryParams.value = JSON.parse(JSON.stringify(query)));
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  queryParams.value.repaymentType =
-    settleState.value == "全部" ? undefined : settleState.value;
-  loading.value = true;
-  repaymentList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-
 //获取案件详情
 async function getListCount() {
   let req = JSON.parse(JSON.stringify(queryParams.value));
@@ -559,11 +557,6 @@ function createSettleProve(row, type) {
     LoadingInstance.close();
   }
 
-}
-
-//下载结清证明
-function downSettleProve(url) {
-  window.open(url);
 }
 
 //不通过
@@ -681,11 +674,9 @@ function openCheckalter(row) {
 
 //查看凭证
 function openVoucher(row) {
-  // proxy.$modal.loading("正在查询用户凭证，请稍候...");
   if (row.repaymentProof) {
     url.value = row.repaymentProof;
     showImageViewer.value = true;
-    // window.open(row.repaymentProof, "_blank");
   } else {
     proxy.$modal.msgError("该案件没有凭证");
   }

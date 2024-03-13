@@ -135,9 +135,6 @@
               <p>
                 2、录音按照双方合同约束默认保留储存期，服务器将自动彻底删除录音，请系统使用方即时保留录音到本地，避免造成录音丢失。
               </p>
-              <!-- <p>
-                2、请于晚22:00前创建下载任务，否则无法下载录音；任务创建成功后，将于次日(24小时后)进行批量下载。
-              </p> -->
             </div>
           </div>
         </template>
@@ -204,17 +201,6 @@
         :width="120"
         v-if="columns[2].visible"
       />
-      <!-- <el-table-column
-        label="通话时长（s）"
-        align="center"
-        key="duration"
-        prop="duration"
-        v-if="columns[1].visible"
-      >
-        <template #default="scope">
-          {{ scope.row.duration || 0 }}
-        </template>
-      </el-table-column> -->
       <el-table-column
         label="主叫号码"
         align="center"
@@ -371,22 +357,6 @@ const checkStatus = ref([
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 
-//获取呼叫类型下拉
-function getCallroterOptions(val) {
-  if (val) {
-    selectLoading.value = true;
-    getCallroters()
-      .then((res) => {
-        let arr = [{ code: "全部", info: "全部" }];
-        callroterOptions.value = [...arr, ...res.data];
-      })
-      .finally(() => {
-        selectLoading.value = false;
-      });
-  }
-}
-getCallroterOptions(true);
-
 //获取列表数据
 function getList() {
   loading.value = true;
@@ -403,6 +373,23 @@ function getList() {
       loading.value = false;
     });
 }
+
+
+//获取呼叫类型下拉
+function getCallroterOptions(val) {
+  if (val) {
+    selectLoading.value = true;
+    getCallroters()
+      .then((res) => {
+        let arr = [{ code: "全部", info: "全部" }];
+        callroterOptions.value = [...arr, ...res.data];
+      })
+      .finally(() => {
+        selectLoading.value = false;
+      });
+  }
+}
+getCallroterOptions(true);
 
 //搜索
 function handleQuery() {
@@ -523,8 +510,6 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length) {
@@ -532,9 +517,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < dataList.value.length;
   }
 }
 
@@ -585,14 +567,6 @@ watch(selectedArr, (newval) => {
 
 //呼叫类型转换
 function callroterChange(row) {
-  //手动呼叫：callOutManual，API点击呼叫：clickCallOut，呼入：inbound
-  // for (let i = 0; i < callroterOptions.value.length; i++) {
-  //   const item = callroterOptions.value[i];
-  //   if (item.code == row.callroter) {
-  //     return item.info;
-  //   }
-  // }
-  // return "--";
   if (row.callroter) {
     return ["呼入", "呼出", "", "磋商", "内呼"][row.callroter];
   } else {
@@ -603,7 +577,6 @@ function callroterChange(row) {
 //播放录音
 function getAudioTime(index) {
   let audioTime = proxy.$refs[`audioRef${index}`];
-  // console.log(audioTime)
 }
 
 //下载录音

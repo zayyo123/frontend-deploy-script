@@ -84,9 +84,8 @@
         <template #default="{ row }">
           <el-button type="primary" v-if="row.orderStatusCode != 1" v-hasPermi="['service:myWorkorder:deal']" link
             @click="handleOrder(row)">工单处理</el-button>
-          <!-- <el-button type="primary" link @click="againStart(row)">再次发起</el-button> -->
           <el-button type="primary" link v-hasPermi="['service:myWorkorder:delete']"
-            @click="delOrder(row.id)">删除工单</el-button>
+            @click="remove(row.id)">删除工单</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -170,6 +169,42 @@ const columns = ref([
   { key: 10, label: `处理时间`, visible: true },
   { key: 11, label: `状态`, visible: true },
 ]);
+
+//获取列表
+function getList() {
+  loading.value = true;
+  queryParams.value.orderStatusCode =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  let form = proxy.addFieldsRange(queryParams.value, rangFields)
+  if (form.outsourcingTeamId && form.outsourcingTeamId != '') {
+    form.outsourcingTeamId = form.outsourcingTeamId.split(':')[1]
+  }
+  myWorkorderList(form)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+
+//删除工单
+function remove(id) {
+  proxy.$modal
+    .confirm(`删除后将永久删除该工单且无法恢复，是否确认？`)
+    .then(() => {
+      loading.value = true;
+      return delWorkOrder(id);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+    }).catch(() => {
+      loading.value = false;
+    });
+}
+
 //状态tab
 getWoStatuses().then(res => {
   tabsOptions.value = res.data
@@ -204,25 +239,6 @@ function getQuestionOptions(val) {
         selectloading.value = false;
       });
   }
-}
-
-//获取列表
-function getList() {
-  loading.value = true;
-  queryParams.value.orderStatusCode =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  let form = proxy.addFieldsRange(queryParams.value, rangFields)
-  if (form.outsourcingTeamId && form.outsourcingTeamId != '') {
-    form.outsourcingTeamId = form.outsourcingTeamId.split(':')[1]
-  }
-  myWorkorderList(form)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
 }
 
 function tabClick() {
@@ -284,22 +300,6 @@ function againStart(row) {
 //工单处理
 function handleOrder(row) {
   proxy.$refs.dealWorkOrderRef.opendialog(row.id)
-}
-
-//删除工单
-function delOrder(id) {
-  proxy.$modal
-    .confirm(`删除后将永久删除该工单且无法恢复，是否确认？`)
-    .then(() => {
-      loading.value = true;
-      return delWorkOrder(id);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getList();
-    }).catch(() => {
-      loading.value = false;
-    });
 }
 
 //重置表单

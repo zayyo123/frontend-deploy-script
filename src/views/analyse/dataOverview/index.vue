@@ -93,7 +93,7 @@
               </div>
             </div>
             <div class="data-table">
-              <div class="text-right" style="margin-bottom:50px">
+              <div class="text-right" style="margin-bottom: 50px">
                 <div class="explain" style="float: left">注：数据每天实时更新</div>
                 <el-button
                   type="primary"
@@ -371,7 +371,7 @@ onMounted(() => {
     height: 30px;
   }
 }
-:deep(.data-table .el-table tr){
+:deep(.data-table .el-table tr) {
   height: 48px;
 }
 </style>

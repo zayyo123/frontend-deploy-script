@@ -272,7 +272,6 @@ import backcaseVue from "./table/backcase";
 import allocatedVue from "./table/allocated";
 import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
-
 import { getBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";

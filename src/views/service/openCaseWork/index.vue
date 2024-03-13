@@ -427,6 +427,36 @@ const orderByObj = ref({
   clientOverdueDays: '3',
   commissionedDays: '6'
 })
+
+//获取列表数据
+function getList() {
+  if (queryParams.value.name) {
+    queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
+  }
+  queryParams.value.allocatedStateStr =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.settleState =
+    settleState.value == "全部" ? undefined : settleState.value;
+  loading.value = true;
+  let form = proxy.addFieldsRange(queryParams.value, rangfiles);
+  if (Array.isArray(form.batchNum)) {
+    form.batchNum = String(form.batchNum);
+  }
+  caseManageList(form)
+    .then((res) => {
+      caseList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+      getStaticForQuery();
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
+
+
 //获取分配状态
 function AllocatedStateStr(val) {
   getAllocatedState().then((res) => {
@@ -515,34 +545,6 @@ function LabelList(val) {
     tags.value = res.data;
   });
 }
-
-//获取列表数据
-function getList() {
-  if (queryParams.value.name) {
-    queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
-  }
-  queryParams.value.allocatedStateStr =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  queryParams.value.settleState =
-    settleState.value == "全部" ? undefined : settleState.value;
-  loading.value = true;
-  let form = proxy.addFieldsRange(queryParams.value, rangfiles);
-  if (Array.isArray(form.batchNum)) {
-    form.batchNum = String(form.batchNum);
-  }
-  caseManageList(form)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
 
 //搜索
 function handleQuery() {

@@ -82,7 +82,7 @@
     </el-table>
 
     <!-- 案件不通过信息 -->
-    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="setUnpass" @cancel="listCancel" />
+    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="unPass" @cancel="listCancel" />
 
     <!-- 审核不通过 -->
     <el-dialog title="审核不通过" v-model="open" width="600px" :before-close="cancel" append-to-body :close-on-click-modal="false">
@@ -165,6 +165,26 @@ const columns = ref([
   { key: 17, label: `资产包名称`, visible: true },
 ]);
 
+//获取列表
+function getList(query) {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+  }
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  backCaseList(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      emit("update:total", res.total);
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -202,8 +222,6 @@ function approveStartChange(row) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -212,8 +230,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 && selectedArr.value.length < caseList.value.length;
   }
 }
 
@@ -224,26 +240,6 @@ function checkSelectable() {
   } else {
     return true;
   }
-}
-
-//获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
-  }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  backCaseList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //tab
@@ -317,8 +313,8 @@ function reset() {
   };
 }
 
-//设置
-function setUnpass(data){
+//设置不通过
+function unPass(data){
   checkedType.value = [];
   ids.value = data;
   proxy.$refs["multipleTableRef"].clearSelection();

@@ -96,8 +96,8 @@
         <el-table-column label="催收员" prop="odvName" align="center" />
         <el-table-column label="操作">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleEdit(row)">编辑</el-button>
-            <el-button type="primary" link @click="handleDel(row)">删除</el-button>
+            <el-button type="primary" link @click="edit(row)">编辑</el-button>
+            <el-button type="primary" link @click="remove(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -170,6 +170,58 @@ const urgeDetail = ref({
   list: [],
 });
 
+//获取列表
+function getList() {
+  loading.value = true;
+  let query = JSON.parse(JSON.stringify(queryParams.value));
+  for (const key in query) {
+    if (key == "productIdArr" && query[key].length) {
+      var arr = [];
+      query[key].map((item) => {
+        arr.push(item.split(":")[1]);
+      });
+      query[key] = String(arr);
+    }
+    if (key === "outsourcingTeamId" && query[key].length) {
+      query[key] = String(query[key]);
+    }
+    if (Array.isArray(query[key]) && !query[key].length) {
+      query[key] = undefined;
+    }
+  }
+  monitorList(query)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
+
+
+//编辑催记
+function edit(row) {
+  proxy.$refs["handleUrgeRef"].opendialog(row);
+}
+
+//删除催记
+function remove(row) {
+  proxy.$modal
+    .confirm("是否确认删除该条催记数据！？")
+    .then(function () {
+      loading.value = true;
+      return deletedUrgeMonitor({ id: row.id });
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getUrgeList();
+    })
+    .catch(() => { loading.value = false; })
+}
+
+
 //获取机构名称
 function getTeamOptions(val) {
   if (!val) return;
@@ -206,36 +258,6 @@ function getproductOptions(val) {
       selectloading.value = false;
     });
 }
-
-//获取列表
-function getList() {
-  loading.value = true;
-  let query = JSON.parse(JSON.stringify(queryParams.value));
-  for (const key in query) {
-    if (key == "productIdArr" && query[key].length) {
-      var arr = [];
-      query[key].map((item) => {
-        arr.push(item.split(":")[1]);
-      });
-      query[key] = String(arr);
-    }
-    if (key === "outsourcingTeamId" && query[key].length) {
-      query[key] = String(query[key]);
-    }
-    if (Array.isArray(query[key]) && !query[key].length) {
-      query[key] = undefined;
-    }
-  }
-  monitorList(query)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //搜索
 function handleQuery() {
@@ -278,25 +300,6 @@ function openUrgeDetails(row) {
   });
 }
 
-//编辑催记
-function handleEdit(row) {
-  proxy.$refs["handleUrgeRef"].opendialog(row);
-}
-
-//删除催记
-function handleDel(row) {
-  proxy.$modal
-    .confirm("是否确认删除该条催记数据！？")
-    .then(function () {
-      loading.value = true;
-      return deletedUrgeMonitor({ id: row.id });
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getUrgeList();
-    })
-    .catch(() => { loading.value = false; })
-}
 </script>
 
 <style scoped>

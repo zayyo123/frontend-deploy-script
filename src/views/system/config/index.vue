@@ -57,7 +57,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           :disabled="loading"
           v-hasPermi="['system:config:add']"
           >新增</el-button
@@ -69,7 +69,7 @@
           plain
           icon="Edit"
           :disabled="single || loading"
-          @click="handleUpdate"
+          @click="edit"
           v-hasPermi="['system:config:edit']"
           >修改</el-button
         >
@@ -80,7 +80,7 @@
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['system:config:remove']"
           >删除</el-button
         >
@@ -90,7 +90,7 @@
           type="warning"
           plain
           icon="Download"
-          @click="handleExport"
+          @click="download"
           v-hasPermi="['system:config:export']"
           >导出</el-button
         >
@@ -158,7 +158,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="handleUpdate(scope.row)"
+            @click="edit(scope.row)"
             v-hasPermi="['system:config:edit']"
             >修改</el-button
           >
@@ -166,7 +166,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['system:config:remove']"
             >删除</el-button
           >
@@ -272,6 +272,52 @@ function getList() {
     loading.value = false;
   });
 }
+
+/** 新增按钮操作 */
+function add() {
+  reset();
+  open.value = true;
+  title.value = "添加参数";
+}
+
+/** 修改按钮操作 */
+function edit(row) {
+  reset();
+  const configId = row.configId || ids.value;
+  getConfig(configId).then((response) => {
+    form.value = response.data;
+    open.value = true;
+    title.value = "修改参数";
+  });
+}
+
+/** 删除按钮操作 */
+function remove(row) {
+  const configIds = row.configId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除参数编号为"' + configIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delConfig(configIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+
+/** 导出按钮操作 */
+function download() {
+  proxy.download(
+    "system/config/export",
+    {
+      ...queryParams.value,
+    },
+    `config_${new Date().getTime()}.xlsx`
+  );
+}
+
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -306,22 +352,7 @@ function handleSelectionChange(selection) {
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加参数";
-}
-/** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  const configId = row.configId || ids.value;
-  getConfig(configId).then((response) => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改参数";
-  });
-}
+
 /** 提交按钮 */
 function submitForm() {
   proxy.$refs["configRef"].validate((valid) => {
@@ -341,31 +372,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const configIds = row.configId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除参数编号为"' + configIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delConfig(configIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-/** 导出按钮操作 */
-function handleExport() {
-  proxy.download(
-    "system/config/export",
-    {
-      ...queryParams.value,
-    },
-    `config_${new Date().getTime()}.xlsx`
-  );
 }
 /** 刷新缓存按钮操作 */
 function handleRefreshCache() {

@@ -167,7 +167,6 @@ const statistics = ref({
   caseNum: 0,
 });
 const activeTab = ref("2");
-
 const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
@@ -199,6 +198,26 @@ const columns = ref([
   { key: 18, label: `证件类型`, visible: true },
   { key: 19, label: `资产包名称`, visible: true },
 ]);
+
+//获取列表
+function getList(query) {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+  }
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  stagingList(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      emit("update:total", res.total);
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
 
 //全选类型
 function checkedTypeChange(val) {
@@ -237,8 +256,6 @@ function resetIds() {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -247,8 +264,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 && selectedArr.value.length < caseList.value.length;
   }
 }
 
@@ -264,26 +279,6 @@ function checkSelectable() {
 //不通过取消
 function listCancel() {
   getList(queryParams.value)
-}
-
-//获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
-  }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  stagingList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //tab

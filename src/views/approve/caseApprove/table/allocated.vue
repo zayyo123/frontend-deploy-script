@@ -66,7 +66,7 @@
       </el-col>
       <el-col :span="1.5">
         <el-button v-if="checkPermi(['assets:caseApprove:downloadDetailsBatch'])" type="primary" :loading="loading"
-          :disabled="single || loading" @click="downloadDetails()">批量下载案件明细</el-button>
+          :disabled="single || loading" @click="download()">批量下载案件明细</el-button>
       </el-col>
     </el-row>
 
@@ -154,7 +154,7 @@
             v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass'])  && row.allocationUpshot !== 1">通过</el-button>
           <el-button :loading="loading" type="primary" @click="handle(0, row)" link :disabled="loading || row.authority == 0"
             v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
-          <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
+          <el-button :loading="loading" :disabled="loading" @click="download(row)" type="primary" link
             v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
         </template>
       </el-table-column>
@@ -250,51 +250,6 @@ const columns = ref([
   { key: 16, label: `分案结果`, visible: true },
 ]);
 
-//获取批次号
-function BatchList(val) {
-  if (!val) return;
-  selectLoading.value = true;
-  getEntrustingCaseBatchNums()
-    .then((res) => {
-      batchs.value = res.data;
-    })
-    .finally(() => {
-      selectLoading.value = false;
-    });
-}
-
-//获取审核状态下拉
-function ExamineStates(val) {
-  if (!val) return;
-  selectLoading.value = true;
-  getExamineStates()
-    .then((res) => {
-      ExamineOptions.value = res.data;
-    })
-    .finally(() => {
-      selectLoading.value = false;
-    });
-}
-
-//tab
-function tabChange(val) {
-  selectedArr.value = [];
-  ids.value = [];
-  nextTick(() => {
-    handleQuery();
-  });
-}
-
-//气泡框展示
-function showPopover(row) {
-  let req = { id: row.id };
-  getProce(req).then((res) => {
-    gridData.value = res.rows;
-  }).catch(() => {
-    loading.value = false;
-  });
-}
-
 //获取列表数据
 function getList() {
   loading.value = true;
@@ -325,6 +280,8 @@ function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
 }
+
+//重置
 function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
@@ -340,14 +297,12 @@ function resetQuery() {
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];
-  selectedArr.va
-//重置
-lue = []
+  selectedArr.value = []
   handleQuery();
 }
 
 // 下载明细
-function downloadDetails(row) {
+function download(row) {
   const downloadIds = row ? [row.id] : ids.value;
   let req = null;
   if (queryParams.value.allQuery) {
@@ -382,6 +337,82 @@ function downloadDetails(row) {
     .catch((err) => {
       proxy.$modal.msgError(err.mssage);
     });
+}
+
+//提交审核不通过
+function notPass() {
+  form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
+  subloading.value = true;
+  allocatednotPass(form.value)
+    .then(() => {
+      subloading.value = false;
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+      cancel();
+    })
+    .finally(() => {
+      subloading.value = false;
+    });
+}
+
+//重置取消审核表单
+function reset() {
+  proxy.resetForm("formRef");
+  form.value = {
+    reason: undefined,
+  };
+}
+
+//取消审核不通过
+function cancel() {
+  if (subloading.value) return false;
+  reset();
+  open.value = false;
+}
+
+//获取批次号
+function BatchList(val) {
+  if (!val) return;
+  selectLoading.value = true;
+  getEntrustingCaseBatchNums()
+    .then((res) => {
+      batchs.value = res.data;
+    })
+    .finally(() => {
+      selectLoading.value = false;
+    });
+}
+
+//获取审核状态下拉
+function ExamineStates(val) {
+  if (!val) return;
+  selectLoading.value = true;
+  getExamineStates()
+    .then((res) => {
+      ExamineOptions.value = res.data;
+    })
+    .finally(() => {
+      selectLoading.value = false;
+    });
+}
+
+//tab切换
+function tabChange(val) {
+  selectedArr.value = [];
+  ids.value = [];
+  nextTick(() => {
+    handleQuery();
+  });
+}
+
+//气泡框展示
+function showPopover(row) {
+  let req = { id: row.id };
+  getProce(req).then((res) => {
+    gridData.value = res.rows;
+  }).catch(() => {
+    loading.value = false;
+  });
 }
 
 //审核操作
@@ -430,37 +461,6 @@ function handle(type, row) {
   }
 }
 
-//提交审核不通过
-function notPass() {
-  form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
-  subloading.value = true;
-  allocatednotPass(form.value)
-    .then(() => {
-      subloading.value = false;
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-      cancel();
-    })
-    .finally(() => {
-      subloading.value = false;
-    });
-}
-
-//重置取消审核表单
-function reset() {
-  proxy.resetForm("formRef");
-  form.value = {
-    reason: undefined,
-  };
-}
-
-//取消审核不通过
-function cancel() {
-  if (subloading.value) return false;
-  reset();
-  open.value = false;
-}
-
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -491,7 +491,6 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -500,9 +499,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < caseList.value.length;
   }
 }
 
@@ -579,7 +575,6 @@ watch(caseList, (newval, preval) => {
           });
       });
     } else {
-      // proxy.$refs["multipleTableRef"].toggleAllSelection();
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
           if (ids.value?.includes(item.id)) {

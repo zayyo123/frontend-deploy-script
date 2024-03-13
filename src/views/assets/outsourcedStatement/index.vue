@@ -140,7 +140,7 @@
       <el-button
         :loading="loading"
         type="primary"
-        @click="handleDownload"
+        @click="download"
         v-if="checkPermi(['outsourcedStatement:index:download'])"
         >导出</el-button
       >
@@ -395,8 +395,22 @@ const columns = ref([
 const { queryParams } = toRefs(data);
 const rangfiles = ["entrustingCaseDate", "entryTime"];
 
+// 获取数据
+function getList() {
+  loading.value = true;
+  const reqFrom = proxy.addFieldsRange(queryParams.value, rangfiles);
+  selectOutsourcedList(reqFrom)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+      tableKey.value = +new Date();
+    })
+    .finally(() => (loading.value = false));
+}
+getList();
+
 // 导出
-function handleDownload() {
+function download() {
   const reqFrom = queryParams.value.allQuery
     ? JSON.parse(JSON.stringify(queryParams.value))
     : { ids: ids.value };
@@ -412,20 +426,6 @@ function handleDownload() {
 // 跳转案件详情
 function handleToDetail(row) {
   router.push({ path: `/assets/caseManage-details/caseDetails/${row.caseId}` });
-}
-
-// 获取数据
-getList();
-function getList() {
-  loading.value = true;
-  const reqFrom = proxy.addFieldsRange(queryParams.value, rangfiles);
-  selectOutsourcedList(reqFrom)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-      tableKey.value = +new Date();
-    })
-    .finally(() => (loading.value = false));
 }
 
 function handleQuery() {

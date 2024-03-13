@@ -8,7 +8,7 @@
             plain
             icon="Plus"
             v-hasPermi="['assets:side:add']"
-            @click="assetsAdd"
+            @click="add"
             style="margin-bottom: 8px"
             >创建转让方</el-button
           >
@@ -56,7 +56,7 @@
                       type="primary"
                       link
                       icon="Edit"
-                      @click="treeHandleEdit(data)"
+                      @click="edit(data)"
                     ></el-button>
                   </el-tooltip>
                   <el-tooltip
@@ -68,7 +68,7 @@
                       type="primary"
                       link
                       icon="Plus"
-                      @click.stop="treeHandleAdd(data)"
+                      @click.stop="addTreeProduct(data)"
                     ></el-button>
                   </el-tooltip>
                   <el-tooltip
@@ -80,7 +80,7 @@
                       type="primary"
                       link
                       icon="DeleteFilled"
-                      @click="treeHandleDel(data)"
+                      @click="remove(data)"
                     ></el-button>
                   </el-tooltip>
                 </span>
@@ -98,7 +98,7 @@
               plain
               icon="Plus"
               v-hasPermi="['assets:product:add']"
-              @click="toAddProduct"
+              @click="addProduct"
               >创建产品</el-button
             >
           </el-col>
@@ -110,13 +110,6 @@
         </el-row>
 
         <el-table v-loading="loading" :data="assetsList">
-          <!-- <el-table-column label="序号" type="index" align="center" width="50px">
-            <template #default="scope">
-              <span>{{
-                (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1
-              }}</span>
-            </template>
-          </el-table-column> -->
           <el-table-column
             label="转让方ID"
             prop="ownerShortName"
@@ -242,7 +235,7 @@
                     >
                     <el-dropdown-item
                       v-if="checkPermi(['assets:product:del'])"
-                      :command="{ data: scope.row, func: delPro }"
+                      :command="{ data: scope.row, func: removePro }"
                       >删除</el-dropdown-item
                     >
                   </el-dropdown-menu>
@@ -343,10 +336,14 @@ const total = ref(0);
 const open = ref(false);
 
 const { form, rules, queryParams } = toRefs(data);
-
 const loading = ref(false);
 const assetsList = ref([]);
 const currentOwnerId = ref(undefined);
+/** 通过条件过滤节点  */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
+};
 // 列显隐信息
 const columns = ref([
   { key: 0, label: `转让方ID`, visible: true },
@@ -374,6 +371,91 @@ function getList() {
     });
 }
 getList();
+
+//新增转让方
+function add() {
+  reset();
+  title.value = "创建转让方";
+  open.value = true;
+}
+
+//节点树添加产品
+function addTreeProduct(data) {
+  currentOwnerId.value = data.id.split(":")[1];
+  router.push({
+    path: "/assets/assetside-add/addproduct/" + currentOwnerId.value,
+  });
+}
+
+//创建产品
+function addProduct() {
+  router.push({
+    path: "/assets/assetside-add/addproduct/" + (currentOwnerId.value || "*"),
+  });
+}
+
+//添加下拉框关键字
+function addNames(){
+  let req = {
+    search:form.value.name
+  }
+  addName(req).then((res)=>{
+    console.log(res.data)
+    options.value = res.data;
+  })
+}
+
+//编辑转让方
+function edit(data) {
+  form.value = {
+    id: data.id.split(":")[1],
+    name: data.label,
+    unifiedCode: data.unifiedCode
+  };
+  title.value = "编辑转让方";
+  open.value = true;
+}
+
+//编辑产品
+function editPro(row) {
+  router.push({
+    path: `/assets/assetside-edit/editProduct/${row.id}`,
+    query: { ownername: row.ownerName },
+  });
+}
+
+//删除转让方
+function remove(data) {
+  proxy.$modal
+    .confirm("本次操作将会删除该记录，是否继续？")
+    .then(function () {
+      loading.value = true;
+      return delAssetOwner(data.id.split(":")[1]);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功！");
+      getTreeselect();
+    }).catch((err)=>{
+      loading.value = false;
+    });
+}
+
+//删除产品
+function removePro(row) {
+  proxy.$modal
+    .confirm(`确认要删除产品类型为${row.name}的数据项目吗`)
+    .then(function () {
+      loading.value = true;
+      return delProduct(row.id);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+      getTreeselect();
+    }).catch((err) =>{
+      loading.value = false;
+    });
+}
 
 //转让方状态修改
 function stateChange(row) {
@@ -457,25 +539,12 @@ function cancel() {
   reset();
 }
 
-//新增转让方
-function assetsAdd() {
-  reset();
-  title.value = "创建转让方";
-  open.value = true;
-}
-
 //获取下拉树
 function getTreeselect() {
   assetOwnerTree().then((res) => {
     assetsOptions.value = res.data;
   });
 }
-
-/** 通过条件过滤节点  */
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
 
 // 点击项目
 function clickAll() {
@@ -503,48 +572,6 @@ function handleNodeClick(data) {
   getList();
 }
 
-//编辑转让方
-function treeHandleEdit(data) {
-  form.value = {
-    id: data.id.split(":")[1],
-    name: data.label,
-    unifiedCode: data.unifiedCode
-  };
-  title.value = "编辑转让方";
-  open.value = true;
-}
-
-//添加产品
-function treeHandleAdd(data) {
-  currentOwnerId.value = data.id.split(":")[1];
-  router.push({
-    path: "/assets/assetside-add/addproduct/" + currentOwnerId.value,
-  });
-}
-
-//跳转 创建产品
-function toAddProduct() {
-  router.push({
-    path: "/assets/assetside-add/addproduct/" + (currentOwnerId.value || "*"),
-  });
-}
-
-//删除转让方
-function treeHandleDel(data) {
-  proxy.$modal
-    .confirm("本次操作将会删除该记录，是否继续？")
-    .then(function () {
-      loading.value = true;
-      return delAssetOwner(data.id.split(":")[1]);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功！");
-      getTreeselect();
-    }).catch((err)=>{
-      loading.value = false;
-    });
-}
-
 //操作栏
 function handlesCommand(command) {
   command.func(command.data);
@@ -564,47 +591,13 @@ function downTplFile(row) {
   );
 }
 
-//编辑产品
-function editPro(row) {
-  router.push({
-    path: `/assets/assetside-edit/editProduct/${row.id}`,
-    query: { ownername: row.ownerName },
-  });
-}
-
-//删除产品
-function delPro(row) {
-  proxy.$modal
-    .confirm(`确认要删除产品类型为${row.name}的数据项目吗`)
-    .then(function () {
-      loading.value = true;
-      return delProduct(row.id);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getList();
-      getTreeselect();
-    }).catch((err) =>{
-      loading.value = false;
-    });
-}
-
 //筛选转让方下拉及产品
 watch(assetsName, (val) => {
   proxy.$refs["assetsTreeRef"].filter(val);
 });
 
 getTreeselect();
-//下拉框关键字
-function addNames(){
-  let req = {
-    search:form.value.name
-  }
-addName(req).then((res)=>{
-  console.log(res.data)
-  options.value = res.data;
-})
-}
+
 //搜索关键字
 function searchName(){
 getDictTransferor().then((res)=>{

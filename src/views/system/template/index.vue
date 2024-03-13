@@ -26,9 +26,7 @@
           </el-form-item>
         </el-form>
         <div class="mb20">
-          <el-button type="primary" v-hasPermi="['lawyer:template:add']" plain @click="addTemplate()">创建模板</el-button>
-          <!-- <el-button type="primary" v-hasPermi="['lawyer:template:import']" plain
-            @click="ImportTemplate()">导入PDF模板</el-button> -->
+          <el-button type="primary" v-hasPermi="['lawyer:template:add']" plain @click="add()">创建模板</el-button>
         </div>
       </div>
       <el-table v-loading="loading" :data="dataList">
@@ -49,8 +47,8 @@
             <el-button type="text" link v-hasPermi="['lawyer:template:details']"
               @click="templateDetails(scope.row)">预览</el-button>
             <el-button type="text" link v-hasPermi="['lawyer:template:edit']"
-              @click="addTemplate(scope.row)">修改</el-button>
-            <el-button type="text" link v-hasPermi="['lawyer:template:del']" @click="delemplate(scope.row)">删除</el-button>
+              @click="add(scope.row)">修改</el-button>
+            <el-button type="text" link v-hasPermi="['lawyer:template:del']" @click="remove(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -116,6 +114,34 @@ function getList() {
 }
 getList();
 
+/** 多选框选中数据 */
+function add(row) {
+  if (row) {
+    router.push(`/template/editTemplate/${row.id}`);
+  } else {
+    router.push("/template/addTemplate");
+  }
+}
+
+// 删除
+function remove(row) {
+  proxy.$modal.confirm(`是否确认删除该模板？`).then(() => {
+    loading.value = true;
+    const reqForm = {
+      id: row.id,
+      templateCode: row.templateCode,
+      templateName: row.templateName,
+    };
+    delTemplate(reqForm).then((res) => {
+      if (res.code == 200) {
+        proxy.$modal.msgSuccess("操作成功！");
+        loading.value = false;
+        getList();
+      }
+    });
+  });
+}
+
 //获取分类数据
 function getClassify() {
   classifyList.value = [];
@@ -132,15 +158,6 @@ function getTemplate() {
   });
 }
 getTemplate();
-
-/** 多选框选中数据 */
-function addTemplate(row) {
-  if (row) {
-    router.push(`/template/editTemplate/${row.id}`);
-  } else {
-    router.push("/template/addTemplate");
-  }
-}
 
 // 导入模板
 function ImportTemplate() {
@@ -164,25 +181,6 @@ function resetQuery() {
     classifyIds: undefined,
   };
   getList();
-}
-
-// 删除
-function delemplate(row) {
-  proxy.$modal.confirm(`是否确认删除该模板？`).then(() => {
-    loading.value = true;
-    const reqForm = {
-      id: row.id,
-      templateCode: row.templateCode,
-      templateName: row.templateName,
-    };
-    delTemplate(reqForm).then((res) => {
-      if (res.code == 200) {
-        proxy.$modal.msgSuccess("操作成功！");
-        loading.value = false;
-        getList();
-      }
-    });
-  });
 }
 
 //停用

@@ -197,6 +197,7 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
+
 //获取机构名称
 function getTeamOptions(val) {
   selectDictData()

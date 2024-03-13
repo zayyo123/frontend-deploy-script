@@ -32,7 +32,7 @@
                       <el-button type="text" icon="Edit"  @click="checkTemplate(data.templateType,1,data.templateName)"></el-button>
                     </el-tooltip>
                     <el-tooltip content="下载" v-if="checkPermi(['assessment:assess:down'])" placement="top" >
-                      <el-button type="text" icon="Download"  @click="downloadTpl(data.templateType,data.name)"></el-button>
+                      <el-button type="text" icon="Download"  @click="download(data.templateType,data.name)"></el-button>
                     </el-tooltip>
                   </span>
                 </span>
@@ -119,7 +119,13 @@ function getList(){
 provide("getList", Function, true);
 getList();
 
-//查看模板
+//下载模板
+function download(type,name){
+  let req = {
+    templateType:type
+  }
+  proxy.download("/caseManage/appraisal/selectTemplate",req , `tpl_${name}模板.xlsx`);
+}
 
 //获取转让方信息
 function getTree(){
@@ -146,14 +152,6 @@ getTree();
 function checkTemplate(templateType,opera,templateName){
   let type = templateType;
   proxy.$refs['editRef'].opendialog(type,opera,templateName);
-}
-
-//下载模板
-function downloadTpl(type,name){
-  let req = {
-    templateType:type
-  }
-  proxy.download("/caseManage/appraisal/selectTemplate",req , `tpl_${name}模板.xlsx`);
 }
 
 //树节点点击

@@ -2,7 +2,7 @@
     <div class="signature-management">
         <div class="operation-area mb20">
             <el-button v-hasPermi="['note:template:addName']" type="primary" plain
-                @click="addSignature(0)">添加短信签名</el-button>
+                @click="add(0)">添加短信签名</el-button>
         </div>
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
             <el-table-column label="短信签名名称" align="center" key="autographName" prop="autographName"
@@ -21,9 +21,9 @@
             <el-table-column label="操作" fixed="right" width="180px">
                 <template #default="{ row }">
                     <el-button type="primary" v-hasPermi="['note:signature:del']" link
-                        @click="removeSignature(row)">删除</el-button>
+                        @click="remove(row)">删除</el-button>
                     <el-button type="primary" v-hasPermi="['note:signature:edit']" link
-                        @click="addSignature(1, row)">编辑</el-button>
+                        @click="add(1, row)">编辑</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -69,14 +69,14 @@ function getList() {
 getList()
 
 //添加模板
-function addSignature(type, row) {
+function add(type, row) {
     let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
     proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
 }
 
 
 //删除签名
-function removeSignature(row) {
+function remove(row) {
     let req = {
         id: row.id,
     };

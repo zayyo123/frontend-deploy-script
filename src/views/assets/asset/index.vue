@@ -188,7 +188,7 @@
                       " :command="{ data: scope.row, func: openUrgeReacord }">导入催记</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openUpdateCase }">更新案件</el-dropdown-item>
+                      " :command="{ data: scope.row, func: edit }">更新案件</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) &&
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: downExisting }">现案件下载</el-dropdown-item>
@@ -219,7 +219,7 @@
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: downAllocatedHistory }">分案历史</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:del'])"
-                      :command="{ data: scope.row.id, func: delaset }">删除</el-dropdown-item>
+                      :command="{ data: scope.row.id, func: remote }">删除</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -297,9 +297,8 @@ const backList = ref([]);
 const packageNameArr = ref([]);
 
 const { queryParams } = toRefs(data);
-
+//表格强制刷新
 const currentKey = ref("owner:" + route.query.ownerId);
-
 const statistics = ref({
   caseNum: 0,
   totalRemainingClaims: 0,
@@ -310,10 +309,13 @@ const selectedProduct = ref({
   productId: undefined,
   productName: undefined,
 });
-
+/** 通过条件过滤节点  */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
+};
 //列显示/隐藏
 const columns = ref([
-  // { key: 0, label: `ID`, visible: true },
   { key: 0, label: `导入批次号`, visible: true },
   { key: 1, label: `资产包名称`, visible: true },
   { key: 2, label: `债权准入日期`, visible: true },
@@ -344,6 +346,30 @@ function getList() {
       loading.value = false;
     });
   geStatistics();
+}
+
+//打开更新案件
+function edit(row) {
+  proxy.$refs["updateCaseRef"].opendialog(row);
+}
+
+//删除资产管理
+function remote(id) {
+  proxy.$modal
+    .confirm(
+      `此操作将彻底删除该批次案件及批次下的所有文件，删除后无法找回，是否确认删除？`
+    )
+    .then(() => {
+      loading.value = true;
+      return deletedAset(id);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
 }
 
 //获取资产包
@@ -385,12 +411,6 @@ function getTreeselect() {
     });
   });
 }
-
-/** 通过条件过滤节点  */
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
 
 // 点击项目
 function clickAll() {
@@ -547,11 +567,6 @@ function openUrgeReacord(row) {
   proxy.$refs["urgeRecordRef"].opendialog(row);
 }
 
-//打开更新案件
-function openUpdateCase(row) {
-  proxy.$refs["updateCaseRef"].opendialog(row);
-}
-
 //现案件下载
 async function downExisting(row) {
   const result = await proxy.download(
@@ -641,24 +656,6 @@ function openEntrustMoney(id) {
   proxy.$refs["entrustMoneyRef"].opendialog(id);
 }
 
-//删除资产管理
-function delaset(id) {
-  proxy.$modal
-    .confirm(
-      `此操作将彻底删除该批次案件及批次下的所有文件，删除后无法找回，是否确认删除？`
-    )
-    .then(() => {
-      loading.value = true;
-      return deletedAset(id);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getList();
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
 </script>
 
 <style lang="scss" scoped>

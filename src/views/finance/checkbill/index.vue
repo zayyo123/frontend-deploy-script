@@ -7,7 +7,7 @@
           type="primary"
           plain
           icon="Upload"
-          @click="handleAdd"
+          @click="add"
           :disabled="loading"
           >导入对账单</el-button
         >
@@ -283,24 +283,6 @@ const data = reactive({
 });
 const { form, rules } = toRefs(data);
 
-//导入对账单
-function handleAdd() {
-  open.value = true;
-}
-
-//tab
-function tabClick() {
-  nextTick(() => {
-    handleQuery();
-  });
-}
-
-//查询
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //获取列表
 function getList() {
   loading.value = true;
@@ -316,9 +298,19 @@ function getList() {
 }
 getList();
 
-//进度条内容
-function progressChange(value) {
-  return `${value}% `;
+
+//导入对账单
+function add() {
+  open.value = true;
+}
+
+//下载模板
+function downTpl() {
+  proxy.download(
+    "caseManage/case/download/downloadBillTemplate",
+    {},
+    `tpl_对账单模板.xlsx`
+  );
 }
 
 //下载导入失败
@@ -335,6 +327,33 @@ function downsourceFile(url) {
   window.open(url);
 }
 
+//下载对账结果
+function downResult(id) {
+  proxy.download(
+    "caseManage/financial/armanage/downloadBillResults",
+    { id: id },
+    `tpl_对账单模板.xlsx`
+  );
+}
+
+//tab
+function tabClick() {
+  nextTick(() => {
+    handleQuery();
+  });
+}
+
+//查询
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+//进度条内容
+function progressChange(value) {
+  return `${value}% `;
+}
+
 //重置导入对账单模板
 function reset() {
   proxy.resetForm("formRef");
@@ -349,15 +368,6 @@ function reset() {
 function cancel() {
   reset();
   open.value = false;
-}
-
-//下载模板
-function downTpl() {
-  proxy.download(
-    "caseManage/case/download/downloadBillTemplate",
-    {},
-    `tpl_对账单模板.xlsx`
-  );
 }
 
 //上传
@@ -468,14 +478,6 @@ function handleAutoApproval(type, id) {
   }
 }
 
-//下载对账结果
-function downResult(id) {
-  proxy.download(
-    "caseManage/financial/armanage/downloadBillResults",
-    { id: id },
-    `tpl_对账单模板.xlsx`
-  );
-}
 </script>
 
 <style scoped></style>

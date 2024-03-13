@@ -13,10 +13,7 @@
       <div class="title-warp pb5">
         <h2 class="text-center">{{ dataContent.noticeTitle }}</h2>
         <div class="text-center mesg-time">
-          <!-- <span>发布日期：</span> -->
           <span>{{ dataContent.createTime }}</span>
-          <!-- <span class="ml10">已阅数量：</span>
-          <span>{{ dataContent.readingVolume || 0 }}</span> -->
         </div>
       </div>
       <div class="content" v-html="dataContent.noticeContent"></div>

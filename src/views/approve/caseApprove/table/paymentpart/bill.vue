@@ -30,33 +30,6 @@
           style="width: 240px"
         />
       </el-form-item>
-      <!-- <el-form-item label="还款渠道" prop="repaymentMode">
-        <el-select
-          v-model="queryParams.repaymentMode"
-          @focus="getrepaymentModes"
-          clearable
-          placeholder="请选择"
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in repayOptions"
-            :key="item.code"
-            :label="item.info"
-            :value="item.info"
-          ></el-option>
-        </el-select>
-      </el-form-item> -->
-      <!-- <el-form-item label="还款状态" prop="repaymentType">
-        <el-select
-          v-model="queryParams.repaymentType"
-          clearable
-          placeholder="请选择"
-          style="width: 240px"
-        >
-          <el-option label="结清还款" value="结清还款"></el-option>
-          <el-option label="部分还款" value="部分还款"></el-option>
-        </el-select>
-      </el-form-item> -->
       <el-form-item label="银行卡号" prop="bankCardNumber">
         <el-input
           v-model="queryParams.bankCardNumber"
@@ -97,24 +70,6 @@
           style="width: 240px"
         />
       </el-form-item>
-      <!-- <el-form-item label="转账附言" prop="transferorMessage">
-        <el-input
-          v-model="queryParams.transferorMessage"
-          placeholder="请输入"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
-        />
-      </el-form-item> -->
-      <!-- <el-form-item label="账单ID" prop="id">
-        <el-input
-          v-model="queryParams.id"
-          placeholder="请输入"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
-        />
-      </el-form-item> -->
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -161,46 +116,6 @@
         v-if="columns[0].visible"
         :show-overflow-tooltip="true"
       />
-      <!-- <el-table-column
-        label="案件ID"
-        prop="caseId"
-        key="caseId"
-        align="center"
-        v-if="columns[2].visible"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="借据号"
-        prop="contractNo"
-        key="contractNo"
-        align="center"
-        v-if="columns[3].visible"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="机构名称"
-        prop="outsourcingTeamName"
-        key="outsourcingTeamName"
-        align="center"
-        v-if="columns[4].visible"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="姓名"
-        prop="clientName"
-        key="clientName"
-        align="center"
-        v-if="columns[5].visible"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="证件号码"
-        prop="clientIdcard"
-        key="clientIdcard"
-        align="center"
-        v-if="columns[6].visible"
-        :show-overflow-tooltip="true"
-      /> -->
       <el-table-column
         label="还款金额"
         prop="repaymentMoney"
@@ -237,37 +152,6 @@
         v-if="columns[4].visible"
         :show-overflow-tooltip="true"
       />
-      <!-- <el-table-column
-        label="委案批次号"
-        prop="entrustingCaseBatchNum"
-        key="entrustingCaseBatchNum"
-        align="center"
-        v-if="columns[11].visible"
-        :show-overflow-tooltip="true"
-      /> -->
-      <!-- <el-table-column
-        label="还款渠道"
-        prop="repaymentMode"
-        key="repaymentMode"
-        align="center"
-        v-if="columns[6].visible"
-        :show-overflow-tooltip="true"
-      />
-      <el-table-column
-        label="还款状态"
-        prop="repaymentType"
-        key="repaymentType"
-        align="center"
-        v-if="columns[7].visible"
-      /> -->
-      <!-- <el-table-column
-        label="产品类型"
-        prop="productName"
-        key="productName"
-        align="center"
-        v-if="columns[14].visible"
-        :show-overflow-tooltip="true"
-      /> -->
       <el-table-column
         label="银行卡号"
         prop="bankCardNumber"
@@ -365,40 +249,17 @@ const subloading = ref(false);
 
 //显隐列信息
 const columns = ref([
-  // { key: 0, label: `转账附言`, visible: true },
   { key: 0, label: `账单ID`, visible: false },
-  // { key: 2, label: `案件ID`, visible: false },
-  // { key: 3, label: `借据号`, visible: false },
-  // { key: 4, label: `机构名称`, visible: false },
-  // { key: 5, label: `姓名`, visible: false },
-  // { key: 6, label: `证件号码`, visible: false },
   { key: 1, label: `还款金额`, visible: true },
   { key: 2, label: `还款时间`, visible: true },
   { key: 3, label: `归属时间`, visible: true },
   { key: 4, label: `财务登记时间`, visible: true },
-  // { key: 11, label: `委案批次号`, visible: false },
-  // { key: 5, label: `还款渠道`, visible: true },
-  // { key: 6, label: `还款状态`, visible: true },
-  // { key: 14, label: `产品类型`, visible: false },
   { key: 5, label: `银行卡号`, visible: true },
   { key: 6, label: `订单号/流水号`, visible: true },
   { key: 7, label: `转账人姓名`, visible: true },
   { key: 8, label: `账期`, visible: true },
   { key: 9, label: `备注`, visible: true },
 ]);
-
-//打开抽屉
-function openDrawer() {
-  open.value = true;
-  getList();
-}
-
-//获取还款渠道
-function getrepaymentModes() {
-  getRepaymentOptions().then((res) => {
-    repayOptions.value = res.data;
-  });
-}
 
 //获取列表
 function getList() {
@@ -411,6 +272,19 @@ function getList() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+//打开抽屉
+function openDrawer() {
+  open.value = true;
+  getList();
+}
+
+//获取还款渠道
+function getrepaymentModes() {
+  getRepaymentOptions().then((res) => {
+    repayOptions.value = res.data;
+  });
 }
 
 //气泡框展示

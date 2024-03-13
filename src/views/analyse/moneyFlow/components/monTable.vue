@@ -2,15 +2,16 @@
   <div class="assect-box">
     <div class="title">
       金额区间分布
-      <el-button plain style="float:right" v-hasPermi="['analyse:moneyFlow:check']" @click="openBelong()">查看回款详情</el-button>
+      <el-button
+        plain
+        style="float: right"
+        v-hasPermi="['analyse:moneyFlow:check']"
+        @click="openBelong()"
+        >查看回款详情</el-button
+      >
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
-      <el-table-column
-        label="批次号"
-        align="center"
-        key="batchNum"
-        prop="batchNum"
-      />
+      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" />
       <el-table-column
         label="案件量"
         align="center"
@@ -18,7 +19,12 @@
         prop="number"
         :show-overflow-tooltip="true"
       />
-      <el-table-column label="债权总额" prop="moneyEntrust" key="moneyEntrust" align="center" />
+      <el-table-column
+        label="债权总额"
+        prop="moneyEntrust"
+        key="moneyEntrust"
+        align="center"
+      />
       <el-table-column
         label="回款总额"
         align="center"
@@ -39,19 +45,19 @@
         prop="collectionRate"
         :show-overflow-tooltip="true"
       >
-      <template #default="{ row }">
-        <span>{{row.collectionRate}}%</span>
-      </template>
+        <template #default="{ row }">
+          <span>{{ row.collectionRate }}%</span>
+        </template>
       </el-table-column>
     </el-table>
-     <pagination
-            v-show="total > 0"
-            :total="total"
-            v-model:page="pageNum"
-            v-model:limit="pageSize"
-            :autoScroll="false"
-            @pagination="getPage"
-          />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="pageNum"
+      v-model:limit="pageSize"
+      :autoScroll="false"
+      @pagination="getPage"
+    />
   </div>
 </template>
 <script setup>
@@ -74,14 +80,6 @@ const props = defineProps({
   },
 });
 
-function openBelong(){
-  if(checkPermi(["finance:belong:list"])){
-    router.push('/finance/belong')
-  }else{
-    proxy.$modal.msgWarning("您没有回款归属详情页面权限，请联系管理员设置！");
-  }
-}
-
 //获取数据
 function getList(checkNodeList) {
   loading.value = true;
@@ -94,13 +92,15 @@ function getList(checkNodeList) {
   let req = {
     startTime:
       props.query.clientOverdueStart.length == 0
-        ?undefined : props.query.clientOverdueStart?.[0],
+        ? undefined
+        : props.query.clientOverdueStart?.[0],
     endTime:
       props.query.clientOverdueStart.length == 0
-        ? undefined : props.query.clientOverdueStart?.[1],
+        ? undefined
+        : props.query.clientOverdueStart?.[1],
     batchNums: batchNumList,
-    pageNum:pageNum.value,
-    pageSize:pageSize.value
+    pageNum: pageNum.value,
+    pageSize: pageSize.value,
   };
   if (props.query.period == "本月" && props.query.clientOverdueStart.length == 0) {
     req.startTime = getMonthDate()[0];
@@ -116,7 +116,7 @@ function getList(checkNodeList) {
     .then((res) => {
       loading.value = false;
       dataList.value = res.rows;
-      total.value = res.total
+      total.value = res.total;
     })
     .catch(() => {
       loading.value = false;
@@ -124,7 +124,7 @@ function getList(checkNodeList) {
 }
 
 //获取权限菜单
-function getTree() {
+function getList() {
   transferorQuery()
     .then((res) => {
       let checkNodeList = [];
@@ -146,17 +146,17 @@ function getTree() {
         });
         checkNodeList.push(obj);
       });
-      getList(checkNodeList)
+      getList(checkNodeList);
     })
     .catch(() => {});
 }
-getTree();
+getList();
 
-function getPage(){
-  getList(props.query.checkNodeList)
+//页面切换
+function getPage() {
+  getList(props.query.checkNodeList);
 }
 provide("getPage", Function, true);
-
 getList(props.query.checkNodeList);
 
 //格式化时间
@@ -214,6 +214,15 @@ function getYearsDate() {
   var year = date.getFullYear();
 
   return [`${year}-01-01 00:00:00`, `${year}-12-31 00:00:00`];
+}
+
+//权限开启
+function openBelong() {
+  if (checkPermi(["finance:belong:list"])) {
+    router.push("/finance/belong");
+  } else {
+    proxy.$modal.msgWarning("您没有回款归属详情页面权限，请联系管理员设置！");
+  }
 }
 
 defineExpose({
