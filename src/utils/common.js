@@ -130,7 +130,7 @@ export function getFingerprint() {
 export function getIpAddress(timeout = 1000) {
 
   const ipv4Regex =
-      /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
+    /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
 
   const ipv6Regex = /\b(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}\b/i;
 
@@ -233,8 +233,8 @@ export function blobToOriginalData(blob) {
       const reader = new FileReader();
       reader.onload = () => {
         const originalData = reader.result;
-        if(JSON.parse(originalData)){
-          if(JSON.parse(originalData).code == 200){
+        if (JSON.parse(originalData)) {
+          if (JSON.parse(originalData).code == 200) {
             mymessage.ClosePrompt();
             resolve(JSON.parse(originalData));
           }
@@ -247,4 +247,21 @@ export function blobToOriginalData(blob) {
   } catch (error) {
     console.error(error);
   }
+}
+
+// 请输入
+export function pleaseInput(text) {
+  return text ? `请输入${text}` : '请输入'
+}
+// 请上传
+export function pleaseUpload(text) {
+  return text ? `请上传${text}` : '请上传文件'
+}
+// 请选择
+export function pleaseSelect(text) {
+  return text ? `请选择${text}` : '请选择'
+}
+// 请上传
+export function uploadFileSizeLimit(size = '10M') {
+  return `上传的单个文件不能超过${size}！`
 }

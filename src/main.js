@@ -51,9 +51,9 @@ import exportTip from "@/components/ExportTip/index.vue";
 // 进度加载组件
 import divisionalLoad from "@/components/DivisionalLoad";
 import { handleSelectedAll, handleSelected } from './utils/tool'
+import { pleaseInput, pleaseSelect, pleaseUpload,uploadFileSizeLimit } from './utils/common'
 
 const app = createApp(App)
-
 
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
@@ -74,6 +74,10 @@ app.config.globalProperties.antiShake = antiShake
 app.config.globalProperties.formatMultipleField = formatMultipleField
 app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
+app.config.globalProperties.pleaseInput = pleaseInput
+app.config.globalProperties.pleaseSelect = pleaseSelect
+app.config.globalProperties.pleaseUpload = pleaseUpload
+app.config.globalProperties.uploadFileSizeLimit = uploadFileSizeLimit
 
 
 // 全局组件挂载

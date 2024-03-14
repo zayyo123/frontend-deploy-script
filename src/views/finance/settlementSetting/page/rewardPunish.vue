@@ -108,14 +108,14 @@ const settingForm = ref({
 const data = reactive({
   rules: {
     rewardName: [
-      { required: true, message: "请输入奖罚名称", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('奖罚名称'), trigger: "blur" },
       { max: 15, message: "不允许超过15个字符", trigger: "change" },
     ],
     positiveNegative: [
-      { required: true, message: "请选择属性", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('属性'), trigger: "change" },
     ],
     money: [
-      { required: true, message: "请输入金额", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('金额'), trigger: "blur" },
       {
         pattern: /(^\d{1,18}(\.\d{1}))$|(^\d{1,17}(\.\d{2}))$|(^\d{1,16}(\.\d{3}))$|(^\d{1,15}(\.\d{4}))$|^\d{1,20}$/,
         message: "金额要大于0同时长度不能超过20位，小数点后面只能输入四位小数小数",
@@ -123,16 +123,16 @@ const data = reactive({
       },
     ],
     floatingRate: [
-      { required: true, message: "请输入浮动费率", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('浮动费率'), trigger: "blur" },
       {
         pattern: /^[0-9]+(\.[0-9]{1,2})?$|^0+[0-9]+(\.[0-9]{1,2})?$/,
         message: "浮动费率只能输入正数且小数点后面只保留两位小数",
         trigger: "blur",
       },
     ],
-    state: [{ required: true, message: "请选择状态", trigger: "change" }],
+    state: [{ required: true, message: proxy.pleaseSelect('状态'), trigger: "change" }],
     allocationTeam: [
-      { required: true, message: "请选择机构", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('机构'), trigger: "change" },
     ],
   },
   queryParams: {

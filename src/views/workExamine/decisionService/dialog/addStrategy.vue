@@ -84,9 +84,9 @@ const data = reactive({
     status: 0,
   },
   rules: {
-    policyType:[{ required: true, message: "请输入策略名称", trigger: "input" }],
-    policyName: [{ required: true, message: "请输入策略名称", trigger: "input" }],
-    status: [{ required: true, message: "请选择状态", trigger: "change" }],
+    policyType:[{ required: true, message: proxy.pleaseSelect('类别'), trigger: "input" }],
+    policyName: [{ required: true, message: proxy.pleaseInput('策略名称'), trigger: "input" }],
+    status: [{ required: true, message: proxy.pleaseSelect('状态'), trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

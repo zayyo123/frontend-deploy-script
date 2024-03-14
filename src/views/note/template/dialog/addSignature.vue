@@ -43,7 +43,7 @@ const data = reactive({
     autographName: undefined,
   },
   rules: {
-    autographName: [{ required: true, message: "请输入签名名称！", trigger: "blur" }],
+    autographName: [{ required: true, message: proxy.pleaseInput('签名名称'), trigger: "blur" }],
   },
 });
 const { form ,rules} = toRefs(data);

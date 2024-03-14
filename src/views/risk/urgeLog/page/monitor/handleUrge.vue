@@ -209,10 +209,10 @@ const data = reactive({
     content: "",
   },
   rules: {
-    contactId: [{ required: true, message: "请选择联系人", trigger: "change" }],
-    contactMedium: [{ required: true, message: "请选择联系渠道", trigger: "change" }],
-    followUpState: [{ required: true, message: "请选择跟进状态", trigger: "change" }],
-    urgeState: [{ required: true, message: "请选择催收状态", trigger: "change" }],
+    contactId: [{ required: true, message:proxy.pleaseSelect('联系人') , trigger: "change" }],
+    contactMedium: [{ required: true, message:proxy.pleaseSelect('联系渠道') , trigger: "change" }],
+    followUpState: [{ required: true, message:proxy.pleaseSelect('跟进状态') , trigger: "change" }],
+    urgeState: [{ required: true, message:proxy.pleaseSelect('催收状态') , trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

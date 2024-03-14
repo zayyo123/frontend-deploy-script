@@ -227,7 +227,7 @@ const data = reactive({
     allocationTeamList: [],
   },
   rules: {
-    allocationMode: [{ required: true, message: "请选择", trigger: "change" }],
+    allocationMode: [{ required: true, message: proxy.pleaseSelect('分配模式'), trigger: "change" }],
   },
 });
 

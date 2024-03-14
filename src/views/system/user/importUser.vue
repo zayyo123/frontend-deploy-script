@@ -278,8 +278,8 @@ const data = reactive({
     tableData: [],
   },
   rules: {
-    nickName: [{ required: true, message: "请填写员工姓名！", trigger: "blur" }],
-    userName: [{ required: true, message: "请填写登录账号！", trigger: "blur" }],
+    nickName: [{ required: true, message: proxy.pleaseInput('员工姓名'), trigger: "blur" }],
+    userName: [{ required: true, message: proxy.pleaseInput('登录账号'), trigger: "blur" }],
   },
 });
 

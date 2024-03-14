@@ -67,7 +67,7 @@ const data = reactive({
     checkId: undefined,
   },
   rules: {
-    checkId: [{ required: true, message: "请输入证件号后6位查看资料", trigger: "blur" }],
+    checkId: [{ required: true, message: proxy.pleaseInput('证件号后6位查看资料'), trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

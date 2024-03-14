@@ -35,7 +35,7 @@ const data = reactive({
     name: undefined,
   },
   rules: {
-    name: [{ required: true, message: "请输入模板名称", trigger: "blur" }],
+    name: [{ required: true, message: proxy.pleaseInput('模板名称'), trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

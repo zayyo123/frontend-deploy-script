@@ -70,9 +70,9 @@ const data = reactive({
     time: []
   },
   rules: {
-    headers: [{ required: true, message: "请勾选导出字段", trigger: "blur" }],
-    batchNum: [{ required: true, message: "请选择批次号", trigger: "change" }],
-    time: [{ required: true, message: "请选择催记日期", trigger: "change" }],
+    headers: [{ required: true, message: proxy.pleaseSelect('导出字段'), trigger: "blur" }],
+    batchNum: [{ required: true, message: proxy.pleaseSelect('批次号'), trigger: "change" }],
+    time: [{ required: true, message: proxy.pleaseSelect('催记日期'), trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

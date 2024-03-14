@@ -66,10 +66,10 @@ const data = reactive({
   },
   rules: {
     startNumeric: [
-      { required: false, message: "请填入结束年龄区间", trigger: "blur" },
+      { required: false, message:proxy.pleaseInput('结束年龄区间'), trigger: "blur" },
       {
         pattern: /[?!^0-9]/g,
-        message: "请输入数字",
+        message: proxy.pleaseInput('数字'),
         trigger: "blur",
       },
       ],

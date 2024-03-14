@@ -85,8 +85,8 @@
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="债权公告日:" prop="creditorAnnouncementDate">
-              <el-date-picker v-model="form.creditorAnnouncementDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
-                placeholder="YYYY-MM-DD" />
+              <el-date-picker v-model="form.creditorAnnouncementDate" type="date" style="width: 90%"
+                value-format="YYYY-MM-DD" placeholder="YYYY-MM-DD" />
             </el-form-item>
           </el-col>
           <el-col :span="22">
@@ -114,8 +114,8 @@
             <el-form-item label="案件上传" prop="fileUrl">
               <el-input v-show="false" v-model="form.fileUrl" />
               <el-upload ref="uploadRef" drag :limit="1" accept=".xls,.xlsx,.csv" :headers="upload.headers"
-                :action="upload.url"  :on-change="handleFileEditChange" :on-progress="handleUploadProgress" :before-remove="handleRemove"
-                :on-success="handleFileSuccess" :auto-upload="false">
+                :action="upload.url" :on-change="handleFileEditChange" :on-progress="handleUploadProgress"
+                :before-remove="handleRemove" :on-success="handleFileSuccess" :auto-upload="false">
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">
                   将文件拖到此处，或<em>点击上传</em>
@@ -207,8 +207,8 @@
                 :value="item.code"></el-option>
             </el-select>
             <span class="ml20" v-if="form1.reductionSetupId">{{
-              returnText
-            }}</span>
+        returnText
+      }}</span>
           </el-form-item>
         </el-form>
         <div class="text-center mt20">
@@ -359,65 +359,19 @@ const data = reactive({
   },
   rules: {
     importBatchNum: [
-      { required: true, message: "请输入导入批次号", trigger: "blur" },
+      { required: true, message: proxy.pleaseInput('导入批次号'), trigger: "blur" },
     ],
-    fileUrl: [{ required: true, message: "请上传案件文件！", trigger: "blur" }],
-    // acquisitionCosts: [
-    //   { required: true, message: "请输入收购成本", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // targetAmount: [
-    //   { required: true, message: "请输入回款目标金额", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // period: [
-    //   { required: true, message: "请选择回款目标周期", trigger: "blur" },
-    // ],
-    // rate: [
-    //   { required: true, message: "请输入费率", trigger: "blur" },
-    //   {
-    //     pattern: /^[0-9]([0-9])?(\.[0-9]{1,2})?$|100$/,
-    //     message: "请输入 1 ~ 100 之内，小数点后面只能输入两位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // expectedRevenue: [
-    //   { required: true, message: "请输入预期收益", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // acquisitionDate: [
-    //   { required: true, message: "请选择收购日期", trigger: "change" },
-    // ],
+    fileUrl: [{ required: true, message: proxy.pleaseUpload('案件文件'), trigger: "blur" }],
+
     closingDate: [
-      { required: true, message: "请选择交割日期", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('交割日期'), trigger: "change" },
     ],
     packageNameArr: [
-      { required: true, message: "请输入资产包名称", trigger: "change" },
+      { required: true, message: proxy.pleaseInput('资产包名称'), trigger: "change" },
     ],
     accountId: [
-      { required: true, message: "请选择回款开户账号", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('回款开户账号'), trigger: "change" },
     ],
-    // signingDate: [
-    //   { required: true, message: "请选择签订日", trigger: "change" },
-    // ],
-    // protocolNumber: [
-    //   { required: true, message: "请输入协议编号", trigger: "change" },
-    // ],
-    // protocol: [
-    //   { required: true, message: "请输入协议名称", trigger: "change" },
-    // ],
   },
   form1: {
     entrustMoneySetupId: undefined,
@@ -482,28 +436,28 @@ function submitFile() {
 const handleFileUploadBefore = (file, fileList) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     return false;
   }
 };
 
-function handleFileEditChange(file, fileList){
-    if(fileList?.length > 1){
-      proxy.$modal.msgWarning("只能上传一个文件");
-      fileList.pop();
-      return false;
-    }
+function handleFileEditChange(file, fileList) {
+  if (fileList?.length > 1) {
+    proxy.$modal.msgWarning("只能上传一个文件");
+    fileList.pop();
+    return false;
+  }
 }
 
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     fileList.pop();
     return false;
   }
   console.log(fileList)
-  if(fileList?.length > 1){
+  if (fileList?.length > 1) {
     proxy.$modal.msgWarning("只能上传一个文件");
     fileList.pop();
     return false;

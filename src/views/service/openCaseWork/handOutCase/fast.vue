@@ -324,7 +324,7 @@ const data = reactive({
     intervalMonth: false, // 隔月分案
   },
   rules: {
-    allocationMode: [{ required: true, message: "请选择", trigger: "change" }],
+    allocationMode: [{ required: true, message: proxy.pleaseSelect('分配模式'), trigger: "change" }],
   },
 });
 

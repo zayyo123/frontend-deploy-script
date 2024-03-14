@@ -65,7 +65,7 @@ const state = inject("state");
 
 const data = reactive({
   rules: {
-    whitelistName: [{ required: true, message: "请输入白名单名称", trigger: "blur" }],
+    whitelistName: [{ required: true, message: proxy.pleaseInput('白名单名称'), trigger: "blur" }],
     addressIp: [{ required: true, validator: validateIP, trigger: "blur" }],
   },
 });

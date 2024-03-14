@@ -71,7 +71,7 @@ const data = reactive({
   },
   rules: {
     fileUrl: [
-      { required: true, message: "请上传结佣凭证文件", trigger: "change" },
+      { required: true, message: proxy.pleaseUpload('结佣凭证文件'), trigger: "change" },
     ],
   },
 });
@@ -101,7 +101,7 @@ const handleFileUploadBefore = (file, fileList) => {
   }
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     return false;
   }
 };
@@ -109,7 +109,7 @@ const handleFileUploadBefore = (file, fileList) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
+    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
     fileList.pop();
     return false;
   }

@@ -256,10 +256,10 @@ const data = reactive({
   },
   rules: {
     strategyId: [
-      { required: true, message: "请选择分案规则！", trigger: "change" },
+      { required: true, message: proxy.pleaseSelect('分案规则'), trigger: "change" },
     ],
     allocationMode: [
-      { required: true, message: "请选择分案模式", trigger: "change" },
+      { required: true, message:proxy.pleaseSelect('分配模式'), trigger: "change" },
     ],
   },
 });

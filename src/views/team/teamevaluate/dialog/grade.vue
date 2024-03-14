@@ -6,7 +6,7 @@
           v-model="form.time"
           type="daterange"
           value-format="YYYY-MM-DD"
-          style="width=90px"
+          style="width:90px"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
@@ -79,7 +79,7 @@ const data = reactive({
     time: [],
   },
   rules: {
-    gradeRule: [{ required: true, message: "请填入评分", trigger: "blur" }],
+    gradeRule: [{ required: true, message: proxy.pleaseInput('评分'), trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
