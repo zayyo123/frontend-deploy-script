@@ -509,7 +509,7 @@ onBeforeUnmount(() => {
   height: 580px;
   position: absolute;
   left: 140px;
-  top: 120px;
+  top: 150px;
   img{
     width:100%;
     height: 100%;
@@ -533,7 +533,7 @@ onBeforeUnmount(() => {
     height: 580px;
     position: absolute;
     left: 140px;
-    top: 120px;
+    top: 150px;
   }
 }
 
@@ -541,7 +541,7 @@ onBeforeUnmount(() => {
 @media screen and (max-width: 1560px) {
   .login-img{
     scale: 0.8;
-    top: 40px;
+    top: 150px;
     left: 100px;
   }
 }

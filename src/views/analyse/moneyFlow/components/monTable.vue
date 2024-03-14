@@ -124,7 +124,7 @@ function getList(checkNodeList) {
 }
 
 //获取权限菜单
-function getList() {
+function getTree() {
   transferorQuery()
     .then((res) => {
       let checkNodeList = [];
@@ -150,7 +150,7 @@ function getList() {
     })
     .catch(() => {});
 }
-getList();
+getTree();
 
 //页面切换
 function getPage() {

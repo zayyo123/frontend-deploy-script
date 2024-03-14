@@ -15,7 +15,7 @@
     "url": "https://gitee.com/y_project/RuoYi-Cloud.git"
   },
   "dependencies": {
-    "@antv/x6": "^2.18.1",
+    "@antv/x6": "^2.17.1",
     "@antv/x6-plugin-clipboard": "2.1.6",
     "@antv/x6-plugin-history": "2.2.4",
     "@antv/x6-plugin-keyboard": "2.2.3",

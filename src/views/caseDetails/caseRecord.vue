@@ -7,7 +7,7 @@
         <el-radio-button label="2">催收记录</el-radio-button>
         <el-radio-button label="3">回款记录</el-radio-button>
         <el-radio-button label="4">短信记录</el-radio-button>
-        <el-radio-button label="5">通话记录</el-radio-button>
+        <!-- <el-radio-button label="5">通话记录</el-radio-button> -->
         <el-radio-button label="6">协催记录</el-radio-button>
         <el-radio-button label="7">减免记录</el-radio-button>
         <el-radio-button label="8">诉讼记录</el-radio-button>
