@@ -72,7 +72,7 @@ const desensitization = ref([
     filed: "cardId",
     fieldname: "证件号码",
     status: 0,
-    rules: "前6位和后4位不脱敏，中间脱敏，例:333344********7232",
+    rules: "前6位和后6位不脱敏，中间部分脱敏，例：333344******037232",
   },
   {
     filed: "bankCard",

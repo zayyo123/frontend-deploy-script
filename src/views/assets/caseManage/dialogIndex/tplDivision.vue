@@ -137,13 +137,13 @@ const data = reactive({
   },
   rules: {
     returnCaseDate: [
-      { required: true, message: proxy.pleaseSelect('退案时间'), trigger: "change" },
+      { required: true, message: "请选择退案时间！", trigger: "change" },
     ],
     targetBackMoney: [
-      { required: true, message: proxy.pleaseInput('回款目标'), trigger: "blur" },
+      { required: true, message: "请输入回款目标！", trigger: "blur" },
       {
         pattern: /(^[0-9]+?(\.[0-9]{1,3})?$)|(^0+([0-9]+)?(\.[0-9]{1,3})?$)/,
-        message:proxy.pleaseInput('正整数，小数点保留三位'),
+        message: "请输⼊正整数，小数点保留三位",
       },
     ],
   },
@@ -188,7 +188,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     return false;
   }
 };
@@ -196,7 +196,7 @@ const handleFileUploadBefore = (file) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     fileList.pop();
     return false;
   }

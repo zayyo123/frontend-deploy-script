@@ -45,18 +45,29 @@
           type="primary"
           plain
           icon="Plus"
-          @click="add"
+          @click="handleAdd"
           v-hasPermi="['system:post:add']"
           >新增</el-button
         >
       </el-col>
+      <!-- <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="Edit"
+          :disabled="single"
+          @click="handleUpdate"
+          v-hasPermi="['system:post:edit']"
+          >修改</el-button
+        >
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="danger"
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="remove"
+          @click="handleDelete"
           v-hasPermi="['system:post:remove']"
           >删除</el-button
         >
@@ -66,7 +77,7 @@
           type="warning"
           plain
           icon="Download"
-          @click="download"
+          @click="handleExport"
           v-hasPermi="['system:post:export']"
           >导出</el-button
         >
@@ -105,7 +116,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="edit(scope.row)"
+            @click="handleUpdate(scope.row)"
             v-hasPermi="['system:post:edit']"
             >修改</el-button
           >
@@ -113,7 +124,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="handleDelete(scope.row)"
             v-hasPermi="['system:post:remove']"
             >删除</el-button
           >
@@ -214,55 +225,6 @@ function getList() {
     loading.value = false;
   });
 }
-
-/** 新增按钮操作 */
-function add() {
-  reset();
-  open.value = true;
-  title.value = "添加岗位";
-}
-
-/** 修改按钮操作 */
-function edit(row) {
-  reset();
-  const postId = row.postId || ids.value;
-  getPost(postId).then((response) => {
-    form.value = response.data;
-    form.value.postSort = +form.value.postSort;
-    open.value = true;
-    title.value = "修改岗位";
-  });
-}
-
-/** 删除按钮操作 */
-function remove(row) {
-  const postIds = row.postId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除岗位编号为"' + postIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delPost(postIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-
-/** 导出按钮操作 */
-function download() {
-  let req = JSON.parse(JSON.stringify(queryParams.value))
-  if(ids.value.length != 0) req.stringIds = JSON.stringify(ids.value);
-  proxy.download(
-    "system/post/export",
-    {
-      ...req,
-    },
-    `post_${new Date().getTime()}.xlsx`
-  );
-}
-
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -313,6 +275,23 @@ watch(
   }
 );
 
+/** 新增按钮操作 */
+function handleAdd() {
+  reset();
+  open.value = true;
+  title.value = "添加岗位";
+}
+/** 修改按钮操作 */
+function handleUpdate(row) {
+  reset();
+  const postId = row.postId || ids.value;
+  getPost(postId).then((response) => {
+    form.value = response.data;
+    form.value.postSort = +form.value.postSort;
+    open.value = true;
+    title.value = "修改岗位";
+  });
+}
 /** 提交按钮 */
 function submitForm() {
   proxy.$refs["postRef"].validate((valid) => {
@@ -333,5 +312,33 @@ function submitForm() {
     }
   });
 }
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const postIds = row.postId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除岗位编号为"' + postIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delPost(postIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+/** 导出按钮操作 */
+function handleExport() {
+  let req = JSON.parse(JSON.stringify(queryParams.value))
+  if(ids.value.length != 0) req.stringIds = JSON.stringify(ids.value);
+  proxy.download(
+    "system/post/export",
+    {
+      ...req,
+    },
+    `post_${new Date().getTime()}.xlsx`
+  );
+}
+
 getList();
 </script>

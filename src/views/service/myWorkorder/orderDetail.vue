@@ -169,8 +169,8 @@ const data = reactive({
     workAnnex: undefined,
   },
   rules: {
-    orderState: [{ required: true, message: proxy.pleaseSelect('处理状态'), trigger: "change" }],
-    workFollowContent: [{ required: true, message: proxy.pleaseInput('跟进内容'), trigger: "blur" }],
+    orderState: [{ required: true, message: "请选择处理状态！", trigger: "change" }],
+    workFollowContent: [{ required: true, message: "请填写跟进内容！", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -254,7 +254,7 @@ function submitFile() {
 const handleFileUploadBefore = (file, fileList) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     return false;
   }
 };
@@ -262,7 +262,7 @@ const handleFileUploadBefore = (file, fileList) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     fileList.pop();
     return false;
   }

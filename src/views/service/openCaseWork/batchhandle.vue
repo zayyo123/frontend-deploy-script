@@ -64,9 +64,9 @@
     <div v-show="stepActive === 1" class="step-item pt20">
       <div class="resluts mb8">
         <span class="tit">匹配成功数量条数：</span>
-        <span class="text-navy">{{ resluts.success }}</span>
+        <span class="text-navy">{{ proxy.formatAmountWithComma(resluts.success ||0)}}</span>
         <span class="tit ml10">匹配失败数量条数：</span>
-        <span class="text-danger">{{ resluts.fails }}</span>
+        <span class="text-danger">{{ proxy.formatAmountWithComma(resluts.fails||0) }}</span>
       </div>
       <el-table :data="failsTable">
         <el-table-column label="转让方" prop="entrustingPartyName" align="center" />
@@ -181,7 +181,7 @@ const openforStayCase = ref(false);
 const formData = reactive({
   stayCaseform: {},
   stayCaserules: {
-    stayCaseDate: [{ required: true, message: proxy.pleaseSelect('留案时间'), trigger: "blur" }],
+    stayCaseDate: [{ required: true, message: "请选择留案时间！", trigger: "blur" }],
   },
 });
 const { stayCaseform, stayCaserules } = toRefs(formData);
@@ -195,7 +195,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     return false;
   }
 };
@@ -208,7 +208,7 @@ function handleEditChange(file, list) {
     return false;
   }
   if (file.size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     list.pop();
     return false;
   }

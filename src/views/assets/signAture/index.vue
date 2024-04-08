@@ -76,7 +76,7 @@ const data = reactive({
     ownerId: undefined,
   },
   rules: {
-    file: [{ required: true, message: proxy.pleaseUpload('签章文件'), trigger: "blur" }],
+    file: [{ required: true, message: "请上传签章文件！", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

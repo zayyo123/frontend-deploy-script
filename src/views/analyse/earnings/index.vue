@@ -28,7 +28,7 @@
         plain
         icon="Download"
         style="float: right"
-        @click="download"
+        @click="handleExport"
         v-if="earningFlag == 1"
         v-hasPermi="['analyse:earnings:export']"
         >导出</el-button
@@ -49,7 +49,11 @@
             key="amountReceived"
             prop="amountReceived"
             :show-overflow-tooltip="true"
-          />
+          >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.amountReceived || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="团队罚款（月）"
             align="center"
@@ -124,7 +128,7 @@
             :show-overflow-tooltip="true"
           >
            <template #default="{ row }">
-              <span>{{ row.commission }}</span>
+              <span>{{ proxy.numFilter(row.commission||0) }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -286,12 +290,10 @@ function getList() {
 }
 getList();
 
-//tab切换
 function tabChange() {
   getList();
 }
 
-//获取收益信息
 function getProfit(index,columnName){
   let addList = ['amountReceived','teamFines','funder','otherItems'];
   let subtractList = ['teamRewards','capitalInvestment','costCapital','comprehensiveCost'];
@@ -322,7 +324,6 @@ function getProfit(index,columnName){
   dataList.value[index].profit = add - subtract;
 }
 
-//创建表格
 function createTable() {
     let req = {
       month:queryParams.value.month,
@@ -341,7 +342,7 @@ function createTable() {
 }
 
 //导出
-function download(){
+function handleExport(){
   let req = {
     year:queryParams.value.year,
     month:queryParams.value.month

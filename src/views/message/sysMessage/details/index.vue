@@ -12,7 +12,7 @@
           <span>发布日期：</span>
           <span>{{ dataContent.createTime }}</span>
           <span class="ml10">已阅数量：</span>
-          <span>{{ dataContent.readingVolume || 0 }}</span>
+          <span>{{ proxy.formatAmountWithComma(dataContent.readingVolume || 0) }}</span>
         </div>
       </div>
       <div class="content" v-html="dataContent.noticeContent"></div>

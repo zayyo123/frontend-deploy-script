@@ -21,11 +21,11 @@
         </tr>
         <tr v-for="(item, index) in Data" :key="index">
           <td style="padding:10px 0px ">{{ item.region }}</td>
-          <td>{{ item.households }}</td>
-          <td>{{ item.principal }}</td>
-          <td>{{ item.interest }}</td>
-          <td>{{ item.principalAndInterest }}</td>
-          <td>{{ item.totalAmount }}</td>
+          <td>{{ proxy.formatAmountWithComma(item.households||0) }}</td>
+          <td>{{ proxy.numFilter(item.principal||0) }}</td>
+          <td>{{ proxy.numFilter(item.interest||0) }}</td>
+          <td>{{ proxy.numFilter(item.principalAndInterest||0) }}</td>
+          <td>{{ proxy.numFilter(item.totalAmount||0) }}</td>
           <td>{{ item.householdsPercentage }}</td>
           <td>{{ item.principalPercentage }}</td>
           <td>{{ item.interestPercentage }}</td>

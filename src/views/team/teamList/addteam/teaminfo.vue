@@ -104,7 +104,7 @@
               <el-input
                 v-model="form.margin"
                 v-inputMoney
-                placeholder="请输入保证金"
+                placeholder="请输入"
                 style="width: 220px"
               ></el-input>
             </el-form-item>
@@ -199,9 +199,9 @@ const { proxy } = getCurrentInstance();
 const validateMachine = (rule, value, callback) => {
   var reg = /^\d{3,4}[-]\d{7,8}$/;
   if (value === "" || value === undefined) {
-    callback(new Error(proxy.pleaseInput('座机号码')));
+    callback(new Error("请输入座机号码！"));
   } else if (!reg.test(value)) {
-    callback(new Error(proxy.pleaseInput('正确的座机号码')));
+    callback(new Error("请输入正确的座机号码！"));
   } else {
     callback();
   }
@@ -211,9 +211,9 @@ const validateMachine = (rule, value, callback) => {
 const validatePhone = (rule, value, callback) => {
   var reg = /^[1][3,4,5,7,8,9][0-9]{9}$/;
   if (value === "" || value === undefined) {
-    callback(new Error(proxy.pleaseInput('手机号码')));
+    callback(new Error("请输入手机号码！"));
   } else if (!reg.test(value)) {
-    callback(new Error(proxy.pleaseInput('正确的手机号码')));
+    callback(new Error("请输入正确的手机号码！"));
   } else {
     callback();
   }
@@ -223,9 +223,9 @@ const validatePhone = (rule, value, callback) => {
 const validateEmail = (rule, value, callback) => {
   var reg = /^[A-Za-z\d]+([-_.][A-Za-z\d]+)*@([A-Za-z\d]+[-.])+[A-Za-z\d]{2,5}$/;
   if (value === "" || value === undefined) {
-    callback(new Error(proxy.pleaseInput('邮箱')));
+    callback(new Error("请输入邮箱！"));
   } else if (!reg.test(value)) {
-    callback(new Error(proxy.pleaseInput('正确的邮箱')));
+    callback(new Error("请输入正确的邮箱！"));
   } else {
     callback();
   }
@@ -235,7 +235,7 @@ const validateEmail = (rule, value, callback) => {
 const validateAccount = (rule, value, callback) => {
   let reg = /^[a-zA-Z_][a-zA-Z0-9_]{5,14}/;
   if (value === "" || value === undefined) {
-    callback(new Error(proxy.pleaseInput('登陆账号')));
+    callback(new Error("请输入登陆账号！"));
   } else if (value.length < 6 || value.length > 15) {
     callback(new Error("请保持登陆账号长度为6～15位！"));
   } else if (!reg.test(value)) {
@@ -253,21 +253,22 @@ const data = reactive({
     teamType:undefined
   },
   rules: {
-    category: [{ required: true, message: proxy.pleaseSelect('机构类别'), trigger: "change" }],
-    cname: [{ required: true, message: proxy.pleaseInput('机构名称'), trigger: "blur" }],
+    category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
+    cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
     machine: [{ required: true, validator: validateMachine, trigger: "blur" }],
-    numbers: [{ required: true, message: proxy.pleaseInput('子账号个数'), trigger: "change" }],
+    numbers: [{ required: true, message: "请输入子账号个数", trigger: "change" }],
     email: [{ required: true, validator: validateEmail, trigger: "blur" }],
-    cooperation: [{ required: true, message: proxy.pleaseSelect('合作状态'), trigger: "change" }],
-    teamType: [{ required: true, message: proxy.pleaseSelect('机构类型'), trigger: "blur" }],
-    commissionRatio:[{ required: false, message: proxy.pleaseInput('佣金比'), trigger: "blur" },
+    cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
+    teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
+    commissionRatio:[{ required: false, message: "请填入佣金比", trigger: "blur" },
       {
         pattern: /[?!^0-9]/g,
-        message:proxy.pleaseInput('数字') ,
+        message: "请输入数字",
         trigger: "blur",
       }],
+    // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }]
   },
 });
 const { form, rules } = toRefs(data);
@@ -296,7 +297,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     return false;
   }
 };
@@ -304,7 +305,7 @@ const handleFileUploadBefore = (file) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     fileList.pop();
     return false;
   }

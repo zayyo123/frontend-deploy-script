@@ -34,7 +34,7 @@ const labelOptions = ref([]); //标签列表
 const data = reactive({
   form: {},
   rules: {
-    label: [{ required: true, message: proxy.pleaseSelect('标签') , trigger: "change" }],
+    label: [{ required: true, message: "请选择标签！", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

@@ -89,6 +89,9 @@
         key="initialPrincipal"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.initialPrincipal || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="初始债权"
@@ -96,6 +99,9 @@
         key="initialDebt"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.initialDebt || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="回收金额"
@@ -103,6 +109,9 @@
         key="recoveryAmount"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.recoveryAmount || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="回收率"
@@ -121,7 +130,7 @@
         align="center"
       >
         <template #default="{ row }">
-          {{ row.paymentTarget ? row.paymentTarget : "--" }}
+          {{ proxy.numFilter(row.paymentTarget || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -268,7 +277,7 @@ getList();
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background-color: #409eff;
+      background-color: var(--theme);
       margin: 0px 10px 0px 20px;
     }
   }
@@ -292,7 +301,7 @@ getList();
     }
     .recoery-sch {
       height: 10px;
-      background-color: #409eff;
+      background-color: var(--theme);
       position: absolute;
     }
   }

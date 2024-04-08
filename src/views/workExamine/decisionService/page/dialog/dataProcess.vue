@@ -38,7 +38,7 @@ const data = reactive({
     headers:[]
   },
   rules: {
-    headers: [{ required: true, message: proxy.pleaseSelect('接收方字段'), trigger: "blur" }],
+    headers: [{ required: true, message: "请勾选接收方字段", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

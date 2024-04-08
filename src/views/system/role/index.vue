@@ -64,18 +64,29 @@
           type="primary"
           plain
           icon="Plus"
-          @click="add"
+          @click="handleAdd"
           v-hasPermi="['system:role:add']"
           >新增</el-button
         >
       </el-col>
+      <!-- <el-col :span="1.5">
+        <el-button
+          type="success"
+          plain
+          icon="Edit"
+          :disabled="single"
+          @click="handleUpdate"
+          v-hasPermi="['system:role:edit']"
+          >修改</el-button
+        >
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="danger"
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="remove"
+          @click="handleDelete"
           v-hasPermi="['system:role:remove']"
           >删除</el-button
         >
@@ -148,7 +159,7 @@
               type="primary"
               link
               icon="Edit"
-              @click="edit(scope.row)"
+              @click="handleUpdate(scope.row)"
               v-hasPermi="['system:role:edit']"
             ></el-button>
           </el-tooltip>
@@ -158,10 +169,20 @@
               type="primary"
               link
               icon="Delete"
-              @click="remove(scope.row)"
+              @click="handleDelete(scope.row)"
               v-hasPermi="['system:role:remove']"
             ></el-button>
           </el-tooltip>
+          <!-- <el-tooltip content="数据权限" placement="top">
+            <el-button
+              v-if="scope.row.roleId !== 1"
+              type="primary"
+              link
+              icon="CircleCheck"
+              @click="handleDataScope(scope.row)"
+              v-hasPermi="['system:role:edit']"
+            ></el-button>
+          </el-tooltip> -->
           <el-tooltip content="分配用户" placement="top">
             <el-button
               v-if="scope.row.roleId !== 1"
@@ -441,41 +462,19 @@ function getList() {
     }
   );
 }
-
-/** 添加角色 */
-function add() {
-  reset();
-  getMenuTreeselect();
-  open.value = true;
-  title.value = "添加角色";
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
 }
-/** 修改角色 */
-function edit(row) {
-  reset();
-  const roleId = row.roleId || ids.value;
-  const roleMenu = getRoleMenuTreeselect(roleId);
-  getRole(roleId).then((response) => {
-    form.value = response.data;
-    form.value.roleSort = Number(form.value.roleSort);
-    open.value = true;
-    nextTick(() => {
-      roleMenu.then((res) => {
-        let checkedKeys = Array.from(
-          new Set([...res.checkedKeys, ...messageList.value])
-        );
-        checkedKeys.forEach((v) => {
-          nextTick(() => {
-            menuRef.value.setChecked(v, true, false);
-          });
-        });
-      });
-    });
-    title.value = "修改角色";
-  });
+/** 重置按钮操作 */
+function resetQuery() {
+  dateRange.value = [];
+  proxy.resetForm("queryRef");
+  handleQuery();
 }
-
 /** 删除按钮操作 */
-function remove(row) {
+function handleDelete(row) {
   const roleIds = row.roleId || ids.value;
   proxy.$modal
     .confirm('是否确认删除角色编号为"' + roleIds + '"的数据项?')
@@ -489,19 +488,6 @@ function remove(row) {
     })
     .catch(() => {loading.value = false;})
 }
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-/** 重置按钮操作 */
-function resetQuery() {
-  dateRange.value = [];
-  proxy.resetForm("queryRef");
-  handleQuery();
-}
-
 /** 导出按钮操作 */
 function handleExport() {
   let req = {};
@@ -612,6 +598,37 @@ function reset() {
     remark: undefined,
   };
   proxy.resetForm("roleRef");
+}
+/** 添加角色 */
+function handleAdd() {
+  reset();
+  getMenuTreeselect();
+  open.value = true;
+  title.value = "添加角色";
+}
+/** 修改角色 */
+function handleUpdate(row) {
+  reset();
+  const roleId = row.roleId || ids.value;
+  const roleMenu = getRoleMenuTreeselect(roleId);
+  getRole(roleId).then((response) => {
+    form.value = response.data;
+    form.value.roleSort = Number(form.value.roleSort);
+    open.value = true;
+    nextTick(() => {
+      roleMenu.then((res) => {
+        let checkedKeys = Array.from(
+          new Set([...res.checkedKeys, ...messageList.value])
+        );
+        checkedKeys.forEach((v) => {
+          nextTick(() => {
+            menuRef.value.setChecked(v, true, false);
+          });
+        });
+      });
+    });
+    title.value = "修改角色";
+  });
 }
 /** 根据角色ID查询菜单树结构 */
 function getRoleMenuTreeselect(roleId) {

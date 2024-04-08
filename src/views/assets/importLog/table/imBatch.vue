@@ -27,7 +27,11 @@
       key="successNumber"
       align="center"
       v-if="columns[3].visible"
-    />
+    >
+      <template #default="{ row }">
+        {{ proxy.formatAmountWithComma(row.successNumber || 0) }}
+      </template>
+    </el-table-column>
     <el-table-column
       label="操作人"
       prop="operatorName"

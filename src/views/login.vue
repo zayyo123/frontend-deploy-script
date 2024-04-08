@@ -1,59 +1,28 @@
 <template>
   <div class="login">
-    <!-- <div class="login-icon">
+    <div class="login-icon">
       <img src="../assets/images/login-icon.png" />
-    </div> -->
+    </div>
     <div class="login-img">
       <img src="../assets/images/login-img.png" />
     </div>
-    <el-form
-      ref="loginRef"
-      v-if="!finUsernameCheck"
-      :model="loginForm"
-      :rules="loginRules"
-      class="login-form"
-    >
-      <h3 class="title">资产管理系统</h3>
+    <el-form ref="loginRef" v-if="!finUsernameCheck" :model="loginForm" :rules="loginRules" class="login-form">
+      <h3 class="title">海徳资产管理系统</h3>
       <el-form-item prop="username">
-        <el-input
-          v-model="loginForm.username"
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="账号"
-        >
-          <template #prefix
-            ><svg-icon icon-class="user" class="el-input__icon input-icon"
-          /></template>
+        <el-input v-model="loginForm.username" type="text" size="large" auto-complete="off" placeholder="账号">
+          <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
         </el-input>
       </el-form-item>
       <el-form-item prop="password">
-        <el-input
-          v-model="loginForm.password"
-          type="password"
-          size="large"
-          auto-complete="off"
-          placeholder="密码"
-          @keyup.enter="handleLogin"
-          show-password
-        >
-          <template #prefix
-            ><svg-icon icon-class="password" class="el-input__icon input-icon"
-          /></template>
+        <el-input v-model="loginForm.password" type="password" size="large" auto-complete="off" placeholder="密码"
+          @keyup.enter="handleLogin" show-password>
+          <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
         </el-input>
       </el-form-item>
       <el-form-item prop="code" v-if="captchaOnOff">
-        <el-input
-          v-model="loginForm.code"
-          size="large"
-          auto-complete="off"
-          placeholder="验证码"
-          style="width: 63%"
-          @keyup.enter="handleLogin"
-        >
-          <template #prefix
-            ><svg-icon icon-class="validCode" class="el-input__icon input-icon"
-          /></template>
+        <el-input v-model="loginForm.code" size="large" auto-complete="off" placeholder="验证码" style="width: 63%"
+          @keyup.enter="handleLogin">
+          <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
         </el-input>
         <div class="login-code">
           <div v-loading="codeloading" style="width: 100%; height: 100%">
@@ -61,108 +30,57 @@
           </div>
         </div>
       </el-form-item>
-      <el-checkbox
-        v-model="loginForm.rememberMe"
-        style="margin: 0px 0px 25px 0px"
-        >记住密码</el-checkbox
-      >
+      <el-checkbox v-model="loginForm.rememberMe" style="margin: 0px 0px 25px 0px">记住密码</el-checkbox>
       <el-form-item style="width: 100%">
-        <el-button
-          :loading="loading"
-          size="large"
-          type="primary"
-          style="width: 100%"
-          @click.prevent="handleLogin"
-        >
+        <el-button :loading="loading" size="large" type="primary" style="width: 100%" @click.prevent="handleLogin">
           <span v-if="!loading">登 录</span>
           <span v-else>登 录 中...</span>
         </el-button>
         <div style="float: right" v-if="register">
-          <router-link class="link-type" :to="'/register'"
-            >立即注册</router-link
-          >
+          <router-link class="link-type" :to="'/register'">立即注册</router-link>
         </div>
       </el-form-item>
     </el-form>
     <!-- 手机验证 -->
-    <el-form
-      v-if="openPhone == 0 && finUsernameCheck"
-      ref="loginRef"
-      :model="loginForm"
-      :rules="loginRules"
-      class="login-form"
-    >
+    <el-form v-if="openPhone == 0 && finUsernameCheck" ref="loginRef" :model="loginForm" :rules="loginRules"
+      class="login-form">
       <h3 class="title">安全验证</h3>
       <el-form-item prop="phonenumber " class="mt10">
-        <el-input
-          v-model="loginForm.phonenumber"
-          type="text"
-          size="large"
-          auto-complete="off"
-          placeholder="手机号码"
-          disabled
-        >
-          <template #prefix
-            ><svg-icon icon-class="user" class="el-input__icon input-icon"
-          /></template>
+        <el-input v-model="loginForm.phonenumber" type="text" size="large" auto-complete="off" placeholder="手机号码"
+          disabled>
+          <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
         </el-input>
       </el-form-item>
       <el-form-item prop="smsCode" class="mt10">
-        <el-input
-          v-model="loginForm.smsCode"
-          size="large"
-          auto-complete="off"
-          placeholder="短信验证码"
-          style="width: 63%"
-          @keyup.enter="handleLoginByphone"
-        >
-          <template #prefix
-            ><svg-icon icon-class="validCode" class="el-input__icon input-icon"
-          /></template>
+        <el-input v-model="loginForm.smsCode" size="large" auto-complete="off" placeholder="短信验证码" style="width: 63%"
+          @keyup.enter="handleLoginByphone">
+          <template #prefix><svg-icon icon-class="validCode" class="el-input__icon input-icon" /></template>
         </el-input>
         <div class="login-code">
-          <el-button
-            class="ml10 phone-code-buttton"
-            v-if="second == 0"
-            :disabled="
-              !loginForm.phonenumber ||
-              (loginForm.phonenumber && loginForm.phonenumber?.length == 0)
-            "
-            type="primary"
-            @click="getSmsCode()"
-            >获取验证码</el-button
-          >
-          <el-button class="ml10 phone-code-buttton" v-else type="info" disabled
-            >{{ second }}秒后再获取</el-button
-          >
+          <el-button class="ml10 phone-code-buttton" v-if="second == 0" :disabled="!loginForm.phonenumber ||
+            (loginForm.phonenumber && loginForm.phonenumber?.length == 0)
+            " type="primary" @click="getSmsCode()">获取验证码</el-button>
+          <el-button class="ml10 phone-code-buttton" v-else type="info" disabled>{{ second }}秒后再获取</el-button>
         </div>
       </el-form-item>
       <el-form-item style="width: 100%; margin-top: 40px">
-        <el-button
-          :loading="phoneLoading"
-          size="large"
-          type="primary"
-          style="width: 100%"
-          @click.prevent="handleLoginByphone"
-        >
+        <el-button :loading="phoneLoading" size="large" type="primary" style="width: 100%"
+          @click.prevent="handleLoginByphone">
           <span v-if="!phoneLoading">验证并登录</span>
           <span v-else>登 录 中...</span>
         </el-button>
       </el-form-item>
-      <el-form-item
-        style="width: 100%; margin-top: 10px"
-        @click="backUserName()"
-      >
-        <el-icon :size="14" color="#999"><ArrowLeft /></el-icon
-        ><span class="phone-back">返回账号登录页面</span>
+      <el-form-item style="width: 100%; margin-top: 10px" @click="backUserName()">
+        <el-icon :size="14" color="#999">
+          <ArrowLeft />
+        </el-icon><span class="phone-back">返回账号登录页面</span>
       </el-form-item>
     </el-form>
 
     <!--  底部  -->
     <div class="el-login-footer">
       <span>为了更好的网站体验，建议您使用谷歌、火狐、360极速模式等高版本的浏览器</span>
-      <span
-        >© 深圳市债卫士信息科技有限公司|粤ICP备18144451号 客服电话：400 0000 0567
+      <span>© 海徳资产管理有限公司|藏ICP备2023000605号 客服电话：400 0000 0567
       </span>
     </div>
     <!-- 合规宣导 -->
@@ -177,6 +95,7 @@ import { verificationCode } from "@/api/authentication.js";
 import { getLoginPersuade } from "@/api/system/legal/propagate";
 import Cookies from "js-cookie";
 import { encrypt, decrypt } from "@/utils/jsencrypt";
+import { getFingerprint, getIpAddress, findPrivateIP } from "@/utils/common";
 import { ref } from "@vue/reactivity";
 
 const store = useStore();
@@ -194,14 +113,17 @@ const loginForm = ref({
   uid: undefined,
   code: "",
   uuid: "",
+  internalIp: "", // 内网ip
+  browserFingerprint: "", // 浏览器指纹
+
 });
 
 const loginRules = {
-  username: [{ required: true, trigger: "blur", message:proxy.pleaseInput('您的账号')  }],
-  password: [{ required: true, trigger: "blur", message: proxy.pleaseInput('您的密码') }],
-  code: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
-  phonenumber: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
-  smsCode: [{ required: true, trigger: "change", message: proxy.pleaseInput('验证码') }],
+  username: [{ required: true, trigger: "blur", message: "请输入您的账号" }],
+  password: [{ required: true, trigger: "blur", message: "请输入您的密码" }],
+  code: [{ required: true, trigger: "change", message: "请输入验证码" }],
+  phonenumber: [{ required: true, trigger: "change", message: "请输入验证码" }],
+  smsCode: [{ required: true, trigger: "change", message: "请输入验证码" }],
 };
 
 const codeUrl = ref("");
@@ -222,6 +144,12 @@ const finUsernameCheck = ref(false);
 const cookieTimer = ref(undefined);
 
 onMounted(() => {
+  getFingerprint().then((res) => {
+    loginForm.value.browserFingerprint = res.murmur
+  });
+  getIpAddress().then((res) => {
+    loginForm.value.internalIp = findPrivateIP(res)
+  });
   const { ticket, phonenumber, smsUid } = route.query;
   loginForm.value = { ...loginForm.value, phonenumber, smsUid };
   openPhone.value = route.query?.openPhone ?? 1;
@@ -244,7 +172,7 @@ onMounted(() => {
         finUsernameCheck.value = false;
       });
   }
-});
+})
 
 function handleLogin() {
   proxy.$refs.loginRef.validate((valid) => {
@@ -432,6 +360,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(180deg, #2C6FF4 0%, #00C4FF 100%);
   background-size: cover;
 }
+
 .title {
   margin: 0px auto 30px auto;
   text-align: left;
@@ -445,32 +374,39 @@ onBeforeUnmount(() => {
   width: 400px;
   padding: 25px 25px 5px 25px;
   margin-left: 40%;
+
   .el-input {
     height: 40px;
+
     input {
       height: 40px;
     }
   }
+
   .input-icon {
     height: 39px;
     width: 14px;
     margin-left: 0px;
   }
 }
+
 .login-tip {
   font-size: 13px;
   text-align: center;
   color: #bfbfbf;
 }
+
 .login-code {
   width: 33%;
   height: 40px;
   float: right;
+
   img {
     cursor: pointer;
     vertical-align: middle;
   }
 }
+
 .el-login-footer {
   height: 40px;
   line-height: 40px;
@@ -483,65 +419,75 @@ onBeforeUnmount(() => {
   font-family: Arial;
   font-size: 12px;
   letter-spacing: 1px;
-   span {
+
+  span {
     display: block;
   }
 }
+
 .login-code-img {
   height: 40px;
   margin-left: 9px;
 }
+
 .phone-code-buttton {
   line-height: 40px;
   height: 40px;
   width: 120px;
 }
+
 .phone-back {
   color: #999;
   font-size: 12px;
   cursor: pointer;
 }
+
 .phone-back:hover {
   color: #b4b3b3;
 }
-.login-img{
+
+.login-img {
   width: 662px;
   height: 580px;
   position: absolute;
   left: 140px;
-  top: 150px;
-  img{
-    width:100%;
+  top: 120px;
+
+  img {
+    width: 100%;
     height: 100%;
   }
 }
-.login-icon{
+
+.login-icon {
   width: 220px;
-  height:100px;
+  height: 100px;
   position: absolute;
   top: 40px;
-  left:40px;
-  img{
-    width:100%;
+  left: 40px;
+
+  img {
+    width: 100%;
     height: 100%;
   }
 }
+
 //适配2560屏幕宽度
 @media screen and (min-width: 2560px) {
-  .login-img{
+  .login-img {
     width: 662px;
     height: 580px;
     position: absolute;
     left: 140px;
-    top: 150px;
+    top: 120px;
   }
 }
 
 //适配1440屏幕宽度
 @media screen and (max-width: 1560px) {
-  .login-img{
+  .login-img {
     scale: 0.8;
-    top: 150px;
+    top: 40px;
     left: 100px;
   }
 }

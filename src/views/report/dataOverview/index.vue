@@ -69,17 +69,17 @@
                     <tr>
                       <td>{{ numFilter(dataList.initialDebtTotalAsset) || 0 }}元</td>
                       <td>{{ numFilter(dataList.residualDebtTotalAsset) || 0 }}元</td>
-                      <td>{{ dataList.penNumberTotalAsset || 0 }}笔</td>
-                      <td>{{ dataList.householdsTotalAsset || 0 }}户</td>
+                      <td>{{ proxy.formatAmountWithComma(dataList.penNumberTotalAsset || 0)}}笔</td>
+                      <td>{{ proxy.formatAmountWithComma(dataList.householdsTotalAsset || 0) }}户</td>
                     </tr>
                   </tbody>
                 </table>
-                <table style="width:100% border-top:none">
+                <table style="width:100% ;border-top:none">
                   <thead>
                     <tr>
                       <th style="width: 30%">已入账回收总额</th>
                       <th style="width: 30%">未入账回收总额</th>
-                      <th colspan="2" style="40%">回收总额</th>
+                      <th colspan="2" style="width: 40%">回收总额</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -108,29 +108,49 @@
                   label="初始债权总金额"
                   key="initialDebtTotal"
                   prop="initialDebtTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.initialDebtTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="剩余债权总金额"
                   key="residualDebtTotal"
                   prop="residualDebtTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.residualDebtTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="回收总额"
                   key="recoveryTotalTotal"
                   prop="recoveryTotalTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.recoveryTotalTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="总户数"
                   key="householdsTotal"
                   prop="householdsTotal"
                   :width="80"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.formatAmountWithComma(row.householdsTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="总笔数"
                   key="penNumberTotal"
                   prop="penNumberTotal"
                   :width="80"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.formatAmountWithComma(row.penNumberTotal || 0) }}
+                  </template>
+                </el-table-column>
               </el-table>
             </div>
           </div>
@@ -257,7 +277,7 @@ onMounted(() => {
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background-color: #409eff;
+    background-color: var(--theme);
     margin: 0px 10px 0px 20px;
   }
 }
@@ -283,7 +303,7 @@ onMounted(() => {
       line-height: 60px;
       span {
         padding-left: 10px;
-        border-left: 4px solid #409eff;
+        border-left: 4px solid var(--theme);
       }
     }
     &-content {
@@ -325,7 +345,7 @@ onMounted(() => {
                 color: #909399;
                 font-weight: 400;
                 text-align: center;
-                color: #409eff;
+                color: var(--theme);
               }
               tr > td:last-child {
                 border-right: none;
@@ -343,7 +363,7 @@ onMounted(() => {
             line-height: 40px;
             span {
               font-size: 18px;
-              color: #409eff;
+              color: var(--theme);
             }
           }
           .tooltip-item::before {
@@ -356,7 +376,7 @@ onMounted(() => {
             margin-right: 10px;
           }
           .tooltip-item:nth-of-type(1)::before {
-            background-color: #409eff;
+            background-color: var(--theme);
           }
         }
       }

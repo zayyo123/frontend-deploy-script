@@ -18,13 +18,13 @@
                     <td>剩余本金占本息比</td>
                 </tr>
                 <tr v-for="(item,index) in Data" :key="index">
-                    <td style="padding:10px 0px ">{{item.creditCardSection}}</td>
-                    <td>{{item.number}}</td>
-                    <td>{{item.creditCardMoney}}</td>
-                    <td>{{item.residualInterest}}</td>
-                    <td>{{item.finalTotalAmount}}</td>
-                    <td>{{item.loanAmount}}</td>
-                    <td>{{item.residualPrincipalAndInterest}}</td> 
+                    <td style="padding:10px 0px ">{{proxy.numFilter(item.creditCardSection||0)}}</td>
+                    <td>{{proxy.formatAmountWithComma(item.number||0)}}</td>
+                    <td>{{proxy.numFilter(item.creditCardMoney||0)}}</td>
+                    <td>{{proxy.numFilter(item.residualInterest||0)}}</td>
+                    <td>{{proxy.numFilter(item.finalTotalAmount||0)}}</td>
+                    <td>{{proxy.numFilter(item.loanAmount||0)}}</td>
+                    <td>{{proxy.numFilter(item.residualPrincipalAndInterest||0)}}</td>
                     <td>{{item.numberPercentage}}</td>
                     <td>{{item.residualInterestPercentage}}</td>
                     <td>{{item.creditCardMoneyPercentage}}</td>

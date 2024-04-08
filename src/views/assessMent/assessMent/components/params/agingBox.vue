@@ -79,18 +79,18 @@ const data = reactive({
   },
   rules: {
     startNumeric: [
-      { required: false, message: proxy.pleaseInput('开始年龄区间'), trigger: "blur" },
+      { required: false, message: "请填入开始年龄区间", trigger: "blur" },
       {
         pattern: /^[0-9]+.?[0-9]*$|\+/,
-        message:proxy.pleaseInput('数字或者符号"+"'),
+        message: "请输入数字或者符号'+'",
         trigger: "blur",
       },
     ],
     endNumeric: [
-      { required: false, message: proxy.pleaseInput('结束年龄区间'), trigger: "blur" },
+      { required: false, message: "请填入结束年龄区间", trigger: "blur" },
       {
         pattern: /^[0-9]+.?[0-9]*$|\+/,
-        message:proxy.pleaseInput('数字或者符号"+"'),
+        message: "请输入数字或者符号'+'",
         trigger: "blur",
       },
     ],

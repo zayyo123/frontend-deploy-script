@@ -77,7 +77,7 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 
 //获取权限菜单
-function getList() {
+function getTree() {
   queryParams.value.checkNodeList = [];
   organizationList()
     .then((res) => {
@@ -106,9 +106,8 @@ function getList() {
     })
     .catch(() => {});
 }
-getList()
+getTree()
 
-//节点切换
 function nodeCheck(data,node){
   queryParams.value.checkNodeList.forEach((item) => {
     item.creates = [];
@@ -124,7 +123,6 @@ function nodeCheck(data,node){
   changeData()
 }
 
-//刷新数据
 function refreshData(){
     proxy.$refs['curveAllRef'].getList()
     queryParams.value.checkNodeList.forEach((item,index) =>{
@@ -132,7 +130,6 @@ function refreshData(){
     })
 }
 
-//切换数据
 function changeData(){
   if(queryParams.value.clientOverdueStart == null){
     queryParams.value.clientOverdueStart = []

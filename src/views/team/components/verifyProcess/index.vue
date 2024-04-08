@@ -181,8 +181,8 @@ const data = reactive({
     approvalSteps: [],
   },
   rules: {
-    approvalId: [{ required: true, message: proxy.pleaseSelect('审批角色'), trigger: "blur" }],
-    approverId: [{ required: true, message: proxy.pleaseSelect('审批人'), trigger: "blur" }],
+    approvalId: [{ required: true, message: "请选择审批角色", trigger: "blur" }],
+    approverId: [{ required: true, message: "请选择审批人", trigger: "blur" }],
   },
 });
 

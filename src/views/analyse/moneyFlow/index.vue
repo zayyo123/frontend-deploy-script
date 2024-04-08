@@ -79,7 +79,7 @@ const total = ref(0);
 const { queryParams } = toRefs(data);
 
 //获取权限菜单
-function getList() {
+function getTree() {
  queryParams.value.checkNodeList = [];
   transferorQuery()
     .then((res) => {
@@ -102,21 +102,36 @@ function getList() {
         treeList.value.push(obj);
       })
       treeList.value.forEach((item) => {
+        nextTick(() => {
+          // proxy.$refs["treeRef"].setChecked(item, true,false);
+          // item.list.forEach((v) =>{
+          //   proxy.$refs["treeRef"].setChecked(v, true,false);
+          // })
+        });
         let obj = {
           id:item.id,
           ownName:item.ownName,
           cheched:false,
           list:[]
         }
+        // let banNum = JSON.parse(JSON.stringify(item.list))
+        // banNum.forEach(v =>{
+        //   let banList = {
+        //     id:v.id,
+        //     ownName:v.id,
+        //     category:item.ownName,
+        //     cheched: false
+        //   };
+        //   obj.list.push(banList)
+        // })
         queryParams.value.checkNodeList.push(obj)
       });
       refreshData()
     })
     .catch(() => {})
 }
-getList()
+getTree()
 
-//节点选择
 function nodeCheck(data,node){
   queryParams.value.checkNodeList.forEach((item) => {
     item.list = [];
@@ -137,16 +152,12 @@ function nodeCheck(data,node){
   })
   refreshData()
 }
-
-//切换数据
 function changeData(){
   if(queryParams.value.clientOverdueStart == null){
     queryParams.value.clientOverdueStart = []
   }
    refreshData()
 }
-
-//刷新数据
 function refreshData(){
     proxy.$refs['curveAllRef'].getList()
     proxy.$refs[`curveTableRef`].getList(queryParams.value.checkNodeList);

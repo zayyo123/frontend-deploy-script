@@ -18,7 +18,7 @@
                         </tr>
                         <tr v-for="(item,index) in sexData" :key="index">
                             <td style="padding:10px 0px ">{{item.name}}</td>
-                            <td>{{item.value}}</td>
+                            <td>{{proxy.formatAmountWithComma(item.value||0)}}</td>
                             <td>{{item.percent}}</td>
                         </tr>
                     </table>
@@ -67,8 +67,8 @@
                 </tr>
                 <tr v-for="(item,index) in areaData" :key="index">
                     <td style="padding:10px 0px ">{{item.region}}</td>
-                    <td>{{item.households}}</td>
-                    <td>{{item.remainingPrincipal}}</td>
+                    <td>{{proxy.formatAmountWithComma(item.households||0)}}</td>
+                    <td>{{proxy.numFilter(item.remainingPrincipal||0)}}</td>
                     <td>{{item.householdsPercentage}}</td>
                     <td>{{item.remainingPrincipalPercentage}}</td>
                 </tr>
@@ -88,7 +88,7 @@
                         </tr>
                         <tr v-for="(item,index) in shengyuData" :key="index">
                             <td style="padding:10px 0px ">{{item.section || 0}}</td>
-                            <td>{{item.quantity || 0}}</td>
+                            <td>{{proxy.formatAmountWithComma(item.quantity || 0)}}</td>
                         </tr>
                     </table>
                 </el-col>

@@ -30,8 +30,8 @@
                 <td>{{item.invalidMortgage}}</td>
                 <td>{{item.mortgageUnknown}}</td>
                 <td>{{item.collateralProportion}}</td>
-                <td>{{item.collateralMoney}}</td>
-                <td>{{item.collateralPrincipal}}</td>
+                <td>{{proxy.numFilter(item.collateralMoney||0)}}</td>
+                <td>{{proxy.numFilter(item.collateralPrincipal||0)}}</td>
                 <td>{{item.collateralMoneyProportion}}</td>
                 <td>{{item.collateralPrincipalProportion}}</td>
             </tr>

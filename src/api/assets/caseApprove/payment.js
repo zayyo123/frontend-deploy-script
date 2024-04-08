@@ -97,3 +97,12 @@ export function relevanceDetermine(query) {
         params: query
     })
 }
+
+//解除关联
+export function disassociate(id) {
+    return request({
+        url: '/caseManage/approve/disassociate',
+        method: 'post',
+        data: {id: id}
+    })
+}

@@ -93,7 +93,7 @@ const formLabelWidth = ref("160px");
 const loading = ref(false);
 const viewForm = ref([]);
 const viewRules = ref({
-  evaluate: [{ required: false, message: proxy.pleaseInput('债权证据链综合评估'), trigger: "blur" }],
+  evaluate: [{ required: false, message: "请输入债权证据链综合评估", trigger: "blur" }],
 });
 //表单属性
 const form = ref({

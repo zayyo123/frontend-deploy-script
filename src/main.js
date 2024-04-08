@@ -29,6 +29,7 @@ import './permission' // permission control
 
 import { useDict } from '@/utils/dict'
 import { parseTime, formatMultipleField, resetForm, addDateRange, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
+import { numFilter,formatAmountWithComma } from '@/utils/common'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
@@ -45,15 +46,17 @@ import ToolTipBoxDialog from '@/components/ToolTipBoxDialog/index.vue'
 // 气泡弹窗框组件
 import Tooltip from '@/components/Tooltip/index.vue'
 // 富文本组件
-import myEditor from "@/components/MyEditor";
+import myEditor from "@/components/myEditor";
 //导出弹窗
-import exportTip from "@/components/ExportTip/index.vue";
+import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
-import divisionalLoad from "@/components/DivisionalLoad";
+import divisionalLoad from "@/components/divisionalLoad";
+// 本页选中组件
+import selectedPage from "@/components/selectedPage";
 import { handleSelectedAll, handleSelected } from './utils/tool'
-import { pleaseInput, pleaseSelect, pleaseUpload,uploadFileSizeLimit } from './utils/common'
 
 const app = createApp(App)
+
 
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
@@ -74,10 +77,8 @@ app.config.globalProperties.antiShake = antiShake
 app.config.globalProperties.formatMultipleField = formatMultipleField
 app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
-app.config.globalProperties.pleaseInput = pleaseInput
-app.config.globalProperties.pleaseSelect = pleaseSelect
-app.config.globalProperties.pleaseUpload = pleaseUpload
-app.config.globalProperties.uploadFileSizeLimit = uploadFileSizeLimit
+app.config.globalProperties.numFilter = numFilter
+app.config.globalProperties.formatAmountWithComma = formatAmountWithComma
 
 
 // 全局组件挂载
@@ -90,6 +91,7 @@ app.component('Tooltip', Tooltip)
 app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
+app.component('selectedPage', selectedPage)
 
 app.use(router)
 app.use(store)

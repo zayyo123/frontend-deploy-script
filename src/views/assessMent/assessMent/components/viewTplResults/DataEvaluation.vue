@@ -24,15 +24,15 @@
                 <tr v-for="(item,index) in Data" :key="index" :loading="loading">
                     <td style="padding:10px 0px ">{{item.project}}</td>
                     <td>{{item.totalDebtScale}}</td>
-                    <td>{{item.totalNumber}}</td>
-                    <td>{{item.loanAmount}}</td>
+                    <td>{{proxy.formatAmountWithComma(item.totalNumber||0)}}</td>
+                    <td>{{proxy.numFilter(item.loanAmount||0)}}</td>
                     <td>{{item.loanItems}}</td>
-                    <td>{{item.remainingPrincipal}}</td>
-                    <td>{{item.residualInterest}}</td>
-                    <td>{{item.remainingPrincipalAndInterest}}</td>
+                    <td>{{proxy.numFilter(item.remainingPrincipal||0)}}</td>
+                    <td>{{proxy.numFilter(item.residualInterest||0)}}</td>
+                    <td>{{proxy.numFilter(item.remainingPrincipalAndInterest||0)}}</td>
                     <td>{{item.proportionPrincipal}}</td>
                     <td>{{item.interestPercentage}}</td>
-                    <td>{{item.historicalTotalRepayment}}</td>
+                    <td>{{proxy.numFilter(item.historicalTotalRepayment||0)}}</td>
                     <td>{{item.surplusPrincipal}}</td>
                     <td>{{item.surplusInterest}}</td>
                 </tr>
@@ -59,12 +59,12 @@
                 </tr>
                 <tr v-for="(item,index) in Data" :key="index" :loading="loading">
                     <td style="padding:10px 0px ">{{item.project}}</td>
-                    <td>{{item.totalNumber}}</td>
-                    <td>{{item.loanAmount}}</td>
-                    <td>{{item.remainingPrincipal}}</td>
-                    <td>{{item.residualInterest}}</td>
-                    <td>{{item.remainingPrincipalAndInterest}}</td>
-                    <td>{{item.totalDebtScale}}</td>
+                    <td>{{proxy.formatAmountWithComma(item.totalNumber||0)}}</td>
+                    <td>{{proxy.numFilter(item.loanAmount||0)}}</td>
+                    <td>{{proxy.numFilter(item.remainingPrincipal||0)}}</td>
+                    <td>{{proxy.numFilter(item.residualInterest||0)}}</td>
+                    <td>{{proxy.numFilter(item.remainingPrincipalAndInterest||0)}}</td>
+                    <td>{{proxy.numFilter(item.totalDebtScale||0)}}</td>
                     <td>{{item.surplusPrincipal}}</td>
                     <td>{{item.loanItems}}</td>
                     <td>{{item.surplusInterest}}</td>

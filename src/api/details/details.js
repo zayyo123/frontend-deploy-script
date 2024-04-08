@@ -164,12 +164,3 @@ export function getFileOnlinePreviewHost(query) {
     params: query
   })
 }
-
-//获取调诉记录
-export function getAppealRecord(query) {
-  return request({
-      url: '/dispose/stage/register/getAppealRecord',
-      method: 'get',
-      params:query
-  })
-}

@@ -45,10 +45,10 @@
               <td>可分配案件总金额</td>
             </tr>
             <tr>
-              <td>{{ queryRes.caseNum }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ queryRes.unAssignedNum }}</td>
-              <td>{{ queryRes.assignedNum }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum||0) }}</td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -146,8 +146,8 @@
               <td :colspan="form.jointDebt ? 4 : 3">总金额</td>
             </tr>
             <tr>
-              <td colspan="3">{{ previewData.caseNum }}</td>
-              <td :colspan="form.jointDebt ? 4 : 3">{{ previewData.caseMoney }}</td>
+              <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
+              <td :colspan="form.jointDebt ? 4 : 3">{{ proxy.numFilter(previewData.caseMoney||0) }}</td>
             </tr>
           </tbody>
           <thead>
@@ -214,8 +214,8 @@
             </tr>
             <tr v-else v-for="item in previewData.teams" :key="item.teamId">
               <td>{{ item.teamName }}</td>
-              <td>{{ item.totalCaseNum }}</td>
-              <td v-if="form.jointDebt">{{ item.totalJointDebNum }}</td>
+              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</td>
+              <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum||0) }}</td>
               <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
               <td>{{ item.entrustingCaseBatchNum }}</td>
               <td>{{ item.returnCaseDate }}</td>
@@ -304,7 +304,7 @@ const data = reactive({
     intervalMonth: false, // 隔月分案
   },
   rules: {
-    allocationMode: [{ required: true, message: proxy.pleaseSelect('分配模式'), trigger: "change" }],
+    allocationMode: [{ required: true, message: "请选择", trigger: "change" }],
   },
 });
 

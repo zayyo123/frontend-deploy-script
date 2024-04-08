@@ -22,8 +22,8 @@
             <td>总金额</td>
           </tr>
           <tr>
-            <td>{{ queryRes.jointDebtNum }}</td>
-            <td>{{ queryRes.caseNum }}</td>
+            <td>{{ proxy.formatAmountWithComma(queryRes.jointDebtNum||0) }}</td>
+            <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
             <td>{{ numFilter(queryRes.totalRemainingClaims || 0) }}</td>
           </tr>
         </tbody>
@@ -118,7 +118,7 @@
             <td colspan="3">总金额</td>
           </tr>
           <tr>
-            <td colspan="4">{{ previewData.caseNum }}</td>
+            <td colspan="4">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
             <td colspan="3">{{ numFilter(previewData.caseMoney || 0) }}</td>
           </tr>
         </tbody>
@@ -169,8 +169,8 @@
           </tr>
           <tr v-else v-for="item in previewData.teams" :key="item.teamId">
             <td>{{ item.teamName }}</td>
-            <td>{{ item.jointDebNumber }}</td>
-            <td>{{ item.totalCaseNum }}</td>
+            <td>{{ proxy.formatAmountWithComma(item.jointDebNumber||0) }}</td>
+            <td>{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</td>
             <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
             <td>{{ item.entrustingCaseBatchNum }}</td>
             <td>{{ item.returnCaseDate }}</td>
@@ -248,7 +248,7 @@ const data = reactive({
     allocationTeamList: [],
   },
   rules: {
-    allocationMode: [{ required: true, message: proxy.pleaseSelect('分配模式'), trigger: "change" }],
+    allocationMode: [{ required: true, message: "请选择", trigger: "change" }],
   },
 });
 

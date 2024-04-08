@@ -78,9 +78,9 @@ const data = reactive({
     ],
   },
   rules: {
-    startDate: [{ required: false, message:proxy.pleaseInput('开始年龄区间'), trigger: "blur" },
+    startDate: [{ required: false, message: "请填入开始年龄区间", trigger: "blur" },
     ],
-    endDate: [{ required: false, message:proxy.pleaseInput('结束年龄区间'), trigger: "blur" },
+    endDate: [{ required: false, message: "请填入结束年龄区间", trigger: "blur" },
     ],
   },
 });

@@ -37,7 +37,12 @@
         <el-table v-loading="loading" ref="multipleTableRef" @selection-change="handleSelectionChange" :data="rateList" >
           <el-table-column type="selection" width="55" />
           <el-table-column label="批次号" prop="batchNum" key="batchNum" align="center" />
-          <el-table-column label="案件数量" prop="number" key="number" align="center" />
+          <el-table-column label="案件数量" prop="number" key="number" align="center"
+          >
+            <template #default="{ row }">
+              {{ proxy.formatAmountWithComma(row.number || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column label="费率" prop="rateSettingPojos" key="rateSettingPojos" align="center" >
             <template #default="scope">
               <div>
@@ -208,7 +213,7 @@ const settingForm = ref({
 const data = reactive({
   rules: {
     paymentTarget: [
-      { required: true, message: proxy.pleaseInput('回款目标'), trigger: "blur" },
+      { required: true, message: "请输入回款目标", trigger: "blur" },
       {
         pattern:
           /(^\d{1,18}(\.\d{1}))$|(^\d{1,17}(\.\d{2}))$|(^\d{1,16}(\.\d{3}))$|(^\d{1,15}(\.\d{4}))$|^\d{1,20}$/,
@@ -216,9 +221,9 @@ const data = reactive({
         trigger: "blur",
       },
     ],
-    cycle: [{ required: true, message: proxy.pleaseInput('回款周期'), trigger: "blur" }],
+    cycle: [{ required: true, message: "请输入回款周期", trigger: "blur" }],
     rateSettingPojos: [
-      { required: true, message: proxy.pleaseInput('账期费率设置'), trigger: "blur" },
+      { required: true, message: "请输入账期费率设置", trigger: "blur" },
     ],
   },
   queryParams: {

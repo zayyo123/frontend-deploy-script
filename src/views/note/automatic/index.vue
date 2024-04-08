@@ -68,7 +68,7 @@
           <el-button type="primary" link @click="addSendSet(row)"
             v-if="checkPermi(['note:automatic:edit'])">修改</el-button>
           <el-button type="primary" link v-if="row?.status == 1 && checkPermi(['note:automatic:del'])"
-            @click="removeSendSet(row)">删除</el-button>
+            @click="delSendSet(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -116,6 +116,12 @@ function getList() {
 provide("getList", Function, true);
 getList();
 
+//查询数据
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
 //添加自动发送配置
 function addSendSet(row) {
   if (row) {
@@ -127,7 +133,7 @@ function addSendSet(row) {
 }
 
 //删除
-function removeSendSet(row) {
+function delSendSet(row) {
   let req = {
     id: row.id
   }
@@ -144,12 +150,6 @@ function removeSendSet(row) {
     .catch(() => { loading.value = false });
 }
 
-
-//查询数据
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
 
 //状态修改
 function stateChange(row) {

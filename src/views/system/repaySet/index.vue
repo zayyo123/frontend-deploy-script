@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="add"
+        <el-button type="primary" plain icon="Plus" @click="handleadd"
           v-hasPermi="['system:repayset:add']">添加还款渠道</el-button>
       </el-col>
     </el-row>
@@ -28,7 +28,7 @@
       </el-table-column>
       <el-table-column label="操作">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['system:repayset:edit']" link @click="edit(row)">编辑</el-button>
+          <el-button type="primary" v-hasPermi="['system:repayset:edit']" link @click="handleedit(row)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -97,13 +97,13 @@ const data = reactive({
   },
   rules: {
     repaymentMethod: [
-      { required: true, message: proxy.pleaseInput('还款渠道名称'), trigger: "blur" },
+      { required: true, message: "请填写还款渠道名称！", trigger: "blur" },
     ],
     registerPaymentArr: [
-      { required: true, message: proxy.pleaseSelect('登记回款必填字段'), trigger: "change" },
+      { required: true, message: "请选择登记回款必填字段！", trigger: "change" },
     ],
     reconciliationArr: [
-      { required: true, message: proxy.pleaseSelect('自动对账匹配字段'), trigger: "change" },
+      { required: true, message: "请选择自动对账匹配字段！", trigger: "change" },
     ],
   },
 });
@@ -126,8 +126,21 @@ function getList() {
 }
 getList();
 
+//状态
+function change(row) {
+  let req = {
+    id: row.id,
+    state: row.state,
+  };
+  editState(req)
+    .then((res) => { })
+    .catch(() => {
+      getList();
+    });
+}
+
 //新建操作
-function add() {
+function handleadd() {
   reset();
   getRequired().then((res) => {
     let data = res.data;
@@ -139,7 +152,7 @@ function add() {
 }
 
 //编辑操作
-function edit(row) {
+function handleedit(row) {
   reset();
   getRequired().then((res) => {
     let data = res.data;
@@ -153,19 +166,6 @@ function edit(row) {
     title.value = "编辑还款渠道";
     open.value = true;
   });
-}
-
-//状态
-function change(row) {
-  let req = {
-    id: row.id,
-    state: row.state,
-  };
-  editState(req)
-    .then((res) => { })
-    .catch(() => {
-      getList();
-    });
 }
 
 //提交

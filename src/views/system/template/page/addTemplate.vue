@@ -211,10 +211,11 @@ const data = reactive({
     positionList: [],
   },
   rules: {
-    classifyIds: [{ required: true, message: proxy.pleaseSelect('模板类型'), trigger: "change" }],
-    templateName: [{ required: true, message: proxy.pleaseSelect('模板名称'), trigger: "blur" }],
-    bodyContent: [{ required: true, message: proxy.pleaseInput('正文内容'), trigger: "blur" }],
-    previewUrl: [{ required: true, message: proxy.pleaseSelect('模板'), trigger: "change" }],
+    classifyIds: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
+    templateName: [{ required: true, message: "请选择模板名称！", trigger: "blur" }],
+    bodyContent: [{ required: true, message: "请输入正文内容", trigger: "blur" }],
+    // lawId: [{ required: true, message: "请选择签章名称！", trigger: "change" }],
+    previewUrl: [{ required: true, message: "请选择模板！", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -538,7 +539,7 @@ function nextstep() {
 const handleCoverUploadBefore = (file, fileList) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
     return false;
   }
 };
@@ -546,7 +547,7 @@ const handleCoverUploadBefore = (file, fileList) => {
 //文件列表变化
 function handleBackChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
     fileList.pop();
     return false;
   }
@@ -602,7 +603,7 @@ function handleBackRemove(file) {
 //文件列表变化
 function handleFootChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
     fileList.pop();
     return false;
   }

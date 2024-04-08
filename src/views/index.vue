@@ -69,17 +69,17 @@
                     <tr>
                       <td>{{ numFilter(dataList.initialDebtTotalAsset) || 0 }}元</td>
                       <td>{{ numFilter(dataList.residualDebtTotalAsset) || 0 }}元</td>
-                      <td>{{ dataList.penNumberTotalAsset || 0 }}笔</td>
-                      <td>{{ dataList.householdsTotalAsset || 0 }}户</td>
+                      <td>{{ proxy.formatAmountWithComma(dataList.penNumberTotalAsset || 0) }}笔</td>
+                      <td>{{ proxy.formatAmountWithComma(dataList.householdsTotalAsset || 0) }}户</td>
                     </tr>
                   </tbody>
                 </table>
-                <table style="width:100% border-top:none">
+                <table style="width:100% ;border-top:none;">
                   <thead>
                     <tr>
                       <th style="width: 30%">已入账回收总额</th>
                       <th style="width: 30%">未入账回收总额</th>
-                      <th colspan="2" style="40%">回收总额</th>
+                      <th colspan="2" style="width:40%;">回收总额</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -108,29 +108,49 @@
                   label="初始债权总金额"
                   key="initialDebtTotal"
                   prop="initialDebtTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.initialDebtTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="剩余债权总金额"
                   key="residualDebtTotal"
                   prop="residualDebtTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.residualDebtTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="回收总额"
                   key="recoveryTotalTotal"
                   prop="recoveryTotalTotal"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.numFilter(row.recoveryTotalTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="总户数"
                   key="householdsTotal"
                   prop="householdsTotal"
                   :width="80"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.formatAmountWithComma(row.householdsTotal || 0) }}
+                  </template>
+                </el-table-column>
                 <el-table-column
                   label="总笔数"
                   key="penNumberTotal"
                   prop="penNumberTotal"
                   :width="80"
-                />
+                >
+                  <template #default="{ row }">
+                    {{ proxy.formatAmountWithComma(row.penNumberTotal || 0) }}
+                  </template>
+                </el-table-column>
               </el-table>
             </div>
           </div>
@@ -171,11 +191,11 @@ import {
 import { numFilter, bankNumFilter } from "@/utils/common.js";
 import * as echarts from "echarts";
 import progressBar from "@/components/ProgressBar/index.vue";
-import assetDimensionVue from "../views/analyse/dataOverview/page/assetDimension.vue";
-import institutionalVue from "../views/analyse/dataOverview/page/institutional.vue";
-import timeDimensionVue from "../views/analyse/dataOverview/page/timeDimension.vue";
-import incomeDimensionVue from "../views/analyse/dataOverview/page/incomeDimension.vue";
-import assestChartsVue from "../views/analyse/dataOverview//components/assestCharts.vue";
+import assetDimensionVue from "../views/report/dataOverview/page/assetDimension.vue";
+import institutionalVue from "../views/report/dataOverview/page/institutional.vue";
+import timeDimensionVue from "../views/report/dataOverview/page/timeDimension.vue";
+import incomeDimensionVue from "../views/report/dataOverview/page/incomeDimension.vue";
+import assestChartsVue from "../views/report/dataOverview//components/assestCharts.vue";
 import { checkPermi } from "@/utils/permission";
 
 function goTarget(url) {

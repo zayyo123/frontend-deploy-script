@@ -63,10 +63,20 @@
         <el-table-column label="转让方" prop="transferorName" align="center" />
         <el-table-column label="资产批次号" prop="batchNum" align="center" />
         <el-table-column label="案件id" prop="caseId" align="center" />
-        <el-table-column label="回款金额" prop="repaymentMoney" align="center" />
+        <el-table-column label="回款金额" prop="repaymentMoney" align="center"
+        >
+          <template #default="{ row }">
+            {{ proxy.numFilter(row.repaymentMoney || 0) }}
+          </template>
+        </el-table-column>
         <el-table-column label="实际回款时间" prop="repaymentDate" align="center" />
         <el-table-column label="服务费率（%）" prop="serviceRate" align="center" />
-        <el-table-column label="佣金" prop="brokerage" align="center" />
+        <el-table-column label="佣金" prop="brokerage" align="center"
+        >
+          <template #default="{ row }">
+            {{ proxy.numFilter(row.brokerage || 0) }}
+          </template>
+        </el-table-column>
         <el-table-column label="账期" prop="accountPeriod" align="center" />
         <el-table-column
           label="操作"
@@ -185,9 +195,9 @@
           <div>总计</div>
         </div>
         <div>
-          <div>{{ aggregate.repaymentTotal }}元</div>
-          <div>{{ aggregate.rateTotal }}元</div>
-          <div>{{ aggregate.total }}元</div>
+          <div>{{ proxy.numFilter(aggregate.repaymentTotal||0) }}元</div>
+          <div>{{ proxy.numFilter(aggregate.rateTotal||0) }}元</div>
+          <div>{{ proxy.numFilter(aggregate.total||0) }}元</div>
         </div>
       </div>
     </div>

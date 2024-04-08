@@ -49,8 +49,8 @@
         </el-checkbox-group>
       </div>
       <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
-        <el-table-column label="案件ID" align="center" key="id" prop="id" v-if="columns[0].visible">
+        <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+        <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
           <template #default="scope">
             <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{
               scope.row.caseId }}</router-link>
@@ -190,13 +190,18 @@ function handleBatchAssetsDialog() {
 
 //选择列表
 function handleSelectionChange(selection) {
+  // idList.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
+
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
+    // checkStatus.value[0].indeterminate =
+    //   selectedArr.value.length > 0 &&
+    //   selectedArr.value.length < dataList.value.length;
   }
 }
 
@@ -318,7 +323,7 @@ watch(selectedArr, (newval) => {
 });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }
@@ -342,7 +347,7 @@ watch(selectedArr, (newval) => {
 }
 
 .text-blue {
-  color: #409eff;
+  color: var(--theme);
 }
 
 .text-blue:hover {

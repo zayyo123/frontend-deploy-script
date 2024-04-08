@@ -7,7 +7,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="add"
+          @click="toAddTpl"
           >创建常用模版</el-button
         >
       </el-col>
@@ -56,14 +56,14 @@
             v-hasPermi="['assets:oftentpl:edit']"
             type="primary"
             link
-            @click="edit(scope.row.id)"
+            @click="handleEdit(scope.row.id)"
             >编辑模板</el-button
           >
           <el-button
             v-hasPermi="['assets:oftentpl:downTpl']"
             type="primary"
             link
-            @click="download(scope.row)"
+            @click="downTpl(scope.row)"
             >下载导入模版</el-button
           >
         </template>
@@ -82,6 +82,7 @@
 <script setup name="Oftentpl">
 import { getOftenTpl, updateState } from "@/api/assets/oftentpl";
 import { checkPermi } from "@/utils/permission";
+import {onActivated} from "vue";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -95,6 +96,16 @@ const loading = ref(false);
 const total = ref(0);
 const dataList = ref([]);
 
+//创建模板
+function toAddTpl() {
+  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl" });
+}
+
+//编辑模板
+function handleEdit(id) {
+  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl", query: { id: id } });
+}
+
 //获取列表
 function getList() {
   loading.value = true;
@@ -107,26 +118,6 @@ function getList() {
       loading.value = false;
     });
 }
-getList();
-
-//创建模板
-function add() {
-  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl" });
-}
-
-//编辑模板
-function edit(id) {
-  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl", query: { id: id } });
-}
-
-//模板下载
-function download(row) {
-  proxy.download(
-    "caseManage/asset/currencyTemplates/downloadTemplate",
-    { id: row.id },
-    `tpl_${row.name}.xlsx`
-  );
-}
 
 //状态修改
 function stateChange(row) {
@@ -135,10 +126,22 @@ function stateChange(row) {
     state: row.state,
   })
     .then((res) => {
+      //proxy.$modal.msgSuccess("修改成功");
     })
     .catch(() => {
+      //getList();
       row.state = row.state === "0" ? "1" : "0";
     });
+}
+getList();
+
+//模板下载
+function downTpl(row) {
+  proxy.download(
+    "caseManage/asset/currencyTemplates/downloadTemplate",
+    { id: row.id },
+    `tpl_${row.name}.xlsx`
+  );
 }
 </script>
 

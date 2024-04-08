@@ -14,6 +14,7 @@
 <script setup>
 import * as echarts from "echarts";
 import { numFilter } from "@/utils/common.js";
+const store = useStore();
 //生成图表
 function getMap(mapData) {
   let yData = mapData.map((item) =>  item.data);
@@ -125,7 +126,7 @@ function getMap(mapData) {
         name: "累计资产总规模",
         type: "line",
         itemStyle: {
-          color: "#409EFF",
+          color: store.state.settings.theme,
         },
         data: sumData,
       }

@@ -83,9 +83,9 @@
         </el-row>
 
         <div class="text-flex mb5">
-          <span>剩余债权总额：</span><span class="text-danger mr10">{{ statistics.totalRemainingClaims
-          }}</span><span>剩余债权本金：</span><span class="text-danger mr10">{{ statistics.residualDebtPrincipal }}</span>
-          <span>案件数量：</span><span class="text-danger">{{ statistics.caseNum }}</span>
+          <span>剩余债权总额：</span><span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0)
+          }}</span><span>剩余债权本金：</span><span class="text-danger mr10">{{ proxy.numFilter(statistics.residualDebtPrincipal|| 0) }}</span>
+          <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
         </div>
 
         <el-row class="mb8">
@@ -137,7 +137,11 @@
             v-if="columns[1].visible" />
           <el-table-column label="债权准入日期" prop="creditorAccessDate" key="creditorAccessDate" align="center" width="110px"
             v-if="columns[2].visible" />
-          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" />
+          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" >
+            <template #default="{ row }">
+              {{ proxy.formatAmountWithComma(row.caseNumber || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" key="entrustMoneyTotal" align="center" width="120px"
             v-if="columns[4].visible">
             <template #default="{ row }">
@@ -147,9 +151,17 @@
           <el-table-column label="转让方" prop="ownerName" key="ownerName" :width="180" align="center"
             v-if="columns[5].visible" />
           <el-table-column label="收购成本（元）" prop="acquisitionCosts" key="acquisitionCosts" align="center" width="120px"
-            v-if="columns[6].visible" />
+            v-if="columns[6].visible" >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.acquisitionCosts || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column label="回款目标金额（元）" prop="targetAmount" key="targetAmount" align="center" width="145px"
-            v-if="columns[7].visible" />
+            v-if="columns[7].visible" >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.targetAmount || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column label="回款目标周期" prop="period" key="period" align="center" width="180px"
             v-if="columns[8].visible">
             <template #default="{ row }">
@@ -163,7 +175,11 @@
             v-if="columns[9].visible" />
           <el-table-column label="费率（%）" prop="rate" key="rate" align="center" width="100px" v-if="columns[10].visible" />
           <el-table-column label="预期收益（元）" prop="expectedRevenue" key="expectedRevenue" align="center" width="120px"
-            v-if="columns[11].visible" />
+            v-if="columns[11].visible" >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.expectedRevenue || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column label="操作人" prop="createBy" key="createBy" align="center" v-if="columns[12].visible" />
           <el-table-column label="操作时间" prop="updateTime" key="updateTime" align="center" width="200px"
             v-if="columns[13].visible" />
@@ -188,7 +204,7 @@
                       " :command="{ data: scope.row, func: openUrgeReacord }">导入催记</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: edit }">更新案件</el-dropdown-item>
+                      " :command="{ data: scope.row, func: openUpdateCase }">更新案件</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) &&
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: downExisting }">现案件下载</el-dropdown-item>
@@ -206,6 +222,9 @@
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) &&
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: openPlanPay }">导入还款计划</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:writeOff']) &&
+                      scope.row.importStart == '1'
+                      " :command="{ data: scope.row, func: openWriteDown}">冲减设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) &&
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: openReduction }">减免设置</el-dropdown-item>
@@ -219,7 +238,7 @@
                       scope.row.importStart == '1'
                       " :command="{ data: scope.row, func: downAllocatedHistory }">分案历史</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:del'])"
-                      :command="{ data: scope.row.id, func: remote }">删除</el-dropdown-item>
+                      :command="{ data: scope.row.id, func: delaset }">删除</el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
@@ -231,6 +250,8 @@
           v-model:limit="queryParams.pageSize" @pagination="getList" />
       </el-col>
     </el-row>
+    <!-- 冲减设置 -->
+    <writeDownSettings ref="writeDownSettingsRef" @queryList="getList" />
     <!-- 减免设置 -->
     <reductionVue ref="reductionRef" @queryList="getList" />
 
@@ -261,6 +282,7 @@ import importContactVue from "./dialog/importContact.vue";
 import planPayVue from "./dialog/planPay.vue";
 import urgeRecordVue from "./dialog/urgeRecord.vue";
 import updateCaseVue from "./dialog/updateCase.vue";
+import writeDownSettings from "./dialog/writeDownSettings.vue";
 
 import { assetOwnerTree } from "@/api/assets/assetside";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -297,8 +319,9 @@ const backList = ref([]);
 const packageNameArr = ref([]);
 
 const { queryParams } = toRefs(data);
-//表格强制刷新
+
 const currentKey = ref("owner:" + route.query.ownerId);
+
 const statistics = ref({
   caseNum: 0,
   totalRemainingClaims: 0,
@@ -309,13 +332,10 @@ const selectedProduct = ref({
   productId: undefined,
   productName: undefined,
 });
-/** 通过条件过滤节点  */
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
+
 //列显示/隐藏
 const columns = ref([
+  // { key: 0, label: `ID`, visible: true },
   { key: 0, label: `导入批次号`, visible: true },
   { key: 1, label: `资产包名称`, visible: true },
   { key: 2, label: `债权准入日期`, visible: true },
@@ -333,45 +353,6 @@ const columns = ref([
   { key: 14, label: `状态`, visible: true },
 ]);
 
-//获取列表
-function getList() {
-  loading.value = true;
-  assetList(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-  geStatistics();
-}
-
-//打开更新案件
-function edit(row) {
-  proxy.$refs["updateCaseRef"].opendialog(row);
-}
-
-//删除资产管理
-function remote(id) {
-  proxy.$modal
-    .confirm(
-      `此操作将彻底删除该批次案件及批次下的所有文件，删除后无法找回，是否确认删除？`
-    )
-    .then(() => {
-      loading.value = true;
-      return deletedAset(id);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getList();
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
-
 //获取资产包
 function getPackList() {
   getPackName().then(res => {
@@ -384,6 +365,8 @@ getPackList();
 function changePackageName() {
   queryParams.value.packageNameArr = packageNameArr.value?.toString()
 }
+
+
 
 //获取下拉树
 function getTreeselect() {
@@ -411,6 +394,12 @@ function getTreeselect() {
     });
   });
 }
+
+/** 通过条件过滤节点  */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
+};
 
 // 点击项目
 function clickAll() {
@@ -455,6 +444,20 @@ watch(assetsName, (val) => {
   proxy.$refs["assetsTreeRef"].filter(val);
 });
 
+//获取列表
+function getList() {
+  loading.value = true;
+  assetList(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+  geStatistics();
+}
 onMounted(() => {
   getTreeselect();
 });
@@ -552,6 +555,10 @@ function urgeRecordTpl() {
     `tpl_导入催记模板.xlsx`
   );
 }
+// 打开减冲设置
+function openWriteDown(row) {
+  proxy.$refs["writeDownSettingsRef"].opendialog(row);
+}
 
 //操作栏
 function handlesCommand(command) {
@@ -565,6 +572,11 @@ function openEditReacord(row) {
 //打开导入催记
 function openUrgeReacord(row) {
   proxy.$refs["urgeRecordRef"].opendialog(row);
+}
+
+//打开更新案件
+function openUpdateCase(row) {
+  proxy.$refs["updateCaseRef"].opendialog(row);
 }
 
 //现案件下载
@@ -656,6 +668,24 @@ function openEntrustMoney(id) {
   proxy.$refs["entrustMoneyRef"].opendialog(id);
 }
 
+//删除资产管理
+function delaset(id) {
+  proxy.$modal
+    .confirm(
+      `此操作将彻底删除该批次案件及批次下的所有文件，删除后无法找回，是否确认删除？`
+    )
+    .then(() => {
+      loading.value = true;
+      return deletedAset(id);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
+}
 </script>
 
 <style lang="scss" scoped>

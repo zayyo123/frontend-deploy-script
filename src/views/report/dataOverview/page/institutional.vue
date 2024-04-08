@@ -15,7 +15,7 @@
       <el-form-item class="mar0" label="机构类别" prop="cnameArr">
         <el-select
           v-model="queryParams.teamType"
-          placeholder="请输入或选择机构类型"
+          placeholder="请输入或选择机构类别"
           @focus="getTeamOptions"
           clearable
           filterable
@@ -83,6 +83,9 @@
         key="commissionAmount"
         prop="commissionAmount"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.commissionAmount || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="委案户数"
@@ -90,6 +93,9 @@
         key="commissionHouseholds"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.commissionHouseholds || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="目前坐席数量"
@@ -97,6 +103,9 @@
         key="seatsNumber"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.seatsNumber || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="目前在案金额"
@@ -104,6 +113,9 @@
         key="recordedAmount"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.recordedAmount || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="目前在案户数"
@@ -111,6 +123,9 @@
         key="recordedNumber"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.recordedNumber || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="累计回收率"
@@ -129,7 +144,7 @@
         align="center"
       >
         <template #default="{ row }">
-          {{ row.settlementAmount ? row.settlementAmount : "--" }}
+          {{ proxy.numFilter(row.settlementAmount || "--") }}
         </template>
       </el-table-column>
       <el-table-column
@@ -138,6 +153,9 @@
         key="monthReminderQuantity"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.monthReminderQuantity || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="人均案件量"
@@ -145,6 +163,9 @@
         key="caseVolume"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.caseVolume || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="催记总量"
@@ -152,6 +173,9 @@
         key="reminderTotal"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.reminderTotal || 0) }}
+        </template>
       </el-table-column>
     </el-table>
     <pagination
@@ -273,7 +297,7 @@ getList();
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background-color: #409eff;
+      background-color: var(--theme);
       margin: 0px 10px 0px 20px;
     }
   }
@@ -294,7 +318,7 @@ getList();
     .recoery-sch {
       height: 10px;
       margin-top: 5px;
-      background-color: #409eff;
+      background-color: var(--theme);
       border-radius: 5px;
       position: absolute;
     }

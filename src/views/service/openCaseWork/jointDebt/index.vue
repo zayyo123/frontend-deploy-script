@@ -72,11 +72,11 @@
 
           <div class="text-flex ml20">
             <span>剩余债权总额：</span><span class="text-danger mr10">{{
-              statistics.totalRemainingClaims
+              proxy.numFilter(statistics.totalRemainingClaims||0)
             }}</span><span>剩余债权本金：</span><span class="text-danger mr10">{{
-  statistics.residualDebtPrincipal
+              proxy.numFilter(statistics.residualDebtPrincipal||0)
 }}</span>
-            <span>案件数量：</span><span class="text-danger">{{ statistics.caseNum }}</span>
+            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
           </div>
 
           <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>

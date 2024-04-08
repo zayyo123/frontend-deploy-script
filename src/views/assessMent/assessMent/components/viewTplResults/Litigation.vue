@@ -20,7 +20,7 @@
                 </tr>
                 <tr v-for="(item,index) in Data" :key="index">
                     <td style="padding:10px 0px ">{{item.project}}</td>
-                    <td>{{item.number}}</td>
+                    <td>{{proxy.formatAmountWithComma(item.number||0)}}</td>
                     <td>{{item.sued}}</td>
                     <td>{{item.noLawsuit}}</td>
                     <td>{{item.mediate}}</td>

@@ -40,19 +40,15 @@
           v-model="queryParams.callroter"
           placeholder="请选择"
           clearable
-          @visible-change="getCallroterOptions"
           :loading="selectLoading"
           style="width: 240px"
         >
-          <el-option
-            v-for="item in callroterOptions"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          />
+          <el-option label="全部" value="全部"/>
+          <el-option label="呼入" value="0"/>
+          <el-option label="呼出" value="1"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="姓名" prop="odvName">
+      <el-form-item label="催收员" prop="odvName">
         <el-input
           v-model="queryParams.odvName"
           placeholder="请输入"
@@ -133,12 +129,26 @@
             </el-icon>
             <div>
               <p>注：</p>
-              <p>1、默认只展示当月的通话记录,请于晚22:00前创建任务，否则无法下载；录音下载任务创建后，将于次日（24小时后）进行批量下载；</p>
-              <p>2、录音按照双方合同约束默认保留储存期，服务器将自动彻底删除录音，请系统使用方即时保留录音到本地，避免造成录音丢失。</p>
+              <p>
+                1、默认只展示当月的通话记录,请于晚22:00前创建任务，否则无法下载；录音下载任务创建后，将于次日（24小时后）进行批量下载；
+              </p>
+              <p>
+                2、录音按照双方合同约束默认保留储存期，服务器将自动彻底删除录音，请系统使用方即时保留录音到本地，避免造成录音丢失。
+              </p>
+              <!-- <p>
+                2、请于晚22:00前创建下载任务，否则无法下载录音；任务创建成功后，将于次日(24小时后)进行批量下载。
+              </p> -->
             </div>
           </div>
         </template>
       </el-tooltip>
+
+      <!-- <div
+        class="top-right-btn"
+        style="right: 146px; top: -10px; display: none"
+      >
+        <audio controls ref="audioVueRef" :src="videoUrl" />
+      </div> -->
 
       <right-toolbar
         v-model:showSearch="showSearch"
@@ -166,15 +176,32 @@
       <el-table-column
         type="selection"
         :selectable="checkSelectable"
-        width="50"
-        align="center"
+        align="right"
+        width="30px"
       />
+      <el-table-column
+        label="案件ID"
+        key="id"
+        prop="id"
+        align="left"
+        v-if="columns[0].visible"
+      >
+        <template #default="scope">
+          <router-link
+            v-if="scope.row.caseId"
+            class="text-primary"
+            :to="`/risk/calllog-details/caseDetails/${scope.row.caseId}`"
+            >{{ scope.row.caseId }}</router-link
+          >
+          <span v-else>--</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="呼叫时间"
         align="center"
         key="callTime"
         prop="callTime"
-        v-if="columns[0].visible"
+        v-if="columns[1].visible"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -182,28 +209,47 @@
         align="center"
         key="agentDuration"
         prop="agentDuration"
-        v-if="columns[1].visible"
+        :width="120"
+        v-if="columns[2].visible"
       />
+      <!-- <el-table-column
+        label="通话时长（s）"
+        align="center"
+        key="duration"
+        prop="duration"
+        v-if="columns[1].visible"
+      >
+        <template #default="scope">
+          {{ scope.row.duration || 0 }}
+        </template>
+      </el-table-column> -->
       <el-table-column
         label="主叫号码"
         align="center"
         key="callFrom"
         prop="callFrom"
-        v-if="columns[2].visible"
+        v-if="columns[3].visible"
       />
       <el-table-column
         label="被叫号码"
         align="center"
         key="callTo"
         prop="callTo"
-        v-if="columns[3].visible"
+        v-if="columns[4].visible"
+      />
+      <el-table-column
+        label="借款人"
+        align="center"
+        key="borrower"
+        prop="borrower"
+        v-if="columns[5].visible"
       />
       <el-table-column
         label="外显号码"
         align="center"
         key="number"
         prop="number"
-        v-if="columns[4].visible"
+        v-if="columns[6].visible"
       />
       <el-table-column
         label="呼叫类型"
@@ -211,29 +257,27 @@
         key="callroter"
         prop="callroter"
         :formatter="callroterChange"
-        v-if="columns[5].visible"
+        v-if="columns[7].visible"
       />
       <el-table-column
         label="机构名称"
         align="center"
         key="teamName"
         prop="teamName"
-        v-if="columns[6].visible"
+        v-if="columns[8].visible"
       />
       <el-table-column
-        label="姓名"
+        label="催收员"
         align="center"
         key="odvName"
         prop="odvName"
-        v-if="columns[7].visible"
+        v-if="columns[9].visible"
       />
       <el-table-column label="操作" width="350">
         <template #default="scope">
           <div
             class="play-button"
-            :key="`audioRef${
-              queryParams.pageNum * queryParams.pageSize + scope.$index
-            }`"
+            :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`"
           >
             <musicPlayer
               v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
@@ -268,6 +312,7 @@
 </template>
 
 <script setup name="Calllog">
+import audioVue from "@/components/audioVue/index.vue";
 import musicPlayer from "@/components/MusicPlay/musicPlayer";
 import {
   calllogs,
@@ -317,14 +362,16 @@ const { queryParams } = toRefs(data);
 const handledForm = ref({}); //处理后的搜索条件
 const rangFields = ["callTime"];
 const columns = ref([
-  { key: 0, label: `呼叫时间`, visible: true },
-  { key: 1, label: `通话时长（s）`, visible: true },
-  { key: 2, label: `主叫号码`, visible: true },
-  { key: 3, label: `被叫号码`, visible: true },
-  { key: 4, label: `外显号码`, visible: true },
-  { key: 5, label: `呼叫类型`, visible: true },
-  { key: 6, label: `机构名称`, visible: true },
-  { key: 7, label: `姓名`, visible: true },
+  { key: 0, label: `案件ID`, visible: true },
+  { key: 1, label: `呼叫时间`, visible: true },
+  { key: 2, label: `通话时长（s）`, visible: true },
+  { key: 3, label: `主叫号码`, visible: true },
+  { key: 4, label: `被叫号码`, visible: true },
+  { key: 5, label: `借款人`, visible: true },
+  { key: 6, label: `外显号码`, visible: true },
+  { key: 7, label: `呼叫类型`, visible: true },
+  { key: 8, label: `机构名称`, visible: true },
+  { key: 9, label: `催收员`, visible: true },
 ]);
 
 const checkedType = ref([]);
@@ -332,26 +379,6 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-
-//获取列表数据
-function getList() {
-  loading.value = true;
-  handledForm.value = proxy.addFieldsRange(queryParams.value, rangFields);
-  handledForm.value.answer =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  handledForm.value.callroter =
-    handledForm.value.callroter == "全部"
-      ? undefined
-      : handledForm.value.callroter;
-  calllogs(handledForm.value)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
 
 //获取呼叫类型下拉
 function getCallroterOptions(val) {
@@ -369,10 +396,27 @@ function getCallroterOptions(val) {
 }
 getCallroterOptions(true);
 
+//获取列表数据
+function getList() {
+  loading.value = true;
+  handledForm.value = proxy.addFieldsRange(queryParams.value, rangFields);
+  handledForm.value.answer = activeTab.value == "全部" ? undefined : activeTab.value;
+  handledForm.value.callroter =
+    handledForm.value.callroter == "全部" ? undefined : handledForm.value.callroter;
+  calllogs(handledForm.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+
 //搜索
 function handleQuery() {
   ids.value = [];
-  selectedArr.value = []
+  selectedArr.value = [];
   queryParams.value.pageNum = 1;
   getList();
 }
@@ -488,6 +532,8 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
+  // ids.value = selection.map((item) => item.id);
+  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length) {
@@ -495,6 +541,9 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
+    // checkStatus.value[0].indeterminate =
+    //   selectedArr.value.length > 0 &&
+    //   selectedArr.value.length < dataList.value.length;
   }
 }
 
@@ -522,9 +571,9 @@ watch(dataList, (newval, preval) => {
           });
       });
     } else {
-      dataList.value?.forEach((item,index) => {
-        if(ids.value?.includes(item.id)){
-          proxy.$refs["multipleTableRef"].toggleRowSelection(item,true);
+      dataList.value?.forEach((item, index) => {
+        if (ids.value?.includes(item.id)) {
+          proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
         }
       });
     }
@@ -534,11 +583,11 @@ watch(dataList, (newval, preval) => {
 watch(selectedArr, (newval) => {
   nextTick(() => {
     let select = newval;
-    let pageIds = select.map((item) => item.id).filter((item =>item));
+    let pageIds = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = dataList.value.map(item =>item.id)
-    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
-    ids.value =[...new Set([...ids.value,...pageIds])];
+    let caseTableIds = dataList.value.map((item) => item.id);
+    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
+    ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
   });
 });
@@ -546,13 +595,18 @@ watch(selectedArr, (newval) => {
 //呼叫类型转换
 function callroterChange(row) {
   //手动呼叫：callOutManual，API点击呼叫：clickCallOut，呼入：inbound
-  for (let i = 0; i < callroterOptions.value.length; i++) {
-    const item = callroterOptions.value[i];
-    if (item.code == row.callroter) {
-      return item.info;
-    }
+  // for (let i = 0; i < callroterOptions.value.length; i++) {
+  //   const item = callroterOptions.value[i];
+  //   if (item.code == row.callroter) {
+  //     return item.info;
+  //   }
+  // }
+  // return "--";
+  if (row.callroter) {
+    return ["呼入", "呼出", "", "磋商", "内呼"][row.callroter];
+  } else {
+    return "--";
   }
-  return "--";
 }
 
 //播放录音

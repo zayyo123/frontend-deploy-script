@@ -26,7 +26,11 @@
       key="repaymentMoney"
       prop="repaymentMoney"
       show-overflow-tooltip
-    />
+    >
+      <template #default="{ row }">
+        {{ proxy.numFilter(row.repaymentMoney || 0) }}
+      </template>
+    </el-table-column>
     <el-table-column
       label="导入时间"
       align="center"

@@ -97,7 +97,7 @@ const data = reactive({
 const {queryParams} = toRefs(data);
 
 //获取权限菜单
-function getList() {
+function getTree() {
   queryParams.value.checkNodeList = [];
   transferorQuery()
       .then((res) => {
@@ -148,9 +148,9 @@ function getList() {
       .catch(() => {
       })
 }
-getList()
 
-//节点选择方法
+getTree()
+
 function nodeCheck(data, node) {
   queryParams.value.checkNodeList.forEach((item) => {
     item.list = [];
@@ -167,7 +167,6 @@ function nodeCheck(data, node) {
   changeData()
 }
 
-//刷新数据
 function refreshData() {
   if (activeTab.value == '0') {
     proxy.$refs['monTableRef'].getList();
@@ -178,7 +177,6 @@ function refreshData() {
   }
 }
 
-//切换数据
 function changeData() {
   if (queryParams.value.clientOverdueStart == null) {
     queryParams.value.clientOverdueStart = []
@@ -196,6 +194,7 @@ function checkPower() {
     activeTab.value = undefined;
   }
 }
+
 checkPower()
 
 </script>

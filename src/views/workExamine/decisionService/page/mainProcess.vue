@@ -1,5 +1,5 @@
 <template>
-  <div id="container" :key="route" style="width: 100vw; height: 100vh;"></div>
+  <div id="container" style="width: 100vw; height: 100vh;"></div>
   <TeleportContainer />
   <!-- 规则弹窗 -->
   <rulesProcessVue ref="rulesProcessVueRef" />
@@ -2509,15 +2509,9 @@ function setBatch(){
 
 
 onMounted(() => {
-  try{
-    preWork()
-    aaa()
-  }
-  catch(error){
-    console.log(error)
-  }
   // 为了协助代码演示
-  
+  preWork()
+  aaa()
 })
 
 </script>

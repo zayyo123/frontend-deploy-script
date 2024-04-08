@@ -42,6 +42,13 @@
         <el-date-picker v-model="queryParams.recvtime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
+      <!-- <el-form-item label="类型" prop="smsRecordType">
+        <el-select v-model="queryParams.smsRecordType" placeholder="请选择类型" clearable filterable :reserve-keyword="false"
+          style="width: 240px">
+          <el-option label="自动发送" :value="1" />
+          <el-option label="手动发送" :value="0" />
+        </el-select>
+      </el-form-item> -->
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -146,7 +153,7 @@ const data = reactive({
       {
         required: false,
         pattern: /^[\u4E00-\u9FA5A-Za-z0-9]+$/,
-        message: proxy.pleaseInput('文字、数字和字母'),
+        message: "请输入文字、数字和字母",
         trigger: "blur",
       }
     ]
@@ -163,6 +170,20 @@ const gridData = ref([]);
 const loading = ref(false);
 const total = ref(0)
 const activeStatus = ref('all')
+//获取发送状态数据总和
+function getContactsList() {
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
+  delete reqForm.pageNum
+  delete reqForm.pageSize
+  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  selectRecordNumber(reqForm).then((res) => {
+    statusList.value = res.data;
+    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
+     statusList.value.unshift({ numbers: sum, sendStatus: "all" })
+  });
+}
+getContactsList()
+
 //获取列表
 function getList() {
   loading.value = true;
@@ -181,20 +202,6 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
-
-//获取发送状态数据总和
-function getContactsList() {
-  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
-  delete reqForm.pageNum
-  delete reqForm.pageSize
-  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
-  selectRecordNumber(reqForm).then((res) => {
-    statusList.value = res.data;
-    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
-     statusList.value.unshift({ numbers: sum, sendStatus: "all" })
-  });
-}
-getContactsList()
 
 // 发送类型
 function smsRecordTypeFor(row) {

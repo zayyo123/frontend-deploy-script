@@ -120,7 +120,7 @@
 import axios from "axios";
 import { getToken } from "@/utils/auth";
 import { checkPermi } from "@/utils/permission";
-import myEditor from "@/components/MyEditor";
+import myEditor from "@/components/myEditor";
 
 import {
   getPersuadeLists,
@@ -142,8 +142,8 @@ const data = reactive({
   },
   form: {},
   rules: {
-    legalName: [{ required: true, message: proxy.pleaseInput('公告标题'), trigger: "blur" }],
-    remark: [{ required: true, message: proxy.pleaseInput('公告内容'), trigger: "blur" }],
+    legalName: [{ required: true, message: "请填写公告标题！", trigger: "blur" }],
+    remark: [{ required: true, message: "请编辑公告内容！", trigger: "blur" }],
     state: [{ required: true }],
   },
 });

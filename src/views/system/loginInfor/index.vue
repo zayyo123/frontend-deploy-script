@@ -25,6 +25,27 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
+      <!-- <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="Delete"
+          :disabled="multiple"
+          @click="handleDelete"
+          v-hasPermi="['monitor:logininfor:remove']"
+          >删除</el-button
+        >
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="Delete"
+          @click="handleClean"
+          v-hasPermi="['monitor:logininfor:refresh']"
+          >清空</el-button
+        >
+      </el-col> -->
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Download" @click="handleExport"
           v-hasPermi="['monitor:logininfor:export']">导出</el-button>
@@ -137,7 +158,21 @@ function handleSortChange(column, prop, order) {
   queryParams.value.isAsc = column.order;
   getList();
 }
-
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const infoIds = row.infoId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除访问编号为"' + infoIds + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delLogininfor(infoIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 清空按钮操作 */
 function handleClean() {
   proxy.$modal
@@ -164,5 +199,6 @@ function handleExport() {
     `config_${new Date().getTime()}.xlsx`
   );
 }
+
 getList();
 </script>

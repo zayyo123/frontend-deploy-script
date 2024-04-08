@@ -1,6 +1,10 @@
 .DS_Store
 node_modules/
 dist/
+public/favicon.ico
+src/assets/logo/logo.png
+src/assets/logo/logo1.png
+src/assets/logo/logo2.png
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -22,4 +26,3 @@ selenium-debug.log
 
 package-lock.json
 yarn.lock
-node_modules

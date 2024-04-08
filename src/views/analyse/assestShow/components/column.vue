@@ -23,6 +23,7 @@ const props = defineProps({
     required: true,
   },
 });
+
 const typeInfo = ref([amountRangeSearch, accountingPeriodInterval]);
 
 //获取数据

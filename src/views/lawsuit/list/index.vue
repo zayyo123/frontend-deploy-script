@@ -42,7 +42,7 @@
 
     <div class="mb10" style="text-align: right">
       <el-button v-hasPermi="['lawsuit:list:export']" type="primary" plain :disabled="single"
-        @click="download()">导出诉讼记录</el-button>
+        @click="exportLog()">导出诉讼记录</el-button>
     </div>
 
     <el-table v-loading="loading" ref="multipleTableRef" @select="handleSelect" @select-all="handleSelectAll"
@@ -85,7 +85,7 @@
           <el-button type="primary" v-if="[0, 1, 2].includes(row.state)" link @click="refreshLaunch(row)"
             v-hasPermi="['lawsuit:list:refresh']">更新诉讼进度</el-button>
           <el-button type="primary" v-hasPermi="['lawsuit:list:delete']" v-if="[0, 1, 2].includes(row.state)" link
-            @click="remove(row)">撤销诉讼</el-button>
+            @click="delLaunch(row)">撤销诉讼</el-button>
           <el-button type="primary" link v-hasPermi="['lawsuit:list:check']" v-if="[3, 4].includes(row.state)"
             @click="checkLaunch(row)">查看</el-button>
         </template>
@@ -160,21 +160,6 @@ function getList() {
 provide("getList", Function, true);
 getList();
 
-//撤销诉讼
-function remove(row) {
-  let id = row.caseId;
-  let data = JSON.parse(JSON.stringify(row))
-  proxy.$refs["delLaunchDialogRef"].opendialog(id, data);
-}
-
-//导出诉讼记录
-function download() {
-  let req = {
-    caseIds: caseIds.value,
-  };
-  proxy.downloadforjson("/caseManage/lawsuitStatus/ExportByCaseId", req, `tpl_诉讼案件数据.xlsx`);
-}
-
 //获取转让方
 function OwnerList() {
   getOwners().then((res) => {
@@ -212,6 +197,12 @@ watch(
     });
   }
 );
+//撤销诉讼
+function delLaunch(row) {
+  let id = row.caseId;
+  let data = JSON.parse(JSON.stringify(row))
+  proxy.$refs["delLaunchDialogRef"].opendialog(id, data);
+}
 
 //更新诉讼进度
 function refreshLaunch(row) {
@@ -230,6 +221,7 @@ function stateFor(row) {
   return ["诉讼中", "已判决", "执行中", "终本", "已撤销"][row.state];
 }
 
+
 //重置
 function resetQuery() {
   proxy.$refs["queryRef"].resetFields();
@@ -245,5 +237,12 @@ function resetQuery() {
   getList();
 }
 
+//导出诉讼记录
+function exportLog() {
+  let req = {
+    caseIds: caseIds.value,
+  };
+  proxy.downloadforjson("/caseManage/lawsuitStatus/ExportByCaseId", req, `tpl_诉讼案件数据.xlsx`);
+}
 </script>
 <style lang="scss" scoped></style>

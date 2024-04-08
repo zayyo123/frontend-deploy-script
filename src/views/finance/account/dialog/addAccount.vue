@@ -62,10 +62,10 @@ const data = reactive({
     accountStatus: 0,
   },
   rules: {
-    bankName: [{ required: true, message:proxy.pleaseInput('开户行名称'), trigger: "blur" }],
-    accountName: [{ required: true, message: proxy.pleaseInput('账户名称'), trigger: "blur" }],
-    accountNumber: [{ required: true, message:proxy.pleaseInput('开户账户'), trigger: "blur" }],
-    accountStatus: [{ required: true, message:proxy.pleaseInput('账户状态'), trigger: "blur" }],
+    bankName: [{ required: true, message: "请输入开户行名称！", trigger: "blur" }],
+    accountName: [{ required: true, message: "请输入账户名称！", trigger: "blur" }],
+    accountNumber: [{ required: true, message: "请输入开户账户！", trigger: "blur" }],
+    accountStatus: [{ required: true, message: "请输入账户状态！", trigger: "blur" }],
   },
 });
 const { form ,rules} = toRefs(data);

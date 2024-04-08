@@ -23,7 +23,7 @@
               @click="markToReaded">标记为已读</el-button>
           </el-col>
           <el-col :span="1.5">
-            <el-button type="warning" plain :disabled="ids?.length == 0" @click="remove"
+            <el-button type="warning" plain :disabled="ids?.length == 0" @click="deleteMsg"
               v-hasPermi="['message:homeMessage:del']">删除消息</el-button>
           </el-col>
         </el-row>
@@ -88,41 +88,6 @@ const queryParams = ref({
   pageSize: 10,
 });
 
-//获取列表
-function getList() {
-  loading.value = true;
-  queryParams.value.messageType = activeTab.value == "全部" ? undefined : activeTab.value;
-  queryParams.value.read =
-    leftactiveTab.value == "全部" ? undefined : leftactiveTab.value;
-  messageList(queryParams.value)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
-
-//删除消息
-function remove() {
-  proxy.$modal
-    .confirm("是否删除列表选中的消息数据!?")
-    .then((res) => {
-      loading.value = true;
-      return delMessage(ids.value);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch((err)  =>{
-      loading.value = false;
-    });
-}
-
-
 //left tabs
 function leftTabChange() {
   ids.value = []
@@ -148,12 +113,46 @@ function markToReaded() {
     });
 }
 
+//删除消息
+function deleteMsg() {
+  proxy.$modal
+    .confirm("是否删除列表选中的消息数据!?")
+    .then((res) => {
+      loading.value = true;
+      return delMessage(ids.value);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch((err)  =>{
+      loading.value = false;
+    });
+}
+
 //tabs
 function tabChange() {
   nextTick(() => {
     getList();
   });
 }
+
+//获取列表
+function getList() {
+  loading.value = true;
+  queryParams.value.messageType = activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.read =
+    leftactiveTab.value == "全部" ? undefined : leftactiveTab.value;
+  messageList(queryParams.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
 
 //选择列表
 function handleSelectionChange(selection) {

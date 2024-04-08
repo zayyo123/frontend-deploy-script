@@ -66,7 +66,7 @@ const data = reactive({
     newName: undefined
   },
   rules: {
-    fileUrl: [{ required: true, message: proxy.pleaseUpload('历史还款文件'), trigger: "change" }],
+    fileUrl: [{ required: true, message: "请上传历史还款文件", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -93,7 +93,7 @@ const handleFileUploadBefore = (file, fileList) => {
   }
   let size = file.size;
   if (size > 100 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('100M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     return false;
   }
 };
@@ -101,7 +101,7 @@ const handleFileUploadBefore = (file, fileList) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 100 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('100M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     fileList.pop();
     return false;
   }

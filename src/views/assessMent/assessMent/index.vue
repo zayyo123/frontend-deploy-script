@@ -98,29 +98,6 @@ const defaultProps = {
 };
 //加载
 const fullscreenLoading = ref(false)
-
-//表格数据
-const caseList = ref([]);
-const total = ref(0);
-const loading = ref(false);
-
-//获取列表
-function getList(){
-   selectEvaluationRecord(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
-
-//查看模板
-
 //获取转让方信息
 function getTree(){
   tree.value.length = 0;
@@ -142,7 +119,27 @@ function getTree(){
 }
 provide("getTree", Function, true);
 getTree();
+//表格数据
+const caseList = ref([]);
+const total = ref(0);
+const loading = ref(false);
 
+//获取列表
+function getList(){
+   selectEvaluationRecord(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
+
+//查看模板
 function checkTemplate(templateType,opera,templateName){
   let type = templateType;
   proxy.$refs['editRef'].opendialog(type,opera,templateName);

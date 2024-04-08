@@ -37,7 +37,11 @@
             align="center"
             key="repaymentMoney"
             prop="repaymentMoney"
-          />
+          >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.repaymentMoney || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="实际回款时间"
             align="center"
@@ -55,7 +59,11 @@
             align="center"
             key="brokerage"
             prop="brokerage"
-          />
+          >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.brokerage || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="账期"
             align="center"
@@ -108,9 +116,9 @@
             <div>总计</div>
           </div>
           <div>
-            <div>{{ brokerageData.repaymentTotal }}元</div>
-            <div>{{ brokerageData.rateTotal }}元</div>
-            <div>{{ brokerageData.total }}元</div>
+            <div>{{ proxy.numFilter(brokerageData.repaymentTotal||0) }}元</div>
+            <div>{{ proxy.numFilter(brokerageData.rateTotal||0) }}元</div>
+            <div>{{ proxy.numFilter(brokerageData.total||0) }}元</div>
           </div>
         </div>
       </div>

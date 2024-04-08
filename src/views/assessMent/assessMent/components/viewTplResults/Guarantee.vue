@@ -21,8 +21,8 @@
                 <td style="padding:10px 0px ">{{item.project}}</td>
                 <td>{{item.guaranteed}}</td>
                 <td>{{item.noGuarantee}}</td>
-                <td>{{item.guaranteeUnknown}}</td>
-                <td>{{item.guaranteedRemainingPrincipal}}</td>
+                <td>{{proxy.numFilter(item.guaranteeUnknown||0)}}</td>
+                <td>{{proxy.numFilter(item.guaranteedRemainingPrincipal||0)}}</td>
                 <td>{{item.remainingPrincipalInterest}}</td>
                 <td>{{item.guaranteedProportion}}</td>
                 <td>{{item.remainingPrincipalProportion}}</td>

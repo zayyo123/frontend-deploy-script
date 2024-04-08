@@ -125,12 +125,12 @@
 
           <div v-loading="StatisticsLoadning" element-loading-spinner="Loading" class="text-flex ml20">
             <span>债权总金额：</span>
-            <span class="text-danger mr10">{{ statistics.totalEntrustMoney || 0 }}</span>
+            <span class="text-danger mr10">{{ proxy.numFilter(statistics.totalEntrustMoney || 0) }}</span>
             <span>剩余债权总额：</span>
-            <span class="text-danger mr10">{{ statistics.totalRemainingClaims || 0 }}</span>
+            <span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}</span>
             <span>剩余债权本金：</span>
-            <span class="text-danger mr10"> {{ statistics.residualDebtPrincipal || 0 }}</span>
-            <span>案件数量：</span><span class="text-danger">{{ statistics.caseNum || 0 }}</span>
+            <span class="text-danger mr10"> {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}</span>
+            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
           </div>
         </el-row>
 
@@ -277,7 +277,11 @@
             width="160px"
             sortable="remainingDue"
             v-if="columns[13].visible"
-          />
+          >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.remainingDue || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="剩余债权本金"
             align="center"
@@ -286,7 +290,11 @@
             width="130px"
             sortable="syYhPrincipal"
             v-if="columns[14].visible"
-          />
+          >
+            <template #default="{ row }">
+              {{ proxy.numFilter(row.syYhPrincipal || 0) }}
+            </template>
+          </el-table-column>
           <el-table-column
             label="逾期日期（末次）"
             align="center"
@@ -403,30 +411,6 @@ const packageNameList = ref([]);
 const timer = ref(null); //定时器
 const clientCensusRegisterOption = ref(undefined);
 
-/** 通过条件过滤节点  */
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
-
-//获取列表
-function getList() {
-  queryParams.value.settleState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  getlibrarylist(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      caseList.value = res.rows;
-      total.value = res.total;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-getList();
-
 // 征信报送
 function handleCreditReport() {
   const html = `
@@ -478,6 +462,14 @@ getPackList();
 function changePackageName() {
   queryParams.value.packageNameList = packageNameList.value?.toString()
 }
+
+
+
+/** 通过条件过滤节点  */
+const filterNode = (value, data) => {
+  if (!value) return true;
+  return data.label.indexOf(value) !== -1;
+};
 
 // 排序
 function sortChange({ prop, order }) {
@@ -667,7 +659,6 @@ function handleSelectionChange(selection) {
   }
 }
 
-//本页选中查询
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
@@ -710,6 +701,24 @@ function checkSelectable() {
     return true;
   }
 }
+
+//获取列表
+function getList() {
+  queryParams.value.settleState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  getlibrarylist(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      caseList.value = res.rows;
+      total.value = res.total;
+      getStaticForQuery();
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
 
 //tab
 function tabClick() {
@@ -793,6 +802,7 @@ function handleDownload() {
     data.caseIds = selectedArr.value.map(item => item.id)
   }
   proxy.$refs['downloadPropertyRef'].openDialog(data)
+
 }
 
 

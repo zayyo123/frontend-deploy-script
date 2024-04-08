@@ -27,19 +27,31 @@
         key="quantity"
         prop="quantity"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.quantity || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="总金额"
         prop="totalAmount"
         key="totalAmount"
         align="center"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.totalAmount || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="回收金额"
         prop="recoveredAmount"
         key="recoveredAmount"
         align="center"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.recoveredAmount || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="回收比"
         align="center"

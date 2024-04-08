@@ -21,7 +21,7 @@
           <td v-show="handletype != 4">未分配</td>
         </tr>
         <tr>
-          <td>{{ data.caseNum }}</td>
+          <td>{{ proxy.formatAmountWithComma(data.caseNum||0) }}</td>
           <td>{{ numFilter(data.totalMoney || 0) }}</td>
           <td v-show="handletype != 4">{{ data.assignedNum }}</td>
           <td v-show="handletype != 4">{{ data.unAssignedNum }}</td>
@@ -79,7 +79,7 @@ const data = ref({
 const formData = reactive({
   stayCaseform: {},
   stayCaserules: {
-    stayCaseDate: [{ required: true, message: proxy.pleaseSelect('留案时间'), trigger: "change" }],
+    stayCaseDate: [{ required: true, message: "请选择留案时间！", trigger: "change" }],
   },
 });
 const { stayCaseform, stayCaserules } = toRefs(formData);

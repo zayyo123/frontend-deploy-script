@@ -35,6 +35,14 @@ export function deleteBill(id) {
     data: {id: id}
   })
 }
+//批量删除
+export function batchDeleteBill(data) {
+  return request({
+    url: '/caseManage/financial/bill/deletedS',
+    method: 'post',
+    data: data
+  })
+}
 
 //解除关联
 export function disassociateBill(id) {

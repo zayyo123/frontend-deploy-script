@@ -8,7 +8,11 @@
         {{ `${scope.row.productName}【${scope.row.ownerName}】` }}
       </template>
     </el-table-column>
-    <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[4].visible" />
+    <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[4].visible" >
+      <template #default="{ row }">
+        {{ proxy.formatAmountWithComma(row.successNumber || 0) }}
+      </template>
+    </el-table-column>
     <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[5].visible" />
     <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[6].visible" />
     <el-table-column label="导入状态" prop="importStartInfo" key="importStartInfo" align="center" v-if="columns[7].visible" />

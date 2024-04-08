@@ -42,7 +42,7 @@ const data = reactive({
     explain: undefined,
   },
   rules: {
-    explain: [{ required: true, message:  proxy.pleaseInput('说明/撤销原因'), trigger: "blur" }],
+    explain: [{ required: true, message: "请选择说明/撤销原因", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

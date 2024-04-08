@@ -40,7 +40,7 @@
           type="primary"
           plain
           :disabled="loading"
-          @click="add(0)"
+          @click="addAccount(0)"
           >添加账户</el-button
         >
       </el-col>
@@ -50,7 +50,7 @@
           type="success"
           plain
           :disabled="loading"
-          @click="download()"
+          @click="exprotAccount()"
           >导出</el-button
         >
       </el-col>
@@ -115,8 +115,8 @@
       />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['finance:account:del']" link @click="remove(row)">删除</el-button>
-          <el-button type="primary" v-hasPermi="['finance:account:edit']" link @click="add(1, row)">编辑</el-button>
+          <el-button type="primary" v-hasPermi="['finance:account:del']" link @click="delDate(row)">删除</el-button>
+          <el-button type="primary" v-hasPermi="['finance:account:edit']" link @click="addAccount(1, row)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -171,44 +171,6 @@ function getList() {
 }
 getList();
 
-//添加用户
-function add(type, row) {
-  let req =type == 1? JSON.parse(JSON.stringify(row)): undefined;
-  proxy.$refs["addAccountDialogRef"].opendialog(type, req);
-}
-
-//删除数据
-function remove(row) {
-  let req = {
-    id: row.id,
-  };
-  proxy.$modal
-    .confirm("删除后相关信息将无法恢复，是否确定删除？?")
-    .then(function () {
-      loading.value = true;
-      return delAccount(req);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) =>{
-      loading.value = false;
-    });
-}
-
-//导出
-function download() {
-  proxy.download(
-    "/caseManage/financial/account/export",
-    {
-      bankName: queryParams.value.bankName,
-      accountStatus: queryParams.value.accountStatus,
-    },
-    `tpl_银行账户数据.xlsx`
-  );
-}
-
 //改变账户状态
 function stateChange(row) {
   let req = {
@@ -229,12 +191,43 @@ function stateChange(row) {
     });
 }
 
+//删除数据
+function delDate(row) {
+  let req = {
+    id: row.id,
+  };
+  proxy.$modal
+    .confirm("删除后相关信息将无法恢复，是否确定删除？?")
+    .then(function () {
+      loading.value = true;
+      return delAccount(req);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+    })
+    .catch((err) =>{
+      loading.value = false;
+    });
+}
+
 //查询数据
 function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
 }
 
+//导出
+function exprotAccount() {
+  proxy.download(
+    "/caseManage/financial/account/export",
+    {
+      bankName: queryParams.value.bankName,
+      accountStatus: queryParams.value.accountStatus,
+    },
+    `tpl_银行账户数据.xlsx`
+  );
+}
 
 //重置
 function resetQuery() {
@@ -248,5 +241,10 @@ function resetQuery() {
   getList();
 }
 
+//添加用户
+function addAccount(type, row) {
+  let req =type == 1? JSON.parse(JSON.stringify(row)): undefined;
+  proxy.$refs["addAccountDialogRef"].opendialog(type, req);
+}
 </script>
 <style lang="scss" scoped></style>

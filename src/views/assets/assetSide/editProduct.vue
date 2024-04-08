@@ -38,8 +38,8 @@ const data = reactive({
     name: undefined,
   },
   rules: {
-    ownername: [{ required: true, message: proxy.pleaseInput('转让方名称'), trigger: "blur" }],
-    name: [{ required: true, message: proxy.pleaseInput('产品类型'), trigger: "blur" }],
+    ownername: [{ required: true, message: "请输入转让方名称", trigger: "blur" }],
+    name: [{ required: true, message: "请输入转让方名称", trigger: "blur" }],
   },
 });
 

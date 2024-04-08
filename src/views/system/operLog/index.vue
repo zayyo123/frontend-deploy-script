@@ -76,6 +76,27 @@
     </el-form>
 
     <el-row :gutter="10" class="mb8">
+      <!-- <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="Delete"
+          :disabled="multiple"
+          @click="handleDelete"
+          v-hasPermi="['monitor:operlog:remove']"
+          >删除</el-button
+        >
+      </el-col>
+      <el-col :span="1.5">
+        <el-button
+          type="danger"
+          plain
+          icon="Delete"
+          @click="handleClean"
+          v-hasPermi="['monitor:operlog:refresh']"
+          >清空</el-button
+        >
+      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="warning"
@@ -311,6 +332,21 @@ function handleSortChange(column, prop, order) {
 function handleView(row) {
   open.value = true;
   form.value = row;
+}
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const operIds = row.operId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除日志编号为"' + operIds + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delOperlog(operIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
 }
 /** 清空按钮操作 */
 function handleClean() {

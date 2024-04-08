@@ -12,10 +12,10 @@ import mymessage from "@/plugins/modal";
  */
 export function numFilter(val, bit = 2) {
   if (typeof val === 'number') {
-    return parseFloat(val).toFixed(bit)
+    return formatAmountWithComma(parseFloat(val).toFixed(bit))
   } else {
     if (typeof val === 'string' && Number(val) != NaN) {
-      return parseFloat(val).toFixed(bit)
+      return formatAmountWithComma(parseFloat(val).toFixed(bit))
     } else {
       return '--'
     }
@@ -53,13 +53,13 @@ export function setNumberToFixed(num) {
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {
     value = value.toString() + ".00";
-    return value;
+    return formatAmountWithComma(value);
   }
   if (xsd.length > 1) {
     if (xsd[1].length < 2) {
       value = value.toString() + "0";
     }
-    return value;
+    return formatAmountWithComma(value);
   }
 }
 
@@ -69,7 +69,7 @@ export function setNumberToFixedThree(num) {
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {
     value = value.toString() + ".000";
-    return value;
+    return formatAmountWithComma(value);
   }
   if (xsd.length > 1) {
     if (xsd[1].length < 2) {
@@ -79,7 +79,7 @@ export function setNumberToFixedThree(num) {
     if (xsd[1].length == 2) {
       value = value.toString() + "0";
     }
-    return value;
+    return formatAmountWithComma(value);
   }
 
 }
@@ -130,7 +130,7 @@ export function getFingerprint() {
 export function getIpAddress(timeout = 1000) {
 
   const ipv4Regex =
-    /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
+      /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
 
   const ipv6Regex = /\b(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}\b/i;
 
@@ -233,8 +233,8 @@ export function blobToOriginalData(blob) {
       const reader = new FileReader();
       reader.onload = () => {
         const originalData = reader.result;
-        if (JSON.parse(originalData)) {
-          if (JSON.parse(originalData).code == 200) {
+        if(JSON.parse(originalData)){
+          if(JSON.parse(originalData).code == 200){
             mymessage.ClosePrompt();
             resolve(JSON.parse(originalData));
           }
@@ -249,19 +249,44 @@ export function blobToOriginalData(blob) {
   }
 }
 
-// 请输入
-export function pleaseInput(text) {
-  return text ? `请输入${text}` : '请输入'
-}
-// 请上传
-export function pleaseUpload(text) {
-  return text ? `请上传${text}` : '请上传文件'
-}
-// 请选择
-export function pleaseSelect(text) {
-  return text ? `请选择${text}` : '请选择'
-}
-// 请上传
-export function uploadFileSizeLimit(size = '10M') {
-  return `上传的单个文件不能超过${size}！`
+// 数据千分号
+export function formatAmountWithComma(amount) {
+  // 验证输入是否为字符串或数字类型
+  if (typeof amount !== 'string' && typeof amount !== 'number') {
+    // console.error("错误: 输入必须是字符串或数字.");
+    return '0';
+  }
+
+  // 将输入金额转换为字符串
+  let amountStr = typeof amount === 'string' ? amount : amount.toString();
+
+  // 验证金额格式是否正确
+  if (!/^\d+(\.\d{0,3})?$/.test(amountStr)) {
+    // console.error("错误: 金额格式无效。请提供有效的号码.");
+    return '--';
+  }
+
+  // 判断是否含有小数位
+  const hasDecimal = /\.\d{2,3}$/.test(amountStr);
+
+  // 将整数部分按每三位添加逗号
+  amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+  // 处理小数部分
+  if (hasDecimal) {
+    const decimalIndex = amountStr.indexOf('.');
+    const integerPart = amountStr.slice(0, decimalIndex);
+    let decimalPart = amountStr.slice(decimalIndex);
+
+    // 如果小数部分不足三位，则补足三位
+    /*if (decimalPart.length === 2) {
+      decimalPart += '00';
+    } else if (decimalPart.length === 3) {
+      decimalPart += '0';
+    }*/
+
+    return integerPart + decimalPart;
+  }
+
+  return amountStr;
 }

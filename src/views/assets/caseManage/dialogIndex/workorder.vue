@@ -64,10 +64,10 @@ const data = reactive({
     questionContent: undefined,
   },
   rules: {
-    channelSource: [{ required: true, message:proxy.pleaseSelect('渠道来源') , trigger: "change" }],
-    questionType: [{ required: true, message: proxy.pleaseSelect('问题类型'), trigger: "change" }],
-    complaintLevel: [{ required: true, message: proxy.pleaseSelect('投诉等级'), trigger: "change" }],
-    questionContent: [{ required: true, message: proxy.pleaseInput('问题内容'), trigger: "blur" }],
+    channelSource: [{ required: true, message: "请选择渠道来源！", trigger: "change" }],
+    questionType: [{ required: true, message: "请选择问题类型！", trigger: "change" }],
+    complaintLevel: [{ required: true, message: "请选择投诉等级！", trigger: "change" }],
+    questionContent: [{ required: true, message: "请填写问题内容！", trigger: "blur" }],
   },
 });
 

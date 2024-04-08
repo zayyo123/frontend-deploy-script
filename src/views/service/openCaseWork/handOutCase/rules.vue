@@ -62,10 +62,10 @@
               <td>可分配案件总金额</td>
             </tr>
             <tr>
-              <td>{{ queryRes.caseNum }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ queryRes.unAssignedNum }}</td>
-              <td>{{ queryRes.assignedNum }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum||0) }}</td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -185,7 +185,7 @@
             <td :colspan="form.jointDebt?4:3">总金额</td>
           </tr>
           <tr>
-            <td colspan="3">{{ previewData.caseNum }}</td>
+            <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
             <td :colspan="form.jointDebt?4:3">{{ numFilter(previewData.caseMoney || 0) }}</td>
           </tr>
         </tbody>
@@ -252,9 +252,9 @@
           </tr>
           <tr v-else v-for="item in previewData.teams" :key="item.teamId">
             <td>{{ item.teamName }}</td>
-            <td>{{ item.totalCaseNum }}</td>
+            <td>{{ proxy.formatAmountWithComma(item.totalCaseNum ||0)}}</td>
             <!-- 共债案件户数 -->
-            <td v-if="form.jointDebt">{{ item.totalJointDebNum }}</td>
+            <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum ||0)}}</td>
             <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
             <td>{{ item.entrustingCaseBatchNum }}</td>
             <td>{{ item.returnCaseDate }}</td>
@@ -332,10 +332,10 @@ const data = reactive({
   },
   rules: {
     strategyId: [
-      { required: true, message: proxy.pleaseSelect('分案规则'), trigger: "change" },
+      { required: true, message: "请选择分案规则！", trigger: "change" },
     ],
     allocationMode: [
-      { required: true, message: proxy.pleaseSelect('分案模式'), trigger: "change" },
+      { required: true, message: "请选择分案模式", trigger: "change" },
     ],
   },
 });

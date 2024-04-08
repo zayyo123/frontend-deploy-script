@@ -95,11 +95,33 @@
               type="primary"
               plain
               icon="Plus"
-              @click="add"
+              @click="handleAdd"
               v-hasPermi="['system:user:add']"
               >新增</el-button
             >
           </el-col>
+          <!-- <el-col :span="1.5">
+            <el-button
+              type="success"
+              plain
+              icon="Edit"
+              :disabled="single"
+              @click="handleUpdate"
+              v-hasPermi="['system:user:edit']"
+              >修改</el-button
+            >
+          </el-col> -->
+          <!-- <el-col :span="1.5">
+            <el-button
+              type="danger"
+              plain
+              icon="Delete"
+              :disabled="multiple"
+              @click="handleDelete"
+              v-hasPermi="['system:user:remove']"
+              >删除</el-button
+            >
+          </el-col> -->
           <el-col :span="1.5">
             <el-button
               type="info"
@@ -261,10 +283,20 @@
                   type="primary"
                   link
                   icon="Edit"
-                  @click="edit(scope.row)"
+                  @click="handleUpdate(scope.row)"
                   v-hasPermi="['system:user:edit']"
                 ></el-button>
               </el-tooltip>
+              <!-- <el-tooltip content="删除" placement="top">
+                <el-button
+                  v-if="scope.row.userId !== 1"
+                  type="primary"
+                  link
+                  icon="Delete"
+                  @click="handleDelete(scope.row)"
+                  v-hasPermi="['system:user:remove']"
+                ></el-button>
+              </el-tooltip> -->
               <el-tooltip content="重置密码" placement="top">
                 <el-button
                   type="primary"
@@ -274,6 +306,16 @@
                   v-hasPermi="['system:user:resetPwd']"
                 ></el-button>
               </el-tooltip>
+              <!-- <el-tooltip content="分配角色" placement="top">
+                <el-button
+                  v-if="scope.row.userId !== 1"
+                  type="primary"
+                  link
+                  icon="CircleCheck"
+                  @click="handleAuthRole(scope.row)"
+                  v-hasPermi="['system:user:edit']"
+                ></el-button>
+              </el-tooltip> -->
             </template>
           </el-table-column>
         </el-table>
@@ -432,6 +474,12 @@
               <el-radio-group v-model="form.workStatus">
                 <el-radio :label="0">在职</el-radio>
                 <el-radio :label="1">离职</el-radio>
+                <!-- <el-radio
+                  v-for="dict in user_job_status"
+                  :key="dict.value"
+                  :label="dict.value"
+                  >{{ dict.label }}</el-radio
+                > -->
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -692,7 +740,7 @@ const data = reactive({
   },
   rules: {
     userName: [
-      { required: true, message: proxy.pleaseInput('登录账号'), trigger: "blur" },
+      { required: true, message: "登录账号不能为空", trigger: "blur" },
       {
         min: 2,
         max: 20,
@@ -701,7 +749,7 @@ const data = reactive({
       },
     ],
     nickName: [
-      { required: true, message: proxy.pleaseInput('员工姓名'), trigger: "blur" },
+      { required: true, message: "员工姓名不能为空", trigger: "blur" },
     ],
     password: [
       {
@@ -721,14 +769,14 @@ const data = reactive({
     email: [
       {
         type: "email",
-        message: proxy.pleaseInput('正确的邮箱地址'),
+        message: "'请输入正确的邮箱地址",
         trigger: ["blur", "change"],
       },
     ],
     phonenumber: [
       {
         pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-        message: proxy.pleaseInput('正确的手机号码'),
+        message: "请输入正确的手机号码",
         trigger: "blur",
       },
     ],
@@ -742,7 +790,16 @@ const filterNode = (value, data) => {
   if (!value) return true;
   return data.label.indexOf(value) !== -1;
 };
-
+/** 根据名称筛选部门树 */
+watch(deptName, (val) => {
+  proxy.$refs["deptTreeRef"].filter(val);
+});
+/** 查询部门下拉树结构 */
+function getTreeselect() {
+  treeselect().then((response) => {
+    deptOptions.value = response.data;
+  });
+}
 /** 查询用户列表 */
 function getList() {
   loading.value = true;
@@ -754,52 +811,6 @@ function getList() {
     }
   );
 }
-
-/** 新增按钮操作 */
-function add() {
-  reset();
-  initTreeData();
-  getUser().then((response) => {
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
-    open.value = true;
-    title.value = "添加用户";
-    form.value.password = initPassword.value;
-  });
-}
-/** 修改按钮操作 */
-function edit(row) {
-  reset();
-  initTreeData();
-  const userId = row.userId || ids.value;
-  getUser(userId).then((response) => {
-    form.value = response.data;
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
-    form.value.postIds = response.postIds;
-    form.value.roleIds = response.roleIds;
-    open.value = true;
-    title.value = "修改用户";
-    form.password = "";
-  });
-}
-
-/** 删除按钮操作 */
-function remove(row) {
-  const userIds = row.userId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除用户编号为"' + userIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delUser(userIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-
 /** 节点单击事件 */
 function handleNodeClick(data) {
   queryParams.value.deptId = data.id;
@@ -816,7 +827,21 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const userIds = row.userId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除用户编号为"' + userIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delUser(userIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 导出按钮操作 */
 function handleExport() {
   let req = {};
@@ -937,19 +962,6 @@ function initTreeData() {
     });
   }
 }
-
-/** 查询部门下拉树结构 */
-function getTreeselect() {
-  treeselect().then((response) => {
-    deptOptions.value = response.data;
-  });
-}
-
-/** 根据名称筛选部门树 */
-watch(deptName, (val) => {
-  proxy.$refs["deptTreeRef"].filter(val);
-});
-
 /** 重置操作表单 */
 function reset() {
   form.value = {
@@ -974,7 +986,34 @@ function cancel() {
   open.value = false;
   reset();
 }
-
+/** 新增按钮操作 */
+function handleAdd() {
+  reset();
+  initTreeData();
+  getUser().then((response) => {
+    postOptions.value = response.posts;
+    roleOptions.value = response.roles;
+    open.value = true;
+    title.value = "添加用户";
+    form.value.password = initPassword.value;
+  });
+}
+/** 修改按钮操作 */
+function handleUpdate(row) {
+  reset();
+  initTreeData();
+  const userId = row.userId || ids.value;
+  getUser(userId).then((response) => {
+    form.value = response.data;
+    postOptions.value = response.posts;
+    roleOptions.value = response.roles;
+    form.value.postIds = response.postIds;
+    form.value.roleIds = response.roleIds;
+    open.value = true;
+    title.value = "修改用户";
+    form.password = "";
+  });
+}
 /** 提交按钮 */
 function submitForm() {
   proxy.$refs["userRef"].validate((valid) => {
@@ -995,7 +1034,6 @@ function submitForm() {
     }
   });
 }
-
 
 //所选员工所属部门及角色
 function deptandroles(row) {

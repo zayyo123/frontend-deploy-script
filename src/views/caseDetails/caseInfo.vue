@@ -5,9 +5,7 @@
         <el-radio-group v-model="infotype" @change="tabChange()">
           <el-radio-button label="案件详情"></el-radio-button>
           <el-radio-button label="债权信息"></el-radio-button>
-          <el-radio-button label="共债信息"
-            >共债信息({{ count }})</el-radio-button
-          >
+          <el-radio-button label="共债信息">共债信息({{ count }})</el-radio-button>
           <el-radio-button label="还款计划"></el-radio-button>
           <el-radio-button label="附加信息"></el-radio-button>
           <el-radio-button label="档案资料"></el-radio-button>
@@ -243,11 +241,11 @@
 
       <!-- 共债数量 -->
       <div class="joint-count" v-if="infotype == '共债信息' && count > 0">
-        共债欠款总额：{{ jointData?.syYhArrearsTotal || 0 }}，欠款总本金：{{
-          jointData?.syYhPrincipal || 0
-        }}，欠款总利息：{{ jointData?.syYhInterest || 0 }}，欠款总罚息：{{
-          jointData?.syDefaultInterest || 0
-        }}，欠款总费用：{{ jointData?.syYhFees || 0 }}
+        共债欠款总额：{{ proxy.numFilter(jointData?.syYhArrearsTotal || 0) }}，欠款总本金：{{
+          proxy.numFilter(jointData?.syYhPrincipal || 0)
+        }}，欠款总利息：{{ proxy.numFilter(jointData?.syYhInterest || 0) }}，欠款总罚息：{{
+          proxy.numFilter(jointData?.syDefaultInterest || 0)
+        }}，欠款总费用：{{ proxy.numFilter(jointData?.syYhFees || 0) }}
       </div>
 
       <!-- 债权信息 -->
@@ -257,17 +255,17 @@
             <el-row>
               <el-col :span="6">
                 <el-form-item class="text-blue" label="债权总金额:" label-width="90px">{{
-                  infoLoan.entrustMoney || "--"
+                    proxy.numFilter(infoLoan.entrustMoney)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-blue" label="债权本金:" label-width="75px">{{
-                  infoLoan.residualPrincipal || "--"
+                    proxy.numFilter(infoLoan.residualPrincipal)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-blue" label="债权利息:" label-width="75px">{{
-                  infoLoan.interestMoney || "--"
+                    proxy.numFilter(infoLoan.interestMoney)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -282,17 +280,17 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="本息费合计:" label-width="90px">{{
-                  infoLoan.principalInterestTotal || "--"
+                    proxy.numFilter(infoLoan.principalInterestTotal )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="息费合计:">{{
-                  infoLoan.interestFeesTotal || "--"
+                    proxy.numFilter(infoLoan.interestFeesTotal)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="债权费用:" label-width="80px">{{
-                  infoLoan.serviceFee || "--"
+                    proxy.numFilter(infoLoan.serviceFee )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -302,39 +300,44 @@
                   </div></el-form-item
                 >
               </el-col>
-                <el-col :span="6">
+              <el-col :span="6">
                 <el-form-item class="text-red" label="最后还款金额:" label-width="100px">{{
-                  infoLoan.amountFinalRepayment || "--"
+                    proxy.numFilter(infoLoan.amountFinalRepayment )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
+                <el-form-item class="text-red" label="减免总金额:" label-width="90px">{{
+                    proxy.numFilter(infoLoan.amountAfterDeductionSun )
+                  }}</el-form-item>
+              </el-col>
+              <el-col :span="6">
                 <el-form-item class="text-red" label="减免后应还金额:" label-width="115px">{{
-                  infoLoan.amountAfterDeduction || "--"
+                    proxy.numFilter(infoLoan.amountAfterDeduction )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-red" label="剩余应还本金:" label-width="101px">{{
-                  infoLoan.syYhPrincipal || "--"
+                    proxy.numFilter(infoLoan.syYhPrincipal )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-red" label="剩余应还利息:" label-width="100px">{{
-                  infoLoan.syYhInterest || "--"
+                    proxy.numFilter(infoLoan.syYhInterest )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-red" label="剩余应还费用:" label-width="100px">{{
-                  infoLoan.syYhFees || "--"
+                    proxy.numFilter(infoLoan.syYhFees )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-red" label="剩余应还债权金额:" label-width="130px">{{
-                  infoLoan.remainingDue || "--"
+                    proxy.numFilter(infoLoan.remainingDue )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item class="text-red" label="累计已还:" label-width="80px">{{
-                  infoLoan.amountCalledBack || "--"
+                    proxy.numFilter(infoLoan.amountCalledBack )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -373,7 +376,7 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="统计时点信用额度:" label-width="130px">{{
-                  infoLoan.creditLimit || "--"
+                    proxy.numFilter(infoLoan.creditLimit )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -388,12 +391,12 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="贷款金额:">{{
-                  infoLoan.loanMoney || "--"
+                    proxy.numFilter(infoLoan.loanMoney )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="垫付费用：" label-width="85px">{{
-                  infoLoan.ycDisbursement || "--"
+                    proxy.numFilter(infoLoan.ycDisbursement )
                 }}</el-form-item>
               </el-col>        
               <el-col :span="6">
@@ -431,7 +434,7 @@
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="诉讼状态：" label-width="70px">{{
+                <el-form-item label="诉讼状态：" label-width="80px">{{
                   infoLoan.ycLitigationStatus || "--"
                 }}</el-form-item>
               </el-col>
@@ -459,12 +462,12 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="贷款本金:">{{
-                  infoLoan.loanPrincipal || "--"
+                    proxy.numFilter(infoLoan.loanPrincipal)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="每月应还:" label-width="86px">{{
-                  infoLoan.repaymentMonthly || "--"
+                    proxy.numFilter(infoLoan.repaymentMonthly )
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -516,7 +519,7 @@
               </el-col>
               <el-col :span="6">
                 <el-form-item label="合同金额:">{{
-                  infoLoan.ycContractMoney || "--"
+                    proxy.numFilter(infoLoan.ycContractMoney)
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
@@ -535,19 +538,24 @@
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="基准日后还款金额:" label-width="130px">{{
-                  infoLoan.ycAbdRepayment || "--"
+                <el-form-item label="过渡期还款金额:" label-width="130px">{{
+                    infoLoan.ycAbdRepayment ? proxy.numFilter(infoLoan.ycAbdRepayment ) :  "--"
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="基准日后本金还款:" label-width="130px">{{
-                  infoLoan.ycAbdPrincipal || "--"
+                <el-form-item label="过渡期本金还款:" label-width="130px">{{
+                    infoLoan.ycAbdPrincipal ? proxy.numFilter(infoLoan.ycAbdPrincipal ) : "--"
                 }}</el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="基准日后利息还款:" label-width="130px">{{
-                  infoLoan.ycAbdInterest || "--"
+                <el-form-item label="过渡期利息还款:" label-width="130px">{{
+                    infoLoan.ycAbdInterest ? proxy.numFilter(infoLoan.ycAbdInterest) : "--"
                 }}</el-form-item>
+              </el-col>
+              <el-col :span="6">
+                <el-form-item label="过渡期费用还款:" label-width="130px">{{
+                    infoLoan.ycAbdExpense ? proxy.numFilter(infoLoan.ycAbdExpense) : "--"
+                  }}</el-form-item>
               </el-col>
               <el-col :span="6">
                 <el-form-item label="最近跟进时间:" label-width="100px">{{
@@ -764,7 +772,7 @@
       </div>
 
       <!-- 还款计划 -->
-      <div v-show="infotype == '还款计划'">
+      <div v-show="infotype == '还款计划'" style="padding-left: 20px">
         <el-row class="mt10 mb10">
           <el-date-picker
               v-model="replyPlanForm.yhDate"
@@ -773,61 +781,76 @@
               placeholder="请选择还款计划日期"
               style="width: auto"
               :disabled-date="(time) => {return time.getTime() >= Date.now()}"
-            />
+          />
           <el-button
-            type="primary"
-            class="ml10"
-            @click="exportRepayPlan"
-            >导出
+              type="primary"
+              class="ml10"
+              @click="exportRepayPlan"
+          >导出
           </el-button>
         </el-row>
         <el-table
-          :data="infoPlanData"
-          :default-sort="{ prop: 'hkPeriodsNumber' }"
-          @sort-change="getSortChange"
-          max-height="440"
+            :data="infoPlanData"
+            :default-sort="{ prop: 'hkPeriodsNumber' }"
+            @sort-change="getSortChange"
+            max-height="440"
         >
-          <!-- <el-table-column label="序号" prop="orderNumber" width="50px" align="center" /> -->
           <el-table-column
-            label="还款期数"
-            prop="hkPeriodsNumber"
-            key="hkPeriodsNumber"
-            v-if="bpcolumns[0].visible"
-            :width="100"
-            sortable="custom"
-            align="center"
+              label="还款期数"
+              prop="hkPeriodsNumber"
+              key="hkPeriodsNumber"
+              v-if="bpcolumns[0].visible"
+              :width="100"
+              sortable="custom"
+              align="center"
           />
           <el-table-column
-            label="应还日期"
-            prop="yhDate"
-            key="yhDate"
-            v-if="bpcolumns[1].visible"
-            :width="120"
-            align="center"
+              label="应还日期"
+              prop="yhDate"
+              key="yhDate"
+              v-if="bpcolumns[1].visible"
+              :width="120"
+              align="center"
           />
           <el-table-column
-            label="应还本金"
-            prop="jhYhPrincipal"
-            key="jhYhPrincipal"
-            v-if="bpcolumns[2].visible"
-            :width="120"
-            align="center"
+              label="应还总额"
+              prop="jhYhMoney"
+              key="jhYhMoney"
+              v-if="bpcolumns[2].visible"
+              :width="130"
+              align="center"
           >
             <template #default="{ row }">
               {{
-                row.jhYhPrincipal != null
-                  ? numFilter(row.jhYhPrincipal || 0)
-                  : ""
+                row.jhYhMoney != null
+                    ? numFilter(row.jhYhMoney || 0)
+                    : ""
               }}
             </template>
           </el-table-column>
           <el-table-column
-            label="应还利息"
-            prop="jhYhInterest"
-            key="jhYhInterest"
-            v-if="bpcolumns[3].visible"
-            :width="100"
-            align="center"
+              label="应还本金"
+              prop="jhYhPrincipal"
+              key="jhYhPrincipal"
+              v-if="bpcolumns[3].visible"
+              :width="120"
+              align="center"
+          >
+            <template #default="{ row }">
+              {{
+                row.jhYhPrincipal != null
+                    ? numFilter(row.jhYhPrincipal || 0)
+                    : ""
+              }}
+            </template>
+          </el-table-column>
+          <el-table-column
+              label="应还利息"
+              prop="jhYhInterest"
+              key="jhYhInterest"
+              v-if="bpcolumns[4].visible"
+              :width="100"
+              align="center"
           >
             <template #default="{ row }">
               {{
@@ -836,222 +859,56 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="应还罚息"
-            prop="syYhSurplusInterest"
-            key="syYhSurplusInterest"
-            v-if="bpcolumns[4].visible"
-            :width="100"
-            align="center"
+              label="应还费用"
+              prop="syYhSurplusInterest"
+              key="syYhSurplusInterest"
+              :width="120"
+              v-if="bpcolumns[5].visible"
+              align="center"
+          >
+            <template #default="{ row }">
+              {{ row.syYhSurplusInterest != null ? numFilter(row.syYhSurplusInterest || 0) : "" }}
+            </template>
+          </el-table-column>
+          <el-table-column
+              label="实还总额"
+              prop="ychMoney"
+              key="ychMoney"
+              v-if="bpcolumns[6].visible"
+              :width="130"
+              align="center"
           >
             <template #default="{ row }">
               {{
-                row.syYhSurplusInterest != null
-                  ? numFilter(row.syYhSurplusInterest || 0)
-                  : ""
+                row.ychMoney != null
+                    ? numFilter(row.ychMoney || 0)
+                    : ""
               }}
             </template>
           </el-table-column>
           <el-table-column
-            label="剩余应还金额"
-            prop="syYhMoney"
-            key="syYhMoney"
-            :width="120"
-            v-if="bpcolumns[5].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ row.syYhMoney != null ? numFilter(row.syYhMoney || 0) : "" }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="剩余应还本金"
-            prop="syYhPrincipal"
-            key="syYhPrincipal"
-            v-if="bpcolumns[6].visible"
-            :width="130"
-            align="center"
+              label="实还本金"
+              prop="ychPrincipal"
+              key="ychPrincipal"
+              v-if="bpcolumns[7].visible"
+              :width="130"
+              align="center"
           >
             <template #default="{ row }">
               {{
-                row.syYhPrincipal != null
-                  ? numFilter(row.syYhPrincipal || 0)
-                  : ""
+                row.ychPrincipal != null
+                    ? numFilter(row.ychPrincipal || 0)
+                    : ""
               }}
             </template>
           </el-table-column>
           <el-table-column
-            label="剩余应还利息"
-            prop="syYhInterest"
-            key="syYhInterest"
-            v-if="bpcolumns[7].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.syYhInterest != null ? numFilter(row.syYhInterest || 0) : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="已偿还咨询费"
-            prop="ychAdvice"
-            key="ychAdvice"
-            v-if="bpcolumns[8].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychAdvice != null
-                  ? numFilter(row.ychAdvice || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-           <el-table-column
-            label="已偿还还担保费"
-            prop="ychGuarantee"
-            key="ychGuarantee"
-            v-if="bpcolumns[9].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychGuarantee != null
-                  ? numFilter(row.ychGuarantee || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="剩余应还咨询费"
-            prop="syYhAdvice"
-            key="syYhAdvice"
-            v-if="bpcolumns[10].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.syYhAdvice != null
-                  ? numFilter(row.syYhAdvice || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="剩余应还担保费"
-            prop="syYhGuarantee"
-            key="syYhGuarantee"
-            v-if="bpcolumns[11].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.syYhGuarantee != null
-                  ? numFilter(row.syYhGuarantee || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="计划应还咨询费"
-            prop="jhYhAdvice"
-            key="jhYhAdvice"
-            v-if="bpcolumns[12].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.jhYhAdvice != null
-                  ? numFilter(row.jhYhAdvice || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="计划应还担保费"
-            prop="jhYhGuarantee"
-            key="jhYhGuarantee"
-            v-if="bpcolumns[13].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.jhYhGuarantee != null
-                  ? numFilter(row.jhYhGuarantee || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="剩余应还罚息"
-            prop="syYhPenaltyInterest"
-            key="syYhPenaltyInterest"
-            v-if="bpcolumns[14].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.syYhPenaltyInterest != null
-                  ? numFilter(row.syYhPenaltyInterest || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <!-- <el-table-column
-            label="剩余应还违约金"
-            prop="syYhWyj"
-            key="syYhWyj"
-            v-if="bpcolumns[10].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ row.syYhWyj != null ? numFilter(row.syYhWyj || 0) : "" }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="剩余应还滞纳金"
-            prop="syYhLateFee"
-            key="syYhLateFee"
-            v-if="bpcolumns[11].visible"
-            :width="130"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.syYhLateFee != null ? numFilter(row.syYhLateFee || 0) : ""
-              }}
-            </template>
-          </el-table-column> -->
-          <el-table-column
-            label="实还本金"
-            prop="ychPrincipal"
-            key="ychPrincipal"
-            v-if="bpcolumns[15].visible"
-            :width="100"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychPrincipal != null ? numFilter(row.ychPrincipal || 0) : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="实还利息"
-            prop="ychInterest"
-            key="ychInterest"
-            v-if="bpcolumns[16].visible"
-            :width="100"
-            align="center"
+              label="实还利息"
+              prop="ychInterest"
+              key="ychInterest"
+              v-if="bpcolumns[8].visible"
+              :width="130"
+              align="center"
           >
             <template #default="{ row }">
               {{
@@ -1060,68 +917,19 @@
             </template>
           </el-table-column>
           <el-table-column
-            label="实还罚息"
-            prop="ychPenaltyInterest"
-            key="ychPenaltyInterest"
-            v-if="bpcolumns[17].visible"
-            align="center"
+              label="实还费用"
+              prop="ychPenaltyInterest"
+              key="ychPenaltyInterest"
+              v-if="bpcolumns[9].visible"
+              :width="130"
+              align="center"
           >
             <template #default="{ row }">
               {{
                 row.ychPenaltyInterest != null
-                  ? numFilter(row.ychPenaltyInterest || 0)
-                  : ""
+                    ? numFilter(row.ychPenaltyInterest || 0)
+                    : ""
               }}
-            </template>
-          </el-table-column>
-          <!-- <el-table-column
-            label="实还复利"
-            prop="ychCompoundInterest"
-            key="ychCompoundInterest"
-            v-if="bpcolumns[15].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychCompoundInterest != null
-                  ? numFilter(row.ychCompoundInterest || 0)
-                  : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="实还滞纳金"
-            prop="ychLateFee"
-            key="ychLateFee"
-            v-if="bpcolumns[16].visible"
-            :width="100"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ row.ychLateFee != null ? numFilter(row.ychLateFee || 0) : "" }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="实还违约金"
-            prop="ychWyj"
-            key="ychWyj"
-            v-if="bpcolumns[17].visible"
-            :width="100"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ row.ychWyj != null ? numFilter(row.ychWyj || 0) : "" }}
-            </template>
-          </el-table-column> -->
-          <el-table-column
-            label="实还金额"
-            prop="ychMoney"
-            key="ychMoney"
-            v-if="bpcolumns[18].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ row.ychMoney != null ? numFilter(row.ychMoney || 0) : "" }}
             </template>
           </el-table-column>
         </el-table>
@@ -1309,23 +1117,15 @@ const jdcolumns = ref([
 const bpcolumns = ref([
   { key: 0, label: `还款期数`, visible: true },
   { key: 1, label: `应还日期`, visible: true },
-  { key: 2, label: `应还本金`, visible: true },
-  { key: 3, label: `应还利息`, visible: true },
-  { key: 4, label: `应还罚息`, visible: true },
-  { key: 5, label: `剩余应还金额`, visible: true },
-  { key: 6, label: `剩余应还本金`, visible: true },
-  { key: 7, label: `剩余应还利息`, visible: true },
-  { key: 8, label: `已偿还咨询费`, visible: true },
-  { key: 9, label: `已偿还还担保费`, visible: true },
-  { key: 10, label: `剩余应还咨询费`, visible: true },
-  { key: 11, label: `剩余应还担保费`, visible: true },
-  { key: 12, label: `计划应还咨询费`, visible: true },
-  { key: 13, label: `计划应还担保费`, visible: true },
-  { key: 14, label: `剩余应还罚息`, visible: true },
-  { key: 15, label: `实还本金`, visible: true },
-  { key: 16, label: `实还利息`, visible: true },
-  { key: 17, label: `实还罚息`, visible: true },
-  { key: 18, label: `实还金额`, visible: true },
+  { key: 2, label: `应还总额`, visible: true },
+  { key: 3, label: `应还本金`, visible: true },
+  { key: 4, label: `应还利息`, visible: true },
+  { key: 5, label: `应还费用`, visible: true },
+  { key: 6, label: `实还总额`, visible: true },
+  { key: 7, label: `实还本金`, visible: true },
+  { key: 8, label: `实还利息`, visible: true },
+  { key: 9, label: `实还费用`, visible: true },
+
 ]);
 
 //获取获取数据

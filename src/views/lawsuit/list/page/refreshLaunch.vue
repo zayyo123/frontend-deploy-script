@@ -277,7 +277,7 @@ const data = reactive({
     explain: undefined,
   },
   rules: {
-    state: [{ required: true, message:  proxy.pleaseSelect('诉讼状态'), trigger: "change" }],
+    state: [{ required: true, message: "请选择诉讼状态", trigger: "change" }],
   },
 });
 const { queryParams, form, rules } = toRefs(data);
@@ -324,7 +324,7 @@ function submitFile() {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     return false;
   }
 };
@@ -332,7 +332,7 @@ const handleFileUploadBefore = (file) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
     fileList.pop();
     return false;
   }

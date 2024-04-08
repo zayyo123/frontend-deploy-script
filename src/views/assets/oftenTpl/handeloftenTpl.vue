@@ -26,16 +26,18 @@ import TplField from "@/components/TplField";
 
 import { getTplFields } from "@/api/assets/assetside";
 import { addOftenTpl, getTplinfo, editOftenTpl } from "@/api/assets/oftentpl";
+import {onActivated, watch} from "vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const store = useStore();
 
 const data = reactive({
   form: {
     name: undefined,
   },
   rules: {
-    name: [{ required: true, message: proxy.pleaseInput('模板名称'), trigger: "blur" }],
+    name: [{ required: true, message: "请输入模板名称", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -57,10 +59,30 @@ onMounted(() => {
   } else {
     //添加
     getTplFields().then((res) => {
+      provide("checkedres", checkedres);
+      form.value.name = "";
       tplFields.value = res.data;
     });
   }
 });
+
+onActivated(()=>{
+if (route.query.id) {
+    //编辑
+    form.value.id = route.query.id;
+    getTplinfo(form.value.id).then((res) => {
+      tplFields.value = res.data.templateInfo;
+      form.value.name = res.data.name;
+    });
+  } else {
+    //添加
+    getTplFields().then((res) => {
+      provide("checkedres", checkedres);
+      form.value.name = "";
+      tplFields.value = res.data;
+    });
+  }
+})
 
 //提交
 function submit() {
@@ -85,6 +107,8 @@ function submit() {
           editOftenTpl(form.value)
             .then(() => {
               proxy.$modal.msgSuccess("保存成功！");
+              store.dispatch("tagsView/delCachedView", { name: "Oftentpl" });
+
               toBack();
             })
             .finally(() => {
@@ -94,6 +118,7 @@ function submit() {
           addOftenTpl(form.value)
             .then((res) => {
               proxy.$modal.msgSuccess("创建成功！");
+              store.dispatch("tagsView/delCachedView", { name: "Oftentpl" });
               toBack();
             })
             .finally(() => {
@@ -105,6 +130,7 @@ function submit() {
       }
     });
   } catch (error) {
+    console.log(error);
     loading.value = false;
   }
 }

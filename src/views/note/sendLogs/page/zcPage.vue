@@ -14,6 +14,14 @@
         <el-input v-model="queryParams.phoneNumber" placeholder="请输入手机号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <!-- <el-form-item label="发送状态" prop="sendStatus">
+        <el-select v-model="queryParams.sendStatus" placeholder="请选择发送状态" clearable filterable :reserve-keyword="false"
+          style="width: 240px">
+          <el-option label="发送中" :value="0" />
+          <el-option label="发送失败" :value="1" />
+          <el-option label="发送成功" :value="2" />
+        </el-select>
+      </el-form-item> -->
       <el-form-item label="发起时间" style="width: 320px">
         <el-date-picker v-model="queryParams.sendTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
@@ -150,7 +158,7 @@ const data = reactive({
       {
         required: false,
         pattern: /^[\u4E00-\u9FA5A-Za-z0-9]+$/,
-        message: proxy.pleaseInput('文字、数字和字母'),
+        message: "请输入文字、数字和字母",
         trigger: "blur",
       }
     ]
@@ -164,6 +172,24 @@ const gridData = ref([]);
 const loading = ref(false);
 const total = ref(0)
 const activeStatus = ref('all')
+
+//获取发送状态数据总和
+function getContactsList() {
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
+  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  delete reqForm.pageNum
+  delete reqForm.pageSize
+  selectRecordNumber(reqForm).then((res) => {
+    statusList.value = res.data;
+    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
+    statusList.value.unshift({ numbers: sum, sendStatus: "all" })
+  });
+}
+getContactsList()
+
+function inputCreatedBy(value){
+  queryParams.value.createdBy = value?.replace(/[^\a-\z\A-\Z0-9\u4E00-\u9FA5]/g,'');
+}
 
 //获取列表
 function getList() {
@@ -183,24 +209,6 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
-
-//获取发送状态数据总和
-function getContactsList() {
-  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
-  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
-  delete reqForm.pageNum
-  delete reqForm.pageSize
-  selectRecordNumber(reqForm).then((res) => {
-    statusList.value = res.data;
-    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
-    statusList.value.unshift({ numbers: sum, sendStatus: "all" })
-  });
-}
-getContactsList()
-
-function inputCreatedBy(value){
-  queryParams.value.createdBy = value?.replace(/[^\a-\z\A-\Z0-9\u4E00-\u9FA5]/g,'');
-}
 
 // 发送类型
 function smsRecordTypeFor(row) {

@@ -7,7 +7,7 @@
           type="primary"
           plain
           icon="Upload"
-          @click="add"
+          @click="handleAdd"
           :disabled="loading"
           >导入对账单</el-button
         >
@@ -46,13 +46,17 @@
         v-if="columns[1].visible"
       />
       <el-table-column
-        label="导入数量"
+        label="导入成功数量"
         align="center"
         key="importNum"
         prop="importNum"
         show-overflow-tooltip
         v-if="columns[2].visible"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.importNum || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="导入人员"
         align="center"
@@ -62,7 +66,7 @@
         v-if="columns[3].visible"
       />
       <el-table-column
-        label="导入是否成功"
+        label="导入状态"
         align="center"
         key="importStateInfo"
         prop="importStateInfo"
@@ -70,20 +74,36 @@
         v-if="columns[4].visible"
       >
         <template #default="{ row }">
-          <span v-if="row.importStateInfo == '是'">{{ row.importStateInfo }}</span>
+          <el-button
+            v-if="row.importStateInfo === '失败' || row.importStateInfo === '部分成功'"
+            type="primary"
+            @click="dowImportReason(row)"
+            link
+            >{{ row.importStateInfo }}</el-button
+          >
+          <span v-else>{{ row.importStateInfo }}</span>
+          <!-- <span v-if="row.importStateInfo == '是'">{{ row.importStateInfo }}</span>
           <el-button v-else-if="checkPermi(['finance:checkbill:checkFail'])" type="primary" link @click="dowImportReason(row)"
             >否</el-button
           >
-          <span v-else>否</span>
+          <span v-else>否</span> -->
         </template>
       </el-table-column>
+      <el-table-column
+        label="失败重复"
+        align="center"
+        key="repeatFailNum"
+        prop="repeatFailNum"
+        show-overflow-tooltip
+        v-if="columns[5].visible"
+      />
       <el-table-column
         label="对账情况"
         align="center"
         key="arStateInfo"
         prop="arStateInfo"
         width="200px"
-        v-if="columns[5].visible"
+        v-if="columns[6].visible"
       >
         <template #default="{ row }">
           <!-- 对账状态，0-未开始，1-进行中，2-已完成，3-暂停中，4-已撤销 -->
@@ -105,23 +125,31 @@
         key="arSuccessNum"
         prop="arSuccessNum"
         show-overflow-tooltip
-        v-if="columns[6].visible"
-      />
+        v-if="columns[7].visible"
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.arSuccessNum || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="需要手动对账数量"
         align="center"
         key="arFailNum"
         prop="arFailNum"
         show-overflow-tooltip
-        v-if="columns[7].visible"
-      />
+        v-if="columns[8].visible"
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.arFailNum || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="源文件"
         align="center"
         key="sourceFileUrl"
         prop="sourceFileUrl"
         show-overflow-tooltip
-        v-if="columns[8].visible"
+        v-if="columns[9].visible"
       >
         <template #default="scope">
           <span v-if="!scope.row.sourceFileUrl || scope.row.sourceFileUrl == ''">--</span>
@@ -144,7 +172,7 @@
         <template #default="{ row }">
           <el-button
             v-if="
-              row.importState === 0 &&
+              (row.importState === 0 || row.importState === 2) &&
               row.arState !== 4 &&
               checkPermi(['finance:checkbill:cancel'])
             "
@@ -155,7 +183,7 @@
           >
           <el-button
             v-if="
-              row.importState === 0 &&
+              (row.importState === 0 || row.importState === 2) &&
               (row.arState === 0 || row.arState === 3) &&
               checkPermi(['finance:checkbill:autoApproval'])
             "
@@ -165,21 +193,34 @@
             >开始自动对账</el-button
           >
           <el-button
-            v-else-if="
-              row.arState === 1 && checkPermi(['finance:checkbill:autoApproval'])
+            v-if="
+              (row.importState === 0 || row.importState === 2) &&
+              row.arState === 2 &&
+              checkPermi(['finance:checkbill:downResult'])
             "
-            type="primary"
-            link
-            @click="handleAutoApproval(0, row.id)"
-            >关闭自动对账</el-button
-          >
-          <el-button
-            v-else-if="row.arState === 2 && checkPermi(['finance:checkbill:downResult'])"
             type="primary"
             link
             @click="downResult(row.id)"
             >下载对账结果</el-button
           >
+          <!-- <el-button
+            v-if="row.arState === 1 && checkPermi(['finance:checkbill:autoApproval'])"
+            type="primary"
+            link
+            @click="handleAutoApproval(0, row.id)"
+            >关闭自动对账</el-button
+          > -->
+          <!-- 
+          <el-button
+            v-else-if="
+              row.importState !== 1 ||
+              (row.arState === 2 && checkPermi(['finance:checkbill:downResult']))
+            "
+            type="primary"
+            link
+            @click="downResult(row.id)"
+            >下载对账结果</el-button
+          > -->
         </template>
       </el-table-column>
     </el-table>
@@ -258,13 +299,14 @@ const dataList = ref([]);
 const columns = ref([
   { key: 0, label: `批次ID`, visible: true },
   { key: 1, label: `导入时间`, visible: true },
-  { key: 2, label: `导入数量`, visible: true },
+  { key: 2, label: `导入成功数量`, visible: true },
   { key: 3, label: `导入人员`, visible: true },
-  { key: 4, label: `导入是否成功`, visible: true },
-  { key: 5, label: `对账情况`, visible: true },
-  { key: 6, label: `自动对账成功数量`, visible: true },
-  { key: 7, label: `需要手动对账数量`, visible: true },
-  { key: 8, label: `源文件`, visible: true },
+  { key: 4, label: `导入状态`, visible: true },
+  { key: 5, label: `失败重复`, visible: true },
+  { key: 6, label: `对账情况`, visible: true },
+  { key: 7, label: `自动对账成功数量`, visible: true },
+  { key: 8, label: `需要手动对账数量`, visible: true },
+  { key: 9, label: `源文件`, visible: true },
 ]);
 
 const upload = reactive({
@@ -278,10 +320,28 @@ const subloading = ref(false);
 const data = reactive({
   form: {},
   rules: {
-    fileUrl: [{ required: true, message: proxy.pleaseUpload('对账单文件'), trigger: "blur" }],
+    fileUrl: [{ required: true, message: "请上传对账单文件！", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
+
+//导入对账单
+function handleAdd() {
+  open.value = true;
+}
+
+//tab
+function tabClick() {
+  nextTick(() => {
+    handleQuery();
+  });
+}
+
+//查询
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
 
 //获取列表
 function getList() {
@@ -298,19 +358,9 @@ function getList() {
 }
 getList();
 
-
-//导入对账单
-function add() {
-  open.value = true;
-}
-
-//下载模板
-function downTpl() {
-  proxy.download(
-    "caseManage/case/download/downloadBillTemplate",
-    {},
-    `tpl_对账单模板.xlsx`
-  );
+//进度条内容
+function progressChange(value) {
+  return `${value}% `;
 }
 
 //下载导入失败
@@ -325,33 +375,6 @@ function dowImportReason(row) {
 //下载源文件
 function downsourceFile(url) {
   window.open(url);
-}
-
-//下载对账结果
-function downResult(id) {
-  proxy.download(
-    "caseManage/financial/armanage/downloadBillResults",
-    { id: id },
-    `tpl_对账单模板.xlsx`
-  );
-}
-
-//tab
-function tabClick() {
-  nextTick(() => {
-    handleQuery();
-  });
-}
-
-//查询
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
-//进度条内容
-function progressChange(value) {
-  return `${value}% `;
 }
 
 //重置导入对账单模板
@@ -370,6 +393,15 @@ function cancel() {
   open.value = false;
 }
 
+//下载模板
+function downTpl() {
+  proxy.download(
+    "caseManage/case/download/downloadBillTemplate",
+    {},
+    `tpl_对账单模板.xlsx`
+  );
+}
+
 //上传
 function submitUpload() {
   proxy.$refs["uploadRef"].submit();
@@ -377,8 +409,8 @@ function submitUpload() {
 
 //上传前
 function beforeUpload(file) {
-  let fileType = file?.name?.split('.')?.[1];
-  if(fileType !== 'xlsx'){
+  let fileType = file?.name?.split(".")?.[1];
+  if (fileType !== "xlsx") {
     proxy.$modal.msgWarning("只能上传xlsx文件,请上传xlsx文件");
     return false;
   }
@@ -390,14 +422,14 @@ function beforeUpload(file) {
 
 //文件列表变化
 function handleEditChange(file, fileList) {
-  let fileType = file?.name?.split('.')?.[1];
-  if(fileType !== 'xlsx'){
+  let fileType = file?.name?.split(".")?.[1];
+  if (fileType !== "xlsx") {
     proxy.$modal.msgWarning("只能上传xlsx文件,请上传xlsx文件");
     fileList.pop();
     return false;
   }
   if (file.size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     fileList.pop();
     return false;
   }
@@ -432,7 +464,8 @@ function submitForm() {
           proxy.$modal.msgSuccess("导入成功!");
           cancel();
           getList();
-        }).catch(() =>{
+        })
+        .catch(() => {
           subloading.value = false;
         })
         .finally(() => {
@@ -457,7 +490,8 @@ function cancelImport(row) {
     .then(() => {
       proxy.$modal.msgSuccess("操作成功");
       getList();
-    }).catch((err) =>{
+    })
+    .catch((err) => {
       loading.value = false;
     });
 }
@@ -478,6 +512,14 @@ function handleAutoApproval(type, id) {
   }
 }
 
+//下载对账结果
+function downResult(id) {
+  proxy.download(
+    "caseManage/financial/armanage/downloadBillResults",
+    { id: id },
+    `tpl_对账单模板.xlsx`
+  );
+}
 </script>
 
 <style scoped></style>

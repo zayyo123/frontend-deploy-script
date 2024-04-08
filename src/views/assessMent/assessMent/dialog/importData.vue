@@ -83,11 +83,11 @@
           <div class="msg-count">
             <div :class="resluts.errorNum > 0 ? 'mt12' : 'mt20'">
               <span class="text700">正常数量条数：</span>
-              <span class="text-green">{{ resluts.correctSize }}</span>
+              <span class="text-green">{{ proxy.formatAmountWithComma(resluts.correctSize||0) }}</span>
             </div>
             <div class="mt10">
               <span class="text700">异常数量条数：</span>
-              <span class="text-danger">{{ resluts.errorSize }}</span>
+              <span class="text-danger">{{ proxy.formatAmountWithComma(resluts.errorSize||0) }}</span>
             </div>
             <div
               class="mt10 text700"
@@ -108,7 +108,7 @@
         </div>
         <div class="success-text">
           <span style="font-size: 22px">批量导入成功</span>
-          <span>您已成功导入{{ resluts.correctSize }}条数据</span>
+          <span>您已成功导入{{ proxy.formatAmountWithComma(resluts.correctSize||0) }}条数据</span>
         </div>
         <div class="text-center mt20">
           <el-button type="primary" @click="cancel">确定</el-button>
@@ -215,7 +215,7 @@ function handleRemove(file, fileList) {
 const handleFileUploadBefore = (file) => {
   let size = file.size;
   if (size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     return false;
   }
   console.log(file);
@@ -226,7 +226,7 @@ const handleFileUploadBefore = (file) => {
 //文件列表变化
 function handleEditChange(file, fileList) {
   if (file.size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
     fileList.pop();
     return false;
   }

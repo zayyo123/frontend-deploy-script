@@ -189,8 +189,8 @@ const data = reactive({
     formulaServiceFee: undefined,
   },
   rules: {
-    strategyName: [{ required: true, message: proxy.pleaseInput('策略名称'), trigger: "blur" }],
-    reductionMode: [{ required: true, message: proxy.pleaseSelect('减免政策'), trigger: "change" }],
+    strategyName: [{ required: true, message: "策略名称不能为空", trigger: "blur" }],
+    reductionMode: [{ required: true, message: "请选择减免政策", trigger: "change" }],
     formulaResidualPrincipal: [{ validator: validateNumber, trigger: "change" }],
     formulaInterestMoney: [{ validator: validateNumber, trigger: "change" }],
     formulaServiceFee: [{ validator: validateNumber, trigger: "change" }],

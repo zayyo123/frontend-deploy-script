@@ -91,6 +91,9 @@
         key="residualDebt"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.residualDebt || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="当月回收金额"
@@ -98,6 +101,9 @@
         key="recoveryAmount"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.recoveryAmount || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="当月回收率"
@@ -232,7 +238,7 @@ getList();
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background-color: #409eff;
+      background-color: var(--theme);
       margin: 0px 10px 0px 20px;
     }
   }
@@ -256,7 +262,7 @@ getList();
     .recoery-sch {
       height: 10px;
       margin-top: 5px;
-      background-color: #409eff;
+      background-color: var(--theme);
       border-radius: 5px;
       position: absolute;
     }

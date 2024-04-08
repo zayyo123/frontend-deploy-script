@@ -68,9 +68,9 @@
       <div v-else style="width: 70%; margin: 0 auto; padding: 20px">
         <div class="mb8">
           <span>正常数量条数：</span>
-          <span class="text-success">{{ resluts.successNum }}</span>
+          <span class="text-success">{{ proxy.formatAmountWithComma(resluts.successNum||0) }}</span>
           <span class="ml10">异常数量条数：</span>
-          <span class="text-danger">{{ resluts.errorNum }}</span>
+          <span class="text-danger">{{ proxy.formatAmountWithComma(resluts.errorNum||0) }}</span>
         </div>
         <div class="err-msg">
           <p>异常提示：</p>
@@ -230,7 +230,7 @@
           </el-icon>
         </div>
         <p>
-          成功导入员工数量{{ importResult.successNum }}条，账号默认密码：{{
+          成功导入员工数量{{ proxy.formatAmountWithComma(importResult.successNum||0) }}条，账号默认密码：{{
             importResult.password
           }}
         </p>
@@ -278,8 +278,8 @@ const data = reactive({
     tableData: [],
   },
   rules: {
-    nickName: [{ required: true, message: proxy.pleaseInput('员工姓名'), trigger: "blur" }],
-    userName: [{ required: true, message: proxy.pleaseInput('登录账号'), trigger: "blur" }],
+    nickName: [{ required: true, message: "请填写员工姓名！", trigger: "blur" }],
+    userName: [{ required: true, message: "请填写登录账号！", trigger: "blur" }],
   },
 });
 

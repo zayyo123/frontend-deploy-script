@@ -31,7 +31,7 @@
           <div class="content search-result">
             <div class="content-item">
               <div class="item-title">案件量</div>
-              <div class="item-content">{{ queryRes.caseNum }}</div>
+              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</div>
             </div>
             <div class="content-item">
               <div class="item-title">总金额</div>
@@ -39,11 +39,11 @@
             </div>
             <div class="content-item">
               <div class="item-title">不可分配案件量</div>
-              <div class="item-content">{{ queryRes.unAssignedNum }}</div>
+              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</div>
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件量</div>
-              <div class="item-content">{{ queryRes.assignedNum }}</div>
+              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.assignedNum ||0)}}</div>
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件总金额</div>
@@ -118,7 +118,7 @@
           <div class="content-left-right search-result">
             <div class="content-item">
               <div class="content-left-right-title" style="width:100%;">可分配案件数量</div>
-              <div class="content-left-right-content" style="width:100%;">{{ previewData.caseNum }}</div>
+              <div class="content-left-right-content" style="width:100%;">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</div>
             </div>
             <div class="content-item">
               <div class="content-left-right-title" style="width:100%;">总金额</div>
@@ -173,8 +173,8 @@
             <div class="content-value">
               <div class="content-value-item" v-for="item in previewData.teams" :key="item.teamId">
                 <div class="value">{{ item.teamName }}</div>
-                <div class="value">{{ item.totalCaseNum }}</div>
-                <div class="value" v-if="form.jointDebt">{{ item.totalJointDebNum }}</div>
+                <div class="value">{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</div>
+                <div class="value" v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum ||0)}}</div>
                 <div class="value">{{ numFilter(item.totalCaseMoney || 0) }}</div>
                 <div class="value">{{ item.entrustingCaseBatchNum }}</div>
                 <div class="value">{{ item.returnCaseDate }}</div>
@@ -256,10 +256,10 @@ const data = reactive({
   },
   rules: {
     strategyId: [
-      { required: true, message: proxy.pleaseSelect('分案规则'), trigger: "change" },
+      { required: true, message: "请选择分案规则！", trigger: "change" },
     ],
     allocationMode: [
-      { required: true, message:proxy.pleaseSelect('分配模式'), trigger: "change" },
+      { required: true, message: "请选择分案模式", trigger: "change" },
     ],
   },
 });

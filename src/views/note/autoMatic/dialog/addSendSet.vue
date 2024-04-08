@@ -79,15 +79,15 @@ const data = reactive({
     smsType: undefined
   },
   rules: {
-    assetProductIds: [{ required: true, message: proxy.pleaseSelect('产品'), trigger: "blur" }],
-    smsType: [{ required: true, message: proxy.pleaseSelect('模板类型'), trigger: "change" }],
-    smsTemplateId: [{ required: true, message:proxy.pleaseSelect('消息类型模板'), trigger: "change" }],
+    assetProductIds: [{ required: true, message: "请选择产品！", trigger: "blur" }],
+    smsType: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
+    smsTemplateId: [{ required: true, message: "请选择模板！", trigger: "change" }],
     overDueDay: [
-      { required: true, message: proxy.pleaseSelect('实际逾期天数'), trigger: "blur" },
-      { pattern: /^([1-9][0-9]*)$/, message: proxy.pleaseInput('正整数'), trigger: "blur" }
+      { required: true, message: "请选择实际逾期天数！", trigger: "blur" },
+      { pattern: /^([1-9][0-9]*)$/, message: "请输入正整数！", trigger: "blur" }
     ],
-    sendTime: [{ required: true, message: proxy.pleaseSelect('发送时间'), trigger: "blur" }],
-    status: [{ required: true, message: proxy.pleaseSelect('状态'), trigger: "change" }],
+    sendTime: [{ required: true, message: "请选择发送时间！", trigger: "blur" }],
+    status: [{ required: true, message: "请选择状态！", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

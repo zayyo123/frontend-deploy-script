@@ -55,19 +55,31 @@
         prop="paymentsNumber"
         key="paymentsNumber"
         align="center"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.paymentsNumber || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="回款金额"
         prop="paymentsMoney"
         key="paymentsMoney"
         align="center"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.paymentsMoney || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="佣金"
         prop="brokerage"
         key="brokerage"
         align="center"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.brokerage || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="状态" key="states" align="center">
         <template #default="scope">
           <div>

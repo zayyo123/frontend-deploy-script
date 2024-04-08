@@ -45,7 +45,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="add"
+          @click="handleAdd"
           v-hasPermi="['system:notice:add']"
           >新增</el-button
         >
@@ -56,7 +56,7 @@
           plain
           icon="Edit"
           :disabled="single"
-          @click="edit"
+          @click="handleUpdate"
           v-hasPermi="['system:notice:edit']"
           >修改</el-button
         >
@@ -67,7 +67,7 @@
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="remove"
+          @click="handleDelete"
           v-hasPermi="['system:notice:remove']"
           >删除</el-button
         >
@@ -113,7 +113,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="edit(scope.row)"
+            @click="handleUpdate(scope.row)"
             v-hasPermi="['system:notice:edit']"
             >修改</el-button
           >
@@ -121,7 +121,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="handleDelete(scope.row)"
             v-hasPermi="['system:notice:remove']"
             >删除</el-button
           >
@@ -245,42 +245,6 @@ function getList() {
     loading.value = false;
   });
 }
-
-/** 新增按钮操作 */
-function add() {
-  reset();
-  open.value = true;
-  title.value = "添加公告";
-}
-
-/**修改按钮操作 */
-function edit(row) {
-  reset();
-  const noticeId = row.noticeId || ids.value;
-  getNotice(noticeId).then((response) => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改公告";
-  });
-}
-
-/** 删除按钮操作 */
-function remove(row) {
-  const noticeIds = row.noticeId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delNotice(noticeIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-
-
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -313,7 +277,22 @@ function handleSelectionChange(selection) {
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
-
+/** 新增按钮操作 */
+function handleAdd() {
+  reset();
+  open.value = true;
+  title.value = "添加公告";
+}
+/**修改按钮操作 */
+function handleUpdate(row) {
+  reset();
+  const noticeId = row.noticeId || ids.value;
+  getNotice(noticeId).then((response) => {
+    form.value = response.data;
+    open.value = true;
+    title.value = "修改公告";
+  });
+}
 /** 提交按钮 */
 function submitForm() {
   proxy.$refs["noticeRef"].validate((valid) => {
@@ -334,5 +313,21 @@ function submitForm() {
     }
   });
 }
+/** 删除按钮操作 */
+function handleDelete(row) {
+  const noticeIds = row.noticeId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delNotice(noticeIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+
 getList();
 </script>

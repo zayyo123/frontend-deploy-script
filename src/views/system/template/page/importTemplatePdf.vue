@@ -63,7 +63,7 @@ const handleFileUploadBefore = (file, fileList) => {
   }
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
     return false;
   }
 };
@@ -77,7 +77,7 @@ function handleEditChange(file, fileList) {
     return false;
   }
   if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('20M'));
+    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
     fileList.pop();
     return false;
   }

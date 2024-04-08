@@ -31,7 +31,7 @@
     <el-row class="mb10">
       <el-col :span="2.5" class="mr10">
         <el-button v-hasPermi="['lawsuit:launch:add']" type="primary" plain :disabled="single"
-          @click="add()">发起诉讼</el-button>
+          @click="addLaunch()">发起诉讼</el-button>
       </el-col>
     </el-row>
 
@@ -106,12 +106,6 @@ function getList() {
 provide("getList", Function, true);
 getList();
 
-//添加诉讼
-function add() {
-  let id = caseIds.value;
-  proxy.$refs["addLaunchDialogRef"].opendialog(id);
-}
-
 //搜索
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -141,6 +135,11 @@ watch(
     });
   }
 );
+//添加诉讼
+function addLaunch() {
+  let id = caseIds.value;
+  proxy.$refs["addLaunchDialogRef"].opendialog(id);
+}
 
 //清空caseIds
 function resetCaseIds() {
@@ -170,5 +169,7 @@ function OwnerList() {
 }
 OwnerList()
 
+
+//
 </script>
 <style lang="scss" scoped></style>

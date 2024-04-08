@@ -59,6 +59,7 @@ import {
   getAssetDetail,
   updateCase,
 } from "@/api/assets/asset/asset";
+import { blobToOriginalData } from "@/utils/common";
 
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["queryList"]);
@@ -74,7 +75,7 @@ const data = reactive({
     originalFilename: undefined,
   },
   rules: {
-    fileUrl: [{ required: true, message: proxy.pleaseUpload(), trigger: "blur" }],
+    fileUrl: [{ required: true, message: "请上传文件！", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -96,12 +97,23 @@ function opendialog(row) {
 }
 
 //下载文件
-function downTpl() {
-  proxy.download(
+async function downTpl() {
+  const result = await proxy.download(
     "caseManage/case/download/existingCases",
     { id: form.value.id },
     `tpl_现案件${assetInfo.value.batchNum}.xlsx`
   );
+  ;
+
+  blobToOriginalData(result).then(array => {
+    proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+         任务文件名称：${array.data}`
+    )
+  }).catch(error => {
+    proxy.$modal.alertWarning(`此导出操作已成功提交，请前往导出日志查看导出结果!`)
+    console.error('转换出错：', error);
+  });
 }
 
 //上传文件
@@ -112,16 +124,16 @@ function submitFile() {
 /** 文件上传前的处理*/
 const handleFileUploadBefore = (file) => {
   let size = file.size;
-  if (size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+  if (size > 30 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过30M!");
     return false;
   }
 };
 
 //文件列表变化
 function handleEditChange(file, fileList) {
-  if (file.size > 10 * 1024 * 1024) {
-   proxy.$modal.msgWarning(proxy.uploadFileSizeLimit('10M'));
+  if (file.size > 30 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过30M!");
     fileList.pop();
     return false;
   }

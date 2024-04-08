@@ -81,6 +81,9 @@
         key="acquisitionCosts"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.acquisitionCosts || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="累计结佣金额"
@@ -89,7 +92,7 @@
         align="center"
       >
         <template #default="{ row }">
-          {{ row.settlementAmount ? row.settlementAmount : "--" }}
+          {{ proxy.numFilter(row.settlementAmount || "--") }}
         </template>
       </el-table-column>
       <el-table-column
@@ -98,6 +101,9 @@
         key="recoveryAmount"
         align="center"
       >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.recoveryAmount || 0) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="毛回收率"
@@ -241,7 +247,7 @@ getList();
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background-color: #409eff;
+      background-color: var(--theme);
       margin: 0px 10px 0px 20px;
     }
   }
@@ -265,7 +271,7 @@ getList();
     .recoery-sch {
       height: 10px;
       margin-top: 5px;
-      background-color: #409eff;
+      background-color: var(--theme);
       border-radius: 5px;
       position: absolute;
     }

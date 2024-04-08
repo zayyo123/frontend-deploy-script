@@ -41,7 +41,7 @@ const data = reactive({
     headers:['金额大于1万','逾期50天大于2万']
   },
   rules: {
-    headers: [{ required: true, message:  proxy.pleaseSelect('规则字段'), trigger: "blur" }],
+    headers: [{ required: true, message: "请勾选规则字段", trigger: "blur" }],
   },
 });
 const { form, rules } = toRefs(data);

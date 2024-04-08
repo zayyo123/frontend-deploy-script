@@ -2,7 +2,7 @@
   <div>
     <el-row class="h32 mb8">
       <el-col :span="1.5">
-        <el-button type="primary" v-hasPermi="['system:message:create']" plain @click="add">发布消息</el-button>
+        <el-button type="primary" v-hasPermi="['system:message:create']" plain @click="toAddmesg">发布消息</el-button>
       </el-col>
       <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]" />
     </el-row>
@@ -83,11 +83,11 @@
             v-if="row.pushMode == '1' && row.pushStatus != '已发送'"
             type="primary"
             link
-            @click="edit(row)"
+            @click="toEdit(row)"
             v-hasPermi="['message:sysMessage:edit']"
             >修改</el-button
           >
-          <el-button type="primary" v-hasPermi="['message:sysMessage:del']" link @click="remove(row)">删除</el-button>
+          <el-button type="primary" v-hasPermi="['message:sysMessage:del']" link @click="toDelete(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -138,6 +138,10 @@ const columns = ref([
   { key: 7, label: `最后修改人/修改时间`, visible: true },
 ]);
 
+//跳转
+function toAddmesg() {
+  router.push(`/message/sysMessage-auth/addmesg/*`);
+}
 
 //获取列表
 function getList() {
@@ -153,18 +157,18 @@ function getList() {
 }
 getList();
 
-//跳转
-function add() {
-  router.push(`/message/sysMessage-auth/addmesg/*`);
+//详情
+function toDetails(row) {
+  router.push(`/message/sysMessage-auth/details/${row.noticeId}`);
 }
 
 //编辑
-function edit(row) {
+function toEdit(row) {
   router.push(`/message/sysMessage-auth/addmesg/${row.noticeId}`);
 }
 
 //删除
-function remove(row) {
+function toDelete(row) {
   proxy.$modal
     .confirm(`是否确认删除标题为${row.noticeTitle}的数据项`)
     .then(() => {
@@ -177,11 +181,6 @@ function remove(row) {
     }).catch((err)  =>{
       loading.value = false;
     });
-}
-
-//详情
-function toDetails(row) {
-  router.push(`/message/sysMessage-auth/details/${row.noticeId}`);
 }
 
 //消息类型转换 （1-系统通知;2-公告/公示;3-知识库）101-业务进度提醒，102-审批提醒，103-工单反馈

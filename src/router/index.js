@@ -139,7 +139,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'addproduct/:ownerId*',
-        component: () => import('@/views/assets/assetSide/addProduct'),
+        component: () => import('@/views/assets/assetside/addproduct'),
         name: 'AddProduct',
         meta: { title: '创建产品' }
       }
@@ -217,7 +217,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'editProduct/:proId(\\d+)',
-        component: () => import('@/views/assets/assetSide/editProduct'),
+        component: () => import('@/views/assets/assetside/editproduct'),
         name: 'EditProduct',
         meta: { title: '编辑产品' }
       }
@@ -282,7 +282,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'handeloftenTpl',
-        component: () => import('@/views/assets/oftenTpl/handeloftenTpl'),
+        component: () => import('@/views/assets/oftentpl/handeloftenTpl'),
         name: 'HandeloftenTpl',
         meta: { title: '模板添加/编辑', activeMenu: '/assets/oftentpl' }
       }
@@ -452,9 +452,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessMent/assessMent/page/setParameter'),
+        component: () => import('@/views/assessment/assessment/page/setParameter'),
         name: 'setParameter',
-        meta: { title: '设置参数', activeMenu: '/assessMent/assessMent' }
+        meta: { title: '设置参数', activeMenu: '/assessment/assessment' }
       }
     ]
   },
@@ -465,9 +465,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessMent/assessMent/page/viewTplResults'),
+        component: () => import('@/views/assessment/assessment/page/viewTplResults'),
         name: 'viewEvaluation',
-        meta: { title: '查看模型结果', activeMenu: '/assessMent/assessMent' }
+        meta: { title: '查看模型结果', activeMenu: '/assessment/assessment' }
       }
     ]
   },
@@ -478,9 +478,9 @@ export const constantRoutes = [
     children: [
       {
         path: 'operate/:id(\\d+)',
-        component: () => import('@/views/assessMent/assessMent/page/createReport'),
+        component: () => import('@/views/assessment/assessment/page/createReport'),
         name: 'createReport',
-        meta: { title: '预览模型结果', activeMenu: '/assessMent/assessMent' }
+        meta: { title: '预览模型结果', activeMenu: '/assessment/assessment' }
       }
     ]
   },

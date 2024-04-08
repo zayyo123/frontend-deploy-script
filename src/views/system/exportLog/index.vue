@@ -37,17 +37,23 @@
           :show-overflow-tooltip="true" />
         <el-table-column label="操作" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.exportStart == 1 && checkPermi([`system:exportLog:downLoad`])" type="primary" link
-              @click="downloadExport(row)">下载</el-button>
-            <el-popover placement="top" v-else-if="row.exportStart == 2 && checkPermi([`system:exportLog:fail`])"
-              :width="550" trigger="click">
-              <template #reference>
-                <el-button type="primary" link>失败原因</el-button>
+            <div v-if="signPermi">
+              <template v-if="row.exportStart == 1 && checkPermi([`${signPermi}:downLoad`])">
+                <el-button v-if="!row.isDownloading"  type="primary" link @click="downloadExport(row)">下载</el-button>
+                <el-button v-else  type="primary" disabled link>下载中</el-button>
               </template>
-              <div>
-                <span>失败原因 : {{ row.failMsg || `--` }}</span>
-              </div>
-            </el-popover>
+
+              <el-popover placement="top" v-else-if="row.exportStart == 2 && checkPermi([`${signPermi}:fail`])"
+                :width="550" trigger="click">
+                <template #reference>
+                  <el-button type="primary" link>失败原因</el-button>
+                </template>
+                <div>
+                  <span>失败原因 : {{ row.failMsg || `--` }}</span>
+                </div>
+              </el-popover>
+              <span v-else>--</span>
+            </div>
             <span v-else>--</span>
           </template>
         </el-table-column>
@@ -98,6 +104,7 @@ const exportTypeList = ref([
       { code: '案源下载', info: '案源下载' },
       { code: '导出案件（需选择案件）', info: '导出案件（需选择案件）' },
       { code: '导出案件（按批次）', info: '导出案件（按批次）' },
+      { code: '台账导出', info: '台账导出' },
     ]
   },
   {
@@ -125,7 +132,7 @@ function getList() {
   const reqForm = proxy.addFieldsRange(queryParams.value, rangfiles)
   getNoteList(proxy.formatMultipleField(reqForm, multipleField)).then((res) => {
     loading.value = false;
-    dataList.value = res.rows;
+    dataList.value = res.rows.map(item => ({ ...item, isDownloading: false }));
     total.value = res.total;
   }).finally(() => {
     loading.value = false;
@@ -142,6 +149,7 @@ function tabChange() {
 
 //下载导出
 function downloadExport(row) {
+  row.isDownloading = true; // 设置为下载中状态
   fetch(row.fileUrl, {
     method: "get",
     mode: "cors",
@@ -161,9 +169,11 @@ function downloadExport(row) {
       document.body.appendChild(link);
       link.click();
       link.remove();
+      row.isDownloading = false; // 恢复原始状态
     })
     .catch((error) => {
       window.open(row.fileUrl);
+      row.isDownloading = false; // 恢复原始状态
     });
 }
 
@@ -209,6 +219,10 @@ function checkPer() {
   const tabs = exportTypeList.value.filter(item => checkPermi([item.code]))
   activeTab.value = tabs.length == 0 ? undefined : tabs[0].info
 }
+
+// 单个操作权限设置
+const signPermi = computed(() => activeTab.value ? exportTypeList.value.find(item => item.info == activeTab.value)?.code : '')
+
 checkPer()
 </script>
 

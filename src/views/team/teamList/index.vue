@@ -79,7 +79,7 @@
 
     <el-row :gutter="10" class="mb10">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['team:list:add']">创建机构</el-button>
+        <el-button type="primary" plain icon="Plus" @click="toaddteam" v-hasPermi="['team:list:add']">创建机构</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="success" plain icon="Setting" :disabled="single" @click="openCooperation"
@@ -120,16 +120,35 @@
           <dict-tag :options="team_cooperation_status" :value="scope.row.cooperation" />
         </template>
       </el-table-column>
-      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible" />
+      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible"
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.debtRepayable || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="月回款总额" align="center" key="totalCollection" prop="totalCollection"
-        v-if="columns[8].visible" />
+        v-if="columns[8].visible"
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.totalCollection || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="佣金比" align="center" key="commissionRatio" prop="commissionRatio" sortable
         v-if="columns[9].visible" />
-      <el-table-column label="佣金" align="center" key="commission" prop="commission" sortable v-if="columns[10].visible" />
+      <el-table-column label="佣金" align="center" key="commission" prop="commission" sortable v-if="columns[10].visible" >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.commission || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="月回款率（%）" align="center" key="collectionRate" prop="collectionRate" sortable
         v-if="columns[11].visible" />
       <el-table-column label="月回款目标" align="center" key="collectionTargets" prop="collectionTargets"
-        v-if="columns[12].visible" />
+        v-if="columns[12].visible"
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.collectionTargets || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible" />
       <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
       <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" show-overflow-tooltip
@@ -247,6 +266,46 @@ const resetopen = ref(false);
 const resetpwd = ref("");
 const teamTypeList = ref([]);
 
+//获取机构类别
+function getTeamType() {
+  OrganizationType().then((res) => {
+    teamTypeList.value = res.data;
+  });
+}
+getTeamType();
+
+//获取分组统计
+function getclassTeam() {
+  selectClassTeam().then((res) => {
+    classteamData.value = res.data;
+  });
+}
+getclassTeam();
+
+//机构类别下拉
+selectDictData().then((res) => {
+  categoryOptions.value = res.data;
+});
+
+//创建机构
+function toaddteam() {
+  router.push("/team/teamlist-add/addteam");
+}
+
+//tabs
+function tabClick() {
+  nextTick(() => {
+    ids.value = []
+    single.value = true
+    handleQuery();
+  });
+}
+
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
 //获取列表
 function getList() {
   let query = JSON.parse(JSON.stringify(queryParams.value));
@@ -269,48 +328,6 @@ function getList() {
 }
 getList();
 
-//创建机构
-function add() {
-  router.push("/team/teamlist-add/addteam");
-}
-
-
-//获取机构类别
-function getTeamType() {
-  OrganizationType().then((res) => {
-    teamTypeList.value = res.data;
-  });
-}
-getTeamType();
-
-//获取分组统计
-function getclassTeam() {
-  selectClassTeam().then((res) => {
-    classteamData.value = res.data;
-  });
-}
-getclassTeam();
-
-//机构类别下拉
-selectDictData().then((res) => {
-  categoryOptions.value = res.data;
-});
-
-
-//tabs
-function tabClick() {
-  nextTick(() => {
-    ids.value = []
-    single.value = true
-    handleQuery();
-  });
-}
-
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //重置
 function resetQuery() {
   proxy.resetForm("queryRef");
@@ -324,6 +341,16 @@ function openCooperation() {
 
 //重置机构密码
 function resetTeamPassword() {
+  // proxy.$modal.confirm("是否确认重置密码").then(() => {
+  //   let data = [];
+  //   for (let i = 0; i < ids.value.length; i++) {
+  //     data.push({ id: ids.value[i] });
+  //   }
+  //   resetPassword(data).then((res) => {
+  //     resetpwd.value = res.data;
+  //     resetopen.value = true;
+  //   });
+  // });
   let data = JSON.parse(JSON.stringify(ids.value));
   proxy.$refs["editPasswordRef"].opendialog(data);
 }

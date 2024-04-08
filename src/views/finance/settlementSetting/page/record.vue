@@ -35,7 +35,7 @@
         align="center"
       >
         <template #default="{ row }">
-          <div>{{ row.paymentTarget }}元</div>
+          <div>{{ proxy.numFilter(row.paymentTarget||0) }}元</div>
         </template>
       </el-table-column>
       <el-table-column

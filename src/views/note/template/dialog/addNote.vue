@@ -151,15 +151,15 @@ const data = reactive({
     status:0,
   },
   rules: {
-    smsType: [{ required: true, message:  proxy.pleaseSelect('模板类型'), trigger: "change" }],
-    autographName: [{ required: true, message:  proxy.pleaseSelect('签名名称'), trigger: "change" }],
-    smsChannel: [{ required: true, message:  proxy.pleaseSelect('短信通道'), trigger: "blur" }],
-    templateContent: [{ required: true, message: proxy.pleaseInput('模板内容'), trigger: "blur" }],
+    smsType: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
+    autographName: [{ required: true, message: "请选择签名名称！", trigger: "change" }],
+    smsChannel: [{ required: true, message: "请选择短信通道！", trigger: "blur" }],
+    templateContent: [{ required: true, message: "请输入模板内容！", trigger: "blur" }],
     allowMaxNum: [
-      { required: true, message:  proxy.pleaseInput('每天允许最多发送次数'), trigger: "blur" },
-      { pattern: /^([1-9][0-9]*)$/, message:  proxy.pleaseInput('正整数'), trigger: "blur" }
+      { required: true, message: "请输入每天允许最多发送次数！", trigger: "blur" },
+      { pattern: /^([1-9][0-9]*)$/, message: "请输入正整数！", trigger: "blur" }
     ],
-    status: [{ required: true, message:  proxy.pleaseSelect('状态'), trigger: "change" }],
+    status: [{ required: true, message: "请选择状态！", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);

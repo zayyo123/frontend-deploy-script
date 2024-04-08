@@ -215,7 +215,7 @@ const data = reactive({
     unifiedCode:undefined
   },
   rules: {
-    name: [{ required: true, message: proxy.pleaseInput('转让方名称'), trigger: "blur" }],
+    name: [{ required: true, message: "请输入转让方名称", trigger: "blur" }],
   },
   //设置产品
   prdform: {
@@ -223,7 +223,7 @@ const data = reactive({
     name: undefined,
   },
   prdrules: {
-    ownerId: [{ required: true, message: proxy.pleaseSelect('转让方'), trigger: "change" }],
+    ownerId: [{ required: true, message: "请选择转让方", trigger: "change" }],
     name: [{ required: true, validator: checkname, trigger: "change" }],
   },
 });
@@ -329,6 +329,8 @@ const toBack = () => {
 
 //选择通用模板
 function choseTpl(val) {
+  tplFields.value = {};
+  checkedres.value = [];
   getTplFields(val == -1 ? undefined : val)
     .then((res) => {
       tplFields.value = res.data;

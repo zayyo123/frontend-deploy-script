@@ -118,10 +118,10 @@ const commissionList = ref([]);
 const data = reactive({
   rules: {
     settlementDay: [
-      { required: true, message: proxy.pleaseInput('结佣日'), trigger: "blur" },
+      { required: true, message: "请输入结佣日", trigger: "blur" },
       {
         pattern: /^[1-9]$|^[1-2][0-8]$|^(19)$/,
-        message: proxy.pleaseInput(' 1 ~ 28'),
+        message: "请输入 1 ~ 28",
         trigger: "blur",
       },
     ],

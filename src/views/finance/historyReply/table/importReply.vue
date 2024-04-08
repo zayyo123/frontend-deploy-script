@@ -17,7 +17,7 @@
     >
   </div>
   <div class="mt20 mb10" style="color: #666; font-size: 15px">
-    备注：导入的数据为历史还款记录，其中仅用作计算微众银行企业贷的案件计算罚息和展示数据；
+    注：导入的数据为历史还款记录，仅做展示；
   </div>
   <el-table class="mt10" v-loading="loading" :data="dataList">
     <el-table-column
@@ -33,7 +33,11 @@
       key="number"
       prop="number"
       show-overflow-tooltip
-    />
+    >
+      <template #default="{ row }">
+        {{ proxy.formatAmountWithComma(row.number || 0) }}
+      </template>
+    </el-table-column>
     <el-table-column
       label="操作时间"
       align="center"
