@@ -15,7 +15,7 @@
       <el-form-item class="mar0" label="机构类别" prop="cnameArr">
         <el-select
           v-model="queryParams.teamType"
-          placeholder="请输入或选择机构类别"
+          placeholder="请输入或选择机构类型"
           @focus="getTeamOptions"
           clearable
           filterable

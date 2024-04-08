@@ -51,8 +51,6 @@ import myEditor from "@/components/myEditor";
 import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
 import divisionalLoad from "@/components/divisionalLoad";
-// 本页选中组件
-import selectedPage from "@/components/selectedPage";
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -91,7 +89,6 @@ app.component('Tooltip', Tooltip)
 app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
-app.component('selectedPage', selectedPage)
 
 app.use(router)
 app.use(store)

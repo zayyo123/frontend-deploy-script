@@ -46,24 +46,6 @@
             @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item class="mar0" label="机构类别" prop="cnameArr">
-        <el-select
-          v-model="queryParams.teamType"
-          placeholder="请输入或选择机构类别"
-          @focus="getTeamClassOptions"
-          clearable
-          filterable
-          style="width: 200px"
-          :reserve-keyword="false"
-        >
-          <el-option
-            v-for="item in teamClassOptions"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
-        </el-select>
-      </el-form-item>
       <el-form-item label="案件状态" prop="caseStateStr">
         <el-select
             v-model="queryParams.caseStateStr"
@@ -833,7 +815,8 @@ import {blobToOriginalData} from "@/utils/common";
 
 import {
   caseManageList,
-  selectDictData,
+  getSettleState,
+  getCaseState,
   getAllocatedState,
   getFollowUpState,
   getUrgeState,
@@ -906,7 +889,6 @@ const batchs = ref([]);
 const entrusts = ref([]);
 const follows = ref([]);
 const teamOptions = ref([]);
-const teamClassOptions = ref([]);
 const backs = ref([]);
 const areas = ref([]);
 const tags = ref([]);
@@ -1019,13 +1001,6 @@ function OwnerList() {
     entrusts.value = res.data;
   });
 }
-//获取机构名称
-function getTeamClassOptions() {
-  selectDictData().then((res) => {
-    teamClassOptions.value = res.data;
-  })
-}
-getTeamClassOptions();
 
 //获取机构名称
 function getTeamOptions(val) {
