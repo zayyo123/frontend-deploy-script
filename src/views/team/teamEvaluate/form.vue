@@ -73,21 +73,33 @@
         key="reminderQuantity"
         prop="reminderQuantity"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="坐席数量"
         align="center"
         key="numberSeats"
         prop="numberSeats"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.numberSeats || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="通话量"
         align="center"
         key="callVolume"
         prop="callVolume"
         :show-overflow-tooltip="true"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.callVolume || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="外访覆盖率"
         align="center"
