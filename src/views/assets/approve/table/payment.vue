@@ -1,373 +1,105 @@
 <template>
   <div>
     <div class="handle-div mt20 mb10">
+      <el-button v-if="activeTab === '2' && checkPermi(['assets:caseApprove:notpass'])" type="warning" plain
+        :disabled="single || loading" @click="approveHandle">不通过</el-button>
       <el-button
-        v-if="activeTab === '2' && checkPermi(['assets:caseApprove:notpass'])"
-        type="warning"
-        plain
-        :disabled="single || loading"
-        @click="approveHandle"
-        >不通过</el-button
-      >
-      <el-button
-        v-if="
-          activeTab === '0' &&
-          settleState == '结清还款' &&
-          checkPermi(['assets:caseApprove:Prove'])
-        "
-        type="primary"
-        plain
-        :disabled="single || loading"
-        @click="createSettleProve"
-        >下发结清证明</el-button
-      >
-      <!-- <div class="top-right-btn">
-        <el-radio-group class="mr20" v-model="settleState" @change="settleStateChange">
-          <el-radio label="全部">全部</el-radio>
-          <el-radio label="部分还款">部分还款</el-radio>
-          <el-radio label="结清还款">结清还款</el-radio>
-        </el-radio-group>
-        <el-button
-          icon="Download"
-          :disabled="single"
-          v-if="checkPermi(['assets:caseApprove:caseExport'])"
-          @click="download"
-          >导出</el-button
-        >
-      </div> -->
+        v-if="activeTab === '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
+        type="primary" plain :disabled="single || loading" @click="createSettleProve">下发结清证明</el-button>
     </div>
-
-    <!-- <el-row>
-      <el-checkbox-group
-        v-model="checkedType"
-        @change="checkedTypeChange"
-        :disabled="caseList.length === 0"
-      >
-        <el-checkbox
-          v-for="item in checkStatus"
-          :key="item.label"
-          :label="item.label"
-          :indeterminate="item.indeterminate"
-        />
-      </el-checkbox-group>
-
-      <div class="text-flex ml20">
-        <span>案件量（件）：</span>
-        <span class="text-danger">{{ ids?.length > 0?statistics.caseNum:0 }}</span>
-        <span class="ml10">还款总金额（元）：</span>
-        <span class="text-danger">{{ statistics.caseNum > 0?statistics.payMoney:0 }}</span>
-      </div>
-
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        :columns="columns"
-        @queryTable="getList"
-      ></right-toolbar>
-    </el-row> -->
-
-    <!-- <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange"> -->
-      <!--  0-通过，1-未通过，2-待处理  -->
-      <!-- <el-tab-pane label="待处理" name="2"></el-tab-pane>
-      <el-tab-pane label="已同意" name="0"></el-tab-pane>
-      <el-tab-pane label="未同意" name="1"></el-tab-pane>
-      <el-tab-pane label="全部" name="全部"></el-tab-pane>
-    </el-tabs> -->
-
-    <el-table
-      v-loading="loading"
-      ref="multipleTableRef"
-      :data="caseList"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        width="30"
-        align="right"
-      />
-      <el-table-column
-        label="案件ID"
-        align="left"
-        key="id"
-        prop="id"
-        v-if="columns[0].visible"
-      >
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30" align="right" />
+      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
         <template #default="scope">
-          <router-link
-            class="text-primary"
-            v-if="scope.row.button == 0"
-            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`"
-            >{{ scope.row.caseId }}</router-link
-          >
+          <router-link class="text-primary" v-if="scope.row.button == 0"
+            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
           <span v-else>{{ scope.row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="资产批次号"
-        align="center"
-        key="batchNum"
-        prop="batchNum"
-        width="180"
-        v-if="columns[1].visible"
-      />
-      <el-table-column
-        label="转让方"
-        align="center"
-        key="entrustingPartyName"
-        prop="entrustingPartyName"
-        v-if="columns[2].visible"
-      />
-      <el-table-column
-        label="姓名"
-        align="center"
-        key="clientName"
-        prop="clientName"
-        v-if="columns[3].visible"
-      />
-      <el-table-column
-        label="证件类型"
-        align="center"
-        key="clientIdType"
-        prop="clientIdType"
-        v-if="columns[16].visible"
-      />
-      <el-table-column
-        label="证件号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="175px"
-        v-if="columns[4].visible"
-      />
-      <!-- <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" v-if="columns[5].visible" show-overflow-tooltip /> -->
-      <el-table-column
-        label="委案批次号"
-        align="center"
-        width="140"
-        key="entrustingCaseBatchNum"
-        prop="entrustingCaseBatchNum"
-        v-if="columns[5].visible"
-      />
-      <el-table-column
-        label="资产包名称"
-        align="center"
-        width="140"
-        key="packageName"
-        prop="packageName"
-        v-if="columns[21].visible"
-      />
-      <el-table-column
-        label="申请人"
-        align="center"
-        key="registrar"
-        prop="registrar"
-        v-if="columns[6].visible"
-      />
-      <el-table-column
-        label="申请时间"
-        align="center"
-        key="createTime"
-        prop="createTime"
-        width="100"
-        v-if="columns[8].visible"
-      />
-      <el-table-column
-        label="还款金额"
-        align="center"
-        key="repaymentMoney"
-        prop="repaymentMoney"
-        v-if="columns[8].visible"
-      >
+      <el-table-column label="资产批次号" align="center" key="batchNum" prop="batchNum" width="180"
+        v-if="columns[1].visible" />
+      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+        v-if="columns[2].visible" />
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[3].visible" />
+      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[19].visible" />
+      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="175px"
+        v-if="columns[4].visible" />
+      <el-table-column label="委案批次号" align="center" width="140" key="entrustingCaseBatchNum"
+        prop="entrustingCaseBatchNum" v-if="columns[5].visible" />
+      <el-table-column label="资产包名称" align="center" width="140" key="packageName" prop="packageName"
+        v-if="columns[20].visible" />
+      <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[6].visible" />
+      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="100"
+        v-if="columns[8].visible" />
+      <el-table-column label="还款金额" align="center" key="repaymentMoney" prop="repaymentMoney" v-if="columns[8].visible">
         <template #default="{ row }"> {{ numFilter(row.repaymentMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column
-        label="还款渠道"
-        align="center"
-        key="repaymentMode"
-        prop="repaymentMode"
-        v-if="columns[9].visible"
-      />
-      <el-table-column
-        label="还款类型"
-        align="center"
-        key="repaymentType"
-        prop="repaymentType"
-        v-if="columns[10].visible"
-      />
-      <el-table-column
-        label="交易时间"
-        align="center"
-        key="repaymentDate"
-        prop="repaymentDate"
-        width="110"
-        v-if="columns[11].visible"
-      />
-      <el-table-column label="对方户名" align="center" key="transferorName" prop="transferorName" v-if="columns[12].visible" />
-      <el-table-column label="对方账号" align="center" key="accountNumber" prop="accountNumber" v-if="columns[13].visible" />
-      <el-table-column label="对方开户机构" align="center" key="ycAccountAgency" prop="ycAccountAgency" v-if="columns[14].visible" />
-      <el-table-column label="账户明细编号-交易流水号" align="center" key="orderNo" prop="orderNo" v-if="columns[15].visible" />
-      <!-- <el-table-column label="还款凭证" align="center" key="repaymentProof" prop="repaymentProof" v-if="columns[16].visible" >
-        <template #default="{ row }">
-          <el-image style="width: 20px; height: 20px" :src="row.repaymentProof" :previewSrcList="[row.repaymentProof]" :initial-index="1" fit="cover" hide-on-click-modal preview-teleported >
-            <template #error> <span>--</span> </template>
-          </el-image>
-        </template>
-      </el-table-column> -->
-      <el-table-column
-        label="处理状态"
-        align="center"
-        key="approveStart"
-        prop="approveStart"
-        :formatter="approveStartChange"
-        v-if="columns[16].visible"
-      />
-      <el-table-column
-        label="处理人"
-        align="center"
-        key="reviewer"
-        prop="reviewer"
-        v-if="columns[17].visible"
-      />
-      <el-table-column
-        label="处理时间"
-        align="center"
-        key="approveTime"
-        prop="approveTime"
-        v-if="columns[18].visible"
-      />
-      <el-table-column
-        label="审核状态"
-        align="center"
-        key="examineState"
-        prop="examineState"
-        v-if="columns[19].visible"
-      >
+      <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[9].visible" />
+      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
+        v-if="columns[10].visible" />
+      <el-table-column label="交易时间" align="center" key="repaymentDate" prop="repaymentDate" width="110"
+        v-if="columns[11].visible" />
+      <el-table-column label="转账人姓名" align="center" key="transferorName" prop="transferorName"
+        v-if="columns[12].visible" />
+      <el-table-column label="转账人账号" align="center" key="accountNumber" prop="accountNumber"
+        v-if="columns[13].visible" />
+  
+      <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" v-if="columns[14].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+        :formatter="approveStartChange" v-if="columns[15].visible" />
+      <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[16].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[17].visible" />
+      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[18].visible">
         <template #default="scope">
-          <el-popover
-            placement="bottom"
-            :width="550"
-            :ref="`popover-${scope.$index}`"
-            trigger="click"
-          >
+          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">{{
-                scope.row.examineState
-              }}</el-button>
+              <el-button @click="showPopover(scope.row)" type="text">
+                {{        scope.row.examineState      }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column
-                property="reviewer"
-                label="处理人"
-                :show-overflow-tooltip="true"
-              />
+              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column
-                width="150"
-                property="refuseReason"
-                v-if="scope.row.examineState == '未通过'"
-                label="原因"
-              />
+              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
-          <!-- <el-button
-            v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])"
-            type="primary"
-            link
-            @click="approveHandle(row)"
-            :disabled="loading"
-            >不通过</el-button
-          > -->
-          <!-- v-if="scope.row.approveStart === 2" -->
-          <!-- <el-button
-            v-if="
-              row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])
-            "
-            type="primary"
-            link
-            :disabled="loading"
-            @click="openCheckalter(row)"
-            >修正</el-button
-          >
-          <el-button
-            v-if="
-              row.approveStart === null &&
-              checkPermi(['assets:caseApprove:relationBelong'])
-            "
-            type="primary"
-            link
-            :disabled="loading"
-            @click="openDrawer(row)"
-            >关联未归属</el-button
-          > -->
-          <el-button
-            v-if="
-              row.repaymentType === '结清还款' &&
-              row.examineStateCode == '3' &&
-              !row.settleCertificateUrl &&
-              checkPermi(['assets:caseApprove:Prove'])
-            "
-            type="primary"
-            link
-            :disabled="loading"
-            @click="createSettleProve(row, 1)"
-            >下发结清证明</el-button
-          >
-          <el-button
-            v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])"
-            type="primary"
-            link
-            :disabled="loading"
-            @click="downSettleProve(row.settleCertificateUrl)"
-            >下载结清证明</el-button
-          >
+          <el-button v-if="row.repaymentType === '结清还款' &&
+        row.examineStateCode == '3' &&
+        !row.settleCertificateUrl &&
+        checkPermi(['assets:caseApprove:Prove'])
+        " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+          <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary" link
+            :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <el-dialog title="回款审核" v-model="open" width="600px" append-to-body :before-close="cancel" :close-on-click-modal="false">
+    <el-dialog title="回款审核" v-model="open" width="600px" append-to-body :before-close="cancel"
+      :close-on-click-modal="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="68px">
         <el-form-item label="类型" prop="notPassType">
           <el-select v-model="form.notPassType" placeholder="请选择" style="width: 300px">
-            <el-option
-              v-for="item in notPassTypes"
-              :key="item.code"
-              :label="item.info"
-              :value="item.code"
-            ></el-option>
+            <el-option v-for="item in notPassTypes" :key="item.code" :label="item.info" :value="item.code"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="审核原因" prop="reason">
-          <el-input
-            type="textarea"
-            show-word-limit
-            maxlength="300"
-            v-model="form.reason"
-            placeholder="请输入"
-          ></el-input>
+          <el-input type="textarea" show-word-limit maxlength="300" v-model="form.reason" placeholder="请输入"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" :loading="subloading" @click="submit"
-            >确 定</el-button
-          >
+          <el-button type="primary" :loading="subloading" @click="submit">确 定</el-button>
           <el-button @click="cancel">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <el-dialog title="案件回款" v-model="checkalter.open" width="630px" append-to-body>
-      <el-form
-        :model="checkalter.form"
-        :rules="checkalter.rules"
-        ref="checkalterformRef"
-        label-width="200px"
-      >
+      <el-form :model="checkalter.form" :rules="checkalter.rules" ref="checkalterformRef" label-width="200px">
         <el-form-item label="还款类型" prop="repaymentType">
           <el-radio-group v-model="checkalter.form.repaymentType">
             <el-radio label="结清还款">结清还款</el-radio>
@@ -375,124 +107,43 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="还款渠道" prop="repaymentMode">
-          <el-select
-            v-model="checkalter.form.repaymentMode"
-            @change="repaymentModeChoose"
-            placeholder="请选择"
-          >
-            <el-option
-              v-for="item in repayOptions"
-              :key="item.code"
-              :label="item.info"
-              :value="item.info"
-            ></el-option>
+          <el-select v-model="checkalter.form.repaymentMode" @change="repaymentModeChoose" placeholder="请选择">
+            <el-option v-for="item in repayOptions" :key="item.code" :label="item.info" :value="item.info"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('对方户名') > -1"
-          label="对方户名"
-          prop="transferorName"
-        >
-          <el-input
-            v-model="checkalter.form.transferorName"
-            placeholder="请输入对方户名"
-            style="width: 300px"
-          />
+        <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
+          <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('对方开户机构') > -1"
-          label="对方开户机构"
-          prop="ycAccountAgency"
-        >
-          <el-input
-            v-model="checkalter.form.ycAccountAgency"
-            placeholder="请输入对方开户机构"
-            style="width: 300px"
-          />
+        <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
+          <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('对方账号') > -1"
-          label="对方账号"
-          prop="accountNumber"
-        >
-          <el-input
-            v-model="checkalter.form.accountNumber"
-            placeholder="请输入对方账号"
-            style="width: 300px"
-          />
+        <el-form-item v-if="mustfield.indexOf('支付宝账号') > -1" label="支付宝账号" prop="alipayAccoun">
+          <el-input v-model="checkalter.form.alipayAccoun" placeholder="请输入支付宝账号" style="width: 300px" />
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('支付宝账号') > -1"
-          label="支付宝账号"
-          prop="alipayAccoun"
-        >
-          <el-input
-            v-model="checkalter.form.alipayAccoun"
-            placeholder="请输入支付宝账号"
-            style="width: 300px"
-          />
+        <el-form-item v-if="mustfield.indexOf('交易流水号') > -1" label="交易流水号" prop="orderNo">
+          <el-input v-model="checkalter.form.orderNo" placeholder="请输入交易流水号" style="width: 300px" />
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('账户明细编号-交易流水号') > -1"
-          label="账户明细编号-交易流水号"
-          prop="orderNo"
-        >
-          <el-input
-            v-model="checkalter.form.orderNo"
-            placeholder="请输入账户明细编号-交易流水号"
-            style="width: 300px"
-          />
+        <el-form-item v-if="mustfield.indexOf('贷方发生额/元(收入)') > -1" label="还款金额" prop="repaymentMoney">
+          <el-input v-inputMoney v-model="checkalter.form.repaymentMoney" placeholder="请输入还款金额" style="width: 300px" />
         </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('贷方发生额/元(收入)') > -1"
-          label="还款金额"
-          prop="repaymentMoney"
-        >
-          <el-input
-            v-inputMoney
-            v-model="checkalter.form.repaymentMoney"
-            placeholder="请输入还款金额"
-            style="width: 300px"
-          />
-        </el-form-item>
-        <el-form-item
-          v-if="mustfield.indexOf('交易时间') > -1"
-          label="交易时间"
-          prop="repaymentDate"
-        >
-          <el-date-picker
-            v-model="checkalter.form.repaymentDate"
-            type="date"
-            placeholder="请选择交易时间"
-          />
+        <el-form-item v-if="mustfield.indexOf('交易时间') > -1" label="交易时间" prop="repaymentDate">
+          <el-date-picker v-model="checkalter.form.repaymentDate" type="date" placeholder="请选择交易时间" />
         </el-form-item>
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="checkalterSubmit"
-            >下一步，关联未归属</el-button
-          >
+          <el-button type="primary" @click="checkalterSubmit">下一步，关联未归属</el-button>
           <el-button @click="checkalterCancel">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 案件通过信息 -->
-    <ToolTipBoxDialog
-      ref="toolTipBoxDialogRef"
-      align="right"
-      confirmText="不通过"
-      @submit="approveHandle"
-      @cancel="listCancel"
-    />
+    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="approveHandle"
+      @cancel="listCancel" />
 
     <!-- 关联未归属 -->
-    <billVue
-      :data="checkalter.form"
-      ref="billRef"
-      @parentgetList="getList"
-      v-model:checkalterOpen="checkalter.open"
-    />
+    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open" />
   </div>
 </template>
 
@@ -546,6 +197,7 @@ const activeTab = ref("0");
 const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
+const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 
 /**
  * 回款审核
@@ -556,7 +208,7 @@ const notPassTypes = ref([]);
 const data = reactive({
   form: {},
   rules: {
-    notPassType: [{ required: true, message: proxy.pleaseSelect('类型'), trigger: "change" }],
+    notPassType: [{ required: true, message: "请选择类型", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
@@ -578,34 +230,34 @@ const checkalter = ref({
     ycAccountAgency: undefined,
   },
   rules: {
-    repaymentType: [{ required: true, message: proxy.pleaseSelect('还款类型'), trigger: "blur" }],
-    repaymentMode: [{ required: true, message: proxy.pleaseSelect('还款渠道'), trigger: "change" }],
-    transferorName: [{ required: true, message: proxy.pleaseInput('对方户名'), trigger: "blur" }],
-    accountNumber: [{ required: true, message: proxy.pleaseInput('对方账号'), trigger: "blur" }],
+    repaymentType: [{ required: true, message: "请选择还款类型！", trigger: "blur" }],
+    repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
+    transferorName: [{ required: true, message: "请输入转账人姓名！", trigger: "blur" }],
+    accountNumber: [{ required: true, message: "请输入转账人账号！", trigger: "blur" }],
     ycAccountAgency: [
-      { required: true, message: proxy.pleaseInput('对方开户机构'), trigger: "blur" },
+      { required: true, message: "请输入对方开户机构！", trigger: "blur" },
     ],
-    alipayAccoun: [{ required: true, message: proxy.pleaseInput('支付宝账号'), trigger: "blur" }],
+    alipayAccoun: [{ required: true, message: "请输入支付宝账号！", trigger: "blur" }],
     orderNo: [
-      { required: true, message: proxy.pleaseInput('账户明细编号-交易流水'), trigger: "blur" },
+      { required: true, message: "请输入交易流水号！", trigger: "blur" },
     ],
     repaymentMoney: [
-      { required: true, message: proxy.pleaseInput('贷方发生额/元(收入)'), trigger: "blur" },
+      { required: true, message: "请输入贷方发生额/元(收入)！", trigger: "blur" },
       {
         pattern: /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/,
-        message: proxy.pleaseInput('正确的格式,可保留两位⼩数'),
+        message: "请输⼊正确的格式,可保留两位⼩数",
       },
     ],
-    repaymentDate: [{ required: true, message:  proxy.pleaseSelect('交易时间'), trigger: "change" }],
+    repaymentDate: [{ required: true, message: "请选择交易时间！", trigger: "change" }],
   },
 });
 const repayOptions = ref([]);
 const mustfield = ref([]); //还款渠道的必填字段
 const subFields = {
   //所有有可能提交的字段
-  对方户名: "transferorName",
-  对方账号: "accountNumber",
-  "账户明细编号-交易流水": "orderNo",
+  转账人姓名: "transferorName",
+  转账人账号: "accountNumber",
+  "交易流水号": "orderNo",
   "贷方发生额/元(收入)": "repaymentMoney",
   交易时间: "repaymentDate",
   对方开户机构: "ycAccountAgency",
@@ -625,16 +277,16 @@ const columns = ref([
   { key: 9, label: `还款渠道`, visible: true },
   { key: 10, label: `还款类型`, visible: true },
   { key: 11, label: `交易时间`, visible: true },
-  { key: 12, label: `对方户名`, visible: true },
-  { key: 13, label: `对方账号`, visible: true },
-  { key: 14, label: `对方开户机构`, visible: true },
-  { key: 15, label: `账户明细编号-交易流水号`, visible: true },
-  { key: 16, label: `处理状态`, visible: true },
-  { key: 17, label: `处理人`, visible: true },
-  { key: 18, label: `处理时间`, visible: true },
-  { key: 19, label: `审核状态`, visible: true },
-  { key: 20, label: `证件类型`, visible: true },
-  { key: 21, label: `资产包名称`, visible: true },
+  { key: 12, label: `转账人姓名`, visible: true },
+  { key: 13, label: `转账人账号`, visible: true },
+  // { key: 14, label: `对方开户机构`, visible: true },
+  { key: 14, label: `交易流水号`, visible: true },
+  { key: 15, label: `处理状态`, visible: true },
+  { key: 16, label: `处理人`, visible: true },
+  { key: 17, label: `处理时间`, visible: true },
+  { key: 18, label: `审核状态`, visible: true },
+  { key: 19, label: `证件类型`, visible: true },
+  { key: 20, label: `资产包名称`, visible: true },
 ]);
 
 //全选类型
@@ -673,12 +325,12 @@ function showPopover(row) {
 }
 
 //不通过取消
-function listCancel(){
+function listCancel() {
   getList(queryParams.value)
 }
 
 //清除查询
-function resetIds(){
+function resetIds() {
   ids.value = [];
   selectedArr.value = []
 }
@@ -735,7 +387,7 @@ function download() {
     req.ids = ids.value;
   } else {
     //搜索结果全选
-    req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
     req.queryParam.pageNum = undefined;
     req.queryParam.pageSize = undefined;
     req.queryParam.allQuery = true;
@@ -901,7 +553,7 @@ function reset() {
 
 //取消
 function cancel() {
-  if(subloading.value) return false;
+  if (subloading.value) return false;
   reset();
   loading.value = false;
   open.value = false;
@@ -1041,7 +693,7 @@ function openDrawer(row) {
         let { data } = res;
         checkalter.value.form = data;
         let formData = JSON.parse(JSON.stringify(row))
-        Object.keys(formData).forEach((key) =>{
+        Object.keys(formData).forEach((key) => {
           res.data[key] = formData[key];
         })
         checkalter.value.form = res.data;
@@ -1107,7 +759,7 @@ watch(caseList, (newval, preval) => {
       // allQuery.value = false;
       nextTick(() => {
         selectTable()
-          .then((res) => {})
+          .then((res) => { })
           .finally(() => {
             allQuery.value = true;
           });
@@ -1177,15 +829,19 @@ defineExpose({
   display: flex;
   height: 30px;
 }
+
 .form-content {
   overflow: hidden;
 }
+
 .h-50 {
   height: 50px;
 }
+
 .h-auto {
   height: auto !important;
 }
+
 .text-flex {
   display: inline-flex;
   align-items: center;
@@ -1193,6 +849,7 @@ defineExpose({
   font-size: 14px;
   font-weight: 500;
 }
+
 .text-flex .text-danger {
   font-weight: 600;
   font-size: 16px;
@@ -1204,6 +861,7 @@ defineExpose({
   align-items: center;
   justify-content: flex-start;
 }
+
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }

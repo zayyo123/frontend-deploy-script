@@ -53,13 +53,6 @@
         <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label" :indeterminate="item.indeterminate"
           :disabled="dataList.length === 0" />
       </el-checkbox-group>
-
-      <!-- <right-toolbar
-        v-model:showSearch="showSearch"
-        :columns="columns"
-        @queryTable="getList"
-        :types="[2, 3]"
-      ></right-toolbar> -->
     </el-row>
 
     <!-- checkedType end -->
@@ -71,11 +64,11 @@
     </el-tabs>
     <!-- tabs End -->
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
-      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right"  />
+      <el-table-column label="交易时间" align="center" sortable="repaymentTime" key="repaymentTime" prop="repaymentTime" width="100"
         show-overflow-tooltip v-if="columns[0].visible" />
-      <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="160"
+      <el-table-column label="贷方发生额/元(收入)" align="center" sortable="repaymentMoney" key="repaymentMoney" prop="repaymentMoney" width="180"
         v-if="columns[1].visible">
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
@@ -131,9 +124,6 @@
 
     <el-dialog title="编辑" v-model="open" width="950px" append-to-body>
       <el-form :model="form" :inline="true" :rules="rules" ref="formRef" label-width="180px">
-<!--        <el-form-item label="转账附言" prop="transferorMessage">
-          <el-input v-model="form.transferorMessage" placeholder="请输入转账附言" style="width: 240px" />
-        </el-form-item>-->
         <el-form-item label="还款金额" prop="repaymentMoney">
           <el-input v-model="form.repaymentMoney" v-inputMoney placeholder="请输入还款金额" style="width: 240px" />
         </el-form-item>
@@ -141,22 +131,6 @@
           <el-date-picker v-model="form.repaymentTime" value-format="YYYY-MM-DD" type="date"
             placeholder="请选择交易时间" style="width: 240px" />
         </el-form-item>
-<!--        <el-form-item label="记账日期" prop="registerTime">
-          <el-date-picker v-model="form.registerTime" value-format="YYYY-MM-DD hh:mm:ss" type="date" placeholder="请选择记账日期"
-            style="width: 240px" />
-        </el-form-item>-->
-<!--        <el-form-item label="还款渠道" prop="repaymentMode">
-          <el-select v-model="form.repaymentMode" placeholder="请输入或选择还款渠道" clearable filterable :reserve-keyword="false"
-            :loading="selectloading" @visible-change="getrepaymentMode" style="width: 240px">
-            <el-option v-for="item in repaymentOptions" :key="item.info" :label="item.info" :value="item.info" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="还款状态" prop="repaymentType">
-          <el-select v-model="form.repaymentType" placeholder="请选择还款状态" clearable style="width: 240px">
-            <el-option value="结清还款" label="结清还款" />
-            <el-option value="部分还款" label="部分还款" />
-          </el-select>
-        </el-form-item>-->
         <el-form-item label="转账人账号" prop="bankCardNumber">
           <el-input v-model="form.bankCardNumber" placeholder="请输入转账人账号" clearable style="width: 240px" />
         </el-form-item>
@@ -504,8 +478,6 @@ watch(selectedArr, (newval) => {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -514,9 +486,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < dataList.value.length;
   }
 }
 
@@ -606,6 +575,14 @@ function submit() {
     .finally(() => {
       subloading.value = false;
     });
+}
+// 排序
+function handleSortChange({ prop, order }) {
+ const orders = {  repaymentTime:1,  repaymentMoney:2, }
+ const orderBy= orders[prop]
+ const sortOrder= proxy.orders[order]
+ queryParams.value = {...queryParams.value,orderBy,sortOrder}
+ getList()
 }
 </script>
 

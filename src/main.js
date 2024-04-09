@@ -51,7 +51,10 @@ import myEditor from "@/components/myEditor";
 import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
 import divisionalLoad from "@/components/divisionalLoad";
+// 本页选中
+import selectedPage from "@/components/selectedPage";
 import { handleSelectedAll, handleSelected } from './utils/tool'
+import { orders } from './utils/enum'
 
 const app = createApp(App)
 
@@ -77,6 +80,7 @@ app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
 app.config.globalProperties.numFilter = numFilter
 app.config.globalProperties.formatAmountWithComma = formatAmountWithComma
+app.config.globalProperties.orders = orders
 
 
 // 全局组件挂载
@@ -89,6 +93,7 @@ app.component('Tooltip', Tooltip)
 app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
+app.component('selectedPage', selectedPage)
 
 app.use(router)
 app.use(store)

@@ -130,19 +130,19 @@
           <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
         </el-row>
 
-        <el-table v-loading="loading" :data="dataList">
-          <el-table-column label="导入批次号" prop="batchNum" key="batchNum" align="center" :width="180"
+        <el-table v-loading="loading" :data="dataList" @sort-change="handleSortChange">
+          <el-table-column label="导入批次号" prop="batchNum" key="batchNum" align="center" :width="200"
             v-if="columns[0].visible" />
           <el-table-column label="资产包名称" prop="packageName" key="packageName" align="center" width="110px"
             v-if="columns[1].visible" />
           <el-table-column label="债权准入日期" prop="creditorAccessDate" key="creditorAccessDate" align="center" width="110px"
             v-if="columns[2].visible" />
-          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" >
+          <el-table-column label="案件量" prop="caseNumber" width="110px" sortable="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" >
             <template #default="{ row }">
               {{ proxy.formatAmountWithComma(row.caseNumber || 0) }}
             </template>
           </el-table-column>
-          <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" key="entrustMoneyTotal" align="center" width="120px"
+          <el-table-column label="债权总金额（元）" sortable="entrustMoneyTotal" prop="entrustMoneyTotal" key="entrustMoneyTotal" align="center" width="160px"
             v-if="columns[4].visible">
             <template #default="{ row }">
               {{ numFilter(row.entrustMoneyTotal || 0) }}
@@ -335,7 +335,6 @@ const selectedProduct = ref({
 
 //列显示/隐藏
 const columns = ref([
-  // { key: 0, label: `ID`, visible: true },
   { key: 0, label: `导入批次号`, visible: true },
   { key: 1, label: `资产包名称`, visible: true },
   { key: 2, label: `债权准入日期`, visible: true },
@@ -353,6 +352,20 @@ const columns = ref([
   { key: 14, label: `状态`, visible: true },
 ]);
 
+//获取列表
+function getList() {
+  loading.value = true;
+  assetList(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+  geStatistics();
+}
 //获取资产包
 function getPackList() {
   getPackName().then(res => {
@@ -360,14 +373,6 @@ function getPackList() {
   })
 }
 getPackList();
-
-//切换资产包
-function changePackageName() {
-  queryParams.value.packageNameArr = packageNameArr.value?.toString()
-}
-
-
-
 //获取下拉树
 function getTreeselect() {
   assetOwnerTree().then((res) => {
@@ -393,6 +398,23 @@ function getTreeselect() {
       }
     });
   });
+}
+
+//切换资产包
+function changePackageName() {
+  queryParams.value.packageNameArr = packageNameArr.value?.toString()
+}
+
+// 排序
+function handleSortChange({prop,order}) {
+  const orders = {
+    caseNumber:1,
+    entrustMoneyTotal:2,
+  }
+  const orderBy = orders[prop]
+  const sortOrder = proxy.orders[order]
+  queryParams.value={...queryParams.value,orderBy,sortOrder}
+  getList()
 }
 
 /** 通过条件过滤节点  */
@@ -444,20 +466,6 @@ watch(assetsName, (val) => {
   proxy.$refs["assetsTreeRef"].filter(val);
 });
 
-//获取列表
-function getList() {
-  loading.value = true;
-  assetList(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-  geStatistics();
-}
 onMounted(() => {
   getTreeselect();
 });

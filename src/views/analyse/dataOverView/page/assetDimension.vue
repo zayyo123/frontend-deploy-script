@@ -80,28 +80,32 @@
         label="初始本金规模"
         prop="initialPrincipal"
         key="initialPrincipal"
-        align="center"
+        align="center" 
+        selectable="initialPrincipal"
       >
       </el-table-column>
       <el-table-column
         label="初始债权"
         prop="initialDebt"
         key="initialDebt"
-        align="center"
+        align="center" 
+        selectable="initialDebt"
       >
       </el-table-column>
       <el-table-column
         label="回收金额"
         prop="recoveryAmount"
         key="recoveryAmount"
-        align="center"
+        align="center" 
+        selectable="recoveryAmount"
       >
       </el-table-column>
       <el-table-column
         label="回收率"
         prop="recoveryRate"
         key="recoveryRate"
-        align="center"
+        align="center" 
+        selectable="recoveryRate"
       >
         <template #default="{ row }">
           {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
@@ -128,7 +132,7 @@
           {{ row.recyclingCycle ? row.recyclingCycle : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收进度" align="center" :width="250">
+      <el-table-column label="回收进度" align="center" selectable="recyclingProgress" prop="recyclingProgress" key="recyclingProgress" :width="250">
         <template #default="{ row }">
           <div class="recoery-box">
             <div class="recoery-back">

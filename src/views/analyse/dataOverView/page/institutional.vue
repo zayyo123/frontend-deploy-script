@@ -82,6 +82,7 @@
         align="center"
         key="commissionAmount"
         prop="commissionAmount"
+        sortable="commissionAmount"
       >
       </el-table-column>
       <el-table-column
@@ -89,6 +90,7 @@
         prop="commissionHouseholds"
         key="commissionHouseholds"
         align="center"
+        sortable="commissionHouseholds"
       >
       </el-table-column>
       <el-table-column
@@ -96,6 +98,7 @@
         prop="seatsNumber"
         key="seatsNumber"
         align="center"
+        sortable="seatsNumber"
       >
       </el-table-column>
       <el-table-column
@@ -103,6 +106,7 @@
         prop="recordedAmount"
         key="recordedAmount"
         align="center"
+        sortable="recordedAmount"
       >
       </el-table-column>
       <el-table-column
@@ -110,6 +114,7 @@
         prop="recordedNumber"
         key="recordedNumber"
         align="center"
+        sortable="recordedNumber"
       >
       </el-table-column>
       <el-table-column
@@ -117,6 +122,7 @@
         prop="recoveryRate"
         key="recoveryRate"
         align="center"
+        sortable="recoveryRate"
       >
         <template #default="{ row }">
           {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
@@ -127,6 +133,7 @@
         prop="settlementAmount"
         key="settlementAmount"
         align="center"
+        sortable="settlementAmount"
       >
         <template #default="{ row }">
           {{ row.settlementAmount ? row.settlementAmount : "--" }}
@@ -137,6 +144,7 @@
         prop="monthReminderQuantity"
         key="monthReminderQuantity"
         align="center"
+        sortable="monthReminderQuantity"
       >
       </el-table-column>
       <el-table-column
@@ -144,6 +152,7 @@
         prop="caseVolume"
         key="caseVolume"
         align="center"
+        sortable="caseVolume"
       >
       </el-table-column>
       <el-table-column
@@ -151,6 +160,7 @@
         prop="reminderTotal"
         key="reminderTotal"
         align="center"
+        sortable="reminderTotal"
       >
       </el-table-column>
     </el-table>

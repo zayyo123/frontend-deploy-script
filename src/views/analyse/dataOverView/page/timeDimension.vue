@@ -90,6 +90,7 @@
         prop="residualDebt"
         key="residualDebt"
         align="center"
+        sortable="residualDebt"
       >
       </el-table-column>
       <el-table-column
@@ -97,6 +98,7 @@
         prop="recoveryAmount"
         key="recoveryAmount"
         align="center"
+        sortable="recoveryAmount"
       >
       </el-table-column>
       <el-table-column
@@ -104,6 +106,7 @@
         prop="recoveryRateMonth"
         key="recoveryRateMonth"
         align="center"
+        sortable="recoveryRateMonth"
       >
         <template #default="{ row }">
           {{ row.recoveryRateMonth ? `${row.recoveryRateMonth}%` : "0%" }}
@@ -114,6 +117,7 @@
         prop="recoveryRateCumulative"
         key="recoveryRateCumulative"
         align="center"
+        sortable="recoveryRateCumulative"
       >
         <template #default="{ row }">
           {{

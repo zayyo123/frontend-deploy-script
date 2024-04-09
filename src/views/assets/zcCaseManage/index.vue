@@ -300,7 +300,8 @@
             align="center"
             key="overdueStart"
             prop="overdueStart"
-            width="100px"
+            width="160px"
+            sortable="overdueStart"
             v-if="columns[15].visible"
           />
           <el-table-column
@@ -309,7 +310,7 @@
             key="overdueDays"
             prop="overdueDays"
             sortable="overdueDays"
-            width="100px"
+            width="140px"
             v-if="columns[16].visible"
           />
         </el-table>
@@ -473,24 +474,14 @@ const filterNode = (value, data) => {
 
 // 排序
 function sortChange({ prop, order }) {
-  let orderBy = undefined;
-  switch (prop) {
-    case "entrustMoney":
-      orderBy = 1;
-      break;
-    case "remainingDue":
-      orderBy = 4;
-      break;
-    case "syYhPrincipal":
-      orderBy = 5;
-      break;
-    case "overdueDays":
-      orderBy = 3;
-      break;
-
-    default:
-      break;
+  const orders={
+    entrustMoney:1,
+    remainingDue:4,
+    syYhPrincipal:5,
+    overdueDays:3,
+    overdueStart:6,
   }
+  let orderBy = orders[prop];
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
   getList();

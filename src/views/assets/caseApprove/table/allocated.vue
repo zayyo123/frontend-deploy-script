@@ -87,14 +87,14 @@
       <el-tab-pane label="全部" name="全部"></el-tab-pane>
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @sort-change="handleSortChange" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible"></el-table-column>
       <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay"
         :formatter="allocationWayFor" v-if="columns[1].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="110"
         v-if="columns[2].visible" />
-      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="90"
+      <el-table-column label="分配案件量" align="center" sortable="caseQuantity" key="caseQuantity" prop="caseQuantity" width="130"
         v-if="columns[3].visible">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
@@ -107,7 +107,7 @@
             }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="90"
+      <el-table-column label="委托总金额" align="center" sortable="totalAmount" key="totalAmount" prop="totalAmount" width="130"
         v-if="columns[5].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
@@ -502,28 +502,28 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
   selectedArr.value = selection;
-
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < caseList.value.length;
   }
+}
+
+// 排序
+function handleSortChange({prop,order}) {
+  const orders = {caseQuantity:1, totalAmount:2}
+  const orderBy = orders[prop]
+  const sortOrder = proxy.orders[order]
+  queryParams.value = {...queryParams.value,orderBy,sortOrder}
+  getList()
 }
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案

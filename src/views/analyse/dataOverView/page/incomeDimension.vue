@@ -80,6 +80,7 @@
         prop="settlementAmount"
         key="settlementAmount"
         align="center"
+        sortable="settlementAmount"
       >
         <template #default="{ row }">
           {{ row.settlementAmount ? row.settlementAmount : "--" }}
@@ -90,6 +91,7 @@
         prop="recoveryAmount"
         key="recoveryAmount"
         align="center"
+        sortable="recoveryAmount"
       >
       </el-table-column>
       <el-table-column

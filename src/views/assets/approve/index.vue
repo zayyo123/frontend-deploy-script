@@ -1,5 +1,19 @@
 <template>
   <div class="app-container">
+    <!-- <el-radio-group v-model="radioType" @change="radioTypeChange"> -->
+    <!-- <el-radio-button label="0" name="0" v-hasPermi="['assets:caseApprove:replyApprove']">回款审批</el-radio-button> -->
+    <!-- <el-radio-button label="1" name="1" v-hasPermi="['assets:caseApprove:reduceApprove']">减免审批</el-radio-button>
+      <el-radio-button label="2" name="2" v-hasPermi="['assets:caseApprove:stayApprove']">分期审批</el-radio-button>
+      <el-radio-button label="3" name="3" v-hasPermi="['assets:caseApprove:keepApprove']">留案审批</el-radio-button>
+      <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']">停催审批</el-radio-button>
+      <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
+      <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
+      <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button> -->
+    <!-- </el-radio-group> -->
+    <!-- 未案审批 -->
+    <!-- <allocatedVue v-if="radioType === '6'" /> -->
+    <!-- 资料调取 -->
+    <!-- <dataRetrievalVue v-else-if="radioType === '7'" ref="dataRetrievalRef" /> -->
     <div>
       <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
         :inline="true" label-width="82px">
@@ -64,6 +78,22 @@
 
       <!-- 回款审批 -->
       <paymentVue v-if="radioType === '0'" :query="queryParams" ref="paymentRef" v-model:total="total" />
+
+      <!-- 减免审批 -->
+      <!-- <reductionVue v-else-if="radioType === '1'" :query="queryParams" ref="reductionRef" v-model:total="total" /> -->
+
+      <!-- 分期审批 -->
+      <!-- <stagesVue v-else-if="radioType === '2'" :query="queryParams" ref="stagesRef" v-model:total="total" /> -->
+
+      <!-- 留案审批 -->
+      <!-- <stayVue v-else-if="radioType === '3'" :query="queryParams" ref="stayRef" v-model:total="total" /> -->
+
+      <!-- 停催审批 -->
+      <!-- <stopUrgeVue v-else-if="radioType === '4'" :query="queryParams" ref="stopUrgeRef" v-model:total="total" /> -->
+
+      <!-- 退案审批 -->
+      <!-- <backcaseVue v-else-if="radioType === '5'" :query="queryParams" ref="backcaseRef" v-model:total="total" /> -->
+
       <pagination v-show="total > 0 && radioType !== '7'" :total="total" v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
@@ -72,6 +102,14 @@
 
 <script setup name="CaseApprove">
 import paymentVue from "./table/payment.vue";
+// import reductionVue from "./table/reduction.vue";
+// import stagesVue from "./table/stages.vue";
+// import stayVue from "./table/stay.vue";
+// import stopUrgeVue from "./table/stopUrge.vue";
+// import backcaseVue from "./table/backcase.vue";
+// import allocatedVue from "./table/allocated.vue";
+// import dataRetrievalVue from "./table/dataRetrieval.vue";
+
 import { getBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -111,23 +149,6 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
-
-//获取列表
-function getList() {
-  let refstr = refArr[radioType.value];
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  req.examineState = queryParams.value.examineState.length
-    ? String(queryParams.value.examineState)
-    : undefined;
-  proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
-}
-onMounted(() => {
-  if (route.query.type) {
-    radioType.value = route.query.type;
-  } else {
-    getList();
-  }
-});
 
 //检测权限
 function checkPower() {
@@ -179,6 +200,23 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
+
+//获取列表
+function getList() {
+  let refstr = refArr[radioType.value];
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  req.examineState = queryParams.value.examineState.length
+    ? String(queryParams.value.examineState)
+    : undefined;
+  proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
+}
+onMounted(() => {
+  if (route.query.type) {
+    radioType.value = route.query.type;
+  } else {
+    getList();
+  }
+});
 
 //获取批次号
 function BatchList(val) {

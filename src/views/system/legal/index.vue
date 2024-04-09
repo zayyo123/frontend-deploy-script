@@ -15,6 +15,7 @@
             <el-tab-pane label="合规宣导" name="4" v-if="checkPermi(['system:legal:rules'])"></el-tab-pane>
             <el-tab-pane label="实名认证" name="5" v-if="checkPermi(['system:legal:name'])"></el-tab-pane>
             <el-tab-pane label="安全验证" name="6" v-if="checkPermi(['system:legal:safety'])"></el-tab-pane>
+            <el-tab-pane label="资料链接有效期" name="7" v-if="checkPermi(['system:legal:dataLinkExpirationDate'])"></el-tab-pane>
           </el-tabs>
         </div>
       </el-col>
@@ -27,19 +28,21 @@
         <propagate v-else-if="tabActive == 4" />
         <realname v-else-if="tabActive == 5" />
         <safetyCheck v-else-if="tabActive == 6" />
+        <dataLinkExpirationDate v-else-if="tabActive == 7" />
       </el-col>
     </el-row>
   </div>
 </template>
 
 <script setup name="Legal">
-import infoSafe from "./page/infoSafe.vue";
-import watermark from "./page/watermark.vue";
-import pageLimit from "./page/pageLimit.vue";
-import labelVue from "./page/label.vue";
+import infoSafe from "./page/infoSafe";
+import watermark from "./page/watermark";
+import pageLimit from "./page/pageLimit";
+import labelVue from "./page/label";
 import propagate from "./page/propagate";
-import realname from "./page/realname.vue";
-import safetyCheck from "./page/safetyCheck.vue";
+import realname from "./page/realname";
+import safetyCheck from "./page/safetyCheck";
+import dataLinkExpirationDate from "./page/dataLinkExpirationDate";
 import { checkPermi } from "@/utils/permission";
 const { proxy } = getCurrentInstance();
 

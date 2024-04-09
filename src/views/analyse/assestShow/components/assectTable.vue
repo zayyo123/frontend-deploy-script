@@ -11,14 +11,19 @@
         align="center"
         key="sort"
         prop="sort"
+        sortable="sort"
         :show-overflow-tooltip="true"
-      >
+      >   
+  
+ 
       </el-table-column>
       <el-table-column
         label="区间"
         align="center"
         key="section"
+        sortable="section"
         prop="section"
+        
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -26,6 +31,7 @@
         align="center"
         key="quantity"
         prop="quantity"
+        sortable="quantity"
         :show-overflow-tooltip="true"
       >
         <template #default="{ row }">
@@ -37,6 +43,7 @@
         prop="totalAmount"
         key="totalAmount"
         align="center"
+        sortable="totalAmount"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
@@ -47,6 +54,7 @@
         prop="recoveredAmount"
         key="recoveredAmount"
         align="center"
+        sortable="recoveredAmount"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.recoveredAmount || 0) }}
@@ -57,6 +65,7 @@
         align="center"
         key="recoveryRatio"
         prop="recoveryRatio"
+        sortable="recoveryRatio"
         :show-overflow-tooltip="true"
       >
       <template #default="{ row  }">
@@ -68,6 +77,7 @@
         align="center"
         key="proportionCases"
         prop="proportionCases"
+        sortable="proportionCases"
         :show-overflow-tooltip="true"
       >
         <template #default="{ row  }">

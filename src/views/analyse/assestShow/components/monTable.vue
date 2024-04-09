@@ -10,6 +10,7 @@
         align="center"
         key="sort"
         prop="sort"
+        sortable="sort"
         :show-overflow-tooltip="true"
       >
       </el-table-column>
@@ -18,6 +19,7 @@
         align="center"
         key="section"
         prop="section"
+        sortable="section"
         :show-overflow-tooltip="true"
       />
       <el-table-column
@@ -25,6 +27,7 @@
         align="center"
         key="quantity"
         prop="quantity"
+        sortable="quantity"
         :show-overflow-tooltip="true"
       >
         <template #default="{ row }">
@@ -36,6 +39,7 @@
         prop="totalAmount"
         key="totalAmount"
         align="center"
+        sortable="totalAmount"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
@@ -46,6 +50,7 @@
         prop="recoveredAmount"
         key="recoveredAmount"
         align="center"
+        sortable="recoveredAmount"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.recoveredAmount || 0) }}
@@ -55,6 +60,7 @@
         label="回收比"
         align="center"
         key="recoveryRatio"
+        sortable="section"
         prop="recoveryRatio"
         :show-overflow-tooltip="true"
       >
@@ -66,6 +72,7 @@
         label="案件占比"
         align="center"
         key="proportionCases"
+        sortable="proportionCases"
         prop="proportionCases"
         :show-overflow-tooltip="true"
       >
