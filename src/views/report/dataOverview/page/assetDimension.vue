@@ -64,7 +64,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
       <el-table-column
         label="资产批次号"
-        :width="180"
+        :width="200"
         align="center"
         key="assetBatch"
         prop="assetBatch"

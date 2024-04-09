@@ -82,9 +82,7 @@
         </el-row>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
-        <el-select v-model="queryParams.entrustingCaseBatchNum" multiple collapse-tags collapse-tags-tooltip clearable style="width: 240px" placeholder="请选择委案批次号">
-          <el-option />
-        </el-select>
+        <el-input v-model="queryParams.entrustingCaseBatchNum" clearable style="width: 240px" placeholder="请输入委案批次号" />
       </el-form-item>
       <el-form-item label="委案日期">
         <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
@@ -109,8 +107,6 @@
       <el-button v-if="checkPermi(['case:manage:recovery'])" plain :disabled="single"
         @click="opendialog({ type: 0 })">回收案件
       </el-button>
-      <!-- <el-button v-hasPermi="['case:manage:return']" plain :disabled="single" type="primary"
-        @click="opendialog({ type: 1 })">退案</el-button> -->
       <el-button v-hasPermi="['case:manage:stay']" plain :disabled="single" type="success"
         @click="opendialog({ type: 2 })">留案</el-button>
       <el-button v-hasPermi="['case:manage:stop']" plain :disabled="single" type="info"
@@ -229,22 +225,22 @@
       <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[2].visible" />
-      <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr"
+      <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="110px"
         v-if="columns[3].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
         :formatter="settlementStatusFor" v-if="columns[4].visible" />
-      <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr"
+      <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr" width="130px"
         v-if="columns[5].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[6].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
         :show-overflow-tooltip="true" />
-      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
+      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="200px"
         v-if="columns[8].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
         v-if="columns[9].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        v-if="columns[10].visible" width="150px" />
+        v-if="columns[10].visible" width="180px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[11].visible" :show-overflow-tooltip="true" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
@@ -300,8 +296,8 @@
           {{ numFilter(row.clientResidualPrincipal || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays"
-        sortable="clientOverdueDays" width="100px" v-if="columns[18].visible" />
+      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays" 
+        sortable="clientOverdueDays" width="150px" v-if="columns[18].visible" />
       <el-table-column label="剩余应还债权总额" align="center" key="remainingDue" prop="remainingDue" sortable="remainingDue"
         width="190px" v-if="columns[19].visible">
         <template #header>
@@ -341,7 +337,7 @@
         </template>
       </el-table-column>
       <el-table-column label="账期" align="center" sortable="accountPeriod" key="accountPeriod" prop="accountPeriod" v-if="columns[21].visible" />
-      <el-table-column label="跟进状态" align="center" sortable="followUpState" key="followUpState" prop="followUpState"
+      <el-table-column label="跟进状态" align="center" sortable="followUpState" key="followUpState" prop="followUpState" width="110px"
         v-if="columns[22].visible" />
       <el-table-column label="结清时间" align="center" key="clearDate" prop="clearDate" :width="180"
         v-if="columns[23].visible" />

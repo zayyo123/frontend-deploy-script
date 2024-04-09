@@ -66,6 +66,7 @@ export default defineConfig(({ mode, command }) => {
       proxy: {
         '/dev-api': {
           target: 'https://assest.amcmj.com/prod-api/', // 测试环境
+          // target: 'http://192.168.18.99:8080/', // 测试环境
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, '')
         }

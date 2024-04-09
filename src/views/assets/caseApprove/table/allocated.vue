@@ -92,7 +92,7 @@
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible"></el-table-column>
       <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay"
         :formatter="allocationWayFor" v-if="columns[1].visible" />
-      <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="110"
+      <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="180"
         v-if="columns[2].visible" />
       <el-table-column label="分配案件量" align="center" sortable="caseQuantity" key="caseQuantity" prop="caseQuantity" width="130"
         v-if="columns[3].visible">
@@ -116,15 +116,15 @@
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
       row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[6].visible" />
       <el-table-column label="公司类型" align="center" key="category" prop="category" v-if="columns[7].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[8].visible" />
+      <el-table-column label="机构名称" align="center" key="cname" width="120px" prop="cname" v-if="columns[8].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[9].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[10].visible" />
       <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[11].visible" />
-      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="100"
+      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[12].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
         v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="state" prop="state" v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
