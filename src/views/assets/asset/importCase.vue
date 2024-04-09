@@ -134,9 +134,6 @@
                     </el-button>
                   </div>
                 </template>
-                <!-- <template #file="UploadFile">
-              {{ UploadFile.name }} | {{ UploadFile.percentage }}
-            </template> -->
               </el-upload>
             </el-form-item>
           </el-col>
@@ -174,25 +171,6 @@
           <el-form-item label="导入案件信息">
             【{{ product.ownerName }}】--{{ product.productName }}
           </el-form-item>
-          <!-- <el-form-item label="计息方式" prop="entrustMoneySetupId">
-            <el-select
-              v-model="form1.entrustMoneySetupId"
-              placeholder="请选择"
-              clearable
-              filterable
-              :reserve-keyword="false"
-              :disabled="isedit"
-              style="width: 240px"
-            >
-              <el-option
-                v-for="item in entrustFormulas"
-                :key="item.code"
-                :label="item.info"
-                :value="item.code"
-              ></el-option>
-            </el-select>
-            （非必填）
-          </el-form-item> -->
            <el-form-item label="还款冲减顺序设置" prop="offsetOrders" required>
             <el-select
               v-model="form1.offsetOrders[0]"
@@ -415,44 +393,6 @@ const data = reactive({
       { required: true, message: "请输入导入批次号", trigger: "blur" },
     ],
     fileUrl: [{ required: true, message: "请上传案件文件！", trigger: "blur" }],
-    // acquisitionCosts: [
-    //   { required: true, message: "请输入收购成本", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // targetAmount: [
-    //   { required: true, message: "请输入回款目标金额", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // period: [
-    //   { required: true, message: "请选择回款目标周期", trigger: "blur" },
-    // ],
-    // rate: [
-    //   { required: true, message: "请输入费率", trigger: "blur" },
-    //   {
-    //     pattern: /^[0-9]([0-9])?(\.[0-9]{1,2})?$|100$/,
-    //     message: "请输入 1 ~ 100 之内，小数点后面只能输入两位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // expectedRevenue: [
-    //   { required: true, message: "请输入预期收益", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // acquisitionDate: [
-    //   { required: true, message: "请选择收购日期", trigger: "change" },
-    // ],
     closingDate: [
       { required: true, message: "请选择交割日期", trigger: "change" },
     ],
@@ -462,15 +402,6 @@ const data = reactive({
     accountId: [
       { required: true, message: "请选择回款开户账号", trigger: "change" },
     ],
-    // signingDate: [
-    //   { required: true, message: "请选择签订日", trigger: "change" },
-    // ],
-    // protocolNumber: [
-    //   { required: true, message: "请输入协议编号", trigger: "change" },
-    // ],
-    // protocol: [
-    //   { required: true, message: "请输入协议名称", trigger: "change" },
-    // ],
   },
   form1: {
     entrustMoneySetupId: undefined,
@@ -783,10 +714,6 @@ const toBack = () => {
 
   .step-icon.loading {
     background-color: #ffffff;
-    // .is-loading{
-    //     font-size:34px;
-    //     color: #3CC556;
-    // }
     width: 150px;
     height: 150px;
   }

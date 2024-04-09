@@ -35,14 +35,10 @@
             </el-form-item>
         </el-form>
         <div class="operation-area mb20">
-            <!-- <el-button type="primary">人工推送</el-button> -->
-            <!-- <el-button type="primary">导出</el-button> -->
             <right-toolbar :columns="columns" @queryTable="getList" :types="[2, 3]"></right-toolbar>
         </div>
         <div class="table-area">
-            <!--   @selection-change="handleSelectionChange" -->
             <el-table v-loading="loading" lazy ref="multipleTableRef" :data="dataList">
-                <!-- <el-table-column type="selection" width="30" align="right" /> -->
                 <el-table-column show-overflow-tooltip v-if="columns[0].visible" width="100" align="center" label="案件ID"
                     prop="caseId" />
                 <el-table-column show-overflow-tooltip v-if="columns[1].visible" align="center" label="借款人"
@@ -77,7 +73,6 @@ import { formatTime } from '@/utils/common';
 import { getCreditInvestigationList, getReqUrlList } from '@/api/creditInvestigation/creditReport';
 import detailDialog from './dialog/detail';
 const { proxy } = getCurrentInstance()
-const rangfiles = ["reqTime"];
 const data = reactive({
     queryParams: {
         pageNum: 1,
@@ -92,7 +87,6 @@ const data = reactive({
 })
 const dataList = ref([])
 const reqOption = ref([])// 请求接口下拉
-const ids = ref([])
 const total = ref(0)
 const columns = ref([
     { key: 0, label: '案件ID', visible: true },
@@ -129,10 +123,6 @@ function getReqOption() {
     })
 }
 
-// 表格选择数据
-function handleSelectionChange(selection) {
-    ids.value = selection.map(item => item.id)
-}
 //搜索
 function handleQuery() {
     queryParams.value.pageNum = 1;

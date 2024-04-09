@@ -275,7 +275,6 @@
               >下载</el-button
             >
           </div>
-          <!-- <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:play']" link @click="playAudio(scope.row.recordUrl)">播放</el-button> -->
         </template>
       </el-table-column>
     </el-table>

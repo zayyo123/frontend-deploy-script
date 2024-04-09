@@ -1,19 +1,5 @@
 <template>
   <div class="app-container">
-    <!-- <el-radio-group v-model="radioType" @change="radioTypeChange"> -->
-    <!-- <el-radio-button label="0" name="0" v-hasPermi="['assets:caseApprove:replyApprove']">回款审批</el-radio-button> -->
-    <!-- <el-radio-button label="1" name="1" v-hasPermi="['assets:caseApprove:reduceApprove']">减免审批</el-radio-button>
-      <el-radio-button label="2" name="2" v-hasPermi="['assets:caseApprove:stayApprove']">分期审批</el-radio-button>
-      <el-radio-button label="3" name="3" v-hasPermi="['assets:caseApprove:keepApprove']">留案审批</el-radio-button>
-      <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']">停催审批</el-radio-button>
-      <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
-      <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
-      <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button> -->
-    <!-- </el-radio-group> -->
-    <!-- 未案审批 -->
-    <!-- <allocatedVue v-if="radioType === '6'" /> -->
-    <!-- 资料调取 -->
-    <!-- <dataRetrievalVue v-else-if="radioType === '7'" ref="dataRetrievalRef" /> -->
     <div>
       <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
         :inline="true" label-width="82px">

@@ -11,10 +11,6 @@
     <el-table-column label="材料信息" prop="remarks" width="150px" key="remarks" align="center">
          <template #default="scope">
         <div v-for="(item,index) in JSON?.parse(scope.row?.mediateContent)" :key="index">
-          <!-- <div v-if="item.type == 'file'">
-            <span>{{item.key}}:</span>
-            <span style="text-blue ml10" @click="downloadFile(item.fileUrl,item.value)">{{item.value}}</span>
-          </div> -->
           <div>
             <span>{{item.fieldName}}:</span>
             <span class="ml10">{{item[item.receiveParam]}}</span>

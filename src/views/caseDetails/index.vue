@@ -78,8 +78,6 @@
         <div class="warp">
           <div class="case-title mb20">
             <div class="stamp">
-              <!-- <el-icon color="#ed5565" class="icon-flag"><flag /></el-icon>
-              <span class="ml5" style="color: #ed5565">红色标签</span> -->
               <caseLabel
                 v-if="caseInfoData.infoBase && caseInfoData.infoBase.labelAsset"
                 :code="caseInfoData.infoBase.labelAsset"

@@ -319,12 +319,6 @@ function rateSettingMin(index, $event) {
     proxy.$modal.msgWarning("不能输入--");
     return false;
   }
-  // 判断输入的值是否大于 0
-  // if (+$event.target.value < 0) {
-  //   proxy.$modal.msgWarning("请输入账期区间时请输入 0 或正整数");
-  //   period[index].accountStart = undefined;
-  //   return false;
-  // }
   if ( period[index].accountEnd && +period[index].accountStart > +period[index].accountEnd ) {
     period[index].accountStart = undefined;
     proxy.$modal.msgWarning("同区间，前面的值必须小于后面的值");
@@ -404,13 +398,6 @@ function rateSettingMax(index, $event) {
     period[index].accountEnd = undefined;
     return false;
   }
-  // // 判断输入的值是否大于 0
-  // if (+$event.target.value < 0) {
-  //   proxy.$modal.msgWarning("请输入账期区间时请输入 0 或正整数");
-  //   period[index].accountEnd = undefined;
-  //   return false;
-  // }
-
   if (index == 0 && period[index].accountStart == undefined) {
     proxy.$modal.msgWarning("请输入前面的值");
     period[index].accountEnd = undefined;
@@ -506,23 +493,6 @@ function handleSateSetting(index, e) {
     proxy.$refs[`rateRef${index}`].focus();
     return false;
   }
-  // if (value.indexOf(".") > -1 && value.split(".")[1].length > 2) {
-  //   proxy.$modal.msgWarning("小数点保留两位");
-  //   period[index].rate = undefined;
-  //   proxy.$refs[`rateRef${index}`].focus();
-  //   return false;
-  // }
-  // const sum = settingForm.value.rateSettingPojos.reduce(
-  //   (sum, item) => (sum += +(item.rate || 0)),
-  //   0
-  // );
-  // if (sum > 100) {
-  //   proxy.$modal.msgWarning("费率总和不能超过100，请输入在100以内");
-  //   proxy.$refs[`rateRef${index}`].focus();
-  //   settingForm.value.rateSettingPojos[index].rate = undefined;
-  // } else {
-  //   settingForm.value.rateSettingPojos[index].rate = value;
-  // }
 }
 
 // 添加/修改转让方提交按钮
@@ -594,11 +564,6 @@ function submitForm() {
         flag = true;
       }
 
-      // const sum = period.reduce((total, item) => (total += +item.rate || 0), 0);
-      // if (sum > 100) {
-      //   proxy.$modal.msgWarning("费率总和不能超过100，请输入在100以内");
-      //   flag = sum > 100;
-      // }
       if (flag) {
         console.log(flag);
         return false;

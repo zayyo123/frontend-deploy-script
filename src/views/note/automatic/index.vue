@@ -30,20 +30,6 @@
         :width="120"
       />
       <el-table-column label="短信模板" align="left" key="smsTemplateContent" prop="smsTemplateContent" :width="690">
-        <!-- <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width: 300px">{{ scope.row.smsTemplateContent }}</p>
-            </template>
-            <div>
-              <span>{{
-                scope.row.smsTemplateContent?.length > 50
-                  ? `${scope.row.smsTemplateContent?.substring(0, 50)}...`
-                  : scope.row.smsTemplateContent
-              }}</span>
-            </div>
-          </el-tooltip>
-        </template> -->
       </el-table-column>
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
         :show-overflow-tooltip="true" />
@@ -165,7 +151,6 @@ function stateChange(row) {
     })
     .catch(() => {
       getList();
-      //   row.state = row.state === "0" ? "1" : "0";
     });
 }
 

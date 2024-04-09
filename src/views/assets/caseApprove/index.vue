@@ -25,12 +25,6 @@
       <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']"
         >资料申请审批</el-radio-button
       >
-      <!-- <el-radio-button
-        label="8"
-        name="8"
-        v-hasPermi="['assets:caseApprove:clearanceCertificate']"
-        >结清证明审批</el-radio-button
-      > -->
     </el-radio-group>
 
     <!-- 回款审批 -->
@@ -62,6 +56,7 @@
             oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
             placeholder="请输入案件ID"
             clearable
+            type="textarea"
             style="width: 240px"
             @keyup.enter="handleQuery"
           />
@@ -71,6 +66,7 @@
             v-model="queryParams.clientName"
             placeholder="请输入姓名"
             clearable
+            type="textarea"
             style="width: 240px"
             @keyup.enter="handleQuery"
           />
@@ -80,6 +76,7 @@
             v-model="queryParams.clientIdcard"
             placeholder="请输入证件号码"
             clearable
+            type="textarea"
             style="width: 240px"
             @keyup.enter="handleQuery"
           />
@@ -90,6 +87,7 @@
             placeholder="请输入或选择批次号"
             clearable
             filterable
+            type="textarea"
             :reserve-keyword="false"
             @visible-change="BatchList"
             :loading="selectLoading"
@@ -319,7 +317,7 @@ function checkPower() {
     radioType.value = undefined;
   }
 }
-// checkPower()
+checkPower()
 
 //获取资产包
 function getPackList() {

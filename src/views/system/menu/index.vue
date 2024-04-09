@@ -72,12 +72,6 @@
         align="center"
         width="60"
       ></el-table-column>
-      <!-- <el-table-column prop="icon" align="center" label="图标名称"></el-table-column> -->
-      <!-- <el-table-column
-        prop="perms"
-        label="权限标识"
-        :show-overflow-tooltip="true"
-      ></el-table-column> -->
       <el-table-column label="菜单类型" align="center" prop="menuType">
         <template #default="scope">
           <dict-tag :options="sys_menu_type" :value="scope.row.menuType" />

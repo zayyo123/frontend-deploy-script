@@ -13,11 +13,6 @@
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入身份证号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <!-- <el-form-item label="受理法院" prop="createName">
-        <el-select v-model="queryParams.createName" placeholder="请选择受理法院" style="width: 240px">
-          <el-option v-for="item in createNameList" :key="item" :label="item" :value="item"></el-option>
-        </el-select>
-      </el-form-item> -->
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>

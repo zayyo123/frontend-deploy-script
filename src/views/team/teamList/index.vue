@@ -341,16 +341,6 @@ function openCooperation() {
 
 //重置机构密码
 function resetTeamPassword() {
-  // proxy.$modal.confirm("是否确认重置密码").then(() => {
-  //   let data = [];
-  //   for (let i = 0; i < ids.value.length; i++) {
-  //     data.push({ id: ids.value[i] });
-  //   }
-  //   resetPassword(data).then((res) => {
-  //     resetpwd.value = res.data;
-  //     resetopen.value = true;
-  //   });
-  // });
   let data = JSON.parse(JSON.stringify(ids.value));
   proxy.$refs["editPasswordRef"].opendialog(data);
 }

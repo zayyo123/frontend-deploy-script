@@ -69,17 +69,6 @@
           >新增</el-button
         >
       </el-col>
-      <!-- <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="handleUpdate"
-          v-hasPermi="['system:role:edit']"
-          >修改</el-button
-        >
-      </el-col> -->
       <el-col :span="1.5">
         <el-button
           type="danger"
@@ -173,16 +162,6 @@
               v-hasPermi="['system:role:remove']"
             ></el-button>
           </el-tooltip>
-          <!-- <el-tooltip content="数据权限" placement="top">
-            <el-button
-              v-if="scope.row.roleId !== 1"
-              type="primary"
-              link
-              icon="CircleCheck"
-              @click="handleDataScope(scope.row)"
-              v-hasPermi="['system:role:edit']"
-            ></el-button>
-          </el-tooltip> -->
           <el-tooltip content="分配用户" placement="top">
             <el-button
               v-if="scope.row.roleId !== 1"

@@ -6,7 +6,7 @@
           v-model="form.time"
           type="daterange"
           value-format="YYYY-MM-DD"
-          style="width=90px"
+          style="width:90px"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
@@ -113,16 +113,6 @@ const gradeList = ref([
     deduction:""
   },
 ]);
-
-// function getSummaries(param){
-//   const { columns, data } = param;
-//   let sums = [];
-//   columns.forEach((column, index) => {
-//     if (index === 0) {
-//       sums[index] = "综合评分";
-//       return;
-// }})
-// };
 
 function formatterScore(e,index,key){
   let formatterValue = e.target.value.replace(/[\+\-]/g,'')

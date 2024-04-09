@@ -481,10 +481,6 @@ const toBack = () => {
   }
   .step-icon.loading {
     background-color: #ffffff;
-    // .is-loading{
-    //     font-size:34px;
-    //     color: #3CC556;
-    // }
     width: 150px;
     height: 150px;
   }

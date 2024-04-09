@@ -190,18 +190,13 @@ function handleBatchAssetsDialog() {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // idList.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
-
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < dataList.value.length;
   }
 }
 

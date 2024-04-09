@@ -10,9 +10,7 @@
           <el-tabs class="mytabs" tab-position="left" v-model="tabActive">
             <el-tab-pane label="机构资料" name="0"></el-tab-pane>
             <el-tab-pane label="组织架构查看" name="1"></el-tab-pane>
-            <!-- <el-tab-pane label="审批设置查看" name="2"></el-tab-pane> -->
             <el-tab-pane label="标签设置查看" name="3"></el-tab-pane>
-            <!-- <el-tab-pane label="签章管理" name="4"></el-tab-pane> -->
           </el-tabs>
         </div>
       </el-col>
@@ -21,7 +19,6 @@
         <organization v-if="tabActive === '1'" />
         <verifySet v-if="tabActive === '2'" />
         <stampSet v-if="tabActive === '3'" />
-        <!-- <signatureManagement v-if="tabActive === '4'" /> -->
       </el-col>
     </el-row>
   </div>

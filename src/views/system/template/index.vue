@@ -27,8 +27,6 @@
         </el-form>
         <div class="mb20">
           <el-button type="primary" v-hasPermi="['lawyer:template:add']" plain @click="addTemplate()">创建模板</el-button>
-          <!-- <el-button type="primary" v-hasPermi="['lawyer:template:import']" plain
-            @click="ImportTemplate()">导入PDF模板</el-button> -->
         </div>
       </div>
       <el-table v-loading="loading" :data="dataList">

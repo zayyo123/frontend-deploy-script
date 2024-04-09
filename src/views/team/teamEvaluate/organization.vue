@@ -6,7 +6,7 @@
           v-model="queryParams.recordTime"
           type="daterange"
           value-format="YYYY-MM-DD"
-          style="width=100px"
+          style="width:240px"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"

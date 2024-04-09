@@ -110,13 +110,6 @@
         </el-row>
 
         <el-table v-loading="loading" :data="assetsList">
-          <!-- <el-table-column label="序号" type="index" align="center" width="50px">
-            <template #default="scope">
-              <span>{{
-                (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1
-              }}</span>
-            </template>
-          </el-table-column> -->
           <el-table-column
             label="转让方ID"
             prop="ownerShortName"

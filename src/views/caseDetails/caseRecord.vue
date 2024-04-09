@@ -14,7 +14,6 @@
         <el-radio-button label="9">外访记录</el-radio-button>
       </el-radio-group>
 
-      <!-- <right-toolbar :columns="columnsArray[recordtype]" :types="[3]"></right-toolbar> -->
     </div>
     <div style="padding-left: 20px">
       <!-- 催收记录 :columns="columnsArray[0]" -->
@@ -59,16 +58,16 @@
 </template>
 
 <script setup>
-import vUrge from "./recordtable/urge.vue";
-import vRepay from "./recordtable/repay.vue";
-import vNoteLog from "./recordtable/noteLog.vue";
-import vAssist from "./recordtable/assist.vue";
-import vReduction from "./recordtable/reduction.vue";
-import vLawsuit from "./recordtable/lawsuit.vue";
-import vNote from "./recordtable/note.vue";
-import vComplaint from "./recordtable/complaint.vue";
-import vOutside from "./recordtable/outside.vue";
-import vCallLog from "./recordtable/callLog.vue";
+import vUrge from "./recordtable/urge";
+import vRepay from "./recordtable/repay";
+import vNoteLog from "./recordtable/noteLog";
+import vAssist from "./recordtable/assist";
+import vReduction from "./recordtable/reduction";
+import vLawsuit from "./recordtable/lawsuit";
+import vNote from "./recordtable/note";
+import vComplaint from "./recordtable/complaint";
+import vOutside from "./recordtable/outside";
+import vCallLog from "./recordtable/callLog";
 
 import {
   getUrge,

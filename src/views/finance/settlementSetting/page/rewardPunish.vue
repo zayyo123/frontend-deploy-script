@@ -220,9 +220,6 @@ function submitForm() {
           getList();
         })
         .catch((err) => {
-          // console.log(err);
-          // cancel();
-          // getList();
           subloading.value = false;
         });
     }

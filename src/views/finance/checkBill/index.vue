@@ -82,11 +82,6 @@
             >{{ row.importStateInfo }}</el-button
           >
           <span v-else>{{ row.importStateInfo }}</span>
-          <!-- <span v-if="row.importStateInfo == '是'">{{ row.importStateInfo }}</span>
-          <el-button v-else-if="checkPermi(['finance:checkbill:checkFail'])" type="primary" link @click="dowImportReason(row)"
-            >否</el-button
-          >
-          <span v-else>否</span> -->
         </template>
       </el-table-column>
       <el-table-column
@@ -203,24 +198,6 @@
             @click="downResult(row.id)"
             >下载对账结果</el-button
           >
-          <!-- <el-button
-            v-if="row.arState === 1 && checkPermi(['finance:checkbill:autoApproval'])"
-            type="primary"
-            link
-            @click="handleAutoApproval(0, row.id)"
-            >关闭自动对账</el-button
-          > -->
-          <!-- 
-          <el-button
-            v-else-if="
-              row.importState !== 1 ||
-              (row.arState === 2 && checkPermi(['finance:checkbill:downResult']))
-            "
-            type="primary"
-            link
-            @click="downResult(row.id)"
-            >下载对账结果</el-button
-          > -->
         </template>
       </el-table-column>
     </el-table>

@@ -170,15 +170,6 @@ function handleRemove(file, fileList) {
   uploadData.value.originalFilename = undefined;
   uploadData.value.url = undefined;
   uploadData.value.path = undefined;
-  // uploadData.value = {
-  //   idList: [],
-  //   whetherSearch: false,
-  //   manage: undefined,
-  //   name: undefined,
-  //   originalFilename: undefined,
-  //   url: undefined,
-  //   path: undefined,
-  // };
   loading.value = false;
   uploadding.value = false
 }

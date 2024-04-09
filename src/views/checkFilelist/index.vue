@@ -37,9 +37,6 @@
       <div  v-if="imgSrc && imgSrc.length > 0" :loading="!imgSrc"  :class="`${isPhone?'check-phone-img':'check-img'}`">
         <img :src="imgSrc"  />
       </div>
-      <!-- <div v-if="pdfSrc && pdfSrc.length > 0" class="check-pdf">
-        <previewPdf v-if="pdfSrc && pdfSrc.length > 0" :pdfSrc="pdfSrc" :total="total" />
-      </div> -->
     </div>
   </div>
 </template>
@@ -47,7 +44,6 @@
 <script setup>
 import { validationExpired ,certificateVerification ,downloadFilesBase64 } from "@/api/assets/checkFile";
 const baseURL = import.meta.env.VITE_APP_BASE_API
-// import previewPdf from "@/components/PreviewPdf/previewPdf.vue";
 //全局数据
 document.title = '文档管理'; 
 const { proxy } = getCurrentInstance();
@@ -173,17 +169,12 @@ function previewBase64(fileType,id){
 
 //下载IO流
 function downLoadIO(caseId,name,exist){
-  // let req = {
-  //   caseId,
-  //   id:applyId.value
-  // }
   if(isPC()){
     proxy.$modal.msgSuccess("提交成功，下载中！");
   }else{
     proxy.$modal.msgSuccess("提交成功!");
   }
   window.location.href = baseURL + `/caseManage/management/retrieval/downloadFilesIo?caseId=${caseId}&id=${applyId.value}&exist=${exist}`;
-  // proxy.download("/caseManage/management/retrieval/downloadFilesIo",req , name);
 }
 
 // 判断是否为微信浏览器

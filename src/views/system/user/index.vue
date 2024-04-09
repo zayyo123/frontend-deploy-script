@@ -100,28 +100,6 @@
               >新增</el-button
             >
           </el-col>
-          <!-- <el-col :span="1.5">
-            <el-button
-              type="success"
-              plain
-              icon="Edit"
-              :disabled="single"
-              @click="handleUpdate"
-              v-hasPermi="['system:user:edit']"
-              >修改</el-button
-            >
-          </el-col> -->
-          <!-- <el-col :span="1.5">
-            <el-button
-              type="danger"
-              plain
-              icon="Delete"
-              :disabled="multiple"
-              @click="handleDelete"
-              v-hasPermi="['system:user:remove']"
-              >删除</el-button
-            >
-          </el-col> -->
           <el-col :span="1.5">
             <el-button
               type="info"
@@ -287,16 +265,6 @@
                   v-hasPermi="['system:user:edit']"
                 ></el-button>
               </el-tooltip>
-              <!-- <el-tooltip content="删除" placement="top">
-                <el-button
-                  v-if="scope.row.userId !== 1"
-                  type="primary"
-                  link
-                  icon="Delete"
-                  @click="handleDelete(scope.row)"
-                  v-hasPermi="['system:user:remove']"
-                ></el-button>
-              </el-tooltip> -->
               <el-tooltip content="重置密码" placement="top">
                 <el-button
                   type="primary"
@@ -306,16 +274,6 @@
                   v-hasPermi="['system:user:resetPwd']"
                 ></el-button>
               </el-tooltip>
-              <!-- <el-tooltip content="分配角色" placement="top">
-                <el-button
-                  v-if="scope.row.userId !== 1"
-                  type="primary"
-                  link
-                  icon="CircleCheck"
-                  @click="handleAuthRole(scope.row)"
-                  v-hasPermi="['system:user:edit']"
-                ></el-button>
-              </el-tooltip> -->
             </template>
           </el-table-column>
         </el-table>
@@ -474,12 +432,6 @@
               <el-radio-group v-model="form.workStatus">
                 <el-radio :label="0">在职</el-radio>
                 <el-radio :label="1">离职</el-radio>
-                <!-- <el-radio
-                  v-for="dict in user_job_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                  >{{ dict.label }}</el-radio
-                > -->
               </el-radio-group>
             </el-form-item>
           </el-col>

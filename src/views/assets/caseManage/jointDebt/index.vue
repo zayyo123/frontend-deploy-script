@@ -108,8 +108,6 @@
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
             <template #default="scope">
-              <!-- <el-icon v-if="!scope.row.children" @click="setChildren(scope.row)"><ArrowRightBold /></el-icon>
-              <el-icon v-if="scope.row.children" @click="removeChildren(scope.row)"><ArrowDownBold /></el-icon> -->
               <span>{{ scope.row.clientIdcard }}</span>
             </template>
           </el-table-column>
@@ -454,27 +452,7 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < caseList.value.length;
   }
-
-  // if (selectedArr.value.length) {
-  //   //选择了案件时
-  //   if (selectedArr.value.length == caseList.value.length && !checkedType.value.length) {
-  //     checkedType.value[0] = "本页选中";
-  //   }
-  //   checkStatus.value.map((item) => {
-  //     //全选/半选样式变化
-  //     if (item.label === checkedType.value[0]) {
-  //       item.indeterminate =
-  //         selectedArr.value.length > 0 &&
-  //         selectedArr.value.length < caseList.value.length;
-  //     }
-  //   });
-  // } else {
-  //   checkedType.value = [];
-  // }
 }
 
 //获取案件统计数据

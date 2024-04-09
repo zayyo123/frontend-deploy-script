@@ -217,18 +217,6 @@
                   </div></el-form-item
                 >
               </el-col>
-              <!-- <el-col :span="6">
-                <el-form-item label="银行卡号:"
-                  ><div class="form-item-text">
-                    {{ infoBase.bankCardNumber || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="12">
-                <el-form-item label="开户行:" label-width="58px">{{
-                  infoBase.bankName || "--"
-                }}</el-form-item>
-              </el-col> -->
               <el-col :span="6">
                 <el-form-item label="资产编号:">{{
                   infoBase.assetNo || "--"
@@ -751,14 +739,6 @@
               {{ numFilter(row.interestMoney || 0) }}
             </template>
           </el-table-column>
-          <!-- <el-table-column
-          label="借款日期"
-          prop="loanDate"
-          key="loanDate"
-          v-if="jdcolumns[13].visible"
-          align="center"
-          :show-overflow-tooltip="true"
-        /> -->
           <el-table-column
             label="逾期开始时间"
             prop="overdueStart"

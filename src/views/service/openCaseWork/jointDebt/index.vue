@@ -108,8 +108,6 @@
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
             <template #default="scope">
-              <!-- <el-icon v-if="!scope.row.children" @click="setChildren(scope.row)"><ArrowRightBold /></el-icon>
-              <el-icon v-if="scope.row.children" @click="removeChildren(scope.row)"><ArrowDownBold /></el-icon> -->
               <span>{{ scope.row.clientIdcard }}</span>
             </template>
           </el-table-column>
@@ -344,7 +342,6 @@ function BatchList() {
 }
 
 watch(caseList, (newval, preval) => {
-  // proxy.$refs["multipleTableRef"].toggleAllSelection();
   if (newval.length > 0) {
     //处理禁用表格复选框时无法选中的情况
     if (queryParams.value.allQuery) {
@@ -358,7 +355,6 @@ watch(caseList, (newval, preval) => {
       });
     } else {
       getStaticForQuery();
-      // proxy.$refs["multipleTableRef"].toggleAllSelection();
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
           if (caseIds.value?.includes(item.caseId)) {
@@ -409,23 +405,6 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 
-// watch([caseIds, queryParams], (newval) => {
-//   nextTick(() => {
-//     let select = newval[0];
-//     let type = newval[1][0];
-//     if (type === "本页选中") {
-//       getStaticForID(select);
-//     } else if (type === "搜索结果全选") {
-//       getStaticForQuery();
-//     } else {
-//       statistics.value = {
-//         caseNum: 0,
-//         totalRemainingClaims: 0,
-//         residualDebtPrincipal:0
-//       };
-//     }
-//   });
-// });
 
 //全选类型
 function checkedTypeChange(val) {
@@ -450,36 +429,14 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
-
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < caseList.value.length;
   }
-
-  // if (selectedArr.value.length) {
-  //   //选择了案件时
-  //   if (selectedArr.value.length == caseList.value.length && !checkedType.value.length) {
-  //     checkedType.value[0] = "本页选中";
-  //   }
-  //   checkStatus.value.map((item) => {
-  //     //全选/半选样式变化
-  //     if (item.label === checkedType.value[0]) {
-  //       item.indeterminate =
-  //         selectedArr.value.length > 0 &&
-  //         selectedArr.value.length < caseList.value.length;
-  //     }
-  //   });
-  // } else {
-  //   checkedType.value = [];
-  // }
 }
 
 //获取案件统计数据

@@ -285,8 +285,6 @@ function downLoadData(row, index) {
       proxy.$modal.msgWarning(msg);
     }
   });
-
-  // proxy.download("/caseManage/management/retrieval/downloadFileId",req , row.originalFilename);
 }
 
 //下载图片
