@@ -4,52 +4,30 @@
       <div class="send-title">短信发送</div>
       <div class="send-people">
         <el-table :data="sendList">
-          <el-table-column
-            label="发短信数量"
-            align="center"
-            key="count"
-            prop="count"
-            :width="120"
-            :show-overflow-tooltip="true"
-          />
-          <el-table-column
-            label="发送对象"
-            align="center"
-            key="relation"
-            prop="relation"
-            :show-overflow-tooltip="true"
-          />
+          <el-table-column label="发短信数量" align="center" key="count" prop="count" :width="120"
+            :show-overflow-tooltip="true" />
+          <el-table-column label="发送对象" align="center" key="relation" prop="relation" :show-overflow-tooltip="true" />
         </el-table>
       </div>
       <div class="note-template">
         <el-table v-loading="loading" :data="templateList">
-          <el-table-column
-            align="left"
-            label="请选择你要发送的短信模板"
-            key="templateContent"
-            prop="templateContent"
-          >
-           <template #default="scope">
-             <el-radio v-model="radioActive" :label="scope.$index" @click="changeRadio(scope.$index)"></el-radio>
-               <el-tooltip placement="top">         
-              <template #content>
-                  <p style="max-width:300px;">{{scope.row.templateContent}}</p>
+          <el-table-column align="left" label="请选择你要发送的短信模板" key="templateContent" prop="templateContent">
+            <template #default="{ row, $index }">
+              <el-radio v-model="radioActive" :label="$index" @click="changeRadio($index)"></el-radio>
+              <el-tooltip placement="top">
+                <template #content>
+                  <p style="max-width:300px;">{{ `${row.autographName} ${row.templateContent}` }}</p>
                 </template>
                 <div style="display:inline-block;line-height:30px; vertical-align: top;">
-                  <i v-if="scope.row.read != 1" class="reTip" ></i>
-                  <span>{{scope.row.templateContent?.length>80?`${scope.row.templateContent?.substring(0,80)}...`:scope.row.templateContent}}</span>
-              </div>
-            </el-tooltip>
+                  <i v-if="row.read != 1" class="reTip"></i>
+                  <span>{{ `${row.autographName} ${row.templateContent}`?.length > 80 ? `${`${row.autographName} ${row.templateContent}`?.substring(0, 80)}...` : `${row.autographName} ${row.templateContent}`  }}</span>
+                </div>
+              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
-        <pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize" @pagination="getList" />
       </div>
       <div class="note-tips">
         <div class="tips">
@@ -67,58 +45,42 @@
       </div>
       <div class="mb10 mt10 text-center">
         <el-button @click="toBack">取消</el-button>
-        <el-button type="primary" @click="extype == 1?previewDetails():preview()">预览信息</el-button>
+        <el-button type="primary" @click="extype == 1 ? previewDetails() : preview()">预览信息</el-button>
       </div>
     </div>
     <div class="step-2" v-if="stepActive == 1">
-        <div class="send-title">短信发送</div>
-        <div class="note-template">
-          <el-table v-loading="loading" :data="noteList">
-            <el-table-column
-              label="发送手机号码"
-              align="center"
-              key="phoneNumber"
-              prop="phoneNumber"
-              :width="120"
-            />
-            <el-table-column
-              label="短信内容"
-              align="left"
-              key="SmsContent"
-              prop="SmsContent"
-            >
-              <template #default="scope">
-              <el-tooltip placement="top">         
-            <template #content>
-                <p style="max-width:300px;">{{scope.row.SmsContent}}</p>
-              </template>
-              <div>
-                <i v-if="scope.row.read != 1" class="reTip" ></i>
-                <span>{{scope.row.SmsContent?.length>60?`${scope.row.SmsContent?.substring(0,60)}...`:scope.row.SmsContent}}</span>
-            </div>
-          </el-tooltip>
-          </template>
-        </el-table-column>
-          </el-table>
-          <pagination
-            v-show="noteTotal > 0"
-            :total="noteTotal"
-            v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize"
-            @pagination="extype == 1?previewDetails():getPagePreview()"
-          />
-        </div>
-        <div class="mb10 mt10 text-center">
-          <el-button @click="toReturn">取消</el-button>
-          <el-button type="primary" :loading="subLoading" @click="extype == 1?submitDetails():submit()">确认发送</el-button>
-        </div>
+      <div class="send-title">短信发送</div>
+      <div class="note-template">
+        <el-table v-loading="loading" :data="noteList">
+          <el-table-column label="发送手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="120" />
+          <el-table-column label="短信内容" align="left" key="SmsContent" prop="SmsContent">
+            <template #default="scope">
+              <el-tooltip placement="top">
+                <template #content>
+                  <p style="max-width:300px;">{{ scope.row.SmsContent }}</p>
+                </template>
+                <div>
+                  <i v-if="scope.row.read != 1" class="reTip"></i>
+                  <span>{{ scope.row.SmsContent?.length > 60 ? `${scope.row.SmsContent?.substring(0, 60)}...` : scope.row.SmsContent }}</span>
+                </div>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+        </el-table>
+        <pagination v-show="noteTotal > 0" :total="noteTotal" v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize" @pagination="extype == 1 ? previewDetails() : getPagePreview()" />
       </div>
-      <!-- 发送结果 -->
-      <sendResult ref="sendResultRef" />
+      <div class="mb10 mt10 text-center">
+        <el-button @click="toReturn">取消</el-button>
+        <el-button type="primary" :loading="subLoading" @click="extype == 1 ? submitDetails() : submit()">确认发送</el-button>
+      </div>
+    </div>
+    <!-- 发送结果 -->
+    <sendResult ref="sendResultRef" />
   </div>
 </template>
 <script setup name="SendNote">
-import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails ,getSendNoteDetails } from "@/api/note/template";
+import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails, getSendNoteDetails } from "@/api/note/template";
 import sendResult from "../dialog/sendResult.vue"
 //全局属性
 const { proxy } = getCurrentInstance();
@@ -163,7 +125,7 @@ function getList() {
 }
 getList();
 
-function changeRadio(index){
+function changeRadio(index) {
   radioActive.value = index;
 }
 
@@ -173,7 +135,7 @@ onMounted(() => {
     count: sendData.value.count,
     relation: sendData.value.relation,
   };
-  extype.value = sendData.value?.type?1:0;
+  extype.value = sendData.value?.type ? 1 : 0;
   sendList.value.push(item);
 });
 
@@ -194,9 +156,9 @@ function preview() {
     queryParams.value.pageNum = 1;
     queryParams.value.pageSize = 10;
   })
-  .catch(() => {
-    loading.value = false;
-  });
+    .catch(() => {
+      loading.value = false;
+    });
 }
 
 
@@ -246,9 +208,9 @@ function submit() {
 //预览
 function previewDetails() {
   let req = {
-    caseId:sendData.value.caseId,
-    contactsId:sendData.value.contactsId,
-    id:templateList.value[radioActive.value].id,
+    caseId: sendData.value.caseId,
+    contactsId: sendData.value.contactsId,
+    id: templateList.value[radioActive.value].id,
   };
   getPreviewDetails(req).then((res) => {
     loading.value = false;
@@ -258,18 +220,18 @@ function previewDetails() {
     queryParams.value.pageNum = 1;
     queryParams.value.pageSize = 10;
   })
-  .catch(() => {
-    loading.value = false;
-  });
+    .catch(() => {
+      loading.value = false;
+    });
 }
 
 //提交
 function submitDetails() {
   subLoading.value = true;
   let req = {
-    caseId:sendData.value.caseId,
-    contactsId:sendData.value.contactsId,
-    id:templateList.value[radioActive.value].id,
+    caseId: sendData.value.caseId,
+    contactsId: sendData.value.contactsId,
+    id: templateList.value[radioActive.value].id,
   };
   getSendNoteDetails(req)
     .then((res) => {
@@ -285,7 +247,7 @@ function submitDetails() {
 }
 
 //打开短信结果
-function openResult(data){
+function openResult(data) {
   proxy.$refs['sendResultRef'].opendialog(data)
 }
 
@@ -307,6 +269,7 @@ const toBack = () => {
   text-align: center;
   margin: 20px 0px;
 }
+
 .send-people,
 .note-template,
 .note-tips {
@@ -314,16 +277,18 @@ const toBack = () => {
   margin: 30px auto;
 }
 
-.note-tips{
-  .tips{
+.note-tips {
+  .tips {
     margin-top: 10px;
-    .text{
+
+    .text {
       margin-top: 10px;
       margin-left: 10px;
-      color:#999
+      color: #999
     }
   }
 }
+
 :deep(.el-radio__label) {
   display: none;
 }
