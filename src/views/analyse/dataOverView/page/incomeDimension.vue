@@ -55,7 +55,6 @@
       <el-table-column
         label="资产批次号"
         align="center"
-        :width="180"
         key="assetBatch"
         prop="assetBatch"
       >

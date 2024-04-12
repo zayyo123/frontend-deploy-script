@@ -79,7 +79,6 @@
         prop="generationTimeString"
         key="generationTimeString"
         align="center"
-        :width="220"
       >
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}

@@ -57,7 +57,6 @@
       <el-table-column
         label="资产批次号"
         align="center"
-        :width="180"
         key="assetBatch"
         prop="assetBatch"
       >
@@ -89,6 +88,7 @@
         label="累计结佣金额"
         prop="settlementAmount"
         key="settlementAmount"
+        sortable="settlementAmount"
         align="center"
       >
         <template #default="{ row }">
@@ -99,6 +99,7 @@
         label="累计回收金额"
         prop="recoveryAmount"
         key="recoveryAmount"
+        sortable="recoveryAmount"
         align="center"
       >
         <template #default="{ row }">

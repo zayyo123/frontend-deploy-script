@@ -58,7 +58,6 @@
       <el-table-column
         label="机构名称"
         align="center"
-        :width="180"
         key="teamName"
         prop="teamName"
       >
@@ -69,7 +68,6 @@
       <el-table-column
         label="日期"
         align="center"
-        :width="180"
         key="generationTimeString"
         prop="generationTimeString"
       >
@@ -98,6 +96,7 @@
         prop="seatsNumber"
         key="seatsNumber"
         align="center"
+        width="130px"
         sortable="seatsNumber"
       >
       </el-table-column>
@@ -106,6 +105,7 @@
         prop="recordedAmount"
         key="recordedAmount"
         align="center"
+        width="130px"
         sortable="recordedAmount"
       >
       </el-table-column>
@@ -114,6 +114,7 @@
         prop="recordedNumber"
         key="recordedNumber"
         align="center"
+        width="130px"
         sortable="recordedNumber"
       >
       </el-table-column>
@@ -133,6 +134,7 @@
         prop="settlementAmount"
         key="settlementAmount"
         align="center"
+        width="130px"
         sortable="settlementAmount"
       >
         <template #default="{ row }">
