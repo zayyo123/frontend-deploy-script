@@ -100,7 +100,7 @@
 </template>
 <script setup>
 import { ElLoading } from "element-plus";
-import notPass from '@/views/assets/caseApprove/dialog/notPass';
+import notPass from '../dialog/notPass';
 import reasonTable from '../popover/reasonTable';
 import { checkPermi } from "@/utils/permission";
 import { settleList, settlePass, settleProce, settleRecordCertificate } from '@/api/assets/caseApprove/clearanceCertificate';
