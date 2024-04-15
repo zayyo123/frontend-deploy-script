@@ -43,526 +43,21 @@
             <div class="text">{{ infoBase.followUpState || "--" }}</div>
           </div>
         </div>
-
-        <div class="other-info">
-          <el-form :inline="true" label-position="left" label-width="72px">
-            <el-row>
-              <el-col :span="6">
-                <el-form-item label="证件类型:">{{
-                  infoBase.clientIdType || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="户籍地址:">{{
-                  infoBase.registeredAddress || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="出生日期:">{{
-                  infoBase.clientBirthday|| "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="UID:">{{
-                  infoBase.uid || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="性别:" label-width="45px">{{
-                  infoBase.clientSex || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="婚姻状况:">{{
-                  infoBase.maritalStatus || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="学历:">{{
-                  infoBase.education || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="学位:">{{
-                  infoBase.academicDegree || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="就业状态:">{{
-                  infoBase.employmentStatus || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="居住状态:">{{
-                  infoBase.residentialStatus || "--"
-                }}</el-form-item>
-              </el-col>
-               <el-col :span="6">
-                <el-form-item label="家庭地址:">{{
-                  infoBase.homeAddress || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="家庭电话:">{{
-                  infoBase.homePhone || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="邮箱:" label-width="45px">
-                  <div class="form-item-text">
-                    {{ infoBase.mailbox || "--" }}
-                  </div>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="职业:" label-width="45px">{{
-                  infoBase.occupation || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="职务:" label-width="45px">{{
-                  infoBase.duties || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="职称:" label-width="45px">{{
-                  infoBase.title || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="本单位工作起始年份:" label-width="150px">{{
-                  infoBase.unitStartYear || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="单位名称:">{{
-                  infoBase.placeOfWork || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="单位所属行业:" label-width="100px">{{
-                  infoBase.unitIndustry || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="单位详细地址:" label-width="100px">{{
-                  infoBase.workingAddress || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="单位所在地邮编:" label-width="120px">{{
-                  infoBase.unitPostalCode || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="单位电话:">{{
-                  infoBase.unitTelephone || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="居住地邮编:" label-width="100px">{{
-                  infoBase.residencePostalCode || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="五级分类：" label-width="100px">{{
-                  infoLoan.ycFiveLevel || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="年龄:" label-width="45px">{{
-                  infoBase.clientAge || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="QQ:" label-width="45px">{{
-                  infoBase.qq || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="微信:" label-width="45px">{{
-                  infoBase.weixin || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="居住地址:">{{
-                  infoBase.residentialAddress || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="担保人:">
-                  <div class="form-item-text">
-                    {{ infoBase.securityName || "--" }}
-                  </div>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="担保人证件类型:" label-width="116px">
-                  <div class="form-item-text">
-                    {{ infoBase.securityIdType || "--" }}
-                  </div>
-                </el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="担保人证件号码:" label-width="116px"
-                  ><div class="form-item-text">
-                    {{ infoBase.securityIdNum || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="担保人电话:" label-width="86px"
-                  ><div class="form-item-text">
-                    {{ infoBase.securityPhone || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="资产编号:">{{
-                  infoBase.assetNo || "--"
-                }}</el-form-item>
-              </el-col>
-            </el-row>
-          </el-form>
-        </div>
+        <formCom :form="infoBase" :formList="infoBaseList"/>
       </div>
 
       <!-- 共债数量 -->
       <div class="joint-count" v-if="infotype == '共债信息' && count > 0">
-        共债欠款总额：{{ proxy.numFilter(jointData?.syYhArrearsTotal || 0) }}，欠款总本金：{{
-          proxy.numFilter(jointData?.syYhPrincipal || 0)
-        }}，欠款总利息：{{ proxy.numFilter(jointData?.syYhInterest || 0) }}，欠款总罚息：{{
-          proxy.numFilter(jointData?.syDefaultInterest || 0)
-        }}，欠款总费用：{{ proxy.numFilter(jointData?.syYhFees || 0) }}
+        <span>共债欠款总额：{{ proxy.numFilter(jointData?.syYhArrearsTotal || 0) }}，</span>
+        <span>欠款总本金：{{proxy.numFilter(jointData?.syYhPrincipal || 0)}}，</span>
+        <span>欠款总利息：{{ proxy.numFilter(jointData?.syYhInterest || 0) }}，</span>
+        <span>欠款总罚息：{{proxy.numFilter(jointData?.syDefaultInterest || 0)}}，</span>
+        <span>欠款总费用：{{ proxy.numFilter(jointData?.syYhFees || 0) }}</span>
       </div>
 
       <!-- 债权信息 -->
       <div v-show="infotype == '债权信息'">
-        <div class="other-info">
-          <el-form :inline="true" label-position="left" >
-            <el-row>
-              <el-col :span="6">
-                <el-form-item class="text-blue" label="债权总金额:" label-width="90px">{{
-                    proxy.numFilter(infoLoan.entrustMoney)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-blue" label="债权本金:" label-width="75px">{{
-                    proxy.numFilter(infoLoan.residualPrincipal)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-blue" label="债权利息:" label-width="75px">{{
-                    proxy.numFilter(infoLoan.interestMoney)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-blue" label="基准日逾期天数:" label-width="120px">{{
-                  infoLoan.baseOverdueDays || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-blue" label="逾期日期（末次）:" label-width="130px">{{
-                  infoLoan.overdueStart || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="本息费合计:" label-width="90px">{{
-                    proxy.numFilter(infoLoan.principalInterestTotal )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="息费合计:">{{
-                    proxy.numFilter(infoLoan.interestFeesTotal)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="债权费用:" label-width="80px">{{
-                    proxy.numFilter(infoLoan.serviceFee )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="银行卡号:"
-                  ><div class="form-item-text">
-                    {{ infoBase.bankCardNumber || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="最后还款金额:" label-width="100px">{{
-                    proxy.numFilter(infoLoan.amountFinalRepayment )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="减免总金额:" label-width="90px">{{
-                    proxy.numFilter(infoLoan.amountAfterDeductionSun )
-                  }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="减免后应还金额:" label-width="115px">{{
-                    proxy.numFilter(infoLoan.amountAfterDeduction )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="剩余应还本金:" label-width="101px">{{
-                    proxy.numFilter(infoLoan.syYhPrincipal )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="剩余应还利息:" label-width="100px">{{
-                    proxy.numFilter(infoLoan.syYhInterest )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="剩余应还费用:" label-width="100px">{{
-                    proxy.numFilter(infoLoan.syYhFees )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="剩余应还债权金额:" label-width="130px">{{
-                    proxy.numFilter(infoLoan.remainingDue )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item class="text-red" label="累计已还:" label-width="80px">{{
-                    proxy.numFilter(infoLoan.amountCalledBack )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="合同号:"
-                  ><div class="form-item-text">
-                    {{ infoLoan.ycContractNo  || "--"}}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="发卡日期:"
-                  ><div class="form-item-text">
-                    {{ infoLoan.cardIssuanceDate || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>  
-              <el-col :span="6">
-                <el-form-item label="每月还款日:" label-width="86px">{{
-                  infoLoan.repaymentDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="账单日:">{{
-                  infoLoan.statementDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="首次逾期日期:" label-width="100px">{{
-                  infoLoan.firstOverdueDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="基准日:" label-width="60px">{{
-                  infoLoan.baseDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="统计时点信用额度:" label-width="130px">{{
-                    proxy.numFilter(infoLoan.creditLimit )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="末次还款日期:" label-width="101px">{{
-                  infoLoan.amountFinalDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="实际逾期天数:" label-width="100px">{{
-                  infoLoan.ycOverdueDays || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款金额:">{{
-                    proxy.numFilter(infoLoan.loanMoney )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="垫付费用：" label-width="85px">{{
-                    proxy.numFilter(infoLoan.ycDisbursement )
-                }}</el-form-item>
-              </el-col>        
-              <el-col :span="6">
-                <el-form-item label="借据号:"
-                  ><div class="form-item-text">
-                    {{ infoLoan.contractNo || "--" }}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="开户行:" label-width="58px">{{
-                  infoBase.bankName || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="币种：" label-width="50px">{{
-                  infoLoan.ycCurrencies || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款用途:" label-width="70px">{{
-                  infoLoan.ycPurpose || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款利率:" label-width="70px">{{
-                  infoLoan.ycLendingRate == null
-                    ? "--"
-                    : `${infoLoan.ycLendingRate}%`
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="还款渠道:" label-width="70px">{{
-                  infoLoan.ycRepaymentMethod || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="诉讼状态：" label-width="80px">{{
-                  infoLoan.ycLitigationStatus || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="是否失信被执行人：" label-width="140px">{{
-                  infoLoan.ycIsDishonest || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="是否被限制高消费：" label-width="140px">{{
-                  infoLoan.ycIsLimitConsumption || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="核销日期:">{{
-                  infoLoan.ycWriteDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="罚息利率:">{{
-                  infoLoan.ycDefaultRate == null
-                    ? "--"
-                    : `${infoLoan.ycDefaultRate}%`
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款本金:">{{
-                    proxy.numFilter(infoLoan.loanPrincipal)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="每月应还:" label-width="86px">{{
-                    proxy.numFilter(infoLoan.repaymentMonthly )
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="案件地区:">{{
-                  infoLoan.caseRegion || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款期数:">{{
-                  infoLoan.loanPeriods || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="已还期数:">{{
-                  infoLoan.alreadyPeriods || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="未还期数:">{{
-                  infoLoan.notPeriods || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="债权机构:"
-                  ><div class="form-item-text">
-                    {{ infoLoan.loanInstitution  || "--"}}
-                  </div></el-form-item
-                >
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="账期（M1~Mn）:" label-width="125px">{{
-                  infoLoan.accountPeriod || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="放款分（支）行:" label-width="120px">{{
-                  infoLoan.ycLoanBank || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="业务类型:">{{
-                  infoLoan.ycBusinessType || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="产品类型:">{{
-                  infoLoan.productType || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="合同金额:">{{
-                    proxy.numFilter(infoLoan.ycContractMoney)
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款期限:">{{
-                  infoLoan.ycLoanTerm || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款发放日:" label-width="88px">{{
-                  infoLoan.ycLoanIssuanceDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="贷款到期日:" label-width="88px">{{
-                  infoLoan.ycLoanMaturityDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="过渡期还款金额:" label-width="130px">{{
-                    infoLoan.ycAbdRepayment ? proxy.numFilter(infoLoan.ycAbdRepayment ) :  "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="过渡期本金还款:" label-width="130px">{{
-                    infoLoan.ycAbdPrincipal ? proxy.numFilter(infoLoan.ycAbdPrincipal ) : "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="过渡期利息还款:" label-width="130px">{{
-                    infoLoan.ycAbdInterest ? proxy.numFilter(infoLoan.ycAbdInterest) : "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="过渡期费用还款:" label-width="130px">{{
-                    infoLoan.ycAbdExpense ? proxy.numFilter(infoLoan.ycAbdExpense) : "--"
-                  }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="最近跟进时间:" label-width="100px">{{
-                  infoLoan.latestFollowUpTime || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="委案日期:">{{
-                  infoLoan.entrustingCaseDate || "--"
-                }}</el-form-item>
-              </el-col>
-              <el-col :span="6">
-                <el-form-item label="退案日期:">{{
-                  infoLoan.returnCaseDate || "--"
-                }}</el-form-item>
-              </el-col>
-            </el-row>
-          </el-form>
-        </div>
+        <formCom :form="infoLoan" :formList="infoLoanList"/>
       </div>
 
       <div v-show="infotype == '账户信息'">
@@ -993,6 +488,7 @@
 </template>
 
 <script setup>
+import formCom from './components/formCom';
 import { numFilter } from "@/utils/common";
 import Base64 from "@/utils/base64.js";
 import { getToken } from "@/utils/auth";
@@ -1082,7 +578,6 @@ const jdcolumns = ref([
   { key: 3, label: `催收员`, visible: true },
   { key: 4, label: `产品类型`, visible: true },
   { key: 5, label: `产品类型`, visible: true },
-  // { key: 6, label: `债权金额（元）`, visible: true },
   { key: 7, label: `逾期天数【账期】`, visible: true },
   { key: 8, label: `债权机构`, visible: true },
   { key: 9, label: `贷款期数 | 已还期数 | 待还期数`, visible: true },
@@ -1105,8 +600,107 @@ const bpcolumns = ref([
   { key: 7, label: `实还本金`, visible: true },
   { key: 8, label: `实还利息`, visible: true },
   { key: 9, label: `实还费用`, visible: true },
-
 ]);
+
+const infoBaseList = ref([
+    { code: "clientIdType", info: "证件类型" },
+    { code: "registeredAddress", info: "户籍地址" },
+    { code: "clientBirthday", info: "出生日期" },
+    { code: "uid", info: "UID" },
+    { code: "clientSex", info: "性别" },
+    { code: "maritalStatus", info: "婚姻状况" },
+    { code: "education", info: "学历" },
+    { code: "academicDegree", info: "学位" },
+    { code: "employmentStatus", info: "就业状态" },
+    { code: "residentialStatus", info: "居住状态" },
+    { code: "homeAddress", info: "家庭地址" },
+    { code: "homePhone", info: "家庭电话" },
+    { code: "mailbox", info: "邮箱" },
+    { code: "occupation", info: "职业" },
+    { code: "duties", info: "职务" },
+    { code: "title", info: "职称" },
+    { code: "unitStartYear", info: "本单位工作起始年份" },
+    { code: "placeOfWork", info: "单位名称" },
+    { code: "unitIndustry", info: "单位所属行业" },
+    { code: "workingAddress", info: "单位详细地址" },
+    { code: "unitPostalCode", info: "单位所在地邮编" },
+    { code: "unitTelephone", info: "单位电话" },
+    { code: "residencePostalCode", info: "居住地邮编" },
+    { code: "ycFiveLevel", class: "",value: props.infoLoan.ycFiveLevel, info: "五级分类" },
+    { code: "clientAge", info: "年龄" },
+    { code: "qq", info: "QQ" },
+    { code: "weixin", info: "微信" },
+    { code: "residentialAddress", info: "居住地址" },
+    { code: "securityName", info: "担保人" },
+    { code: "securityIdType", info: "担保人证件类型" },
+    { code: "securityIdNum", info: "担保人证件号码" },
+    { code: "securityPhone", info: "担保人电话" },
+    { code: "assetNo", info: "资产编号" }
+])
+
+const infoLoanList = ref([
+    { code:  "entrustMoney", class: "text-blue", isNum: true,  info: "债权总金额" },
+    { code:"residualPrincipal", class: "text-blue", isNum: true,  info: "债权本金" },
+    { code:"interestMoney", class: "text-blue", isNum: true,  info: "债权利息" },
+    { code:"baseOverdueDays", class: "text-blue", isNum: false, info: "基准日逾期天数" },
+    { code:"overdueStart", class: "text-blue", isNum: false, info: "逾期日期（末次）" },
+    { code:"principalInterestTotal", isNum: true, info: "本息费合计" },
+    { code:"interestFeesTotal", isNum: true, info: "息费合计" },
+    { code:"serviceFee", isNum: true, info: "债权费用" },
+    { code:"bankCardNumber", value:props.infoBase.bankCardNumber, info: "银行卡号" },
+    { code:"amountFinalRepayment", class: "text-red", isNum: true, info: "最后还款金额" },
+    { code:"amountAfterDeductionSun", class: "text-red", isNum: true, info: "减免总金额" },
+    { code:"amountAfterDeduction", class: "text-red", isNum: true, info: "减免后应还金额" },
+    { code:"syYhPrincipal", class: "text-red", isNum: true, info: "剩余应还本金" },
+    { code:"syYhInterest", class: "text-red", isNum: true, info: "剩余应还利息" },
+    { code:"syYhFees", class: "text-red", isNum: true, info: "剩余应还费用" },
+    { code:"remainingDue", class: "text-red", isNum: true, info: "剩余应还债权金额" },
+    { code:"amountCalledBack", class: "text-red", isNum: true, info: "累计已还" },
+    { code:"ycContractNo", isNum: false, info: "合同号" },
+    { code:"cardIssuanceDate", isNum: false, info: "发卡日期" },
+    { code:"repaymentDate", isNum: false, info: "每月还款日" },
+    { code:"statementDate", isNum: false, info: "账单日" },
+    { code:"firstOverdueDate", isNum: false, info: "首次逾期日期" },
+    { code:"baseDate", isNum: false, info: "基准日" },
+    { code:"creditLimit", isNum: true, info: "统计时点信用额度" },
+    { code:"amountFinalDate", isNum: false, info: "末次还款日期" },
+    { code:"ycOverdueDays", isNum: false, info: "实际逾期天数" },
+    { code:"loanMoney", isNum: true, info: "贷款金额" },
+    { code:"ycDisbursement", isNum: true, info: "垫付费用" },
+    { code:"contractNo", isNum: false, info: "借据号" },
+    { code:"bankName",  value:props.infoBase.bankName, info: "开户行" },
+    { code:"ycCurrencies", isNum: false, info: "币种" },
+    { code:"ycPurpose", isNum: false, info: "贷款用途" },
+    { code:"ycLendingRate", isPercent: true, info: "贷款利率" },
+    { code:"ycRepaymentMethod", isNum: false, info: "还款渠道" },
+    { code:"ycLitigationStatus", isNum: false, info: "诉讼状态：" },
+    { code:"ycIsDishonest", isNum: false, info: "是否失信被执行人：" },
+    { code:"ycIsLimitConsumption", isNum: false, info: "是否被限制高消费：" },
+    { code:"ycWriteDate", isNum: false, info: "核销日期" },
+    { code:"ycDefaultRate", isNum: false, info: "罚息利率" },
+    { code:"loanPrincipal", isNum: true, info: "贷款本金" },
+    { code:"repaymentMonthly", isNum: true, info: "每月应还" },
+    { code:"caseRegion", isNum: false, info: "案件地区" },
+    { code:"loanPeriods", isNum: false, info: "贷款期数" },
+    { code:"alreadyPeriods", isNum: false, info: "已还期数" },
+    { code:"notPeriods", isNum: false, info: "未还期数" },
+    { code:"loanInstitution", isNum: false, info: "债权机构" },
+    { code:"accountPeriod", isNum: false, info: "账期（M1~Mn）" },
+    { code:"ycLoanBank", isNum: false, info: "放款分（支）行" },
+    { code:"ycBusinessType", isNum: false, info: "业务类型" },
+    { code:"productType", isNum: false, info: "产品类型" },
+    { code:"ycContractMoney", isNum: true, info: "合同金额" },
+    { code:"ycLoanTerm", isNum: false, info: "贷款期限" },
+    { code:"ycLoanIssuanceDate", isNum: false, info: "贷款发放日" },
+    { code:"ycLoanMaturityDate", isNum: false, info: "贷款到期日" },
+    { code:"ycAbdRepayment", isNum: true, info: "过渡期还款金额" },
+    { code:"ycAbdPrincipal", isNum: true, info: "过渡期本金还款" },
+    { code:"ycAbdInterest", isNum: true, info: "过渡期利息还款" },
+    { code:"ycAbdExpense", isNum: true, info: "过渡期费用还款" },
+    { code:"latestFollowUpTime", isNum: false, info: "最近跟进时间" },
+    { code:"entrustingCaseDate", isNum: false, info: "委案日期" },
+    { code:"returnCaseDate", isNum: false, info: "退案日期" }
+])
 
 //获取获取数据
 function getList() {
