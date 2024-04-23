@@ -24,9 +24,6 @@
 
 
 function stateFor(row) {
-
-      console.log(row.state)
-      console.log(["诉讼中", "已判决", "执行中", "终本", "撤销"][row.state])
   return ["诉讼中", "已判决", "执行中", "终本", "撤销"][row.state];
 }
 </script>

@@ -6,7 +6,7 @@
           v-model="queryParams.generationDate"
           value-format="YYYY-MM-DD"
           type="daterange"
-          style="width=100px"
+          style="width:240px"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
