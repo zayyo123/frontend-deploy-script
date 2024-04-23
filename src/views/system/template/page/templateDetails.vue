@@ -1,5 +1,5 @@
 <template>
-    <el-dialog title="预览" v-model="open" width="650px" :before-close="cancel">
+    <el-dialog title="预览" v-model="open"  :before-close="cancel">
         <div class="case-pdf" v-loading="loading">
             <previewPdf v-if="pdfSrc && pdfSrc.length > 0" :pdfSrc="pdfSrc" :total="total"/>
         </div>

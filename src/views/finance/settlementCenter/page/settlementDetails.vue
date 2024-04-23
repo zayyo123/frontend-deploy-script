@@ -89,7 +89,7 @@
                 type="primary"
                 :disabled="![0].includes(brokerageDetails[activeTab]?.states)"
                 link
-                @click="delAsset(scope.row.id)"
+                @click="removeAsset(scope.row.id)"
               >
                 删除
               </el-button>
@@ -113,7 +113,7 @@
           type="primary"
           v-if="[0, 4].includes(brokerageDetails[activeTab]?.states)"
           :disabled="![0].includes(brokerageDetails[activeTab]?.states)"
-          @click="getRiskListSet"
+          @click="addRisk"
         >
           添加
         </el-button>
@@ -177,7 +177,7 @@
                 type="primary"
                 :disabled="[1].includes(brokerageDetails[activeTab]?.states)"
                 link
-                @click="delRisk(scope.row.id)"
+                @click="removeRisk(scope.row.id)"
               >
                 删除
               </el-button>
@@ -310,7 +310,7 @@ function getRiskList() {
 }
 
 // 获取机构风险奖罚列表（弹窗）
-function getRiskListSet() {
+function addRisk() {
   let riskId = riskList.value.map((item) => {
     if (item.awardId) return item.awardId;
   });
@@ -319,6 +319,44 @@ function getRiskListSet() {
     route.params?.id,
     brokerageDetails.value[activeTab.value]?.id
   );
+}
+
+// 删除资产
+function removeAsset(id) {
+  let req = { id };
+  proxy.$modal
+    .confirm("是否确认删除？")
+    .then((res) => {
+      loading.value = true;
+      return removeAssetRecovery(req);
+    })
+    .then(() => {
+      getAssetsList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
+}
+
+// 删除风险奖罚
+function removeRisk(id) {
+  let req = { id };
+  proxy.$modal
+    .confirm("是否确认删除？")
+    .then((res) => {
+      loading.value = true;
+      return removeTeamRisk(req);
+    })
+    .then(() => {
+      getRiskList();
+      getTotalList()
+      proxy.$modal.msgSuccess("删除成功");
+      loading.value = false;
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
 }
 
 //预览pdf
@@ -403,44 +441,6 @@ function synchronizationData() {
     });
 }
 
-// 删除资产
-function delAsset(id) {
-  let req = { id };
-  proxy.$modal
-    .confirm("是否确认删除？")
-    .then((res) => {
-      loading.value = true;
-      return removeAssetRecovery(req);
-    })
-    .then(() => {
-      getAssetsList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
-
-// 删除风险奖罚
-function delRisk(id) {
-  let req = { id };
-  proxy.$modal
-    .confirm("是否确认删除？")
-    .then((res) => {
-      loading.value = true;
-      return removeTeamRisk(req);
-    })
-    .then(() => {
-      getRiskList();
-      getTotalList()
-      proxy.$modal.msgSuccess("删除成功");
-      loading.value = false;
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
-
 //状态枚举
 function statesFor(states) {
   return ["待处理", "待确认", "已确认", "已结佣", "已驳回"][states];
@@ -448,7 +448,7 @@ function statesFor(states) {
 
 //返回
 function toBack() {
-  const obj = { path: "/finance/settlementCenter" };
+  const obj = { path: "/settlementCenter/settlementCenter" };
   proxy.$tab.closeOpenPage(obj);
 }
 </script>

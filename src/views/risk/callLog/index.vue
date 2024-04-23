@@ -94,7 +94,7 @@
         plain
         :disabled="single"
         type="primary"
-        @click="createDownTask"
+        @click="addDownTask"
         >创建下载录音任务</el-button
       >
       <el-button
@@ -289,6 +289,7 @@
 </template>
 
 <script setup name="Calllog">
+import audioVue from "@/components/audioVue/index.vue";
 import musicPlayer from "@/components/MusicPlay/musicPlayer";
 import {
   calllogs,
@@ -373,7 +374,6 @@ function getList() {
     });
 }
 
-
 //获取呼叫类型下拉
 function getCallroterOptions(val) {
   if (val) {
@@ -429,7 +429,7 @@ function stopCheck(count) {
 }
 
 //创建下载录音任务
-function createDownTask() {
+function addDownTask() {
   let form = {};
   if (queryParams.value.allQuery) {
     form = handledForm.value;
@@ -566,16 +566,12 @@ watch(selectedArr, (newval) => {
 
 //呼叫类型转换
 function callroterChange(row) {
+  //手动呼叫：callOutManual，API点击呼叫：clickCallOut，呼入：inbound
   if (row.callroter) {
     return ["呼入", "呼出", "", "磋商", "内呼"][row.callroter];
   } else {
     return "--";
   }
-}
-
-//播放录音
-function getAudioTime(index) {
-  let audioTime = proxy.$refs[`audioRef${index}`];
 }
 
 //下载录音

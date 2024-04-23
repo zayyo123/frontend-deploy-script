@@ -300,8 +300,7 @@
             align="center"
             key="overdueStart"
             prop="overdueStart"
-            width="160px"
-            sortable="overdueStart"
+            width="100px"
             v-if="columns[15].visible"
           />
           <el-table-column
@@ -310,7 +309,7 @@
             key="overdueDays"
             prop="overdueDays"
             sortable="overdueDays"
-            width="140px"
+            width="100px"
             v-if="columns[16].visible"
           />
         </el-table>
@@ -412,9 +411,32 @@ const packageNameList = ref([]);
 const timer = ref(null); //定时器
 const clientCensusRegisterOption = ref(undefined);
 
+//获取列表
+function getList() {
+  queryParams.value.settleState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  getlibrarylist(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      caseList.value = res.rows;
+      total.value = res.total;
+      getStaticForQuery();
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 // 征信报送
 function handleCreditReport() {
-  const html = `
+  proxy.$modal.confirm("等待信加系统接入").then(() => {
+    return false
+    }).finally(() => {
+
+  })
+/*  const html = `
   <div style="font-weight:bold">
     <div>确定报送征信</div>
     <div>已选择${statistics.value.caseNum}个案件进行报送征信</div>  
@@ -443,7 +465,7 @@ function handleCreditReport() {
       loading.value = false
       single.value = false
     })
-  })
+  })*/
 }
 
 //获取左侧树
@@ -474,14 +496,24 @@ const filterNode = (value, data) => {
 
 // 排序
 function sortChange({ prop, order }) {
-  const orders={
-    entrustMoney:1,
-    remainingDue:4,
-    syYhPrincipal:5,
-    overdueDays:3,
-    overdueStart:6,
+  let orderBy = undefined;
+  switch (prop) {
+    case "entrustMoney":
+      orderBy = 1;
+      break;
+    case "remainingDue":
+      orderBy = 4;
+      break;
+    case "syYhPrincipal":
+      orderBy = 5;
+      break;
+    case "overdueDays":
+      orderBy = 3;
+      break;
+
+    default:
+      break;
   }
-  let orderBy = orders[prop];
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
   getList();
@@ -509,7 +541,8 @@ function handleNodeClick(data) {
 //批量发送信息
 function toNote(row) {
   console.log(row);
-  let req = {
+  proxy.$modal.msgWarning("请联系M+科技客服开通短信服务，官网唯一客服电话400-000-7748");
+/*  let req = {
     count: row ? 1 : statistics.value.caseNum,
     relation: "本人",
     queryParams: queryParams.value,
@@ -520,7 +553,7 @@ function toNote(row) {
   }
   localStorage.setItem(`/send-note`, JSON.stringify(req));
   store.dispatch("tagsView/delCachedView", { name: "SendNote" });
-  router.push(`/note/send-note/operate`);
+  router.push(`/note/send-note/operate`);*/
 }
 
 //筛选左侧树
@@ -693,24 +726,6 @@ function checkSelectable() {
   }
 }
 
-//获取列表
-function getList() {
-  queryParams.value.settleState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  getlibrarylist(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      caseList.value = res.rows;
-      total.value = res.total;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-getList();
-
 //tab
 function tabClick() {
   caseIds.value = [];
@@ -830,10 +845,6 @@ function changeOption() {
 </script>
 
 <style lang="scss" scoped>
-// .tree-height {
-//   height: calc(100vh - 186px);
-//   overflow-y: auto;
-// }
 .home-style {
   font-size: 16px;
   color: #606266;

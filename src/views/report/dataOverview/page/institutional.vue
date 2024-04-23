@@ -69,6 +69,7 @@
       <el-table-column
         label="日期"
         align="center"
+        :width="180"
         key="generationTimeString"
         prop="generationTimeString"
       >
@@ -81,7 +82,6 @@
         align="center"
         key="commissionAmount"
         prop="commissionAmount"
-        sortable="commissionAmount"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.commissionAmount || 0) }}
@@ -91,7 +91,6 @@
         label="委案户数"
         prop="commissionHouseholds"
         key="commissionHouseholds"
-        sortable="commissionHouseholds"
         align="center"
       >
         <template #default="{ row }">
@@ -102,7 +101,6 @@
         label="目前坐席数量"
         prop="seatsNumber"
         key="seatsNumber"
-        sortable="seatsNumber"
         align="center"
       >
         <template #default="{ row }">
@@ -112,7 +110,6 @@
       <el-table-column
         label="目前在案金额"
         prop="recordedAmount"
-        sortable="recordedAmount"
         key="recordedAmount"
         align="center"
       >
@@ -123,7 +120,6 @@
       <el-table-column
         label="目前在案户数"
         prop="recordedNumber"
-        sortable="recordedNumber"
         key="recordedNumber"
         align="center"
       >
@@ -134,7 +130,6 @@
       <el-table-column
         label="累计回收率"
         prop="recoveryRate"
-        sortable="recoveryRate"
         key="recoveryRate"
         align="center"
       >
@@ -145,7 +140,6 @@
       <el-table-column
         label="累计结佣金额"
         prop="settlementAmount"
-        sortable="settlementAmount"
         key="settlementAmount"
         align="center"
       >
@@ -156,7 +150,6 @@
       <el-table-column
         label="本月催记量"
         prop="monthReminderQuantity"
-        sortable="monthReminderQuantity"
         key="monthReminderQuantity"
         align="center"
       >
@@ -167,7 +160,6 @@
       <el-table-column
         label="人均案件量"
         prop="caseVolume"
-        sortable="caseVolume"
         key="caseVolume"
         align="center"
       >
@@ -178,7 +170,6 @@
       <el-table-column
         label="催记总量"
         prop="reminderTotal"
-        sortable="reminderTotal"
         key="reminderTotal"
         align="center"
       >
@@ -215,6 +206,21 @@ const queryParams = ref({
 });
 //表单参数
 const dataList = ref([]);
+//查询参数
+function getList() {
+  loading.value = true;
+  selectCensusCreate(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      total.value = res.total;
+      dataList.value = res.rows;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
 //获取机构名称
 function getTeamOptions(val) {
   selectDictData()
@@ -262,21 +268,6 @@ function handleQuery() {
   getList();
 }
 
-//查询参数
-function getList() {
-  loading.value = true;
-  selectCensusCreate(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      total.value = res.total;
-      dataList.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
 </script>
 
 <style scoped lang="scss">

@@ -190,7 +190,6 @@ function getOrderDetails() {
   orderDetails(route.params.orderId).then((res) => {
     detailInfo.value = res.data;
 
-    // againData.value = res.data.agains || [];
     againData.value = res.data.followUpRecords || [];
   });
 }
@@ -305,7 +304,6 @@ function downFileByLink(name, fileUrl) {
     downloadType(data);
   } else {
     downOtherFile(name,fileUrl)
-    // window.open(fileUrl, "_blank");
   }
 }
 
@@ -315,7 +313,6 @@ function downOtherFile(name,fileUrl){
     x.open("GET", url, true);
     x.responseType = "blob";
     x.onload = function() {
-      //self.exportLoading = false;
       let url = window.URL.createObjectURL(x.response);
       let a = document.createElement("a");
       a.href = url;

@@ -28,7 +28,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column
+<!--      <el-table-column
         label="变更后回款目标"
         prop="paymentTarget"
         key="paymentTarget"
@@ -48,7 +48,7 @@
             {{ FormatDate(row.cycleStart) }} - {{ FormatDate(row.cycleEnd) }}
           </div>
         </template>
-      </el-table-column>
+      </el-table-column>-->
        <el-table-column label="备注" prop="remarks" key="remarks" align="center" >
             <template #default="scope">
               <el-tooltip placement="top" v-if="scope.row?.remarks">

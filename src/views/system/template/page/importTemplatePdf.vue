@@ -30,7 +30,7 @@
 <script setup name="ImportTemplatePdf">
 import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
-const emits = defineEmits(["update:sourceFileUrl"]);
+const emits = defineEmits(["update:sourceFileUrl","update:firstName"]);
 const props = defineProps({
   sourceFileUrl: String,
   fileName: { type: String, default: "文件.zip" },

@@ -11,7 +11,7 @@
         type="primary" 
         :disabled="single || loading"
         plain
-        @click="delhand(false)"
+        @click="remove(false)"
       >删除</el-button>
         
       <div class="top-right-btn">
@@ -72,7 +72,7 @@
         <template #default="{ row }">
           <el-button type="primary" v-if="checkFile(row.fileFormat)" link @click="review(row.fileUrl)">预览</el-button>
           <el-button type="primary" link @click="downFile(true, row)">下载</el-button>
-          <el-button type="primary" link @click="delhand(true, row.id)">删除</el-button>
+          <el-button type="primary" link @click="remove(true, row.id)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -115,6 +115,20 @@ function getList() {
 }
 getList()
 
+//删除
+function remove(type,id) {
+  const form = type?[id]:ids.value
+  proxy.$modal.confirm("本次操作将会删除该合同文件，是否继续？").then(()=> {
+    loading.value = true;
+    return contractDel(form);
+  }).then(() => {
+    proxy.$modal.msgSuccess("删除成功！");
+    getList();
+  }).catch((err) =>{
+    loading.value = false;
+  });
+}
+
 
 //选择列表
 function handleSelectionChange(selection) {
@@ -147,28 +161,6 @@ function downFile(type,row) {
   })
     
   
-}
-
-//删除
-function delhand(type,id) {
-  let form = {}
-  if (type) {
-    form.ids = [id]
-  } else {
-    form.ids = ids.value
-  }
-  proxy.$modal
-    .confirm("本次操作将会删除该合同文件，是否继续？")
-    .then(function () {
-      loading.value = true;
-      return contractDel(form);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功！");
-      getList();
-    }).catch((err) =>{
-      loading.value = false;
-    });
 }
 
 //文件类型检查

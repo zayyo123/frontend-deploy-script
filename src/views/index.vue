@@ -173,10 +173,10 @@
       v-if="checkPermi(['report:dataOverview:timeDimensionVue'])"
     />
     <!-- 收益指标 -->
-    <incomeDimensionVue
+<!--    <incomeDimensionVue
       ref="incomeDimensionVueRef"
       v-if="checkPermi(['report:dataOverview:incomeDimensionVue'])"
-    />
+    />-->
   </div>
 </template>
 

@@ -64,7 +64,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
       <el-table-column
         label="资产批次号"
-        :width="200"
+        :width="180"
         align="center"
         key="assetBatch"
         prop="assetBatch"
@@ -87,7 +87,6 @@
         label="初始本金规模"
         prop="initialPrincipal"
         key="initialPrincipal"
-        sortable="initialPrincipal"
         align="center"
       >
         <template #default="{ row }">
@@ -98,7 +97,6 @@
         label="初始债权"
         prop="initialDebt"
         key="initialDebt"
-        sortable="initialDebt"
         align="center"
       >
         <template #default="{ row }">
@@ -109,7 +107,6 @@
         label="回收金额"
         prop="recoveryAmount"
         key="recoveryAmount"
-        sortable="recoveryAmount"
         align="center"
       >
         <template #default="{ row }">
@@ -120,7 +117,6 @@
         label="回收率"
         prop="recoveryRate"
         key="recoveryRate"
-        sortable="recoveryRate"
         align="center"
       >
         <template #default="{ row }">
@@ -148,7 +144,7 @@
           {{ row.recyclingCycle ? row.recyclingCycle : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收进度" align="center" sortable="recyclingProgress" :width="250">
+      <el-table-column label="回收进度" align="center" :width="250">
         <template #default="{ row }">
           <div class="recoery-box">
             <div class="recoery-back">
@@ -193,6 +189,31 @@ const queryParams = ref({
 });
 //表单参数
 const dataList = ref([]);
+//查询参数
+function getList() {
+  // loading.value = true;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  if (req.assetBatchArr && Array.isArray(req.assetBatchArr)) {
+    req.assetBatchList = req.assetBatchArr
+      .map((item) => item.split(":")[1])
+      .join(",");
+  }
+  if (req.transferorArr && Array.isArray(req.transferorArr)) {
+    req.transferorList = req.transferorArr.join(",");
+  }
+
+  selectCensusBatch(req)
+    .then((res) => {
+      loading.value = false;
+      total.value = res.total;
+      dataList.value = res.rows;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
 //获取转让方
 function OwnerList() {
   getOwners().then((res) => {
@@ -237,31 +258,6 @@ function handleQuery() {
   getList();
 }
 
-//查询参数
-function getList() {
-  // loading.value = true;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (req.assetBatchArr && Array.isArray(req.assetBatchArr)) {
-    req.assetBatchList = req.assetBatchArr
-      .map((item) => item.split(":")[1])
-      .join(",");
-  }
-  if (req.transferorArr && Array.isArray(req.transferorArr)) {
-    req.transferorList = req.transferorArr.join(",");
-  }
-
-  selectCensusBatch(req)
-    .then((res) => {
-      loading.value = false;
-      total.value = res.total;
-      dataList.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
 </script>
 
 <style scoped lang="scss">

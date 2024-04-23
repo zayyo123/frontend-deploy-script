@@ -190,7 +190,6 @@ function getOrderDetails() {
   orderDetails(route.params.orderId).then((res) => {
     detailInfo.value = res.data;
 
-    // againData.value = res.data.agains || [];
     againData.value = res.data.followUpRecords || [];
   });
 }
@@ -305,7 +304,6 @@ function downFileByLink(name, fileUrl) {
     downloadType(data);
   } else {
     downOtherFile(name,fileUrl)
-    // window.open(fileUrl, "_blank");
   }
 }
 

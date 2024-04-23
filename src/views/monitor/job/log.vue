@@ -70,7 +70,7 @@
           plain
           icon="Delete"
           :disabled="multiple || loading"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['monitor:job:remove']"
           >删除</el-button
         >
@@ -255,6 +255,21 @@ function getList() {
     loading.value = false;
   });
 }
+
+/** 删除按钮操作 */
+function remove(row) {
+  proxy.$modal
+    .confirm('是否确认删除调度日志编号为"' + ids.value + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delJobLog(ids.value);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 // 返回按钮
 function handleClose() {
   const obj = { path: "/monitor/job" };
@@ -280,20 +295,6 @@ function handleSelectionChange(selection) {
 function handleView(row) {
   open.value = true;
   form.value = row;
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  proxy.$modal
-    .confirm('是否确认删除调度日志编号为"' + ids.value + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delJobLog(ids.value);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 清空按钮操作 */
 function handleClean() {

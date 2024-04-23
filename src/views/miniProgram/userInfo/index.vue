@@ -186,7 +186,6 @@ watch(() => dataList.value, (newval, preval) => {
                     });
             });
         } else {
-            // proxy.$refs["multipleTableRef"].toggleAllSelection();
             nextTick(() => {
                 dataList.value?.forEach((item, index) => {
                     if (ids.value?.includes(item.id)) {

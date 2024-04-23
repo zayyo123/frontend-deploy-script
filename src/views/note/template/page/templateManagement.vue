@@ -46,7 +46,7 @@
         :formatter="smsTypeFor"
         :show-overflow-tooltip="true"
       />
-      <el-table-column
+      <!-- <el-table-column
         label="审核状态"
         align="center"
         width="180px"
@@ -78,7 +78,7 @@
             </el-popover>
           </span>
         </template>
-      </el-table-column>
+      </el-table-column> -->
       <el-table-column
         label="状态"
         align="center"
@@ -130,7 +130,7 @@
             type="primary"
             link
             v-hasPermi="['note:template:del']"
-            @click="delNoteTemplate(row)"
+            @click="removeNoteTemplate(row)"
             >删除</el-button
           >
           <el-button
@@ -180,8 +180,27 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
+getList();
+function getList() {
+  loading.value = false;
+  getSelectTemplate(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+//添加模板
+function addNoteTemplate(type, row) {
+  let req = row;
+  proxy.$refs["addNoteDialogRef"].opendialog(type, req);
+}
+
 //删除签名
-function delNoteTemplate(row) {
+function removeNoteTemplate(row) {
   let req = { id: row.id };
   proxy.$modal
     .confirm("是否确定删除该短信模板？删除后相关信息将无法恢复!")
@@ -194,24 +213,6 @@ function delNoteTemplate(row) {
       proxy.$modal.msgSuccess("操作成功！");
     })
     .catch((err) => {
-      loading.value = false;
-    });
-}
-//添加模板
-function addNoteTemplate(type, row) {
-  let req = row;
-  proxy.$refs["addNoteDialogRef"].opendialog(type, req);
-}
-getList();
-function getList() {
-  loading.value = false;
-  getSelectTemplate(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
       loading.value = false;
     });
 }
@@ -253,18 +254,16 @@ function smsTypeFor(row) {
 
 //状态修改
 function stateChange(row) {
-  updateTemplateStatus({
+  const reqForm = {
     id: row.id,
     status: row.status,
-  })
-    .then((res) => {
-      proxy.$modal.msgSuccess("修改成功");
-      getList();
-    })
-    .catch(() => {
-      getList();
-      //   row.status = row.status === "0" ? "1" : "0";
-    });
+  }
+  updateTemplateStatus(reqForm).then((res) => {
+    proxy.$modal.msgSuccess("修改成功");
+    getList();
+  }).catch(() => {
+    getList();
+  });
 }
 
 // 审核状态

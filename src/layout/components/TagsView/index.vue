@@ -102,10 +102,7 @@ watch(visible, (value) => {
 });
 onMounted(() => {
   initTags();
-  // let viewTag = JSON.parse(localStorage.getItem(`viewTag`));
-  // if (!viewTag) {
     addTags();
-  // }
 });
 
 function isActive(r) {
@@ -166,7 +163,6 @@ function initTags() {
   const res = filterAffixTags(routes.value);
   affixTags.value = res;
   for (const tag of res) {
-    // Must have tag name
     if (tag.name) {
       store.dispatch("tagsView/addVisitedView", tag);
     }
@@ -177,10 +173,6 @@ function addTags() {
   if (name) {
     store.dispatch("tagsView/addView", route);
   }
-  // let newViewTag = JSON.stringify(
-  //   JSON.parse(JSON.stringify(visitedViews.value))
-  // );
-  // localStorage.setItem("viewTag", newViewTag);
   return false;
 }
 function moveToCurrentTag() {
@@ -188,7 +180,6 @@ function moveToCurrentTag() {
     for (const r of visitedViews.value) {
       if (r.path === route.path) {
         scrollPaneRef.value.moveToTarget(r);
-        // when query is different then update
         if (r.fullPath !== route.fullPath) {
           store.dispatch("tagsView/updateVisitedView", route);
         }
@@ -239,22 +230,12 @@ function toLastView(visitedViews, view) {
   if (latestView) {
     router.push(latestView.fullPath);
   } else {
-    // now the default is to redirect to the home page if there is no tags-view,
-    // you can adjust it according to your needs.
     if (view.name === "Dashboard") {
-      // to reload home page
       router.replace({ path: "/redirect" + view.fullPath });
     } else {
       router.push("/");
     }
   }
-  if (visitedViews.value) {
-    // let newViewTag = JSON.stringify(
-    //   JSON.parse(JSON.stringify(visitedViews.value))
-    // );
-    // localStorage.setItem("viewTag", newViewTag);
-  }
-  // localStorage.setItem('viewTag',JSON.stringify(visitedViews.value))
 }
 function openMenu(tag, e) {
   const menuMinWidth = 105;

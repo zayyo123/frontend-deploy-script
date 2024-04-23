@@ -26,10 +26,10 @@
                   <span class="el-tree-node__label">{{ data.name }}</span>
                   <span class="btn-group">
                     <el-tooltip content="查看" v-if="checkPermi(['assessment:assess:check'])" placement="top">
-                      <el-button type="text" icon="View"  @click="checkTemplate(data.templateType,0,data.templateName)"></el-button>
+                      <el-button type="text" icon="View"  @click="editTemplate(data.templateType,0,data.templateName)"></el-button>
                     </el-tooltip>
                     <el-tooltip content="编辑" v-if="checkPermi(['assessment:assess:edit'])" placement="top">
-                      <el-button type="text" icon="Edit"  @click="checkTemplate(data.templateType,1,data.templateName)"></el-button>
+                      <el-button type="text" icon="Edit"  @click="editTemplate(data.templateType,1,data.templateName)"></el-button>
                     </el-tooltip>
                     <el-tooltip content="下载" v-if="checkPermi(['assessment:assess:down'])" placement="top" >
                       <el-button type="text" icon="Download"  @click="downloadTpl(data.templateType,data.name)"></el-button>
@@ -96,6 +96,26 @@ const defaultProps = {
   children: "children",
   label: "name",
 };
+//获取列表
+function getList(){
+   selectEvaluationRecord(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
+
+//查看模板
+function editTemplate(templateType,opera,templateName){
+  let type = templateType;
+  proxy.$refs['editRef'].opendialog(type,opera,templateName);
+}
 //加载
 const fullscreenLoading = ref(false)
 //获取转让方信息
@@ -124,26 +144,6 @@ const caseList = ref([]);
 const total = ref(0);
 const loading = ref(false);
 
-//获取列表
-function getList(){
-   selectEvaluationRecord(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
-
-//查看模板
-function checkTemplate(templateType,opera,templateName){
-  let type = templateType;
-  proxy.$refs['editRef'].opendialog(type,opera,templateName);
-}
 
 //下载模板
 function downloadTpl(type,name){

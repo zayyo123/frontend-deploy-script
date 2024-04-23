@@ -64,7 +64,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           v-hasPermi="['system:role:add']"
           >新增</el-button
         >
@@ -75,7 +75,7 @@
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['system:role:remove']"
           >删除</el-button
         >
@@ -148,7 +148,7 @@
               type="primary"
               link
               icon="Edit"
-              @click="handleUpdate(scope.row)"
+              @click="edit(scope.row)"
               v-hasPermi="['system:role:edit']"
             ></el-button>
           </el-tooltip>
@@ -158,7 +158,7 @@
               type="primary"
               link
               icon="Delete"
-              @click="handleDelete(scope.row)"
+              @click="remove(scope.row)"
               v-hasPermi="['system:role:remove']"
             ></el-button>
           </el-tooltip>
@@ -433,6 +433,7 @@ const { queryParams, form, rules } = toRefs(data);
 /** 查询角色列表 */
 function getList() {
   loading.value = true;
+  ids.value = [];
   listRole(proxy.addDateRange(queryParams.value, dateRange.value)).then(
     (response) => {
       roleList.value = response.rows;
@@ -441,19 +442,39 @@ function getList() {
     }
   );
 }
-/** 搜索按钮操作 */
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
+/** 添加角色 */
+function add() {
+  reset();
+  getMenuTreeselect();
+  open.value = true;
+  title.value = "添加角色";
 }
-/** 重置按钮操作 */
-function resetQuery() {
-  dateRange.value = [];
-  proxy.resetForm("queryRef");
-  handleQuery();
+/** 修改角色 */
+function edit(row) {
+  reset();
+  const roleId = row.roleId || ids.value;
+  const roleMenu = getRoleMenuTreeselect(roleId);
+  getRole(roleId).then((response) => {
+    form.value = response.data;
+    form.value.roleSort = Number(form.value.roleSort);
+    open.value = true;
+    nextTick(() => {
+      roleMenu.then((res) => {
+        let checkedKeys = Array.from(
+          new Set([...res.checkedKeys, ...messageList.value])
+        );
+        checkedKeys.forEach((v) => {
+          nextTick(() => {
+            menuRef.value.setChecked(v, true, false);
+          });
+        });
+      });
+    });
+    title.value = "修改角色";
+  });
 }
 /** 删除按钮操作 */
-function handleDelete(row) {
+function remove(row) {
   const roleIds = row.roleId || ids.value;
   proxy.$modal
     .confirm('是否确认删除角色编号为"' + roleIds + '"的数据项?')
@@ -466,6 +487,17 @@ function handleDelete(row) {
       proxy.$modal.msgSuccess("删除成功");
     })
     .catch(() => {loading.value = false;})
+}
+/** 搜索按钮操作 */
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+/** 重置按钮操作 */
+function resetQuery() {
+  dateRange.value = [];
+  proxy.resetForm("queryRef");
+  handleQuery();
 }
 /** 导出按钮操作 */
 function handleExport() {
@@ -578,37 +610,7 @@ function reset() {
   };
   proxy.resetForm("roleRef");
 }
-/** 添加角色 */
-function handleAdd() {
-  reset();
-  getMenuTreeselect();
-  open.value = true;
-  title.value = "添加角色";
-}
-/** 修改角色 */
-function handleUpdate(row) {
-  reset();
-  const roleId = row.roleId || ids.value;
-  const roleMenu = getRoleMenuTreeselect(roleId);
-  getRole(roleId).then((response) => {
-    form.value = response.data;
-    form.value.roleSort = Number(form.value.roleSort);
-    open.value = true;
-    nextTick(() => {
-      roleMenu.then((res) => {
-        let checkedKeys = Array.from(
-          new Set([...res.checkedKeys, ...messageList.value])
-        );
-        checkedKeys.forEach((v) => {
-          nextTick(() => {
-            menuRef.value.setChecked(v, true, false);
-          });
-        });
-      });
-    });
-    title.value = "修改角色";
-  });
-}
+
 /** 根据角色ID查询菜单树结构 */
 function getRoleMenuTreeselect(roleId) {
   return roleMenuTreeselect(roleId).then((response) => {
@@ -654,8 +656,6 @@ function handleCheckedTreeExpand(value, type) {
 function handleCheckedTreeNodeAll(value, type) {
   if (type == "menu") {
     console.log(menuOptions.value);
-    // let menuList = menuOptions.value.filter(item => item.id != 2106);
-    // console.log(menuList)
     menuRef.value.setCheckedNodes(value ? menuOptions.value : messageObj.value);
     messageList.value.forEach((v) => {
       nextTick(() => {

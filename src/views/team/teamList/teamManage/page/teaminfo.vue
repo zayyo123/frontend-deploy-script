@@ -154,6 +154,27 @@
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
+          <el-form-item label="企业编码" prop="enterprise_num">
+            <el-tooltip effect="light" placement="bottom-start">
+              <div class="table-title-question">
+                <svg-icon class="hint-item" icon-class="question"/>
+              </div>
+              <template #content>
+                <div class="info-tip">
+                  <p>注：该企业编码为对接呼叫中心的企业编码</p>
+                </div>
+              </template>
+            </el-tooltip>
+            <el-input
+                :disabled="isEdit"
+                v-model="form.enterpriseNum"
+                placeholder="请输入"
+                @input="value => form.enterpriseNum = value.replace(/[^a-zA-Z0-9]/g, '')"
+                style="width: 206px"
+            ></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12" :xs="24">
           <el-form-item label="佣金比" prop="commissionRatio">
             <el-input
               v-inputMoney
@@ -318,6 +339,7 @@ const data = reactive({
     margin: undefined,
     starts: undefined,
     complete: undefined,
+    enterpriseNum: undefined,
     describes: undefined,
     teamType:undefined
   },
@@ -619,6 +641,7 @@ function cancle() {
     starts: undefined,
     complete: undefined,
     describes: undefined,
+    enterpriseNum: undefined,
   };
   getTeamInfo();
 }

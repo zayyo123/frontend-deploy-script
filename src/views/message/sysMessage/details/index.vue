@@ -39,7 +39,6 @@ onMounted(() => {
       } catch (e) {
         dataContent.value.noticeContent = dataContent.value.noticeContent || "";
       }
-      //dataContent.value.noticeContent = JSON.parse(dataContent.value.noticeContent) || "";
     })
     .finally(() => {
       loading.value = false;

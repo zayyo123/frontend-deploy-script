@@ -31,7 +31,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="openSelectUser"
+          @click="addUser"
           v-hasPermi="['system:role:add']"
           >添加用户</el-button
         >
@@ -133,6 +133,10 @@ function getList() {
     loading.value = false;
   });
 }
+/** 打开授权用户表弹窗 */
+function addUser() {
+  proxy.$refs["selectRef"].show();
+}
 // 返回按钮
 function handleClose() {
   const obj = { path: "/system/role" };
@@ -153,10 +157,7 @@ function handleSelectionChange(selection) {
   userIds.value = selection.map((item) => item.userId);
   multiple.value = !selection.length;
 }
-/** 打开授权用户表弹窗 */
-function openSelectUser() {
-  proxy.$refs["selectRef"].show();
-}
+
 /** 取消授权按钮操作 */
 function cancelAuthUser(row) {
   proxy.$modal

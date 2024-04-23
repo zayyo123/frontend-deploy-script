@@ -6,7 +6,7 @@
           v-model="form.time"
           type="daterange"
           value-format="YYYY-MM-DD"
-          style="width:90px"
+          style="width=90px"
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"

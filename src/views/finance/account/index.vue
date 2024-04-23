@@ -115,7 +115,7 @@
       />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['finance:account:del']" link @click="delDate(row)">删除</el-button>
+          <el-button type="primary" v-hasPermi="['finance:account:del']" link @click="removeDate(row)">删除</el-button>
           <el-button type="primary" v-hasPermi="['finance:account:edit']" link @click="addAccount(1, row)">编辑</el-button>
         </template>
       </el-table-column>
@@ -171,6 +171,30 @@ function getList() {
 }
 getList();
 
+//添加用户
+function addAccount(type, row) {
+  let req =type == 1? JSON.parse(JSON.stringify(row)): undefined;
+  proxy.$refs["addAccountDialogRef"].opendialog(type, req);
+}
+//删除数据
+function removeDate(row) {
+  let req = {
+    id: row.id,
+  };
+  proxy.$modal
+    .confirm("删除后相关信息将无法恢复，是否确定删除？?")
+    .then(function () {
+      loading.value = true;
+      return delAccount(req);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+    })
+    .catch((err) =>{
+      loading.value = false;
+    });
+}
 //改变账户状态
 function stateChange(row) {
   let req = {
@@ -191,25 +215,6 @@ function stateChange(row) {
     });
 }
 
-//删除数据
-function delDate(row) {
-  let req = {
-    id: row.id,
-  };
-  proxy.$modal
-    .confirm("删除后相关信息将无法恢复，是否确定删除？?")
-    .then(function () {
-      loading.value = true;
-      return delAccount(req);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) =>{
-      loading.value = false;
-    });
-}
 
 //查询数据
 function handleQuery() {
@@ -241,10 +246,5 @@ function resetQuery() {
   getList();
 }
 
-//添加用户
-function addAccount(type, row) {
-  let req =type == 1? JSON.parse(JSON.stringify(row)): undefined;
-  proxy.$refs["addAccountDialogRef"].opendialog(type, req);
-}
 </script>
 <style lang="scss" scoped></style>

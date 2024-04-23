@@ -51,7 +51,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           >新增</el-button
         >
       </el-col>
@@ -130,7 +130,7 @@
             <el-button
               type="primary"
               link
-              @click="handleDel(row, $index)"
+              @click="remove(row, $index)"
               :disabled="$index == form.approvalSteps.length - 1"
               >删除</el-button
             >
@@ -197,6 +197,19 @@ const verifymans = ref([]);
 //级数
 const CNnumber = ["一", "二", "三", "四", "五", "六", "七"];
 
+//新增审批流程
+function add() {
+  const obj = { approvalId: "", approverId: "", createId: route.params.teamId };
+  form.value.approvalSteps.unshift(obj);
+}
+
+//删除审批流程
+function remove(row, index) {
+  if (row.id) {
+    deleIds.value.push(row.id);
+  }
+  form.value.approvalSteps.splice(index, 1);
+}
 //打开设置
 function openset(row) {
   approveCode.value = row.approveCode;
@@ -222,12 +235,6 @@ function openset(row) {
     .catch((err) => {
       console.log(err);
     });
-}
-
-//新增审批流程
-function handleAdd() {
-  const obj = { approvalId: "", approverId: "", createId: route.params.teamId };
-  form.value.approvalSteps.unshift(obj);
 }
 
 //审批角色选择
@@ -263,13 +270,6 @@ function approvalChange(approverId, index) {
   }
 }
 
-//删除审批流程
-function handleDel(row, index) {
-  if (row.id) {
-    deleIds.value.push(row.id);
-  }
-  form.value.approvalSteps.splice(index, 1);
-}
 
 //上移
 function moveUp(index) {

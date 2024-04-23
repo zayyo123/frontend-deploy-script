@@ -48,9 +48,6 @@ const tipMsg = ref(undefined);
 const tipMsgType = computed(() => !Array.isArray(tipMsg.value));
 // 确认
 function submit() {
-  // if (typeof callback.value == "function") {
-  //   callback.value();
-  // }
   open.value = false
   emits("submit",params.value);
 }

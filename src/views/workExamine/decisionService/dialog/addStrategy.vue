@@ -119,17 +119,8 @@ function submit() {
       loading.value = true;
       let req = [];
       emit("setStrategy", form.value);
-      // insertSelective(req)
-      //   .then((res) => {
       loading.value = false;
-      //     proxy.$modal.msgSuccess("操作成功");
       cancel();
-      //     emit("getList");
-      //     emit('resetCaseIds')
-      //   })
-      //   .catch(() => {
-      //     loading.value = false;
-      //   });
     } else {
       loading.value = false;
     }

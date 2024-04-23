@@ -282,7 +282,6 @@
         </h2>
       </div>
       <div class="text-center mt30">
-        <!-- <el-button type="primary" plain @click="tocaseApprove">查看申请列表</el-button> -->
         <el-button @click="toBack">返回</el-button>
       </div>
     </div>

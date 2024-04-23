@@ -32,7 +32,6 @@
 </template>
 
 <script setup>
-import { getNavMessage } from "@/api/message/homeMessage";
 const { proxy } = getCurrentInstance();
 const store = useStore();
 const router = useRouter();
@@ -40,11 +39,8 @@ const router = useRouter();
 const websocketData = ref({
   unreadNum: 0,
 });
-const popData = ref({}); //弹窗数据
-const messageBox = ref(false);
 const messageList = computed(() => store.getters.headMsg);
 
-const webSocketmsg = computed(() => store.getters.webSocketmsg);
 const dotMsg = computed(() => store.getters.dotMsg);
 const popMsg = computed(() => store.getters.popMsg);
 
@@ -52,18 +48,6 @@ watch(
   () => dotMsg.value,
   (newval, oldval) => {
     websocketData.value = newval.data;
-    //初次进入页面
-    // if (!oldval && newval.data.unreadNum > 1) {
-    //   handleconfirm(newval);
-    // }
-    //有新的消息
-    // if (
-    //   oldval &&
-    //   newval.data.unreadNum > 1 &&
-    //   newval.data.unreadNum > oldval.data.unreadNum
-    // ) {
-    //   handleconfirm(newval);
-    // }
   }
 );
 
@@ -107,17 +91,6 @@ function handleconfirm(newData) {
     .then(() => {
       router.push("/message/homeMessage");
     });
-  // ElMessageBox.confirm(
-  //   `您有${newData.data.unreadNum}条未读消息，请及时处理！`,
-  //   "消息提醒",
-  //   {
-  //     confirmButtonText: "查 看",
-  //     cancelButtonText: "关 闭",
-  //     position: "bottom-right",
-  //   }
-  // ).then(() => {
-  //   router.push("/message/homeMessage");
-  // });
 }
 </script>
 

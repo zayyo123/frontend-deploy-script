@@ -57,7 +57,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           :disabled="loading"
           v-hasPermi="['system:config:add']"
           >新增</el-button
@@ -80,7 +80,7 @@
           plain
           icon="Delete"
           :disabled="multiple"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['system:config:remove']"
           >删除</el-button
         >
@@ -166,7 +166,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['system:config:remove']"
             >删除</el-button
           >
@@ -272,6 +272,28 @@ function getList() {
     loading.value = false;
   });
 }
+/** 新增按钮操作 */
+function add() {
+  reset();
+  open.value = true;
+  title.value = "添加参数";
+}
+
+/** 删除按钮操作 */
+function remove(row) {
+  const configIds = row.configId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除参数编号为"' + configIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delConfig(configIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -306,12 +328,7 @@ function handleSelectionChange(selection) {
   single.value = selection.length != 1;
   multiple.value = !selection.length;
 }
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加参数";
-}
+
 /** 修改按钮操作 */
 function handleUpdate(row) {
   reset();
@@ -341,21 +358,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const configIds = row.configId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除参数编号为"' + configIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delConfig(configIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 导出按钮操作 */
 function handleExport() {

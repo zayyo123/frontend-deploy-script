@@ -26,12 +26,10 @@ import TplField from "@/components/TplField";
 
 import { getTplFields } from "@/api/assets/assetside";
 import { addOftenTpl, getTplinfo, editOftenTpl } from "@/api/assets/oftentpl";
-import {onActivated, watch} from "vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const store = useStore();
-
 const data = reactive({
   form: {
     name: undefined,
@@ -67,7 +65,7 @@ onMounted(() => {
 });
 
 onActivated(()=>{
-if (route.query.id) {
+  if (route.query.id) {
     //编辑
     form.value.id = route.query.id;
     getTplinfo(form.value.id).then((res) => {
@@ -108,7 +106,6 @@ function submit() {
             .then(() => {
               proxy.$modal.msgSuccess("保存成功！");
               store.dispatch("tagsView/delCachedView", { name: "Oftentpl" });
-
               toBack();
             })
             .finally(() => {

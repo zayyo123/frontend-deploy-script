@@ -162,15 +162,6 @@ const columns = ref([
 
 const { queryParams } = toRefs(data);
 
-//开关设置
-function change() {
-  changeSafeStatus(state.value)
-    .then(() => {})
-    .catch(() => {
-      getTeamSafe();
-    });
-}
-
 //获取列表
 function getList() {
   loading.value = true;
@@ -184,6 +175,15 @@ function getList() {
     });
 }
 getList();
+
+//开关设置
+function change() {
+  changeSafeStatus(state.value)
+    .then(() => {})
+    .catch(() => {
+      getTeamSafe();
+    });
+}
 
 //搜索
 function handleQuery() {

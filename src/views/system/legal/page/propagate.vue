@@ -15,7 +15,7 @@
       </el-form-item>
       <el-form-item>
         <div style="position: relative">
-          <el-button type="primary" icon="Plus" plain @click="handleAdd" v-hasPermi="['system:propagate:create']"
+          <el-button type="primary" icon="Plus" plain @click="add" v-hasPermi="['system:propagate:create']"
             >新建公告</el-button
           >
           <el-tooltip effect="light" placement="bottom-start">
@@ -61,8 +61,8 @@
       </el-table-column>
       <el-table-column label="操作">
         <template #default="{ row, $index }">
-          <el-button type="primary"  v-hasPermi="['system:propagate:edit']" link @click="handleEdit(row)">编辑</el-button>
-          <el-button type="primary"  v-hasPermi="['system:propagate:del']" link @click="handleDel(row, $index)">删除</el-button>
+          <el-button type="primary"  v-hasPermi="['system:propagate:edit']" link @click="edit(row)">编辑</el-button>
+          <el-button type="primary"  v-hasPermi="['system:propagate:del']" link @click="remove(row, $index)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -168,6 +168,37 @@ function getList() {
 }
 getList();
 
+//新建
+function add() {
+  reset();
+  pageStatus.value = "add";
+}
+
+//编辑
+function edit(row) {
+  reset();
+  getPersuade(row.id).then((res) => {
+    form.value = res.data;
+    pageStatus.value = "edit";
+  });
+}
+
+//删除
+function remove(row, index) {
+  proxy.$modal
+    .confirm('是否确认删除标题为"' + row.legalName + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return deletedPersuade([row.id]);
+    })
+    .then(() => {
+      dataList.value.splice(index, 1);
+      proxy.$modal.msgSuccess("删除成功");
+    }).catch(() =>{
+      loading.value = false;
+    });
+}
+
 //搜索
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -202,12 +233,6 @@ function cancel() {
   getList();
 }
 
-//新建
-function handleAdd() {
-  reset();
-  pageStatus.value = "add";
-}
-
 //状态开关
 function tableStateChange(row) {
   let req = {};
@@ -227,31 +252,6 @@ function tableStateChange(row) {
     })
     .catch(() => {
       getList();
-    });
-}
-
-//编辑
-function handleEdit(row) {
-  reset();
-  getPersuade(row.id).then((res) => {
-    form.value = res.data;
-    pageStatus.value = "edit";
-  });
-}
-
-//删除
-function handleDel(row, index) {
-  proxy.$modal
-    .confirm('是否确认删除标题为"' + row.legalName + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return deletedPersuade([row.id]);
-    })
-    .then(() => {
-      dataList.value.splice(index, 1);
-      proxy.$modal.msgSuccess("删除成功");
-    }).catch(() =>{
-      loading.value = false;
     });
 }
 

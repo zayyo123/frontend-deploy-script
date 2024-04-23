@@ -67,6 +67,13 @@ const queryParams = reactive({
 
 const emit = defineEmits(["ok"]);
 
+/** 查询表数据 */
+function getList() {
+  listDbTable(queryParams).then(res => {
+    dbTableList.value = res.rows;
+    total.value = res.total;
+  });
+}
 /** 查询参数列表 */
 function show() {
   getList();
@@ -79,13 +86,6 @@ function clickRow(row) {
 /** 多选框选中数据 */
 function handleSelectionChange(selection) {
   tables.value = selection.map(item => item.tableName);
-}
-/** 查询表数据 */
-function getList() {
-  listDbTable(queryParams).then(res => {
-    dbTableList.value = res.rows;
-    total.value = res.total;
-  });
 }
 /** 搜索按钮操作 */
 function handleQuery() {

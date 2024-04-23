@@ -74,12 +74,12 @@
                     </tr>
                   </tbody>
                 </table>
-                <table style="width:100% ;border-top:none">
+                <table style="width:100% border-top:none">
                   <thead>
                     <tr>
                       <th style="width: 30%">已入账回收总额</th>
                       <th style="width: 30%">未入账回收总额</th>
-                      <th colspan="2" style="width:40%">回收总额</th>
+                      <th colspan="2" style="40%">回收总额</th>
                     </tr>
                   </thead>
                   <tbody>

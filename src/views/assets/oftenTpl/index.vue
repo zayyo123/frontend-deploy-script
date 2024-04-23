@@ -7,7 +7,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="toAddTpl"
+          @click="addTpl"
           >创建常用模版</el-button
         >
       </el-col>
@@ -56,7 +56,7 @@
             v-hasPermi="['assets:oftentpl:edit']"
             type="primary"
             link
-            @click="handleEdit(scope.row.id)"
+            @click="edit(scope.row.id)"
             >编辑模板</el-button
           >
           <el-button
@@ -82,7 +82,6 @@
 <script setup name="Oftentpl">
 import { getOftenTpl, updateState } from "@/api/assets/oftentpl";
 import { checkPermi } from "@/utils/permission";
-import {onActivated} from "vue";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -96,16 +95,6 @@ const loading = ref(false);
 const total = ref(0);
 const dataList = ref([]);
 
-//创建模板
-function toAddTpl() {
-  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl" });
-}
-
-//编辑模板
-function handleEdit(id) {
-  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl", query: { id: id } });
-}
-
 //获取列表
 function getList() {
   loading.value = true;
@@ -117,6 +106,16 @@ function getList() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+//创建模板
+function addTpl() {
+  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl" });
+}
+
+//编辑模板
+function edit(id) {
+  router.push({ path: "/assets/oftentpl-handle/handeloftenTpl", query: { id: id } });
 }
 
 //状态修改

@@ -59,7 +59,7 @@
                 placeholder="YYYY-MM-DD" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item label="债权公告日:" prop="creditorAnnouncementDate">
               <el-date-picker v-model="form.creditorAnnouncementDate" type="date" style="width: 90%"
                 value-format="YYYY-MM-DD" placeholder="YYYY-MM-DD" />
@@ -85,7 +85,7 @@
             <el-form-item label="协议名称:" prop="protocol">
               <el-input v-model="form.protocol" placeholder="请输入协议名称" style="width: 90%" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
         </el-form>
       </el-row>
 
@@ -130,42 +130,6 @@ const data = reactive({
     protocol: undefined,
   },
   rules: {
-    // acquisitionCosts: [
-    //   { required: true, message: "请输入收购成本", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // targetAmount: [
-    //   { required: true, message: "请输入回款目标金额", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // period: [
-    //   { required: true, message: "请选择回款目标周期", trigger: "blur" },
-    // ],
-    // rate: [
-    //   { required: true, message: "请输入费率", trigger: "blur" },
-    //   {
-    //     pattern:
-    //       /^[0-9]([0-9])?(\.[0-9]{1,2})?$|^0+[0-9]([0-9])?(\.[0-9]{1,2})?$|100$/,
-    //     message: "请输入 1 ~ 100 之内，小数点后面只能输入两位",
-    //     trigger: "blur",
-    //   },
-    // ],
-    // expectedRevenue: [
-    //   { required: true, message: "请输入预期收益", trigger: "blur" },
-    //   {
-    //     pattern: /^([0-9]+)?(\.[0-9]{1,4})?$/,
-    //     message: "小数点后面只能输入四位",
-    //     trigger: "blur",
-    //   },
-    // ],
     closingDate: [
       { required: true, message: "请选择交割日期", trigger: "change" },
     ],

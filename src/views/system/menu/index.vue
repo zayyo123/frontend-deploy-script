@@ -31,7 +31,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           v-hasPermi="['system:menu:add']"
           >新增</el-button
         >
@@ -103,7 +103,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="handleUpdate(scope.row)"
+            @click="edit(scope.row)"
             v-hasPermi="['system:menu:edit']"
             >修改</el-button
           >
@@ -111,7 +111,7 @@
             type="primary"
             link
             icon="Plus"
-            @click="handleAdd(scope.row)"
+            @click="add(scope.row)"
             v-hasPermi="['system:menu:add']"
             >新增</el-button
           >
@@ -119,7 +119,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['system:menu:remove']"
             >删除</el-button
           >
@@ -412,6 +412,45 @@ function getList() {
     loading.value = false;
   });
 }
+/** 新增按钮操作 */
+async function add(row) {
+  reset();
+  await getTreeselect();
+  if (row != null && row.menuId) {
+    form.value.parentId = row.menuId;
+  } else {
+    form.value.parentId = 0;
+  }
+  open.value = true;
+  title.value = "添加菜单";
+}
+
+/** 修改按钮操作 */
+async function edit(row) {
+  reset();
+  await getTreeselect();
+  getMenu(row.menuId).then((response) => {
+    form.value = response.data;
+    form.value.orderNum = parseInt(form.value.orderNum);
+    open.value = true;
+    title.value = "修改菜单";
+  });
+}
+
+/** 删除按钮操作 */
+function remove(row) {
+  proxy.$modal
+    .confirm('是否确认删除名称为"' + row.menuName + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delMenu(row.menuId);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 查询菜单下拉树结构 */
 async function getTreeselect() {
   menuOptions.value = [];
@@ -460,35 +499,13 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-/** 新增按钮操作 */
-async function handleAdd(row) {
-  reset();
-  await getTreeselect();
-  if (row != null && row.menuId) {
-    form.value.parentId = row.menuId;
-  } else {
-    form.value.parentId = 0;
-  }
-  open.value = true;
-  title.value = "添加菜单";
-}
+
 /** 展开/折叠操作 */
 function toggleExpandAll() {
   refreshTable.value = false;
   isExpandAll.value = !isExpandAll.value;
   nextTick(() => {
     refreshTable.value = true;
-  });
-}
-/** 修改按钮操作 */
-async function handleUpdate(row) {
-  reset();
-  await getTreeselect();
-  getMenu(row.menuId).then((response) => {
-    form.value = response.data;
-    form.value.orderNum = parseInt(form.value.orderNum);
-    open.value = true;
-    title.value = "修改菜单";
   });
 }
 /** 提交按钮 */
@@ -510,20 +527,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  proxy.$modal
-    .confirm('是否确认删除名称为"' + row.menuName + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delMenu(row.menuId);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 
 getList();

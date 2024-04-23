@@ -142,7 +142,7 @@
 </template>
 
 <script setup>
-import { selectTeamBrokerage } from "@/api/finance/settlementCenter";
+import { selectTeamBrokerage, getStatus } from "@/api/finance/settlementCenter";
 import commissionVue from "../dialog/commission.vue";
 import { checkPermi } from "@/utils/permission";
 //全局属性
@@ -161,6 +161,7 @@ const activeName = ref("0");
 const dataList = ref([{ status: 4, id: 4 }]);
 const ids = ref([]);
 const selectedArr = ref([]);
+const stateList = ref([]);
 
 // 获取结算列表
 function getList() {
@@ -178,15 +179,15 @@ function getList() {
     });
 }
 getList();
-// 跳转详情
-function toDetail(row) {
-  router.push({ path: "/finance/settlement-center/details/" + row.id ,query:{teamName:`${row.teamName}${row.settlementDate}`}});
-}
-
 // 切换tab页
 function tabChange() {
   queryParams.value.pageNum = 1;
   getList();
+}
+
+// 跳转详情
+function toDetail(row) {
+  router.push({ path: "/finance/settlement-center/details/" + row.id ,query:{teamName:`${row.teamName}${row.settlementDate}`}});
 }
 
 // 重置
@@ -212,6 +213,13 @@ function defCommission() {
   if (ids.value.length == 0)
     return proxy.$modal.msgWarning("请勾选需要结佣的数据!");
   proxy.$refs["commissionVueRef"].opendialog(ids.value, dateList);
+}
+
+//获取状态
+function getBorState() {
+  getStatus().then((res) => {
+    stateList.value = res.data;
+  });
 }
 
 //选择列表

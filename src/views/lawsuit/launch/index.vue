@@ -105,6 +105,11 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
+//添加诉讼
+function addLaunch() {
+  let id = caseIds.value;
+  proxy.$refs["addLaunchDialogRef"].opendialog(id);
+}
 
 //搜索
 function handleQuery() {
@@ -135,11 +140,6 @@ watch(
     });
   }
 );
-//添加诉讼
-function addLaunch() {
-  let id = caseIds.value;
-  proxy.$refs["addLaunchDialogRef"].opendialog(id);
-}
 
 //清空caseIds
 function resetCaseIds() {

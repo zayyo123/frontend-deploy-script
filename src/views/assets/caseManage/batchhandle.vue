@@ -44,8 +44,6 @@
           <el-button @click="toBack">取消</el-button>
           <el-button type="primary" plain @click="handle(0)">批量删除</el-button>
           <el-button type="primary" plain @click="handle(1)">批量停案</el-button>
-          <!-- <el-button type="primary" plain @click="handle(2)">批量退案</el-button> -->
-          <!-- <el-button type="primary" plain @click="handle(3)">批量留案</el-button> -->
           <el-button type="primary" plain @click="handle(4)">批量回收</el-button>
         </div>
       </div>

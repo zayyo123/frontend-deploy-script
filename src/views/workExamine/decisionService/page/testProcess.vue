@@ -147,11 +147,6 @@ function aaa() {
         name: 'group1',
         graphHeight: 350,
       },
-    //   {
-    //     title: '操作状态',
-    //     name: 'group2',
-    //     graphHeight: 400,
-    //   },
     ],
     layoutOptions: {
       columns: 1,
@@ -483,55 +478,6 @@ function aaa() {
     label: '资产案件',
   })
   stencil.load([r1, r2, r3, r4, r5], 'group1')
-
-  // #节点二
-//   register({
-//     shape: 'custom-vue-node',
-//     width: 150,
-//     height: 45,
-//     component: AlgoNode,
-//     ports: { ...ports },
-//   })
-//   const z1 = graph.createNode({
-//     shape: 'custom-vue-node',
-//     attrs: {
-//       body: {
-//         rx: 10,
-//         ry: 26,
-//       },
-//     },
-//     data: {
-//       status: "success",
-//       label: '成功状态',
-//     },
-//   })
-//   const z2 = graph.createNode({
-//     shape: 'custom-vue-node',
-//     attrs: {
-//       body: {
-//         rx: 10,
-//         ry: 26,
-//       },
-//     },
-//     data: {
-//       status: "failed",
-//       label: '失败状态',
-//     },
-//   })
-//   const z3 = graph.createNode({
-//     shape: 'custom-vue-node',
-//     attrs: {
-//       body: {
-//         rx: 10,
-//         ry: 26,
-//       },
-//     },
-//     data: {
-//       status: "running",
-//       label: '运行状态',
-//     },
-//   })
-//   stencil.load([z1,z2,z3], 'group2');
 }
 function preWork() {
   // 这里协助演示的代码，在实际项目中根据实际情况进行调整

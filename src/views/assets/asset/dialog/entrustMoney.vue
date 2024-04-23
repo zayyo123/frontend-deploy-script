@@ -22,6 +22,7 @@
 <script setup>
     import { entrustMoneyOptions } from '@/api/system/tactic'
     import { updateEntrustMoney } from '@/api/assets/asset/asset'
+    const emit = defineEmits(["queryList"]);
     const { proxy } = getCurrentInstance();
     const open = ref(false);
     const loading = ref(false);
@@ -39,11 +40,13 @@
     const formulas = ref([]);
 
     //打开弹窗
-    function opendialog(id) {
+    function opendialog(id,entrustMoneyId) {
         entrustMoneyOptions().then(res => {
             formulas.value = res.data;
         })
         form.value.id = id;
+        form.value.entrustMoneyId = entrustMoneyId?.toString()
+        console.log('form.value.id', form.value.id)
         open.value = true
     }
 
@@ -54,6 +57,7 @@
             if (valid) {
                 updateEntrustMoney(form.value).then(res => {
                     proxy.$modal.msgSuccess('设置成功！')
+                    emit("queryList");
                     loading.value = false;
                     cancel()
                 }).catch(() => {

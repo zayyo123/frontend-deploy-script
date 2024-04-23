@@ -32,7 +32,7 @@
     <el-table-column label="操作">
       <template #default="scope">
         <el-button type="primary" v-hasPermi="['tactics:entrust:edit']" link @click="editList(scope.row)">修改</el-button>
-        <el-button type="primary" v-hasPermi="['tactics:entrust:del']" link @click="deleteList(scope.row)">删除</el-button>
+        <el-button type="primary" v-hasPermi="['tactics:entrust:del']" link @click="removeList(scope.row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -164,17 +164,6 @@ const data = reactive({
 });
 const { form, rules } = toRefs(data);
 
-//列表序号递增
-function tableIndex(index) {
-  return (props.queryParams.pageNum - 1) * props.queryParams.pageSize + index + 1;
-}
-
-//打开新建/编辑策略弹框
-function opendialog(tit) {
-  title.value = tit;
-  open.value = true;
-}
-
 function getList(query) {
   loading.value = true;
   getentrustList(query)
@@ -188,19 +177,6 @@ function getList(query) {
     });
 }
 
-//状态
-function handleState(row) {
-  // row.state = row.state == "0" ? "1" : "0";
-  editEntrust(row)
-    .then((res) => {
-      // proxy.$modal.msgSuccess("修改成功！");
-      // $getList();
-    })
-    .catch(() => {
-      $getList();
-    });
-}
-
 //打开编辑策略弹框
 function editList(row) {
   form.value = JSON.parse(JSON.stringify(row));
@@ -209,7 +185,7 @@ function editList(row) {
 }
 
 //删除
-function deleteList(row) {
+function removeList(row) {
   proxy.$modal
     .confirm('是否确认删除策略名称为"' + row.strategyName + '"的数据项？')
     .then(function () {
@@ -221,6 +197,27 @@ function deleteList(row) {
       proxy.$modal.msgSuccess("删除成功");
     })
     .catch(() => {loading.value = false;})
+}
+
+//列表序号递增
+function tableIndex(index) {
+  return (props.queryParams.pageNum - 1) * props.queryParams.pageSize + index + 1;
+}
+
+//打开新建/编辑策略弹框
+function opendialog(tit) {
+  title.value = tit;
+  open.value = true;
+}
+
+//状态
+function handleState(row) {
+  editEntrust(row)
+    .then((res) => {
+    })
+    .catch(() => {
+      $getList();
+    });
 }
 
 //重置表单

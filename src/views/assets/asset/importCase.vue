@@ -83,7 +83,7 @@
                 placeholder="YYYY-MM-DD" />
             </el-form-item>
           </el-col>
-          <el-col :span="10" :offset="1">
+          <!-- <el-col :span="10" :offset="1">
             <el-form-item label="债权公告日:" prop="creditorAnnouncementDate">
               <el-date-picker v-model="form.creditorAnnouncementDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
                 placeholder="YYYY-MM-DD" />
@@ -109,7 +109,7 @@
             <el-form-item label="协议名称:" prop="protocol">
               <el-input v-model="form.protocol" placeholder="请输入协议名称" style="width: 90%" />
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="24">
             <el-form-item label="案件上传" prop="fileUrl">
               <el-input v-show="false" v-model="form.fileUrl" />
@@ -167,59 +167,9 @@
 
     <div v-show="stepActive === 1" class="step-item pt20">
       <div v-show="!importing">
-        <el-form class="form-content" :model="form1" :rules="rules1" ref="form1Ref" >
+        <el-form class="form-content" :model="form1" :rules="rules1" ref="form1Ref" label-width="106px">
           <el-form-item label="导入案件信息">
             【{{ product.ownerName }}】--{{ product.productName }}
-          </el-form-item>
-           <el-form-item label="还款冲减顺序设置" prop="offsetOrders" required>
-            <el-select
-              v-model="form1.offsetOrders[0]"
-              placeholder="请选择"
-              clearable
-              filterable
-              :reserve-keyword="false"
-              :disabled="isedit"
-              style="width: 100px"
-            >
-              <el-option
-                v-for="item in filterArr()"
-                :key="item.code"
-                :label="item.info"
-                :value="item.code"
-              ></el-option>
-            </el-select>&nbsp;&nbsp; - &nbsp;&nbsp;
-             <el-select
-                 v-model="form1.offsetOrders[1]"
-                 placeholder="请选择"
-                 clearable
-                 filterable
-                 :reserve-keyword="false"
-                 :disabled="isedit"
-                 style="width: 100px"
-             >
-               <el-option
-                   v-for="item in filterArr()"
-                   :key="item.code"
-                   :label="item.info"
-                   :value="item.code"
-               ></el-option>
-             </el-select> &nbsp;&nbsp; - &nbsp;&nbsp;
-             <el-select
-                 v-model="form1.offsetOrders[2]"
-                 placeholder="请选择"
-                 clearable
-                 filterable
-                 :reserve-keyword="false"
-                 :disabled="isedit"
-                 style="width: 100px"
-             >
-               <el-option
-                   v-for="item in filterArr()"
-                   :key="item.code"
-                   :label="item.info"
-                   :value="item.code"
-               ></el-option>
-             </el-select>
           </el-form-item>
           <el-form-item label="开启自动减免" prop="openAuotReductionSetup">
             <el-radio-group v-model="form1.openAuotReductionSetup" :disabled="isedit">
@@ -284,8 +234,7 @@ import {
   anewImportCaseInfo,
   getImportBatchNum,
   getReductionInfo,
-  getRepayAccountList,
-  getOffsetOrderExpenseItem
+  getRepayAccountList
 } from "@/api/assets/asset/asset";
 import { contractList } from "@/api/assets/asset/contract";
 
@@ -302,7 +251,6 @@ const importing = ref(false); // 是否导入中
 const fileList = ref([]); //合同文件列表
 const fileCaseList = ref([]);
 const repayAccountList = ref([]);
-const writeList = ref([]); // 冲减设置数据
 const isedit = computed(() => {
   return route.query.rowId ? true : false;
 });
@@ -340,10 +288,11 @@ onMounted(() => {
         accountId: data.accountId.toString(),
       };
       form1.value = {
-        entrustMoneySetupId: data.entrustMoneyId ? String(data.entrustMoneyId) : "",
+        entrustMoneySetupId: data.entrustMoneyId
+          ? String(data.entrustMoneyId)
+          : "",
         openAuotReductionSetup: data.autoReduction == "0" ? true : false,
         reductionSetupId: data.reductionId ? String(data.reductionId) : "",
-        offsetOrders:data.offsetOrder?.split(',').map(item => item.trim())
       };
       //生成批次号
       getImportBatchNum({
@@ -407,7 +356,6 @@ const data = reactive({
     entrustMoneySetupId: undefined,
     openAuotReductionSetup: false,
     reductionSetupId: undefined,
-    offsetOrders:["本金","利息","费用"],
   },
 });
 const { form, rules, form1, rules1 } = toRefs(data);
@@ -440,19 +388,6 @@ function getRepayAccount() {
   })
 }
 getRepayAccount();
-
-function getOffsetOrderExpenseItemlist(){
-  getOffsetOrderExpenseItem().then((res)=>{
-    writeList.value = res.data
-  })
-}
-getOffsetOrderExpenseItemlist()
-
-// 筛选
-function filterArr() {
-  const arr = form1.value.offsetOrders.filter(item=>item)
-  return writeList.value.filter(item=> !arr.includes(item.code))
-}
 
 //模板下载
 function downTpl() {
@@ -500,7 +435,6 @@ function handleEditChange(file, fileList) {
     fileList.pop();
     return false;
   }
-  console.log(fileList)
   if(fileList?.length > 1){
     proxy.$modal.msgWarning("只能上传一个文件");
     fileList.pop();
@@ -587,11 +521,6 @@ function preStep() {
 
 //提交导案信息
 function submitImport() {
-  console.log(form1.value.offsetOrders)
-  if (form1.value.offsetOrders.length < 3 || form1.value.offsetOrders.some(item => !item || item == '')) {
-    proxy.$modal.msgWarning("请完成填写还款冲减顺序设置");
-    return false;
-  }
   loading.value = true;
   try {
     if (route.query.rowId) {
@@ -634,7 +563,6 @@ function submitImport() {
         });
     }
   } catch (error) {
-    console.log(error);
     loading.value = false;
   }
 }
@@ -714,6 +642,10 @@ const toBack = () => {
 
   .step-icon.loading {
     background-color: #ffffff;
+    // .is-loading{
+    //     font-size:34px;
+    //     color: #3CC556;
+    // }
     width: 150px;
     height: 150px;
   }

@@ -51,7 +51,7 @@
                 v-model="field.label"
                 style="width: 180px; margin-right: 5px"
               ></el-input>
-              <el-button type="primary" link @click="delOtherFields(index)"
+              <el-button type="primary" link @click="removeOtherFields(index)"
                 >删除</el-button
               >
             </el-col>
@@ -68,6 +68,18 @@ const checkedall = ref({}); //是否全选
 const isIndeterminate = ref({}); //全选的样式变化
 const checkedres = inject("checkedres"); //选择结果
 
+//添加附加信息字段
+function addOtherFields() {
+  let obj = {
+    label: undefined,
+  };
+  fieldarr.value.additionalInfo.columns.push(obj);
+}
+
+//删除附加信息字段
+function removeOtherFields(index) {
+  fieldarr.value.additionalInfo.columns.splice(index, 1);
+}
 watch(
   fieldarr,
   async (newval, preval) => {
@@ -129,18 +141,6 @@ function handleCheckedFieldsChange(name) {
     checkedCount > 0 && checkedCount < fieldarr.value[name].columns.length;
 }
 
-//添加附加信息字段
-function addOtherFields() {
-  let obj = {
-    label: undefined,
-  };
-  fieldarr.value.additionalInfo.columns.push(obj);
-}
-
-//删除附加信息字段
-function delOtherFields(index) {
-  fieldarr.value.additionalInfo.columns.splice(index, 1);
-}
 </script>
 
 <style lang="scss" scoped>

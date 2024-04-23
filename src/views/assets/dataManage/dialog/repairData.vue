@@ -88,7 +88,7 @@
               type="primary"
               v-if="row?.outermostLayer == 1"
               link
-              @click="delFileUrl(row)"
+              @click="removeFileUrl(row)"
               >删除</el-button
             >
             <el-button
@@ -194,6 +194,15 @@ const data = reactive({
 });
 const { form, rules } = toRefs(data);
 
+//删除
+function removeFileUrl(row) {
+  let index =  form.value.fileData?.findIndex(item => item.id == row.id)
+  form.value.fileData.splice(index, 1);
+  fileList.value.splice(index, 1);
+  if (![0, -1].includes(row.id)) {
+    ids.value.push(row.id);
+  }
+}
 //打开窗口
 async function opendialog(row, code) {
   open.value = true;
@@ -242,15 +251,6 @@ function getCaseFile(caseId) {
   });
 }
 
-//删除
-function delFileUrl(row) {
-  let index =  form.value.fileData?.findIndex(item => item.id == row.id)
-  form.value.fileData.splice(index, 1);
-  fileList.value.splice(index, 1);
-  if (![0, -1].includes(row.id)) {
-    ids.value.push(row.id);
-  }
-}
 
 //下载文件
 function downLoadData(row, index) {
@@ -286,7 +286,6 @@ function downLoadData(row, index) {
     }
   });
 
-  // proxy.download("/caseManage/management/retrieval/downloadFileId",req , row.originalFilename);
 }
 
 //下载图片

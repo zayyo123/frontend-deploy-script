@@ -1,2 +1,2 @@
 // 排序字段
-export const orders = { ascending: 1, descending: 2, }
+export const orderEnum = { ascending: 1, descending: 2, }

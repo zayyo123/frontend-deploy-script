@@ -116,13 +116,7 @@ export const constantRoutes = [
         component: () => import('@/views/message/sysMessage/page/addmesg.vue'),
         name: 'AddMesg',
         meta: { title: '消息内容', activeMenu: '/message/sysMessage' }
-      }
-    ]
-  }, {
-    path: '/message/sysMessage-auth',
-    component: Layout,
-    hidden: true,
-    children: [
+      },
       {
         path: 'details/:mesgId(\\d+)',
         component: () => import('@/views/message/sysMessage/details/index.vue'),
@@ -131,7 +125,6 @@ export const constantRoutes = [
       }
     ]
   },
-
   {
     path: '/assets/assetside-add',
     component: Layout,
@@ -168,41 +161,17 @@ export const constantRoutes = [
         component: () => import('@/views/assets/caseManage/handOutCase/fast'),
         name: 'Fast',
         meta: { title: '快速分案' }
-      }
-    ]
-  },
-  {
-    path: '/assets/caseManage-outcase',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      },{
         path: 'rules/:time(\\d+)',
         component: () => import('@/views/assets/caseManage/handOutCase/rules'),
         name: 'Rules',
         meta: { title: '规则分案' }
-      }
-    ]
-  },
-  {
-    path: '/assets/caseManage-outcase',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      }, {
         path: 'jointDebt',
         component: () => import('@/views/assets/caseManage/jointDebt/index'),
         name: 'JointDebt',
         meta: { title: '共债分案列表' }
-      }
-    ]
-  },
-  {
-    path: '/assets/caseManage-outcase',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      },{
         path: 'jointDebt/division/:time(\\d+)',
         component: () => import('@/views/assets/caseManage/jointDebt/division'),
         name: 'JDdivision',
@@ -298,15 +267,7 @@ export const constantRoutes = [
         component: () => import('@/views/service/workorder/orderDetail'),
         name: 'OrderDetail',
         meta: { title: '工单详情', activeMenu: '/service/workorder' }
-      }
-    ]
-  },
-  {
-    path: '/service/workorder-detail',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      }, {
         path: 'caseDetails/:caseId(\\d+)',
         component: () => import('@/views/caseDetails/index'),
         name: 'OrderCaseDetails',
@@ -324,15 +285,7 @@ export const constantRoutes = [
         component: () => import('@/views/system/user/authRole'),
         name: 'AuthRole',
         meta: { title: '分配角色', activeMenu: '/system/user' }
-      }
-    ]
-  },
-  {
-    path: '/system/user-auth',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      }, {
         path: 'importUser',
         component: () => import('@/views/system/user/importUser'),
         name: 'ImportUser',
@@ -340,7 +293,6 @@ export const constantRoutes = [
       }
     ]
   },
-
   {
     path: '/system/role-auth',
     component: Layout,
@@ -533,28 +485,12 @@ export const constantRoutes = [
         component: () => import('@/views/finance/settlementSetting/page/record'),
         name: 'record',
         meta: { title: '费率操作记录', activeMenu: '/record/recordList' }
-      }
-    ]
-  },
-  {
-    path: '/finance/settlement-setting',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      }, {
         path: 'settlementDayRecord/:teamId',
         component: () => import('@/views/finance/settlementSetting/page/settlementDayRecord'),
         name: 'settlementDayRecord',
         meta: { title: '结佣日操作记录', activeMenu: '/record/settlementDayRecord' }
-      }
-    ]
-  },
-  {
-    path: '/finance/settlement-setting',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
+      },{
         path: 'previewPDF',
         component: () => import('@/views/finance/settlementCenter/page/previewPDF'),
         name: 'previewPDF',
@@ -606,6 +542,18 @@ export const constantRoutes = [
         name: 'editTemplate',
         meta: { title: '编辑模板', activeMenu: '/system/templateIndex' }
       },
+      {
+        path: 'addPDFTemplate',
+        component: () => import('@/views/system/template/page/addPDFTemplate'),
+        name: 'addPDFTemplate',
+        meta: { title: '创建模板', activeMenu: '/system/templateIndex' }
+      },
+      {
+        path: 'editPDFTemplate/:id(\\d+)',
+        component: () => import('@/views/system/template/page/addPDFTemplate'),
+        name: 'editPDFTemplate',
+        meta: { title: '编辑模板', activeMenu: '/system/templateIndex' }
+      },
     ]
   },
   {
@@ -618,6 +566,26 @@ export const constantRoutes = [
         component: () => import('@/views/workExamine/decisionService/page/strategyIndex'),
         name: 'policyName',
         meta: { title: '策略详情', activeMenu: '/workExamine/decisionService' }
+      },
+    ]
+  },
+  {
+    path: '/signature',
+    component: Layout,
+    hidden: true,
+    children: [
+      // /:id(\d+)
+      {
+        path: 'addLawyer',
+        component: () => import('@/views/signature/signatureDocuments/page/addLawyer'),
+        name: 'AddLawyer',
+        meta: { title: '创建模版', activeMenu: '/signature/addLawyer/' }
+      },
+      {
+        path: 'SigDocsList/:id(\\d+)',
+        component: () => import('@/views/signature/signatureDocuments/page/SigDocsList'),
+        name: 'SigDocsList',
+        meta: { title: '签章文件详情', activeMenu: '/signature/SigDocsList/' }
       },
     ]
   },

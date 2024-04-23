@@ -22,7 +22,7 @@
             </el-form-item>
         </el-form>
         <div class="operation-area mb20">
-            <el-button type="primary" @click="handleUpdateTemplate()">创建模板</el-button>
+            <el-button type="primary" @click="addTemplate()">创建模板</el-button>
         </div>
         <el-table :data="dataList" :loading="loading">
             <el-table-column align="center" label="编号" prop="id" />
@@ -34,7 +34,7 @@
             <el-table-column label="操作">
                 <template #default="{ row }">
                     <div>
-                        <el-button type="text" @click="handleUpdateTemplate(row)">编辑</el-button>
+                        <el-button type="text" @click="addTemplate(row)">编辑</el-button>
                         <el-button type="text" @click="handleUpdateStutas(row)">禁用</el-button>
                     </div>
                 </template>
@@ -65,11 +65,7 @@ const loading = ref(false)
 // 获取列表数据
 getList()
 function getList() {
-    // loading.value = true
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-    // repaymentAgreementList(reqForm).then(res => {
-    //     dataList.value = res.rows
-    // }).finally(()=>loading.value = false)
 }
 // 重置
 function resetQuery() {
@@ -90,28 +86,12 @@ function handleQuery() {
 }
 
 // 模板信息更新
-function handleUpdateTemplate(row) {
+function addTemplate(row) {
 
 }
 // 禁用、启用
 function handleUpdateStutas(row) {
 
-}
-
-// 模板类型-下拉
-getTemplateTypeOption()
-function getTemplateTypeOption() {
-    // selectTemplateTypeOption().then(res => {
-    //     templateTypeOption.value = res.data
-    // })
-
-}
-// 模板名称-下拉
-getTemplateNameOption()
-function getTemplateNameOption() {
-    // selectTemplateNameOption().then(res => {
-    //     templateNameOption.value = res.data
-    // })
 }
 
 </script>

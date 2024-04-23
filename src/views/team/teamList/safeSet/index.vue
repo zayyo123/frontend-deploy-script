@@ -16,7 +16,7 @@
             <el-tab-pane label="实名认证" name="5"></el-tab-pane>
             <el-tab-pane label="安全验证" name="6"></el-tab-pane>
             <el-tab-pane label="导出设置" name="7"></el-tab-pane>
-            <el-tab-pane label="推送小程序" name="8"></el-tab-pane>
+<!--            <el-tab-pane label="推送小程序" name="8"></el-tab-pane>-->
           </el-tabs>
         </div>
       </el-col>
@@ -29,7 +29,7 @@
         <realname v-if="tabActive == '5'" v-model:status="states.authenticationStatus" />
         <safetyCheck v-if="tabActive == '6'" v-model:status="states.securityVerificationStatus" />
         <exportSet v-if="tabActive == '7'" v-model:status="states.exportSettingStatus" />
-        <pushWebapp v-if="tabActive == '8'" v-model:status="states.pushAppStatus" />
+<!--        <pushWebapp v-if="tabActive == '8'" v-model:status="states.pushAppStatus" />-->
       </el-col>
     </el-row>
   </div>
@@ -72,7 +72,7 @@ const desensitization = ref([
     filed: "cardId",
     fieldname: "证件号码",
     status: 0,
-    rules: "前6位和后6位不脱敏，中间部分脱敏，例：333344******037232",
+    rules: "前6位和后4位不脱敏，中间脱敏，例:333344********7232",
   },
   {
     filed: "bankCard",

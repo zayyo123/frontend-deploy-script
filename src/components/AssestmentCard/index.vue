@@ -8,7 +8,7 @@
                       <el-button  type="text" icon="Download" @click="downTpl(props.caseItem.fileUrl)"></el-button>
                     </el-tooltip>
                     <el-tooltip content="删除" placement="top" v-if="checkPermi(['assessment:card:del'])">
-                      <el-button  type="text" icon="Delete" @click="deleteTpl(props.caseItem.id)"></el-button>
+                      <el-button  type="text" icon="Delete" @click="removeTpl(props.caseItem.id)"></el-button>
                     </el-tooltip>
                 </div>
             </div>
@@ -68,20 +68,8 @@ const props = defineProps({
     },
 })
 
-//下载评估表
-function downloadEvaluation(id,appraiserId){
-    emit("downloadEva",{id,appraiserId});
-}
-//跳转参数设置
-function setParams(id){
-    router.push(`/assessment/set-parameter/operate/${id}`)
-}
-//查看评估结果
-function viewEvaluationResult(id){
-    router.push(`/assessment/view-evaluation/operate/${id}`)
-}
 //删除数据
-function deleteTpl(id){
+function removeTpl(id){
     let req = {
         recordId:id
     }
@@ -94,7 +82,18 @@ function deleteTpl(id){
         emit('getList');
         proxy.$modal.msgSuccess("操作成功！");
       })
-      .catch((err) => {});
+}
+//下载评估表
+function downloadEvaluation(id,appraiserId){
+    emit("downloadEva",{id,appraiserId});
+}
+//跳转参数设置
+function setParams(id){
+    router.push(`/assessment/set-parameter/operate/${id}`)
+}
+//查看评估结果
+function viewEvaluationResult(id){
+    router.push(`/assessment/view-evaluation/operate/${id}`)
 }
 //下载导入模数据
 function downTpl(fileUrl){

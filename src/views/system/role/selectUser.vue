@@ -86,6 +86,13 @@ const queryParams = reactive({
   phonenumber: undefined,
 });
 
+// 查询表数据
+function getList() {
+  unallocatedUserList(queryParams).then((res) => {
+    userList.value = res.rows;
+    total.value = res.total;
+  });
+}
 // 显示弹框
 function show() {
   queryParams.roleId = props.roleId;
@@ -99,13 +106,6 @@ function clickRow(row) {
 // 多选框选中数据
 function handleSelectionChange(selection) {
   userIds.value = selection.map((item) => item.userId);
-}
-// 查询表数据
-function getList() {
-  unallocatedUserList(queryParams).then((res) => {
-    userList.value = res.rows;
-    total.value = res.total;
-  });
 }
 /** 搜索按钮操作 */
 function handleQuery() {

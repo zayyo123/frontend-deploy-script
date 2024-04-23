@@ -50,3 +50,12 @@ export function delData(dictCode) {
     method: 'delete'
   })
 }
+
+// 查询字典数据列表
+export function getTemplateVariable(query) {
+  return request({
+    url: '/sign/letter/variable/getTemplateVariable',
+    method: 'get',
+    params: query
+  })
+}

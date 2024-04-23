@@ -11,18 +11,6 @@
         {{ item.messageContent }}
       </div>
     </div>
-    <!-- <vue3-seamless-scroll
-      :list="list"
-      v-model="scroll"
-      class="scroll"
-      direction="left"
-      :step="0.5"
-      :limitScrollNum="5"
-    >
-      <div class="item" v-for="item in list" :key="item.id">
-        {{ item.messageContent }}
-      </div>
-    </vue3-seamless-scroll> -->
   </div>
 </template>
 
@@ -39,6 +27,26 @@ const timer = ref(null);
 
 const dotMsg = computed(() => store.getters.dotMsg);
 const popMsg = computed(() => store.getters.popMsg);
+
+//获取系统消息未读第一条
+function getList() {
+  let query = {
+    pageNum: 1,
+    pageSize: 10,
+    messageType: 0,
+    read: 0,
+  };
+  messageList(query).then((res) => {
+    list.value = [];
+    if (res.rows.length > 0) {
+      list.value.push(res.rows[0]);
+    }
+    nextTick(() => {
+      timerFunc();
+    });
+  });
+}
+getList();
 
 watch(
   () => dotMsg,
@@ -65,26 +73,6 @@ watch(
     }
   }
 );
-
-//获取系统消息未读第一条
-function getList() {
-  let query = {
-    pageNum: 1,
-    pageSize: 10,
-    messageType: 0,
-    read: 0,
-  };
-  messageList(query).then((res) => {
-    list.value = [];
-    if (res.rows.length > 0) {
-      list.value.push(res.rows[0]);
-    }
-    nextTick(() => {
-      timerFunc();
-    });
-  });
-}
-getList();
 
 //倒计时
 function timerFunc() {
@@ -113,7 +101,6 @@ function timerFunc() {
     flex: 1;
     margin-left: 10px;
     .item {
-      // display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 3px 0;

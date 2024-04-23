@@ -30,6 +30,20 @@
         :width="120"
       />
       <el-table-column label="短信模板" align="left" key="smsTemplateContent" prop="smsTemplateContent" :width="690">
+        <!-- <template #default="scope">
+          <el-tooltip placement="top">
+            <template #content>
+              <p style="max-width: 300px">{{ scope.row.smsTemplateContent }}</p>
+            </template>
+            <div>
+              <span>{{
+                scope.row.smsTemplateContent?.length > 50
+                  ? `${scope.row.smsTemplateContent?.substring(0, 50)}...`
+                  : scope.row.smsTemplateContent
+              }}</span>
+            </div>
+          </el-tooltip>
+        </template> -->
       </el-table-column>
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
         :show-overflow-tooltip="true" />
@@ -54,7 +68,7 @@
           <el-button type="primary" link @click="addSendSet(row)"
             v-if="checkPermi(['note:automatic:edit'])">修改</el-button>
           <el-button type="primary" link v-if="row?.status == 1 && checkPermi(['note:automatic:del'])"
-            @click="delSendSet(row)">删除</el-button>
+            @click="removeSendSet(row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -102,12 +116,6 @@ function getList() {
 provide("getList", Function, true);
 getList();
 
-//查询数据
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //添加自动发送配置
 function addSendSet(row) {
   if (row) {
@@ -119,10 +127,8 @@ function addSendSet(row) {
 }
 
 //删除
-function delSendSet(row) {
-  let req = {
-    id: row.id
-  }
+function removeSendSet(row) {
+  let req = {id: row.id}
   proxy.$modal
     .confirm('是否确认删除表ID为"' + row.id + '"的数据项？')
     .then(function () {
@@ -135,7 +141,6 @@ function delSendSet(row) {
     })
     .catch(() => { loading.value = false });
 }
-
 
 //状态修改
 function stateChange(row) {
@@ -151,7 +156,14 @@ function stateChange(row) {
     })
     .catch(() => {
       getList();
+      //   row.state = row.state === "0" ? "1" : "0";
     });
+}
+
+//查询数据
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
 }
 
 //重置

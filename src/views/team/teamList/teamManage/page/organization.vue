@@ -78,6 +78,20 @@ const data = reactive({
 });
 const { queryParams } = toRefs(data);
 
+//获取列表
+function getList() {
+  loading.value = true;
+  selectEmployees(queryParams.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 //获取组织架构
 function getDeptTree() {
   selectDeptTreeType(route.params.teamId).then((res) => {
@@ -101,20 +115,6 @@ function handleNodeClick(data) {
   }
   getList();
 }
-
-//获取列表
-function getList() {
-  loading.value = true;
-  selectEmployees(queryParams.value)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //搜索
 function handleQuery() {

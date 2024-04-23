@@ -102,28 +102,12 @@ function getTree() {
         treeList.value.push(obj);
       })
       treeList.value.forEach((item) => {
-        nextTick(() => {
-          // proxy.$refs["treeRef"].setChecked(item, true,false);
-          // item.list.forEach((v) =>{
-          //   proxy.$refs["treeRef"].setChecked(v, true,false);
-          // })
-        });
         let obj = {
           id:item.id,
           ownName:item.ownName,
           cheched:false,
           list:[]
         }
-        // let banNum = JSON.parse(JSON.stringify(item.list))
-        // banNum.forEach(v =>{
-        //   let banList = {
-        //     id:v.id,
-        //     ownName:v.id,
-        //     category:item.ownName,
-        //     cheched: false
-        //   };
-        //   obj.list.push(banList)
-        // })
         queryParams.value.checkNodeList.push(obj)
       });
       refreshData()

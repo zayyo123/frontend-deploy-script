@@ -73,6 +73,7 @@ import { formatTime } from '@/utils/common';
 import { getCreditInvestigationList, getReqUrlList } from '@/api/creditInvestigation/creditReport';
 import detailDialog from './dialog/detail';
 const { proxy } = getCurrentInstance()
+const rangfiles = ["reqTime"];
 const data = reactive({
     queryParams: {
         pageNum: 1,
@@ -87,6 +88,7 @@ const data = reactive({
 })
 const dataList = ref([])
 const reqOption = ref([])// 请求接口下拉
+const ids = ref([])
 const total = ref(0)
 const columns = ref([
     { key: 0, label: '案件ID', visible: true },
@@ -123,6 +125,10 @@ function getReqOption() {
     })
 }
 
+// 表格选择数据
+function handleSelectionChange(selection) {
+    ids.value = selection.map(item => item.id)
+}
 //搜索
 function handleQuery() {
     queryParams.value.pageNum = 1;

@@ -69,7 +69,7 @@
           plain
           icon="Edit"
           :disabled="single || loading"
-          @click="handleEditTable"
+          @click="editTable"
           v-hasPermi="['tool:gen:edit']"
           >修改</el-button
         >
@@ -80,7 +80,7 @@
           plain
           icon="Delete"
           :disabled="multiple || loading"
-          @click="handleDelete"
+          @click="removeTable"
           v-hasPermi="['tool:gen:remove']"
           >删除</el-button
         >
@@ -143,7 +143,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="handleEditTable(scope.row)"
+            @click="editTable(scope.row)"
             v-hasPermi="['tool:gen:edit']"
             >编辑</el-button
           >
@@ -151,7 +151,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="removeTable(scope.row)"
             v-hasPermi="['tool:gen:remove']"
             >删除</el-button
           >
@@ -249,6 +249,28 @@ function getList() {
     loading.value = false;
   });
 }
+/** 修改按钮操作 */
+function editTable(row) {
+  const tableId = row.tableId || ids.value[0];
+  router.push({
+    path: "/tool/gen-edit/index",
+    query: { tableId: tableId, pageNum: queryParams.value.pageNum },
+  });
+}
+/** 删除按钮操作 */
+function removeTable(row) {
+  const tableIds = row.tableId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除表编号为"' + tableIds + '"的数据项？')
+    .then(function () {
+      return delTable(tableIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false});
+}
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -307,28 +329,6 @@ function handleSelectionChange(selection) {
   tableNames.value = selection.map((item) => item.tableName);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-/** 修改按钮操作 */
-function handleEditTable(row) {
-  const tableId = row.tableId || ids.value[0];
-  router.push({
-    path: "/tool/gen-edit/index",
-    query: { tableId: tableId, pageNum: queryParams.value.pageNum },
-  });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const tableIds = row.tableId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除表编号为"' + tableIds + '"的数据项？')
-    .then(function () {
-      return delTable(tableIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false});
 }
 
 getList();

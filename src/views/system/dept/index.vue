@@ -31,7 +31,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd()"
+          @click="add()"
           :disabled="loading"
           v-hasPermi="['system:dept:add']"
           >新增</el-button
@@ -82,7 +82,7 @@
             type="primary"
             link
             icon="Plus"
-            @click="handleAdd(scope.row)"
+            @click="add(scope.row)"
             v-hasPermi="['system:dept:add']"
             >新增</el-button
           >
@@ -91,7 +91,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['system:dept:remove']"
             >删除</el-button
           >
@@ -226,6 +226,33 @@ function getList() {
     loading.value = false;
   });
 }
+/** 新增按钮操作 */
+async function add(row) {
+  reset();
+  await listDept().then((response) => {
+    deptOptions.value = proxy.handleTree(response.data, "deptId");
+  });
+  if (row != undefined) {
+    form.value.parentId = row.deptId;
+  }
+  open.value = true;
+  title.value = "添加部门";
+}
+
+/** 删除按钮操作 */
+function remove(row) {
+  proxy.$modal
+    .confirm('是否确认删除名称为"' + row.deptName + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delDept(row.deptId);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -255,18 +282,7 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-/** 新增按钮操作 */
-async function handleAdd(row) {
-  reset();
-  await listDept().then((response) => {
-    deptOptions.value = proxy.handleTree(response.data, "deptId");
-  });
-  if (row != undefined) {
-    form.value.parentId = row.deptId;
-  }
-  open.value = true;
-  title.value = "添加部门";
-}
+
 /** 展开/折叠操作 */
 function toggleExpandAll() {
   refreshTable.value = false;
@@ -307,20 +323,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  proxy.$modal
-    .confirm('是否确认删除名称为"' + row.deptName + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delDept(row.deptId);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 
 getList();

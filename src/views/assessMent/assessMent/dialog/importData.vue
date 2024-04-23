@@ -230,7 +230,6 @@ function handleEditChange(file, fileList) {
     fileList.pop();
     return false;
   }
-  console.log("删除");
   if (fileList.length > 0) uploadFlag.value = true;
   if (fileList.length == 0) {
     uploadFlag.value = false;

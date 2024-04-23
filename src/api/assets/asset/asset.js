@@ -186,28 +186,3 @@ export function getRepayAccountList(query) {
     })
 }
 
-//获取冲减顺序
-export function getOffsetOrderList(id) {
-    return request({
-        url: '/caseManage/asset/manage/getOffsetOrder',
-        method: 'get',
-        params: {id:id}
-    })
-}
-//设置冲减顺序
-export function updateOffsetOrder(data) {
-    return request({
-        url: '/caseManage/asset/manage/updateOffsetOrder',
-        method: 'post',
-        data: data
-    })
-}
-
-//获取冲减费用选项
-export function getOffsetOrderExpenseItem(query) {
-    return request({
-        url: '/caseManage/asset/manage/getOffsetOrderExpenseItem',
-        method: 'get',
-        params: query
-    })
-}

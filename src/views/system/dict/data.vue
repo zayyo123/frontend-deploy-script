@@ -22,14 +22,14 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="handleAdd" v-hasPermi="['system:dict:add']">新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['system:dict:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" :disabled="single || loading" @click="handleUpdate"
+        <el-button type="success" plain icon="Edit" :disabled="single || loading" @click="edit"
           v-hasPermi="['system:dict:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="Delete" :disabled="multiple || loading" @click="handleDelete"
+        <el-button type="danger" plain icon="Delete" :disabled="multiple || loading" @click="remove"
           v-hasPermi="['system:dict:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
@@ -73,9 +73,9 @@
       </el-table-column>
       <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
         <template #default="scope">
-          <el-button type="primary" link icon="Edit" @click="handleUpdate(scope.row)"
+          <el-button type="primary" link icon="Edit" @click="edit(scope.row)"
             v-hasPermi="['system:dict:edit']">修改</el-button>
-          <el-button type="primary" link icon="Delete" @click="handleDelete(scope.row)"
+          <el-button type="primary" link icon="Delete" @click="remove(scope.row)"
             v-hasPermi="['system:dict:remove']">删除</el-button>
         </template>
       </el-table-column>
@@ -93,8 +93,14 @@
         <el-form-item label="数据标签" prop="dictLabel">
           <el-input v-model="form.dictLabel" placeholder="请输入数据标签" />
         </el-form-item>
+        <!--TODO:改为非必填，为下拉单选框，支持模糊搜索  -->
         <el-form-item label="数据键值" prop="dictValue">
-          <el-input v-model="form.dictValue" placeholder="请输入数据键值" />
+<!--          <el-input v-model="form.dictValue" placeholder="请输入数据键值" />-->
+          <el-select v-model="form.dictValue" style="width: 240px" clearable filterable
+                     placeholder="请选择模板类型">
+            <el-option v-for="item in classifyList" :key="item.label" :label="item.label"
+                       :value="item.label" />
+          </el-select>
         </el-form-item>
         <el-form-item label="样式属性" prop="cssClass">
           <el-input v-model="form.cssClass" placeholder="请输入样式属性" />
@@ -123,7 +129,7 @@
           </div>
           <el-input v-if="inputVisible" class="ml5 mb5" ref="InputRef" v-model="inputValue" size="small"
             @keyup.enter="handleInputConfirm" @blur="handleInputConfirm" style="width: 100px" />
-          <el-button v-else class="ml5 mb5" icon="Plus" size="small" @click="showInput">
+          <el-button v-else class="ml5 mb5" icon="Plus" size="small" @click="addInput">
             添加新标签
           </el-button>
         </el-form-item>
@@ -144,7 +150,7 @@
 
 <script setup name="Data">
 import { listType, getType } from "@/api/system/dict/type";
-import { listData, getData, delData, addData, updateData } from "@/api/system/dict/data";
+import { listData, getData, delData, addData, updateData,getTemplateVariable } from "@/api/system/dict/data";
 
 const { proxy } = getCurrentInstance();
 const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
@@ -170,6 +176,7 @@ const listClassOptions = ref([
   { value: "warning", label: "警告" },
   { value: "danger", label: "危险" },
 ]);
+const classifyList = ref([]);
 
 const data = reactive({
   form: {},
@@ -182,10 +189,13 @@ const data = reactive({
   },
   rules: {
     dictLabel: [{ required: true, message: "数据标签不能为空", trigger: "blur" }],
-    dictValue: [{ required: true, message: "数据键值不能为空", trigger: "blur" }],
+    // dictValue: [{ required: true, message: "数据键值不能为空", trigger: "blur" }],
     dictSort: [{ required: true, message: "数据顺序不能为空", trigger: "blur" }],
   },
 });
+
+
+
 
 const tags = ref([]); //标签
 const inputVisible = ref(false);
@@ -194,21 +204,6 @@ const editIndex = ref(undefined); //当前编辑标签
 
 const { queryParams, form, rules } = toRefs(data);
 
-/** 查询字典类型详细 */
-function getTypes(dictId) {
-  getType(dictId).then((response) => {
-    queryParams.value.dictType = response.data.dictType;
-    defaultDictType.value = response.data.dictType;
-    getList();
-  });
-}
-
-/** 查询字典类型列表 */
-function getTypeList() {
-  listType().then((response) => {
-    typeOptions.value = response.rows;
-  });
-}
 /** 查询字典数据列表 */
 function getList() {
   loading.value = true;
@@ -216,6 +211,29 @@ function getList() {
     dataList.value = response.rows;
     total.value = response.total;
     loading.value = false;
+  });
+}
+
+function getTemVariable() {
+  getTemplateVariable().then((response) => {
+    classifyList.value = response.data;
+    console.log(classifyList.value)
+  });
+}
+getTemVariable()
+
+/** 新增按钮操作 */
+function add() {
+  reset();
+  open.value = true;
+  title.value = "添加字典数据";
+  form.value.dictType = queryParams.value.dictType;
+}
+//显示添加新标签输入框
+function addInput() {
+  inputVisible.value = true;
+  nextTick(() => {
+    proxy.$refs["InputRef"].focus();
   });
 }
 
@@ -232,13 +250,6 @@ function handleInputConfirm() {
   inputVisible.value = false;
   inputValue.value = undefined;
 }
-//显示添加新标签输入框
-function showInput() {
-  inputVisible.value = true;
-  nextTick(() => {
-    proxy.$refs["InputRef"].focus();
-  });
-}
 //双击编辑标签
 function editTag(index) {
   let div_info = document.getElementsByClassName("dict-tag-list");
@@ -247,6 +258,55 @@ function editTag(index) {
   nextTick(() => {
     proxy.$refs["tagInputRef" + index][0].input.style.width = width + "px";
     proxy.$refs["tagInputRef" + index][0].focus();
+  });
+}
+
+/** 修改按钮操作 */
+function edit(row) {
+  reset();
+  const dictCode = row.dictCode || ids.value;
+  getData(dictCode).then((response) => {
+    form.value = response.data;
+    if (
+      defaultDictType.value == "sys_flow_status" &&
+      form.value.remark &&
+      form.value.remark != ""
+    ) {
+      //跟进状态
+      tags.value = form.value.remark.split("\/").filter((item) => item); //去除空字符串;
+    }
+    open.value = true;
+    title.value = "修改字典数据";
+  });
+}
+/** 删除按钮操作 */
+function remove(row) {
+  const dictCodes = row.dictCode || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除字典编码为"' + dictCodes + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delData(dictCodes);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => { loading.value = false; })
+}
+/** 查询字典类型详细 */
+function getTypes(dictId) {
+  getType(dictId).then((response) => {
+    queryParams.value.dictType = response.data.dictType;
+    defaultDictType.value = response.data.dictType;
+    getList();
+  });
+}
+
+/** 查询字典类型列表 */
+function getTypeList() {
+  listType().then((response) => {
+    typeOptions.value = response.rows;
   });
 }
 //暂存标签
@@ -275,7 +335,7 @@ function reset() {
   form.value = {
     dictCode: undefined,
     dictLabel: undefined,
-    dictValue: undefined,
+    labeldictValue: undefined,
     cssClass: undefined,
     listClass: "default",
     dictSort: 0,
@@ -284,6 +344,7 @@ function reset() {
   };
   proxy.resetForm("dataRef");
 }
+
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -300,36 +361,12 @@ function resetQuery() {
   queryParams.value.dictType = defaultDictType;
   handleQuery();
 }
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加字典数据";
-  form.value.dictType = queryParams.value.dictType;
-}
+
 /** 多选框选中数据 */
 function handleSelectionChange(selection) {
   ids.value = selection.map((item) => item.dictCode);
   single.value = selection.length != 1;
   multiple.value = !selection.length;
-}
-/** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  const dictCode = row.dictCode || ids.value;
-  getData(dictCode).then((response) => {
-    form.value = response.data;
-    if (
-      defaultDictType.value == "sys_flow_status" &&
-      form.value.remark &&
-      form.value.remark != ""
-    ) {
-      //跟进状态
-      tags.value = form.value.remark.split("\/").filter((item) => item); //去除空字符串;
-    }
-    open.value = true;
-    title.value = "修改字典数据";
-  });
 }
 /** 提交按钮 */
 function submitForm() {
@@ -350,21 +387,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const dictCodes = row.dictCode || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除字典编码为"' + dictCodes + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delData(dictCodes);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => { loading.value = false; })
 }
 /** 导出按钮操作 */
 function handleExport() {

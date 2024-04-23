@@ -28,6 +28,7 @@ import elementIcons from '@/components/SvgIcon/svgicon'
 import './permission' // permission control
 
 import { useDict } from '@/utils/dict'
+import { orderEnum } from '@/utils/enum'
 import { parseTime, formatMultipleField, resetForm, addDateRange, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
 import { numFilter,formatAmountWithComma } from '@/utils/common'
 
@@ -51,10 +52,7 @@ import myEditor from "@/components/myEditor";
 import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
 import divisionalLoad from "@/components/divisionalLoad";
-// 本页选中
-import selectedPage from "@/components/selectedPage";
 import { handleSelectedAll, handleSelected } from './utils/tool'
-import { orders } from './utils/enum'
 
 const app = createApp(App)
 
@@ -80,7 +78,7 @@ app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
 app.config.globalProperties.numFilter = numFilter
 app.config.globalProperties.formatAmountWithComma = formatAmountWithComma
-app.config.globalProperties.orders = orders
+app.config.globalProperties.orderEnum = orderEnum
 
 
 // 全局组件挂载
@@ -93,7 +91,6 @@ app.component('Tooltip', Tooltip)
 app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
-app.component('selectedPage', selectedPage)
 
 app.use(router)
 app.use(store)
@@ -113,8 +110,6 @@ app.use(ElementPlus, {
 app.mount('#app')
 if (window.location.href?.indexOf('checkFilelist') < 0) {
   document.title = '资产管理系统';
-  // var obj = document.querySelector(".loader-wrapper-back"); 
-
   if (window.location.href.indexOf('login') > 0) {
     var obj = document.querySelector(".loader-wrapper-back");
     obj.setAttribute("id", "loader-wrapper");
@@ -123,7 +118,5 @@ if (window.location.href?.indexOf('checkFilelist') < 0) {
     }, 2000)
   }
 
-  // console.log(obj)
-  // obj.classList.add('loader-wrapper-back');
 }
 

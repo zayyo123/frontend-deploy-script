@@ -64,7 +64,6 @@ function change(item) {
   };
   updateLabel(req)
     .then(() => {
-      //proxy.$modal.msgSuccess("已保存！")
     })
     .catch(() => {
       getLabelInfo();

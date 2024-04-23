@@ -16,7 +16,7 @@
               :options="templateTypeList" />
           </el-form-item>
           <el-form-item label="模板名称" prop="templateName">
-            <el-input v-model="form.templateName" placeholder="输入模板名称" style="width: 400px" @blur="checkTemplateName"
+            <el-input v-model="form.templateName" @input="form.batchNum = removeSpaces($event)" placeholder="输入模板名称" style="width: 400px" @blur="checkTemplateName"
               maxlength="100" show-word-limit />
           </el-form-item>
           <div v-if="!isCompress">
@@ -29,8 +29,8 @@
                   @click="setContent(item.info)">
                   {{
                     item.info && item.info.length > 8
-                    ? `${item.info.substring(0, 8)}...]`
-                    : item.info
+                      ? `${item.info.substring(0, 8)}...]`
+                      : item.info
                   }}
                 </el-button>
               </div>
@@ -76,8 +76,11 @@
           </div>
           <div v-else>
             <el-form-item label="上传模板" prop="previewUrl">
-              <ImportTemplatePdf v-model:sourceFileUrl="form.previewUrl" v-model:fileName="form.fileName" fileType=".pdf"
-                @getPage="handleGetPage" />
+              <ImportTemplatePdf v-model:sourceFileUrl="form.previewUrl" v-model:fileName="form.fileName"
+                fileType=".pdf" @getPage="handleGetPage"
+                                 @update:sourceFileUrl="handleUpdateSourceFileUrl"
+                                 @update:firstName="handleUpdateFirstName"
+              />
             </el-form-item>
           </div>
         </el-form>
@@ -101,7 +104,7 @@
               </el-select>
               <el-space class="ml20" v-if="index === 0">
                 <el-button :loading="loading" @click="addSign()">添加</el-button>
-                <el-button :loading="loading" :disabled="form.lawyer.length === 1" @click="delSign()">删除</el-button>
+                <el-button :loading="loading" :disabled="form.lawyer.length === 1" @click="removeSign()">删除</el-button>
               </el-space>
             </el-form-item>
           </div>
@@ -115,7 +118,7 @@
             <div ref="previewRef" class="template-preview-sign-area" @dragover="handleDragover"
               @dragleave="handleDragleave" @drop="handleDrop" />
             <template v-if="route.params.id">
-              <div class="template-chapter-item" draggable="true" v-for="(item, index) in positionListLeft()"
+              <div class="template-chapter-item" draggable="true" v-for="(item, index) in positionListLeft"
                 ref="dragElRef" data-old="true" @dragstart="handleDragstart(item.index, $event)" @mousedown="getMouse"
                 :key="index" :style="`position: absolute;left:${item.left}px; top:${item.top
                   }px; z-index:${index + 3};`" :data-chapter-info="JSON.stringify(item)">
@@ -123,9 +126,9 @@
               </div>
             </template>
           </div>
-          <div ref="chapterListRef" class="template-chapter-list ml10">
-            <template v-for="(item, index) in positionListRight()" :key="index">
-              <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef"
+          <div ref="chapterListRef" :key="signKey" class="template-chapter-list ml10">
+            <template v-for="(item, index) in positionListRight" :key="index">
+              <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef" :style="item.left && item.top ? `position: absolute;left:${item.left}px; top:${item.top}px; z-index:${index + 3};` : ''"
                 @dragstart="handleDragstart(item.index, $event)" @mousedown="getMouse" :data-chapter-info="item.index">
                 <img class="chapter-img" :src="item.info" alt="" />
               </div>
@@ -176,6 +179,8 @@ import {
   creatPreviewPDF,
   getPages,
 } from "@/api/lawyer/template";
+import { watch } from "vue";
+const store = useStore();
 //全局变量
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -211,9 +216,8 @@ const data = reactive({
   },
   rules: {
     classifyIds: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
-    templateName: [{ required: true, message: "请选择模板名称！", trigger: "blur" }],
+    templateName: [{ required: true, message: "请填写模板名称！", trigger: "blur" }],
     bodyContent: [{ required: true, message: "请输入正文内容", trigger: "blur" }],
-    // lawId: [{ required: true, message: "请选择签章名称！", trigger: "change" }],
     previewUrl: [{ required: true, message: "请选择模板！", trigger: "change" }],
   },
 });
@@ -232,7 +236,24 @@ const pdfSrcNotSign = ref(undefined);
 const detailSrc = ref(undefined);
 const totalNotSign = ref(undefined);
 const isCompress = ref(false);
-const isBody = ref(false);
+const signKey = ref(+new Date())
+// 盖章的个数
+const positionListLeft = ref([])
+// 没盖章的个数
+const positionListRight = ref([])
+
+
+// 添加签章
+function addSign() {
+  data.form.lawyer.push({ lawId: undefined });
+}
+// 删除签章
+function removeSign() {
+  const index = data.form.lawyer && data.form.lawyer.length - 1;
+  data.form.positionList[index] && data.form.positionList.splice(index, 1);
+  data.form.lawyer.pop();
+}
+
 onBeforeUnmount(() => {
   document.querySelector(".add-template").style.display = "none";
 });
@@ -252,19 +273,39 @@ function getLawList() {
 }
 
 //选项-获取代理律师（签章名称）
-
 function getAttorneyList(index, lawId) {
+  if (!lawId) {
+    signImgSrc = undefined
+    form.value.lawyer[index] = {};
+    data.form.positionList[index].pid = undefined
+    data.form.positionList[index].index = undefined
+    data.form.positionList[index].signType = undefined
+    data.form.positionList[index].signId = undefined
+    data.form.positionList[index].lawId = undefined
+    data.form.positionList[index].location = undefined
+    data.form.positionList[index].info = undefined
+    data.form.positionList[index].signerId = undefined
+    data.form.positionList[index] = {}
+    return false
+  }
+  signKey.value = +new Date()
   form.value.lawyer[index] = {};
-  form.value.lawyer[index].lawId = lawId;
+  form.value.lawyer[index].lawId = parseInt(lawId);
   form.value.lawyer[index].pid = index;
-  const obj = lawList.value.find((item) => item.id == lawId);
+  if (!data.form.positionList[index]) {
+    data.form.positionList[index] = {}
+  }
+  const back = JSON.parse(JSON.stringify(data.form.positionList[index]));
+  const obj ={...back,...JSON.parse(JSON.stringify(lawList.value.find((item) => item.id == lawId)))} ;
   obj.pid = index;
   obj.index = index;
   obj.signType = 1;
-  obj.signId = lawId;
+  obj.signId = parseInt(lawId);
   obj.lawId = lawId;
   obj.location = "right";
   obj.info = obj.signPic;
+  obj.signerId = obj.signCode;
+  signImgSrc = obj.signPic;
   data.form.positionList[index] = obj;
 }
 
@@ -297,18 +338,16 @@ function setContent(text) {
   proxy.$refs["myEditorRef"]?.getBookMark(text);
 }
 
-// ------------------------------  签章 start ----------------------------------------
+// 获取文件路径
+function handleUpdateSourceFileUrl(newUrl) {
+  form.value.previewUrl = newUrl;
+}
+// 获取文件名称
+function handleUpdateFirstName(newName) {
+  form.value.fileName = newName;
+}
 
-// 添加签章
-function addSign() {
-  data.form.lawyer.push({ lawId: undefined });
-}
-// 删除签章
-function delSign() {
-  const index = data.form.lawyer && data.form.lawyer.length - 1;
-  data.form.positionList[index] && data.form.positionList.splice(index, 1);
-  data.form.lawyer.pop();
-}
+// ------------------------------  签章 start ----------------------------------------
 
 let mouseX = 0;
 let mouseY = 0;
@@ -353,17 +392,21 @@ function handleDragover(e) {
 }
 
 let pageLength = 1123;
-let padding = 127;
 
 // 鼠标放下的事件
 function handleDrop(e) {
+  console.log(signImg.classList)
   let top = e.offsetY - mouseY;
   let left = e.offsetX - mouseX;
-  signImg.style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${zIndex < 3 ? 3 : zIndex
+  if (!signImg.classList.contains("template-chapter-list") && !signImg.classList.contains("ml10")) {
+    signImg.style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${zIndex < 3 ? 3 : zIndex
     };`;
+  }
   data.form.positionList[index].top = top;
-  data.form.positionList[index].left = left;
+  data.form.positionList[index].left = left
+
   const location = data.form.positionList[index].info ? "right" : "left";
+
   data.form.positionList[index].location = location;
   let pageNum = Math.ceil(top / pageLength < 1 ? 1 : top / pageLength);
 
@@ -414,6 +457,7 @@ function backFootStrp() {
   stepActive.value--;
 }
 
+// 下一步
 function nextstep() {
   switch (stepActive.value) {
     case 0:
@@ -478,20 +522,18 @@ function nextstep() {
       break;
     case 1:
       if (!flag) {
+        console.log(form.value.positionList)
         proxy.$refs["signFormRef"].validate((valid) => {
           if (valid) {
             flag = true;
             let req = JSON.parse(JSON.stringify(form.value));
-            // if (req.positionList.length == 0) {
-            //   proxy.$modal.msgWarning("请选择签章图片！");
-            //   return false;
-            // }
             req.positionList = req?.positionList.filter((sign, index) => {
-              if (sign) {
+              if (sign && Object.keys(sign).length > 0) {
                 sign.signPic = sign.info || sign.signPic;
                 sign.lawyerInfo = req.lawyer[index];
+                return sign;
               }
-              return sign;
+              return false;
             });
 
             if (req.tailContent) {
@@ -505,7 +547,7 @@ function nextstep() {
             req.pageFooter = req.pageFooter || "";
             req.scaleHeader = req.scaleHeader || "";
             req.scaleFooter = req.scaleFooter || "";
-            req.originalUrl = detailSrc.value;
+            req.originalUrl = pdfSrcNotSign.value;
             req.previewUrl = detailSrc.value;
             req.sourceFileType = isCompress.value ? 1 : 0;
             const request = isCompress.value ? creatPreviewPDF : createTemplatePreview;
@@ -534,7 +576,7 @@ function nextstep() {
   }
 }
 
-/** 文件上传前的处理*/
+// 文件上传前的处理
 const handleCoverUploadBefore = (file, fileList) => {
   let size = file.size;
   if (size > 20 * 1024 * 1024) {
@@ -578,7 +620,8 @@ function checkFileType(file) {
 function isAssetTypeAnImage(ext) {
   return ["png", "jpg", "jpeg"].indexOf(ext.toLowerCase()) !== -1;
 }
-/* 上传文件上传成功处理 */
+
+// 上传文件上传成功处理
 const handleBackFileSuccess = (response, file, fileList) => {
   const { code, data, msg } = response;
   if (code !== 200) {
@@ -620,7 +663,7 @@ function handleFootChange(file, fileList) {
   }
 }
 
-/* 上传文件上传成功处理 */
+// 上传文件上传成功处理
 const handleFootFileSuccess = (response, file, fileList) => {
   const { code, data, msg } = response;
   if (code !== 200) {
@@ -646,10 +689,6 @@ function submitInfo() {
   if (!flag) {
     flag = true;
     let req = JSON.parse(JSON.stringify(form.value));
-    // if (req.positionList.length == 0) {
-    //   proxy.$modal.msgWarning("请选择签章图片！");
-    //   return false;
-    // }
     if (req.tailContent) {
       req.tailContent = "";
     }
@@ -657,15 +696,24 @@ function submitInfo() {
     req.lawId = Number(req.lawId);
     req.classifyLabel = req.classifyIds.toString().replace(",", "/");
     req.previewUrl = pdfSrc.value;
-    req.originalUrl = pdfSrc.value;
+    req.originalUrl = pdfSrcNotSign.value;
     req.sourceFileType = isCompress.value ? 1 : 0;
     req.positionList = req.positionList.filter((sign, index) => {
-      if (sign) {
-        sign.lawyerInfo = req.lawyer[index];
+      if (sign && Object.keys(sign).length > 0) {
         sign.signPic = sign.info || sign.signPic;
+        sign.lawyerInfo = req.lawyer[index];
+        return sign;
       }
-      return sign;
+      return false;
     });
+    if (req.positionList && Array.isArray(req.positionList)) {
+      req.positionList = req.positionList.map((item) => {
+        if (item.signCode) {
+          item.signerId = item.signCode;
+        }
+        return item;
+      });
+    }
     req.pageHeader = req.pageHeader || "";
     req.pageFooter = req.pageFooter || "";
     req.scaleHeader = req.scaleHeader || "";
@@ -679,6 +727,7 @@ function submitInfo() {
     typeInfo.value[typeIndex](req)
       .then((res) => {
         proxy.$modal.msgSuccess("操作成功");
+        store.dispatch("tagsView/delCachedView", { name: "TemplateIndex" });
         flag = false;
         toBack();
       })
@@ -703,20 +752,6 @@ function handleGetPage(pdfUrl) {
   });
 }
 
-// 计算-盖章的个数
-function positionListLeft() {
-  return (
-    form.value.positionList &&
-    form.value.positionList?.filter((sign) => sign.location == "left")
-  );
-}
-// 计算-没盖章的个数
-function positionListRight() {
-  return (
-    form.value.positionList &&
-    form.value.positionList?.filter((sign) => sign.location == "right")
-  );
-}
 // 合并-正文内容和底部说明
 const vHtml = function (bodyContent, tailContent) {
   if (bodyContent == null) {
@@ -739,6 +774,21 @@ watch(
   },
   { immediate: true }
 );
+watch(() => form.value.positionList, () => {
+  positionListLeft.value = form.value.positionList &&
+    form.value.positionList?.filter((sign) => sign.location == "left")
+  positionListRight.value = form.value.positionList &&
+    form.value.positionList?.filter((sign) => sign.location == "right")
+
+  console.log('positionListLeft编辑', positionListLeft.value);
+  console.log('positionListRight新增  ', positionListRight.value);
+}, { deep: true })
+
+// 去空格
+function  removeSpaces(value) {
+  return value.replace(/\s/g, '');
+}
+
 
 onMounted(() => {
   if (Boolean(route.query.isCompress)) {
@@ -756,6 +806,12 @@ onMounted(() => {
       totalNotSign.value = res.data.previewPages;
       isCompress.value = res.data.sourceFileType == 0 ? false : true;
       res.data.positionList = res.data.positionList || [];
+      res.data.positionList = res.data.positionList.map(item => {
+        if(item.signCode){
+          item.signerId = item.signCode;
+        }
+        return item;
+      });
       res.data.positionList?.forEach((sign) => {
         sign.location = "left";
       });
@@ -770,7 +826,7 @@ onMounted(() => {
       }
 
       form.value.lawyer = res.data.positionList?.map((sign) => ({
-        lawId: String(sign.lawId) || lawList.value?.[0]?.id,
+        lawId: parseInt(sign.lawId) || lawList.value?.[0]?.id,
       }));
       if (!Array.isArray(form.value.lawyer)) {
         form.value.lawyer = [{ lawId: undefined }];

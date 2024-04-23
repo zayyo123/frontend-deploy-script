@@ -2,7 +2,7 @@
   <div>
     <div class="caseinfo-wrap">
       <div class="radio-btn">
-        <el-radio-group v-model="infotype" @change="tabChange()">
+        <el-radio-group v-model="infotype">
           <el-radio-button label="案件详情"></el-radio-button>
           <el-radio-button label="债权信息"></el-radio-button>
           <el-radio-button label="共债信息">共债信息({{ count }})</el-radio-button>
@@ -11,16 +11,6 @@
           <el-radio-button label="档案资料"></el-radio-button>
           <el-radio-button label="账户信息"></el-radio-button>
         </el-radio-group>
-        <right-toolbar
-          v-if="infotype == '共债信息'"
-          :columns="jdcolumns"
-          :types="[3]"
-        ></right-toolbar>
-        <right-toolbar
-          v-if="infotype == '还款计划'"
-          :columns="bpcolumns"
-          :types="[3]"
-        ></right-toolbar>
       </div>
 
       <!-- 案件详情 -->
@@ -43,465 +33,49 @@
             <div class="text">{{ infoBase.followUpState || "--" }}</div>
           </div>
         </div>
-        <formCom :form="infoBase" :formList="infoBaseList"/>
+        <div class="other-info">
+          <formCom :form="infoBase" :form2="infoLoan" :formList="infoBaseList" />
+        </div>
       </div>
-
-      <!-- 共债数量 -->
-      <div class="joint-count" v-if="infotype == '共债信息' && count > 0">
-        <span>共债欠款总额：{{ proxy.numFilter(jointData?.syYhArrearsTotal || 0) }}，</span>
-        <span>欠款总本金：{{proxy.numFilter(jointData?.syYhPrincipal || 0)}}，</span>
-        <span>欠款总利息：{{ proxy.numFilter(jointData?.syYhInterest || 0) }}，</span>
-        <span>欠款总罚息：{{proxy.numFilter(jointData?.syDefaultInterest || 0)}}，</span>
-        <span>欠款总费用：{{ proxy.numFilter(jointData?.syYhFees || 0) }}</span>
-      </div>
-
       <!-- 债权信息 -->
-      <div v-show="infotype == '债权信息'">
-        <formCom :form="infoLoan" :formList="infoLoanList"/>
-      </div>
+      <formCom v-if="infotype == '债权信息'" :form="infoLoan" :form2="infoBase" :formList="infoLoanList" />
 
-      <div v-show="infotype == '账户信息'">
-      <el-table
-        :data="accounts"
-        max-height="450"
-      >
-        <el-table-column
-          label="开户行名称"
-          prop="bankName"
-          key="bankName"
-          :width="150"
-          align="center"
-        />
-        <el-table-column
-          label="账户名称"
-          prop="accountName"
-          key="accountName"
-          :width="150"
-          align="center"
-        />
-        <el-table-column
-          label="开户账户"
-          prop="accountNumber"
-          key="accountNumber"
-          align="center"
-        >
-          <template #default="scope">
-            {{scope.row.accountNumber}} <span class="ml10" @click="setLink(scope.row.accountNumber)"><img src="../../assets/icons/svg/copy-other.svg" /></span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </div>
+      <accountInfo v-if="infotype == '账户信息'" :dataList="accounts" />
 
       <!-- 共债信息 -->
-      <div v-show="infotype == '共债信息'">
-        <el-table :data="jointDebtDataList" max-height="745">
-          <el-table-column
-            label="案件ID"
-            prop="caseId"
-            key="caseId"
-            min-width="120px"
-            v-if="jdcolumns[0].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              <span v-if="route.params.caseId == row.caseId"
-                >{{ row.caseId }}(本案)</span
-              >
-              <router-link
-                v-else
-                class="text-primary"
-                :to="`/assets/caseManage-details/caseDetails/${row.caseId}`"
-                >{{ row.caseId }}</router-link
-              >
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="借据号"
-            prop="contractNo"
-            key="contractNo"
-            v-if="jdcolumns[1].visible"
-            align="center"
-          />
-          <el-table-column
-            label="姓名"
-            prop="clientName"
-            key="clientName"
-            v-if="jdcolumns[2].visible"
-            align="center"
-            :width="120"
-          />
-          <el-table-column
-            label="催收员"
-            prop="odvName"
-            key="odvName"
-            v-if="jdcolumns[3].visible"
-            align="center"
-          />
-          <el-table-column
-            label="产品类型"
-            prop="productName"
-            key="productName"
-            v-if="jdcolumns[4].visible"
-            align="center"
-          />
-          <el-table-column
-            label="贷款金额（元）"
-            prop="loanMoney"
-            key="loanMoney"
-            v-if="jdcolumns[5].visible"
-            width="120px"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ numFilter(row.loanMoney || 0) }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="逾期天数【账期】"
-            prop="overdueDays"
-            key="overdueDays"
-            v-if="jdcolumns[6].visible"
-            width="130px"
-            align="center"
-          >
-            <template #default="scope">
-              {{
-                `${scope.row.overdueDays}【${scope.row.accountPeriod || "--"}】`
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="债权机构"
-            prop="loanInstitution"
-            key="loanInstitution"
-            v-if="jdcolumns[7].visible"
-            align="center"
-          />
-          <el-table-column
-            label="贷款期数 | 已还期数 | 待还期数"
-            prop="loanPeriods"
-            key="loanPeriods"
-            v-if="jdcolumns[8].visible"
-            align="center"
-            width="205px"
-            :show-overflow-tooltip="true"
-          >
-            <template #default="scope">
-              {{
-                `${scope.row.loanPeriods || `--`} | ${
-                  scope.row.alreadyPeriods || `--`
-                } | ${scope.row.notPeriods || `--`}`
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="案件地区"
-            prop="caseRegion"
-            key="caseRegion"
-            v-if="jdcolumns[9].visible"
-            align="center"
-          />
-          <el-table-column
-            label="债权总额"
-            prop="entrustMoney"
-            key="entrustMoney"
-            v-if="jdcolumns[10].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ numFilter(row.entrustMoney || 0) }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="贷款本金"
-            prop="loanPrincipal"
-            key="loanPrincipal"
-            v-if="jdcolumns[11].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ numFilter(row.loanPrincipal || 0) }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="不良利息余额"
-            prop="interestMoney"
-            key="interestMoney"
-            v-if="jdcolumns[12].visible"
-            align="center"
-          >
-            <template #default="{ row }">
-              {{ numFilter(row.interestMoney || 0) }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            label="逾期开始时间"
-            prop="overdueStart"
-            key="overdueStart"
-            v-if="jdcolumns[14].visible"
-            align="center"
-            :show-overflow-tooltip="true"
-            width="110px"
-          />
-        </el-table>
-      </div>
+      <coobligationInfo v-if="infotype == '共债信息'" :count="count" />
 
       <!-- 还款计划 -->
-      <div v-show="infotype == '还款计划'" style="padding-left: 20px">
-        <el-row class="mt10 mb10">
-          <el-date-picker
-              v-model="replyPlanForm.yhDate"
-              value-format="YYYY-MM-DD"
-              type="date"
-              placeholder="请选择还款计划日期"
-              style="width: auto"
-              :disabled-date="(time) => {return time.getTime() >= Date.now()}"
-          />
-          <el-button
-              type="primary"
-              class="ml10"
-              @click="exportRepayPlan"
-          >导出
-          </el-button>
-        </el-row>
-        <el-table
-            :data="infoPlanData"
-            :default-sort="{ prop: 'hkPeriodsNumber' }"
-            @sort-change="getSortChange"
-            max-height="440"
-        >
-          <el-table-column
-              label="还款期数"
-              prop="hkPeriodsNumber"
-              key="hkPeriodsNumber"
-              v-if="bpcolumns[0].visible"
-              :width="100"
-              sortable="custom"
-              align="center"
-          />
-          <el-table-column
-              label="应还日期"
-              prop="yhDate"
-              key="yhDate"
-              v-if="bpcolumns[1].visible"
-              :width="120"
-              align="center"
-          />
-          <el-table-column
-              label="应还总额"
-              prop="jhYhMoney"
-              key="jhYhMoney"
-              v-if="bpcolumns[2].visible"
-              :width="130"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.jhYhMoney != null
-                    ? numFilter(row.jhYhMoney || 0)
-                    : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="应还本金"
-              prop="jhYhPrincipal"
-              key="jhYhPrincipal"
-              v-if="bpcolumns[3].visible"
-              :width="120"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.jhYhPrincipal != null
-                    ? numFilter(row.jhYhPrincipal || 0)
-                    : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="应还利息"
-              prop="jhYhInterest"
-              key="jhYhInterest"
-              v-if="bpcolumns[4].visible"
-              :width="100"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.jhYhInterest != null ? numFilter(row.jhYhInterest || 0) : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="应还费用"
-              prop="syYhSurplusInterest"
-              key="syYhSurplusInterest"
-              :width="120"
-              v-if="bpcolumns[5].visible"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{ row.syYhSurplusInterest != null ? numFilter(row.syYhSurplusInterest || 0) : "" }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="实还总额"
-              prop="ychMoney"
-              key="ychMoney"
-              v-if="bpcolumns[6].visible"
-              :width="130"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychMoney != null
-                    ? numFilter(row.ychMoney || 0)
-                    : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="实还本金"
-              prop="ychPrincipal"
-              key="ychPrincipal"
-              v-if="bpcolumns[7].visible"
-              :width="130"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychPrincipal != null
-                    ? numFilter(row.ychPrincipal || 0)
-                    : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="实还利息"
-              prop="ychInterest"
-              key="ychInterest"
-              v-if="bpcolumns[8].visible"
-              :width="130"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychInterest != null ? numFilter(row.ychInterest || 0) : ""
-              }}
-            </template>
-          </el-table-column>
-          <el-table-column
-              label="实还费用"
-              prop="ychPenaltyInterest"
-              key="ychPenaltyInterest"
-              v-if="bpcolumns[9].visible"
-              :width="130"
-              align="center"
-          >
-            <template #default="{ row }">
-              {{
-                row.ychPenaltyInterest != null
-                    ? numFilter(row.ychPenaltyInterest || 0)
-                    : ""
-              }}
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
+      <repaymentPlan v-if="infotype == '还款计划'" />
 
       <!-- 附加信息 -->
-      <div v-show="infotype == '附加信息'">
+      <div v-if="infotype == '附加信息'">
         <div class="other-info">
           <el-form :inline="true" label-position="left">
             <el-row :gutter="10">
               <el-col :span="12" v-for="item in infoExtras" :key="item.id">
-                <el-form-item
-                  :label="`${item.extraName}:`"
-                  label-width="auto"
-                  >{{ item.extraValue || "--" }}</el-form-item
-                >
+                <el-form-item :label="`${item.extraName}:`" label-width="auto">
+                  {{ item.extraValue || "--" }}
+                </el-form-item>
               </el-col>
             </el-row>
           </el-form>
         </div>
       </div>
-
       <!-- 档案资料 -->
-      <div v-show="infotype == '档案资料'">
-        <el-table :data="dataManageList">
-          <el-table-column
-            label="档案名称"
-            prop="firstName"
-            key="firstName"
-            align="center"
-          />
-          <el-table-column
-            label="上传用户"
-            prop="founder"
-            key="founder"
-            align="center"
-          />
-          <el-table-column
-            label="上传时间"
-            prop="creationTime"
-            key="creationTime"
-            align="center"
-          />
-          <el-table-column label="操作" align="center">
-            <template #default="scope">
-              <div>
-                <el-button
-                  type="primary"
-                  link
-                  @click="handlePreview(scope.row)"
-                >
-                  预览
-                </el-button>
-                <el-button type="primary" link @click="toDownLoad(scope.row)">
-                  下载
-                </el-button>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
+      <fileData v-if="infotype == '档案资料'" />
     </div>
-    <pagination
-      v-if="['共债信息', '还款计划', '档案资料'].includes(infotype)"
-      v-show="total > 10"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
-    <el-dialog
-      title="预览"
-      v-loading="loading"
-      v-model="open"
-      width="70vw"
-      :before-close="cancel"
-    >
-      <iframe class="iframe" :src="iframeSrc"></iframe>
-    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import formCom from './components/formCom';
-import { numFilter } from "@/utils/common";
-import Base64 from "@/utils/base64.js";
-import { getToken } from "@/utils/auth";
+import formCom from './components/formCom'
+import fileData from './tableCom/fileData';
+import accountInfo from './tableCom/accountInfo';
+import repaymentPlan from './tableCom/repaymentPlan';
+import coobligationInfo from './tableCom/coobligationInfo';
 const { proxy } = getCurrentInstance();
-import {
-  selectRepaymentPlan,
-  selectQueryJointDebt,
-  selectQueryAmountMoney,
-  getArchivalList,
-  getFileOnlinePreviewHost,
-} from "@/api/details/details";
 
-const route = useRoute();
 const props = defineProps({
   caseId: {
     //案件ID
@@ -533,7 +107,7 @@ const props = defineProps({
     type: Array,
     default: [],
   },
-  accounts:{
+  accounts: {
     //账户信息
     type: Array,
     default: []
@@ -544,284 +118,103 @@ const props = defineProps({
   },
 });
 const infotype = ref("案件详情");
-const open = ref(false);
-const loading = ref(false);
-const queryParams = ref({
-  pageNum: 1,
-  pageSize: 10,
-});
-const iframeSrc = ref(undefined);
-const sortOrder = ref(1);
-const total = ref(0);
-//共债总数
-const jointData = ref({
-  syYhArrearsTotal: 0,
-  syYhPrincipal: 0,
-  syYhInterest: 0,
-  syYhFees: 0,
-  syDefaultInterest: 0,
-});
-const replyPlanForm = ref({
-  caseId:props.caseId,
-  yhDate:undefined
-})
-
-//响应式props
-const infoPlanData = ref(props.infoPlan);
-const jointDebtDataList = ref(props.jointDebtData);
-const dataManageList = ref([]);
-
-const jdcolumns = ref([
-  { key: 0, label: `案件ID`, visible: true },
-  { key: 1, label: `合同编号`, visible: true },
-  { key: 2, label: `姓名`, visible: true },
-  { key: 3, label: `催收员`, visible: true },
-  { key: 4, label: `产品类型`, visible: true },
-  { key: 5, label: `产品类型`, visible: true },
-  { key: 7, label: `逾期天数【账期】`, visible: true },
-  { key: 8, label: `债权机构`, visible: true },
-  { key: 9, label: `贷款期数 | 已还期数 | 待还期数`, visible: true },
-  { key: 10, label: `案件地区`, visible: true },
-  { key: 11, label: `债权总金额`, visible: true },
-  { key: 12, label: `债权本金`, visible: true },
-  { key: 13, label: `债权利息`, visible: true },
-  { key: 14, label: `借款日期`, visible: true },
-  { key: 15, label: `逾期日期（末次）`, visible: true },
-]);
-
-const bpcolumns = ref([
-  { key: 0, label: `还款期数`, visible: true },
-  { key: 1, label: `应还日期`, visible: true },
-  { key: 2, label: `应还总额`, visible: true },
-  { key: 3, label: `应还本金`, visible: true },
-  { key: 4, label: `应还利息`, visible: true },
-  { key: 5, label: `应还费用`, visible: true },
-  { key: 6, label: `实还总额`, visible: true },
-  { key: 7, label: `实还本金`, visible: true },
-  { key: 8, label: `实还利息`, visible: true },
-  { key: 9, label: `实还费用`, visible: true },
-]);
-
 const infoBaseList = ref([
-    { code: "clientIdType", info: "证件类型" },
-    { code: "registeredAddress", info: "户籍地址" },
-    { code: "clientBirthday", info: "出生日期" },
-    { code: "uid", info: "UID" },
-    { code: "clientSex", info: "性别" },
-    { code: "maritalStatus", info: "婚姻状况" },
-    { code: "education", info: "学历" },
-    { code: "academicDegree", info: "学位" },
-    { code: "employmentStatus", info: "就业状态" },
-    { code: "residentialStatus", info: "居住状态" },
-    { code: "homeAddress", info: "家庭地址" },
-    { code: "homePhone", info: "家庭电话" },
-    { code: "mailbox", info: "邮箱" },
-    { code: "occupation", info: "职业" },
-    { code: "duties", info: "职务" },
-    { code: "title", info: "职称" },
-    { code: "unitStartYear", info: "本单位工作起始年份" },
-    { code: "placeOfWork", info: "单位名称" },
-    { code: "unitIndustry", info: "单位所属行业" },
-    { code: "workingAddress", info: "单位详细地址" },
-    { code: "unitPostalCode", info: "单位所在地邮编" },
-    { code: "unitTelephone", info: "单位电话" },
-    { code: "residencePostalCode", info: "居住地邮编" },
-    { code: "ycFiveLevel", class: "",value: props.infoLoan.ycFiveLevel, info: "五级分类" },
-    { code: "clientAge", info: "年龄" },
-    { code: "qq", info: "QQ" },
-    { code: "weixin", info: "微信" },
-    { code: "residentialAddress", info: "居住地址" },
-    { code: "securityName", info: "担保人" },
-    { code: "securityIdType", info: "担保人证件类型" },
-    { code: "securityIdNum", info: "担保人证件号码" },
-    { code: "securityPhone", info: "担保人电话" },
-    { code: "assetNo", info: "资产编号" }
+  { code: "clientIdType", info: "证件类型" },
+  { code: "registeredAddress", info: "户籍地址" },
+  { code: "clientBirthday", info: "出生日期" },
+  { code: "uid", info: "UID" },
+  { code: "clientSex", info: "性别" },
+  { code: "maritalStatus", info: "婚姻状况" },
+  { code: "education", info: "学历" },
+  { code: "academicDegree", info: "学位" },
+  { code: "employmentStatus", info: "就业状态" },
+  { code: "residentialStatus", info: "居住状态" },
+  { code: "homeAddress", info: "家庭地址" },
+  { code: "homePhone", info: "家庭电话" },
+  { code: "mailbox", info: "邮箱" },
+  { code: "occupation", info: "职业" },
+  { code: "duties", info: "职务" },
+  { code: "title", info: "职称" },
+  { code: "unitStartYear", info: "本单位工作起始年份" },
+  { code: "placeOfWork", info: "单位名称" },
+  { code: "unitIndustry", info: "单位所属行业" },
+  { code: "workingAddress", info: "单位详细地址" },
+  { code: "unitPostalCode", info: "单位所在地邮编" },
+  { code: "unitTelephone", info: "单位电话" },
+  { code: "residencePostalCode", info: "居住地邮编" },
+  { code: "ycFiveLevel", isVal: true, info: "五级分类" },
+  { code: "clientAge", info: "年龄" },
+  { code: "qq", info: "QQ" },
+  { code: "weixin", info: "微信" },
+  { code: "residentialAddress", info: "居住地址" },
+  { code: "securityName", info: "担保人" },
+  { code: "securityIdType", info: "担保人证件类型" },
+  { code: "securityIdNum", info: "担保人证件号码" },
+  { code: "securityPhone", info: "担保人电话" },
+  { code: "assetNo", info: "资产编号" }
 ])
-
 const infoLoanList = ref([
-    { code:  "entrustMoney", class: "text-blue", isNum: true,  info: "债权总金额" },
-    { code:"residualPrincipal", class: "text-blue", isNum: true,  info: "债权本金" },
-    { code:"interestMoney", class: "text-blue", isNum: true,  info: "债权利息" },
-    { code:"baseOverdueDays", class: "text-blue", isNum: false, info: "基准日逾期天数" },
-    { code:"overdueStart", class: "text-blue", isNum: false, info: "逾期日期（末次）" },
-    { code:"principalInterestTotal", isNum: true, info: "本息费合计" },
-    { code:"interestFeesTotal", isNum: true, info: "息费合计" },
-    { code:"serviceFee", isNum: true, info: "债权费用" },
-    { code:"bankCardNumber", value:props.infoBase.bankCardNumber, info: "银行卡号" },
-    { code:"amountFinalRepayment", class: "text-red", isNum: true, info: "最后还款金额" },
-    { code:"amountAfterDeductionSun", class: "text-red", isNum: true, info: "减免总金额" },
-    { code:"amountAfterDeduction", class: "text-red", isNum: true, info: "减免后应还金额" },
-    { code:"syYhPrincipal", class: "text-red", isNum: true, info: "剩余应还本金" },
-    { code:"syYhInterest", class: "text-red", isNum: true, info: "剩余应还利息" },
-    { code:"syYhFees", class: "text-red", isNum: true, info: "剩余应还费用" },
-    { code:"remainingDue", class: "text-red", isNum: true, info: "剩余应还债权金额" },
-    { code:"amountCalledBack", class: "text-red", isNum: true, info: "累计已还" },
-    { code:"ycContractNo", isNum: false, info: "合同号" },
-    { code:"cardIssuanceDate", isNum: false, info: "发卡日期" },
-    { code:"repaymentDate", isNum: false, info: "每月还款日" },
-    { code:"statementDate", isNum: false, info: "账单日" },
-    { code:"firstOverdueDate", isNum: false, info: "首次逾期日期" },
-    { code:"baseDate", isNum: false, info: "基准日" },
-    { code:"creditLimit", isNum: true, info: "统计时点信用额度" },
-    { code:"amountFinalDate", isNum: false, info: "末次还款日期" },
-    { code:"ycOverdueDays", isNum: false, info: "实际逾期天数" },
-    { code:"loanMoney", isNum: true, info: "贷款金额" },
-    { code:"ycDisbursement", isNum: true, info: "垫付费用" },
-    { code:"contractNo", isNum: false, info: "借据号" },
-    { code:"bankName",  value:props.infoBase.bankName, info: "开户行" },
-    { code:"ycCurrencies", isNum: false, info: "币种" },
-    { code:"ycPurpose", isNum: false, info: "贷款用途" },
-    { code:"ycLendingRate", isPercent: true, info: "贷款利率" },
-    { code:"ycRepaymentMethod", isNum: false, info: "还款渠道" },
-    { code:"ycLitigationStatus", isNum: false, info: "诉讼状态：" },
-    { code:"ycIsDishonest", isNum: false, info: "是否失信被执行人：" },
-    { code:"ycIsLimitConsumption", isNum: false, info: "是否被限制高消费：" },
-    { code:"ycWriteDate", isNum: false, info: "核销日期" },
-    { code:"ycDefaultRate", isNum: false, info: "罚息利率" },
-    { code:"loanPrincipal", isNum: true, info: "贷款本金" },
-    { code:"repaymentMonthly", isNum: true, info: "每月应还" },
-    { code:"caseRegion", isNum: false, info: "案件地区" },
-    { code:"loanPeriods", isNum: false, info: "贷款期数" },
-    { code:"alreadyPeriods", isNum: false, info: "已还期数" },
-    { code:"notPeriods", isNum: false, info: "未还期数" },
-    { code:"loanInstitution", isNum: false, info: "债权机构" },
-    { code:"accountPeriod", isNum: false, info: "账期（M1~Mn）" },
-    { code:"ycLoanBank", isNum: false, info: "放款分（支）行" },
-    { code:"ycBusinessType", isNum: false, info: "业务类型" },
-    { code:"productType", isNum: false, info: "产品类型" },
-    { code:"ycContractMoney", isNum: true, info: "合同金额" },
-    { code:"ycLoanTerm", isNum: false, info: "贷款期限" },
-    { code:"ycLoanIssuanceDate", isNum: false, info: "贷款发放日" },
-    { code:"ycLoanMaturityDate", isNum: false, info: "贷款到期日" },
-    { code:"ycAbdRepayment", isNum: true, info: "过渡期还款金额" },
-    { code:"ycAbdPrincipal", isNum: true, info: "过渡期本金还款" },
-    { code:"ycAbdInterest", isNum: true, info: "过渡期利息还款" },
-    { code:"ycAbdExpense", isNum: true, info: "过渡期费用还款" },
-    { code:"latestFollowUpTime", isNum: false, info: "最近跟进时间" },
-    { code:"entrustingCaseDate", isNum: false, info: "委案日期" },
-    { code:"returnCaseDate", isNum: false, info: "退案日期" }
+  { code: "entrustMoney", info: "债权总金额", isNum: true, class: 'text-blue' },
+  { code: "residualPrincipal", info: "债权本金", isNum: true, class: 'text-blue' },
+  { code: "interestMoney", info: "债权利息", isNum: true, class: 'text-blue' },
+  { code: "baseOverdueDays", info: "基准日逾期天数", class: 'text-blue' },
+  { code: "overdueStart", info: "逾期日期（末次）", class: 'text-blue' },
+  { code: "principalInterestTotal", info: "本息费合计", isNum: true, },
+  { code: "interestFeesTotal", info: "息费合计", isNum: true, },
+  { code: "serviceFee", info: "债权费用", isNum: true, },
+  { code: "bankCardNumber", info: "银行卡号", isVal: true },
+  { code: "amountFinalRepayment", info: "最后还款金额", isNum: true, class: 'text-red' },
+  { code: "amountAfterDeduction", info: "减免后应还金额", isNum: true, class: 'text-red' },
+  { code: "syYhPrincipal", info: "剩余应还本金", isNum: true, class: 'text-red' },
+  { code: "syYhInterest", info: "剩余应还利息", isNum: true, class: 'text-red' },
+  { code: "syYhFees", info: "剩余应还费用", isNum: true, class: 'text-red' },
+  { code: "remainingDue", info: "剩余应还债权金额", isNum: true, class: 'text-red' },
+  { code: "amountCalledBack", info: "累计已还", isNum: true, class: 'text-red' },
+  { code: "ycContractNo", info: "合同号", },
+  { code: "cardIssuanceDate", info: "发卡日期", },
+  { code: "repaymentDate", info: "每月还款日", },
+  { code: "statementDate", info: "账单日", },
+  { code: "firstOverdueDate", info: "首次逾期日期", },
+  { code: "baseDate", info: "基准日", },
+  { code: "creditLimit", info: "统计时点信用额度", isNum: true, },
+  { code: "amountFinalDate", info: "末次还款日期", },
+  { code: "ycOverdueDays", info: "实际逾期天数", },
+  { code: "loanMoney", info: "贷款金额", isNum: true, },
+  { code: "ycDisbursement", info: "垫付费用：", },
+  { code: "contractNo", info: "借据号", },
+  { code: "bankName", info: "开户行", isVal: true },
+  { code: "ycCurrencies", info: "币种：", },
+  { code: "ycPurpose", info: "贷款用途", },
+  { code: "ycLendingRate", info: "贷款利率", isPercent: true },
+  { code: "ycRepaymentMethod", info: "还款渠道", },
+  { code: "ycLitigationStatus", info: "诉讼状态：", },
+  { code: "ycIsDishonest", info: "是否失信被执行人：", },
+  { code: "ycIsLimitConsumption", info: "是否被限制高消费：", },
+  { code: "ycWriteDate", info: "核销日期", },
+  { code: "ycDefaultRate", info: "罚息利率", },
+  { code: "loanPrincipal", info: "贷款本金", isNum: true, },
+  { code: "repaymentMonthly", info: "每月应还", isNum: true, },
+  { code: "caseRegion", info: "案件地区", },
+  { code: "loanPeriods", info: "贷款期数", },
+  { code: "alreadyPeriods", info: "已还期数", },
+  { code: "notPeriods", info: "未还期数", },
+  { code: "loanInstitution", info: "债权机构", },
+  { code: "accountPeriod", info: "账期(M1~Mn)", },
+  { code: "ycLoanBank", info: "放款分（支）行", },
+  { code: "ycBusinessType", info: "业务类型", },
+  { code: "productType", info: "产品类型", },
+  { code: "ycContractMoney", info: "合同金额", isNum: true, },
+  { code: "ycLoanTerm", info: "贷款期限", },
+  { code: "ycLoanIssuanceDate", info: "贷款发放日", },
+  { code: "ycLoanMaturityDate", info: "贷款到期日", },
+  { code: "ycAbdRepayment", info: "基准日后还款金额", isNum: true, },
+  { code: "ycAbdPrincipal", info: "基准日后本金还款", isNum: true, },
+  { code: "ycAbdInterest", info: "基准日后利息还款", isNum: true, },
+  { code: "latestFollowUpTime", info: "最近跟进时间", },
+  { code: "entrustingCaseDate", info: "委案日期", },
+  { code: "returnCaseDate", info: "退案日期", }
 ])
 
-//获取获取数据
-function getList() {
-  if (infotype.value == "共债信息") {
-    getJointDebt();
-  } else if (infotype.value == "还款计划") {
-    getSortChange();
-  } else {
-    getDataManage();
-  }
-}
-
-//获取欠款总额
-function getJointCount() {
-  let req = {
-    caseId: props.caseId,
-  };
-  selectQueryAmountMoney(req)
-    .then((res) => {
-      jointData.value = res.data;
-    })
-    .catch(() => {});
-}
-
-//点击复制
-function setLink(text) {
-  proxy.copyUrl(text);
-  proxy.$modal.msgSuccess("复制成功！");
-}
-
-
-//获取共债信息
-function getJointDebt() {
-  let req = {
-    caseId: props.caseId,
-    pageNum: queryParams.value.pageNum,
-    pageSize: queryParams.value.pageSize,
-  };
-  selectQueryJointDebt(req)
-    .then((res) => {
-      jointDebtDataList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {});
-}
-
-//获取资产
-function getDataManage() {
-  let req = {
-    caseId: props.caseId,
-    pageNum: queryParams.value.pageNum,
-    pageSize: queryParams.value.pageSize,
-  };
-  getArchivalList(req)
-    .then((res) => {
-      dataManageList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {});
-}
-
-//排序判断
-function getSortChange(sortData) {
-  if (sortData) {
-    sortOrder.value = sortData.order == "ascending" ? 1 : 2;
-  }
-  let req = {
-    pageNum: queryParams.value.pageNum,
-    pageSize: queryParams.value.pageSize,
-    caseId: props.caseId,
-    sortOrder: sortData ? sortData.order == "ascending" ? 1 : 2 : sortOrder.value,
-  };
-  selectRepaymentPlan(req)
-    .then((res) => {
-      infoPlanData.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {});
-}
-
-//tab却换
-function tabChange() {
-  queryParams.value.pageNum = 1;
-  if (infotype.value == "共债信息") {
-    getJointCount();
-    getJointDebt();
-  } else if (infotype.value == "还款计划") {
-    getSortChange();
-  } else if (infotype.value == "档案资料") {
-    getDataManage();
-  }
-}
-
-//导出还款计划
-function exportRepayPlan(){
-  let req = JSON.parse(JSON.stringify(replyPlanForm.value))
-  proxy.downloadforjson("/caseManage/management/retrieval/exportData", req, `${props.caseId}还款计划表.xlsx`);
-}
-
-// 预览
-function handlePreview(row) {
-  getFileOnlinePreviewHost().then((res) => {
-    const originUrl = `${import.meta.env.VITE_APP_FILE_URL }caseManage/management/retrieval/getArchivalFile`
-    const pointIndex = row.firstName.lastIndexOf('.')
-    const fliedFormat = row.firstName.substring(pointIndex)
-    const url = `${originUrl}?id=${row.id}&Authorization=${getToken()}&fullfilename=${+new Date()}${fliedFormat}`;
-    iframeSrc.value = `${res.data}onlinePreview?url=${encodeURIComponent(Base64.encode(url))}`;
-    open.value = true;
-  });
-}
-
-// 关闭弹窗
-function cancel() {
-  open.value = false;
-}
-
-//下载文件
-function toDownLoad(row) {
-  let req = { id: row.id, };
-  proxy.download( "/caseManage/management/retrieval/getArchivalFile", req, row.firstName );
-}
 </script>
 
 <style lang="scss" scoped>
@@ -830,77 +223,59 @@ function toDownLoad(row) {
   padding: 20px;
   border-bottom: 1px solid rgba(171, 186, 223, 0.1);
 }
+
 .case-info {
   .other-info {
     min-height: 60px;
   }
 }
-.text-blue {
-  color: #1a9bff !important;
-  font-weight: 700;
-  :deep(.el-form-item__label) {
-    font-weight: 700;
-    color: #1a9bff !important;
-  }
-}
-.text-red {
-  color: #ff1e10 !important;
-  font-weight: 700;
-  :deep(.el-form-item__label) {
-    font-weight: 700;
-    color: #ff1e10 !important;
-  }
-}
+
 .man-info.flex-wrap {
   padding: 20px;
   border-bottom: 1px solid rgba(171, 186, 223, 0.1);
+
   .flex-wrap-item {
     padding: 0 20px;
     border-right: 1px solid rgba(171, 186, 223, 0.1);
     font-size: 14px;
+
     .text {
       color: #888888;
     }
   }
+
   .flex-wrap-item:first-child {
     padding-left: 0;
   }
+
   .flex-wrap-item:last-child {
     padding-right: 0;
   }
 }
+
 .other-info {
   padding: 20px;
   min-height: 60px;
 }
+
 .other-info :deep(.el-form-item--default) {
   margin-bottom: 0px;
 }
-.form-item-text {
-  width: 100%;
-  word-wrap: break-word;
-  line-height: 20px;
-  padding-right: 5px;
-}
+
+
 :deep(.top-right-btn) {
   top: 20px;
   right: 20px;
 }
+
 :deep(.el-pagination) {
   position: unset;
   float: right;
   margin-top: -20px;
 }
-.joint-count {
-  padding: 20px 25px;
-  color: #ff1e10;
-  font-size: 15px;
-}
-.iframe {
-  min-height: 65vh;
-  width: 100%;
-}
-:deep(.other-info .el-form-item__label){
-  padding: 0 8px 0 0 !important; 
+
+
+:deep(.other-info .el-form-item__label) {
+  padding: 0 8px 0 0 !important;
 }
 </style>

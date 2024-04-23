@@ -97,16 +97,11 @@ const props = defineProps({
 });
 //下载源文件
 function downSourceFile(id,fileName) {
-  // if (!url || url == "") {
-  //   proxy.$modal.msgWarning("源文件不存在，请联系管理员～");
-  //   return false;
-  // }
-  window.open(url);
+  // window.open(url);
   let req = {
     fileId:id
   }
   proxy.download("/caseManage/management/retrieval/originalFile",req , fileName);
-  // window.location.href = baseURL + `/caseManage/management/retrieval/originalFile?fileId=${id}&Authorization=${getToken()}`;
 }
 
 //下载失败文件

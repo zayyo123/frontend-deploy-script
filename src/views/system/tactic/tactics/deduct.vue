@@ -28,23 +28,12 @@
           v-if="checkPermi(['tactics:deduct:status'])"
         ></el-switch>
         <span v-else>{{scope.row.state == 0?'开启':'关闭'}}</span>
-        <!-- <el-button
-          v-if="scope.row.state != '0'"
-          type="primary"
-            link
-          @click="handleState(scope.row, scope.$index)"
-          >启用</el-button
-        >
-        <el-button v-else type="primary"
-            link @click="handleState(scope.row, scope.$index)"
-          >禁用</el-button
-        > -->
       </template>
     </el-table-column>
     <el-table-column label="操作">
       <template #default="scope">
         <el-button type="primary" v-hasPermi="['tactics:deduct:edit']" link @click="editList(scope.row)">修改</el-button>
-        <el-button type="primary" v-hasPermi="['tactics:deduct:del']" link @click="deleteList(scope.row)">删除</el-button>
+        <el-button type="primary" v-hasPermi="['tactics:deduct:del']" link @click="removeList(scope.row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -198,6 +187,50 @@ const data = reactive({
 });
 const { form, rules } = toRefs(data);
 
+//获取列表
+function getList(query) {
+  loading.value = true;
+  reducetionList(query)
+    .then((res) => {
+      total.value = res.total;
+      deductList.value = res.rows;
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+//打开编辑策略弹框
+function editList(row) {
+  editCurrent.value = JSON.parse(JSON.stringify(row));
+  getReductionModes().then(res => {
+    form.value = JSON.parse(JSON.stringify(row));
+    reductionModeOptions.value = res.data
+    if (form.value.reductionMode != null ||  form.value.reductionMode != undefined) {
+      form.value.reductionMode = String(form.value.reductionMode)
+    } else {
+      form.value.reductionMode = reductionModeOptions.value[0].code;
+    }
+    open.value = true;
+    title.value = "编辑策略";
+  })
+}
+
+//删除
+function removeList(row) {
+  proxy.$modal
+    .confirm('是否确认删除策略名称为"' + row.strategyName + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return deleteReducetion(row.id);
+    })
+    .then(() => {
+      $getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+
 //列表序号递增
 function tableIndex(index) {
   return (props.queryParams.pageNum - 1) * props.queryParams.pageSize + index + 1;
@@ -218,28 +251,10 @@ function opendialog(tit) {
 function handleState(row) {
   editReducetion(row)
     .then((res) => {
-      // proxy.$modal.msgSuccess("修改成功！");
-      // $getList();
     })
     .catch(() => {
       $getList();
     });
-}
-
-//打开编辑策略弹框
-function editList(row) {
-  editCurrent.value = JSON.parse(JSON.stringify(row));
-  getReductionModes().then(res => {
-    form.value = JSON.parse(JSON.stringify(row));
-    reductionModeOptions.value = res.data
-    if (form.value.reductionMode != null ||  form.value.reductionMode != undefined) {
-      form.value.reductionMode = String(form.value.reductionMode)
-    } else {
-      form.value.reductionMode = reductionModeOptions.value[0].code;
-    }
-    open.value = true;
-    title.value = "编辑策略";
-  })
 }
 
 //减免政策切换
@@ -266,34 +281,6 @@ function reductionModeChange(val) {
   }
 }
 
-//删除
-function deleteList(row) {
-  proxy.$modal
-    .confirm('是否确认删除策略名称为"' + row.strategyName + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return deleteReducetion(row.id);
-    })
-    .then(() => {
-      $getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-
-//获取列表
-function getList(query) {
-  loading.value = true;
-  reducetionList(query)
-    .then((res) => {
-      total.value = res.total;
-      deductList.value = res.rows;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
 
 //重置表单
 function reset() {

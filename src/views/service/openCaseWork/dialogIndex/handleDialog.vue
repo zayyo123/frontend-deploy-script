@@ -193,10 +193,6 @@ function submit() {
     queryParams:query,
     allQuery:query.allQuery
   };
-  // query.queryParams = {
-  //   allQuery: query.allQuery
-  // } 
-  // Object.assign(req, query);
   let i = handletype.value;
   subloading.value = true;
   if (handletype.value == 2) {

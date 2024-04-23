@@ -229,6 +229,25 @@ const statistics = ref({
   residualDebtPrincipal: 0,
 });
 
+//获取表格数据
+function getList() {
+  loading.value = true;
+  jointDebtList(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      res.rows.forEach((item, index) => {
+        item.children = children.value;
+      });
+      caseList.value = res.rows;
+      total.value = res.total;
+      keyStaus.value = new Date().getTime()
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
   if (!value) return true;
@@ -257,25 +276,6 @@ function handleNodeClick(data) {
     })
   }
 }
-
-//获取表格数据
-function getList() {
-  loading.value = true;
-  jointDebtList(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      res.rows.forEach((item, index) => {
-        item.children = children.value;
-      });
-      caseList.value = res.rows;
-      total.value = res.total;
-      keyStaus.value = new Date().getTime()
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 function setChildren(row, openRow) {
   if (openRow) {
@@ -453,6 +453,7 @@ function handleSelectionChange(selection) {
       checkedType.value = [];
     }
   }
+
 }
 
 //获取案件统计数据
@@ -461,14 +462,14 @@ async function getCaseCountNum() {
   delete form.pageNum;
   delete form.pageSize;
   const reqForm = { queryParams: form, allQuery: form.allQuery }
-    queryParams.value.allQuery = false
-    reqForm.queryParams.allQuery = false
-    reqForm.caseIds = selectedArr.value.map(item => item.caseId)
-  if (checkedType.value[0] == '搜索结果全选') {
+  queryParams.value.allQuery = false
+  reqForm.queryParams.allQuery = false
+  reqForm.caseIds = selectedArr.value.map(item => item.caseId)
+   if (checkedType.value[0] == '搜索结果全选') {
     reqForm.allQuery = true
-    reqForm.queryParams.allQuery = true
-    queryParams.value.allQuery = true
-    delete reqForm.caseIds;
+    reqForm.queryParams.allQuery = true;
+    queryParams.value.allQuery = true;
+    delete reqForm.caseIds
   }
   await getCaseCount(reqForm).then((res) => {
     statistics.value = res.data;

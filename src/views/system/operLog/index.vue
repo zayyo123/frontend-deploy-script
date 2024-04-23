@@ -258,6 +258,22 @@ function getList() {
     }
   );
 }
+
+/** 删除按钮操作 */
+function remove(row) {
+  const operIds = row.operId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除日志编号为"' + operIds + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delOperlog(operIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 操作日志类型字典翻译 */
 function typeFormat(row, column) {
   return proxy.selectDictLabel(sys_oper_type.value, row.businessType);
@@ -311,21 +327,6 @@ function handleSortChange(column, prop, order) {
 function handleView(row) {
   open.value = true;
   form.value = row;
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const operIds = row.operId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除日志编号为"' + operIds + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delOperlog(operIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 清空按钮操作 */
 function handleClean() {

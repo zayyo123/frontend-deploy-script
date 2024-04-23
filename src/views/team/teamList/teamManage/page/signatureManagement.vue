@@ -14,7 +14,7 @@
             </el-form-item>
         </el-form>
         <div class="operation-area">
-            <el-button type="primary" @click="handleSignatureInfo()">添加签章</el-button>
+            <el-button type="primary" @click="addSignatureInfo()">添加签章</el-button>
             <el-button type="primary" @click="handleDownload()">批量导出</el-button>
         </div>
         <el-table>
@@ -27,8 +27,8 @@
             <el-table-column prop="" label="操作">
                 <template #default="{ row }">
                     <div>
-                        <el-button type="text" @click="handleSignatureInfo(row)">修改</el-button>
-                        <el-button type="text" @click="handleSignatureDel(row)">删除</el-button>
+                        <el-button type="text" @click="addSignatureInfo(row)">修改</el-button>
+                        <el-button type="text" @click="removeSignature(row)">删除</el-button>
                     </div>
                 </template>
             </el-table-column>
@@ -65,7 +65,7 @@ function getList() {
 getList()
 
 // 添加、编辑签章
-function handleSignatureInfo(row) {
+function addSignatureInfo(row) {
     const data = { title: '添加签章' }
     if (row) {
         data.title = '修改签章'
@@ -73,15 +73,15 @@ function handleSignatureInfo(row) {
     }
     proxy.$refs['signatureInfoRef'].openDialog(data)
 }
+// 删除
+function removeSignature(row) {
+
+}
 // 批量导出
 function handleDownload() {
 
 }
 
-// 删除
-function handleSignatureDel(row) {
-
-}
 </script>
 
 

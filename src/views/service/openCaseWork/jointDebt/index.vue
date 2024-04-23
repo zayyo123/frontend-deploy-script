@@ -227,6 +227,25 @@ const statistics = ref({
   residualDebtPrincipal: 0,
 });
 
+//获取表格数据
+function getList() {
+  loading.value = true;
+  jointDebtList(queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      res.rows.forEach((item, index) => {
+        item.children = children.value;
+      });
+      caseList.value = res.rows;
+      total.value = res.total;
+      keyStaus.value = new Date().getTime()
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
   if (!value) return true;
@@ -253,25 +272,6 @@ function handleNodeClick(data) {
     getStaticForQuery();
   }
 }
-
-//获取表格数据
-function getList() {
-  loading.value = true;
-  jointDebtList(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      res.rows.forEach((item, index) => {
-        item.children = children.value;
-      });
-      caseList.value = res.rows;
-      total.value = res.total;
-      keyStaus.value = new Date().getTime()
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 function setChildren(row, openRow) {
   if (openRow) {
@@ -342,6 +342,7 @@ function BatchList() {
 }
 
 watch(caseList, (newval, preval) => {
+  // proxy.$refs["multipleTableRef"].toggleAllSelection();
   if (newval.length > 0) {
     //处理禁用表格复选框时无法选中的情况
     if (queryParams.value.allQuery) {
@@ -355,6 +356,7 @@ watch(caseList, (newval, preval) => {
       });
     } else {
       getStaticForQuery();
+      // proxy.$refs["multipleTableRef"].toggleAllSelection();
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
           if (caseIds.value?.includes(item.caseId)) {
@@ -405,7 +407,6 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 
-
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -429,7 +430,9 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
+  // caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
+
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";

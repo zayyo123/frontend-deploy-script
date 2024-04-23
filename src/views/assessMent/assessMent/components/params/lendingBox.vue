@@ -48,7 +48,7 @@
                 type="text"
                 icon="CircleClose"
                 :disabled="form.lendList.length == 1"
-                @click="handleDel(row, $index)"
+                @click="remove(row, $index)"
               ></el-button>
             </el-tooltip>
           </template>
@@ -95,7 +95,7 @@ function addtab(index){
     form.value.lendList.splice(index + 1,0,row);
 }
 //删除行
-function handleDel(row,index){
+function remove(row,index){
     form.value.lendList.splice(index,1);
 }
 //上移

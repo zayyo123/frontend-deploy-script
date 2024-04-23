@@ -62,6 +62,25 @@ const data = reactive({
 
 const { queryParams } = toRefs(data);
 
+/* 调用子组件获取列表 */
+function getList() {
+  nextTick(() => {
+    let ref_name = activeTab.value + "Ref";
+    proxy.$refs[ref_name].getList(queryParams.value);
+  })
+  
+}
+provide("getList", getList);
+
+//打开新建/编辑策略
+function add() {
+  let ref_name = activeTab.value + "Ref";
+  proxy.$refs[ref_name].opendialog("新建策略");
+}
+
+onMounted(() => {
+  getList();
+});
 //检测权限
 function checkPower(){
   if(checkPermi(['system:tactic:handOutCase'])){
@@ -76,19 +95,6 @@ function checkPower(){
 }
 checkPower()
 
-/* 调用子组件获取列表 */
-function getList() {
-  nextTick(() => {
-    let ref_name = activeTab.value + "Ref";
-    proxy.$refs[ref_name].getList(queryParams.value);
-  })
-  
-}
-provide("getList", getList);
-
-onMounted(() => {
-  getList();
-});
 
 /** 搜索按钮操作 */
 function handleQuery() {
@@ -100,12 +106,6 @@ function handleQuery() {
 function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
-}
-
-//打开新建/编辑策略
-function add() {
-  let ref_name = activeTab.value + "Ref";
-  proxy.$refs[ref_name].opendialog("新建策略");
 }
 
 /** Tab点击 */

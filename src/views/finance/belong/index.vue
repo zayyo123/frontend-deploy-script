@@ -37,38 +37,32 @@
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-    <!-- search End -->
-
     <el-row class="mb8">
       <el-col :span="1.5">
         <el-button v-hasPermi="['finance:belong:export']" type="primary" plain @click="downTable"
           :disabled="single || loading">导出</el-button>
-        <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain @click="deleteList"
+        <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain @click="removeList"
                    :disabled="single || loading">批量删除</el-button>
       </el-col>
     </el-row>
-    <!-- 导出 end -->
     <el-row>
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
         <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label" :indeterminate="item.indeterminate"
           :disabled="dataList.length === 0" />
       </el-checkbox-group>
+
     </el-row>
-
-    <!-- checkedType end -->
-
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="全部" name="全部" />
       <el-tab-pane label="未归属" name="0" />
       <el-tab-pane label="已归属" name="1" />
     </el-tabs>
-    <!-- tabs End -->
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange" @sort-change="handleSortChange">
-      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right"  />
-      <el-table-column label="交易时间" align="center" sortable="repaymentTime" key="repaymentTime" prop="repaymentTime" width="100"
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+      <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
         show-overflow-tooltip v-if="columns[0].visible" />
-      <el-table-column label="贷方发生额/元(收入)" align="center" sortable="repaymentMoney" key="repaymentMoney" prop="repaymentMoney" width="180"
+      <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="160"
         v-if="columns[1].visible">
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
@@ -113,7 +107,7 @@
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
             @click="editBelong(row)">编辑</el-button>
-          <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])" @click="delBelong(row)">删除</el-button>
+          <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])" @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
         </template>
@@ -235,6 +229,110 @@ const columns = ref([
   { key: 15, label: `转让方`, visible: true },
 ]);
 
+//获取列表
+function getList() {
+  queryParams.value.belong =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = proxy.addFieldsRange(queryParams.value, rangFields);
+  req.outsourcingTeamId =
+    req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
+  req.productId = req.productId && req.productId.split(":")[1];
+  loading.value = true;
+  getbelongList(req)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
+
+//编辑
+function editBelong(row) {
+  reset();
+  getBillDetails(row.id).then((res) => {
+    form.value = res.data;
+    open.value = true;
+  });
+}
+
+//删除
+function removeBelong(row) {
+  proxy.$modal
+    .confirm(
+      " 删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为 " +
+      row.id +
+      "的数据项?"
+    )
+    .then(function () {
+      loading.value = true;
+      return deleteBill(row.id);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
+}
+
+//解除关联
+function disassociate(row) {
+  proxy.$modal
+    .confirm(
+      "解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为 " +
+      row.id +
+      " 的数据项?"
+    )
+    .then(function () {
+      loading.value = true;
+      return disassociateBill(row.id);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
+}
+
+//批量删除数据
+function removeList() {
+  let query = JSON.parse(JSON.stringify(queryParams.value));
+  query.pageNum = undefined;
+  query.pageSize = undefined;
+  if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
+    query.ids = ids.value;
+  }
+  if (query.outsourcingTeamId) {
+    query.outsourcingTeamIdStr = query.outsourcingTeamId?.split(":")[1];
+  }
+  if (query.repaymentTime && query.repaymentTime?.length > 0) {
+    query.repaymentTimeStr1 = query.repaymentTime[0];
+    query.repaymentTimeStr2 = query.repaymentTime[1];
+  }
+  query.outsourcingTeamId = undefined;
+  // delete query.repaymentTime;
+  console.log(proxy.addFieldsRange(query, rangFields))
+  proxy.$modal
+      .confirm("删除后将无法恢复，是否继续？")
+      .then(function () {
+        loading.value = true;
+        return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
+      })
+      .then(() => {
+        getList();
+        proxy.$modal.msgSuccess("操作成功！");
+      })
+      .catch((err) =>{
+        loading.value = false;
+      });
+}
+
 //获取机构
 function getTeamOptions() {
   selectloading.value = true;
@@ -307,39 +405,6 @@ function downTable() {
   );
 }
 
-//批量删除数据
-function deleteList() {
-  let query = JSON.parse(JSON.stringify(queryParams.value));
-  query.pageNum = undefined;
-  query.pageSize = undefined;
-  if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query.ids = ids.value;
-  }
-  if (query.outsourcingTeamId) {
-    query.outsourcingTeamIdStr = query.outsourcingTeamId?.split(":")[1];
-  }
-  if (query.repaymentTime && query.repaymentTime?.length > 0) {
-    query.repaymentTimeStr1 = query.repaymentTime[0];
-    query.repaymentTimeStr2 = query.repaymentTime[1];
-  }
-  query.outsourcingTeamId = undefined;
-  // delete query.repaymentTime;
-  console.log(proxy.addFieldsRange(query, rangFields))
-  proxy.$modal
-      .confirm("删除后将无法恢复，是否继续？")
-      .then(function () {
-        loading.value = true;
-        return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
-      })
-      .then(() => {
-        getList();
-        proxy.$modal.msgSuccess("操作成功！");
-      })
-      .catch((err) =>{
-        loading.value = false;
-      });
-}
-
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -360,26 +425,6 @@ function checkedTypeChange(val) {
     queryParams.value.allQuery = false;
   }
 }
-
-//获取列表
-function getList() {
-  queryParams.value.belong =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = proxy.addFieldsRange(queryParams.value, rangFields);
-  req.outsourcingTeamId =
-    req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
-  req.productId = req.productId && req.productId.split(":")[1];
-  loading.value = true;
-  getbelongList(req)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //搜索
 function handleQuery() {
@@ -489,57 +534,6 @@ function handleSelectionChange(selection) {
   }
 }
 
-//编辑
-function editBelong(row) {
-  reset();
-  getBillDetails(row.id).then((res) => {
-    form.value = res.data;
-    open.value = true;
-  });
-}
-
-//删除
-function delBelong(row) {
-  proxy.$modal
-    .confirm(
-      " 删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为 " +
-      row.id +
-      "的数据项?"
-    )
-    .then(function () {
-      loading.value = true;
-      return deleteBill(row.id);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
-
-//解除关联
-function disassociate(row) {
-  proxy.$modal
-    .confirm(
-      "解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为 " +
-      row.id +
-      " 的数据项?"
-    )
-    .then(function () {
-      loading.value = true;
-      return disassociateBill(row.id);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
-
 //重置表单
 function reset() {
   proxy.resetForm("formRef");
@@ -575,14 +569,6 @@ function submit() {
     .finally(() => {
       subloading.value = false;
     });
-}
-// 排序
-function handleSortChange({ prop, order }) {
- const orders = {  repaymentTime:1,  repaymentMoney:2, }
- const orderBy= orders[prop]
- const sortOrder= proxy.orders[order]
- queryParams.value = {...queryParams.value,orderBy,sortOrder}
- getList()
 }
 </script>
 

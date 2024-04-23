@@ -19,11 +19,6 @@
 
     <div class="right-menu">
       <template v-if="getters.device !== 'mobile'">
-        <!-- <header-search id="header-search" class="right-menu-item" /> -->
-
-        <!-- <el-tooltip content="源码地址" effect="dark" placement="bottom">
-          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
-        </el-tooltip> -->
         <el-tooltip content="清除缓存并刷新" effect="dark" placement="bottom">
           <el-icon class="refresh-icon" @click="refreshWindow" color="#444" :size="22"><Refresh /></el-icon>
         </el-tooltip>
@@ -109,9 +104,6 @@ const visitedViews = computed(() =>
 );
 
 onMounted(() => {
-  // if (getToken()) {
-  //   startWebSocket();
-  // }
   getFingerprint().then((res) => {
     loginForm.value.browserFingerprint = res.murmur
   });
@@ -240,9 +232,6 @@ function setLayout() {
 
         i {
           cursor: pointer;
-          // position: absolute;
-          // right: -20px;
-          // top: 25px;
           font-size: 12px;
         }
       }

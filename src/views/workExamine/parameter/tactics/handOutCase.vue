@@ -32,7 +32,7 @@
     <el-table-column label="操作">
       <template #default="scope">
         <el-button type="primary" link v-hasPermi="['tactics:handOutCase:edit']" @click="editTactic(scope.row.id)">修改</el-button>
-        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']" @click="deleteTactic(scope.row)">删除</el-button>
+        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']" @click="removeTactic(scope.row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -194,7 +194,7 @@
                 }}</span>
               </template>
               <template #default="scope">
-                <el-button type="primary" link @click="delRuels(scope.$index, scope.row)"
+                <el-button type="primary" link @click="removeRuels(scope.$index, scope.row)"
                   >删除</el-button
                 >
               </template>
@@ -282,6 +282,77 @@ const data = reactive({
 const deletedRules = ref([]);
 const { form, rules } = toRefs(data);
 
+//获取分案规则列表
+function getList(query) {
+  loading.value = true;
+  strategyList(query)
+    .then((res) => {
+      total.value = res.total;
+      handoutList.value = res.rows;
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
+//添加规则
+function addRules() {
+  let obj = {
+    linkage: "",
+    leftBrackets: "",
+    field: "",
+    operator: "",
+    expectedValue: "",
+    rightBrackets: "",
+  };
+  if (form.value.dataRulesList.length === 0) {
+    obj.linkage = "空置";
+  }
+  form.value.dataRulesList.push(obj);
+}
+
+//打开修改策略弹框
+function editTactic(id) {
+  detailStrateg(id).then((res) => {
+    form.value = res.data;
+    opendialog("编辑策略");
+  });
+}
+
+//删除策略
+function removeTactic(row) {
+  proxy.$modal
+    .confirm('是否确认删除策略名称为"' + row.strategyName + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return deleteStrategy(row.id);
+    })
+    .then(() => {
+      $getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+
+//删除规则
+function removeRuels(index, row) {
+  if (row.hasOwnProperty("id")) {
+    deletedRules.value.push(row.id);
+  }
+  form.value.dataRulesList.splice(index, 1);
+}
+
+//重置表单
+function reset() {
+  proxy.resetForm("formRef");
+  form.value = {
+    strategyName: undefined,
+    state: "0",
+    dataRulesList: [],
+  };
+}
+
 //列表序号递增
 function tableIndex(index) {
   return (props.queryParams.pageNum - 1) * props.queryParams.pageSize + index + 1;
@@ -331,76 +402,6 @@ async function handleState(row) {
     .catch(() => {
       $getList();
     });
-}
-//打开修改策略弹框
-function editTactic(id) {
-  detailStrateg(id).then((res) => {
-    form.value = res.data;
-    opendialog("编辑策略");
-  });
-}
-
-//删除策略
-function deleteTactic(row) {
-  proxy.$modal
-    .confirm('是否确认删除策略名称为"' + row.strategyName + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return deleteStrategy(row.id);
-    })
-    .then(() => {
-      $getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
-
-//获取分案规则列表
-function getList(query) {
-  loading.value = true;
-  strategyList(query)
-    .then((res) => {
-      total.value = res.total;
-      handoutList.value = res.rows;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-
-//添加规则
-function addRules() {
-  let obj = {
-    linkage: "",
-    leftBrackets: "",
-    field: "",
-    operator: "",
-    expectedValue: "",
-    rightBrackets: "",
-  };
-  if (form.value.dataRulesList.length === 0) {
-    obj.linkage = "空置";
-  }
-  form.value.dataRulesList.push(obj);
-}
-
-//删除规则
-function delRuels(index, row) {
-  if (row.hasOwnProperty("id")) {
-    deletedRules.value.push(row.id);
-  }
-  form.value.dataRulesList.splice(index, 1);
-}
-
-//重置表单
-function reset() {
-  proxy.resetForm("formRef");
-  form.value = {
-    strategyName: undefined,
-    state: "0",
-    dataRulesList: [],
-  };
 }
 
 //取消添加/编辑

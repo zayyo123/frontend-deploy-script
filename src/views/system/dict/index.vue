@@ -66,7 +66,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           v-hasPermi="['system:dict:add']"
           >新增</el-button
         >
@@ -77,7 +77,7 @@
           plain
           icon="Delete"
           :disabled="multiple || loading"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['system:dict:remove']"
           >删除</el-button
         >
@@ -181,7 +181,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="handleUpdate(scope.row)"
+            @click="edit(scope.row)"
             v-hasPermi="['system:dict:edit']"
             >修改</el-button
           >
@@ -189,7 +189,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['system:dict:remove']"
             >删除</el-button
           >
@@ -301,6 +301,38 @@ function getList() {
     }
   );
 }
+/** 新增按钮操作 */
+function add() {
+  reset();
+  open.value = true;
+  title.value = "添加字典类型";
+}
+
+/** 修改按钮操作 */
+function edit(row) {
+  reset();
+  const dictId = row.dictId || ids.value;
+  getType(dictId).then((response) => {
+    form.value = response.data;
+    open.value = true;
+    title.value = "修改字典类型";
+  });
+}
+/** 删除按钮操作 */
+function remove(row) {
+  const dictIds = row.dictId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delType(dictIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 取消按钮 */
 function cancel() {
   open.value = false;
@@ -329,12 +361,7 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加字典类型";
-}
+
 /** 多选框选中数据 */
 function handleSelect(selection, row) {
   proxy.handleSelected(selection, row, ids, single, multiple, "dictId");
@@ -357,16 +384,6 @@ watch(
     });
   }
 );
-/** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  const dictId = row.dictId || ids.value;
-  getType(dictId).then((response) => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改字典类型";
-  });
-}
 /** 提交按钮 */
 function submitForm() {
   proxy.$refs["dictRef"].validate((valid) => {
@@ -386,21 +403,6 @@ function submitForm() {
       }
     }
   });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const dictIds = row.dictId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delType(dictIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 导出按钮操作 */
 function handleExport() {

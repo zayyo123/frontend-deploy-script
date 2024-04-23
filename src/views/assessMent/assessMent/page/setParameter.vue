@@ -107,15 +107,6 @@ const paramrterList = ref({
   principalList:[],
   creditCardList:[]
 })
-//跳转锚点
-function toHandleUrage(id, index) {
-  isActive.value = index;
-  document
-    .querySelector(id)
-    .scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
-    document.body.scrollTop = document.documentElement.scrollTop = 0;
-}
-
 //获取列表
 function getList(){
   let req = {
@@ -129,6 +120,15 @@ function getList(){
     .catch(() => {});
 }
 getList()
+
+//跳转锚点
+function toHandleUrage(id, index) {
+  isActive.value = index;
+  document
+    .querySelector(id)
+    .scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
+    document.body.scrollTop = document.documentElement.scrollTop = 0;
+}
 
 async function getParams(){
   let req = {

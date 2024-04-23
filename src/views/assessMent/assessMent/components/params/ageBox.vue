@@ -48,7 +48,7 @@
                 type="text"
                 icon="CircleClose"
                 :disabled="form.ageList.length == 1"
-                @click="handleDel(row, $index)"
+                @click="remove(row, $index)"
               ></el-button>
             </el-tooltip>
           </template>
@@ -109,7 +109,7 @@ function addtab(index){
     form.value.ageList.splice(index + 1,0,row);
 }
 //删除行
-function handleDel(row,index){
+function remove(row,index){
     form.value.ageList.splice(index,1);
 }
 //上移
@@ -136,10 +136,6 @@ function moveDown(index,row){
 function checkStartAndEnd(focusVal){
   proxy.$refs['formRef'].validate( valid => {
     form.value.ageList.forEach((item,index) => {
-      // if(!focusVal && item.startNumeric?.length == 0  && item.endNumeric){
-      //   item.startNumeric = '';
-      //   return proxy.$modal.msgWarning('请输入年龄前区间的值')
-      // }
       if(!focusVal && item.startNumeric && item.startNumeric == "+"){
         item.startNumeric = '';
         return proxy.$modal.msgWarning('请不要在前区间输入"+"')

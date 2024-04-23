@@ -95,6 +95,22 @@ function getList() {
     loading.value = false;
   });
 }
+
+/** 删除按钮操作 */
+function remove(row) {
+  const infoIds = row.infoId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除访问编号为"' + infoIds + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delLogininfor(infoIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -136,21 +152,6 @@ function handleSortChange(column, prop, order) {
   queryParams.value.orderByColumn = column.prop;
   queryParams.value.isAsc = column.order;
   getList();
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const infoIds = row.infoId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除访问编号为"' + infoIds + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delLogininfor(infoIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 清空按钮操作 */
 function handleClean() {

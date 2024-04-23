@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="mb20 ml20">
-      <el-button type="primary" :loading="subloading" v-hasPermi="['finance:settlementSetting:rewardPunish:add']" @click="handleSetting" > 奖罚设置 </el-button>
+      <el-button type="primary" :loading="subloading" v-hasPermi="['finance:settlementSetting:rewardPunish:add']" @click="edit" > 奖罚设置 </el-button>
     </div>
     <el-table v-loading="loading" :data="awardList">
       <el-table-column label="奖罚名称" prop="rewardName" key="rewardName" align="center" />
@@ -32,7 +32,7 @@
 
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button type="text" :loading="loading" v-hasPermi="['finance:settlementSetting:rewardPunish:edit']" @click="handleSetting(scope.row.rewardName, scope.row.id)" > 编辑 </el-button>
+          <el-button type="text" :loading="loading" v-hasPermi="['finance:settlementSetting:rewardPunish:edit']" @click="edit(scope.row.rewardName, scope.row.id)" > 编辑 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -260,7 +260,7 @@ function getTreeselect() {
 }
 
 //弹窗
-function handleSetting(rewardName, id) {
+function edit(rewardName, id) {
   if (rewardName == "超额奖励") {
     title.value = "超额奖励设置";
     isExcess.value = true;

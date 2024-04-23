@@ -268,6 +268,7 @@ const data = reactive({
         message: "请输入数字",
         trigger: "blur",
       }],
+    // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }]
   },
 });
 const { form, rules } = toRefs(data);

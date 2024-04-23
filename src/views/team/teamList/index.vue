@@ -120,7 +120,7 @@
           <dict-tag :options="team_cooperation_status" :value="scope.row.cooperation" />
         </template>
       </el-table-column>
-      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible"
+<!--      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.debtRepayable || 0) }}
@@ -148,7 +148,7 @@
         <template #default="{ row }">
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
-      </el-table-column>
+      </el-table-column>-->
       <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible" />
       <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
       <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" show-overflow-tooltip
@@ -161,8 +161,8 @@
             @click="toSafeset(row)">安全设置</el-button>
           <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
             @click="toOperateAnalyse(row)">运营分析</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:SetTarget']"
-            @click="openSetTarget(row)">目标设置</el-button>
+<!--          <el-button type="primary" link size="small" v-hasPermi="['team:list:SetTarget']"
+            @click="openSetTarget(row)">目标设置</el-button>-->
         </template>
       </el-table-column>
     </el-table>
@@ -265,6 +265,27 @@ const { queryParams } = toRefs(data);
 const resetopen = ref(false);
 const resetpwd = ref("");
 const teamTypeList = ref([]);
+//获取列表
+function getList() {
+  let query = JSON.parse(JSON.stringify(queryParams.value));
+  if (queryParams.value.time.length > 0) {
+    query.startTime = queryParams.value.time[0];
+    query.completeTime = queryParams.value.time[1];
+  }
+  delete query.time;
+  query.cooperation =
+    activeTab.value === "全部" ? undefined : parseInt(activeTab.value);
+  loading.value = true;
+  listTeam(query)
+    .then((res) => {
+      total.value = res.total;
+      dataList.value = res.rows;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
 
 //获取机构类别
 function getTeamType() {
@@ -306,27 +327,6 @@ function handleQuery() {
   getList();
 }
 
-//获取列表
-function getList() {
-  let query = JSON.parse(JSON.stringify(queryParams.value));
-  if (queryParams.value.time.length > 0) {
-    query.startTime = queryParams.value.time[0];
-    query.completeTime = queryParams.value.time[1];
-  }
-  delete query.time;
-  query.cooperation =
-    activeTab.value === "全部" ? undefined : parseInt(activeTab.value);
-  loading.value = true;
-  listTeam(query)
-    .then((res) => {
-      total.value = res.total;
-      dataList.value = res.rows;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //重置
 function resetQuery() {

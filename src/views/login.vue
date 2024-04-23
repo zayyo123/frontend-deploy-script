@@ -79,9 +79,8 @@
 
     <!--  底部  -->
     <div class="el-login-footer">
-      <span>为了更好的网站体验，建议您使用谷歌、火狐、360极速模式等高版本的浏览器</span>
-      <span>© 深圳市债卫士科技有限公司|藏ICP备2023000605号 客服电话：400 0000 0567
-      </span>
+      <span>为了更好的网站体验，建议您使用谷歌、火狐高版本的浏览器</span>
+      <!-- <span>国瑞金资<a href="#" @click="redirectToBeian">@黑ICP备2024020663号</a>｜Copyright  © M+科技 , All Rights Reserved.</span> -->
     </div>
     <!-- 合规宣导 -->
     <Propaganda ref="propagandaRef" />
@@ -340,6 +339,11 @@ function getCookie() {
   };
 }
 
+function redirectToBeian() {
+  const beianURL = "https://beian.miit.gov.cn/#/Integrated/index";
+  window.open(beianURL, "_blank");
+}
+
 getCode();
 getCookie();
 
@@ -409,7 +413,7 @@ onBeforeUnmount(() => {
 
 .el-login-footer {
   height: 40px;
-  line-height: 40px;
+  line-height: 24px;
   position: fixed;
   bottom: 75px;
   width: 100%;
@@ -455,18 +459,19 @@ onBeforeUnmount(() => {
 
   img {
     width: 100%;
+    height: 100%;
   }
 }
 
 .login-icon {
   width: 220px;
-  height: 100px;
   position: absolute;
   top: 40px;
   left: 40px;
 
   img {
     width: 100%;
+    height: 100%;
   }
 }
 

@@ -11,9 +11,9 @@
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     form: { type: Object, default: {} },
+    form2: { type: Object, default: {} },
     formList: { type: Array, default: [] }
 })
-
 function valueFor(row) {
     if (props.form[row.code] == 0) {
         props.form[row.code] = String(props.form[row.code])
@@ -23,6 +23,10 @@ function valueFor(row) {
         row.value = row.value == 0 ? String(row.value) : row.value
         return row.value ? row.value : '--'
     }
+    if (row.isVal) {
+        return props.form2[row.code] ? props.form2[row.code] : '--'
+    }
+
     if (row.isPercent) {
         return props.form[row.code] ? `${props.form[row.code]}%` : '--'
     }
@@ -51,18 +55,20 @@ function valueFor(row) {
 }
 
 .text-red {
-  color: red !important;
-  font-weight: bold !important;
-  .value {
     color: red !important;
-  }
+    font-weight: bold !important;
+
+    .value {
+        color: red !important;
+    }
 }
 
 .text-blue {
-  color: #409eff !important;
-  font-weight: bold !important;
-  .value {
     color: #409eff !important;
-  }
+    font-weight: bold !important;
+
+    .value {
+        color: #409eff !important;
+    }
 }
 </style>

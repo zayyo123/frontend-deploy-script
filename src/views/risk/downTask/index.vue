@@ -155,16 +155,6 @@ function getList() {
 }
 getList()
 
-//下载
-function downLoad(url) {
-  if (!url || url == '') {
-    proxy.$modal.msgWarning('文件不存在，请联系后台管理人员！')
-    return
-  }
-  window.open(url)
-}
-
-//获取任务选项
 function getTaskStatusOptions(val) {
   if (val) {
     selectLoading.value = true;
@@ -206,6 +196,15 @@ function taskStatusChange(row) {
     }
   }
   return '--'
+}
+
+//下载
+function downLoad(url) {
+  if (!url || url == '') {
+    proxy.$modal.msgWarning('文件不存在，请联系后台管理人员！')
+    return
+  }
+  window.open(url)
 }
 </script>
 

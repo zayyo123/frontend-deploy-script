@@ -61,7 +61,7 @@
             plain
             icon="Plus"
             :disabled="state.whitelistStatus === 0"
-            @click="handleAdd"
+            @click="add"
             >新增</el-button
           >
         </el-col>
@@ -69,7 +69,7 @@
           <el-button
             plain
             :disabled="single || state.whitelistStatus === 0"
-            @click="deleteListWhite()"
+            @click="remove()"
             >批量删除</el-button
           >
         </el-col>
@@ -161,14 +161,14 @@
               type="primary"
               link
               :disabled="state.whitelistStatus === 0"
-              @click="handleEdit(scope.row)"
+              @click="edit(scope.row)"
               >编辑</el-button
             >
             <el-button
               type="primary"
               link
               :disabled="state.whitelistStatus === 0"
-              @click="deleteListWhite(scope.row)"
+              @click="remove(scope.row)"
               >删除</el-button
             >
           </template>
@@ -248,6 +248,53 @@ const columns = ref([
 ]);
 
 const { form, queryParams } = toRefs(data);
+function getList() {
+  loading.value = true;
+  getWhites(queryParams.value).then((res) => {
+    loading.value = false;
+    whiteList.value = res.rows;
+    total.value = res.total;
+  });
+}
+getList();
+
+//新增白名单
+function add() {
+  open.value = true;
+  title.value = "添加白名单";
+}
+
+//编辑白名单
+function edit(row) {
+  form.value = JSON.parse(JSON.stringify(row));
+  open.value = true;
+  title.value = "编辑白名单";
+}
+
+//删除白名单
+function remove(row) {
+  if (row) {
+    proxy.$modal.confirm('是否确认删除白名单名称为"' + row.whitelistName + '"的数据项？')
+      .then(function () {
+        return deleteWhite([{ id: row.id }]);
+      }).then(() => {
+        getList();
+        proxy.$modal.msgSuccess("删除成功");
+      })
+  } else {
+    proxy.$modal.confirm("是否确认删除选中的数据项？").then(()=> {
+        let data = [];
+        ids.value.map((item) => {
+          let obj = { id: item };
+          data.push(obj);
+        });
+        return deleteWhite(data);
+      }).then(() => {
+        getList();
+        proxy.$modal.msgSuccess("删除成功");
+      })
+  }
+}
 provide("white", form);
 
 //开关
@@ -270,16 +317,6 @@ function resetQuery() {
   handleQuery();
 }
 
-function getList() {
-  loading.value = true;
-  getWhites(queryParams.value).then((res) => {
-    loading.value = false;
-    whiteList.value = res.rows;
-    total.value = res.total;
-  });
-}
-getList();
-
 //选择表格
 function handleSelectionChange(selection) {
   ids.value = selection.map((item) => item.id);
@@ -301,19 +338,6 @@ function listStateChange(row) {
     }
     getList();
   });
-}
-
-//新增白名单
-function handleAdd() {
-  open.value = true;
-  title.value = "添加白名单";
-}
-
-//编辑白名单
-function handleEdit(row) {
-  form.value = JSON.parse(JSON.stringify(row));
-  open.value = true;
-  title.value = "编辑白名单";
 }
 
 //清空表单
@@ -365,37 +389,6 @@ function submitForm() {
   });
 }
 
-//删除白名单
-function deleteListWhite(row) {
-  if (row) {
-    proxy.$modal
-      .confirm('是否确认删除白名单名称为"' + row.whitelistName + '"的数据项？')
-      .then(function () {
-        return deleteWhite([{ id: row.id }]);
-      })
-      .then(() => {
-        getList();
-        proxy.$modal.msgSuccess("删除成功");
-      })
-      .catch(() => {});
-  } else {
-    proxy.$modal
-      .confirm("是否确认删除选中的数据项？")
-      .then(function () {
-        let data = [];
-        ids.value.map((item) => {
-          let obj = { id: item };
-          data.push(obj);
-        });
-        return deleteWhite(data);
-      })
-      .then(() => {
-        getList();
-        proxy.$modal.msgSuccess("删除成功");
-      })
-      .catch(() => {});
-  }
-}
 </script>
 
 <style scoped>

@@ -205,13 +205,14 @@ const columns = ref([
 //获取列表
 function getList() {
   loading.value = true;
-  apis[radioType.value](proxy.addFieldsRange(queryParams.value, ["importTime"]))
-    .then((res) => {
+  const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
+  apis[radioType.value](reqForm).then((res) => {
       loading.value = false;
       dataList.value = res.rows;
       total.value = res.total;
-    })
-    .catch(() => {
+    }).catch(() => {
+      dataList.value = []
+      total.value = 0
       loading.value = false;
     });
 }

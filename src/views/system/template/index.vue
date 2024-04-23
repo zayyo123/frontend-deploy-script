@@ -27,6 +27,7 @@
         </el-form>
         <div class="mb20">
           <el-button type="primary" v-hasPermi="['lawyer:template:add']" plain @click="addTemplate()">创建模板</el-button>
+          <el-button type="warning" v-hasPermi="['lawyer:template:addPDF']" plain @click="addPDFStencil()">创建PDF模版</el-button>
         </div>
       </div>
       <el-table v-loading="loading" :data="dataList">
@@ -48,7 +49,7 @@
               @click="templateDetails(scope.row)">预览</el-button>
             <el-button type="text" link v-hasPermi="['lawyer:template:edit']"
               @click="addTemplate(scope.row)">修改</el-button>
-            <el-button type="text" link v-hasPermi="['lawyer:template:del']" @click="delemplate(scope.row)">删除</el-button>
+            <el-button type="text" link v-hasPermi="['lawyer:template:del']" @click="removeTemplate(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -114,6 +115,25 @@ function getList() {
 }
 getList();
 
+// 删除
+function removeTemplate(row) {
+  proxy.$modal.confirm(`是否确认删除该模板？`).then(() => {
+    loading.value = true;
+    const reqForm = {
+      id: row.id,
+      templateCode: row.templateCode,
+      templateName: row.templateName,
+    };
+    delTemplate(reqForm).then((res) => {
+      if (res.code == 200) {
+        proxy.$modal.msgSuccess("操作成功！");
+        loading.value = false;
+        getList();
+      }
+    });
+  });
+}
+
 //获取分类数据
 function getClassify() {
   classifyList.value = [];
@@ -131,7 +151,7 @@ function getTemplate() {
 }
 getTemplate();
 
-/** 多选框选中数据 */
+// 多选框选中数据  创建或者添加模版
 function addTemplate(row) {
   if (row) {
     router.push(`/template/editTemplate/${row.id}`);
@@ -139,6 +159,18 @@ function addTemplate(row) {
     router.push("/template/addTemplate");
   }
 }
+
+// 创建PDF模板
+function addPDFStencil(row) {
+  if (row) {
+    // router.push(`/template/editTemplate/${row.id}?isCompress=1`);
+    router.push({ path: `/template/editTemplate/${row.id}`, query: { isCompress: true } });
+  } else {
+    // router.push("/template/addTemplate?isCompress=1");
+    router.push({ path: "/template/addTemplate", query: { isCompress: true } });
+  }
+}
+
 
 // 导入模板
 function ImportTemplate() {
@@ -164,28 +196,9 @@ function resetQuery() {
   getList();
 }
 
-// 删除
-function delemplate(row) {
-  proxy.$modal.confirm(`是否确认删除该模板？`).then(() => {
-    loading.value = true;
-    const reqForm = {
-      id: row.id,
-      templateCode: row.templateCode,
-      templateName: row.templateName,
-    };
-    delTemplate(reqForm).then((res) => {
-      if (res.code == 200) {
-        proxy.$modal.msgSuccess("操作成功！");
-        loading.value = false;
-        getList();
-      }
-    });
-  });
-}
-
 //停用
 function setStatus(row) {
-  const req = { status: row.status, id: row.id };
+  const req = { status: row.status, id: row.id,classifyLabel:row.classifyLabel };
   const statusText = row.status == 1 ? "停用" : "启用";
   proxy.$modal
     .confirm(`是否确认${statusText}？此操作将${statusText}该模板，是否确认？`)

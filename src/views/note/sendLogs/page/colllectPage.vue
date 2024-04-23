@@ -163,20 +163,6 @@ const gridData = ref([]);
 const loading = ref(false);
 const total = ref(0)
 const activeStatus = ref('all')
-//获取发送状态数据总和
-function getContactsList() {
-  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
-  delete reqForm.pageNum
-  delete reqForm.pageSize
-  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
-  selectRecordNumber(reqForm).then((res) => {
-    statusList.value = res.data;
-    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
-     statusList.value.unshift({ numbers: sum, sendStatus: "all" })
-  });
-}
-getContactsList()
-
 //获取列表
 function getList() {
   loading.value = true;
@@ -195,6 +181,20 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
+
+//获取发送状态数据总和
+function getContactsList() {
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
+  delete reqForm.pageNum
+  delete reqForm.pageSize
+  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  selectRecordNumber(reqForm).then((res) => {
+    statusList.value = res.data;
+    const sum = res.data.reduce((s, item) => s += item.numbers, 0)
+     statusList.value.unshift({ numbers: sum, sendStatus: "all" })
+  });
+}
+getContactsList()
 
 // 发送类型
 function smsRecordTypeFor(row) {

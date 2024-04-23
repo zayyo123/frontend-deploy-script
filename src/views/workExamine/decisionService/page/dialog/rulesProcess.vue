@@ -47,9 +47,7 @@ const data = reactive({
 const { form, rules } = toRefs(data);
 
  function opendialog(type, caseIds, condition) {
-  // reset();
   let policyId = route.params.id;
-  // form.value.headers.push(headerArr.value[policyId -1])
   open.value = true;
  }
 

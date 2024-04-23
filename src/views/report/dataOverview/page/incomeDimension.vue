@@ -57,6 +57,7 @@
       <el-table-column
         label="资产批次号"
         align="center"
+        :width="180"
         key="assetBatch"
         prop="assetBatch"
       >
@@ -88,7 +89,6 @@
         label="累计结佣金额"
         prop="settlementAmount"
         key="settlementAmount"
-        sortable="settlementAmount"
         align="center"
       >
         <template #default="{ row }">
@@ -99,7 +99,6 @@
         label="累计回收金额"
         prop="recoveryAmount"
         key="recoveryAmount"
-        sortable="recoveryAmount"
         align="center"
       >
         <template #default="{ row }">
@@ -167,23 +166,6 @@ const queryParams = ref({
 //表单参数
 const dataList = ref([]);
 
-//重置
-function resetQuery() {
-  proxy.$refs["queryRef"].resetFields();
-  queryParams.value = {
-    pageNum: 1,
-    pageSize: 10,
-    createTime: [],
-  };
-  getList();
-}
-
-//搜索
-function handleQuery() {
-  queryParams.value.pageNum = 1;
-  getList();
-}
-
 //查询参数
 function getList() {
   loading.value = true;
@@ -208,6 +190,23 @@ function getList() {
       loading.value = false;
     });
 }
+//重置
+function resetQuery() {
+  proxy.$refs["queryRef"].resetFields();
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
+    createTime: [],
+  };
+  getList();
+}
+
+//搜索
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
 
 function getassetBatch() {
   getTreeMenu().then((res) => {

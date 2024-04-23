@@ -40,7 +40,7 @@
                 type="primary"
                 icon="Plus"
                 v-hasPermi="['assets:side:add']"
-                @click="assetsAdd"
+                @click="add"
                 >新 建</el-button
               >
             </el-form-item>
@@ -258,6 +258,13 @@ const tplList = ref([
   { id: 2, name: "资产通用模板" },
 ]);
 
+//新增转让方
+function add() {
+  reset();
+  title.value = "创建转让方";
+  open.value = true;
+}
+
 //获取转让方列表
 function getAssetOwnerList() {
   assetOwnerList().then((res) => {
@@ -314,13 +321,6 @@ function cancel() {
   reset();
 }
 
-//新增转让方
-function assetsAdd() {
-  reset();
-  title.value = "创建转让方";
-  open.value = true;
-}
-
 //返回转让方管理
 const toBack = () => {
   const obj = { path: "/assets/assetside" };
@@ -330,7 +330,7 @@ const toBack = () => {
 //选择通用模板
 function choseTpl(val) {
   tplFields.value = {};
-  checkedres.value = [];
+  provide("checkedres", checkedres);
   getTplFields(val == -1 ? undefined : val)
     .then((res) => {
       tplFields.value = res.data;

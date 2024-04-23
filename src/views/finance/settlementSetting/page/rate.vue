@@ -107,7 +107,7 @@
     <!-- 设置/批量设置/编辑 -->
     <el-dialog :title="title" @close="cancel" v-model="open">
       <el-form :model="settingForm" :rules="rules" ref="settingRef" label-position="right" label-width="150px" >
-        <el-form-item label="回款目标" prop="paymentTarget">
+         <el-form-item label="回款目标" prop="paymentTarget">
           <el-input type="number" v-model="settingForm.paymentTarget" placeholder="请输入" style="width: 320px" /> &nbsp;&nbsp;元
         </el-form-item>
         <el-form-item label="回款周期" prop="cycle" style="width: 470px">
@@ -142,7 +142,7 @@
             <el-table-column align="center" label="操作">
               <template #default="scope">
                 <el-button type="primary" :loading="subloading" v-if="scope.$index == 0" @click="addRateSetting" icon="Plus" > 增加 </el-button>
-                <el-button icon="Minus" type="warning" :loading="subloading" v-if="scope.$index != 0" @click="delRateSetting(scope.$index)" > 删除 </el-button>
+                <el-button icon="Minus" type="warning" :loading="subloading" v-if="scope.$index != 0" @click="removeRateSetting(scope.$index)" > 删除 </el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -257,6 +257,27 @@ function getList() {
       loading.value = false;
     });
 }
+
+// 增加账期费率
+function addRateSetting() {
+  if (settingForm.value.rateSettingPojos.length > 12) {
+    proxy.$modal.msgWarning("最多只能添加12条");
+    return false;
+  }
+  const rateSettingPojos =
+    settingForm.value.rateSettingPojos[
+      settingForm.value.rateSettingPojos.length - 1
+    ];
+  settingForm.value.rateSettingPojos.push({
+    accountStart: rateSettingPojos.accountEnd,
+    accountEnd: undefined,
+    rate: undefined,
+  });
+}
+// 删除账期费率
+function removeRateSetting(index) {
+  settingForm.value.rateSettingPojos.splice(index, 1);
+}
 // 获取费率列表
 function beforeEnter(batchNum) {
   getBatchNum({ batchNum }).then((res) => {
@@ -279,26 +300,6 @@ function handleSelectionChange(selection) {
 function changeData(date) {
   settingForm.value.cycleStart = date[0];
   settingForm.value.cycleEnd = date[1];
-}
-// 增加账期费率
-function addRateSetting() {
-  if (settingForm.value.rateSettingPojos.length > 12) {
-    proxy.$modal.msgWarning("最多只能添加12条");
-    return false;
-  }
-  const rateSettingPojos =
-    settingForm.value.rateSettingPojos[
-      settingForm.value.rateSettingPojos.length - 1
-    ];
-  settingForm.value.rateSettingPojos.push({
-    accountStart: rateSettingPojos.accountEnd,
-    accountEnd: undefined,
-    rate: undefined,
-  });
-}
-// 删除账期费率
-function delRateSetting(index) {
-  settingForm.value.rateSettingPojos.splice(index, 1);
 }
 
 // 账期区间左边

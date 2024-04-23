@@ -142,11 +142,6 @@ const { rules, queryParams } = toRefs(data);
 const loading = ref(false);
 const assetsList = ref([]);
 
-// 选择机构批次
-function handleSelectionChange(selection) {
-  settingForm.value.teamIdList = selection.map((item) => item.id);
-}
-
 //获取产品列表
 function getList() {
   loading.value = true;
@@ -161,6 +156,11 @@ function getList() {
     .catch(() => {
       loading.value = false;
     });
+}
+
+// 选择机构批次
+function handleSelectionChange(selection) {
+  settingForm.value.teamIdList = selection.map((item) => item.id);
 }
 
 // 选择机构

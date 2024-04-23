@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-const url = ref('http://www.000567.com');
+const url = ref('https://amcmj.com/');
 
 function goto() {
   window.open(url.value)

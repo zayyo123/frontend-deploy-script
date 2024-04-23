@@ -142,12 +142,6 @@ const brokerageData = reactive({
   total: undefined, // 总计
 });
 const pdfName = ref(undefined);
-onMounted(() => {
-  window.addEventListener("scroll", roll);
-});
-onUnmounted(() => {
-  window.removeEventListener("scroll", roll);
-});
 function getList() {
   const { designation, detailsId, total } = route.query;
   pdfName.value = designation;
@@ -165,6 +159,13 @@ function getList() {
   });
 }
 getList();
+onMounted(() => {
+  window.addEventListener("scroll", roll);
+});
+onUnmounted(() => {
+  window.removeEventListener("scroll", roll);
+});
+
 function roll() {
   if (document.documentElement.scrollTop >= 60) {
     proxy.$refs["headerRef"].classList.add("fixed-shadow");

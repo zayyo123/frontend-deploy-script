@@ -79,6 +79,7 @@
         prop="generationTimeString"
         key="generationTimeString"
         align="center"
+        :width="220"
       >
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
@@ -156,6 +157,32 @@ const queryParams = ref({
 //表单参数
 const dataList = ref([]);
 
+//查询参数
+function getList() {
+  loading.value = true;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  if (
+    req.assetBatch &&
+    Array.isArray(req.assetBatch) &&
+    req.assetBatch.length > 0
+  ) {
+    req.assetBatchList = req.assetBatch
+      .map((item) => item.split(":")[1])
+      .join(",");
+  }
+  delete req.assetBatch;
+  selectCensusTime(proxy.addFieldsRange(req, rangFields))
+    .then((res) => {
+      loading.value = false;
+      total.value = res.total;
+      dataList.value = res.rows;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+provide("getList", Function, true);
+getList();
 function getassetBatch() {
   getTreeMenu().then((res) => {
     assetBatchList.value = res.data;
@@ -192,32 +219,6 @@ function handleQuery() {
   getList();
 }
 
-//查询参数
-function getList() {
-  loading.value = true;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (
-    req.assetBatch &&
-    Array.isArray(req.assetBatch) &&
-    req.assetBatch.length > 0
-  ) {
-    req.assetBatchList = req.assetBatch
-      .map((item) => item.split(":")[1])
-      .join(",");
-  }
-  delete req.assetBatch;
-  selectCensusTime(proxy.addFieldsRange(req, rangFields))
-    .then((res) => {
-      loading.value = false;
-      total.value = res.total;
-      dataList.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-provide("getList", Function, true);
-getList();
 </script>
 
 <style scoped lang="scss">

@@ -8,7 +8,7 @@
             plain
             icon="Plus"
             v-hasPermi="['assets:side:add']"
-            @click="assetsAdd"
+            @click="addAssets"
             style="margin-bottom: 8px"
             >创建转让方</el-button
           >
@@ -68,7 +68,7 @@
                       type="primary"
                       link
                       icon="Plus"
-                      @click.stop="treeHandleAdd(data)"
+                      @click.stop="addTreeHandle(data)"
                     ></el-button>
                   </el-tooltip>
                   <el-tooltip
@@ -80,7 +80,7 @@
                       type="primary"
                       link
                       icon="DeleteFilled"
-                      @click="treeHandleDel(data)"
+                      @click="removeTreeHandle(data)"
                     ></el-button>
                   </el-tooltip>
                 </span>
@@ -98,7 +98,7 @@
               plain
               icon="Plus"
               v-hasPermi="['assets:product:add']"
-              @click="toAddProduct"
+              @click="addProduct"
               >创建产品</el-button
             >
           </el-col>
@@ -243,7 +243,7 @@
                     >
                     <el-dropdown-item
                       v-if="checkPermi(['assets:product:del'])"
-                      :command="{ data: scope.row, func: delPro }"
+                      :command="{ data: scope.row, func: removePro }"
                       >删除</el-dropdown-item
                     >
                   </el-dropdown-menu>
@@ -376,6 +376,20 @@ function getList() {
 }
 getList();
 
+//新增转让方
+function addAssets() {
+  reset();
+  title.value = "创建转让方";
+  open.value = true;
+}
+//添加产品
+function addTreeHandle(data) {
+  currentOwnerId.value = data.id.split(":")[1];
+  router.push({
+    path: "/assets/assetside-add/addproduct/" + currentOwnerId.value,
+  });
+}
+
 //转让方状态修改
 function stateChange(row) {
   setProdStata({
@@ -383,10 +397,8 @@ function stateChange(row) {
     state: row.state,
   })
     .then((res) => {
-      //proxy.$modal.msgSuccess("修改成功");
     })
     .catch(() => {
-      // getList();
       row.state = row.state === "0" ? "1" : "0";
     });
 }
@@ -458,12 +470,6 @@ function cancel() {
   reset();
 }
 
-//新增转让方
-function assetsAdd() {
-  reset();
-  title.value = "创建转让方";
-  open.value = true;
-}
 
 //获取下拉树
 function getTreeselect() {
@@ -515,23 +521,23 @@ function treeHandleEdit(data) {
   open.value = true;
 }
 
-//添加产品
-function treeHandleAdd(data) {
-  currentOwnerId.value = data.id.split(":")[1];
-  router.push({
-    path: "/assets/assetside-add/addproduct/" + currentOwnerId.value,
-  });
-}
-
 //跳转 创建产品
-function toAddProduct() {
+function addProduct() {
   router.push({
     path: "/assets/assetside-add/addproduct/" + (currentOwnerId.value || "*"),
   });
 }
 
+//编辑产品
+function editPro(row) {
+  router.push({
+    path: `/assets/assetside-edit/editProduct/${row.id}`,
+    query: { ownername: row.ownerName },
+  });
+}
+
 //删除转让方
-function treeHandleDel(data) {
+function removeTreeHandle(data) {
   proxy.$modal
     .confirm("本次操作将会删除该记录，是否继续？")
     .then(function () {
@@ -542,6 +548,23 @@ function treeHandleDel(data) {
       proxy.$modal.msgSuccess("删除成功！");
       getTreeselect();
     }).catch((err)=>{
+      loading.value = false;
+    });
+}
+
+//删除产品
+function removePro(row) {
+  proxy.$modal
+    .confirm(`确认要删除产品类型为${row.name}的数据项目吗`)
+    .then(function () {
+      loading.value = true;
+      return delProduct(row.id);
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+      getTreeselect();
+    }).catch((err) =>{
       loading.value = false;
     });
 }
@@ -563,31 +586,6 @@ function downTplFile(row) {
     { id: row.id },
     `tpl_${row.name}.xlsx`
   );
-}
-
-//编辑产品
-function editPro(row) {
-  router.push({
-    path: `/assets/assetside-edit/editProduct/${row.id}`,
-    query: { ownername: row.ownerName },
-  });
-}
-
-//删除产品
-function delPro(row) {
-  proxy.$modal
-    .confirm(`确认要删除产品类型为${row.name}的数据项目吗`)
-    .then(function () {
-      loading.value = true;
-      return delProduct(row.id);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess("删除成功");
-      getList();
-      getTreeselect();
-    }).catch((err) =>{
-      loading.value = false;
-    });
 }
 
 //筛选转让方下拉及产品

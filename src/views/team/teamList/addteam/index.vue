@@ -22,8 +22,10 @@
           </el-icon>
         </div>
         <h2>设置成功</h2>
+        <!-- <p>系统账号和密码发送通知短信到手机</p> -->
         <p>系统账号：{{ submitForm.createUtils.account }}</p>
-        <p>密码：hdzc123456</p>
+        <p>密码：zws123456</p>
+        <!-- <p>发放手机：{{ submitForm.createUtils.contact }}</p> -->
       </div>
     </div>
     <div class="text-center">

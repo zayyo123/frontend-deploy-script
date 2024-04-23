@@ -95,7 +95,7 @@
               type="primary"
               plain
               icon="Plus"
-              @click="handleAdd"
+              @click="add"
               v-hasPermi="['system:user:add']"
               >新增</el-button
             >
@@ -736,7 +736,32 @@ const data = reactive({
 });
 
 const { queryParams, form, rules } = toRefs(data);
-
+/** 查询用户列表 */
+function getList() {
+  loading.value = true;
+  listUser(proxy.addDateRange(queryParams.value, dateRange.value)).then(
+    (res) => {
+      loading.value = false;
+      userList.value = res.rows;
+      total.value = res.total;
+    }
+  );
+}
+/** 删除按钮操作 */
+function remove(row) {
+  const userIds = row.userId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除用户编号为"' + userIds + '"的数据项？')
+    .then(function () {
+      loading.value = true;
+      return delUser(userIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
   if (!value) return true;
@@ -752,17 +777,7 @@ function getTreeselect() {
     deptOptions.value = response.data;
   });
 }
-/** 查询用户列表 */
-function getList() {
-  loading.value = true;
-  listUser(proxy.addDateRange(queryParams.value, dateRange.value)).then(
-    (res) => {
-      loading.value = false;
-      userList.value = res.rows;
-      total.value = res.total;
-    }
-  );
-}
+
 /** 节点单击事件 */
 function handleNodeClick(data) {
   queryParams.value.deptId = data.id;
@@ -778,21 +793,6 @@ function resetQuery() {
   dateRange.value = [];
   proxy.resetForm("queryRef");
   handleQuery();
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const userIds = row.userId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除用户编号为"' + userIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delUser(userIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
 }
 /** 导出按钮操作 */
 function handleExport() {
@@ -939,7 +939,7 @@ function cancel() {
   reset();
 }
 /** 新增按钮操作 */
-function handleAdd() {
+function add() {
   reset();
   initTreeData();
   getUser().then((response) => {

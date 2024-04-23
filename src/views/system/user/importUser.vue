@@ -189,14 +189,14 @@
               <el-form-item
                 v-if="currentRowIndex !== undefined && currentRowIndex === $index"
               >
-                <el-button type="primary" link @click="handleTable(undefined)"
+                <el-button type="primary" link @click="addTable(undefined)"
                   >保存</el-button
                 >
               </el-form-item>
-              <el-button v-else type="primary" link @click="handleTable($index)"
+              <el-button v-else type="primary" link @click="addTable($index)"
                 >编辑</el-button
               >
-              <el-button type="primary" link @click="deleteRow($index)">删除</el-button>
+              <el-button type="primary" link @click="removeTable($index)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -290,6 +290,15 @@ const importResult = ref({
   successNum: 0,
 });
 
+//编辑表格
+function addTable(type) {
+  currentRowIndex.value = type;
+}
+
+//删除表格
+function removeTable(index) {
+  form.value.tableData.splice(index, 1);
+}
 /** 下载模板操作 */
 function importTemplate() {
   proxy.download(
@@ -336,15 +345,6 @@ function backimport() {
   //proxy.$refs["uploadRef"].clearFiles()
 }
 
-//编辑表格
-function handleTable(type) {
-  currentRowIndex.value = type;
-}
-
-//删除表格
-function deleteRow(index) {
-  form.value.tableData.splice(index, 1);
-}
 
 //下一步
 function nextStep(next) {
@@ -481,6 +481,10 @@ const toBack = () => {
   }
   .step-icon.loading {
     background-color: #ffffff;
+    // .is-loading{
+    //     font-size:34px;
+    //     color: #3CC556;
+    // }
     width: 150px;
     height: 150px;
   }

@@ -44,7 +44,7 @@
                   <el-icon><more-filled /></el-icon>
                   <template #dropdown>
                     <el-dropdown-menu>
-                      <el-dropdown-item :command="{ data: row, func: openEdit }"
+                      <el-dropdown-item :command="{ data: row, func: edit }"
                         >编辑</el-dropdown-item
                       >
                       <el-dropdown-item
@@ -158,6 +158,29 @@ const { form, rules } = toRefs(data);
 
 const caseInfoData = ref({}); //案件所有信息
 
+//打开编辑
+function edit(data) {
+  reset();
+  form.value.id = data.id;
+  form.value.remarks = data.remarks;
+  if (!form.value.remarks || form.value.remarks == "") {
+    form.value.remarks = data.phoneState == "0" ? "有效；" : "无效";
+  }
+  form.value.phoneState = data.phoneState;
+  open.value = true;
+}
+
+//编辑remark
+function editRemark() {
+  let strs = ["有效；", "无效；"];
+  let remarks = form.value.remarks;
+  if (remarks && remarks != "") {
+    let reg = /^有效；|无效；/;
+    remarks = remarks.replace(reg, "");
+  }
+  form.value.remarks = strs[form.value.phoneState] + (remarks || "");
+}
+
 //获取案件联系人列表
 function getContactList() {
   loading.value = true;
@@ -218,29 +241,6 @@ function reset() {
   };
 }
 
-//打开编辑
-function openEdit(data) {
-  reset();
-  form.value.id = data.id;
-  form.value.remarks = data.remarks;
-  if (!form.value.remarks || form.value.remarks == "") {
-    form.value.remarks = data.phoneState == "0" ? "有效；" : "无效";
-  }
-  form.value.phoneState = data.phoneState;
-  open.value = true;
-}
-
-//编辑remark
-function editRemark() {
-  let strs = ["有效；", "无效；"];
-  let remarks = form.value.remarks;
-  if (remarks && remarks != "") {
-    let reg = /^有效；|无效；/;
-    remarks = remarks.replace(reg, "");
-  }
-  form.value.remarks = strs[form.value.phoneState] + (remarks || "");
-}
-
 //取消
 function cancel() {
   reset();
@@ -249,7 +249,8 @@ function cancel() {
 
 //批量发送信息
 function toNote(row){
-  let req = {
+  proxy.$modal.msgWarning("请联系M+科技客服开通短信服务，官网唯一客服电话400-000-7748");
+/*  let req = {
     count:1,
     relation:row.contactRelation,
     contactsId:row.id,
@@ -257,7 +258,7 @@ function toNote(row){
     type:1
   }
   localStorage.setItem(`/send-note`, JSON.stringify(req));
-  router.push(`/note/send-note/operate`)
+  router.push(`/note/send-note/operate`)*/
 }
 //提交
 function submit() {

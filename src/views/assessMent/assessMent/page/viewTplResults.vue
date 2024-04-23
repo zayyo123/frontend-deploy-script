@@ -147,14 +147,6 @@ const layBanList = ref([
 //选中
 const isActive = ref(0);
 
-//跳转锚点
-function toHandleUrage(id, index) {
-  isActive.value = index;
-  document
-    .querySelector(id)
-    .scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
-}
-
 //获取列表
 function getList(){
     let req = {
@@ -170,6 +162,14 @@ function getList(){
 }
 provide("getList", Function, true);
 getList();
+//跳转锚点
+function toHandleUrage(id, index) {
+  isActive.value = index;
+  document
+    .querySelector(id)
+    .scrollIntoView({ behavior: "auto", block: "start", inline: "nearest" });
+}
+
 
 //导出excal
 function exportExcel(){

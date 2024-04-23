@@ -107,9 +107,6 @@ export default {
 
     function imgUploadFn(blobInfo, success, failure) {
       // 可以限制图片大小
-      // if (blobInfo.blob().size / 1024 / 1024 > 2) {
-      //   failure('上传失败，图片大小请控制在 2M 以内')
-      // } else {}
       const params = new FormData();
       params.append("file", blobInfo.blob());
       const config = {

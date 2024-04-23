@@ -149,6 +149,20 @@ const columns = ref([
 
 const { queryParams } = toRefs(data);
 
+//获取列表
+function getList() {
+  loading.value = true;
+  getRealNameAuthList(queryParams.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+}
+getList();
+
 //获取实名开关
 function getRealNameSwitch() {
   getVerifiedSwitch().then((res) => {
@@ -165,20 +179,6 @@ function change(val) {
       getRealNameSwitch();
     });
 }
-
-//获取列表
-function getList() {
-  loading.value = true;
-  getRealNameAuthList(queryParams.value)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
-}
-getList();
 
 //搜索
 function handleQuery() {

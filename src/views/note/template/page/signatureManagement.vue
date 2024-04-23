@@ -21,7 +21,7 @@
             <el-table-column label="操作" fixed="right" width="180px">
                 <template #default="{ row }">
                     <el-button type="primary" v-hasPermi="['note:signature:del']" link
-                        @click="delSignature(row)">删除</el-button>
+                        @click="removeSignature(row)">删除</el-button>
                     <el-button type="primary" v-hasPermi="['note:signature:edit']" link
                         @click="addSignature(1, row)">编辑</el-button>
                 </template>
@@ -49,7 +49,40 @@ const data = reactive({
     },
 });
 const { queryParams } = toRefs(data);
+getList()
+function getList() {
+    loading.value = false;
+    getSelectAutograph(queryParams.value)
+        .then((res) => {
+            loading.value = false;
+            dataList.value = res.rows.map(item => {
+                item.isEnable = item.isEnable == undefined ? 0 : item.isEnable
+                return item
+            });
+            total.value = res.total;
+        })
+        .catch(() => {
+            loading.value = false;
+        });
+}
 
+
+//添加模板
+function addSignature(type, row) {
+    let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
+    proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
+}
+//删除签名
+function removeSignature(row) {
+    let req = {id: row.id};
+    proxy.$modal.confirm("删除后相关信息将无法恢复，是否确定删除?").then(()=> {
+        loading.value = true;
+        return deleteAutograph(req);
+    }).then(() => {
+        getList();
+        proxy.$modal.msgSuccess("操作成功！");
+    }).catch((err) => { loading.value = false; })
+}
 // 设置状态
 function setStatus(val, row) {
     const content = val == 1 ? `是否禁用${row.autographName}？` : `是否启用${row.autographName}？`
@@ -69,44 +102,5 @@ function setStatus(val, row) {
     }).catch(() => {
         getList()
     })
-}
-getList()
-function getList() {
-    loading.value = false;
-    getSelectAutograph(queryParams.value)
-        .then((res) => {
-            loading.value = false;
-            dataList.value = res.rows.map(item => {
-                item.isEnable = item.isEnable == undefined ? 0 : item.isEnable
-                return item
-            });
-            total.value = res.total;
-        })
-        .catch(() => {
-            loading.value = false;
-        });
-}
-
-//删除签名
-function delSignature(row) {
-    let req = {
-        id: row.id,
-    };
-    proxy.$modal
-        .confirm("删除后相关信息将无法恢复，是否确定删除?")
-        .then(function () {
-            loading.value = true;
-            return deleteAutograph(req);
-        })
-        .then(() => {
-            getList();
-            proxy.$modal.msgSuccess("操作成功！");
-        })
-        .catch((err) => { loading.value = false; })
-}
-//添加模板
-function addSignature(type, row) {
-    let req = type == 1 ? JSON.parse(JSON.stringify(row)) : undefined;
-    proxy.$refs["addSignatureDialogRef"].opendialog(type, req);
 }
 </script>

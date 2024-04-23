@@ -27,6 +27,14 @@ const getTeamSafe = inject("getTeamSafe", Function, true);
 const route = useRoute();
 const dataList = ref([]);
 const loading = ref(false);
+//获取导出信息
+function getList() {
+  loading.value = true
+  const reqForm = { teamId: route.params.teamId }
+  getTeamExportList(reqForm).then(res => {
+    dataList.value = res.rows
+  }).finally(() => loading.value = false)
+}
 
 function change() {
   changeSafeStatus(state.value)
@@ -40,14 +48,6 @@ function change() {
     });
 }
 
-//获取导出信息
-function getList() {
-  loading.value = true
-  const reqForm = { teamId: route.params.teamId }
-  getTeamExportList(reqForm).then(res => {
-    dataList.value = res.rows
-  }).finally(() => loading.value = false)
-}
 
 //状态修改
 function stateChange(row) {

@@ -47,7 +47,7 @@
           type="primary"
           plain
           icon="Plus"
-          @click="handleAdd"
+          @click="add"
           :disabled="loading"
           v-hasPermi="['monitor:job:add']"
           >新增</el-button
@@ -59,7 +59,7 @@
           plain
           icon="Edit"
           :disabled="single || loading"
-          @click="handleUpdate"
+          @click="edit"
           v-hasPermi="['monitor:job:edit']"
           >修改</el-button
         >
@@ -70,7 +70,7 @@
           plain
           icon="Delete"
           :disabled="multiple || loading"
-          @click="handleDelete"
+          @click="remove"
           v-hasPermi="['monitor:job:remove']"
           >删除</el-button
         >
@@ -154,7 +154,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="handleUpdate(scope.row)"
+            @click="edit(scope.row)"
             v-hasPermi="['monitor:job:edit']"
             >修改</el-button
           >
@@ -162,7 +162,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="handleDelete(scope.row)"
+            @click="remove(scope.row)"
             v-hasPermi="['monitor:job:remove']"
             >删除</el-button
           >
@@ -416,6 +416,59 @@ function getList() {
     loading.value = false;
   });
 }
+/** 新增按钮操作 */
+function add() {
+  reset();
+  open.value = true;
+  title.value = "添加任务";
+}
+
+/** 修改按钮操作 */
+function edit(row) {
+  reset();
+  const jobId = row.jobId || ids.value;
+  getJob(jobId).then((response) => {
+    form.value = response.data;
+    open.value = true;
+    title.value = "修改任务";
+  });
+}
+/** 删除按钮操作 */
+function remove(row) {
+  const jobIds = row.jobId || ids.value;
+  proxy.$modal
+    .confirm('是否确认删除定时任务编号为"' + jobIds + '"的数据项?')
+    .then(function () {
+      loading.value = true;
+      return delJob(jobIds);
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    })
+    .catch(() => {loading.value = false;})
+}
+
+/** 提交按钮 */
+function submitForm() {
+  proxy.$refs["jobRef"].validate((valid) => {
+    if (valid) {
+      if (form.value.jobId != undefined) {
+        updateJob(form.value).then((response) => {
+          proxy.$modal.msgSuccess("修改成功");
+          open.value = false;
+          getList();
+        });
+      } else {
+        addJob(form.value).then((response) => {
+          proxy.$modal.msgSuccess("新增成功");
+          open.value = false;
+          getList();
+        });
+      }
+    }
+  });
+}
 /** 任务组名字典翻译 */
 function jobGroupFormat(row, column) {
   return proxy.selectDictLabel(sys_job_group, row.jobGroup);
@@ -457,19 +510,12 @@ function handleSelectionChange(selection) {
 }
 // 更多操作触发
 function handleCommand(command, row) {
-  switch (command) {
-    case "handleRun":
-      handleRun(row);
-      break;
-    case "handleView":
-      handleView(row);
-      break;
-    case "handleJobLog":
-      handleJobLog(row);
-      break;
-    default:
-      break;
+  const funObj= {
+    handleRun:handleRun,
+    handleView:handleView,
+    handleJobLog:handleJobLog,
   }
+  return funObj[command](row)
 }
 // 任务状态修改
 function handleStatusChange(row) {
@@ -521,57 +567,7 @@ function handleJobLog(row) {
   const jobId = row.jobId || 0;
   router.push({ path: "/monitor/job-log/index", query: { jobId: jobId } });
 }
-/** 新增按钮操作 */
-function handleAdd() {
-  reset();
-  open.value = true;
-  title.value = "添加任务";
-}
-/** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  const jobId = row.jobId || ids.value;
-  getJob(jobId).then((response) => {
-    form.value = response.data;
-    open.value = true;
-    title.value = "修改任务";
-  });
-}
-/** 提交按钮 */
-function submitForm() {
-  proxy.$refs["jobRef"].validate((valid) => {
-    if (valid) {
-      if (form.value.jobId != undefined) {
-        updateJob(form.value).then((response) => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
-        });
-      } else {
-        addJob(form.value).then((response) => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
-    }
-  });
-}
-/** 删除按钮操作 */
-function handleDelete(row) {
-  const jobIds = row.jobId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除定时任务编号为"' + jobIds + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delJob(jobIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {loading.value = false;})
-}
+
 /** 导出按钮操作 */
 function handleExport() {
   proxy.download(
