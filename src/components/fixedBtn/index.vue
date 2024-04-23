@@ -47,7 +47,7 @@ onMounted(() => {
     right: 0;
     top: 50%;
     transform: translateY(-50%);
-
+    z-index: 99;
     .el-button {
         width: 32px;
         height: auto;

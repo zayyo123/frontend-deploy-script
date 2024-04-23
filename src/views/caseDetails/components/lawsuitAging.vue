@@ -1,11 +1,5 @@
 <template>
-    <el-drawer v-model="open" append-to-body lock-scroll size="55vw" :show-close="false">
-        <template #header>
-            <div class="header" @click="cancel">
-                <el-button type="text" icon="ArrowLeftBold" />
-                诉讼时效
-            </div>
-        </template>
+    <el-drawer v-model="open" append-to-body lock-scroll title="诉讼时效" size="55vw">
         <div class="form-content">
             <el-form :model="queryParams" inline label-width="90px">
                 <el-form-item label="日期" prop="">
@@ -27,23 +21,24 @@
             <el-timeline style="max-width: 600px">
                 <el-timeline-item v-for="(item, index) in dataList" :type="`${index == 0 ? 'primary' : ''}`"
                     size="large" :key="index">
-                    <div class="date-content">
-                        <div class="date-time">
-                            {{ item.date }}
-                            <el-button class="arrow-btn" type="text" icon="DArrowRight" />
+                    <div class="timeline-content">
+                        <div class="title">
+                            <span>{{ item.date }}</span>
+                            <el-button type="info" link icon="ArrowUpBold"></el-button>
                         </div>
-                        <div class="date-info">
-                            <div class="date-info-top">
-                                <div class="date-info-left">催记</div>
-                                <div class="date-info-right">
-                                    <span>{{ item.timestamp }}&nbsp;&nbsp;</span>
-                                    <span>联系人：；</span>
-                                    <span>催收员：</span>
+                        <div class="content-list">
+                            <div class="content-item">
+                                <div class="top">
+                                    <el-tag effect="dark">催记</el-tag>
+                                    <span class="mr20 ml10">2023-09-23 12:10:34</span>|
+                                    <span class="mr20 ml20">联系人：<i>曾某某</i></span>
+                                    <span>催收员：<i>曾某某</i></span>
+                                </div>
+                                <div class="bottom mt20">
+                                    内容：<i>234567543245</i>
                                 </div>
                             </div>
-                            <div class="date-info-bottom">
-                                内容：fhdasgdgfdsagdhsaudfaysgdkasdgsaftdfsjgdkhahsgdhfdhgjadsfdhgjsjd
-                            </div>
+
                         </div>
                     </div>
                 </el-timeline-item>
@@ -56,7 +51,7 @@
     </el-drawer>
 </template>
 <script setup>
-const open = ref(false)
+const open = ref(true)
 const data = reactive({
     queryParams: {
         pageNum: 1,
@@ -166,49 +161,54 @@ function cancel() {
 defineExpose({ openDialog })
 </script>
 <style lang="scss" scoped>
-.header {
-    display: flex;
-    align-items: center;
-
-    .el-icon {
-        cursor: pointer;
-    }
+.el-timeline {
+    max-width: none !important;
+    width: 100% !important;
 }
 
 .timeline {
-    padding-left: 100px;
+    padding: 0 10px;
+    background-color: #f5f6fa;
+    max-height: 68vh;
+    overflow: auto;
 
-    .date-content {
-        position: relative;
+    .timeline-content {
+        padding: 16px 0;
 
-        .date-time {
-            position: absolute;
-            top: -7px;
-            left: -130px;
+        .title {
+            display: flex;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333333;
+            justify-content: space-between;
         }
 
-        .date-info {
-            .date-info-top {
-                display: flex;
-                align-items: center;
-                color: #3a3835;
+        .content-item {
+            padding: 16px;
+            margin-top: 16px;
+            color: #999999;
+            background-color: #fff;
 
-                .date-info-left {
-                    color: #e14054;
-                    font-size: 18px;
-                }
-
-                .date-info-right {
-                    margin-left: 10px;
-
-                }
+            i {
+                color: #333333;
+                font-style: normal;
             }
-
         }
     }
 }
 
-.arrow-btn {
-    transform: rotate(90deg);
+:deep(.el-timeline .el-timeline-item:last-child .el-timeline-item__tail) {
+    display: inline-block;
+}
+
+:deep(.el-timeline .el-timeline-item .el-timeline-item__tail) {
+    display: inline-block;
+    color: #DEE1E3 !important;
+}
+</style>
+<style>
+.el-timeline-item__node {
+    top: 50% !important;
+    transform: translateY(-50%) !important;
 }
 </style>
