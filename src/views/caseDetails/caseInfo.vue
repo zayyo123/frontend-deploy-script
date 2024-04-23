@@ -1,70 +1,69 @@
 <template>
-  <div>
-    <div class="caseinfo-wrap">
-      <div class="radio-btn">
-        <el-radio-group v-model="infotype">
-          <el-radio-button label="案件详情"></el-radio-button>
-          <el-radio-button label="债权信息"></el-radio-button>
-          <el-radio-button label="共债信息">共债信息({{ count }})</el-radio-button>
-          <el-radio-button label="还款计划"></el-radio-button>
-          <el-radio-button label="附加信息"></el-radio-button>
-          <el-radio-button label="档案资料"></el-radio-button>
-          <el-radio-button label="账户信息"></el-radio-button>
-        </el-radio-group>
-      </div>
-
-      <!-- 案件详情 -->
-      <div class="case-info" v-show="infotype == '案件详情'">
-        <div class="man-info flex-wrap">
-          <div class="flex-wrap-item">
-            <div>{{ infoBase.clientName || "--" }}</div>
-            <div class="text">{{ infoBase.clientPhone || "--" }}</div>
-          </div>
-          <div class="flex-wrap-item">
-            <div>证件号码</div>
-            <div class="text">{{ infoBase.clientIdNum || "--" }}</div>
-          </div>
-          <div class="flex-wrap-item">
-            <div>减免状态</div>
-            <div class="text">{{ infoBase.reductionState || "--" }}</div>
-          </div>
-          <div class="flex-wrap-item">
-            <div>当前跟进状态</div>
-            <div class="text">{{ infoBase.followUpState || "--" }}</div>
-          </div>
-        </div>
-        <div class="other-info">
-          <formCom :form="infoBase" :form2="infoLoan" :formList="infoBaseList" />
-        </div>
-      </div>
-      <!-- 债权信息 -->
-      <formCom v-if="infotype == '债权信息'" :form="infoLoan" :form2="infoBase" :formList="infoLoanList" />
-
-      <accountInfo v-if="infotype == '账户信息'" :dataList="accounts" />
-
-      <!-- 共债信息 -->
-      <coobligationInfo v-if="infotype == '共债信息'" :count="count" />
-
-      <!-- 还款计划 -->
-      <repaymentPlan v-if="infotype == '还款计划'" />
-
-      <!-- 附加信息 -->
-      <div v-if="infotype == '附加信息'">
-        <div class="other-info">
-          <el-form :inline="true" label-position="left">
-            <el-row :gutter="10">
-              <el-col :span="12" v-for="item in infoExtras" :key="item.id">
-                <el-form-item :label="`${item.extraName}:`" label-width="auto">
-                  {{ item.extraValue || "--" }}
-                </el-form-item>
-              </el-col>
-            </el-row>
-          </el-form>
-        </div>
-      </div>
-      <!-- 档案资料 -->
-      <fileData v-if="infotype == '档案资料'" />
+  <div class="caseinfo-wrap">
+    <div class="radio-btn">
+      <el-radio-group v-model="infotype">
+        <el-radio-button label="案件详情"></el-radio-button>
+        <el-radio-button label="债权信息"></el-radio-button>
+        <el-radio-button label="共债信息">共债信息({{ count }})</el-radio-button>
+        <el-radio-button label="还款计划"></el-radio-button>
+        <el-radio-button label="附加信息"></el-radio-button>
+        <el-radio-button label="档案资料"></el-radio-button>
+        <el-radio-button label="账户信息"></el-radio-button>
+      </el-radio-group>
     </div>
+
+    <!-- 案件详情 -->
+    <div class="case-info" v-show="infotype == '案件详情'">
+      <div class="man-info flex-wrap">
+        <div class="flex-wrap-item">
+          <div>{{ infoBase.clientName || "--" }}</div>
+          <div class="text">{{ infoBase.clientPhone || "--" }}</div>
+        </div>
+        <div class="flex-wrap-item">
+          <div>证件号码</div>
+          <div class="text">{{ infoBase.clientIdNum || "--" }}</div>
+        </div>
+        <div class="flex-wrap-item">
+          <div>减免状态</div>
+          <div class="text">{{ infoBase.reductionState || "--" }}</div>
+        </div>
+        <div class="flex-wrap-item">
+          <div>当前跟进状态</div>
+          <div class="text">{{ infoBase.followUpState || "--" }}</div>
+        </div>
+      </div>
+      <div class="other-info">
+        <formCom :form="infoBase" :form2="infoLoan" :formList="infoBaseList" />
+      </div>
+    </div>
+    <!-- 债权信息 -->
+    <formCom v-if="infotype == '债权信息'" :form="infoLoan" :form2="infoBase" :formList="infoLoanList" />
+
+    <accountInfo v-if="infotype == '账户信息'" :dataList="accounts" />
+
+    <!-- 共债信息 -->
+    <coobligationInfo v-if="infotype == '共债信息'" :count="count" />
+
+    <!-- 还款计划 -->
+    <repaymentPlan v-if="infotype == '还款计划'" />
+
+    <!-- 附加信息 -->
+    <div v-if="infotype == '附加信息'">
+      <div class="other-info">
+        <el-form :inline="true" label-position="left">
+          <el-row :gutter="10">
+            <el-col :span="12" v-for="item in infoExtras" :key="item.id">
+              <el-form-item :label="`${item.extraName}:`" label-width="auto">
+                {{ item.extraValue || "--" }}
+              </el-form-item>
+            </el-col>
+          </el-row>
+        </el-form>
+      </div>
+    </div>
+    <!-- 档案资料 -->
+    <fileData v-if="infotype == '档案资料'" />
+    <img class="status-img" src="@/assets/images/discontinuation.png" alt="">
   </div>
 </template>
 
@@ -218,6 +217,16 @@ const infoLoanList = ref([
 </script>
 
 <style lang="scss" scoped>
+.caseinfo-wrap {
+  position: relative;
+
+  .status-img {
+    position: absolute;
+    top: 0;
+    right: 20px;
+  }
+}
+
 .radio-btn {
   position: relative;
   padding: 20px;

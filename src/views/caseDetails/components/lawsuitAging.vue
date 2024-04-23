@@ -51,7 +51,7 @@
     </el-drawer>
 </template>
 <script setup>
-const open = ref(true)
+const open = ref(false)
 const data = reactive({
     queryParams: {
         pageNum: 1,
