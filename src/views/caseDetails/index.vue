@@ -249,8 +249,7 @@ function cancel() {
 
 //批量发送信息
 function toNote(row){
-  proxy.$modal.msgWarning("请联系M+科技客服开通短信服务，官网唯一客服电话400-000-7748");
-/*  let req = {
+ let req = {
     count:1,
     relation:row.contactRelation,
     contactsId:row.id,
@@ -258,7 +257,7 @@ function toNote(row){
     type:1
   }
   localStorage.setItem(`/send-note`, JSON.stringify(req));
-  router.push(`/note/send-note/operate`)*/
+  router.push(`/note/send-note/operate`)
 }
 //提交
 function submit() {

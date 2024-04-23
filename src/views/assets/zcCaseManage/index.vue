@@ -540,9 +540,7 @@ function handleNodeClick(data) {
 
 //批量发送信息
 function toNote(row) {
-  console.log(row);
-  proxy.$modal.msgWarning("请联系M+科技客服开通短信服务，官网唯一客服电话400-000-7748");
-/*  let req = {
+ let req = {
     count: row ? 1 : statistics.value.caseNum,
     relation: "本人",
     queryParams: queryParams.value,
@@ -553,7 +551,7 @@ function toNote(row) {
   }
   localStorage.setItem(`/send-note`, JSON.stringify(req));
   store.dispatch("tagsView/delCachedView", { name: "SendNote" });
-  router.push(`/note/send-note/operate`);*/
+  router.push(`/note/send-note/operate`);
 }
 
 //筛选左侧树
