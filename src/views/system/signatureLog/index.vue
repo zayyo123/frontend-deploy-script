@@ -24,8 +24,9 @@
         <el-button @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
+    <el-button type="primary" class="mb10" v-hasPermi="['signature:signatureLog:export']" @click="downloadTheLogs" >导出</el-button>
     <div class="mb10" style="color:#606266;font-size:14px;font-weight: 700;">
-      注：默认展示本月数据！
+      <span> 注：默认展示本月数据！</span>
     </div>
     <div class="table-area">
       <el-table v-loading="loading" lazy ref="multipleTableRef" :data="dataList">
@@ -48,7 +49,7 @@
 </template>
 <script setup name="signatureLog">
 import { formatTime } from '@/utils/common';
-import { selectList, getSignType } from '@/api/system/signatureLog';
+import { selectList } from '@/api/system/signatureLog';
 import { getTemplateType } from "@/api/system/dict/type.js";
 const { proxy } = getCurrentInstance()
 const data = reactive({
@@ -74,6 +75,7 @@ const columns = ref([
 const { queryParams } = toRefs(data)
 const classifyList = ref([]);
 const classifyLabel = ref([]);
+
 
 // 获取数据
 function getList() {
@@ -116,6 +118,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
   };
+  classifyLabel.value = [];
   getList();
 }
 
@@ -134,8 +137,23 @@ function importStatusFor(row) {
   return ["失败", "成功"][row.result];
 }
 
+// 模版数据转化
 function changePackageName() {
   queryParams.value.classifyLabel = classifyLabel.value?.toString();
+}
+// 下载日志
+function downloadTheLogs() {
+  let reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+  if (reqForm.signTime1 && reqForm.signTime2) {
+    reqForm.signTime1 = `${reqForm.signTime1} 00:00:00`
+    reqForm.signTime2 = `${reqForm.signTime2} 23:59:59`
+  }
+  if(reqForm.result == -1){
+    delete reqForm.result
+  }
+  let currentDate = new Date().getTime();
+  //下载模板
+  proxy.download("/sign/signLog/sign_log/export",reqForm , `签章日志${currentDate}.xlsx`);
 }
 
 </script>

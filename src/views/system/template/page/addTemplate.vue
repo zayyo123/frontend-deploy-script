@@ -433,7 +433,7 @@ function handleDrop(e) {
 
 //返回
 function toBack() {
-  const obj = { path: "/system/TemplateIndex" };
+  const obj = { path: "/signature/TemplateIndex" };
   proxy.$tab.closeOpenPage(obj);
 }
 
