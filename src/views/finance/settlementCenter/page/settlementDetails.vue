@@ -3,7 +3,7 @@
     <div>
       <el-button @click="toBack()" class="mr20"> 返回 </el-button>
       <el-tag size="large" v-if="brokerageDetails[activeTab]">
-        {{ statesFor(brokerageDetails[0]?.states) }}
+        {{ statesFor(brokerageDetailsStates) }}
       </el-tag>
       <el-button
         style="float: right"
@@ -138,7 +138,7 @@
                 ${
                   scope.row.rewardName == "超级奖励"
                     ? scope.row.floatingRate + "%"
-                    : scope.row.floatingRate
+                    : formatNumber(scope.row.floatingRate)
                 }`
             }}</span>
             <span v-else>--</span>
@@ -196,7 +196,7 @@
         </div>
         <div>
           <div>{{ proxy.numFilter(aggregate.repaymentTotal||0) }}元</div>
-          <div>{{ proxy.numFilter(aggregate.rateTotal||0) }}元</div>
+          <div>{{ formatNumber((aggregate.rateTotal||0)) }}元</div>
           <div>{{ proxy.numFilter(aggregate.total||0) }}元</div>
         </div>
       </div>
@@ -231,10 +231,11 @@ import {
   removeTeamRisk,
   getDetails,
   confirmSending,
-  synchronizeRecords,
+  synchronizeRecords, selectTeamBrokerage,
 } from "@/api/finance/settlementCenter";
 import { nextTick } from "vue";
 import addRiskVue from "../dialog/addRisk.vue";
+import {bankNumFilter, setNumberToFixed} from "@/utils/common";
 //全局配置
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -263,6 +264,7 @@ const aggregate = ref({
 });
 //佣金详情数据
 const brokerageDetails = ref([]);
+const brokerageDetailsStates = ref(0)
 
 //获取佣金表详情
 function getSelectDetails() {
@@ -277,7 +279,14 @@ function getSelectDetails() {
         tabChange();
       });
     })
-    .catch((err) => {});
+    selectTeamBrokerage(req)
+      .then((res) => {
+        brokerageDetailsStates.value = res.rows[0].states
+
+      })
+      .catch(() => {
+        loading.value = false;
+      });
 }
 getSelectDetails();
 //tab切换
@@ -319,6 +328,28 @@ function addRisk() {
     route.params?.id,
     brokerageDetails.value[activeTab.value]?.id
   );
+}
+
+function formatNumber(input) {
+  // 首先，检查输入是否是一个字符串
+  if (typeof input === 'string') {
+    // 如果是，尝试将其转换为数字
+    let num = Number(input);
+    // 检查转换是否成功
+    if (isNaN(num)) {
+      console.error('输入的字符串不能被转换为数字');
+      return 0.00;
+    }
+    // 如果成功，使用 toFixed 方法将数字转换为保留两位小数的字符串
+    return num.toFixed(2);
+  } else if (typeof input === 'number') {
+    // 如果输入已经是一个数字，直接使用 toFixed 方法
+    return input.toFixed(2);
+  } else {
+    // 如果输入既不是字符串也不是数字，返回一个错误
+    console.error('输入必须是一个数字或可以转换为数字的字符串');
+    return 0.00;
+  }
 }
 
 // 删除资产
