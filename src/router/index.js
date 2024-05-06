@@ -161,7 +161,7 @@ export const constantRoutes = [
         component: () => import('@/views/assets/caseManage/handOutCase/fast'),
         name: 'Fast',
         meta: { title: '快速分案' }
-      },{
+      }, {
         path: 'rules/:time(\\d+)',
         component: () => import('@/views/assets/caseManage/handOutCase/rules'),
         name: 'Rules',
@@ -171,7 +171,7 @@ export const constantRoutes = [
         component: () => import('@/views/assets/caseManage/jointDebt/index'),
         name: 'JointDebt',
         meta: { title: '共债分案列表' }
-      },{
+      }, {
         path: 'jointDebt/division/:time(\\d+)',
         component: () => import('@/views/assets/caseManage/jointDebt/division'),
         name: 'JDdivision',
@@ -490,7 +490,7 @@ export const constantRoutes = [
         component: () => import('@/views/finance/settlementSetting/page/settlementDayRecord'),
         name: 'settlementDayRecord',
         meta: { title: '结佣日操作记录', activeMenu: '/record/settlementDayRecord' }
-      },{
+      }, {
         path: 'previewPDF',
         component: () => import('@/views/finance/settlementCenter/page/previewPDF'),
         name: 'previewPDF',
@@ -587,6 +587,20 @@ export const constantRoutes = [
         name: 'SigDocsList',
         meta: { title: '签章文件详情', activeMenu: '/signature/SigDocsList/' }
       },
+    ]
+  },
+  {
+    path: '/agingManage',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'agingDetails',
+        component: () => import('@/views/agingManage/agingManage/page/agingDetails'),
+        name: 'agingDetails',
+        meta: { title: '查看详情', activeMenu: '/agingManage/agingDetails/' }
+      },
+
     ]
   },
 ];

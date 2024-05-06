@@ -4,20 +4,18 @@
             <el-checkbox v-for="item in checkList" :key="item.code" :label="item.code"
                 :indeterminate="item.indeterminate">{{ item.info }}</el-checkbox>
         </el-checkbox-group>
-        <slot name="leftInfo"/>
-        <span>{{ numText }}：<i>{{ num }}</i></span>
-        <slot name="rightInfo" />
+        <slot name="content" />
     </div>
 </template>
 <script setup>
 const { proxy } = getCurrentInstance()
+const emit = defineEmits(['update:allQuery'])
 const props = defineProps({
     dataList: { type: Array, default: [] },// 表格数据
     selectedArr: { type: Array, default: [] },// 父组件（表格）选中的数据
     isPreKeep: { type: Boolean, default: false },// 是否保留上次选中的数据
     tableRef: { type: String, default: 'multipleTableRef' },// 表格赋值的ref
-    num: { type: [String, Number], default: 0 },
-    numText: { type: String, default: '数量' }
+    allQuery: { type: Boolean, default: false },
 })
 const isAll = ref(false) // 是否全选
 const checkType = ref([])
@@ -73,7 +71,10 @@ watch(() => props?.selectedArr, (newVal) => {
         handleCheckedData(props.dataList, true)
     }
 }, { immediate: true, deep: true })
-defineExpose({ isAll })
+
+watch(() => isAll.value, (newVal) => {
+    emit("update:allQuery", newVal)
+}, { immediate: true, deep: true })
 </script>
 <style lang="scss" scoped>
 .select-area {

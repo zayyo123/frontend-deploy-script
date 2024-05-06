@@ -225,3 +225,14 @@ aside {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+i.danger{
+  font-style: normal;
+  color: red;
+}
+.h-50 {
+  height: 50px;
+  overflow: hidden;
+}
+.h-auto {
+  height: auto !important;
+}
