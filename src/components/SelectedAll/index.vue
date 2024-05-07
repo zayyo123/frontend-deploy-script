@@ -18,6 +18,7 @@ const props = defineProps({
     allQuery: { type: Boolean, default: false },// 搜索结果全选
 })
 const isAll = ref(false) // 是否全选
+const loading = ref(false)
 const checkType = ref([])
 const checkList = ref([
     { code: 0, info: '本页选中', indeterminate: false },
@@ -31,16 +32,22 @@ function handleChangeCheck(value) {
     checkType.value = value.length > 0 ? [typeVal] : []
     const isCheck = value.length > 0
     handleCheckedData(props.dataList, isCheck)
-    nextTick(() => {
-        isAll.value = typeVal == 1
-    })
+    isAll.value = typeVal == 1
+    emit("update:allQuery", typeVal == 1)
 }
 
 // 处理列表选中的数据
 function handleCheckedData(dataList, isCheck) {
-    proxy.$parent.$refs[props.tableRef].clearSelection()
-    dataList.forEach(item => {
-        proxy.$parent.$refs[props.tableRef].toggleRowSelection(item, isCheck)
+    return new Promise((resolve, reject) => {
+        try {
+            proxy.$parent.$refs[props.tableRef].clearSelection()
+            dataList.forEach(item => {
+                proxy.$parent.$refs[props.tableRef].toggleRowSelection(item, isCheck)
+            })
+            resolve()
+        } catch (error) {
+            reject(error)
+        }
     })
 }
 
@@ -68,8 +75,11 @@ watch(() => props?.selectedArr, (newVal) => {
                 checkList.value[0].indeterminate = newArr.length > 0 && newArr.length < props.dataList.length
             }
         })
-    } else {
-        handleCheckedData(props.dataList, true)
+    } else if (!loading.value) {
+        loading.value = true
+        nextTick(() => {
+            loading.value && handleCheckedData(props.dataList, true).finally(() => loading.value = false)
+        })
     }
 }, { immediate: true, deep: true })
 watch(() => props.dataList, () => {
@@ -92,9 +102,6 @@ watch(() => props.dataList, () => {
         }
     })
 }, { deep: true })
-watch(() => isAll.value, (newVal) => {
-    emit("update:allQuery", newVal)
-}, { immediate: true, deep: true })
 defineExpose({ isAll })
 </script>
 <style lang="scss" scoped>

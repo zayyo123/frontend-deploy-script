@@ -1,8 +1,8 @@
 <template>
     <div class="app-container">
         <el-form :model="queryParams" :class="showSearch ? 'h-auto' : 'h-50'" inline ref="queryRef" label-width="100px">
-            <el-form-item prop="caseId" label="案件ID">
-                <el-input v-model="queryParams.caseId" style="width:260px" placeholder="请输入案件ID" />
+            <el-form-item prop="caseIdsStr" label="案件ID">
+                <el-input v-model="queryParams.caseIdsStr" style="width:260px" placeholder="请输入案件ID" />
             </el-form-item>
             <el-form-item prop="clientName" label="借款人">
                 <el-input v-model="queryParams.clientName" style="width:260px" placeholder="请输入借款人" />
@@ -141,7 +141,7 @@ const data = reactive({
     queryParams: {
         pageNum: 1,
         pageSize: 10,
-        caseId: undefined,
+        caseIdsStr: undefined,
         clientName: undefined,
         entrustingParty: undefined,
         entrustingCaseBatchNum: undefined,
@@ -209,25 +209,32 @@ function getList() {
 }
 function check(row) {
     const path = `/agingManage/agingDetails`
-    const query = { id: row.id }
+    const query = { caseId: row.caseId }
     router.push({ path, query })
 }
 
 // 案件统计
 getCount()
 function getCount() {
-    let reqForm = { allQuery: allQuery.value }
-    if (allQuery.value) {
-        reqForm = JSON.parse(JSON.stringify(queryParams.value))
-        reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
-    }
-    if (selectedArr.value.length > 0) {
-        reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')
-    }
-    getCaseCount(reqForm).then(res => {
-        if (res.code == 200) {
-            dataInfo.value = res.data
+    return new Promise((resolve, reject) => {
+        let reqForm = {}
+        if (allQuery.value) {
+            reqForm = JSON.parse(JSON.stringify(queryParams.value))
+            reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
+            delete reqForm.pageNum
+            delete reqForm.pageSize
+        } else {
+            reqForm.strCaseId = selectedArr.value.map(item => item.caseId).join(',')
         }
+        reqForm.allQuery = allQuery.value
+        getCaseCount(reqForm).then(res => {
+            if (res.code == 200) {
+                dataInfo.value = res.data
+            }
+        }).finally(() => {
+            resolve()
+            loading.value = false
+        })
     })
 }
 
@@ -254,7 +261,7 @@ function resetQuery() {
     queryParams.value = {
         pageNum: 1,
         pageSize: 10,
-        caseId: undefined,
+        caseIdsStr: undefined,
         clientName: undefined,
         entrustingParty: undefined,
         entrustingCaseBatchNum: undefined,
@@ -267,12 +274,10 @@ function resetQuery() {
         outsourcingTeam: undefined,
     }
     getList()
-    getCount()
 }
 // 搜索
 function handleQuery() {
     getList()
-    getCount()
 }
 
 // 排序
@@ -281,7 +286,6 @@ function handleSortChange({ prop, order }) {
     queryParams.value.orderBy = orderByObj[prop]
     queryParams.value.sortOrder = proxy.orderEnum[order]
     getList()
-    getCount()
 }
 
 // 获取下拉
@@ -311,6 +315,12 @@ function selectable() {
 function stutasFor(row) {
     return caseStutasEnum[row.caseState]
 }
+watch(() => selectedArr.value, () => {
+    if (!loading.value) {
+        loading.value = true
+        getCount().finally(() => loading.value = false)
+    }
+}, { deep: true })
 </script>
 <style lang="scss" scoped>
 .input-list {

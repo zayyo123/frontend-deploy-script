@@ -46,14 +46,16 @@ import { followOptionApi } from '@/api/option';
 
 const rangFields = ["contactTime"]; //范围字段
 const { proxy } = getCurrentInstance()
+const route = useRoute()
 const data = reactive({
     queryParams: {
         pageNum: 1,
         pageSize: 10,
         liaison: undefined,
         contactInformation: undefined,
-        contactTime: undefined,
+        contactTime: undefined, 
         createBy: undefined,
+        caseId: route.query.caseId
     },
     dataList: [],
     total: 0,
