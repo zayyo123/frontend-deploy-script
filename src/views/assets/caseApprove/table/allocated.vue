@@ -87,14 +87,14 @@
       <el-tab-pane label="全部" name="全部"></el-tab-pane>
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange" @sort-change="sortChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible"></el-table-column>
       <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay" :formatter="allocationWayFor"
         v-if="columns[1].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="110"
-        v-if="columns[2].visible" />
-      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="90"
+        v-if="columns[2].visible" /> 
+      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="110" sortable="caseQuantity"
         v-if="columns[3].visible" >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
@@ -106,7 +106,7 @@
           <span>{{ scope.row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(scope.row.totalJointDebNum) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="90"
+      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="110" sortable="totalAmount"
         v-if="columns[5].visible" >
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
@@ -306,6 +306,13 @@ function ExamineStates(val) {
     });
 }
 
+// 排序
+function sortChange({ prop, order }) {
+  const orderByObj = { caseQuantity: 1, totalAmount: 2 }
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
+  getList();
+}
 //tab
 function tabChange(val) {
   selectedArr.value = [];

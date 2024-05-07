@@ -2,22 +2,21 @@
     <div class="app-container">
         <el-form :model="queryParams" inline ref="queryRef" label-width="100px">
             <el-form-item prop="liaison" label="联系人">
-                <el-input v-model="queryParams.liaison" style="width:240px" placeholder="请输入联系人" />
+                <el-input v-model="queryParams.liaison" style="width:260px" placeholder="请输入联系人" />
             </el-form-item>
             <el-form-item prop="contactInformation" label="跟进方式">
-                <el-select v-model="queryParams.contactInformation" multiple style="width:240px;" placeholder="请选择跟进方式">
-                    <el-option />
+                <el-select v-model="queryParams.contactInformation" collapse-tags-tooltip collapse-tags multiple
+                    clearable filterable style="width:260px;" placeholder="请选择跟进方式">
+                    <el-option v-for="item in followOption" :key="item" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
             <el-form-item prop="contactTime" label="跟进时间">
                 <el-date-picker v-model="queryParams.contactTime" value-format="YYYY-MM-DD" type="daterange" clearable
                     unlink-panels range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
-                    style="width: 240px" />
+                    style="width: 260px" />
             </el-form-item>
             <el-form-item prop="createBy" label="跟进人">
-                <el-select v-model="queryParams.createBy" style="width:240px;" placeholder="请选择">
-                    <el-option />
-                </el-select>
+                <el-input v-model="queryParams.createBy" style="width:260px" placeholder="请输入跟进人" />
             </el-form-item>
         </el-form>
         <div class="text-center">
@@ -25,8 +24,8 @@
             <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
         </div>
         <div class="operation-area">
-            <el-button :loading="loading" class="mb10" type="primary" @click="handleDownload()">导出</el-button>
-            <!-- <SelectedAll :dataList="dataList" :selectedArr="selectedArr"/> -->
+            <el-button :loading="loading" :disabled="dataList.length == 0" class="mb10" type="primary"
+                @click="handleDownload()">导出</el-button>
         </div>
         <div class="table-area">
             <el-table :data="dataList" ref="multipleTableRef" v-loading="loading">
@@ -42,17 +41,11 @@
     </div>
 </template>
 <script setup name="agingDetails">
-import { checkPermi } from "@/utils/permission";
 import { agingDetailList } from '@/api/agingManage/agingDetails'
+import { followOptionApi } from '@/api/option';
 
 const rangFields = ["contactTime"]; //范围字段
 const { proxy } = getCurrentInstance()
-const tabs = ref([
-    { code: '0', info: '近1年' },
-    { code: '1', info: '近2年' },
-    { code: '2', info: '近3年' },
-    { code: 'all', info: '全部' },
-])
 const data = reactive({
     queryParams: {
         pageNum: 1,
@@ -66,7 +59,12 @@ const data = reactive({
     total: 0,
     loading: false
 })
+const option = reactive({
+    followOption: []
+})
 const { queryParams, dataList, total, loading, } = toRefs(data)
+const { followOption } = toRefs(option)
+getList()
 function getList() {
     loading.value = true
     const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
@@ -93,6 +91,12 @@ function resetQuery() {
         createBy: undefined,
     }
     getList()
+}
+getFollowOption()
+function getFollowOption() {
+    followOptionApi().then(res => {
+        followOption.value = res.data
+    })
 }
 function handleQuery() {
     getList()

@@ -15,7 +15,7 @@ const props = defineProps({
     selectedArr: { type: Array, default: [] },// 父组件（表格）选中的数据
     isPreKeep: { type: Boolean, default: false },// 是否保留上次选中的数据
     tableRef: { type: String, default: 'multipleTableRef' },// 表格赋值的ref
-    allQuery: { type: Boolean, default: false },
+    allQuery: { type: Boolean, default: false },// 搜索结果全选
 })
 const isAll = ref(false) // 是否全选
 const checkType = ref([])
@@ -38,6 +38,7 @@ function handleChangeCheck(value) {
 
 // 处理列表选中的数据
 function handleCheckedData(dataList, isCheck) {
+    proxy.$parent.$refs[props.tableRef].clearSelection()
     dataList.forEach(item => {
         proxy.$parent.$refs[props.tableRef].toggleRowSelection(item, isCheck)
     })
@@ -51,30 +52,50 @@ watch(() => props?.selectedArr, (newVal) => {
     if (typeVal != 1) {
         nextTick(() => {
             if (props.dataList.length > 0) {
-                let curArr = newVal
+                let newArr = newVal
                 if (props.isPreKeep) {
-                    const newArr = []
-                    props.dataList.forEach(item => {
-                        newVal.forEach(item2 => {
-                            if (JSON.stringify(item2) == JSON.stringify(item)) {
-                                newArr.push(item)
-                            }
-                        })
+                    const arr1 = JSON.parse(JSON.stringify(props.selectedArr))
+                    const arr2 = JSON.parse(JSON.stringify(props.dataList))
+                    const map = new Map()
+                    arr1.forEach(item => {
+                        if (!map.has(JSON.stringify(item))) {
+                            map.set(JSON.stringify(item), item)
+                        }
                     })
-                    curArr = newArr
+                    newArr = arr2.filter(item => map.has(JSON.stringify(item)))
                 }
-                checkType.value = curArr.length == props.dataList.length ? [0] : []
-                checkList.value[0].indeterminate = curArr.length > 0 && curArr.length < props.dataList.length
+                checkType.value = newArr.length == props.dataList.length ? [0] : []
+                checkList.value[0].indeterminate = newArr.length > 0 && newArr.length < props.dataList.length
             }
         })
     } else {
         handleCheckedData(props.dataList, true)
     }
 }, { immediate: true, deep: true })
-
+watch(() => props.dataList, () => {
+    nextTick(() => {
+        if (props.isPreKeep && props.selectedArr.length > 0) {
+            const arr1 = JSON.parse(JSON.stringify(props.selectedArr))
+            const map = new Map()
+            arr1.forEach(item => {
+                if (!map.has(JSON.stringify(item))) {
+                    map.set(JSON.stringify(item), item)
+                }
+            })
+            const newArr = []
+            props.dataList.forEach(item => {
+                if (map.has(JSON.stringify(item))) {
+                    newArr.push(item)
+                }
+            })
+            newArr.length > 0 && handleCheckedData(newArr, true)
+        }
+    })
+}, { deep: true })
 watch(() => isAll.value, (newVal) => {
     emit("update:allQuery", newVal)
 }, { immediate: true, deep: true })
+defineExpose({ isAll })
 </script>
 <style lang="scss" scoped>
 .select-area {

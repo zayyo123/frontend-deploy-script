@@ -29,8 +29,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="交易时间" style="width: 342px">
-        <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
     </el-form>
     <div class="text-center mb8">
@@ -41,14 +41,14 @@
       <el-col :span="1.5">
         <el-button v-hasPermi="['finance:belong:export']" type="primary" plain @click="downTable"
           :disabled="single || loading">导出</el-button>
-        <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain @click="removeList"
-                   :disabled="single || loading">批量删除</el-button>
+        <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain
+          @click="removeList" :disabled="single || loading">批量删除</el-button>
       </el-col>
     </el-row>
     <el-row>
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
-        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label" :indeterminate="item.indeterminate"
-          :disabled="dataList.length === 0" />
+        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+          :indeterminate="item.indeterminate" :disabled="dataList.length === 0" />
       </el-checkbox-group>
 
     </el-row>
@@ -58,12 +58,13 @@
       <el-tab-pane label="已归属" name="1" />
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="sortChange"
+      @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
-        show-overflow-tooltip v-if="columns[0].visible" />
-      <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="160"
-        v-if="columns[1].visible">
+        sortable="repaymentTime" show-overflow-tooltip v-if="columns[0].visible" />
+      <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="180"
+        sortable="repaymentMoney" v-if="columns[1].visible">
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
         </template>
@@ -77,7 +78,7 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" key="remark" prop="remark" width="150" show-overflow-tooltip
-                       v-if="columns[4].visible" />
+        v-if="columns[4].visible" />
       <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" width="180"
         v-if="columns[5].visible" />
       <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[6].visible" />
@@ -96,9 +97,9 @@
         v-if="columns[10].visible" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[11].visible"
         width="120" />
-      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="120"
-        v-if="columns[12].visible" />
-      <el-table-column label="导入时间" align="center" key="createTime" prop="createTime" width="120" show-overflow-tooltip
+      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
+        width="120" v-if="columns[12].visible" />
+      <el-table-column label="导入时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[13].visible" />
       <el-table-column label="导入人员" align="center" key="createBy" prop="createBy" v-if="columns[14].visible" />
       <el-table-column label="转让方" align="center" key="ownerName" prop="ownerName" v-if="columns[15].visible" />
@@ -107,14 +108,15 @@
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
             @click="editBelong(row)">编辑</el-button>
-          <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])" @click="removeBelong(row)">删除</el-button>
+          <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])"
+            @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <el-dialog title="编辑" v-model="open" width="950px" append-to-body>
       <el-form :model="form" :inline="true" :rules="rules" ref="formRef" label-width="180px">
@@ -122,8 +124,8 @@
           <el-input v-model="form.repaymentMoney" v-inputMoney placeholder="请输入还款金额" style="width: 240px" />
         </el-form-item>
         <el-form-item label="交易时间" prop="repaymentTime">
-          <el-date-picker v-model="form.repaymentTime" value-format="YYYY-MM-DD" type="date"
-            placeholder="请选择交易时间" style="width: 240px" />
+          <el-date-picker v-model="form.repaymentTime" value-format="YYYY-MM-DD" type="date" placeholder="请选择交易时间"
+            style="width: 240px" />
         </el-form-item>
         <el-form-item label="转账人账号" prop="bankCardNumber">
           <el-input v-model="form.bankCardNumber" placeholder="请输入转账人账号" clearable style="width: 240px" />
@@ -136,7 +138,8 @@
         </el-form-item>
         <div>
           <el-form-item label="备注" prop="remark" style="width: 850px">
-            <el-input type="textarea" v-model="form.remark" placeholder="请输入" show-word-limit maxlength="255" :rows="3" />
+            <el-input type="textarea" v-model="form.remark" placeholder="请输入" show-word-limit maxlength="255"
+              :rows="3" />
           </el-form-item>
         </div>
       </el-form>
@@ -319,18 +322,18 @@ function removeList() {
   // delete query.repaymentTime;
   console.log(proxy.addFieldsRange(query, rangFields))
   proxy.$modal
-      .confirm("删除后将无法恢复，是否继续？")
-      .then(function () {
-        loading.value = true;
-        return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
-      })
-      .then(() => {
-        getList();
-        proxy.$modal.msgSuccess("操作成功！");
-      })
-      .catch((err) =>{
-        loading.value = false;
-      });
+    .confirm("删除后将无法恢复，是否继续？")
+    .then(function () {
+      loading.value = true;
+      return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
+    })
+    .then(() => {
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+    })
+    .catch((err) => {
+      loading.value = false;
+    });
 }
 
 //获取机构
@@ -424,6 +427,14 @@ function checkedTypeChange(val) {
   } else {
     queryParams.value.allQuery = false;
   }
+}
+// 排序
+function sortChange({ prop, order }) {
+  const orderByObj = { repaymentTime: 1, repaymentMoney: 2, };
+  let orderBy = orderByObj[prop];
+  queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
+  queryParams.value.orderBy = orderBy;
+  getList();
 }
 
 //搜索

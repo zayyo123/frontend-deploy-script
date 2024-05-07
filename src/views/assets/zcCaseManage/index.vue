@@ -62,9 +62,9 @@
             </el-row>
           </el-form-item>
           <el-form-item label="户籍地" prop="clientCensusRegister">
-            <el-cascader :options="areas" filterable  ref="clientCensusRegisterRef" v-model="clientCensusRegisterList" collapse-tags-tooltip
-                         collapse-tags @change="changeOption" :reserve-keyword="false" placeholder="请输入或选择地区" clearable
-                         @focus="CensusRegisters" style="width: 240px" :props="{ multiple: true, value: 'label' }" />
+            <el-cascader :options="areas" filterable ref="clientCensusRegisterRef" v-model="clientCensusRegisterList"
+              collapse-tags-tooltip collapse-tags @change="changeOption" :reserve-keyword="false" placeholder="请输入或选择地区"
+              clearable @focus="CensusRegisters" style="width: 240px" :props="{ multiple: true, value: 'label' }" />
           </el-form-item>
           <el-form-item label="状态" prop="allocateCaseState">
             <el-select v-model="queryParams.allocateCaseState" placeholder="请输入或选择状态" clearable filterable
@@ -130,7 +130,8 @@
             <span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}</span>
             <span>剩余债权本金：</span>
             <span class="text-danger mr10"> {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}</span>
-            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
+            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0)
+              }}</span>
           </div>
         </el-row>
 
@@ -154,90 +155,32 @@
             <template #default="scope">
               <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${scope.row.id}`">{{
                 scope.row.id }}</router-link>
-              <el-icon class="note-icon" v-if="scope.row.phoneState == 0" color="#409eff" v-hasPermi="['assets:zccasemanage:sendNote']" :size="18"
-                @click="toNote(scope.row)">
+              <el-icon class="note-icon" v-if="scope.row.phoneState == 0" color="#409eff"
+                v-hasPermi="['assets:zccasemanage:sendNote']" :size="18" @click="toNote(scope.row)">
                 <ChatLineSquare />
               </el-icon>
-              <el-icon class="note-icon" v-else color="#b6b4b4" v-hasPermi="['assets:zccasemanage:sendNote']" :size="18"
-                >
+              <el-icon class="note-icon" v-else color="#b6b4b4" v-hasPermi="['assets:zccasemanage:sendNote']"
+                :size="18">
                 <ChatLineSquare />
               </el-icon>
             </template>
           </el-table-column>
-          <el-table-column
-            label="UID"
-            align="center"
-            key="uid"
-            prop="uid"
-            v-if="columns[1].visible"
-          />
-          <el-table-column
-            label="结清状态"
-            align="center"
-            key="settleState"
-            prop="settleState"
-            v-if="columns[2].visible"
-          />
-          <el-table-column
-            label="分配案件池状态"
-            align="center"
-            width="120px"
-            key="allocateCaseState"
-            prop="allocateCaseState"
-            v-if="columns[3].visible"
-          />
-          <el-table-column
-            label="批次号"
-            align="center"
-            key="batchNo"
-            prop="batchNo"
-            width="170px"
-            v-if="columns[4].visible"
-          />
-          <el-table-column
-            label="资产包名称"
-            align="center"
-            key="packageName"
-            prop="packageName"
-            width="170px"
-            v-if="columns[5].visible"
-          />
-          <el-table-column
-            label="产品类型"
-            align="center"
-            key="productName"
-            prop="productName"
-            v-if="columns[6].visible"
-          />
-          <el-table-column
-            label="转让方"
-            align="center"
-            key="entrustingPartyName"
-            prop="entrustingPartyName"
-            v-if="columns[7].visible"
-          />
-          <el-table-column
-            label="姓名"
-            align="center"
-            key="clientName"
-            prop="clientName"
-            v-if="columns[8].visible"
-          />
-          <el-table-column
-            label="证件类型"
-            align="center"
-            key="clientIdType"
-            prop="clientIdType"
-            v-if="columns[9].visible"
-          />
-          <el-table-column
-            label="证件号码【户籍地】"
-            align="center"
-            key="clientIdNum"
-            prop="clientIdNum"
-            v-if="columns[10].visible"
-            width="168"
-          >
+          <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" />
+          <el-table-column label="结清状态" align="center" key="settleState" prop="settleState" v-if="columns[2].visible" />
+          <el-table-column label="分配案件池状态" align="center" width="120px" key="allocateCaseState" prop="allocateCaseState"
+            v-if="columns[3].visible" />
+          <el-table-column label="批次号" align="center" key="batchNo" prop="batchNo" width="170px"
+            v-if="columns[4].visible" />
+          <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="170px"
+            v-if="columns[5].visible" />
+          <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[6].visible" />
+          <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+            v-if="columns[7].visible" />
+          <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[8].visible" />
+          <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType"
+            v-if="columns[9].visible" />
+          <el-table-column label="证件号码【户籍地】" align="center" key="clientIdNum" prop="clientIdNum"
+            v-if="columns[10].visible" width="168">
             <template #default="scope">
               <div>
                 {{ scope.row.clientIdNum }}
@@ -247,71 +190,31 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column
-            label="手机号码"
-            align="center"
-            key="clientPhone"
-            prop="clientPhone"
-            width="120px"
-            v-if="columns[11].visible"
-          />
-          <el-table-column
-            label="债权总金额"
-            align="center"
-            key="entrustMoney"
-            prop="entrustMoney"
-            width="130px"
-            sortable="entrustMoney"
-            v-if="columns[12].visible"
-          >
+          <el-table-column label="手机号码" align="center" key="clientPhone" prop="clientPhone" width="120px"
+            v-if="columns[11].visible" />
+          <el-table-column label="债权总金额" align="center" key="entrustMoney" prop="entrustMoney" width="130px"
+            sortable="entrustMoney" v-if="columns[12].visible">
             <template #default="{ row }">
               {{ numFilter(row.entrustMoney || 0) }}
             </template>
           </el-table-column>
 
-          <el-table-column
-            label="剩余应还债权金额"
-            align="center"
-            key="remainingDue"
-            prop="remainingDue"
-            width="160px"
-            sortable="remainingDue"
-            v-if="columns[13].visible"
-          >
+          <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="160px"
+            sortable="remainingDue" v-if="columns[13].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.remainingDue || 0) }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="剩余债权本金"
-            align="center"
-            key="syYhPrincipal"
-            prop="syYhPrincipal"
-            width="130px"
-            sortable="syYhPrincipal"
-            v-if="columns[14].visible"
-          >
+          <el-table-column label="剩余债权本金" align="center" key="syYhPrincipal" prop="syYhPrincipal" width="130px"
+            sortable="syYhPrincipal" v-if="columns[14].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.syYhPrincipal || 0) }}
             </template>
           </el-table-column>
-          <el-table-column
-            label="逾期日期（末次）"
-            align="center"
-            key="overdueStart"
-            prop="overdueStart"
-            width="100px"
-            v-if="columns[15].visible"
-          />
-          <el-table-column
-            label="实际逾期天数"
-            align="center"
-            key="overdueDays"
-            prop="overdueDays"
-            sortable="overdueDays"
-            width="100px"
-            v-if="columns[16].visible"
-          />
+          <el-table-column label="逾期日期（末次）" align="center" key="overdueStart" prop="overdueStart" width="160px"
+            sortable="overdueStart" v-if="columns[15].visible" />
+          <el-table-column label="实际逾期天数" align="center" key="overdueDays" prop="overdueDays" sortable="overdueDays"
+            width="160px" v-if="columns[16].visible" />
         </el-table>
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
           v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -355,8 +258,8 @@ const data = reactive({
     sortOrder: undefined,
     orderBy: undefined,
     contractNo: undefined,
-    packageNameList:undefined,
-    uid:undefined
+    packageNameList: undefined,
+    uid: undefined
   },
 });
 const { queryParams } = toRefs(data);
@@ -433,39 +336,9 @@ getList();
 function handleCreditReport() {
   proxy.$modal.confirm("等待信加系统接入").then(() => {
     return false
-    }).finally(() => {
+  }).finally(() => {
 
   })
-/*  const html = `
-  <div style="font-weight:bold">
-    <div>确定报送征信</div>
-    <div>已选择${statistics.value.caseNum}个案件进行报送征信</div>  
-  </div>
-  `
-  proxy.$modal.confirm(html).then(() => {
-    loading.value = true
-    single.value = true
-    let req = {
-      caseIds: undefined,
-      queryParams: undefined,
-    };
-    if (checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined) {
-      req.caseIds = caseIds.value;
-    } else {
-      req.queryParams = JSON.parse(JSON.stringify(queryParams.value));
-      req.queryParams.pageNum = undefined;
-      req.queryParams.pageSize = undefined;
-    }
-
-    creditReportPort(req).then(res => {
-      if (res.code == 200) {
-        proxy.$modal.msgSuccess('操作成功！')
-      }
-    }).finally(() => {
-      loading.value = false
-      single.value = false
-    })
-  })*/
 }
 
 //获取左侧树
@@ -496,26 +369,9 @@ const filterNode = (value, data) => {
 
 // 排序
 function sortChange({ prop, order }) {
-  let orderBy = undefined;
-  switch (prop) {
-    case "entrustMoney":
-      orderBy = 1;
-      break;
-    case "remainingDue":
-      orderBy = 4;
-      break;
-    case "syYhPrincipal":
-      orderBy = 5;
-      break;
-    case "overdueDays":
-      orderBy = 3;
-      break;
-
-    default:
-      break;
-  }
-  queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
-  queryParams.value.orderBy = orderBy;
+  const orderByObj = { entrustMoney: 1, remainingDue: 4, syYhPrincipal: 5, overdueDays: 3, overdueStart: 6 }
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
   getList();
 }
 
@@ -540,7 +396,7 @@ function handleNodeClick(data) {
 
 //批量发送信息
 function toNote(row) {
- let req = {
+  let req = {
     count: row ? 1 : statistics.value.caseNum,
     relation: "本人",
     queryParams: queryParams.value,
@@ -757,7 +613,7 @@ function resetQuery() {
     lastTimeSubmitted: undefined,
     contractNo: undefined,
     allocateCaseState: undefined,
-    uid:undefined,
+    uid: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   caseIds.value = [];
@@ -812,26 +668,26 @@ function handleDownload() {
 
 //拼接字段
 function changeOption() {
-   if (clientCensusRegisterList.value?.length > 0) {
+  if (clientCensusRegisterList.value?.length > 0) {
     let checkedMap = proxy.$refs['clientCensusRegisterRef'].getCheckedNodes();
     let checkedMapLabel = checkedMap.map(item => item.label)
-    let provinceList = clientCensusRegisterList.value.map((item,index) =>{
+    let provinceList = clientCensusRegisterList.value.map((item, index) => {
       let prolabel = ""
-      if(checkedMapLabel.includes(item?.[0])){
+      if (checkedMapLabel.includes(item?.[0])) {
         prolabel = item?.[0]
       }
       return prolabel
     })
     let clientCensusRegisterFormat = Array.from(new Set(provinceList.filter(item => item?.length > 0))).toString()
     clientCensusRegisterList.value.forEach((item, index) => {
-      if(provinceList.includes(item?.[0])){
+      if (provinceList.includes(item?.[0])) {
         return true
-      }else{
+      } else {
         let text = "";
-          item.forEach((v, h) => {
-            text = text + v;
-          })
-        clientCensusRegisterFormat = clientCensusRegisterFormat + `${index == 0 && clientCensusRegisterFormat.length == 0 ? '' : (text.length > 0?',':'')}${text}`
+        item.forEach((v, h) => {
+          text = text + v;
+        })
+        clientCensusRegisterFormat = clientCensusRegisterFormat + `${index == 0 && clientCensusRegisterFormat.length == 0 ? '' : (text.length > 0 ? ',' : '')}${text}`
       }
     })
     queryParams.value.clientCensusRegister = clientCensusRegisterFormat

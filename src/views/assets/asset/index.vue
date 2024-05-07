@@ -83,9 +83,11 @@
         </el-row>
 
         <div class="text-flex mb5">
-          <span>剩余债权总额：</span><span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0)
-          }}</span><span>剩余债权本金：</span><span class="text-danger mr10">{{ proxy.numFilter(statistics.residualDebtPrincipal|| 0) }}</span>
-          <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
+          <span>剩余债权总额：</span>
+          <span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}</span>
+          <span>剩余债权本金：</span>
+          <span class="text-danger mr10">{{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}</span>
+          <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
         </div>
 
         <el-row class="mb8">
@@ -130,20 +132,21 @@
           <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
         </el-row>
 
-        <el-table v-loading="loading" :data="dataList">
+        <el-table v-loading="loading" :data="dataList" @sort-change="handleSortChange">
           <el-table-column label="导入批次号" prop="batchNum" key="batchNum" align="center" :width="180"
             v-if="columns[0].visible" />
           <el-table-column label="资产包名称" prop="packageName" key="packageName" align="center" width="110px"
             v-if="columns[1].visible" />
-          <el-table-column label="债权准入日期" prop="creditorAccessDate" key="creditorAccessDate" align="center" width="110px"
-            v-if="columns[2].visible" />
-          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" v-if="columns[3].visible" >
+          <el-table-column label="债权准入日期" prop="creditorAccessDate" key="creditorAccessDate" align="center"
+            width="110px" v-if="columns[2].visible" />
+          <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" sortable="caseNumber"
+            width="110" v-if="columns[3].visible">
             <template #default="{ row }">
               {{ proxy.formatAmountWithComma(row.caseNumber || 0) }}
             </template>
           </el-table-column>
-          <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" key="entrustMoneyTotal" align="center" width="120px"
-            v-if="columns[4].visible">
+          <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" sortable="entrustMoneyTotal" width="160"
+            key="entrustMoneyTotal" align="center" v-if="columns[4].visible">
             <template #default="{ row }">
               {{ numFilter(row.entrustMoneyTotal || 0) }}
             </template>
@@ -151,13 +154,13 @@
           <el-table-column label="转让方" prop="ownerName" key="ownerName" :width="180" align="center"
             v-if="columns[5].visible" />
           <el-table-column label="收购成本（元）" prop="acquisitionCosts" key="acquisitionCosts" align="center" width="120px"
-            v-if="columns[6].visible" >
+            v-if="columns[6].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.acquisitionCosts || 0) }}
             </template>
           </el-table-column>
           <el-table-column label="回款目标金额（元）" prop="targetAmount" key="targetAmount" align="center" width="145px"
-            v-if="columns[7].visible" >
+            v-if="columns[7].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.targetAmount || 0) }}
             </template>
@@ -173,9 +176,10 @@
           </el-table-column>
           <el-table-column label="收购日期" prop="acquisitionDate" key="acquisitionDate" align="center" width="100px"
             v-if="columns[9].visible" />
-          <el-table-column label="费率（%）" prop="rate" key="rate" align="center" width="100px" v-if="columns[10].visible" />
+          <el-table-column label="费率（%）" prop="rate" key="rate" align="center" width="100px"
+            v-if="columns[10].visible" />
           <el-table-column label="预期收益（元）" prop="expectedRevenue" key="expectedRevenue" align="center" width="120px"
-            v-if="columns[11].visible" >
+            v-if="columns[11].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.expectedRevenue || 0) }}
             </template>
@@ -183,7 +187,6 @@
           <el-table-column label="操作人" prop="createBy" key="createBy" align="center" v-if="columns[12].visible" />
           <el-table-column label="操作时间" prop="updateTime" key="updateTime" align="center" width="200px"
             v-if="columns[13].visible" />
-          <!--  0-导入中，1-导入成功，2-导入失败，3-部分成功 -->
           <el-table-column label="状态" prop="importStartInfo" key="importStartInfo" align="center"
             v-if="columns[14].visible" />
           <el-table-column label="操作" align="center" fixed="right">
@@ -198,42 +201,43 @@
                 <template #dropdown>
                   <el-dropdown-menu>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:edit']) && scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: editReacord }">编辑</el-dropdown-item>
+                    " :command="{ data: scope.row, func: editReacord }">编辑</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importUrgeReacord']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openUrgeReacord }">导入催记</el-dropdown-item>
+                    " :command="{ data: scope.row, func: openUrgeReacord }">导入催记</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openUpdateCase }">更新案件</el-dropdown-item>
+                    " :command="{ data: scope.row, func: openUpdateCase }">更新案件</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: downExisting }">现案件下载</el-dropdown-item>
+                    " :command="{ data: scope.row, func: downExisting }">现案件下载</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:downCasesSource']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: downCasesSource }">案源下载</el-dropdown-item>
+                    " :command="{ data: scope.row, func: downCasesSource }">案源下载</el-dropdown-item>
                     <el-dropdown-item v-if="scope.row.importStart == '2' || scope.row.importStart == '3'"
                       :command="{ data: scope.row, func: faliReason }">失败原因</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importcaseAgain']) &&
                       scope.row.importStart != '1'
-                      " :command="{ data: scope.row, func: toimportCase }">重新导入案件</el-dropdown-item>
+                    " :command="{ data: scope.row, func: toimportCase }">重新导入案件</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importContacts']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openImportContact }">导入联系人</el-dropdown-item>
+                    " :command="{ data: scope.row, func: openImportContact }">导入联系人</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openPlanPay }">导入还款计划</el-dropdown-item>
+                    " :command="{ data: scope.row, func: openPlanPay }">导入还款计划</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: openReduction }">减免设置</el-dropdown-item>
+                    " :command="{ data: scope.row, func: openReduction }">减免设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: {id:scope.row.id,entrustMoneyId:scope.row.entrustMoneyId}, func: openEntrustMoney }">计息方式设置</el-dropdown-item>
+                    "
+                      :command="{ data: { id: scope.row.id, entrustMoneyId: scope.row.entrustMoneyId }, func: openEntrustMoney }">计息方式设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:toContractManage']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: toContractManage }">合同管理</el-dropdown-item>
+                    " :command="{ data: scope.row, func: toContractManage }">合同管理</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:downAllocatedHistory']) &&
                       scope.row.importStart == '1'
-                      " :command="{ data: scope.row, func: downAllocatedHistory }">分案历史</el-dropdown-item>
+                    " :command="{ data: scope.row, func: downAllocatedHistory }">分案历史</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:del'])"
                       :command="{ data: scope.row.id, func: removeSet }">删除</el-dropdown-item>
                   </el-dropdown-menu>
@@ -386,6 +390,14 @@ function getPackList() {
   })
 }
 getPackList();
+// 排序
+function handleSortChange({ prop, order }) {
+  const orderByObj = { caseNumber: 1, entrustMoneyTotal: 2 }
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
+  getList()
+  geStatistics()
+}
 
 //切换资产包
 function changePackageName() {
@@ -590,7 +602,7 @@ async function downExisting(row) {
 
   blobToOriginalData(result).then(array => {
     proxy.$modal.alertWarning(
-        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+      `此导出操作已成功提交，请前往导出日志查看导出结果!\n
          任务文件名称：${array.data}`
     )
   }).catch(error => {
@@ -609,7 +621,7 @@ async function downCasesSource(row) {
 
   blobToOriginalData(result).then(array => {
     proxy.$modal.alertWarning(
-        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+      `此导出操作已成功提交，请前往导出日志查看导出结果!\n
          任务文件名称：${array.data}`
     )
   }).catch(error => {
@@ -641,7 +653,7 @@ async function downAllocatedHistory(row) {
 
   blobToOriginalData(result).then(array => {
     proxy.$modal.alertWarning(
-        `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+      `此导出操作已成功提交，请前往导出日志查看导出结果!\n
          任务文件名称：${array.data}`
     )
   }).catch(error => {
@@ -665,7 +677,7 @@ function openReduction(row) {
 }
 
 //打开计息方式
-function openEntrustMoney({id, entrustMoneyId}) {
+function openEntrustMoney({ id, entrustMoneyId }) {
   proxy.$refs["entrustMoneyRef"].opendialog(id, entrustMoneyId);
 }
 

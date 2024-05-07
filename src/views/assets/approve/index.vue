@@ -64,22 +64,6 @@
 
       <!-- 回款审批 -->
       <paymentVue v-if="radioType === '0'" :query="queryParams" ref="paymentRef" v-model:total="total" />
-
-      <!-- 减免审批 -->
-      <!-- <reductionVue v-else-if="radioType === '1'" :query="queryParams" ref="reductionRef" v-model:total="total" /> -->
-
-      <!-- 分期审批 -->
-      <!-- <stagesVue v-else-if="radioType === '2'" :query="queryParams" ref="stagesRef" v-model:total="total" /> -->
-
-      <!-- 留案审批 -->
-      <!-- <stayVue v-else-if="radioType === '3'" :query="queryParams" ref="stayRef" v-model:total="total" /> -->
-
-      <!-- 停催审批 -->
-      <!-- <stopUrgeVue v-else-if="radioType === '4'" :query="queryParams" ref="stopUrgeRef" v-model:total="total" /> -->
-
-      <!-- 退案审批 -->
-      <!-- <backcaseVue v-else-if="radioType === '5'" :query="queryParams" ref="backcaseRef" v-model:total="total" /> -->
-
       <pagination v-show="total > 0 && radioType !== '7'" :total="total" v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
@@ -88,14 +72,6 @@
 
 <script setup name="CaseApprove">
 import paymentVue from "./table/payment.vue";
-// import reductionVue from "./table/reduction.vue";
-// import stagesVue from "./table/stages.vue";
-// import stayVue from "./table/stay.vue";
-// import stopUrgeVue from "./table/stopUrge.vue";
-// import backcaseVue from "./table/backcase.vue";
-// import allocatedVue from "./table/allocated.vue";
-// import dataRetrievalVue from "./table/dataRetrieval.vue";
-
 import { getBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";

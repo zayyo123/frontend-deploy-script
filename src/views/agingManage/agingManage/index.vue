@@ -2,21 +2,21 @@
     <div class="app-container">
         <el-form :model="queryParams" :class="showSearch ? 'h-auto' : 'h-50'" inline ref="queryRef" label-width="100px">
             <el-form-item prop="caseId" label="案件ID">
-                <el-input v-model="queryParams.caseId" style="width:240px" placeholder="请输入案件ID" />
+                <el-input v-model="queryParams.caseId" style="width:260px" placeholder="请输入案件ID" />
             </el-form-item>
             <el-form-item prop="clientName" label="借款人">
-                <el-input v-model="queryParams.clientName" style="width:240px" placeholder="请输入借款人" />
+                <el-input v-model="queryParams.clientName" style="width:260px" placeholder="请输入借款人" />
             </el-form-item>
             <el-form-item prop="transferor" label="转让方">
-                <el-select v-model="queryParams.transferor" placeholder="请输入或选择资产批次号" clearable filterable
-                    :reserve-keyword="false" style="width: 240px">
+                <el-select v-model="queryParams.transferor" collapse-tags collapse-tags-tooltip multiple
+                    placeholder="请输入或选择资产批次号" clearable filterable :reserve-keyword="false" style="width: 260px">
                     <el-option v-for="item in ownerOption" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
             <el-form-item prop="entrustingCaseBatchNum" label="委案批次号">
                 <el-select v-model="queryParams.entrustingBatchNum" multiple collapse-tags collapse-tags-tooltip
                     placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" @visible-change="BatchList"
-                    style="width: 240px">
+                    style="width: 260px">
                     <el-option v-for="item in committeeBatchOption" :key="item.info" :label="item.info"
                         :value="item.info" />
                 </el-select>
@@ -36,24 +36,25 @@
                 </div>
             </el-form-item>
             <el-form-item prop="contactInformation" label="最近联系方式">
-                <el-input v-model="queryParams.contactInformation" style="width:240px" placeholder="请输入最近联系方式" />
+                <el-input v-model="queryParams.contactInformation" style="width:260px" placeholder="请输入最近联系方式" />
             </el-form-item>
             <el-form-item prop="lastContactTime" label="最近联系时间">
                 <el-date-picker v-model="queryParams.lastContactTime" value-format="YYYY-MM-DD" type="daterange"
                     clearable unlink-panels range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
-                    style="width: 240px" />
+                    style="width: 260px" />
             </el-form-item>
             <el-form-item prop="outsourcingTeam" label="机构名称">
-                <el-select v-model="queryParams.outsourcingTeam" placeholder="请选择机构名称" clearable filterable
-                    :reserve-keyword="false" style="width: 240px">
+                <el-select v-model="queryParams.outsourcingTeam" multiple collapse-tags collapse-tags-tooltip
+                    placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 260px">
                     <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
-                        <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
+                        <el-option v-for="item in group.children" :key="item.label" :label="item.label"
+                            :value="item.label" />
                     </el-option-group>
                 </el-select>
             </el-form-item>
             <el-form-item prop="batchNum" label="资产批次号">
                 <el-select v-model="queryParams.batchNum" placeholder="请输入或选择资产批次号" clearable filterable
-                    :reserve-keyword="false" style="width: 240px">
+                    :reserve-keyword="false" style="width: 260px">
                     <el-option v-for="item in assetBatchOption" :key="item.info" :label="item.info"
                         :value="item.info" />
                 </el-select>
@@ -64,20 +65,21 @@
             <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
         </div>
         <div class="operation-area">
-            <el-button class="mb10" :loading="loading" type="primary" v-if="checkPermi(['agingManage:index:download'])"
-                @click="handleDownload()">导出</el-button>
+            <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
+                v-if="checkPermi(['agingManage:index:download'])" @click="handleDownload()">导出</el-button>
             <SelectedAll ref="selectedAllRef" :dataList="dataList" :selectedArr="selectedArr"
                 v-model:allQuery="allQuery">
                 <template #content>
                     <span class="case-info">
-                        <span>剩余债权总额(元)：{{ dataInfo.totalRemainingClaims }}</span>
-                        <span>案件数量(个)：{{ dataInfo.caseNum }}</span>
+                        <span>剩余债权总额(元)：<i class="danger">{{ proxy.numFilter(dataInfo.totalRemainingClaims || 0)
+                                }}</i></span>
+                        <span>案件数量(个)：<i class="danger">{{ dataInfo.caseNum }}</i></span>
                     </span>
                 </template>
             </SelectedAll>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
-        <el-tabs v-model="activetab">
+        <el-tabs v-model="activetab" @tab-change="antiShake(handleQuery)">
             <el-tab-pane v-for="item in tabs" :key="item.code" :label="item.info" :name="item.code" />
         </el-tabs>
         <div class="table-area">
@@ -88,15 +90,17 @@
                 <el-table-column v-if="columns[1].visible" align="center" prop="residueTime" label="剩余时效(天)"
                     sortable="residueTime" width="130" />
                 <el-table-column v-if="columns[2].visible" align="center" prop="clientName" label="借款人" width="110" />
-                <el-table-column v-if="columns[3].visible" align="center" prop="entrustingParty" label="转让方" />
-                <el-table-column v-if="columns[4].visible" align="center" prop="batchNum" label="资产批次号" width="110" />
+                <el-table-column v-if="columns[3].visible" align="center" prop="entrustingParty" label="转让方"
+                    width="120" />
+                <el-table-column v-if="columns[4].visible" align="center" prop="batchNum" label="资产批次号" width="200" />
                 <el-table-column v-if="columns[5].visible" align="center" prop="entrustingCaseBatchNum" label="委案批次号"
-                    width="130" />
+                    width="180" />
                 <el-table-column v-if="columns[6].visible" align="center" prop="remainingDue" label="剩余应还债权总额"
                     width="140" />
                 <el-table-column v-if="columns[7].visible" align="center" prop="outsourcingTeam" label="机构名称"
                     width="110" />
-                <el-table-column v-if="columns[8].visible" align="center" prop="caseState" label="案件状态" width="90" />
+                <el-table-column v-if="columns[8].visible" align="center" prop="caseState" label="案件状态" width="90"
+                    :formatter="stutasFor" />
                 <el-table-column v-if="columns[9].visible" align="center" prop="lastContactTime" label="最近一次跟进时间"
                     width="160" />
                 <el-table-column v-if="columns[10].visible" align="center" prop="contactInformation" label="最近一次跟进方式"
@@ -122,6 +126,8 @@ import { checkPermi } from "@/utils/permission";
 import { agingManageList, getCaseCount } from '@/api/agingManage/agingManage'
 import { getOwners, getBatchNums, getEntrustingCaseBatchNums } from '@/api/assets/casemanage';
 import { getTeamTree } from "@/api/team/team";
+import { caseStutasEnum } from "@/utils/enum";
+import { isArray } from "@/utils/estimate";
 const rangFields = ["lastContactTime"]; //范围字段
 const { proxy } = getCurrentInstance()
 const router = useRouter()
@@ -181,12 +187,18 @@ const columns = ref([
 ])
 const { queryParams, dataList, total, loading, selectedArr, activetab, dataInfo, allQuery, showSearch } = toRefs(data)
 const { assetBatchOption, ownerOption, committeeBatchOption, teamOptions } = toRefs(options)
-// getList()
+getList()
 function getList() {
     loading.value = true
     let reqForm = JSON.parse(JSON.stringify(queryParams.value))
     reqForm = proxy.addFieldsRange(reqForm, rangFields)
     reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
+    reqForm.allQuery = allQuery.value
+    for (const key in reqForm) {
+        if (isArray(reqForm[key])) {
+            reqForm[key] = reqForm[key].join(',')
+        }
+    }
     agingManageList(reqForm).then(res => {
         if (res.code == 200) {
             total.value = res.total
@@ -202,12 +214,15 @@ function check(row) {
 }
 
 // 案件统计
-// getCount()
+getCount()
 function getCount() {
-    let reqForm = { caseIdsStr: selectedArr.value.map(item => item.caseId).join(',') }
+    let reqForm = { allQuery: allQuery.value }
     if (allQuery.value) {
         reqForm = JSON.parse(JSON.stringify(queryParams.value))
         reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
+    }
+    if (selectedArr.value.length > 0) {
+        reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')
     }
     getCaseCount(reqForm).then(res => {
         if (res.code == 200) {
@@ -223,10 +238,13 @@ function handleSelectionChange(selection) {
 
 // 导出
 function handleDownload() {
-    let reqForm = { caseIdsStr: selectedArr.value.map(item => item.caseId).join(',') }
+    let reqForm = { allQuery: allQuery.value }
     if (allQuery.value) {
         reqForm = JSON.parse(JSON.stringify(queryParams.value))
         reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
+    }
+    if (selectedArr.value.length > 0) {
+        reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')
     }
     proxy.downloadforjson('/caseManage/time/exportTimeManage', reqForm, `时效管理列表_${+new Date()}.xlsx`)
 }
@@ -289,13 +307,17 @@ function getOptions() {
 function selectable() {
     return !allQuery.value
 }
+
+function stutasFor(row) {
+    return caseStutasEnum[row.caseState]
+}
 </script>
 <style lang="scss" scoped>
 .input-list {
     display: flex;
 
     .input-item {
-        width: 108px;
+        width: 118px;
     }
 
     .transverse-line {
