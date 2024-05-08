@@ -5,23 +5,23 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+          style="width: 320px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="UID" prop="uid">
-        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
+        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="合同号" prop="ycContractNo">
-        <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 240px"
+        <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="案件状态" prop="caseStateStr">
         <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择分配状态" clearable filterable
-          :reserve-keyword="false" style="width: 240px">
+          :reserve-keyword="false" style="width: 320px">
           <el-option label="未分配" value="未分配" />
           <el-option label="已分配" value="已分配" />
           <el-option label="退案" value="退案" />
@@ -31,25 +31,25 @@
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable multiple filterable
-          :reserve-keyword="false" collapse-tags @visible-change="BatchList" style="width: 240px">
+          :reserve-keyword="false" collapse-tags @visible-change="BatchList" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 320px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="转让方" prop="entrustingPartyId">
         <el-select v-model="queryParams.entrustingPartyId" placeholder="请输入或选择转让方" clearable filterable
-          :reserve-keyword="false" @focus="OwnerList" style="width: 240px">
+          :reserve-keyword="false" @focus="OwnerList" style="width: 320px">
           <el-option v-for="item in entrusts" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="标签" prop="labelAsset">
         <el-select v-model="queryParams.labelAsset" placeholder="请输入或选择标签" clearable filterable :reserve-keyword="false"
-          @visible-change="LabelList" style="width: 240px">
+          @visible-change="LabelList" style="width: 320px">
           <el-option v-for="item in tags" :key="item.code" :label="item.info" :value="item.code">
             <caseLabel :code="item.code" style="display: inline-flex" />
             {{ item.info }}
@@ -57,19 +57,19 @@
         </el-select>
       </el-form-item>
       <el-form-item label="地区" prop="area">
-        <el-input v-model="queryParams.area" placeholder="请输入地区" clearable style="width: 240px"
+        <el-input v-model="queryParams.area" placeholder="请输入地区" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称:" prop="name">
         <el-select v-model="queryParams.name" placeholder="请选择机构名称" @focus="getTeamOptions" clearable filterable
-          :reserve-keyword="false" style="width: 240px">
+          :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="实际逾期天数" style="width: 360px">
-        <el-row>
+      <el-form-item label="实际逾期天数">
+        <el-row style="width: 320px">
           <el-col :span="11">
             <el-input v-model="queryParams.clientOverdueDays1" clearable />
           </el-col>
@@ -81,16 +81,22 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label="委案日期" style="width: 360px">
-        <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      <el-form-item label="委案批次号" prop="entrustingBatchNum">
+        <el-select v-model="queryParams.entrustingBatchNum" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in batchOption" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
       </el-form-item>
-      <el-form-item label="结清日期" style="width: 360px">
-        <el-date-picker v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      <el-form-item label="委案日期">
+        <el-date-picker style="width: 320px" v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
-      <el-form-item label="借据号" style="width: 360px">
-        <el-input v-model="queryParams.contractNo" clearable placeholder="请输入借据号" />
+      <el-form-item label="结清日期">
+        <el-date-picker style="width: 320px" v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+      </el-form-item>
+      <el-form-item label="借据号">
+        <el-input style="width: 320px" v-model="queryParams.contractNo" clearable placeholder="请输入借据号" />
       </el-form-item>
     </el-form>
 
@@ -336,8 +342,8 @@
       </el-table-column>
       <el-table-column label="账期" align="center" key="accountPeriod" prop="accountPeriod" sortable="accountPeriod"
         v-if="columns[21].visible" />
-      <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState" sortable="followUpState" width="100"
-        v-if="columns[22].visible" />
+      <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState" sortable="followUpState"
+        width="100" v-if="columns[22].visible" />
       <el-table-column label="结清时间" align="center" key="clearDate" prop="clearDate" :width="180"
         v-if="columns[23].visible" />
       <el-table-column label="委案天数" align="center" key="commissionedDays" :width="100" prop="commissionedDays"
@@ -404,6 +410,7 @@
 </template>
 
 <script setup name="CaseManage">
+import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
 import handleDialog from "./dialogIndex/handleDialog.vue";
 import labelCaseVue from "./dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
@@ -412,21 +419,7 @@ import history from "./dialogIndex/history.vue";
 import exportDialog from "./dialogIndex/exportDialog.vue";
 import tplDivision from "./dialogIndex/tplDivision.vue";
 import { blobToOriginalData } from "@/utils/common";
-
-
-import {
-  caseManageList,
-  getSettleState,
-  getCaseState,
-  getAllocatedState,
-  getFollowUpState,
-  getUrgeState,
-  getBatchNums,
-  getOwners,
-  getCensusRegisters,
-  getLabels,
-  getCaseCount,
-} from "@/api/assets/casemanage.js";
+import { caseManageList, getAllocatedState, getBatchNums, getOwners, getLabels, getCaseCount, } from "@/api/assets/casemanage.js";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
@@ -466,6 +459,7 @@ const data = reactive({
     nofdays2: undefined,
     labelAsset: undefined,
     area: undefined,
+    entrustingBatchNum: undefined,
     clientOverdueDays1: undefined,
     clientOverdueDays2: undefined,
     allQuery: false, // 是否搜索结果全选
@@ -488,13 +482,11 @@ const { queryParams } = toRefs(data);
 const allocation = ref([]);
 const batchs = ref([]);
 const entrusts = ref([]);
-const follows = ref([]);
 const teamOptions = ref([]);
-const backs = ref([]);
-const areas = ref([]);
 const tags = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
+const batchOption = ref([]);
 
 const showSearch = ref(false);
 
@@ -634,13 +626,6 @@ function getTeamOptions(val) {
   })
 }
 
-//获取跟进状态
-function FollowUpState() {
-  getFollowUpState().then((res) => {
-    follows.value = res.data;
-  });
-}
-
 // 排序
 function sortChange({ prop, order }) {
   const orderByObj = {
@@ -657,20 +642,6 @@ function sortChange({ prop, order }) {
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
   getList();
-}
-
-//催收状态
-function UrgeState() {
-  getUrgeState().then((res) => {
-    backs.value = res.data;
-  });
-}
-
-//户籍地
-function CensusRegisters() {
-  getCensusRegisters().then((res) => {
-    areas.value = res.data;
-  });
 }
 
 //标签
@@ -726,6 +697,7 @@ function resetQuery() {
     allocatedStateStr: undefined,
     clientPhone: undefined,
     clientIdcard: undefined,
+    entrustingBatchNum: undefined,
     batchNum: undefined,
     entrustingPartyId: undefined,
     ycContractNo: undefined,
@@ -754,15 +726,6 @@ function resetQuery() {
   getList();
 }
 
-//获取案件统计数据
-function getStaticForID(selected) {
-  statistics.value.caseNum = selected.length;
-  let num = 0;
-  selected.map((item) => {
-    num += item.clientMoney * 10000;
-  });
-}
-
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
@@ -775,24 +738,17 @@ function getStaticForQuery() {
     }
     delete form.pageNum;
     delete form.pageSize;
-    let req = {};
+    let req = proxy.addFieldsRange(form, rangfiles);
     if (checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined) {
       req = form;
       req.caseIds = caseIds.value.toString();
     }
-    console.log(checkedType.value[0]);
-    getCaseCount(
-      checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined
-        ? req
-        : proxy.addFieldsRange(form, rangfiles)
-    )
-      .then((res) => {
-        statistics.value = res.data;
-      })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
-      });
+    getCaseCount(req).then((res) => {
+      statistics.value = res.data;
+    }).finally(() => {
+      clearTimeout(timer.value);
+      timer.value = null;
+    });
   }, 500);
 }
 
@@ -802,15 +758,11 @@ watch(caseList, (newval, preval) => {
     if (queryParams.value.allQuery) {
       queryParams.value.allQuery = false;
       nextTick(() => {
-        selectTable()
-          .then((res) => {
-          })
-          .finally(() => {
-            queryParams.value.allQuery = true;
-          });
+        selectTable().finally(() => {
+          queryParams.value.allQuery = true;
+        });
       });
     } else {
-      // multipleTableRef.value.toggleAllSelection();
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
           if (caseIds.value?.includes(item.caseId)) {
@@ -896,11 +848,7 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable(row, index) {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //动态设置宽度
@@ -1083,6 +1031,13 @@ function propData(query) {
     form.batchNum = String(form.batchNum);
   }
   return form;
+}
+//获取委案批次号
+getBatchOption()
+function getBatchOption() {
+  getEntrustingCaseBatchNums().then((res) => {
+    batchOption.value = res.data;
+  })
 }
 </script>
 

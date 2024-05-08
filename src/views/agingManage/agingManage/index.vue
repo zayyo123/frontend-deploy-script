@@ -71,8 +71,9 @@
                 v-model:allQuery="allQuery">
                 <template #content>
                     <span class="case-info">
-                        <span>剩余债权总额(元)：<i class="danger">{{ proxy.numFilter(dataInfo.totalRemainingClaims || 0)
-                                }}</i></span>
+                        <span>剩余债权总额(元)：
+                            <i class="danger">{{ proxy.numFilter(dataInfo.totalRemainingClaims || 0) }}</i>
+                        </span>
                         <span>案件数量(个)：<i class="danger">{{ dataInfo.caseNum }}</i></span>
                     </span>
                 </template>
