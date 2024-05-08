@@ -744,6 +744,7 @@ function getStaticForQuery() {
       req = form;
       req.caseIds = caseIds.value.toString();
     }
+    form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
     getCaseCount(req).then((res) => {
       statistics.value = res.data;
     }).finally(() => {
