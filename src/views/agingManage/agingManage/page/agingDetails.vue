@@ -70,6 +70,7 @@ getList()
 function getList() {
     loading.value = true
     const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
+    reqForm.contactInformation = reqForm.contactInformation ? String(reqForm.contactInformation) : ''
     agingDetailList(reqForm).then(res => {
         if (res.code == 200) {
             dataList.value = res.rows

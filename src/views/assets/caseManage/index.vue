@@ -561,6 +561,7 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
+  form.entrustingBatchNum = form.entrustingBatchNum ? String(form.entrustingBatchNum) : ''
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
