@@ -81,8 +81,8 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label="委案批次号" prop="entrustingBatchNum">
-        <el-select v-model="queryParams.entrustingBatchNum" multiple collapse-tags collapse-tags-tooltip
+      <el-form-item label="委案批次号" prop="entrustingBatchNums">
+        <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in batchOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
@@ -459,7 +459,7 @@ const data = reactive({
     nofdays2: undefined,
     labelAsset: undefined,
     area: undefined,
-    entrustingBatchNum: undefined,
+    entrustingBatchNums: undefined,
     clientOverdueDays1: undefined,
     clientOverdueDays2: undefined,
     allQuery: false, // 是否搜索结果全选
@@ -561,7 +561,7 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  form.entrustingBatchNum = form.entrustingBatchNum ? String(form.entrustingBatchNum) : ''
+  form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -698,7 +698,7 @@ function resetQuery() {
     allocatedStateStr: undefined,
     clientPhone: undefined,
     clientIdcard: undefined,
-    entrustingBatchNum: undefined,
+    entrustingBatchNums: undefined,
     batchNum: undefined,
     entrustingPartyId: undefined,
     ycContractNo: undefined,
