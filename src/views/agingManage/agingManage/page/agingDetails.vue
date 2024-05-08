@@ -81,6 +81,7 @@ function getList() {
 
 // 导出
 function handleDownload() {
+    const reqForm = {}
     proxy.downloadforjson('/caseManage/time/exportTimeDetail', reqForm, `时效详情列表_${+new Date()}.xlsx`)
 }
 function resetQuery() {
