@@ -29,11 +29,11 @@
         </div>
         <div class="table-area">
             <el-table :data="dataList" ref="multipleTableRef" v-loading="loading">
-                <el-table-column align="center" prop="contactTime" label="跟进时间" />
+                <el-table-column align="center" prop="createTime" label="跟进时间" />
                 <el-table-column align="center" prop="liaison" label="联系人" />
                 <el-table-column align="center" prop="contactInformation" label="跟进方式" />
                 <el-table-column align="center" prop="contactStateContent" label="跟进状态机沟通内容" />
-                <el-table-column align="center" prop="batchNum" label="跟进人" />
+                <el-table-column align="center" prop="createBy" label="跟进人" />
             </el-table>
             <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
                 v-model:limit="queryParams.pageSize" @pagination="getList" />
