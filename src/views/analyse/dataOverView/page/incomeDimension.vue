@@ -5,59 +5,25 @@
       <span class="title-icon">收益指标</span>
     </div>
     <div class="explain ml20">注：数据每日实时更新</div>
-    <el-form
-      :model="queryParams"
-      class="form-content"
-      ref="queryRef"
-      :inline="true"
-      label-width="100px"
-    >
+    <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="100px">
       <el-form-item label="日期" prop="createTime">
-        <el-date-picker
-          v-model="queryParams.createTime"
-          value-format="YYYY-MM-DD"
-          type="monthrange"
-          clearable
-          unlink-panels
-          range-separator="-"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          placeholder="请选择还款时间"
-          style="width: 260px"
-        />
+        <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="monthrange" clearable
+          unlink-panels range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" placeholder="请选择还款时间"
+          style="width: 260px" />
       </el-form-item>
       <el-form-item class="mar0 ml20" label="资产批次号" prop="assetBatch">
-        <el-tree-select
-          v-model="queryParams.assetBatch"
-          :data="assetBatchList"
-          placeholder="请输入或选择资产批次号"
-          node-key="id"
-          clearable
-          filterable
-          multiple
-          style="width: 260px"
-          collapse-tags
-          collapse-tags-tooltip
-          :reserve-keyword="false"
-          :max-collapse-tags="3"
-          :render-after-expand="false"
-        />
+        <el-tree-select v-model="queryParams.assetBatch" :data="assetBatchList" placeholder="请输入或选择资产批次号" node-key="id"
+          clearable filterable multiple style="width: 260px" collapse-tags collapse-tags-tooltip
+          :reserve-keyword="false" :max-collapse-tags="3" :render-after-expand="false" />
       </el-form-item>
       <el-form-item>
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-          >搜索</el-button
-        >
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       </el-form-item>
     </el-form>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
-      <el-table-column
-        label="资产批次号"
-        align="center"
-        key="assetBatch"
-        prop="assetBatch"
-      >
+      <el-table-column label="资产批次号" align="center" key="assetBatch" prop="assetBatch">
         <template #default="{ row }">
           {{ row.assetBatch ? row.assetBatch : "--" }}
         </template>
@@ -67,71 +33,33 @@
           {{ row.transferor ? row.transferor : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="收购成本"
-        prop="acquisitionCosts"
-        key="acquisitionCosts"
-        align="center"
-      >
+      <el-table-column label="收购成本" prop="acquisitionCosts" key="acquisitionCosts" align="center">
       </el-table-column>
-      <el-table-column
-        label="累计结佣金额"
-        prop="settlementAmount"
-        key="settlementAmount"
-        align="center"
-        sortable="settlementAmount"
-      >
+      <el-table-column label="累计结佣金额" prop="settlementAmount" key="settlementAmount" align="center">
         <template #default="{ row }">
           {{ row.settlementAmount ? row.settlementAmount : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="累计回收金额"
-        prop="recoveryAmount"
-        key="recoveryAmount"
-        align="center"
-        sortable="recoveryAmount"
-      >
+      <el-table-column label="累计回收金额" prop="recoveryAmount" key="recoveryAmount" align="center">
       </el-table-column>
-      <el-table-column
-        label="毛回收率"
-        prop="hairRecoveryRate"
-        key="hairRecoveryRate"
-        align="center"
-      >
+      <el-table-column label="毛回收率" prop="hairRecoveryRate" key="hairRecoveryRate" align="center">
         <template #default="{ row }">
           {{ row.hairRecoveryRate ? `${row.hairRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="净回收率"
-        prop="cleanRecoveryRate"
-        key="cleanRecoveryRate"
-        align="center"
-      >
+      <el-table-column label="净回收率" prop="cleanRecoveryRate" key="cleanRecoveryRate" align="center">
         <template #default="{ row }">
           {{ row.cleanRecoveryRate ? `${row.cleanRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="年化收益率"
-        prop="annualizedReturn"
-        key="annualizedReturn"
-        align="center"
-      >
+      <el-table-column label="年化收益率" prop="annualizedReturn" key="annualizedReturn" align="center">
         <template #default="{ row }">
           {{ row.annualizedReturn ? `${row.annualizedReturn}` : "0" }}
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :autoScroll="false"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" :autoScroll="false" @pagination="getList" />
   </div>
 </template>
 
@@ -206,7 +134,16 @@ function getassetBatch() {
   });
 }
 getassetBatch();
-
+// 排序
+function handleSortChange({ prop, order }) {
+  const orderByObj = {
+    settlementAmount: 1,
+    recoveryAmount: 2,
+  }
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
+  getList()
+}
 provide("getList", Function, true);
 getList();
 </script>
@@ -215,6 +152,7 @@ getList();
 .asset-dimension {
   margin: 20px 0px;
   box-shadow: 0 0px 4px 0 rgba(0, 0, 0, 0.2), 0 0px 3px 0 rgba(0, 0, 0, 0.19);
+
   .dimension-title {
     background-color: #d5d7db;
     color: #3f3f3f;
@@ -223,6 +161,7 @@ getList();
     font-size: 24px;
     line-height: 60px;
     font-weight: 700;
+
     .dot {
       display: inline-block;
       width: 16px;
@@ -232,15 +171,18 @@ getList();
       margin: 0px 10px 0px 20px;
     }
   }
+
   .form-content {
     margin: 10px 0px;
   }
+
   .recoery-box {
     width: 75%;
     height: 20px;
     display: inline-block;
     position: relative;
     top: 5px;
+
     .recoery-back {
       height: 10px;
       width: 100%;
@@ -249,6 +191,7 @@ getList();
       border-radius: 5px;
       position: absolute;
     }
+
     .recoery-sch {
       height: 10px;
       margin-top: 5px;
@@ -257,11 +200,13 @@ getList();
       position: absolute;
     }
   }
+
   .recoery-data {
     width: 25%;
     display: inline-block;
   }
 }
+
 .explain {
   color: #999;
 }

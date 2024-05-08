@@ -5,68 +5,27 @@
       <span class="title-icon">资产批次维度</span>
     </div>
     <div class="explain ml20">注：数据每日凌晨更新</div>
-    <el-form
-      :model="queryParams"
-      class="form-content"
-      ref="queryRef"
-      :inline="true"
-      label-width="100px"
-    >
+    <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="100px">
       <el-form-item class="mar0 ml20" label="资产批次号" prop="assetBatchArr">
-        <el-tree-select
-          v-model="queryParams.assetBatchArr"
-          :data="assetBatchList"
-          placeholder="请输入或选择资产批次号"
-          node-key="id"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          multiple
-          style="width: 260px"
-          collapse-tags
-          collapse-tags-tooltip
-          :max-collapse-tags="3"
-          :render-after-expand="false"
-        />
+        <el-tree-select v-model="queryParams.assetBatchArr" :data="assetBatchList" placeholder="请输入或选择资产批次号"
+          node-key="id" clearable filterable :reserve-keyword="false" multiple style="width: 260px" collapse-tags
+          collapse-tags-tooltip :max-collapse-tags="3" :render-after-expand="false" />
       </el-form-item>
       <el-form-item class="mar0" label="转让方" prop="transferorArr">
-        <el-select
-          v-model="queryParams.transferorArr"
-          placeholder="请输入或选择转让方"
-          clearable
-          filterable
-          multiple
-          collapse-tags
-          collapse-tags-tooltip
-          :max-collapse-tags="3"
-          :reserve-keyword="false"
-          style="width: 260px"
-          @focus="OwnerList"
-        >
-          <el-option
-            v-for="item in transferorList"
-            :key="item.info"
-            :label="item.label"
-            :value="item.info"
-          />
+        <el-select v-model="queryParams.transferorArr" placeholder="请输入或选择转让方" clearable filterable multiple
+          collapse-tags collapse-tags-tooltip :max-collapse-tags="3" :reserve-keyword="false" style="width: 260px"
+          @focus="OwnerList">
+          <el-option v-for="item in transferorList" :key="item.info" :label="item.label" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item>
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-          >搜索</el-button
-        >
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       </el-form-item>
     </el-form>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
-      <el-table-column
-        label="资产批次号"
-        :width="200"
-        align="center"
-        key="assetBatch"
-        prop="assetBatch"
-      >
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="handleSortChange">
+      <el-table-column label="资产批次号" :width="200" align="center" key="assetBatch" prop="assetBatch">
         <template #default="{ row }">
           {{ row.assetBatch ? row.assetBatch : "--" }}
         </template>
@@ -76,87 +35,44 @@
           {{ row.transferor ? row.transferor : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="初始本金规模"
-        prop="initialPrincipal"
-        key="initialPrincipal"
-        sortable="initialPrincipal"
-        align="center" 
-        selectable="initialPrincipal"
-      >
+      <el-table-column label="初始本金规模" prop="initialPrincipal" key="initialPrincipal" sortable="initialPrincipal"
+        align="center" selectable="initialPrincipal">
       </el-table-column>
-      <el-table-column
-        label="初始债权"
-        prop="initialDebt"
-        key="initialDebt"
-        sortable="initialDebt"
-        align="center" 
-        selectable="initialDebt"
-      >
+      <el-table-column label="初始债权" prop="initialDebt" key="initialDebt" sortable="initialDebt" align="center"
+        selectable="initialDebt">
       </el-table-column>
-      <el-table-column
-        label="回收金额"
-        prop="recoveryAmount"
-        key="recoveryAmount"
-        sortable="recoveryAmount"
-        align="center" 
-        selectable="recoveryAmount"
-      >
+      <el-table-column label="回收金额" prop="recoveryAmount" key="recoveryAmount" sortable="recoveryAmount" align="center"
+        selectable="recoveryAmount">
       </el-table-column>
-      <el-table-column
-        label="回收率"
-        prop="recoveryRate"
-        key="recoveryRate"
-        align="center" 
-        selectable="recoveryRate"
-      >
+      <el-table-column label="回收率" prop="recoveryRate" key="recoveryRate" align="center" selectable="recoveryRate">
         <template #default="{ row }">
           {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="回款目标"
-        prop="paymentTarget"
-        key="paymentTarget"
-        align="center"
-      >
+      <el-table-column label="回款目标" prop="paymentTarget" key="paymentTarget" align="center">
         <template #default="{ row }">
           {{ row.paymentTarget ? row.paymentTarget : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目标回收周期"
-        prop="recyclingCycle"
-        key="recyclingCycle"
-        align="center"
-        :width="220"
-      >
+      <el-table-column label="目标回收周期" prop="recyclingCycle" key="recyclingCycle" align="center" :width="220">
         <template #default="{ row }">
           {{ row.recyclingCycle ? row.recyclingCycle : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收进度" align="center" sortable="recyclingProgress" prop="recyclingProgress" key="recyclingProgress" :width="250">
+      <el-table-column label="回收进度" align="center" sortable="recyclingProgress" prop="recyclingProgress"
+        key="recyclingProgress" :width="250">
         <template #default="{ row }">
           <div class="recoery-box">
             <div class="recoery-back">
-              <div
-                class="recoery-sch"
-                :style="`width:${row.recyclingProgress ? row.recyclingProgress : 0}%`"
-              ></div>
+              <div class="recoery-sch" :style="`width:${row.recyclingProgress ? row.recyclingProgress : 0}%`"></div>
             </div>
           </div>
           <div class="recoery-data">{{ row.recyclingProgress }}%</div>
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      :autoScroll="false"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" :autoScroll="false" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -246,12 +162,27 @@ function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
 }
+// 排序
+function handleSortChange({ prop, order }) {
+  const orderByObj = {
+    initialPrincipal: 1,
+    initialDebt: 2,
+    recoveryAmount: 3,
+    recoveryRate: 4,
+    recyclingProgress: 5
+  }
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
+  getList()
+}
+
 </script>
 
 <style scoped lang="scss">
 .asset-dimension {
   margin-top: 40px;
   box-shadow: 0 0px 4px 0 rgba(0, 0, 0, 0.2), 0 0px 3px 0 rgba(0, 0, 0, 0.19);
+
   .dimension-title {
     background-color: #d5d7db;
     color: #3f3f3f;
@@ -260,6 +191,7 @@ function handleQuery() {
     font-size: 24px;
     line-height: 60px;
     font-weight: 700;
+
     .dot {
       display: inline-block;
       width: 16px;
@@ -269,15 +201,18 @@ function handleQuery() {
       margin: 0px 10px 0px 20px;
     }
   }
+
   .form-content {
     margin: 10px 0px;
   }
+
   .recoery-box {
     width: 75%;
     height: 20px;
     display: inline-block;
     position: relative;
     top: 5px;
+
     .recoery-back {
       height: 10px;
       width: 100%;
@@ -287,17 +222,20 @@ function handleQuery() {
       position: absolute;
       overflow: hidden;
     }
+
     .recoery-sch {
       height: 10px;
       background-color: var(--theme);
       position: absolute;
     }
   }
+
   .recoery-data {
     width: 25%;
     display: inline-block;
   }
 }
+
 .explain {
   color: #999;
 }

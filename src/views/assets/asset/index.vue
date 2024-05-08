@@ -28,17 +28,17 @@
       <el-col :span="20" :xs="24">
         <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="82px">
           <el-form-item label="导入批次号" prop="batchNum">
-            <el-input v-model="queryParams.batchNum" placeholder="导入批次号" clearable style="width: 240px"
+            <el-input v-model="queryParams.batchNum" placeholder="导入批次号" clearable style="width: 260px"
               @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="资产包名称" prop="packageNameArr">
             <el-select v-model="packageNameArr" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-              multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+              multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 260px">
               <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
             </el-select>
           </el-form-item>
-          <el-form-item label="委案金额" prop="entrustMoneyTotal" style="width: 300px">
-            <el-row>
+          <el-form-item label="委案金额" prop="entrustMoneyTotal">
+            <el-row style="width: 260px">
               <el-col :span="11">
                 <el-input v-model="queryParams.entrustMoneyTotal1" clearable />
               </el-col>
@@ -50,8 +50,8 @@
               </el-col>
             </el-row>
           </el-form-item>
-          <el-form-item label="案件量" style="width: 300px">
-            <el-row>
+          <el-form-item label="案件量">
+            <el-row style="width: 260px">
               <el-col :span="11">
                 <el-input v-model="queryParams.caseNumber1" clearable />
               </el-col>

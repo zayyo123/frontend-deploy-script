@@ -5,41 +5,16 @@
       <span class="title-icon">机构维度</span>
     </div>
     <div class="explain ml20">注：数据每日凌晨更新</div>
-    <el-form
-      :model="queryParams"
-      class="form-content"
-      ref="queryRef"
-      :inline="true"
-      label-width="90px"
-    >
+    <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="90px">
       <el-form-item class="mar0" label="机构类别" prop="cnameArr">
-        <el-select
-          v-model="queryParams.teamType"
-          placeholder="请输入或选择机构类型"
-          @focus="getTeamOptions"
-          clearable
-          filterable
-          style="width: 200px"
-          :reserve-keyword="false"
-        >
-          <el-option
-            v-for="item in teamOptions"
-            :key="item"
-            :label="item"
-            :value="item"
-          />
+        <el-select v-model="queryParams.teamType" placeholder="请输入或选择机构类型" @focus="getTeamOptions" clearable filterable
+          style="width: 200px" :reserve-keyword="false">
+          <el-option v-for="item in teamOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="日期" prop="createdTime">
-        <el-date-picker
-          v-model="queryParams.generationTime"
-          value-format="YYYY-MM-DD"
-          type="month"
-          :clearable="false"
-          :editable="false"
-          placeholder="选择年份"
-          style="width: 200px"
-        />
+        <el-date-picker v-model="queryParams.generationTime" value-format="YYYY-MM-DD" type="month" :clearable="false"
+          :editable="false" placeholder="选择年份" style="width: 200px" />
       </el-form-item>
       <el-form-item>
         <el-button icon="Refresh" @click="antiShake(resetQuery)"> 重置 </el-button>
@@ -49,143 +24,81 @@
       </el-form-item>
     </el-form>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="handleSortChange">
       <el-table-column label="机构类别" align="center" key="teamType" prop="teamType">
         <template #default="{ row }">
           {{ row.teamType ? row.teamType : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="机构名称"
-        align="center"
-        :width="180"
-        key="teamName"
-        prop="teamName"
-      >
+      <el-table-column label="机构名称" align="center" :width="180" key="teamName" prop="teamName">
         <template #default="{ row }">
           {{ row.teamName ? row.teamName : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="日期"
-        align="center"
-        :width="180"
-        key="generationTimeString"
-        prop="generationTimeString"
-      >
+      <el-table-column label="日期" align="center" :width="180" key="generationTimeString" prop="generationTimeString">
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="委案金额"
-        align="center"
-        key="commissionAmount"
-        prop="commissionAmount"
-      >
+      <el-table-column label="委案金额" align="center" key="commissionAmount" sortable="commissionAmount"
+        prop="commissionAmount">
         <template #default="{ row }">
           {{ proxy.numFilter(row.commissionAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="委案户数"
-        prop="commissionHouseholds"
-        key="commissionHouseholds"
-        align="center"
-      >
+      <el-table-column label="委案户数" sortable="commissionHouseholds" prop="commissionHouseholds"
+        key="commissionHouseholds" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.commissionHouseholds || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前坐席数量"
-        prop="seatsNumber"
-        key="seatsNumber"
-        align="center"
-      >
+      <el-table-column label="目前坐席数量" sortable="seatsNumber" prop="seatsNumber" key="seatsNumber" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.seatsNumber || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前在案金额"
-        prop="recordedAmount"
-        key="recordedAmount"
-        align="center"
-      >
+      <el-table-column label="目前在案金额" sortable="recordedAmount" prop="recordedAmount" key="recordedAmount"
+        align="center">
         <template #default="{ row }">
           {{ proxy.numFilter(row.recordedAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前在案户数"
-        prop="recordedNumber"
-        key="recordedNumber"
-        align="center"
-      >
+      <el-table-column label="目前在案户数" sortable="recordedNumber" prop="recordedNumber" key="recordedNumber"
+        align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.recordedNumber || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="累计回收率"
-        prop="recoveryRate"
-        key="recoveryRate"
-        align="center"
-      >
+      <el-table-column label="累计回收率" sortable="recoveryRate" prop="recoveryRate" key="recoveryRate" align="center">
         <template #default="{ row }">
           {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="累计结佣金额"
-        prop="settlementAmount"
-        key="settlementAmount"
-        align="center"
-      >
+      <el-table-column label="累计结佣金额" sortable="settlementAmount" prop="settlementAmount" key="settlementAmount"
+        align="center">
         <template #default="{ row }">
           {{ proxy.numFilter(row.settlementAmount || "--") }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="本月催记量"
-        prop="monthReminderQuantity"
-        key="monthReminderQuantity"
-        align="center"
-      >
+      <el-table-column label="本月催记量" sortable="monthReminderQuantity" prop="monthReminderQuantity"
+        key="monthReminderQuantity" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.monthReminderQuantity || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="人均案件量"
-        prop="caseVolume"
-        key="caseVolume"
-        align="center"
-      >
+      <el-table-column label="人均案件量" sortable="caseVolume" prop="caseVolume" key="caseVolume" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseVolume || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="催记总量"
-        prop="reminderTotal"
-        key="reminderTotal"
-        align="center"
-      >
+      <el-table-column label="催记总量" sortable="reminderTotal" prop="reminderTotal" key="reminderTotal" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.reminderTotal || 0) }}
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :autoScroll="false"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" :autoScroll="false" @pagination="getList" />
   </div>
 </template>
 
@@ -227,21 +140,26 @@ function getTeamOptions(val) {
     .then((res) => {
       teamOptions.value = res.data;
     })
-    .finally(() => {});
+    .finally(() => { });
 }
 getTeamOptions();
 
-// 选择月份
-function selectMonth(val) {
-  if (!queryParams.value.year) {
-    proxy.$modal.msgWarning("请选择年份！");
-    return false;
+function handleSortChange({ prop, order }) {
+  const orderByObj = {
+    commissionAmount: 1,
+    commissionHouseholds: 2,
+    seatsNumber: 3,
+    recordedAmount: 4,
+    recordedNumber: 5,
+    recoveryRate: 6,
+    settlementAmount: 7,
+    monthReminderQuantity: 8,
+    caseVolume: 9,
+    reminderTotal: 10,
   }
-  if (val == queryParams.value.month) {
-    queryParams.value.month = undefined;
-    return false;
-  }
-  queryParams.value.month = val;
+  queryParams.value.orderBy = orderByObj[prop]
+  queryParams.value.sortOrder = proxy.orderEnum[order]
+  getList()
 }
 
 //重置
@@ -259,7 +177,7 @@ function resetQuery() {
 //获取当前时间
 function getNowDate() {
   let date = new Date();
-  return `${date.getFullYear()}-${date.getMonth() + 1 > 10?(date.getMonth() + 1):"0"+(date.getMonth() + 1)}-01`;
+  return `${date.getFullYear()}-${date.getMonth() + 1 > 10 ? (date.getMonth() + 1) : "0" + (date.getMonth() + 1)}-01`;
 }
 
 //搜索
@@ -274,16 +192,20 @@ function handleQuery() {
 .created-time {
   display: flex;
   align-items: center;
+
   :deep(.el-date-editor) {
     margin-right: 15px;
   }
+
   :deep(.el-button) {
     padding: 8px 12px;
   }
 }
+
 .asset-dimension {
   margin-top: 40px;
   box-shadow: 0 0px 4px 0 rgba(0, 0, 0, 0.2), 0 0px 3px 0 rgba(0, 0, 0, 0.19);
+
   .dimension-title {
     background-color: #d5d7db;
     color: #3f3f3f;
@@ -292,6 +214,7 @@ function handleQuery() {
     font-size: 24px;
     line-height: 60px;
     font-weight: 700;
+
     .dot {
       display: inline-block;
       width: 16px;
@@ -301,12 +224,14 @@ function handleQuery() {
       margin: 0px 10px 0px 20px;
     }
   }
+
   .recoery-box {
     width: 75%;
     height: 20px;
     display: inline-block;
     position: relative;
     top: 5px;
+
     .recoery-back {
       height: 10px;
       width: 100%;
@@ -315,6 +240,7 @@ function handleQuery() {
       border-radius: 5px;
       position: absolute;
     }
+
     .recoery-sch {
       height: 10px;
       margin-top: 5px;
@@ -323,14 +249,17 @@ function handleQuery() {
       position: absolute;
     }
   }
+
   .form-content {
     margin: 10px 0px;
   }
+
   .recoery-data {
     width: 25%;
     display: inline-block;
   }
 }
+
 .explain {
   color: #999;
 }

@@ -1,14 +1,15 @@
 <template>
-    <el-drawer v-model="open" append-to-body lock-scroll title="诉讼时效" size="55vw">
+    <el-drawer v-model="open" append-to-body @before-close="cancel" lock-scroll title="诉讼时效" size="55vw">
         <div class="form-content">
             <el-form :model="queryParams" inline label-width="90px">
                 <el-form-item label="日期" prop="">
                     <el-date-picker v-model="queryParams.date" placeholder="请选择日期" value-format="YYYY-MM-DD"
                         type="date" />
                 </el-form-item>
-                <el-form-item label="跟进类型" prop="">
-                    <el-select placeholder="请选择跟进类型">
-                        <el-option></el-option>
+                <el-form-item label="跟进类型" prop="contactInformation">
+                    <el-select v-model="queryParams.contactInformation" collapse-tags-tooltip collapse-tags multiple
+                        clearable filterable style="width:260px;" placeholder="请选择跟进类型">
+                        <el-option v-for="item in followOption" :key="item" :label="item" :value="item" />
                     </el-select>
                 </el-form-item>
                 <el-form-item>
@@ -51,14 +52,17 @@
     </el-drawer>
 </template>
 <script setup>
+import { followOptionApi } from '@/api/option';
 const open = ref(false)
 const data = reactive({
     queryParams: {
         pageNum: 1,
         pageSize: 10,
-        date: undefined
+        date: undefined,
+        contactInformation: undefined,
     }
 })
+const followOption = ref([])
 const total = ref(1)
 const dataList = [
     {
@@ -157,6 +161,12 @@ function openDialog() {
 // 关闭
 function cancel() {
     open.value = false
+}
+getFollowOption()
+function getFollowOption() {
+    followOptionApi().then(res => {
+        followOption.value = res.data
+    })
 }
 defineExpose({ openDialog })
 </script>
