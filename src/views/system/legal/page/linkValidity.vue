@@ -76,7 +76,7 @@ function handleSubmit() {
     if (reqForm.duration == 'custom' && !reqForm.customValue) {
         return false
     }
-    if (reqForm.customValue) {
+    if (reqForm.duration == 'custom' && reqForm.customValue) {
         reqForm.duration = reqForm.customValue
     }
     delete reqForm.customValue
