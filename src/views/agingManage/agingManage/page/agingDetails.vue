@@ -105,6 +105,9 @@ function getFollowOption() {
 function handleQuery() {
     getList()
 }
+onActivated(()=>{
+    getList()
+})
 </script>
 <style lang="scss" scoped>
 .input-list {
