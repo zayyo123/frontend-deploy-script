@@ -7,15 +7,15 @@
         </div>
         <div class="date-range">
             <el-form :model="form">
-                <el-form-item prop="legalVal">
-                    <el-radio-group :disabled="form.state == 1" v-model="form.legalVal" @change="handleSubmit"
+                <el-form-item prop="duration">
+                    <el-radio-group :disabled="form.state == 1" v-model="form.duration" @change="handleSubmit"
                         size="large">
                         <el-radio v-for="item in validityOption" :key="item.code" :label="item.code" :value="item.code">
                             {{ item.info }}
                         </el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item prop="customValue" v-if="form.legalVal == 'custom'">
+                <el-form-item prop="customValue" v-if="form.duration == 'custom'">
                     <el-input :disabled="form.state == 1" v-model="form.customValue" @blur="handleSubmit" placeholder="请输入有效期"
                         style="width:240px;" />&nbsp;&nbsp;h有效期
                 </el-form-item>
@@ -29,7 +29,7 @@ import { getDataRetrieval, updaetDataRetrieval } from "@/api/system/legal/label"
 const { proxy } = getCurrentInstance()
 const state = ref(0)
 const data = reactive({
-    form: { legalVal: '3', customValue: undefined, state: 0 },
+    form: { duration: '3', customValue: undefined, state: 0 },
 })
 const loading = ref(false)
 const { form } = toRefs(data)
@@ -44,18 +44,18 @@ const validityOption = ref([
 getData()
 function getData() {
     getDataRetrieval().then(res => {
-        const { legalVal } = res.data
+        const { duration } = res.data
         form.value = res.data
-        if (legalVal) {
-            form.value.legalVal = ['3', '4', '12', '24'].includes(legalVal) ? legalVal : 'custom'
+        if (duration) {
+            form.value.duration = ['3', '4', '12', '24'].includes(duration) ? duration : 'custom'
         }
     })
 }
 // 是否开启
 function handleChangeSwitch() {
     const reqForm = JSON.parse(JSON.stringify(form.value))
-    if (reqForm.legalVal == 'custom') {
-        reqForm.legalVal = reqForm.customValue
+    if (reqForm.duration == 'custom') {
+        reqForm.duration = reqForm.customValue
     }
     delete reqForm.customValue
     updaetDataRetrieval(reqForm).then(res => {
@@ -68,11 +68,11 @@ function handleChangeSwitch() {
 // 选择有效期
 function handleSubmit() {
     const reqForm = JSON.parse(JSON.stringify(form.value))
-    if (reqForm.legalVal == 'custom' && !reqForm.customValue) {
+    if (reqForm.duration == 'custom' && !reqForm.customValue) {
         return false
     }
     if (reqForm.customValue) {
-        reqForm.legalVal = reqForm.customValue
+        reqForm.duration = reqForm.customValue
     }
     delete reqForm.customValue
     loading.value = true
