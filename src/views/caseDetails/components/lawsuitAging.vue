@@ -175,12 +175,12 @@ function isLiaison(val) {
 }
 // 是否申请人
 function isProposer(val) {
-    return ['申请减免', '申请留案', '申请退案', '申请协催', '申请外访', '申请分期', '申请资料',][val]
+    return ['申请减免', '申请留案', '申请退案', '申请协催', '申请外访', '申请分期', '申请资料'.includes(val)
 }
 
 // 是否发起人
 function isInitiator(val) {
-    return ['工单',][val]
+    return ['工单'.includes(val)
 }
 // 是否操作人
 function isOperator(val) {
@@ -192,11 +192,11 @@ function isRegistrant(val) {
 }
 // 是否创建人
 function isCreator(val) {
-    return ['发短信',][val]
+    return ['发短信'.includes(val)
 }
 // 是否跟进人
 function isFollow(val) {
-    return ['更新工单',][val]
+    return ['更新工单'.includes(val)
 }
 // 是否坐席所属人
 function isBelong(val) {
