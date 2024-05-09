@@ -198,7 +198,7 @@ function isCreator(val) {
 function isFollow(val) {
     return ['更新工单',][val]
 }
-// 是否跟进人
+// 是否坐席所属人
 function isBelong(val) {
     return ['外呼',][val]
 }
