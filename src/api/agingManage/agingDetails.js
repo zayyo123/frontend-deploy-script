@@ -8,3 +8,12 @@ export function agingDetailList(query) {
         params: query
     })
 }
+
+// 根据案件id及搜索条件查看详情
+export function agingDetailById(query) {
+    return request({
+        url: '/collection/selectTimeManage',
+        method: 'get',
+        params: query
+    })
+}

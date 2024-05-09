@@ -103,11 +103,12 @@ function getFollowOption() {
     })
 }
 function handleQuery() {
+    queryParams.value.pageNum = 1
     getList()
 }
-onActivated(()=>{
-    getList()
-})
+watch(() => route.query.caseId, () => {
+    resetQuery()
+}, { immediate: true, deep: true })
 </script>
 <style lang="scss" scoped>
 .input-list {

@@ -1,8 +1,8 @@
 <template>
-    <el-drawer v-model="open" append-to-body @before-close="cancel" lock-scroll title="诉讼时效" size="55vw">
+    <el-drawer v-model="open" @before-close="cancel" append-to-body lock-scroll title="诉讼时效" size="55vw">
         <div class="form-content">
             <el-form :model="queryParams" inline label-width="90px">
-                <el-form-item label="日期" prop="">
+                <el-form-item label="日期" prop="createTime">
                     <el-date-picker v-model="queryParams.date" placeholder="请选择日期" value-format="YYYY-MM-DD"
                         type="date" />
                 </el-form-item>
@@ -24,19 +24,40 @@
                     size="large" :key="index">
                     <div class="timeline-content">
                         <div class="title">
-                            <span>{{ item.date }}</span>
-                            <el-button type="info" link icon="ArrowUpBold"></el-button>
+                            <span>{{ item.time }}</span>
+                            <el-button type="text" class="arrow-btn"
+                                :icon="item.isShow ? 'ArrowUpBold' : 'ArrowDownBold'"
+                                @click="handleShow(item)"></el-button>
                         </div>
-                        <div class="content-list">
-                            <div class="content-item">
+                        <div class="content-list" v-if="item.isShow">
+                            <div class="content-item" v-for="item2 in item.children" :key="item2.id">
                                 <div class="top">
-                                    <el-tag effect="dark">催记</el-tag>
-                                    <span class="mr20 ml10">2023-09-23 12:10:34</span>|
-                                    <span class="mr20 ml20">联系人：<i>曾某某</i></span>
-                                    <span>催收员：<i>曾某某</i></span>
+                                    <el-tag effect="dark">{{ item2.contactInformation }}</el-tag>
+                                    <span class="ml10">{{ item2.createTime }}</span>|
+                                    <span class="ml20" v-if="isLiaison(item2.contactInformation)">联系人：
+                                        <i> {{ item2.liaison }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isProposer(item2.contactInformation)">申请人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isInitiator(item2.contactInformation)">发起人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isOperator(item2.contactInformation)">操作人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isRegistrant(item2.contactInformation)">登记人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isCreator(item2.contactInformation)">创建人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="ml20" v-if="isFollow(item2.contactInformation)">跟进人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
                                 </div>
                                 <div class="bottom mt20">
-                                    内容：<i>234567543245</i>
+                                    内容：<i>{{ item2.contactStateContent }}</i>
                                 </div>
                             </div>
 
@@ -52,121 +73,122 @@
     </el-drawer>
 </template>
 <script setup>
-import { followOptionApi } from '@/api/option';
+import { agingDetailById } from '@/api/agingManage/agingDetails'
+import { followOptionApi } from '@/api/option'
+const { proxy } = getCurrentInstance()
 const open = ref(false)
+const route = useRoute()
 const data = reactive({
     queryParams: {
         pageNum: 1,
         pageSize: 10,
-        date: undefined,
-        contactInformation: undefined,
+        caseId: route.params.caseId,
+        createTime: undefined,
+        contactInformation: undefined
     }
 })
+const total = ref(0)
+const dataList = ref([])
 const followOption = ref([])
-const total = ref(1)
-const dataList = [
-    {
-        timestamp: '2018-04-12 20:46',
-        date: '2018年04月',
-        type: 'primary',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-    {
-        content: 'Custom color',
-        timestamp: '2018-04-03 20:46',
-        date: '2019年04月',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-    {
-        content: 'Custom size',
-        timestamp: '2018-04-03 20:46',
-        date: '2013年04月',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-    {
-        content: 'Custom hollow',
-        timestamp: '2018-04-03 20:46',
-        date: '2017年04月',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-    {
-        content: 'Default node',
-        timestamp: '2018-04-03 20:46',
-        date: '2019年04月',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-    {
-        content: 'Default node',
-        timestamp: '2018-04-03 20:46',
-        date: '2019年04月',
-        children: [
-            {
-                title: '2323',
-                content: 'Custom icon',
-                time: '2018-04-12 20:46'
-            }
-        ]
-    },
-]
 const { queryParams } = toRefs(data)
-
+getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    agingDetailById(reqForm).then(res => {
+        if (res.code == 200) {
+            dataList.value = handleData(res.rows)
+            total.value = res.total
+        }
+    })
+}
+
+// 处理显示与隐藏
+function handleShow(row) {
+    dataList.value = dataList.value.map(item => {
+        if (row.key == item.key) {
+            item.isShow = !item.isShow
+        }
+        return item
+    })
 }
 
 // 搜索
 function handleQuery() {
-
+    queryParams.value.pageNum = 1
+    getList()
 }
 // 重置
 function resetQuery() {
-
+    proxy.resetForm('queryForm')
+    getList()
 }
 function openDialog() {
     open.value = true
     resetQuery()
     getList()
 }
+getOption()
+function getOption() {
+    followOptionApi().then(res => {
+        followOption.value = res.data
+    })
+}
+
+function handleData(data) {
+    const obj = {}
+    const set = new Set()
+    data.forEach(item => {
+        const timeArr = item.createTime.split('-')
+        const time = `${timeArr[0]}年${timeArr[1]}月`
+        if (set.has(time)) {
+            obj[time].push(item)
+        } else {
+            obj[time] = [item]
+            set.add(time)
+        }
+    });
+    const newArr = []
+    for (const key in obj) {
+        if (Object.hasOwnProperty.call(obj, key)) {
+            newArr.push({ isShow: true, time: key, children: obj[key], key: +new Date() + Math.random() })
+        }
+    }
+    return newArr
+}
 
 // 关闭
 function cancel() {
     open.value = false
 }
-getFollowOption()
-function getFollowOption() {
-    followOptionApi().then(res => {
-        followOption.value = res.data
-    })
+
+// 是否联系人
+function isLiaison(val) {
+    return ['做催记', '外呼', '发短信', '申请回款', '申请减免', '申请停催', '停催', '申请外访', '外访记录', '申请分期', '申请资料', '诉讼', '工单', '更新工单'].includes(val)
+}
+// 是否申请人
+function isProposer(val) {
+    return ['申请减免', '申请留案', '申请退案', '申请协催', '申请外访', '申请分期', '申请资料',][val]
+}
+
+// 是否发起人
+function isInitiator(val) {
+    return ['工单',][val]
+}
+// 是否操作人
+function isOperator(val) {
+    return ['退案', '申请停催', '停催', '诉讼', '回收案件', '留案', '申请留案'][val]
+}
+// 是否登记人
+function isRegistrant(val) {
+    return ['申请回款', '做催记'][val]
+}
+// 是否创建人
+function isCreator(val) {
+    return ['发短信',][val]
+}
+// 是否跟进人
+function isFollow(val) {
+    return ['更新工单',][val]
 }
 defineExpose({ openDialog })
 </script>
@@ -190,6 +212,7 @@ defineExpose({ openDialog })
             font-size: 14px;
             font-weight: bold;
             color: #333333;
+            line-height: 32px;
             justify-content: space-between;
         }
 
@@ -220,5 +243,13 @@ defineExpose({ openDialog })
 .el-timeline-item__node {
     top: 50% !important;
     transform: translateY(-50%) !important;
+}
+
+.el-timeline-item {
+    padding-bottom: 0;
+}
+
+.arrow-btn.el-button--text {
+    color: #333 !important;
 }
 </style>
