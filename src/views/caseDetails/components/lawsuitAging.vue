@@ -57,7 +57,7 @@
                                     </span>
                                 </div>
                                 <div class="bottom mt20">
-                                    内容：<i>{{ item2.contactStateContent }}</i>
+                                    {{ isApply(item2.contactInformation) }}：<i>{{ item2.contactStateContent }}</i>
                                 </div>
                             </div>
 
@@ -159,6 +159,11 @@ function handleData(data) {
 // 关闭
 function cancel() {
     open.value = false
+}
+
+// 是否申请
+function isApply(val) {
+    return val.includes('申请') ? '申请内容' : '内容'
 }
 
 // 是否联系人

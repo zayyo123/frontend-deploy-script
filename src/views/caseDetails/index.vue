@@ -109,12 +109,12 @@
         </div>
       </template>
     </el-dialog>
-    <lawsuitAging ref="lawsuitAgingRef" />
-    <fixedBtn>
+    <!-- <lawsuitAging ref="lawsuitAgingRef" /> -->
+    <!-- <fixedBtn>
       <div class="fixed-operation-btn">
         <el-button type="primary" @click="openLawsuit">诉讼时效</el-button>
       </div>
-    </fixedBtn>
+    </fixedBtn> -->
   </div>
 </template>
 
