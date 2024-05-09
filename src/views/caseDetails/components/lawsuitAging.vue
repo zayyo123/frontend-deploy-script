@@ -55,6 +55,9 @@
                                     <span class="ml20" v-if="isFollow(item2.contactInformation)">跟进人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
+                                    <span class="ml20" v-if="isBelong(item2.contactInformation)">坐席所属人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
                                 </div>
                                 <div class="bottom mt20">
                                     {{ isApply(item2.contactInformation) }}：<i>{{ item2.contactStateContent }}</i>
@@ -194,6 +197,10 @@ function isCreator(val) {
 // 是否跟进人
 function isFollow(val) {
     return ['更新工单',][val]
+}
+// 是否跟进人
+function isBelong(val) {
+    return ['外呼',][val]
 }
 defineExpose({ openDialog })
 </script>
