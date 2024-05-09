@@ -16,8 +16,8 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item prop="customValue" v-if="form.duration == 'custom'">
-                    <el-input :disabled="form.state == 1" v-model="form.customValue" @blur="handleSubmit" placeholder="请输入有效期"
-                        style="width:240px;" />&nbsp;&nbsp;h有效期
+                    <el-input :disabled="form.state == 1" v-model="form.customValue" @blur="handleSubmit"
+                        placeholder="请输入有效期" style="width:240px;" />&nbsp;&nbsp;h有效期
                 </el-form-item>
             </el-form>
         </div>
@@ -34,10 +34,10 @@ const data = reactive({
 const loading = ref(false)
 const { form } = toRefs(data)
 const validityOption = ref([
-    { code: '3', info: '3h有效期' },
-    { code: '6', info: '6h有效期' },
-    { code: '12', info: '12h有效期' },
-    { code: '24', info: '24h有效期' },
+    { code: 3, info: '3h有效期' },
+    { code: 6, info: '6h有效期' },
+    { code: 12, info: '12h有效期' },
+    { code: 24, info: '24h有效期' },
     { code: 'custom', info: '自定义有效期' },
 ])
 // 获取数据
@@ -47,7 +47,12 @@ function getData() {
         const { duration } = res.data
         form.value = res.data
         if (duration) {
-            form.value.duration = ['3', '4', '12', '24'].includes(duration) ? duration : 'custom'
+            if ([3, 6, 12, 24,].includes(duration)) {
+                form.value.duration = duration
+            } else {
+                form.value.customValue = duration
+                form.value.duration = 'custom'
+            }
         }
     })
 }
