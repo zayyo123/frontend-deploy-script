@@ -200,7 +200,7 @@ function isFollow(val) {
 }
 // 是否坐席所属人
 function isBelong(val) {
-    return ['外呼',][val]
+    return ['外呼'].includes(val)
 }
 defineExpose({ openDialog })
 </script>
