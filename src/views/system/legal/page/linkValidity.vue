@@ -5,7 +5,7 @@
             <el-switch class="myswitch ml20" v-model="form.state" active-color="#2ECC71" :loading="loading"
                 :active-value="0" :inactive-value="1" active-text="开" inactive-text="关" @change="handleChangeSwitch" />
         </div>
-        <div class="date-range">
+        <div class="date-range" v-if="form.state == 0">
             <el-form :model="form">
                 <el-form-item prop="duration">
                     <el-radio-group :disabled="form.state == 1" v-model="form.duration" @change="handleSubmit"
