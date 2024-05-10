@@ -93,6 +93,7 @@ function resetQuery() {
         contactInformation: undefined,
         contactTime: undefined,
         createBy: undefined,
+        caseId: route.query.caseId
     }
     getList()
 }
