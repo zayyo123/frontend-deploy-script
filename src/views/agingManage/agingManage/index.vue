@@ -9,7 +9,7 @@
             </el-form-item>
             <el-form-item prop="transferor" label="转让方">
                 <el-select v-model="queryParams.transferor" collapse-tags collapse-tags-tooltip multiple
-                    placeholder="请输入或选择资产批次号" clearable filterable :reserve-keyword="false" style="width: 260px">
+                    placeholder="请输入或选择转让方" clearable filterable :reserve-keyword="false" style="width: 260px">
                     <el-option v-for="item in ownerOption" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
@@ -228,6 +228,11 @@ function getCount() {
             reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
             delete reqForm.pageNum
             delete reqForm.pageSize
+            for (const key in reqForm) {
+                if (isArray(reqForm[key])) {
+                    reqForm[key] = reqForm[key].join(',')
+                }
+            }
         } else {
             reqForm.strCaseId = selectedArr.value.map(item => item.caseId).join(',')
         }
@@ -254,6 +259,11 @@ function handleDownload() {
     if (allQuery.value) {
         reqForm = JSON.parse(JSON.stringify(queryParams.value))
         reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
+        for (const key in reqForm) {
+        if (isArray(reqForm[key])) {
+            reqForm[key] = reqForm[key].join(',')
+        }
+    }
     }
     if (selectedArr.value.length > 0) {
         reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')

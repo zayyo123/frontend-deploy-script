@@ -69,7 +69,7 @@ const { followOption } = toRefs(option)
 getList()
 function getList() {
     loading.value = true
-    const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
+    const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
     reqForm.contactInformation = reqForm.contactInformation ? String(reqForm.contactInformation) : ''
     agingDetailList(reqForm).then(res => {
         if (res.code == 200) {
@@ -81,7 +81,10 @@ function getList() {
 
 // 导出
 function handleDownload() {
-    const reqForm = {}
+    const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
+    reqForm.contactInformation = reqForm.contactInformation ? String(reqForm.contactInformation) : ''
+    delete reqForm.pageNum
+    delete reqForm.pageSize
     proxy.downloadforjson('/caseManage/time/exportTimeDetail', reqForm, `时效详情列表_${+new Date()}.xlsx`)
 }
 function resetQuery() {
