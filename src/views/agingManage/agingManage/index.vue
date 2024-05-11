@@ -23,22 +23,26 @@
             </el-form-item>
             <el-form-item prop="residueTime" label="剩余时效">
                 <div class="input-list">
-                    <el-input v-model="queryParams.residueTime1" placeholder="请输入(天)" class="input-item" />
+                    <el-input v-model="queryParams.residueTime1" onkeyup="value=value.replace(/[^0-9]/g, '')"
+                        oninput="value=value.replace(/[^0-9]/g, '')" placeholder="请输入(天)" class="input-item" />
                     <span class="transverse-line">-</span>
-                    <el-input v-model="queryParams.residueTime2" placeholder="请输入(天)" class="input-item" />
+                    <el-input v-model="queryParams.residueTime2" onkeyup="value=value.replace(/[^0-9]/g, '')"
+                        oninput="value=value.replace(/[^0-9]/g, '')" placeholder="请输入(天)" class="input-item" />
                 </div>
             </el-form-item>
             <el-form-item prop="remainingDue" label="剩余总额">
                 <div class="input-list">
-                    <el-input v-model="queryParams.remainingDue1" placeholder="请输入(金额)" class="input-item" />
+                    <el-input v-model="queryParams.remainingDue1" onkeyup="value=value.replace(/[^0-9]/g, '')"
+                        placeholder="请输入(金额)" class="input-item" />
                     <span class="transverse-line">-</span>
-                    <el-input v-model="queryParams.remainingDue2" placeholder="请输入(金额)" class="input-item" />
+                    <el-input v-model="queryParams.remainingDue2" oninput="value=value.replace(/[^0-9]/g, '')"
+                        placeholder="请输入(金额)" class="input-item" />
                 </div>
             </el-form-item>
-            <el-form-item prop="contactInformation" label="最近联系方式">
-                <el-input v-model="queryParams.contactInformation" style="width:260px" placeholder="请输入最近联系方式" />
+            <el-form-item prop="contactInformation" label="跟进方式">
+                <el-input v-model="queryParams.contactInformation" style="width:260px" placeholder="请输入跟进方式" />
             </el-form-item>
-            <el-form-item prop="lastContactTime" label="最近联系时间">
+            <el-form-item prop="lastContactTime" label="跟进时间">
                 <el-date-picker v-model="queryParams.lastContactTime" value-format="YYYY-MM-DD" type="daterange"
                     clearable unlink-panels range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间"
                     style="width: 260px" />
