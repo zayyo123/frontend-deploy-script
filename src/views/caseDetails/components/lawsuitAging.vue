@@ -33,29 +33,29 @@
                             <div class="content-item" v-for="item2 in item.children" :key="item2.id">
                                 <div class="top">
                                     <el-tag effect="dark">{{ item2.contactInformation }}</el-tag>
-                                    <span class="ml10">{{ item2.createTime }}</span>|
-                                    <span class="ml20" v-if="isLiaison(item2.contactInformation)">联系人：
+                                    <span class="ml10">{{ item2.createTime }}</span>&nbsp;&nbsp;|&nbsp;&nbsp;
+                                    <span class="mr20" v-if="isLiaison(item2.contactInformation)">联系人：
                                         <i> {{ item2.liaison }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isProposer(item2.contactInformation)">申请人：
+                                    <span class="mr20" v-if="isProposer(item2.contactInformation)">申请人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isInitiator(item2.contactInformation)">发起人：
+                                    <span class="mr20" v-if="isInitiator(item2.contactInformation)">发起人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isOperator(item2.contactInformation)">操作人：
+                                    <span class="mr20" v-if="isOperator(item2.contactInformation)">操作人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isRegistrant(item2.contactInformation)">登记人：
+                                    <span class="mr20" v-if="isRegistrant(item2.contactInformation)">登记人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isCreator(item2.contactInformation)">创建人：
+                                    <span class="mr20" v-if="isCreator(item2.contactInformation)">创建人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isFollow(item2.contactInformation)">跟进人：
+                                    <span class="mr20" v-if="isFollow(item2.contactInformation)">跟进人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
-                                    <span class="ml20" v-if="isBelong(item2.contactInformation)">坐席所属人：
+                                    <span class="mr20" v-if="isBelong(item2.contactInformation)">坐席所属人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
                                 </div>
@@ -189,7 +189,7 @@ function isOperator(val) {
 }
 // 是否登记人
 function isRegistrant(val) {
-    return ['申请回款', '做催记'].includes(val)
+    return ['申请回款', '做催记','回款登记'].includes(val)
 }
 // 是否创建人
 function isCreator(val) {
