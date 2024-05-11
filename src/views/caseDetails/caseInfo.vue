@@ -74,7 +74,7 @@ import accountInfo from './tableCom/accountInfo';
 import repaymentPlan from './tableCom/repaymentPlan';
 import coobligationInfo from './tableCom/coobligationInfo';
 const { proxy } = getCurrentInstance();
-
+const route = useRoute()
 const props = defineProps({
   caseId: {
     //案件ID
