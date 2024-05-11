@@ -19,7 +19,7 @@
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
+        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
@@ -35,14 +35,15 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
-        <template #default="scope">
-          <router-link class="text-primary" v-if="scope.row.button == 0"
-            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
-          <span v-else>{{ scope.row.caseId }}</span>
+        <template #default="{ row }">
+          <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
+          <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="170" v-if="columns[1].visible" />
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="100" v-if="columns[18].visible" />
+      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="170"
+        v-if="columns[1].visible" />
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="100"
+        v-if="columns[18].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[2].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
@@ -60,8 +61,8 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" v-if="columns[6].visible" />
-      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="170" prop="entrustingCaseBatchNum"
-        v-if="columns[7].visible" />
+      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="170"
+        prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
         v-if="columns[9].visible" />
@@ -78,9 +79,8 @@
           {{ numFilter(row.repaymentMonthly || 0) }}
         </template>
       </el-table-column>
-
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" :formatter="approveStartChange"
-        v-if="columns[15].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+        :formatter="approveStartChange" v-if="columns[15].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[17].visible">
@@ -103,9 +103,9 @@
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
           <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stagePass'])
-            " type="primary" link :disabled="loading|| row.authority == 0" @click="handle(1, row)">通过</el-button>
+          " type="primary" link :disabled="loading || row.authority == 0" @click="handle(1, row)">通过</el-button>
           <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stageNotpass'])
-            " type="primary" link :disabled="loading|| row.authority == 0" @click="handle(0, row)">不通过</el-button>
+          " type="primary" link :disabled="loading || row.authority == 0" @click="handle(0, row)">不通过</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -143,7 +143,7 @@ import {
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
-
+const router = useRouter()
 const props = defineProps({
   total: {
     type: Number,
@@ -234,7 +234,12 @@ function resetIds() {
   ids.value = [];
   selectedArr.value = []
 }
-
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;

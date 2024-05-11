@@ -87,34 +87,34 @@
       <el-tab-pane label="全部" name="全部"></el-tab-pane>
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange" @sort-change="sortChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange"
+      @sort-change="sortChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible"></el-table-column>
-      <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay" :formatter="allocationWayFor"
-        v-if="columns[1].visible" />
+      <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
+      <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay"
+        :formatter="allocationWayFor" v-if="columns[1].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="110"
-        v-if="columns[2].visible" /> 
-      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="110" sortable="caseQuantity"
-        v-if="columns[3].visible" >
+        v-if="columns[2].visible" />
+      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="110"
+        sortable="caseQuantity" v-if="columns[3].visible">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
-        <template #default="scope">
-          <span>{{ scope.row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(scope.row.totalJointDebNum) }}</span>
+        <template #default="{ row }">
+          <span>{{ row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(row.totalJointDebNum) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="110" sortable="totalAmount"
-        v-if="columns[5].visible" >
+      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="110"
+        sortable="totalAmount" v-if="columns[5].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
-        row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'"
-        v-if="columns[6].visible" />
+        row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[6].visible" />
       <el-table-column label="公司类型" align="center" key="category" prop="category" v-if="columns[7].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[8].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[9].visible" />
@@ -144,31 +144,33 @@
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
         v-if="columns[16].visible">
-        <template #default="scope">
-          <el-tooltip v-if="scope.row.allocationUpshot == 1 || scope.row.allocationUpshot == 2" effect="dark"
-            content="点击下载失败数据及原因" placement="top-start">
-            <el-button type="primary" link @click="downFail(scope.row.failFileUrl)">
-              {{ allocationUpshotFor(scope.row.allocationUpshot) }}
+        <template #default="{ row }">
+          <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark" content="点击下载失败数据及原因"
+            placement="top-start">
+            <el-button type="primary" link @click="downFail(row.failFileUrl)">
+              {{ allocationUpshotFor(row.allocationUpshot) }}
             </el-button>
           </el-tooltip>
           <span v-else>
-            {{ allocationUpshotFor(scope.row.allocationUpshot) }}
+            {{ allocationUpshotFor(row.allocationUpshot) }}
           </span>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
-          <el-button :loading="loading" type="primary" @click="handle(1, row)" link :disabled="loading || row.authority == 0"
-            v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass'])  && row.allocationUpshot !== 1">通过</el-button>
-          <el-button :loading="loading" type="primary" @click="handle(0, row)" link :disabled="loading || row.authority == 0"
+          <el-button :loading="loading" type="primary" @click="handle(1, row)" link
+            :disabled="loading || row.authority == 0"
+            v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
+          <el-button :loading="loading" type="primary" @click="handle(0, row)" link
+            :disabled="loading || row.authority == 0"
             v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
           <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
             v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 审核不通过 -->
     <el-dialog title="审核不通过" v-model="open" width="600px" :before-close="cancel" append-to-body>
@@ -355,8 +357,8 @@ function resetQuery() {
   };
   ids.value = [];
   selectedArr.va
-//重置
-lue = []
+  //重置
+  lue = []
   handleQuery();
 }
 

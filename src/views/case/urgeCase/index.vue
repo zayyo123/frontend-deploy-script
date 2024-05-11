@@ -1,193 +1,78 @@
 <template>
   <div class="app-container">
-    <el-form
-      class="form-content h-auto"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="102px"
-    >
+    <el-form class="form-content h-auto" :model="queryParams" ref="queryRef" :inline="true" label-width="102px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input
-          v-model="queryParams.caseId"
-          placeholder="请输入案件ID"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
-        <el-input
-          v-model="queryParams.clientName"
-          placeholder="请输入姓名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="身份证号码" prop="clientIdcard">
-        <el-input
-          v-model="queryParams.clientIdcard"
-          placeholder="请输入身份证号码"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入身份证号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="催收机构" prop="cname">
-        <el-select
-          v-model="queryParams.cname"
-          placeholder="请选择催收机构"
-          clearable
-          filterable
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in nameOfAgencyOption"
-            :key="item.cname"
-            :value="item.cname"
-            :label="item.cname"
-          />
+        <el-select v-model="queryParams.cname" placeholder="请选择催收机构" clearable filterable style="width: 240px">
+          <el-option v-for="item in nameOfAgencyOption" :key="item.cname" :value="item.cname" :label="item.cname" />
         </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="mt10 mb10">
-      <el-button
-        type="primary"
-        :disabled="ids.length == 0"
-        v-if="checkPermi(['case:lawsuitCase:export'])"
-        plain
-        @click="handleDownload()"
-        >导出</el-button
-      >
+      <el-button type="primary" :disabled="ids.length == 0" v-if="checkPermi(['case:lawsuitCase:export'])" plain
+        @click="handleDownload()">导出</el-button>
     </div>
     <el-tabs v-model="activeTab" @tab-change="tabChange">
-      <el-tab-pane
-        v-for="(item, index) in urgeStageList"
-        :key="index"
-        :label="`${item.code}(${item?.info >= 0 ? item.info : ''})`"
-        :name="item.code"
-      />
+      <el-tab-pane v-for="(item, index) in urgeStageList" :key="index"
+        :label="`${item.code}(${item?.info >= 0 ? item.info : ''})`" :name="item.code" />
     </el-tabs>
     <div class="total-money mb10">
       <span class="mr10 initial-follow-up">{{ stageName || "" }}：</span>
-      <span>案件数量:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.caseCount }}</span>
-      <span>初始债权总额:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.entrustMoney }}</span>
-      <span>初始债权本金:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.residualPrincipal }}</span>
-      <span>回款金额:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.totalRepaymentMoney }}</span>
-      <span>剩余债权本金:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.syYhPrincipal }}</span>
-      <span>剩余债权总额:</span
-      ><span class="ml10 mr10 num-color">{{ caseObj.remainingDue }}</span>
+      <span>案件数量:</span><span class="ml10 mr10 num-color">{{ caseObj.caseCount }}</span>
+      <span>初始债权总额:</span><span class="ml10 mr10 num-color">{{ caseObj.entrustMoney }}</span>
+      <span>初始债权本金:</span><span class="ml10 mr10 num-color">{{ caseObj.residualPrincipal }}</span>
+      <span>回款金额:</span><span class="ml10 mr10 num-color">{{ caseObj.totalRepaymentMoney }}</span>
+      <span>剩余债权本金:</span><span class="ml10 mr10 num-color">{{ caseObj.syYhPrincipal }}</span>
+      <span>剩余债权总额:</span><span class="ml10 mr10 num-color">{{ caseObj.remainingDue }}</span>
     </div>
-    <el-table
-      v-loading="loading"
-      class="mb10 mt10"
-      ref="multipleTableRef"
-      :data="caseList"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        width="50"
-        align="center"
-      />
-      <el-table-column
-        label="案件ID"
-        align="center"
-        key="caseId"
-        prop="caseId"
-        :width="getWidth('caseId', caseList)"
-      >
-        <template #default="scope">
+    <el-table v-loading="loading" class="mb10 mt10" ref="multipleTableRef" :data="caseList"
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="getWidth('caseId', caseList)">
+        <template #default="{row}">
           <div class="df-center">
-            <router-link
-              class="text-primary"
-              :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`"
-            >
-              {{ scope.row.caseId }}</router-link
-            >
-            <caseLabel
-              class="ml5"
-              v-if="scope.row.labelAsset"
-              :code="scope.row.labelAsset"
-            />
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
-      <el-table-column
-        label="跟进状态"
-        align="center"
-        key="followUpState"
-        prop="followUpState"
-      />
+      <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState" />
       <el-table-column label="催收状态" align="center" key="urgeState" prop="urgeState" />
-      <el-table-column
-        label="姓名"
-        align="center"
-        key="clientName"
-        prop="clientName"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        show-overflow-tooltip
-        label="诉讼阶段"
-        align="center"
-        key="urgeStage"
-        prop="urgeStage"
-        width="110px"
-      />
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip />
+      <el-table-column show-overflow-tooltip label="诉讼阶段" align="center" key="urgeStage" prop="urgeStage"
+        width="110px" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" />
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="180px"
-      />
-      <el-table-column
-        label="初始债权总额"
-        align="center"
-        key="entrustMoney"
-        prop="entrustMoney"
-        width="110px"
-      >
+      <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="180px" />
+      <el-table-column label="初始债权总额" align="center" key="entrustMoney" prop="entrustMoney" width="110px">
         <template #default="scope">
           <span>{{
             scope.row.entrustMoney ? proxy.setNumberToFixed(scope.row.entrustMoney) : `--`
           }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="剩余债权总额"
-        align="center"
-        key="remainingDue"
-        prop="remainingDue"
-        width="110px"
-      >
+      <el-table-column label="剩余债权总额" align="center" key="remainingDue" prop="remainingDue" width="110px">
         <template #default="scope">
           <span>{{
             scope.row.remainingDue ? proxy.setNumberToFixed(scope.row.remainingDue) : `--`
           }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="回款金额"
-        align="center"
-        key="totalRepaymentMoney"
-        prop="totalRepaymentMoney"
-      >
+      <el-table-column label="回款金额" align="center" key="totalRepaymentMoney" prop="totalRepaymentMoney">
         <template #default="scope">
           <span>{{
             scope.row.totalRepaymentMoney
@@ -196,48 +81,15 @@
           }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        show-overflow-tooltip
-        label="回款率"
-        align="center"
-        key="collectionRate"
-        prop="collectionRate"
-      />
-      <el-table-column
-        show-overflow-tooltip
-        label="机构"
-        align="center"
-        key="createName"
-        prop="createName"
-      />
-       <el-table-column
-        show-overflow-tooltip
-        label="催收员"
-        align="center"
-        key="odvName"
-        prop="odvName"
-      />
-       <el-table-column
-        label="跟进次数"
-        align="center"
-        key="followCount"
-        prop="followCount"
-      />
-      <el-table-column
-        label="最近一次跟进时间"
-        align="center"
-        key="latestFollowUpTime"
-        prop="latestFollowUpTime"
-        width="160px"
-      />
+      <el-table-column show-overflow-tooltip label="回款率" align="center" key="collectionRate" prop="collectionRate" />
+      <el-table-column show-overflow-tooltip label="机构" align="center" key="createName" prop="createName" />
+      <el-table-column show-overflow-tooltip label="催收员" align="center" key="odvName" prop="odvName" />
+      <el-table-column label="跟进次数" align="center" key="followCount" prop="followCount" />
+      <el-table-column label="最近一次跟进时间" align="center" key="latestFollowUpTime" prop="latestFollowUpTime"
+        width="160px" />
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -250,6 +102,7 @@ import {
   getStatisticsTotal,
   selectInstitutionOption,
 } from "@/api/case/urgeCase";
+const router = useRouter()
 const { proxy } = getCurrentInstance();
 //请求参数
 const caseObj = ref({
@@ -302,6 +155,12 @@ function getList() {
     });
 }
 getList();
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //动态设置宽度
 function getWidth(key, list) {
   //获取指定列

@@ -113,10 +113,9 @@
       <el-table-column label="资产包名称" align="center" width="140" key="packageName" prop="packageName"
         v-if="columns[0].visible" />
       <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[1].visible">
-        <template #default="scope">
-          <router-link class="text-primary" v-if="scope.row.button == 0"
-            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
-          <span v-else>{{ scope.row.caseId }}</span>
+        <template #default="{row}">
+          <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
+          <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
       <el-table-column label="UID" align="center" width="140" key="uid" prop="uid" v-if="columns[2].visible" />
@@ -295,6 +294,7 @@ import { checkPermi } from "@/utils/permission";
 import { numFilter, blobToOriginalData } from "@/utils/common";
 import { nextTick, ref } from "vue";
 const emit = defineEmits();
+const router = useRouter()
 const { proxy } = getCurrentInstance();
 const queryParams = ref({
   pageNum: 1,
@@ -458,6 +458,12 @@ function getList() {
 }
 getList();
 
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选

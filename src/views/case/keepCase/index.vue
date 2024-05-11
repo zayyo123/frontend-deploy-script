@@ -1,138 +1,46 @@
 <template>
   <div class="app-container">
-    <el-form
-      class="form-content h-auto"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="102px"
-    >
+    <el-form class="form-content h-auto" :model="queryParams" ref="queryRef" :inline="true" label-width="102px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input
-          v-model="queryParams.caseId"
-          placeholder="请输入案件ID"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="调诉阶段" prop="mediateStage">
-        <el-select
-          v-model="queryParams.mediateStage"
-          placeholder="请选择调诉阶段"
-          clearable
-          filterable
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in mediateStageList"
-            :key="item.code"
-            :value="item.code"
-            :label="item.value"
-          />
+        <el-select v-model="queryParams.mediateStage" placeholder="请选择调诉阶段" clearable filterable style="width: 240px">
+          <el-option v-for="item in mediateStageList" :key="item.code" :value="item.code" :label="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="保全阶段" prop="saveStage">
-        <el-select
-          v-model="queryParams.saveStage"
-          placeholder="请选择保全阶段"
-          clearable
-          filterable
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in saveStageList"
-            :key="item.code"
-            :value="item.code"
-            :label="item.value"
-          />
+        <el-select v-model="queryParams.saveStage" placeholder="请选择保全阶段" clearable filterable style="width: 240px">
+          <el-option v-for="item in saveStageList" :key="item.code" :value="item.code" :label="item.value" />
         </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="mt10 mb10">
-      <el-button
-        type="primary"
-        :disabled="ids.length == 0"
-        plain
-        @click="download()"
-        >批量导出</el-button
-      >
+      <el-button type="primary" :disabled="ids.length == 0" plain @click="download()">批量导出</el-button>
     </div>
-    <el-table
-      v-loading="loading"
-      class="mb10 mt10"
-      ref="multipleTableRef"
-      :data="caseList"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        width="50"
-        align="center"
-      />
-      <el-table-column
-        label="案件ID"
-        align="center"
-        key="caseId"
-        prop="caseId"
-        :width="getWidth('caseId', caseList)"
-      >
-        <template #default="scope">
+    <el-table v-loading="loading" class="mb10 mt10" ref="multipleTableRef" :data="caseList"
+      @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="getWidth('caseId', caseList)">
+        <template #default="{ row }">
           <div class="df-center">
-            <router-link
-              class="text-primary"
-              :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`"
-            >
-              {{ scope.row.caseId }}</router-link
-            >
-            <caseLabel
-              class="ml5"
-              v-if="scope.row.labelAsset"
-              :code="scope.row.labelAsset"
-            />
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
-      <el-table-column
-        label="案件状态"
-        align="center"
-        key="caseStatus"
-        prop="caseStatus"
-      />
-      <el-table-column
-        label="借款人"
-        align="center"
-        key="clientName"
-        prop="clientName"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="调诉阶段"
-        align="center"
-        key="mediateStage"
-        prop="mediateStage"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="保全阶段"
-        align="center"
-        key="saveStage"
-        prop="saveStage"
-        show-overflow-tooltip
-      />
+      <el-table-column label="案件状态" align="center" key="caseStatus" prop="caseStatus" />
+      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip />
+      <el-table-column label="调诉阶段" align="center" key="mediateStage" prop="mediateStage" show-overflow-tooltip />
+      <el-table-column label="保全阶段" align="center" key="saveStage" prop="saveStage" show-overflow-tooltip />
       <el-table-column label="保全内容" prop="createTime" key="createTime" align="center">
         <template #default="scope">
-          <div
-            v-for="(item, index) in JSON?.parse(scope.row?.mediateContent)"
-            :key="index"
-          >
+          <div v-for="(item, index) in JSON?.parse(scope.row?.mediateContent)" :key="index">
             <div>
               <span>{{ item.fieldName }}:</span>
               <span class="ml10">{{ item[item.receiveParam] }}</span>
@@ -140,35 +48,13 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column
-        show-overflow-tooltip
-        label="机构"
-        align="center"
-        key="createName"
-        prop="createName"
-      />
-      <el-table-column
-        show-overflow-tooltip
-        label="最后一次操作人员"
-        align="center"
-        key="updateBy"
-        prop="updateBy"
-      />
-      <el-table-column
-        label="最近一次跟进时间"
-        align="center"
-        key="latestFollowUpTime"
-        prop="latestFollowUpTime"
-        width="160px"
-      />
+      <el-table-column show-overflow-tooltip label="机构" align="center" key="createName" prop="createName" />
+      <el-table-column show-overflow-tooltip label="最后一次操作人员" align="center" key="updateBy" prop="updateBy" />
+      <el-table-column label="最近一次跟进时间" align="center" key="latestFollowUpTime" prop="latestFollowUpTime"
+        width="160px" />
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -176,6 +62,7 @@
 import { checkPermi } from "@/utils/permission";
 import { getLawOption, getLawList } from "@/api/case/urgeCase";
 const { proxy } = getCurrentInstance();
+const router = useRouter()
 //表格数据
 const caseList = ref([]);
 const loading = ref(false);
@@ -216,6 +103,12 @@ function download() {
   );
 }
 
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //动态设置宽度
 function getWidth(key, list) {
   //获取指定列

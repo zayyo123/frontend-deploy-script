@@ -31,10 +31,10 @@
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange" >
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible" >
-        <template #default="scope">
-          <router-link class="text-primary" v-if="scope.row.button == 0" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`" >{{ scope.row.caseId }}</router-link >
-          <span v-else>{{ scope.row.caseId }}</span>
+      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
+        <template #default="{ row }">
+          <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
+          <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
       <el-table-column label="资产批次号" align="center" key="batchNum" prop="batchNum" min-width="170" v-if="columns[1].visible" />
@@ -110,7 +110,7 @@ import {
 } from "@/api/assets/caseApprove/back";
 
 import { checkPermi } from "@/utils/permission";
-
+const router = useRouter()
 const props = defineProps({
   total: {
     type: Number,
@@ -185,7 +185,12 @@ function checkedTypeChange(val) {
     queryParams.value.allQuery = false;
   }
 }
-
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //清除查询
 function resetIds(){
   ids.value = [];
@@ -202,8 +207,6 @@ function approveStartChange(row) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // ids.value = selection.map((item) => item.id);
-  // single.value = !(selection.length > 0);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {
@@ -212,8 +215,6 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 && selectedArr.value.length < caseList.value.length;
   }
 }
 

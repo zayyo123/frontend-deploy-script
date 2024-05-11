@@ -39,11 +39,10 @@
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="getWidth('caseId', caseList)">
-        <template #default="scope">
+        <template #default="{ row }">
           <div class="df-center">
-            <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">
-              {{ scope.row.caseId }}</router-link>
-            <caseLabel class="ml5" v-if="scope.row.labelAsset" :code="scope.row.labelAsset" />
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
@@ -84,6 +83,7 @@
 import { checkPermi } from "@/utils/permission";
 import { getLawOption, getLawList, getStageCount, getStatisticsTotal } from "@/api/case/case";
 const { proxy } = getCurrentInstance();
+const router = useRouter()
 //请求参数
 const caseObj = ref({
   caseNum: 0,
@@ -149,6 +149,13 @@ function getMaxLength(arr) {
     }
     return acc;
   }, 0);
+}
+
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
 }
 // 计算内容所占宽度
 function getTextWidth(str) {

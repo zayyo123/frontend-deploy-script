@@ -217,12 +217,10 @@
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible"
         :width="getWidth('caseId', caseList)">
-        <template #default="scope">
-          <div style="display: flex; align-items: center">
-            <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{
-              scope.row.caseId }}
-            </router-link>
-            <caseLabel class="ml5" v-if="scope.row.labelAsset" :code="scope.row.labelAsset" />
+        <template #default="{ row }">
+          <div class="df-center">
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
@@ -353,7 +351,7 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" v-if="columns[26].visible"
         width="100" />
       <el-table-column label="操作" width="100" fixed="right">
-        <template #default="scope">
+        <template #default="{ row }">
           <el-dropdown trigger="hover" @command="handlesCommand">
             <span class="el-dropdown-link">
               操作栏
@@ -364,18 +362,14 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item v-if="checkPermi(['case:manage:startworkorder'])"
-                  :command="{ data: scope.row, func: launchWork }">发起工单
+                  :command="{ data: row, func: launchWork }">发起工单
                 </el-dropdown-item>
                 <el-dropdown-item v-if="checkPermi(['case:manage:allocationHistory'])"
-                  :command="{ data: scope.row, func: openHistory }">分配历史
+                  :command="{ data: row, func: openHistory }">分配历史
                 </el-dropdown-item>
-                <el-dropdown-item v-if="
-                  scope.row.caseStateStr == '停催' &&
-                  checkPermi(['case:manage:recover'])
-                " :command="{
-                  data: { type: 4, row: scope.row },
-                  func: opendialog,
-                }">恢复案件
+                <el-dropdown-item v-if="row.caseStateStr == '停催' && checkPermi(['case:manage:recover'])"
+                  :command="{ data: { type: 4, row: row }, func: opendialog, }">
+                  恢复案件
                 </el-dropdown-item>
               </el-dropdown-menu>
             </template>
@@ -572,6 +566,13 @@ function getList() {
     .catch(() => {
       loading.value = false;
     });
+}
+
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
 }
 
 provide("getList", Function, true);

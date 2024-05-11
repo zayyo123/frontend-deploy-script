@@ -51,9 +51,8 @@
       <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
         <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
         <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
-          <template #default="scope">
-            <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{
-              scope.row.caseId }}</router-link>
+          <template #default="{row}">
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
           </template>
         </el-table-column>
         <el-table-column label="借据号" align="center" prop="contractNo" v-if="columns[1].visible" />
@@ -188,6 +187,12 @@ function handleBatchAssetsDialog() {
   });
 }
 
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;

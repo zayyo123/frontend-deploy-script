@@ -63,7 +63,7 @@
     </div>
     <!-- 档案资料 -->
     <fileData v-if="infotype == '档案资料'" />
-    <!-- <img class="status-img" src="@/assets/images/discontinuation.png" alt=""> -->
+    <img v-if="imgFor" class="status-img" :src="imgFor()" alt="">
   </div>
 </template>
 
@@ -213,7 +213,14 @@ const infoLoanList = ref([
   { code: "entrustingCaseDate", info: "委案日期", },
   { code: "returnCaseDate", info: "退案日期", }
 ])
-
+// 改变图片
+function imgFor() {
+  const imgObj = {
+    2: '@/assets/images/discontinuation.png',
+    6: '@/assets/images/settle.png'
+  }
+  return imgObj[route.query.caseState]
+}
 </script>
 
 <style lang="scss" scoped>

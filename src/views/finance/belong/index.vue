@@ -84,11 +84,8 @@
       <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[6].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType" v-if="columns[7].visible" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" width="120" v-if="columns[8].visible">
-        <template #default="scope">
-          <div style="display: flex; align-items: center;">
-            <router-link v-if="scope.row.caseId" class="text-primary"
-              :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
-          </div>
+        <template #default="{ row }">
+          <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="120"
@@ -170,7 +167,7 @@ import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
 
 const { proxy } = getCurrentInstance();
-
+const router = useRouter()
 const showSearch = ref(false);
 const loading = ref(false);
 const dataList = ref([]);
@@ -282,6 +279,12 @@ function removeBelong(row) {
     });
 }
 
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //解除关联
 function disassociate(row) {
   proxy.$modal

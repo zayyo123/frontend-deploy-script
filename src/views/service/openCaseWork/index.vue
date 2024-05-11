@@ -4,13 +4,12 @@
       :inline="true" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="UID" prop="uid">
         <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-                  @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')"
-                  @keyup.enter="handleQuery" />
+          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
@@ -107,11 +106,10 @@
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible"
         :width="getWidth('caseId', caseList)">
-        <template #default="scope">
-          <div style="display: flex; align-items: center;">
-            <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{
-              scope.row.caseId }}</router-link>
-            <caseLabel class="ml5" v-if="scope.row.labelAsset" :code="scope.row.labelAsset" />
+        <template #default="{row}">
+          <div class="df-center">
+            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
@@ -122,7 +120,8 @@
         v-if="columns[3].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
         :formatter="settlementStatusFor" v-if="columns[4].visible" />
-      <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr" v-if="columns[5].visible" />
+      <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr"
+        v-if="columns[5].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[6].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
@@ -137,8 +136,8 @@
         v-if="columns[11].visible" :show-overflow-tooltip="true" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[14].visible"
-        width="180">
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
+        v-if="columns[14].visible" width="180">
         <template #default="scope">
           <div>
             {{ scope.row.clientIdcard }}
@@ -237,7 +236,8 @@
         </template>
       </el-table-column>
       <el-table-column label="账期" align="center" key="accountPeriod" prop="accountPeriod" v-if="columns[21].visible" />
-      <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState" v-if="columns[22].visible" />
+      <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState"
+        v-if="columns[22].visible" />
       <el-table-column label="结清时间" align="center" key="clearDate" prop="clearDate" :width="180"
         v-if="columns[23].visible" />
       <el-table-column label="委案天数" align="center" key="commissionedDays" :width="100" prop="commissionedDays"
@@ -254,12 +254,12 @@
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 案件操作 -->
-    <handleDialog :checkedType="checkedType[0]" :caseIds="caseIds" :selected="selectedArr" :query="propData(queryParams)"
-      ref="handleDialogRef" @querylist="getList" />
+    <handleDialog :checkedType="checkedType[0]" :caseIds="caseIds" :selected="selectedArr"
+      :query="propData(queryParams)" ref="handleDialogRef" @querylist="getList" />
 
     <!-- 标签案件 -->
     <labelCaseVue ref="labelCaseRef" @getList="getList" />
@@ -271,7 +271,8 @@
     <history ref="historyRef" />
 
     <!-- 导出案件 -->
-    <exportDialog :query="propData(queryParams)" :caseIds="caseIds" :checkedType="checkedType[0]" ref="exportdialogRef" />
+    <exportDialog :query="propData(queryParams)" :caseIds="caseIds" :checkedType="checkedType[0]"
+      ref="exportdialogRef" />
 
     <!-- 模板分案 -->
     <tplDivision ref="tpldivisionRef" @querylist="getList" />
@@ -395,36 +396,35 @@ const settleState = ref("0");
 const activeTab = ref("全部");
 
 // 列显隐信息
-const columns = ref(
-  [
-    { "key": 0, "label": "案件ID", "visible": true },
-    { "key": 1, "label": "UID", "visible": true },
-    { "key": 2, "label": "借据号", "visible": true },
-    { "key": 3, "label": "分配状态", "visible": true },
-    { "key": 4, "label": "结清状态", "visible": true },
-    { "key": 5, "label": "是否分配到催收员", "visible": true },
-    { "key": 6, "label": "转让方", "visible": true },
-    { "key": 7, "label": "产品类型", "visible": true },
-    { "key": 8, "label": "批次号", "visible": true },
-    { "key": 9, "label": "资产包名称", "visible": true },
-    { "key": 10, "label": "委案批次号", "visible": true },
-    { "key": 11, "label": "机构名称", "visible": true },
-    { "key": 12, "label": "姓名", "visible": true },
-    { "key": 13, "label": "证件类型", "visible": true },
-    { "key": 14, "label": "证件号码【户籍地】", "visible": true },
-    { "key": 15, "label": "手机号码", "visible": true },
-    { "key": 16, "label": "债权总金额", "visible": true },
-    { "key": 17, "label": "债权本金", "visible": true },
-    { "key": 18, "label": "实际逾期天数", "visible": true },
-    { "key": 19, "label": "剩余应还债权金额", "visible": true },
-    { "key": 20, "label": "剩余债权本金", "visible": true },
-    { "key": 21, "label": "账期", "visible": true },
-    { "key": 22, "label": "跟进状态", "visible": true },
-    { "key": 23, "label": "结清时间", "visible": true },
-    { "key": 24, "label": "委案天数", "visible": true },
-    { "key": 25, "label": "委案日期", "visible": true },
-    { "key": 26, "label": "退案日期", "visible": true },
-  ]);
+const columns = ref([
+  { key: 0, label: "案件ID", visible: true },
+  { key: 1, label: "UID", visible: true },
+  { key: 2, label: "借据号", visible: true },
+  { key: 3, label: "分配状态", visible: true },
+  { key: 4, label: "结清状态", visible: true },
+  { key: 5, label: "是否分配到催收员", visible: true },
+  { key: 6, label: "转让方", visible: true },
+  { key: 7, label: "产品类型", visible: true },
+  { key: 8, label: "批次号", visible: true },
+  { key: 9, label: "资产包名称", visible: true },
+  { key: 10, label: "委案批次号", visible: true },
+  { key: 11, label: "机构名称", visible: true },
+  { key: 12, label: "姓名", visible: true },
+  { key: 13, label: "证件类型", visible: true },
+  { key: 14, label: "证件号码【户籍地】", visible: true },
+  { key: 15, label: "手机号码", visible: true },
+  { key: 16, label: "债权总金额", visible: true },
+  { key: 17, label: "债权本金", visible: true },
+  { key: 18, label: "实际逾期天数", visible: true },
+  { key: 19, label: "剩余应还债权金额", visible: true },
+  { key: 20, label: "剩余债权本金", visible: true },
+  { key: 21, label: "账期", visible: true },
+  { key: 22, label: "跟进状态", visible: true },
+  { key: 23, label: "结清时间", visible: true },
+  { key: 24, label: "委案天数", visible: true },
+  { key: 25, label: "委案日期", visible: true },
+  { key: 26, label: "退案日期", visible: true },
+]);
 const orderByObj = ref({
   clientMoney: '1',
   clientResidualPrincipal: '2',
@@ -472,7 +472,12 @@ function AllocatedStateStr(val) {
   });
 }
 AllocatedStateStr();
-
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //获取资产包
 function getPackList() {
   getPackName().then(res => {

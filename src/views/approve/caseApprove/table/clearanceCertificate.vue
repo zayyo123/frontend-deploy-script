@@ -15,21 +15,25 @@
             </el-form-item>
             <el-form-item label="申请时间" prop="createTime">
                 <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
             <el-form-item label="审核时间" prop="approveTime">
                 <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
             <el-form-item>
-                <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+                <el-button :loading="loading" type="primary" icon="Search"
+                    @click="antiShake(handleQuery)">搜索</el-button>
                 <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
             </el-form-item>
         </el-form>
 
         <div class="operation-area">
             <el-button :loading="loading" type="success" plain :disabled="ids.length == 0"
-                v-if="activeTab == 2 && checkPermi(['assets:clearanceCertificate:pass'])" @click="handle(1)">通过</el-button>
+                v-if="activeTab == 2 && checkPermi(['assets:clearanceCertificate:pass'])"
+                @click="handle(1)">通过</el-button>
             <el-button :loading="loading" type="warning" plain :disabled="ids.length == 0"
                 v-if="activeTab == 2 && checkPermi(['assets:clearanceCertificate:notpass'])"
                 @click="handle(0)">不通过</el-button>
@@ -43,11 +47,9 @@
         </el-tabs>
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="30" align="right" />
-            <el-table-column label="案件ID" align="left" width="80px" key="caseId" v-if="columns[0].visible">
-                <template #default="scope">
-                    <router-link class="text-primary" :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">
-                        {{ scope.row.caseId }}
-                    </router-link>
+            <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
+                <template #default="{ row }">
+                    <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
                 </template>
             </el-table-column>
             <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="120px"
@@ -59,10 +61,10 @@
             <el-table-column label="手机号码" align="center" key="clientPhone" prop="clientPhone" width="120px"
                 v-if="columns[4].visible" />
             <el-table-column label="结清金额" align="center" key="settlementAmount" prop="settlementAmount" width="100px"
-                v-if="columns[5].visible" >
-              <template #default="{ row }">
-                {{ proxy.numFilter(row.settlementAmount || 0) }}
-              </template>
+                v-if="columns[5].visible">
+                <template #default="{ row }">
+                    {{ proxy.numFilter(row.settlementAmount || 0) }}
+                </template>
             </el-table-column>
             <el-table-column label="结清时间" align="center" key="repaymentDate" prop="repaymentDate" width="160px"
                 v-if="columns[6].visible" />
@@ -77,9 +79,11 @@
             <el-table-column label="操作" fixed="right" width="320px">
                 <template #default="{ row }">
                     <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:pass'])
-                        " type="primary" link :disabled="loading || row.authority == 0" @click="handle(1, row)">通过</el-button>
+                    " type="primary" link :disabled="loading || row.authority == 0"
+                        @click="handle(1, row)">通过</el-button>
                     <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:notpass'])
-                        " type="primary" link :disabled="loading|| row.authority == 0" @click="handle(0, row)">不通过</el-button>
+                    " type="primary" link :disabled="loading || row.authority == 0"
+                        @click="handle(0, row)">不通过</el-button>
                     <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:clearanceCertificate:download'])"
                         type="primary" link :disabled="loading" @click="handleDownload(row)">下载结清证明</el-button>
                     <el-button v-if="row.examineState == 0 && checkPermi(['assets:clearanceCertificate:issue'])"
@@ -106,7 +110,7 @@ import { checkPermi } from "@/utils/permission";
 import { settleList, settlePass, settleProce, settleRecordCertificate } from '@/api/assets/caseApprove/clearanceCertificate';
 const rangFields = ["createTime", "approveTime"]; //范围字段
 const { proxy } = getCurrentInstance();
-const route = useRoute();
+const router = useRouter();
 const showSearch = ref(false)
 const loading = ref(false)
 const activeTab = ref('2')
@@ -165,7 +169,12 @@ function resetQuery() {
     proxy.resetForm("queryRef");
     handleQuery();
 }
-
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
 //选择列表
 function handleSelectionChange(selection) {
     ids.value = selection.map((item) => item.id);

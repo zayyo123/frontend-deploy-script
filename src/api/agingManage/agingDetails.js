@@ -12,7 +12,7 @@ export function agingDetailList(query) {
 // 根据案件id及搜索条件查看详情
 export function agingDetailById(query) {
     return request({
-        url: '/collection/selectTimeManage',
+        url: '/caseManage/case/manage/selectTimeManage',
         method: 'get',
         params: query
     })

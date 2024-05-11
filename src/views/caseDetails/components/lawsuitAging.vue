@@ -1,9 +1,9 @@
 <template>
     <el-drawer v-model="open" @before-close="cancel" append-to-body lock-scroll title="诉讼时效" size="55vw">
         <div class="form-content">
-            <el-form :model="queryParams" inline label-width="90px">
+            <el-form :model="queryParams" ref="queryRef" inline label-width="90px">
                 <el-form-item label="日期" prop="createTime">
-                    <el-date-picker v-model="queryParams.date" placeholder="请选择日期" value-format="YYYY-MM-DD"
+                    <el-date-picker style="width:260px;" v-model="queryParams.createTime" placeholder="请选择日期" value-format="YYYY-MM-DD"
                         type="date" />
                 </el-form-item>
                 <el-form-item label="跟进类型" prop="contactInformation">
@@ -97,6 +97,7 @@ const { queryParams } = toRefs(data)
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    reqForm.contactInformation = reqForm.contactInformation ? String(reqForm.contactInformation) : ''
     agingDetailById(reqForm).then(res => {
         if (res.code == 200) {
             dataList.value = handleData(res.rows)
@@ -122,7 +123,7 @@ function handleQuery() {
 }
 // 重置
 function resetQuery() {
-    proxy.resetForm('queryForm')
+    proxy.resetForm('queryRef')
     getList()
 }
 function openDialog() {

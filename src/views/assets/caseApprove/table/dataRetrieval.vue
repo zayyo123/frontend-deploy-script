@@ -4,8 +4,8 @@
       :class="{ 'h-auto': showSearch }" label-width="96px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
@@ -40,8 +40,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="处理时间" prop="approveTime">
-        <el-date-picker v-model="queryParams.approveTime" value-format="YYYY-MM-DD" style="width: 240px" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.approveTime" value-format="YYYY-MM-DD" style="width: 240px"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
         <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange" style="width: 240px"
@@ -87,7 +87,7 @@
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
+        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
       <right-toolbar :columns="columns" @queryTable="getList" v-model:showSearch="showSearch"></right-toolbar>
@@ -103,10 +103,9 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible">
-        <template #default="scope">
-          <router-link class="text-primary" v-if="scope.row.button == 0"
-            :to="`/assets/caseManage-details/caseDetails/${scope.row.caseId}`">{{ scope.row.caseId }}</router-link>
-          <span v-else>{{ scope.row.caseId }}</span>
+        <template #default="{ row }">
+          <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
+          <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
@@ -117,7 +116,7 @@
         v-if="columns[3].visible">
         <template #default="scope">
           <span v-if="scope.row.matchingResults">{{ matchingResultsFor(scope.row?.matchingResults)
-          }}{{ scope.row.quantity == null ? "" : `(${scope.row.quantity})` }}</span>
+            }}{{ scope.row.quantity == null ? "" : `(${scope.row.quantity})` }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
@@ -146,16 +145,16 @@
         v-if="columns[6].visible" />
       <el-table-column label="委案批次" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="90"
         show-overflow-tooltip v-if="columns[7].visible" />
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90" show-overflow-tooltip
-        v-if="columns[8].visible" />
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
+        show-overflow-tooltip v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[9].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[11].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
         v-if="columns[12].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" :formatter="approveStartChange"
-        v-if="columns[13].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+        :formatter="approveStartChange" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
@@ -182,8 +181,8 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 审核通过 -->
     <el-dialog title="通过操作" v-model="openPass" width="600px" append-to-body :before-close="passCancel"
@@ -250,7 +249,7 @@ import {
 } from "@/api/assets/caseApprove/dataRetrieval";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
-
+const router = useRouter()
 const { proxy } = getCurrentInstance();
 const rangFields = ["createTime", "approveTime"]; //范围字段
 const selectLoading = ref(false);
@@ -374,6 +373,14 @@ function getList() {
     });
 }
 getList();
+
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+  const query = { caseState: row.caseState }
+  router.push({ path, query })
+}
+
 
 //切换资产包
 function changePackageName() {
