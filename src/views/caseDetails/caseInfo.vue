@@ -63,7 +63,7 @@
     </div>
     <!-- 档案资料 -->
     <fileData v-if="infotype == '档案资料'" />
-    <img v-if="imgFor" class="status-img" :src="imgFor()" alt="">
+    <img v-if="imgFor()" class="status-img" :src="imgFor()" alt="">
   </div>
 </template>
 
