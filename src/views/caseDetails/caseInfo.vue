@@ -68,6 +68,8 @@
 </template>
 
 <script setup>
+import discontinuation from '@/assets/images/discontinuation.png';
+import settle from '@/assets/images/settle.png';
 import formCom from './components/formCom'
 import fileData from './tableCom/fileData';
 import accountInfo from './tableCom/accountInfo';
@@ -215,10 +217,7 @@ const infoLoanList = ref([
 ])
 // 改变图片
 function imgFor() {
-  const imgObj = {
-    2: '@/assets/images/discontinuation.png',
-    6: '@/assets/images/settle.png'
-  }
+  const imgObj = { 2: discontinuation, 6: settle }
   return imgObj[route.query.caseState]
 }
 </script>
@@ -231,6 +230,7 @@ function imgFor() {
     position: absolute;
     top: 0;
     right: 20px;
+    width: 114px;
   }
 }
 
