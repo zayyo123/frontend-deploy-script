@@ -143,20 +143,19 @@
         </div>
 
         <el-tabs class="mb8" v-model="activeTab" @tab-click="tabClick">
-          <el-tab-pane label="未结清" name="未结清"> </el-tab-pane>
-          <el-tab-pane label="已结清" name="已结清"> </el-tab-pane>
-          <el-tab-pane label="全部" name="全部"> </el-tab-pane>
+          <el-tab-pane label="未结清" name="未结清" />
+          <el-tab-pane label="已结清" name="已结清" />
+          <el-tab-pane label="全部" name="全部" />
         </el-tabs>
 
         <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @sort-change="sortChange"
           @selection-change="handleSelectionChange">
           <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
           <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
-            <template #default="scope">
-              <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${scope.row.id}`">{{
-                scope.row.id }}</router-link>
-              <el-icon class="note-icon" v-if="scope.row.phoneState == 0" color="#409eff"
-                v-hasPermi="['assets:zccasemanage:sendNote']" :size="18" @click="toNote(scope.row)">
+            <template #default="{ row }">
+              <el-button type="text" @click="toDetails(row)">{{ row.id }}</el-button>
+              <el-icon class="note-icon" v-if="row.phoneState == 0" color="#409eff"
+                v-hasPermi="['assets:zccasemanage:sendNote']" :size="18" @click="toNote(row)">
                 <ChatLineSquare />
               </el-icon>
               <el-icon class="note-icon" v-else color="#b6b4b4" v-hasPermi="['assets:zccasemanage:sendNote']"
@@ -181,12 +180,12 @@
             v-if="columns[9].visible" />
           <el-table-column label="证件号码【户籍地】" align="center" key="clientIdNum" prop="clientIdNum"
             v-if="columns[10].visible" width="168">
-            <template #default="scope">
+            <template #default="{row}">
               <div>
-                {{ scope.row.clientIdNum }}
+                {{ row.clientIdNum }}
               </div>
               <div class="text-ellipsis">
-                {{ `【${scope.row.clientCensusRegister || "--"}】` }}
+                {{ `【${row.clientCensusRegister || "--"}】` }}
               </div>
             </template>
           </el-table-column>
@@ -359,7 +358,12 @@ function changePackageName() {
   queryParams.value.packageNameList = packageNameList.value?.toString()
 }
 
-
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/zccasemanage-details/caseDetails/${row.id}`
+  const query = { caseState: row.settleState == '已结清' ? 6 : row.settleState }
+  router.push({ path, query })
+}
 
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
