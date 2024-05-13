@@ -63,13 +63,11 @@
     </div>
     <!-- 档案资料 -->
     <fileData v-if="infotype == '档案资料'" />
-    <img v-if="imgFor()" class="status-img" :src="imgFor()" alt="">
+    <img v-if="props.imgFor && props.imgFor()" class="status-img" :src="props.imgFor && props.imgFor()" alt="">
   </div>
 </template>
 
 <script setup>
-import discontinuation from '@/assets/images/discontinuation.png';
-import settle from '@/assets/images/settle.png';
 import formCom from './components/formCom'
 import fileData from './tableCom/fileData';
 import accountInfo from './tableCom/accountInfo';
@@ -112,6 +110,9 @@ const props = defineProps({
     //账户信息
     type: Array,
     default: []
+  },
+  imgFor: {
+    type: Function,
   },
   count: {
     type: Number,
@@ -215,11 +216,6 @@ const infoLoanList = ref([
   { code: "entrustingCaseDate", info: "委案日期", },
   { code: "returnCaseDate", info: "退案日期", }
 ])
-// 改变图片
-function imgFor() {
-  const imgObj = { 2: discontinuation, 6: settle }
-  return imgObj[route.query.caseState]
-}
 </script>
 
 <style lang="scss" scoped>

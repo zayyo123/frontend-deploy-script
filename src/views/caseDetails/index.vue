@@ -30,16 +30,17 @@
               </template>
             </el-table-column>
             <el-table-column label="联系号码【状态｜归属地】" prop="contactPhone" align="center">
-              <template #default="scope">
-                <span> {{ `${scope.row.contactPhone}` }}</span>
-                <el-icon class="note-icon" color="#409eff" :size="18" v-if="scope.row.phoneState == 0"
-                  @click="toNote(scope.row)">
-                  <ChatLineSquare />
-                </el-icon>
-                <el-icon class="note-icon" color="#b6b4b4" v-else :size="18">
-                  <ChatLineSquare />
-                </el-icon>
-                <span>{{ `【${scope.row.phoneStateInfo} | ${scope.row.phoneLocation || "--"}】` }}</span>
+              <template #default="{ row }">
+                <span> {{ `${row.contactPhone}` }}</span>
+                <span v-if="!imgFor()">
+                  <el-icon class="note-icon" color="#409eff" :size="18" v-if="row.phoneState == 0" @click="toNote(row)">
+                    <ChatLineSquare />
+                  </el-icon>
+                  <el-icon class="note-icon" color="#b6b4b4" v-else :size="18">
+                    <ChatLineSquare />
+                  </el-icon>
+                </span>
+                <span>{{ `【${row.phoneStateInfo} | ${row.phoneLocation || "--"}】` }}</span>
               </template>
             </el-table-column>
             <el-table-column label="备注" prop="remarks" align="center">
@@ -49,14 +50,10 @@
                   <template #dropdown>
                     <el-dropdown-menu>
                       <el-dropdown-item :command="{ data: row, func: edit }">编辑</el-dropdown-item>
-                      <el-dropdown-item v-if="row.phoneState == '1'" :command="{
-                        data: { row: row, type: '0' },
-                        func: changePhoneClean,
-                      }">有效</el-dropdown-item>
-                      <el-dropdown-item v-else :command="{
-                        data: { row: row, type: '1' },
-                        func: changePhoneClean,
-                      }">无效</el-dropdown-item>
+                      <el-dropdown-item v-if="row.phoneState == '1'"
+                        :command="{ data: { row: row, type: '0' }, func: changePhoneClean, }">有效</el-dropdown-item>
+                      <el-dropdown-item v-else
+                        :command="{ data: { row: row, type: '1' }, func: changePhoneClean, }">无效</el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -79,7 +76,7 @@
             <div class="ml10">（案件ID：{{ route.params.caseId }}）</div>
           </div>
 
-          <caseInfo :infoBase="caseInfoData.infoBase" :infoLoan="caseInfoData.infoLoan"
+          <caseInfo :infoBase="caseInfoData.infoBase" :infoLoan="caseInfoData.infoLoan" :imgFor="imgFor"
             :jointDebtData="caseInfoData.jointDebtInfo" :infoExtras="caseInfoData.infoExtras"
             :infoPlan="caseInfoData.infoPlan" :caseId="route.params.caseId" :count="caseInfoData.count"
             :accounts="caseInfoData.accounts" />
@@ -119,6 +116,8 @@
 </template>
 
 <script setup name="CaseDetails">
+import discontinuation from '@/assets/images/discontinuation.png';
+import settle from '@/assets/images/settle.png';
 import caseInfo from "./caseInfo";
 import caseRecord from "./caseRecord";
 import fixedBtn from "@/components/fixedBtn";
@@ -263,7 +262,11 @@ function submit() {
 function openLawsuit() {
   proxy.$refs['lawsuitAgingRef'].openDialog()
 }
-
+// 改变图片
+function imgFor() {
+  const imgObj = { 2: discontinuation, 6: settle }
+  return imgObj[route.query.caseState]
+}
 </script>
 
 <style lang="scss" scoped>
