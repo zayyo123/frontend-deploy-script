@@ -13,11 +13,14 @@
             </el-icon>
             <span class="ml5">项目</span>
           </div>
-          <el-tree :data="assetsOptions" :props="{ label: 'label', children: 'children' }" :expand-on-click-node="false"
-            :filter-node-method="filterNode" ref="assetsTreeRef" @node-click="handleNodeClick">
+          <el-tree class="tree-list" :data="assetsOptions" :props="{ label: 'label', children: 'children' }"
+            :expand-on-click-node="false" :filter-node-method="filterNode" ref="assetsTreeRef"
+            @node-click="handleNodeClick">
             <template #default="{ node }">
               <el-tooltip effect="light" :content="node.label" placement="right-start">
-                <span class="el-tree-node__label">{{ node.label }}</span>
+                <span :class="`el-tree-node__label ${activeNode == node.data.id ? 'treeActive' : ''}`">
+                  {{ node.label }}
+                </span>
               </el-tooltip>
             </template>
           </el-tree>
@@ -130,8 +133,8 @@
             <span class="text-danger mr10">{{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}</span>
             <span>剩余债权本金：</span>
             <span class="text-danger mr10"> {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}</span>
-            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0)
-              }}</span>
+            <span>案件数量：</span>
+            <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
           </div>
         </el-row>
 
@@ -180,7 +183,7 @@
             v-if="columns[9].visible" />
           <el-table-column label="证件号码【户籍地】" align="center" key="clientIdNum" prop="clientIdNum"
             v-if="columns[10].visible" width="168">
-            <template #default="{row}">
+            <template #default="{ row }">
               <div>
                 {{ row.clientIdNum }}
               </div>
@@ -263,9 +266,7 @@ const data = reactive({
 });
 const { queryParams } = toRefs(data);
 
-const batchs = ref([]); //批次下拉
-const entrusts = ref([]); //转让方下拉
-const products = ref([]); //产品类型下拉
+const activeNode = ref(undefined)
 const areas = ref([]); //户籍地
 const clientCensusRegisterList = ref([]);
 
@@ -385,6 +386,7 @@ function clickAll() {
   queryParams.value.entrustingPartyId = undefined;
   queryParams.value.productId = undefined;
   queryParams.value.batchNo = undefined;
+  activeNode.value = undefined
   getList();
 }
 
@@ -395,6 +397,7 @@ function handleNodeClick(data) {
   queryParams.value.entrustingPartyId = arr[0] == "owner" ? arr[1] : undefined;
   queryParams.value.productId = arr[0] == "proud" ? arr[1] : undefined;
   queryParams.value.batchNo = arr[0] == "batchNum" ? arr[1] : undefined;
+  activeNode.value = data.id
   getList();
 }
 
@@ -418,27 +421,6 @@ function toNote(row) {
 watch(assetsName, (val) => {
   proxy.$refs["assetsTreeRef"].filter(val);
 });
-
-//获取批次下拉
-function BatchList() {
-  getBatchNums().then((res) => {
-    batchs.value = res.data;
-  });
-}
-
-//获取转让方
-function OwnerList() {
-  getOwners().then((res) => {
-    entrusts.value = res.data;
-  });
-}
-
-//获取产品类型下拉
-function getProducts() {
-  getProductOptions().then((res) => {
-    products.value = res.data;
-  });
-}
 
 //获取户籍地下拉
 function CensusRegisters() {
@@ -577,11 +559,7 @@ function getStaticForQuery() {
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //tab
@@ -603,11 +581,13 @@ function handleQuery() {
 
 //重置搜索
 function resetQuery() {
+  const { entrustingPartyId, productId, batchNo } = queryParams.value
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
     caseId: undefined,
+    entrustingPartyId, productId, batchNo,
     clientName: undefined,
     clientPhone: undefined,
     clientIdNum: undefined,
@@ -700,6 +680,22 @@ function changeOption() {
   }
 }
 
+watch(() => activeNode.value, () => {
+  const treeListDom = document.querySelector('.tree-list')
+  if (treeListDom) {
+    const treeContentArr = treeListDom.querySelectorAll('.el-tree-node__content')
+    treeContentArr.forEach(item => {
+      item.style.backgroundColor = '#fff'
+    })
+  }
+  nextTick(() => {
+    const treeActiveDom = document.querySelector('.treeActive')
+    if (treeActiveDom) {
+      treeActiveDom.parentNode.style.backgroundColor = '#ebf5ff';
+    }
+  })
+}, { immediate: true, deep: true })
+
 </script>
 
 <style lang="scss" scoped>
@@ -776,5 +772,9 @@ function changeOption() {
   vertical-align: middle;
   margin-left: 10px;
   cursor: pointer;
+}
+
+.treeActive:has(.el-tree-node__content) {
+  background-color: #ebf5ff;
 }
 </style>

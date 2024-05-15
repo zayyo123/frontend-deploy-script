@@ -519,10 +519,12 @@ function handleQuery() {
 
 //重置
 function resetQuery() {
+  const { productName, productId, ownerName } = queryParams.value
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
+    productName, productId, ownerName,
     batchNum: undefined,
     entrustMoneyTotal1: undefined,
     entrustMoneyTotal2: undefined,
