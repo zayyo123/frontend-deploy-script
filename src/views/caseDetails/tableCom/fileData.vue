@@ -43,6 +43,7 @@ const data = reactive({
 })
 const { queryParams } = toRefs(data)
 //获取资产
+getList() 
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     getArchivalList(reqForm).then((res) => {
