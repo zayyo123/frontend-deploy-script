@@ -95,12 +95,12 @@
         </el-form-item>
         <!--TODO:改为非必填，为下拉单选框，支持模糊搜索  -->
         <el-form-item label="数据键值" prop="dictValue">
-<!--          <el-input v-model="form.dictValue" placeholder="请输入数据键值" />-->
-          <el-select v-model="form.dictValue" style="width: 240px" clearable filterable
+          <el-select v-if="form.dictType == 'model_variables'"  v-model="form.dictValue" style="width: 240px" clearable filterable
                      placeholder="请选择模板类型">
             <el-option v-for="item in classifyList" :key="item.label" :label="item.label"
                        :value="item.label" />
           </el-select>
+          <el-input v-else v-model="form.dictValue" placeholder="请输入数据键值" />
         </el-form-item>
         <el-form-item label="样式属性" prop="cssClass">
           <el-input v-model="form.cssClass" placeholder="请输入样式属性" />

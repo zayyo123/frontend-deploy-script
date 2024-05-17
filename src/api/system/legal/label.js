@@ -16,19 +16,3 @@ export function updateLabel(data) {
     data: data
   })
 }
-
-// 获取合规设置增加资料链接有效期的设置
-export function getDataRetrieval() {
-  return request({
-    url: '/caseManage/setup/legal/getDataRetrieval',
-    method: 'get',
-  })
-}
-// 获取合规设置增加资料链接有效期的设置
-export function updaetDataRetrieval(data) {
-  return request({
-    url: '/caseManage/setup/legal/updaetDataRetrieval',
-    method: 'post',
-    data
-  })
-}

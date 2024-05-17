@@ -96,6 +96,9 @@
 
       <!-- 签章 -->
       <div v-show="stepActive === 1" class="step-item pt20">
+        <div style="color:#409eff" class="mb10">
+          注：如发现文件预览内容与上一步填写的内容有缺失，请返回上一步，修改内容的字体，确认内容正常展示后再进入下一步！
+        </div>
         <el-form :model="form" :rules="rules" ref="signFormRef" class="sign-form" label-position="right"
                  :label-width="120">
           <div v-for="(item, index) in form.lawyer" :key="index" class="template-sign">
@@ -129,7 +132,7 @@
               </div>
             </template>
           </div>
-          <div ref="chapterListRef" class="template-chapter-list ml10">
+          <div ref="chapterListRef" class="template-chapter-list ml10" :style="`margin-top:${paddingPosition}px`">
             <template v-for="(item, index) in positionListRight()" :key="index">
               <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef"
                    @dragstart="handleDragstart(item.index, $event)" @mousedown="getMouse" :data-chapter-info="item.index">
@@ -240,6 +243,10 @@ const detailSrc = ref(undefined);
 const totalNotSign = ref(undefined);
 const isCompress = ref(false);
 const isBody = ref(false);
+//距离变化
+const paddingPosition = ref(0)
+//签章页面到顶部距离
+const signBoxPosition = ref(0);
 
 //获取分类数据
 function getClassify() {
@@ -261,6 +268,30 @@ getParamsList();
 onBeforeUnmount(() => {
   document.querySelector(".add-template").style.display = "none";
 });
+
+//变化浏览器高度
+function updateScrollPDFPosition(){
+  console.log(1111)
+  let scrollTop = window.scrollY;
+  if(scrollTop > signBoxPosition.value){
+    paddingPosition.value = scrollTop - signBoxPosition.value;
+  }else{
+    paddingPosition.value = 0;
+  }
+}
+
+//获取签章div到顶部的距离
+function getOffsetTop() {
+  //补充距离
+  const keepPosition = 316;
+  console.log(1111111)
+  //修改top距离
+  nextTick(() =>{
+    let distance = document.querySelector('.sign-form').offsetHeight;
+    signBoxPosition.value = keepPosition + distance;
+  })
+}
+
 
 onMounted(() => {
   if (Boolean(route.query.isCompress)) {
@@ -308,15 +339,24 @@ onMounted(() => {
   }
 });
 
+onUnmounted(() => {
+  // 移除滚动事件监听
+  window.removeEventListener('scrollPDF', updateScrollPDFPosition);
+  signBoxPosition.value = 0;
+  paddingPosition.value = 0;
+});
+
 // 添加签章
 function addSign() {
   data.form.lawyer.push({ lawId: undefined });
+  getOffsetTop()
 }
 // 删除签章
 function removeSign() {
   const index = data.form.lawyer && data.form.lawyer.length - 1;
   data.form.positionList[index] && data.form.positionList.splice(index, 1);
   data.form.lawyer.pop();
+  getOffsetTop()
 }
 
 //获取签章机构
@@ -505,9 +545,15 @@ function nextstep() {
                       }px`;
                       pdfLoading.value = false;
                       flag = false;
+                      getOffsetTop();
+                      document
+                        .querySelector(".wcc-el-steps")
+                        .scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+                      window.addEventListener('scrollPDF', updateScrollPDFPosition);
                     }
                   })
                   .catch((err) => {
+                    console.log(err)
                     pdfLoading.value = false;
                     flag = false;
                   });
@@ -521,6 +567,12 @@ function nextstep() {
                   nextTick(() => {
                     proxy.$refs["previewContentRef"].style.height = `${pageLength * totalNotSign.value + totalNotSign.value
                     }px`;
+                     getOffsetTop()
+                    //回到顶部计算高度
+                    document
+                      .querySelector(".wcc-el-steps")
+                      .scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+                    window.addEventListener('scrollPDF', updateScrollPDFPosition);
                   });
                 }
               }
@@ -710,6 +762,7 @@ function submitInfo() {
     req.lawId = Number(req.lawId);
     req.classifyLabel = req.classifyIds.toString().replace(",", "/");
     req.previewUrl = pdfSrc.value;
+    req.total = total.value;
     req.originalUrl = pdfSrc.value;
     req.sourceFileType = isCompress.value ? 1 : 0;
     req.positionList = req.positionList.filter((sign, index) => {
@@ -972,6 +1025,8 @@ img.chapter-img {
   }
 
   .template-chapter-list {
+    max-height: 663px;
+    overflow-y: auto;
     &>div {
       margin-bottom: 10px;
     }

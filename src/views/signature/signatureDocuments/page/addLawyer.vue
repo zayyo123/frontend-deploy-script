@@ -15,7 +15,7 @@
                       show-word-limit />
           </el-form-item>
           <el-form-item label="选择模板" prop="templateId">
-            <el-select v-model="form.templateId" placeholder="请选择模板" clearable filterable :reserve-keyword="false"
+            <el-select v-model="form.templateId" placeholder="请选择模板" @change="getTemplateName" clearable filterable :reserve-keyword="false"
                        style="width: 400px" @focus="getTemplate">
               <el-option v-for="item in templateList" :key="item.code" :label="item.info" :value="item.code" />
             </el-select>
@@ -25,6 +25,9 @@
           <div v-if="!isCompress">
             <el-form-item label="模板" prop="signatureMec">
               <el-button type="primary" :disabled="!form.templateId" plain @click="downSigntrue()">下载模板</el-button>
+            </el-form-item>
+            <el-form-item label="备注" prop="remarks">
+              <el-input type="textarea" v-model="form.remarks" placeholder="请输入备注" show-word-limit maxlength="200" :rows="4" />
             </el-form-item>
             <el-form-item label="案件上传" prop="sourceFileUrl">
               <el-input v-show="false" v-model="form.sourceFileUrl" />
@@ -51,6 +54,9 @@
             </el-form-item>
           </div>
           <div v-else>
+            <el-form-item label="备注" prop="remarks">
+              <el-input type="textarea" v-model="form.remarks" placeholder="请输入备注" show-word-limit maxlength="200" :rows="4" />
+            </el-form-item>
             <el-form-item label="PDF函件上传" prop="sourceFileUrl">
               <ImportTemplatePdf v-model:sourceFileUrl="form.sourceFileUrl" fileType=".zip"
                                  uploadUrl="/sign/letter/message/upload" />
@@ -139,6 +145,8 @@ const data = reactive({
     batchNum: undefined,
     templateId: undefined,
     sourceFileUrl: undefined,
+    templateName: undefined,
+    remarks:undefined
   },
   rules: {
     batchNum: [
@@ -165,15 +173,28 @@ function getTemplate() {
   });
 }
 
+//获取模版名称
+function getTemplateName(){
+  if(!form.value.templateId) return false;
+  templateList.value.forEach(item => {
+    if(item.code == form.value.templateId){
+      form.value.templateName = item.info;
+    }
+  })
+}
+
 // 是否压缩
 const isCompress = ref(false);
 
 //下载模板
 function downSigntrue() {
-  proxy.downloadforjson(
-      "/sign/letter/template/downloadTemplateVariable",
-      { id: form.value.templateId },
-      `函件模板_${new Date().getTime()}.xlsx`
+  // proxy.downloadforjson(
+  //     "/sign/letter/template/downloadTemplateVariable",
+  //     { id: form.value.templateId },
+  //     `函件模板_${new Date().getTime()}.xlsx`
+  // );
+  window.open(
+    import.meta.env.VITE_APP_BASE_API + "/sign/letter/template/downloadTemplateVariable?id=" + form.value.templateId,
   );
 }
 
@@ -192,6 +213,7 @@ function nextstep() {
         templateId: form.value.templateId,
         sourceFileUrl: form.value.sourceFileUrl,
         sourceFileType: isCompress.value ? 1 : 0,
+        remarks:form.value.remarks,
       };
       const request = isCompress.value ? verifyZipFile : verifyFileMessage;
       request(req).then((res) => {
@@ -227,7 +249,8 @@ function submitData() {
     sourceFileUrl: form.value.sourceFileUrl,
     verifyId: results.value.verifyId,
     sourceFileType: isCompress.value ? 1 : 0,
-
+    templateName: form.value.templateName,
+    remarks:form.value.remarks,
   };
   const request = isCompress.value ? addZip : addMessage;
   request(req).then((res) => {

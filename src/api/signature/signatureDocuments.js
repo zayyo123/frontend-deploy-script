@@ -52,3 +52,12 @@ export function checkUniqueName(query) {
         params: query
     });
 }
+
+//获取签章审批流程
+export function getProce(query) {
+    return request({
+        url: '/caseManage/approve/sign/selectSingApproveProce',
+        method: 'get',
+        params: query
+    })
+}

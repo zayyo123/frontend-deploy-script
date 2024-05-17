@@ -45,11 +45,11 @@
         </el-table-column>
         <el-table-column label="操作" align="center" width="180px">
           <template #default="scope">
-            <el-button type="text" link v-hasPermi="['lawyer:template:details']"
+            <el-button type="primary" link v-hasPermi="['lawyer:template:details']"
               @click="templateDetails(scope.row)">预览</el-button>
-            <el-button type="text" link v-hasPermi="['lawyer:template:edit']"
+            <el-button type="primary" link v-hasPermi="['lawyer:template:edit']"
               @click="addTemplate(scope.row)">修改</el-button>
-            <el-button type="text" link v-hasPermi="['lawyer:template:del']" @click="removeTemplate(scope.row)">删除</el-button>
+            <el-button type="primary" link v-hasPermi="['lawyer:template:del']" @click="removeTemplate(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>

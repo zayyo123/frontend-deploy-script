@@ -31,6 +31,9 @@
       <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']"
         >资料申请审批</el-radio-button
       >
+      <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']"
+        >签章审批</el-radio-button
+      >
     </el-radio-group>
 
     <!-- 回款审批 -->
@@ -42,6 +45,8 @@
     <!-- 结清证明审批 -->
     <clearanceCertificateVue v-else-if="radioType === '8'" ref="clearanceCertificateRef"
     />
+    <!-- 签章审批 -->
+    <signurateVue v-else-if="radioType === '9'" ref="signurateVueRef" />
     <div v-else-if="radioType">
       <el-form
         class="form-content h-50 mt20"
@@ -260,6 +265,7 @@ import backcaseVue from "./table/backcase";
 import allocatedVue from "./table/allocated";
 import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
+import signurateVue from "./table/signurate";
 
 import { getBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
@@ -340,7 +346,9 @@ function checkPower() {
     radioType.value = "7";
   } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
     radioType.value = "8";
-  } else {
+  }  else if (checkPermi(["assets:caseApprove:signurate"])) {
+    radioType.value = "9";
+  }else {
     radioType.value = undefined;
   }
 }
@@ -361,7 +369,7 @@ function changePackageName() {
 
 //radio切换
 function radioTypeChange() {
-  if (["0", "6", "7", "8"].includes(radioType.value)) {
+  if (["0", "6", "7", "8","9"].includes(radioType.value)) {
     //分案审批不执行
     return false;
   }

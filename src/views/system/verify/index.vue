@@ -90,7 +90,7 @@
                   v-model="row.roleId"
                   class="tupot-select"
                   @change="roleChange(row.roleId, $index, true)"
-                  :disabled="$index === 0 && row.approveCode !== 6"
+                  :disabled="$index === 0 && !unpassCollect.includes(row.approveCode)"
                 >
                   <template v-for="item in verifyroles" :key="item.code">
                     <el-option
@@ -113,7 +113,7 @@
                   @visible-change="(val) => openapproval(val, row.roleId, $index, val)"
                   @change="approvalChange(row.userId, $index)"
                   class="tupot-select"
-                  :disabled="!row.roleId || $index === 0 && row.approveCode !== 6"
+                  :disabled="!row.roleId || $index === 0 && !unpassCollect.includes(row.approveCode)"
                   :loading="selectLoading"
                 >
                   <el-option
@@ -132,14 +132,14 @@
               <el-button
                 type="primary"
                 link
-                :disabled="$index === 0 || $index === 1 && row.approveCode !== 6"
+                :disabled="$index === 0 || $index === 1 && !unpassCollect.includes(row.approveCode)"
                 @click="moveUp($index)"
                 >上移</el-button
               >
               <el-button
                 type="primary"
                 link
-                :disabled="$index == 0 && row.approveCode !== 6 || $index == form.procedures.length - 1"
+                :disabled="$index == 0 && !unpassCollect.includes(row.approveCode) || $index == form.procedures.length - 1"
                 @click="moveDown($index)"
                 >下移</el-button
               >
@@ -147,7 +147,7 @@
                 type="primary"
                 link
                 @click="remove(row, $index)"
-                :disabled="$index === 0 && row.approveCode !== 6 || $index === 0"
+                :disabled="$index === 0 && !unpassCollect.includes(row.approveCode) || $index === 0"
                 >删除</el-button
               >
             </template>
@@ -159,7 +159,7 @@
           <el-button
             type="primary"
             :loading="subloading"
-            :disabled="form.procedures.length <= 1  && approveCode !== 6 || form.procedures.length <= 0 && approveCode == 6"
+            :disabled="form.procedures.length <= 1  && !unpassCollect.includes(approveCode) || form.procedures.length <= 0 && unpassCollect.includes(approveCode)"
             @click="submit"
             >确 定</el-button
           >
@@ -205,6 +205,8 @@ const deleteds = ref([]); //被删除的步骤
 const approveCode = ref(); //审批类型
 //级数
 const CNnumber = ["一", "二", "三", "四", "五", "六", "七"];
+//不通过催收端审批
+const unpassCollect = ref([6,10])
 
 //获取列表
 function getList() {

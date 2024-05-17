@@ -186,3 +186,11 @@ export function getRepayAccountList(query) {
     })
 }
 
+//获取结清证明
+export function getSettleList(query) {
+    return request({
+        url: '/sign/letter/template/getSettleList',
+        method: 'get',
+        params: query
+    })
+}

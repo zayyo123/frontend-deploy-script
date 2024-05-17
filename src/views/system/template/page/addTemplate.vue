@@ -93,6 +93,9 @@
 
       <!-- 签章 -->
       <div v-show="stepActive === 1" class="step-item pt20">
+        <div style="color:#409eff" class="mb10">
+          注：如发现文件预览内容与上一步填写的内容有缺失，请返回上一步，修改内容的字体，确认内容正常展示后再进入下一步！
+        </div>
         <el-form :model="form" :rules="rules" ref="signFormRef" class="sign-form" label-position="right"
           :label-width="120">
           <div v-for="(item, index) in form.lawyer" :key="index" class="template-sign">
@@ -126,7 +129,7 @@
               </div>
             </template>
           </div>
-          <div ref="chapterListRef" :key="signKey" class="template-chapter-list ml10">
+          <div ref="chapterListRef" :key="signKey" class="template-chapter-list ml10" :style="`margin-top:${paddingPosition}px`">
             <template v-for="(item, index) in positionListRight" :key="index">
               <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef" :style="item.left && item.top ? `position: absolute;left:${item.left}px; top:${item.top}px; z-index:${index + 3};` : ''"
                 @dragstart="handleDragstart(item.index, $event)" @mousedown="getMouse" :data-chapter-info="item.index">
@@ -135,7 +138,6 @@
             </template>
           </div>
         </div>
-
         <div class="text-center mt20">
           <el-button :loading="loading" @click="backstep">上一步</el-button>
           <el-button :loading="loading" class="ml10" @click="toBack">取消</el-button>
@@ -179,7 +181,7 @@ import {
   creatPreviewPDF,
   getPages,
 } from "@/api/lawyer/template";
-import { watch } from "vue";
+import { nextTick, watch } from "vue";
 const store = useStore();
 //全局变量
 const { proxy } = getCurrentInstance();
@@ -241,17 +243,22 @@ const signKey = ref(+new Date())
 const positionListLeft = ref([])
 // 没盖章的个数
 const positionListRight = ref([])
-
+//距离变化
+const paddingPosition = ref(0)
+//签章页面到顶部距离
+const signBoxPosition = ref(0);
 
 // 添加签章
 function addSign() {
   data.form.lawyer.push({ lawId: undefined });
+  getOffsetTop()
 }
 // 删除签章
 function removeSign() {
   const index = data.form.lawyer && data.form.lawyer.length - 1;
   data.form.positionList[index] && data.form.positionList.splice(index, 1);
   data.form.lawyer.pop();
+  getOffsetTop()
 }
 
 onBeforeUnmount(() => {
@@ -491,6 +498,11 @@ function nextstep() {
                       }px`;
                     pdfLoading.value = false;
                     flag = false;
+                    getOffsetTop();
+                    document
+                      .querySelector(".wcc-el-steps")
+                      .scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+                    window.addEventListener('scroll', updateScrollPosition);
                   }
                 })
                 .catch((err) => {
@@ -509,6 +521,12 @@ function nextstep() {
                       }px`;
                   });
                 }
+                getOffsetTop()
+                //回到顶部计算高度
+                document
+                  .querySelector(".wcc-el-steps")
+                  .scrollIntoView({ behavior: "auto", block: "center", inline: "nearest" });
+                window.addEventListener('scroll', updateScrollPosition);
               }
             }
 
@@ -528,7 +546,7 @@ function nextstep() {
             flag = true;
             let req = JSON.parse(JSON.stringify(form.value));
             req.positionList = req?.positionList.filter((sign, index) => {
-              if (sign && Object.keys(sign).length > 0) {
+              if (sign && Object.keys(sign).length > 0 && sign.left && sign.left !== null) {
                 sign.signPic = sign.info || sign.signPic;
                 sign.lawyerInfo = req.lawyer[index];
                 return sign;
@@ -696,10 +714,11 @@ function submitInfo() {
     req.lawId = Number(req.lawId);
     req.classifyLabel = req.classifyIds.toString().replace(",", "/");
     req.previewUrl = pdfSrc.value;
+    req.total = total.value;
     req.originalUrl = pdfSrcNotSign.value;
     req.sourceFileType = isCompress.value ? 1 : 0;
     req.positionList = req.positionList.filter((sign, index) => {
-      if (sign && Object.keys(sign).length > 0) {
+      if (sign && Object.keys(sign).length > 0 && sign.left && sign.left !== null) {
         sign.signPic = sign.info || sign.signPic;
         sign.lawyerInfo = req.lawyer[index];
         return sign;
@@ -789,6 +808,26 @@ function  removeSpaces(value) {
   return value.replace(/\s/g, '');
 }
 
+//变化浏览器高度
+function updateScrollPosition(){
+  let scrollTop = window.scrollY;
+  if(scrollTop > signBoxPosition.value){
+    paddingPosition.value = scrollTop - signBoxPosition.value;
+  }else{
+    paddingPosition.value = 0;
+  }
+}
+
+//获取签章div到顶部的距离
+function getOffsetTop() {
+  //补充距离
+  const keepPosition = 316;
+  //修改top距离
+  nextTick(() =>{
+    let distance = document.querySelector('.sign-form').offsetHeight;
+    signBoxPosition.value = keepPosition + distance;
+  })
+}
 
 onMounted(() => {
   if (Boolean(route.query.isCompress)) {
@@ -841,6 +880,13 @@ onMounted(() => {
     type.value = 0;
   }
 });
+
+onUnmounted(() => {
+  // 移除滚动事件监听
+  window.removeEventListener('scroll', updateScrollPosition);
+  signBoxPosition.value = 0;
+  paddingPosition.value = 0;
+});
 </script>
 
 <style>
@@ -850,8 +896,8 @@ onMounted(() => {
 
 img.chapter-img {
   display: block !important;
-  width: 157px !important;
-  height: 158px !important;
+  /* width: 157px !important;
+  height: 158px !important; */
 }
 </style>
 <style lang="scss" scoped>
@@ -1017,6 +1063,9 @@ img.chapter-img {
   }
 
   .template-chapter-list {
+    max-height: 663px;
+    overflow-y: auto;
+    padding:0px;
     &>div {
       margin-bottom: 10px;
     }
