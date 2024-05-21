@@ -29,12 +29,12 @@
         </el-form-item>
       </el-form>
       <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" class="mt20">
-        <el-table-column label="导出时间" align="center" key="createTime" prop="createTime" :show-overflow-tooltip="true" />
+        <el-table-column label="导出时间" align="center" key="createTime" prop="createTime" show-overflow-tooltip />
         <el-table-column label="导出类型" align="center" key="exportType" prop="exportType" />
         <el-table-column label="文件名称" align="center" key="fileName" prop="fileName" />
         <el-table-column label="操作人" align="center" key="createBy" prop="createBy" :width="150" />
         <el-table-column label="处理状态" align="center" key="exportStart" prop="exportStart" :formatter="exportStartFor"
-          :show-overflow-tooltip="true" />
+          show-overflow-tooltip />
         <el-table-column label="操作" fixed="right">
           <template #default="{ row }">
             <div v-if="signPermi">

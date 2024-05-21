@@ -3,8 +3,8 @@
     <el-table-column label="记录时间" prop="createTime" key="createTime" align="center" :width="160"/>
     <el-table-column label="调诉阶段" prop="mediateStage" key="mediateStage" align="center"    :width="110"/>
     <el-table-column label="内容" prop="saveContent" key="saveContent" align="center" >
-      <template #default="scope">
-        <div v-for="(item,index) in JSON?.parse(scope.row?.mediateContent)" :key="index">
+      <template #default="{row}">
+        <div v-for="(item,index) in JSON?.parse(row?.mediateContent)" :key="index">
           <div>
             <span>{{item.fieldName}}:</span>
             <span class="ml10">{{item[item.receiveParam]}}</span>

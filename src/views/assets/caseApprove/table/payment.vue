@@ -153,18 +153,16 @@
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[19].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[20].visible" />
         <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[21].visible">
-          <template #default="scope">
-            <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+          <template #default="{row,$index}">
+            <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
-                <el-button @click="showPopover(scope.row)" type="primary" link>{{
-                  scope.row.examineState
-                }}</el-button>
+                <el-button @click="showPopover(row)" type="primary" link>{{                  row.examineState                }}</el-button>
               </template>
               <el-table :data="gridData">
                 <el-table-column width="200" property="approveTime" label="处理时间" />
-                <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+                <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
                 <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'"
+                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'"
                   label="原因" />
               </el-table>
             </el-popover>
@@ -189,9 +187,6 @@
           </template>
         </el-table-column>
       </template>
-
-
-
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -544,11 +539,7 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable() {
-  if (allQuery.value) {
-    return false;
-  } else {
-    return true;
-  }
+    return !allQuery.value;
 }
 
 //还款类型查询
@@ -706,26 +697,6 @@ async function approveHandle(row) {
   open.value = true;
 }
 
-//解除关联
-function opDisassociate(row) {
-  proxy.$modal
-    .confirm(
-      "解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为 " +
-      row.billId +
-      " 的数据项?"
-    )
-    .then(function () {
-      loading.value = true;
-      return disassociate(row.billId);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
-}
 
 //重置不通过表单
 function reset() {
@@ -805,11 +776,9 @@ function openCheckalter(row) {
 
 //查看凭证
 function openVoucher(row) {
-  // proxy.$modal.loading("正在查询用户凭证，请稍候...");
   if (row.repaymentProof) {
     url.value = row.repaymentProof;
     showImageViewer.value = true;
-    // window.open(row.repaymentProof, "_blank");
   } else {
     proxy.$modal.msgError("该案件没有凭证");
   }

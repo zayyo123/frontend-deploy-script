@@ -68,38 +68,30 @@
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" class="mt20">
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="100"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="类型" align="center" key="smsRecordType" prop="smsRecordType" :width="120"
         :formatter="smsRecordTypeFor" />
       <el-table-column label="发送人" align="center" key="createdBy" prop="createdBy" :width="120" />
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="120" />
       <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="120"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="180"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="短信内容" align="left" key="smsContent" prop="smsContent">
-        <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width:300px;">{{ scope.row.smsContent }}</p>
-            </template>
-            <div>
-              {{ scope.row.smsContent?.length > 40 ? `${scope.row.smsContent?.substring(0, 40)}...` :
-                scope.row.smsContent }}
-            </div>
-          </el-tooltip>
+    <template #default="{row}">
+      <Tooltip :content="row.smsContent" :length="40" />
         </template>
       </el-table-column>
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
-        :width="100" :show-overflow-tooltip="true" />
+        :width="100" show-overflow-tooltip />
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="回复内容" align="center" :width="120" key="replyContent" prop="replyContent">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+    <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" :disabled="!scope.row.sendNum || scope.row.sendNum == 0" type="text">
-                {{ scope.row.sendNum || 0 }}
+              <el-button @click="showPopover(row)" :disabled="!row.sendNum || row.sendNum == 0" type="text">
+                {{ row.sendNum || 0 }}
               </el-button>
             </template>
             <el-table :data="gridData">

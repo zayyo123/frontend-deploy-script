@@ -17,36 +17,36 @@
         <el-table style="margin-left: 0px" v-loading="loading" :data="gradeList">
           <el-table-column prop="scoringItems" label="评分项" width="180" />
           <el-table-column label="评分" fixed="right" width="180px">
-            <template #default="scope">
+             <template #default="{row,$index}">
               <el-form-item>
                 <el-input
-                  v-model="scope.row.score"
+                  v-model="row.score"
                   type="text"
                   class="topbut botbut"
-                  :onblur="(e)=>formatterScore(e,scope.$index,'score')"
+                  :onblur="(e)=>formatterScore(e,$index,'score')"
                   placeholder="请输入评分"
                   @blur="changeGrade"
-                  :disabled="scope.$index == 0"
+                  :disabled="$index == 0"
                 />
               </el-form-item>
             </template>
           </el-table-column>
           <el-table-column label="扣分" fixed="right" width="180px">
-            <template #default="scope">
+             <template #default="{row}">
               <el-input
-                v-model="scope.row.deduction"
+                v-model="row.deduction"
                 type="text"
                 class="topbut botbut"
                 placeholder="请输入"
-                :onblur="(e)=>formatterScore(e,scope.$index,'deduction')"
+                :onblur="(e)=>formatterScore(e,$index,'deduction')"
                 @blur="changeGrade"
-                v-if="scope.$index !== 0"
+                v-if="$index !== 0"
               />
             </template>
           </el-table-column>
           <el-table-column label="备注" fixed="right" width="180px">
-            <template #default="scope">
-              <el-input v-model="scope.row.remarks" placeholder="请输入" />
+             <template #default="{row}">
+              <el-input v-model="row.remarks" placeholder="请输入" />
             </template>
           </el-table-column>
         </el-table>

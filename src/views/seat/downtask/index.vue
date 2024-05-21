@@ -94,8 +94,8 @@
         v-if="columns[3].visible"
       />
       <el-table-column label="操作">
-        <template #default="scope">
-          <el-button v-if="scope.row.taskStatus == 1" type="primary" v-hasPermi="['seat:downtask:down']" link @click="downLoad(scope.row.fileUrl)">下载</el-button>
+        <template #default="{row}">
+          <el-button v-if="row.taskStatus == 1" type="primary" v-hasPermi="['seat:downtask:down']" link @click="downLoad(row.fileUrl)">下载</el-button>
           <span v-else>--</span>
         </template>
       </el-table-column>

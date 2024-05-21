@@ -16,7 +16,7 @@
         align="center"
         key="number"
         prop="number"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.number || 0) }}
@@ -33,7 +33,7 @@
         align="center"
         key="moneyCollection"
         prop="moneyCollection"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.moneyCollection || 0) }}
@@ -54,7 +54,7 @@
         align="center"
         key="collectionRate"
         prop="collectionRate"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
       <template #default="{ row }">
         <span>{{row.collectionRate}}%</span>

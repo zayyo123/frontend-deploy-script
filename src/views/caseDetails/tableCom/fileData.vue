@@ -5,12 +5,12 @@
             <el-table-column label="上传用户" prop="founder" key="founder" align="center" />
             <el-table-column label="上传时间" prop="creationTime" key="creationTime" align="center" />
             <el-table-column label="操作" align="center">
-                <template #default="scope">
+                <template #default="{row}">
                     <div>
-                        <el-button type="text" link @click="handlePreview(scope.row)">
+                        <el-button type="text" link @click="handlePreview(row)">
                             预览
                         </el-button>
-                        <el-button type="text" link @click="toDownLoad(scope.row)">
+                        <el-button type="text" link @click="toDownLoad(row)">
                             下载
                         </el-button>
                     </div>

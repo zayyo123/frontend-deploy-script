@@ -48,16 +48,16 @@
     <el-table v-loading="loading" ref="multipleTableRef" @select="handleSelect" @select-all="handleSelectAll"
       :data="dataList">
       <el-table-column type="selection" width="30" align="right" />
-      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" :width="80" :show-overflow-tooltip="true">
-        <template #default="scope">
-          <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${scope.row.caseId}`">{{
-            scope.row.caseId }}</router-link>
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" :width="80" show-overflow-tooltip>
+        <template #default="{row}">
+          <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${row.caseId}`">{{
+            row.caseId }}</router-link>
         </template>
       </el-table-column>
-      <el-table-column label="诉讼状态" align="center" key="state" prop="state" :show-overflow-tooltip="true"
+      <el-table-column label="诉讼状态" align="center" key="state" prop="state" show-overflow-tooltip
         :formatter="stateFor" />
       <el-table-column label="是否被执行人" align="center" key="ycIsDishonest" prop="ycIsDishonest"
-        :show-overflow-tooltip="true">
+        show-overflow-tooltip>
         <template #default="{ row }">
           {{ row.ycIsDishonest ? row.ycIsDishonest : "--" }}
         </template>
@@ -72,14 +72,14 @@
           {{ row.transferor ? row.transferor : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" :show-overflow-tooltip="true">
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip>
         <template #default="{ row }">
           {{ row.clientName ? row.clientName : "--" }}
         </template>
       </el-table-column>
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" />
       <el-table-column label="证件号码" align="center" key="idCard" prop="idCard" />
-      <el-table-column label="发起时间" align="center" key="startTime" prop="startTime" :show-overflow-tooltip="true" />
+      <el-table-column label="发起时间" align="center" key="startTime" prop="startTime" show-overflow-tooltip />
       <el-table-column label="操作" fixed="right" width="250px">
         <template #default="{ row }">
           <el-button type="primary" v-if="[0, 1, 2].includes(row.state)" link @click="refreshLaunch(row)"

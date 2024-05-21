@@ -13,10 +13,10 @@
         <div class="table-box">
           <el-table v-loading="loading" :data="contactData">
             <el-table-column label="联系人/关系" prop="contactRelation" align="center">
-              <template #default="scope">
+              <template #default="{row}">
                 <div class="wx-Name">
-                  {{ scope.row.contactName }}
-                  <svg v-if="scope.row.appFlag === '1'" t="1706507293373" class="wx-Icon" viewBox="0 0 1024 1024"
+                  {{ row.contactName }}
+                  <svg v-if="row.appFlag === '1'" t="1706507293373" class="wx-Icon" viewBox="0 0 1024 1024"
                     version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4264" width="32" height="32">
                     <path
                       d="M669.3 369.4c9.8 0 19.6 0 29.4 1.6C671 245.2 536.9 152 383.2 152 211.6 152 71 269.7 71 416.8c0 85 45.8 156.9 124.2 210.9l-31.1 93.2L273.6 667c39.2 8.2 70.3 16.3 109.5 16.3 9.8 0 19.6 0 31.1-1.6-6.5-21.3-9.8-42.5-9.8-65.4 0.1-135.7 116.2-246.9 264.9-246.9z m-168.4-85c24.5 0 39.2 16.3 39.2 39.2 0 22.9-16.3 39.2-39.2 39.2-24.5 0-47.4-16.4-47.4-39.2 0-24.5 24.6-39.2 47.4-39.2z m-216.3 73.1c-24.7 0-47.8-16.2-47.8-38.8 0-24.3 24.7-38.8 47.8-38.8s39.5 16.2 39.5 38.8c0.1 22.7-16.4 38.8-39.5 38.8z"
@@ -26,7 +26,7 @@
                       fill="#24DB5A" p-id="4266"></path>
                   </svg>
                 </div>
-                <div>{{ scope.row.contactRelation }}</div>
+                <div>{{ row.contactRelation }}</div>
               </template>
             </el-table-column>
             <el-table-column label="联系号码【状态｜归属地】" prop="contactPhone" align="center">

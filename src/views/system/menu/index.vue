@@ -58,12 +58,12 @@
       <el-table-column
         prop="menuName"
         label="菜单名称"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
         width="160"
       ></el-table-column>
       <el-table-column prop="icon" label="图标" align="center" width="100">
-        <template #default="scope">
-          <svg-icon :icon-class="scope.row.icon" />
+         <template #default="{row}">
+          <svg-icon :icon-class="row.icon" />
         </template>
       </el-table-column>
       <el-table-column
@@ -73,23 +73,23 @@
         width="60"
       ></el-table-column>
       <el-table-column label="菜单类型" align="center" prop="menuType">
-        <template #default="scope">
-          <dict-tag :options="sys_menu_type" :value="scope.row.menuType" />
+         <template #default="{row}">
+          <dict-tag :options="sys_menu_type" :value="row.menuType" />
         </template>
       </el-table-column>
       <el-table-column
         prop="component"
         label="组件路径"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       ></el-table-column>
       <el-table-column prop="status" label="状态" width="80">
-        <template #default="scope">
-          <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+         <template #default="{row}">
+          <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -98,12 +98,12 @@
         width="210"
         class-name="small-padding fixed-width"
       >
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="Edit"
-            @click="edit(scope.row)"
+            @click="edit(row)"
             v-hasPermi="['system:menu:edit']"
             >修改</el-button
           >
@@ -111,7 +111,7 @@
             type="primary"
             link
             icon="Plus"
-            @click="add(scope.row)"
+            @click="add(row)"
             v-hasPermi="['system:menu:add']"
             >新增</el-button
           >
@@ -119,7 +119,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="remove(row)"
             v-hasPermi="['system:menu:remove']"
             >删除</el-button
           >

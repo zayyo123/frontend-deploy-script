@@ -9,8 +9,7 @@
           style="width:240px"
           range-separator="-"
           start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+          end-placeholder="结束日期"/>
       </el-form-item>
       <el-form-item label="机构名称:" prop="name">
         <el-select
@@ -58,21 +57,21 @@
         align="center"
         key="teamType"
         prop="teamType"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="回款率"
         align="center"
         key="collectionRate"
         prop="collectionRate"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="催记量"
         align="center"
         key="reminderQuantity"
         prop="reminderQuantity"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
@@ -83,7 +82,7 @@
         align="center"
         key="numberSeats"
         prop="numberSeats"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.numberSeats || 0) }}
@@ -94,7 +93,7 @@
         align="center"
         key="callVolume"
         prop="callVolume"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.callVolume || 0) }}
@@ -105,105 +104,105 @@
         align="center"
         key="countryCoverage"
         prop="countryCoverage"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="回款率达成评分"
         align="center"
         key="serviceQuality"
         prop="serviceQuality"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="回款率达成备注"
         align="center"
         key="serviceRemarks"
         prop="serviceRemarks"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="合规作业评分"
         align="center"
         key="informationSafety"
         prop="informationSafety"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="合规作业扣分"
         align="center"
         key="informationDeductPoints"
         prop="informationDeductPoints"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="合规作业备注"
         align="center"
         key="informationRemarks"
         prop="informationRemarks"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="案件投诉评分"
         align="center"
         key="complianceManagement"
         prop="complianceManagement"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="案件投诉扣分"
         align="center"
         key="complianceDeductPoints"
         prop="complianceDeductPoints"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="案件投诉备注"
         align="center"
         key="complianceRemarks"
         prop="complianceRemarks"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
             <el-table-column
         label="个人信息安全评分"
         align="center"
         key="personalScore"
         prop="personalScore"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="个人信息安全扣分"
         align="center"
         key="personalDeductPoints"
         prop="personalDeductPoints"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="个人信息安全备注"
         align="center"
         key="personalRemarks"
         prop="personalRemarks"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="综合评分"
         align="center"
         key="comprehensiveScore"
         prop="comprehensiveScore"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="生成日期"
         align="center"
         key="generationDate"
         prop="generationDate"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="评价时间区间"
         align="center"
         key="evaluationTime"
         prop="evaluationTime"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
     </el-table>
     <pagination

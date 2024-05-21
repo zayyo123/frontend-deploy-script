@@ -25,45 +25,45 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
       <el-table-column label="模版名称" align="center" prop="name" />
       <el-table-column label="操作人" align="center" prop="updateBy">
-        <template #default="scope">
-          {{ scope.row.updateBy || scope.row.createBy }}
+         <template #default="{row}">
+          {{ row.updateBy || row.createBy }}
         </template>
       </el-table-column>
       <el-table-column label="操作时间" align="center" prop="updateTime">
-        <template #default="scope">
-          {{ scope.row.updateTime || scope.row.createTime }}
+         <template #default="{row}">
+          {{ row.updateTime || row.createTime }}
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="state">
-        <template #default="scope">
+         <template #default="{row}">
           <el-switch
             class="myswitch"
-            v-model="scope.row.state"
+            v-model="row.state"
             active-color="#2ECC71"
             active-value="0"
             inactive-value="1"
             active-text="开"
             inactive-text="关"
             v-if="checkPermi(['assets:oftentpl:status'])"
-            @change="stateChange(scope.row)"
+            @change="stateChange(row)"
           ></el-switch>
-          <span v-else>{{scope.row.state == 0?'开启':'关闭'}}</span>
+          <span v-else>{{row.state == 0?'开启':'关闭'}}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="200" fixed="right">
-        <template #default="scope">
+        <template #default="{row}">
           <el-button
             v-hasPermi="['assets:oftentpl:edit']"
             type="primary"
             link
-            @click="edit(scope.row.id)"
+            @click="edit(row.id)"
             >编辑模板</el-button
           >
           <el-button
             v-hasPermi="['assets:oftentpl:downTpl']"
             type="primary"
             link
-            @click="downTpl(scope.row)"
+            @click="downTpl(row)"
             >下载导入模版</el-button
           >
         </template>

@@ -173,7 +173,7 @@
             key="nickName"
             prop="nickName"
             v-if="columns[3].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           />
           <el-table-column
             label="部门"
@@ -181,7 +181,7 @@
             key="deptName"
             prop="dept.deptName"
             v-if="columns[4].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           />
           <el-table-column
             label="手机号码"
@@ -197,11 +197,11 @@
             key="roles"
             prop="roles"
             v-if="columns[6].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
             width="120"
           >
-            <template #default="scope">
-              {{ getRowRoles(scope.row.roles) }}
+            <template #default="{row}">
+              {{ getRowRoles(row.roles) }}
             </template>
           </el-table-column>
           <el-table-column
@@ -210,16 +210,16 @@
             key="status"
             v-if="columns[7].visible"
           >
-            <template #default="scope">
+            <template #default="{row}">
               <el-switch
-                v-model="scope.row.status"
+                v-model="row.status"
                 active-value="0"
                 inactive-value="1"
-                :disabled="scope.row.userId === 1"
+                :disabled="row.userId === 1"
                 v-if="checkPermi(['system:user:status'])"
-                @change="handleStatusChange(scope.row)"
+                @change="handleStatusChange(row)"
               ></el-switch>
-              <span v-else>{{ scope.row.status == 0 ? "开启" : "关闭" }}</span>
+              <span v-else>{{ row.status == 0 ? "开启" : "关闭" }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -229,8 +229,8 @@
             v-if="columns[8].visible"
             width="150"
           >
-            <template #default="scope">
-              <span>{{ parseTime(scope.row.createTime) }}</span>
+            <template #default="{row}">
+              <span>{{ parseTime(row.createTime) }}</span>
             </template>
           </el-table-column>
           <el-table-column
@@ -239,10 +239,10 @@
             key="status"
             v-if="columns[9].visible"
           >
-            <template #default="scope">
+            <template #default="{row}">
               {{
-                scope.row.workStatus != null
-                  ? scope.row.workStatus == "1"
+                row.workStatus != null
+                  ? row.workStatus == "1"
                     ? "离职"
                     : "在职"
                   : "暂无数据"
@@ -255,13 +255,13 @@
             width="150"
             class-name="small-padding fixed-width"
           >
-            <template #default="scope">
+            <template #default="{row}">
               <el-tooltip content="修改" placement="top">
                 <el-button
                   type="primary"
                   link
                   icon="Edit"
-                  @click="handleUpdate(scope.row)"
+                  @click="handleUpdate(row)"
                   v-hasPermi="['system:user:edit']"
                 ></el-button>
               </el-tooltip>
@@ -270,7 +270,7 @@
                   type="primary"
                   link
                   icon="Key"
-                  @click="batchresetPwd(scope.row)"
+                  @click="batchresetPwd(row)"
                   v-hasPermi="['system:user:resetPwd']"
                 ></el-button>
               </el-tooltip>
@@ -539,7 +539,6 @@
             >
               <span class="name">{{ item.userName }}</span>
               <span class="role">{{ deptandroles(item) }}</span>
-              <!-- +item.theRole -->
             </div>
 
             <el-icon class="close" @click="delSelected(index)"
@@ -872,8 +871,6 @@ function handleSelectionChange(selection) {
 /** 导入按钮操作 */
 function handleImport() {
   router.push("/system/user-auth/importUser");
-  // upload.title = "用户导入";
-  // upload.open = true;
 }
 /** 下载模板操作 */
 function importTemplate() {

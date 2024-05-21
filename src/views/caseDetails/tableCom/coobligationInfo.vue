@@ -26,19 +26,19 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="逾期天数【账期】" prop="overdueDays" key="overdueDays" width="130px" align="center">
-                    <template #default="scope">
+                      <template #default="{row}">
                         {{
-                            `${scope.row.overdueDays}【${scope.row.accountPeriod || "--"}】`
+                            `${row.overdueDays}【${row.accountPeriod || "--"}】`
                         }}
                     </template>
                 </el-table-column>
                 <el-table-column label="债权机构" prop="loanInstitution" key="loanInstitution" align="center" />
                 <el-table-column label="贷款期数 | 已还期数 | 待还期数" prop="loanPeriods" key="loanPeriods" align="center"
-                    width="205px" :show-overflow-tooltip="true">
-                    <template #default="scope">
+                    width="205px" show-overflow-tooltip>
+                      <template #default="{row}">
                         {{
-                            `${scope.row.loanPeriods || `--`} | ${scope.row.alreadyPeriods || `--`
-                            } | ${scope.row.notPeriods || `--`}`
+                            `${row.loanPeriods || `--`} | ${row.alreadyPeriods || `--`
+                            } | ${row.notPeriods || `--`}`
                         }}
                     </template>
                 </el-table-column>
@@ -59,7 +59,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="逾期开始时间" prop="overdueStart" key="overdueStart" align="center"
-                    :show-overflow-tooltip="true" width="110px" />
+                    show-overflow-tooltip width="110px" />
             </el-table>
             <pagination v-show="total > 10" :total="total" v-model:page="queryParams.pageNum"
                 v-model:limit="queryParams.pageSize" @pagination="getList" />

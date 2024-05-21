@@ -175,12 +175,12 @@
         align="left"
         v-if="columns[0].visible"
       >
-        <template #default="scope">
+      <template #default="{row}">
           <router-link
-            v-if="scope.row.caseId"
+            v-if="row.caseId"
             class="text-primary"
-            :to="`/risk/calllog-details/caseDetails/${scope.row.caseId}`"
-            >{{ scope.row.caseId }}</router-link
+            :to="`/risk/calllog-details/caseDetails/${row.caseId}`"
+            >{{ row.caseId }}</router-link
           >
           <span v-else>--</span>
         </template>
@@ -191,7 +191,7 @@
         key="callTime"
         prop="callTime"
         v-if="columns[1].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="通话时长（s）"
@@ -258,7 +258,7 @@
             :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`"
           >
             <musicPlayer
-              v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
+              v-if="checkPermi(['seat:calllog:play']) && row.recordUrl"
               :ref="`audioRef${scope.$index}`"
               @stopCheck="stopCheck(scope.$index)"
               :audioSrc="scope.row.recordUrl"

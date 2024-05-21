@@ -83,13 +83,13 @@
           align="center"
           v-if="[0, 1, 4].includes(brokerageDetails[activeTab]?.states)"
         >
-          <template #default="scope">
+          <template #default="{row}">
             <div>
               <el-button
                 type="primary"
                 :disabled="![0].includes(brokerageDetails[activeTab]?.states)"
                 link
-                @click="removeAsset(scope.row.id)"
+                @click="removeAsset(row.id)"
               >
                 删除
               </el-button>
@@ -132,13 +132,13 @@
           key="positiveNegative"
           align="center"
         >
-          <template #default="scope">
-            <span v-if="scope.row?.positiveNegative && scope.row?.floatingRate">{{
-              `${scope.row.positiveNegative == 1 ? "+" : "-"}
+          <template #default="{row}">
+            <span v-if="row?.positiveNegative && row?.floatingRate">{{
+              `${row.positiveNegative == 1 ? "+" : "-"}
                 ${
-                  scope.row.rewardName == "超级奖励"
-                    ? scope.row.floatingRate + "%"
-                    : formatNumber(scope.row.floatingRate)
+                  row.rewardName == "超级奖励"
+                    ? row.floatingRate + "%"
+                    : formatNumber(row.floatingRate)
                 }`
             }}</span>
             <span v-else>--</span>
@@ -150,19 +150,8 @@
           key="remarks"
           align="center"
         >
-          <template #default="scope">
-            <el-tooltip placement="top">
-              <template #content>
-                <p style="max-width: 300px">{{ scope.row.remarks }}</p>
-              </template>
-              <div>
-                <span>{{
-                  scope.row.remarks?.length > 50
-                    ? `${scope.row.remarks?.substring(0, 50)}...`
-                    : scope.row.remarks
-                }}</span>
-              </div>
-            </el-tooltip>
+          <template #default="{row}">
+        <Tooltip :content="row.remarks" :length="50"/>
           </template>
         </el-table-column>
 
@@ -171,13 +160,13 @@
           align="center"
           v-if="[0, 1].includes(brokerageDetails[activeTab]?.states)"
         >
-          <template #default="scope">
+          <template #default="{row}">
             <div>
               <el-button
                 type="primary"
                 :disabled="[1].includes(brokerageDetails[activeTab]?.states)"
                 link
-                @click="removeRisk(scope.row.id)"
+                @click="removeRisk(row.id)"
               >
                 删除
               </el-button>
@@ -296,11 +285,6 @@ function tabChange() {
   getTotalList();
 }
 
-//获取当前时间
-function getNowDate() {
-  let date = new Date();
-  return `${date.getFullYear()}-${date.getMonth() + 1 > 10?(date.getMonth() + 1):"0"+(date.getMonth() + 1)}-${date.getDate()}`;
-}
 
 //获取机构风险奖罚
 function getRiskList() {

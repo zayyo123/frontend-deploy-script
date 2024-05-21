@@ -102,9 +102,8 @@
       </el-table-column>
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
-        <template #default="scope">
-          <span>{{ scope.row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(scope.row.totalJointDebNum)
-            }}</span>
+        <template #default="{row}">
+          <span>{{ row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(row.totalJointDebNum)            }}</span>
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" sortable="totalAmount" key="totalAmount" prop="totalAmount" width="130"
@@ -128,31 +127,31 @@
         v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="state" prop="state" v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">{{ scope.row.examineState }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" label="原因" v-if="scope.row.examineState == '未通过'" />
+              <el-table-column width="150" property="refuseReason" label="原因" v-if="row.examineState == '未通过'" />
             </el-table>
           </el-popover>
         </template>
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
         v-if="columns[16].visible">
-        <template #default="scope">
-          <el-tooltip v-if="scope.row.allocationUpshot == 1 || scope.row.allocationUpshot == 2" effect="dark"
+        <template #default="{row}">
+          <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark"
             content="点击下载失败数据及原因" placement="top-start">
-            <el-button type="primary" link @click="downFail(scope.row.failFileUrl)">
-              {{ allocationUpshotFor(scope.row.allocationUpshot) }}
+            <el-button type="primary" link @click="downFail(row.failFileUrl)">
+              {{ allocationUpshotFor(row.allocationUpshot) }}
             </el-button>
           </el-tooltip>
           <span v-else>
-            {{ allocationUpshotFor(scope.row.allocationUpshot) }}
+            {{ allocationUpshotFor(row.allocationUpshot) }}
           </span>
         </template>
       </el-table-column>

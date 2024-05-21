@@ -3,7 +3,7 @@ import request from '@/utils/request'
 //机构分组统计
 export function selectClassTeam() {
   return request({
-    url: '/team/create/selectGrouping',
+    url: '/dispose/create/selectGrouping',
     method: 'get'
   })
 }
@@ -19,7 +19,7 @@ export function getTeamTree() {
 //机构类别
 export function selectDictData() {
   return request({
-    url: '/team/create/selectDictData',
+    url: '/dispose/create/selectDictData',
     method: 'get'
   })
 }
@@ -35,7 +35,7 @@ export function getTeamTreeOptions() {
 // 查询机构列表
 export function listTeam(query = {}) {
   return request({
-    url: '/team/create/selectState',
+    url: '/dispose/create/selectState',
     method: 'get',
     params: query
   })
@@ -44,7 +44,7 @@ export function listTeam(query = {}) {
 //机构信息校验
 export function verification(data) {
   return request({
-    url: '/team/create/verification',
+    url: '/dispose/create/verification',
     method: 'post',
     data: data
   })
@@ -53,7 +53,7 @@ export function verification(data) {
 //创建机构
 export function createTeam(data) {
   return request({
-    url: '/team/create/team',
+    url: '/dispose/create/team',
     method: 'post',
     data: data
   })
@@ -62,7 +62,7 @@ export function createTeam(data) {
 //批量修改机构状态
 export function editTeamStatus(data) {
   return request({
-    url: '/team/create/cooperation',
+    url: '/dispose/create/cooperation',
     method: 'put',
     data: data
   })
@@ -71,7 +71,7 @@ export function editTeamStatus(data) {
 //批量重置密码
 export function resetPassword(data) {
   return request({
-    url: '/team/create/password',
+    url: '/dispose/create/password',
     method: 'put',
     data: data
   })
@@ -80,7 +80,7 @@ export function resetPassword(data) {
 //目标设置
 export function updateTargets(data) {
   return request({
-    url: '/team/create/updateTargets',
+    url: '/dispose/create/updateTargets',
     method: 'put',
     data: data
   })
@@ -89,7 +89,7 @@ export function updateTargets(data) {
 //获取机构信息
 export function teamInfo(id) {
   return request({
-    url: '/team/create/selectOne/' + id,
+    url: '/dispose/create/selectOne/' + id,
     method: 'get'
   })
 }
@@ -97,7 +97,7 @@ export function teamInfo(id) {
 //编辑机构信息
 export function editTeamInfo(data) {
   return request({
-    url: '/team/create/create',
+    url: '/dispose/create/create',
     method: 'put',
     data: data
   })
@@ -106,7 +106,7 @@ export function editTeamInfo(data) {
 //增加机构文件信息
 export function addTeamFiles(data) {
   return request({
-    url: '/team/create/addFiles',
+    url: '/dispose/create/addFiles',
     method: 'post',
     data: data
   })
@@ -115,7 +115,7 @@ export function addTeamFiles(data) {
 //删除机构文件信息
 export function deleteTeamFile(id) {
   return request({
-    url: '/team/file/delete/' + id,
+    url: '/dispose/file/delete/' + id,
     method: 'put'
   })
 }
@@ -123,7 +123,7 @@ export function deleteTeamFile(id) {
 //修改标签信息
 export function editLabel(data) {
   return request({
-    url: '/team/create/label',
+    url: '/dispose/create/label',
     method: 'put',
     data: data
   })
@@ -132,7 +132,7 @@ export function editLabel(data) {
 //获取机构安全设置信息
 export function teamSafeInfo(id) {
   return request({
-    url: '/team/create/selectId/' + id,
+    url: '/dispose/create/selectId/' + id,
     method: 'get',
   })
 }
@@ -140,7 +140,7 @@ export function teamSafeInfo(id) {
 //修改安全设置开关状态
 export function changeSafeStatus(data) {
   return request({
-    url: '/team/create/updateStates',
+    url: '/dispose/create/updateStates',
     method: 'put',
     data: data
   })
@@ -149,7 +149,7 @@ export function changeSafeStatus(data) {
 //获取实名账号列表
 export function selectAuthentication(query) {
   return request({
-    url: '/team/create/selectAuthentication',
+    url: '/dispose/create/selectAuthentication',
     method: 'get',
     params: query
   })
@@ -158,7 +158,7 @@ export function selectAuthentication(query) {
 //人工通过员工实名认证
 export function manualCertification(data) {
   return request({
-    url: '/team/create/manualCertification',
+    url: '/dispose/create/manualCertification',
     method: 'post',
     data: data
   })
@@ -167,7 +167,7 @@ export function manualCertification(data) {
 //脱敏设置列表开关 
 export function changSecrecys(data) {
   return request({
-    url: '/team/create/updateDesensitization',
+    url: '/dispose/create/updateDesensitization',
     method: 'put',
     data: data
   })
@@ -176,7 +176,7 @@ export function changSecrecys(data) {
 //水印字段修改
 export function changeWatermark(data) {
   return request({
-    url: '/team/create/updateWatermark',
+    url: '/dispose/create/updateWatermark',
     method: 'put',
     data: data
   })
@@ -185,7 +185,7 @@ export function changeWatermark(data) {
 //导出数据修改
 export function changeDownloadStatus(data) {
   return request({
-    url: '/team/create/downloadStatus',
+    url: '/dispose/create/downloadStatus',
     method: 'put',
     data: data
   })
@@ -194,7 +194,7 @@ export function changeDownloadStatus(data) {
 //导出数据修改
 export function editMenuStatus(data) {
   return request({
-    url: '/team/create/updateTeamExport',
+    url: '/dispose/create/updateTeamExport',
     method: 'put',
     data: data
   })
@@ -203,7 +203,7 @@ export function editMenuStatus(data) {
 //获取白名单
 export function getWhites(query) {
   return request({
-    url: '/team/create/selectWhite',
+    url: '/dispose/create/selectWhite',
     method: 'get',
     params: query
   })
@@ -212,7 +212,7 @@ export function getWhites(query) {
 //添加白名单
 export function addWhites(data) {
   return request({
-    url: '/team/create/addWhite',
+    url: '/dispose/create/addWhite',
     method: 'post',
     data: data
   })
@@ -221,7 +221,7 @@ export function addWhites(data) {
 //编辑白名单
 export function updateWhite(data) {
   return request({
-    url: '/team/create/updateWhite',
+    url: '/dispose/create/updateWhite',
     method: 'put',
     data: data
   })
@@ -230,7 +230,7 @@ export function updateWhite(data) {
 //删除白名单
 export function deleteWhite(data) {
   return request({
-    url: '/team/create/deleteWhite',
+    url: '/dispose/create/deleteWhite',
     method: 'put',
     data: data
   })
@@ -239,7 +239,7 @@ export function deleteWhite(data) {
 //修改列表白名单状态
 export function updateListWhiteState(data) {
   return request({
-    url: '/team/create/updateState',
+    url: '/dispose/create/updateState',
     method: 'put',
     data: data
   })
@@ -248,7 +248,7 @@ export function updateListWhiteState(data) {
 //机构类型枚举查询
 export function OrganizationType(query) {
   return request({
-    url: '/team/create/OrganizationType',
+    url: '/dispose/create/OrganizationType',
     method: 'get',
     params: query
   })
@@ -257,7 +257,7 @@ export function OrganizationType(query) {
 //获取导出设置列表
 export function getTeamExportList(query) {
   return request({
-    url: '/team/create/getTeamExportList',
+    url: '/dispose/create/getTeamExportList',
     method: 'get',
     params: query
   })

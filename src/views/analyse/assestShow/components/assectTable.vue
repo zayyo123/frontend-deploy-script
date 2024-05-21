@@ -11,7 +11,7 @@
         align="center"
         key="sort"
         prop="sort"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
       </el-table-column>
       <el-table-column
@@ -19,14 +19,14 @@
         align="center"
         key="section"
         prop="section"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="案件总量"
         align="center"
         key="quantity"
         prop="quantity"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.quantity || 0) }}
@@ -57,7 +57,7 @@
         align="center"
         key="recoveryRatio"
         prop="recoveryRatio"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
       <template #default="{ row  }">
         {{row.recoveryRatio}}%
@@ -68,7 +68,7 @@
         align="center"
         key="proportionCases"
         prop="proportionCases"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row  }">
         {{row.proportionCases}}%

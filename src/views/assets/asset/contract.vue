@@ -33,37 +33,37 @@
         label="附件名称"
         align="center"
         prop="fileName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="附件格式"
         align="center"
         prop="fileFormat"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="文件大小"
         align="center"
         prop="fileSizeInfo"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="上传时间"
         align="center"
         prop="createTime"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="上传人员"
         align="center"
         prop="createBy"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="备注"
         align="center"
         prop="remark"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="操作"

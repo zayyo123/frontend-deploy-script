@@ -39,8 +39,8 @@
             </el-popover>
           </div>
         </template>
-        <template #default="scope">
-          {{ scope.row.settlementDate }}
+        <template #default="{row}">
+          {{ row.settlementDate }}
         </template>
       </el-table-column>
       <el-table-column
@@ -49,11 +49,11 @@
         key="allocationTeam"
         align="center"
       >
-        <template #default="scope">
+      <template #default="{row,$index}">
           <el-popover
             placement="bottom"
             :width="400"
-            :ref="`popover-${scope.$index}`"
+            :ref="`popover-${$index}`"
             title="结佣机构明细"
             trigger="hover"
           >
@@ -61,7 +61,7 @@
               <el-button type="primary" link> 明细 </el-button>
             </template>
             <span>{{
-              scope.row.teamDetailed && scope.row.teamDetailed?.length > 0 ? scope.row.teamDetailed : `--`
+              row.teamDetailed && row.teamDetailed?.length > 0 ? row.teamDetailed : `--`
             }}</span>
           </el-popover>
         </template>

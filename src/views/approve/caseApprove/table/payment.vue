@@ -152,18 +152,16 @@
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[19].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[20].visible" />
         <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[21].visible">
-          <template #default="scope">
-            <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+          <template #default="{row,$index}">
+            <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
-                <el-button @click="showPopover(scope.row)" type="primary" link>{{
-                  scope.row.examineState
-                }}</el-button>
+                <el-button @click="showPopover(row)" type="primary" link>{{                  row.examineState                }}</el-button>
               </template>
               <el-table :data="gridData">
                 <el-table-column width="200" property="approveTime" label="处理时间" />
-                <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+                <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
                 <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'"
+                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'"
                   label="原因" />
               </el-table>
             </el-popover>
@@ -176,16 +174,11 @@
             </el-button>
             <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])" type="primary"
               link @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
-            <!-- v-if="scope.row.approveStart === 2" -->
             <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])" type="primary"
               link :disabled="loading || row.authority == 0" @click="openCheckalter(row)">修正</el-button>
             <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:relationBelong'])"
               type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
-            <el-button v-if="row.repaymentType === '结清还款' &&
-              row.examineStateCode == '3' &&
-              !row.settleCertificateUrl &&
-              checkPermi(['assets:caseApprove:Prove'])
-            " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+            <el-button v-if="row.repaymentType === '结清还款' &&              row.examineStateCode == '3' &&              !row.settleCertificateUrl &&              checkPermi(['assets:caseApprove:Prove'])            " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
             <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary"
               link :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
             <el-button v-if="activeTab == 0 && checkPermi(['assets:caseApprove:disassociate'])" type="primary" link
@@ -237,9 +230,6 @@
         <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
           <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
         </el-form-item>
-        <!--        <el-form-item v-if="mustfield.indexOf('对方开户机构') > -1" label="对方开户机构" prop="ycAccountAgency">
-          <el-input v-model="checkalter.form.ycAccountAgency" placeholder="请输入对方开户机构" style="width: 300px" />
-        </el-form-item>-->
         <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
           <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
         </el-form-item>

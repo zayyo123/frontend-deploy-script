@@ -173,16 +173,16 @@
           prop="examineState"
           v-if="columns[4].visible"
         >
-          <template #default="scope">
+            <template #default="{row,$index}">
             <el-popover
               placement="bottom"
               :width="600"
-              :ref="`popover-${scope.$index}`"
+              :ref="`popover-${$index}`"
               trigger="click"
             >
               <template #reference>
-                <el-button @click="showPopover(scope.row)" type="text">{{
-                  scope.row.examineState
+                <el-button @click="showPopover(row)" type="text">{{
+                  row.examineState
                 }}</el-button>
               </template>
               <el-table :data="gridData" v-loading="gradLoading">
@@ -190,7 +190,7 @@
                 <el-table-column
                   property="reviewer"
                   label="处理人"
-                  :show-overflow-tooltip="true"
+                  show-overflow-tooltip
                 />
                 <el-table-column property="approveStartInfo" label="处理状态" />
                 <el-table-column
@@ -198,8 +198,8 @@
                   property="refuseReason"
                   label="原因"
                 >
-                <template #default="scope">
-                    <Tooltip :content="scope.row.refuseReason" :length="10" />
+                  <template #default="{row}">
+                    <Tooltip :content="row.refuseReason" :length="10" />
                 </template>
               </el-table-column>
               </el-table>
@@ -221,11 +221,11 @@
           prop="quantity"
           v-if="columns[6].visible"
         >
-          <template #default="scope">
+            <template #default="{row}">
             <router-link
               class="text-primary"
-              :to="`/signature/SigDocsList/${scope.row.id}`"
-              >{{ scope.row.quantity }}</router-link
+              :to="`/signature/SigDocsList/${row.id}`"
+              >{{ row.quantity }}</router-link
             >
           </template>
         </el-table-column>
@@ -237,8 +237,8 @@
           width="200px"
           v-if="columns[7].visible"
         >
-          <template #default="scope">
-              <Tooltip :content="scope.row.remarks" :length="10" />
+            <template #default="{row}">
+              <Tooltip :content="row.remarks" :length="10" />
           </template>
         </el-table-column>
         <el-table-column
@@ -259,13 +259,13 @@
           v-if="columns[9].visible"
         />
         <el-table-column fixed="right" align="center" width="250" label="操作">
-          <template #default="scope">
+            <template #default="{row}">
             <el-button
               type="primary"
               v-hasPermi="['signature:signatureDocuments:downloadSignFile']"
-              v-if="scope.row.status == 2"
+              v-if="row.status == 2"
               link
-              @click="downloadSignFile(scope.row)"
+              @click="downloadSignFile(row)"
               >下载签章文件</el-button
             >
           </template>
@@ -363,10 +363,6 @@ getList();
 
 //获取模板数据
 function getTemplate() {
-  const type = 0;
-  // getSignType({ type }).then((res) => {
-  //   classifyList.value = res.data;
-  // });
   getTemplateType("model_type").then((res) => {
     classifyList.value = res.data;
   });
@@ -386,12 +382,6 @@ function showPopover(row) {
     });
 }
 
-// 获取签章状态
-// function getProce() {
-//   // getProceOptions().then((res) => {
-//   //   statusList.value = res.data;
-//   // });
-// }
 
 //查询操作
 function handleQuery() {
@@ -417,11 +407,6 @@ function importStatusFor(row) {
 // 签章状态
 function statusFor(row) {
   return ["失败", "进行中", "完成"][row.status];
-}
-
-//审核状态
-function proceFor(row) {
-  return ["待审核", "审核中", "已通过", "未通过"][row.proce];
 }
 
 // 新建发函

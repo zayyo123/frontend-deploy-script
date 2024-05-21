@@ -54,18 +54,18 @@
       v-if="columns[6].visible"
     />
     <el-table-column label="描述及原因" width="180px">
-      <template #default="scope">
+      <template #default="{row}">
         <el-button type="primary"
             v-hasPermi="['assets:importLog:exportBatch:source']"
-            link @click="downSourceFile(scope.row.sourceFileUrl)"
+            link @click="downSourceFile(row.sourceFileUrl)"
           >源文件下载</el-button
         >
         <el-button
-          v-if="scope.row.importStart == 2 || scope.row.importStart == 3"
+          v-if="row.importStart == 2 || row.importStart == 3"
           type="primary"
           link
           v-hasPermi="['assets:importLog:exportBatch:fail']"
-          @click="downFailFile(scope.row.failFileUrl)"
+          @click="downFailFile(row.failFileUrl)"
           >失败下载</el-button
         >
       </template>

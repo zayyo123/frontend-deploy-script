@@ -17,10 +17,8 @@
     </el-table-column>
     <el-table-column label="创建人" prop="founder" align="center"></el-table-column>
     <el-table-column label="操作">
-      <template #default="scope">
-        <el-button type="primary" link @click="openset(scope.row)">{{
-          edit ? "修改" : "查看"
-        }}</el-button>
+      <template #default="{row}">
+        <el-button type="primary" link @click="openset(row)">{{          edit ? "修改" : "查看"        }}</el-button>
       </template>
     </el-table-column>
   </el-table>

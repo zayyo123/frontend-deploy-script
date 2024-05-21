@@ -20,7 +20,7 @@
         key="id"
         prop="id"
         :width="100"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="实际逾期天数"
@@ -32,21 +32,21 @@
       <el-table-column label="短信模板" align="left" key="smsTemplateContent" prop="smsTemplateContent" :width="690">
       </el-table-column>
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="产品" align="center" key="assetProductNames" prop="assetProductNames" :width="180">
-        <template #default="scope">
+        <template #default="{row}">
           <div>
-            <Tooltip :content="scope.row.assetProductNames" :length="10" />
+            <Tooltip :content="row.assetProductNames" :length="10" />
           </div>
         </template>
       </el-table-column>
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="状态" align="center" key="status">
-        <template #default="scope">
-          <el-switch class="myswitch" v-model="scope.row.status" active-value="0" inactive-value="1" active-text="开"
-            inactive-text="关" v-if="checkPermi(['note:automatic:status'])" @change="stateChange(scope.row)"></el-switch>
-          <span v-else>{{ scope.row?.status == 0 ? "开启" : "关闭" }}</span>
+        <template #default="{row}">
+          <el-switch class="myswitch" v-model="row.status" active-value="0" inactive-value="1" active-text="开"
+            inactive-text="关" v-if="checkPermi(['note:automatic:status'])" @change="stateChange(row)"></el-switch>
+          <span v-else>{{ row?.status == 0 ? "开启" : "关闭" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="180px">
@@ -70,8 +70,6 @@ import { selectSendTask, delSend, editSendStatus } from "@/api/note/automatic";
 import { checkPermi } from "@/utils/permission";
 //全局配置
 const { proxy } = getCurrentInstance();
-//查询参数
-const statusList = ref([]);
 //查询参数
 const data = reactive({
   queryParams: {

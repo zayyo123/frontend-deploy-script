@@ -3,7 +3,7 @@ import request from '@/utils/request'
 //获取机构审批设置
 export function selectApprovalSet(id) {
   return request({
-    url: `/team/create/selectApprovalSettings/${id}`,
+    url: `/dispose/create/selectApprovalSettings/${id}`,
     method: 'get'
   })
 }
@@ -11,7 +11,7 @@ export function selectApprovalSet(id) {
 //获取审批详情
 export function selectApprovalSteps(query) {
   return request({
-    url: `/team/create/selectApprovalSteps`,
+    url: `/dispose/create/selectApprovalSteps`,
     method: 'get',
     params: query
   })
@@ -20,7 +20,7 @@ export function selectApprovalSteps(query) {
 //获取角色下拉
 export function selectRole(id) {
   return request({
-    url: `/team/create/selectRole/` + id,
+    url: `/dispose/create/selectRole/` + id,
     method: 'get',
   })
 }
@@ -28,7 +28,7 @@ export function selectRole(id) {
 //根据角色查询员工
 export function selectEmployeesRole(query) {
   return request({
-    url: `/team/create/selectEmployeesRole`,
+    url: `/dispose/create/selectEmployeesRole`,
     method: 'get',
     params: query
   })
@@ -37,7 +37,7 @@ export function selectEmployeesRole(query) {
 //新增/修改/删除审批流程信息 create/updateApprovalSteps
 export function updateApprovalSteps(data) {
   return request({
-    url: `/team/create/updateApprovalSteps`,
+    url: `/dispose/create/updateApprovalSteps`,
     method: 'post',
     data: data
   })
@@ -46,7 +46,7 @@ export function updateApprovalSteps(data) {
 //获取机构部门架构
 export function selectDeptTreeType(id) {
   return request({
-    url: `/team/create/selectDeptTreeType/${id}`,
+    url: `/dispose/create/selectDeptTreeType/${id}`,
     method: 'get'
   })
 }
@@ -54,7 +54,7 @@ export function selectDeptTreeType(id) {
 //机构员工列表
 export function selectEmployees(query) {
   return request({
-    url: `/team/create/selectEmployees`,
+    url: `/dispose/create/selectEmployees`,
     method: 'get',
     params: query
   })

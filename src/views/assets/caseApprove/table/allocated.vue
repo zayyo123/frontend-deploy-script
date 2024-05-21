@@ -128,16 +128,16 @@
         v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="state" prop="state" v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">{{ scope.row.examineState }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" label="原因" v-if="scope.row.examineState == '未通过'" />
+              <el-table-column width="150" property="refuseReason" label="原因" v-if="row.examineState == '未通过'" />
             </el-table>
           </el-popover>
         </template>
@@ -587,7 +587,6 @@ watch(caseList, (newval, preval) => {
           });
       });
     } else {
-      // proxy.$refs["multipleTableRef"].toggleAllSelection();
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
           if (ids.value?.includes(item.id)) {

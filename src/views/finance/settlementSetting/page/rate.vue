@@ -44,11 +44,11 @@
             </template>
           </el-table-column>
           <el-table-column label="费率" prop="rateSettingPojos" key="rateSettingPojos" align="center" >
-            <template #default="scope">
+            <template #default="{row,$index}">
               <div>
-                <el-popover placement="bottom" :width="400" v-loading="loading" :ref="`popover-${scope.$index}`" trigger="click" @before-enter="beforeEnter(scope.row.batchNum)" >
+                <el-popover placement="bottom" :width="400" v-loading="loading" :ref="`popover-${$index}`" trigger="click" @before-enter="beforeEnter(row.batchNum)" >
                   <template #reference>
-                    <el-button :loading="loading" :disabled="scope.row.rateButton == 1" type="text" > 查看 </el-button>
+                    <el-button :loading="loading" :disabled="row.rateButton == 1" type="text" > 查看 </el-button>
                   </template>
                   <el-table v-loading="loading" :data="gridData.rateSettingPojos" >
                     <el-table-column width="200" label="账期区间" align="center" >
@@ -57,8 +57,8 @@
                       </template>
                     </el-table-column>
                     <el-table-column width="200" prop="rate" label="费率" align="center" >
-                      <template #default="scope">
-                        <div>{{ scope.row.rate }}%</div>
+                      <template #default="{row}">
+                        <div>{{ row.rate }}%</div>
                       </template>
                     </el-table-column>
                   </el-table>
@@ -67,20 +67,8 @@
             </template>
           </el-table-column>
           <el-table-column label="备注" prop="remarks" key="remarks" align="center" >
-            <template #default="scope">
-              <el-tooltip placement="top" v-if="scope.row?.remarks">
-                <template #content>
-                  <p style="max-width: 300px">{{ scope.row.remarks }}</p>
-                </template>
-                <div>
-                  <span>{{
-                    scope.row.remarks?.length > 10
-                      ? `${scope.row.remarks?.substring(0, 10)}...`
-                      : scope.row.remarks
-                  }}</span>
-                </div>
-              </el-tooltip>
-              <span v-else>--</span>
+            <template #default="{row}">
+        <Tooltip :content="row.remarks" :length="10"/>
             </template>
           </el-table-column>
           <el-table-column label="操作记录" align="center">
@@ -127,22 +115,22 @@
         <el-form-item label="账期费率设置" prop="rateSettingPojos">
           <el-table v-loading="loading" :data="settingForm.rateSettingPojos" style="max-height: 35vh; overflow: auto" >
             <el-table-column label="账期区间" prop="ownerShortName" key="ownerShortName" align="center" width="350px" >
-              <template #default="scope">
+               <template #default="{$index}">
                 M
-                <el-input style="width: 70px" v-model=" settingForm.rateSettingPojos[scope.$index].accountStart " @blur="rateSettingMin(scope.$index, $event)" />
+                <el-input style="width: 70px" v-model=" settingForm.rateSettingPojos[$index].accountStart " @blur="rateSettingMin($index, $event)" />
                 ≤ 账期区间 &lt; M
-                <el-input style="width: 70px" v-model=" settingForm.rateSettingPojos[scope.$index].accountEnd " @blur="rateSettingMax(scope.$index, $event)" />
+                <el-input style="width: 70px" v-model=" settingForm.rateSettingPojos[$index].accountEnd " @blur="rateSettingMax($index, $event)" />
               </template>
             </el-table-column>
             <el-table-column label="费率" prop="rate" key="rate" align="center">
-              <template #default="scope">
-                <el-input placeholder="请输入费率" v-model="settingForm.rateSettingPojos[scope.$index].rate" style="width: 100px" :ref="`rateRef${scope.$index}`" @blur="handleSateSetting(scope.$index, $event)" /> %
+               <template #default="{$index}">
+                <el-input placeholder="请输入费率" v-model="settingForm.rateSettingPojos[$index].rate" style="width: 100px" :ref="`rateRef${$index}`" @blur="handleSateSetting($index, $event)" /> %
               </template>
             </el-table-column>
             <el-table-column align="center" label="操作">
-              <template #default="scope">
-                <el-button type="primary" :loading="subloading" v-if="scope.$index == 0" @click="addRateSetting" icon="Plus" > 增加 </el-button>
-                <el-button icon="Minus" type="warning" :loading="subloading" v-if="scope.$index != 0" @click="removeRateSetting(scope.$index)" > 删除 </el-button>
+               <template #default="{$index}">
+                <el-button type="primary" :loading="subloading" v-if="$index == 0" @click="addRateSetting" icon="Plus" > 增加 </el-button>
+                <el-button icon="Minus" type="warning" :loading="subloading" v-if="$index != 0" @click="removeRateSetting($index)" > 删除 </el-button>
               </template>
             </el-table-column>
           </el-table>

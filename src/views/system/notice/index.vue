@@ -89,31 +89,31 @@
         label="公告标题"
         align="center"
         prop="noticeTitle"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
-        <template #default="scope">
-          <dict-tag :options="sys_notice_type" :value="scope.row.noticeType" />
+         <template #default="{row}">
+          <dict-tag :options="sys_notice_type" :value="row.noticeType" />
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
-        <template #default="scope">
-          <dict-tag :options="sys_notice_status" :value="scope.row.status" />
+         <template #default="{row}">
+          <dict-tag :options="sys_notice_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建者" align="center" prop="createBy" width="100" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="100">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime, "{y}-{m}-{d}") }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.createTime, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="Edit"
-            @click="edit(scope.row)"
+            @click="edit(row)"
             v-hasPermi="['system:notice:edit']"
             >修改</el-button
           >
@@ -121,7 +121,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="remove(row)"
             v-hasPermi="['system:notice:remove']"
             >删除</el-button
           >

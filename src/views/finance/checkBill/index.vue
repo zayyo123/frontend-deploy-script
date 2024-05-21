@@ -146,8 +146,8 @@
         show-overflow-tooltip
         v-if="columns[9].visible"
       >
-        <template #default="scope">
-          <span v-if="!scope.row.sourceFileUrl || scope.row.sourceFileUrl == ''">--</span>
+      <template #default="{row}">
+          <span v-if="!row.sourceFileUrl || row.sourceFileUrl == ''">--</span>
           <span
             v-else-if="!checkPermi(['finance:checkbill:downsourceFile'])"
             class="text-warning"
@@ -157,7 +157,7 @@
             v-else
             type="primary"
             link
-            @click="downsourceFile(scope.row.sourceFileUrl)"
+            @click="downsourceFile(row.sourceFileUrl)"
             >下载</el-button
           >
         </template>
@@ -334,11 +334,6 @@ function getList() {
     });
 }
 getList();
-
-//进度条内容
-function progressChange(value) {
-  return `${value}% `;
-}
 
 //下载导入失败
 function dowImportReason(row) {

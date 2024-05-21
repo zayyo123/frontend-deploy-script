@@ -6,10 +6,10 @@
         </div>
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
             <el-table-column label="短信签名名称" align="center" key="autographName" prop="autographName"
-                :show-overflow-tooltip="true" />
-            <el-table-column label="添加人" align="center" key="createdBy" prop="createdBy" :show-overflow-tooltip="true" />
+                show-overflow-tooltip />
+            <el-table-column label="添加人" align="center" key="createdBy" prop="createdBy" show-overflow-tooltip />
             <el-table-column label="添加时间" align="center" key="createdTime" prop="createdTime" :width="180"
-                :show-overflow-tooltip="true" />
+                show-overflow-tooltip />
             <el-table-column label="状态" align="center" key="isEnable" prop="isEnable" :width="180">
                 <template #default="{ row }">
                     <div>

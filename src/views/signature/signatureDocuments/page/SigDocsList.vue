@@ -71,20 +71,20 @@
           prop="examineTime"
           show-overflow-tooltip
         >
-          <template #default="scope">
-            {{ scope.row.examineTime ? scope.row.examineTime : "--" }}
+            <template #default="{row}">
+            {{row.examineTime ?row.examineTime : "--" }}
           </template>
         </el-table-column>
         <el-table-column fixed="right" width="250" label="操作">
-          <template #default="scope">
-            <el-button type="primary" link @click="handlePreview(scope.row)"
+            <template #default="{row}">
+            <el-button type="primary" link @click="handlePreview(row)"
               >预览</el-button
             >
             <el-button
               type="primary"
-              v-if="scope.row.signStatus == 1"
+              v-if="row.signStatus == 1"
               link
-              @click="Download(scope.row)"
+              @click="Download(row)"
               >下载</el-button
             >
           </template>

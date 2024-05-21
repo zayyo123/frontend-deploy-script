@@ -14,33 +14,33 @@
         <el-table :data="tableList" border>
           <el-table-column label="机构名称" prop="teamName" align="center" />
           <el-table-column :label="colLable" align="center" width="150px">
-            <template #default="scope">
-              <el-input v-if="isjointDebt" v-model="scope.row.jointDebNumber" placeholder="请输入共债人数" />
-              <el-input v-else-if="type === 1" v-model="scope.row.caseNum" placeholder="请输入案件数量" class="topbut botbut"
+            <template #default="{row}">
+              <el-input v-if="isjointDebt" v-model="row.jointDebNumber" placeholder="请输入共债人数" />
+              <el-input v-else-if="type === 1" v-model="row.caseNum" placeholder="请输入案件数量" class="topbut botbut"
                 type="number" />
-              <el-input v-else-if="type === 2" v-model="scope.row.caseNumPercentage" v-inputMoney
+              <el-input v-else-if="type === 2" v-model="row.caseNumPercentage" v-inputMoney
                 placeholder="请输入案件数量(%)" />
-              <el-input v-else-if="type === 3" v-model="scope.row.caseMoney" v-inputMoney placeholder="请输入案件金额" />
-              <el-input v-else-if="type === 4" v-model="scope.row.caseMoneyPercentage" v-inputMoney
+              <el-input v-else-if="type === 3" v-model="row.caseMoney" v-inputMoney placeholder="请输入案件金额" />
+              <el-input v-else-if="type === 4" v-model="row.caseMoneyPercentage" v-inputMoney
                 placeholder="请输入案件金额(%)" />
             </template>
           </el-table-column>
 
           <el-table-column label="委案批次号" align="center">
-            <template #default="scope">
-              <el-input v-model="scope.row.entrustingCaseBatchNum" />
+            <template #default="{row}">
+              <el-input v-model="row.entrustingCaseBatchNum" />
             </template>
           </el-table-column>
           <el-table-column label="退案时间" align="center">
-            <template #default="scope">
-              <el-date-picker v-model="scope.row.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
+            <template #default="{row}">
+              <el-date-picker v-model="row.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
                 style="width: auto" :disabledDate="disabledDate" />
             </template>
           </el-table-column>
           <el-table-column label="回款目标" align="center" width="200px">
-            <template #default="scope">
+            <template #default="{row, $index}">
               <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number" step="0.001"
-                @change="handleTargetBackMoney($event, scope.$index)" v-model="scope.row.targetBackMoney" /><span
+                @change="handleTargetBackMoney($event, $index)" v-model="row.targetBackMoney" /><span
                 class="ml10">%</span>
             </template>
           </el-table-column>

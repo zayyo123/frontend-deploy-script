@@ -18,21 +18,14 @@
         </template>
       </el-table-column>
       <el-table-column label="备注" prop="remarks" key="remarks" align="center" >
-        <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width: 300px">{{ scope.row.remarks }}</p>
-            </template>
-            <div>
-              <span>{{ scope.row.remarks?.length > 50 ? `${scope.row.remarks?.substring(0, 50)}...` : scope.row.remarks }}</span>
-            </div>
-          </el-tooltip>
+         <template #default="{row}">
+        <Tooltip :content="row.remarks" :length="50"/>
         </template>
       </el-table-column>
 
       <el-table-column label="操作">
-        <template #default="scope">
-          <el-button type="text" :loading="loading" v-hasPermi="['finance:settlementSetting:rewardPunish:edit']" @click="edit(scope.row.rewardName, scope.row.id)" > 编辑 </el-button>
+         <template #default="{row}">
+          <el-button type="text" :loading="loading" v-hasPermi="['finance:settlementSetting:rewardPunish:edit']" @click="edit(row.rewardName,row.id)" > 编辑 </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -282,14 +275,6 @@ function edit(rewardName, id) {
   open.value = true;
 }
 
-//下载导入模板
-function downTplFile(row) {
-  proxy.download(
-    "caseManage/asset/product/downloadTemplate",
-    { id: row.id },
-    `tpl_${row.name}.xlsx`
-  );
-}
 
 getTreeselect();
 </script>

@@ -130,7 +130,7 @@
             key="name"
             align="center"
             v-if="columns[2].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           />
           <el-table-column
             label="案件总量"
@@ -139,7 +139,7 @@
             align="center"
             sortable
             v-if="columns[3].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
               {{ proxy.formatAmountWithComma(row.caseTotalNum || 0) }}
@@ -152,7 +152,7 @@
             align="center"
             sortable
             v-if="columns[4].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
               {{ numFilter(row.caseTotalMoney || 0) }}
@@ -165,7 +165,7 @@
             align="center"
             sortable
             v-if="columns[5].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
               {{ proxy.formatAmountWithComma(row.batchNumber || 0) }}
@@ -178,8 +178,8 @@
             align="center"
             v-if="columns[6].visible"
           >
-            <template #default="scope">
-              {{ scope.row.updateBy || scope.row.createBy }}
+            <template #default="{row}">
+              {{ row.updateBy || row.createBy }}
             </template>
           </el-table-column>
           <el-table-column
@@ -188,7 +188,7 @@
             key="updateTime"
             align="center"
             v-if="columns[7].visible"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           />
           <el-table-column
             label="状态"
@@ -197,23 +197,23 @@
             align="center"
             v-if="columns[8].visible"
           >
-            <template #default="scope">
+            <template #default="{row}">
               <el-switch
                 class="myswitch"
-                v-model="scope.row.state"
+                v-model="row.state"
                 active-color="#2ECC71"
                 active-value="0"
                 inactive-value="1"
                 v-if="checkPermi(['assets:product:status'])"
                 active-text="开"
                 inactive-text="关"
-                @change="stateChange(scope.row)"
+                @change="stateChange(row)"
               ></el-switch>
-              <span v-else>{{scope.row.state == 0?'开启':'关闭'}}</span>
+              <span v-else>{{row.state == 0?'开启':'关闭'}}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作">
-            <template #default="scope">
+            <template #default="{row}">
               <el-dropdown trigger="hover" @command="handlesCommand" hide-on-click>
                 <span class="el-dropdown-link">
                   操作栏
@@ -223,27 +223,27 @@
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item :command="{ data: scope.row, func: toAsset }"
+                    <el-dropdown-item :command="{ data: row, func: toAsset }"
                     v-if="checkPermi(['assets:product:batchNum'])"
                       >查看批次</el-dropdown-item
                     >
                     <el-dropdown-item
                       v-if="checkPermi(['assets:product:downTpl'])"
-                      :command="{ data: scope.row, func: downTplFile }"
+                      :command="{ data: row, func: downTplFile }"
                       >下载导入模板</el-dropdown-item
                     >
-                    <el-dropdown-item :command="{ data: scope.row, func: toAsset }"
+                    <el-dropdown-item :command="{ data: row, func: toAsset }"
                     v-if="checkPermi(['assets:product:importNow'])"
                       >立即导入</el-dropdown-item
                     >
                     <el-dropdown-item
                       v-if="checkPermi(['assets:product:edit'])"
-                      :command="{ data: scope.row, func: editPro }"
+                      :command="{ data: row, func: editPro }"
                       >编辑</el-dropdown-item
                     >
                     <el-dropdown-item
                       v-if="checkPermi(['assets:product:del'])"
-                      :command="{ data: scope.row, func: removePro }"
+                      :command="{ data: row, func: removePro }"
                       >删除</el-dropdown-item
                     >
                   </el-dropdown-menu>
@@ -594,16 +594,7 @@ watch(assetsName, (val) => {
 });
 
 getTreeselect();
-//下拉框关键字
-function addNames(){
-  let req = {
-    search:form.value.name
-  }
-addName(req).then((res)=>{
-  console.log(res.data)
-  options.value = res.data;
-})
-}
+
 //搜索关键字
 function searchName(){
 getDictTransferor().then((res)=>{

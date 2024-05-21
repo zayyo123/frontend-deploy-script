@@ -38,18 +38,18 @@
         <el-table-column label="创建人" align="center" prop="createBy" show-overflow-tooltip />
         <el-table-column label="创建时间" align="center" prop="createTime" />
         <el-table-column label="状态" align="center" prop="status">
-          <template #default="scope">
-            <el-switch v-model="scope.row.status" :loading="loading" :active-value="0" :inactive-value="1"
-              @change="setStatus(scope.row)" active-color="#13ce66" />
+          <template #default="{row}">
+            <el-switch v-model="row.status" :loading="loading" :active-value="0" :inactive-value="1"
+              @change="setStatus(row)" active-color="#13ce66" />
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center" width="180px">
-          <template #default="scope">
+          <template #default="{row}">
             <el-button type="primary" link v-hasPermi="['lawyer:template:details']"
-              @click="templateDetails(scope.row)">预览</el-button>
+              @click="templateDetails(row)">预览</el-button>
             <el-button type="primary" link v-hasPermi="['lawyer:template:edit']"
-              @click="addTemplate(scope.row)">修改</el-button>
-            <el-button type="primary" link v-hasPermi="['lawyer:template:del']" @click="removeTemplate(scope.row)">删除</el-button>
+              @click="addTemplate(row)">修改</el-button>
+            <el-button type="primary" link v-hasPermi="['lawyer:template:del']" @click="removeTemplate(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -163,10 +163,8 @@ function addTemplate(row) {
 // 创建PDF模板
 function addPDFStencil(row) {
   if (row) {
-    // router.push(`/template/editTemplate/${row.id}?isCompress=1`);
     router.push({ path: `/template/editTemplate/${row.id}`, query: { isCompress: true } });
   } else {
-    // router.push("/template/addTemplate?isCompress=1");
     router.push({ path: "/template/addTemplate", query: { isCompress: true } });
   }
 }

@@ -50,18 +50,16 @@
       <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[16].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[17].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[18].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">{{
-                scope.row.examineState
-              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{                row.examineState              }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
         </template>
@@ -69,11 +67,8 @@
       <el-table-column label="操作" width="220" fixed="right">
         <template #default="{ row }">
           <el-button v-if="
-            row.repaymentType === '结清还款' &&
-            row.examineStateCode == '3' &&
-            !row.settleCertificateUrl &&
-            checkPermi(['assets:caseApprove:Prove'])
-          " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+            row.repaymentType === '结清还款' &&            row.examineStateCode == '3' &&            !row.settleCertificateUrl &&
+            checkPermi(['assets:caseApprove:Prove'])          " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
           <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary" link
             :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
         </template>
@@ -281,7 +276,6 @@ const columns = ref([
   { key: 11, label: `交易时间`, visible: true },
   { key: 12, label: `转账人姓名`, visible: true },
   { key: 13, label: `转账人账号`, visible: true },
-  // { key: 14, label: `对方开户机构`, visible: true },
   { key: 14, label: `交易流水号`, visible: true },
   { key: 15, label: `处理状态`, visible: true },
   { key: 16, label: `处理人`, visible: true },

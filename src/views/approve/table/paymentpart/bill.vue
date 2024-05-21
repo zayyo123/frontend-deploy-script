@@ -100,7 +100,7 @@
         key="id"
         align="center"
         width="120"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           <el-radio :label="row.id" v-model="billId">{{
@@ -114,7 +114,7 @@
         key="id"
         align="center"
         v-if="columns[0].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="还款金额"
@@ -122,7 +122,7 @@
         key="repaymentMoney"
         align="center"
         v-if="columns[1].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
@@ -134,7 +134,7 @@
         key="repaymentTime"
         align="center"
         v-if="columns[2].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="归属时间"
@@ -142,7 +142,7 @@
         key="belongTime"
         align="center"
         v-if="columns[3].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="财务登记时间"
@@ -150,7 +150,7 @@
         key="registerTime"
         align="center"
         v-if="columns[4].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="银行卡号"
@@ -172,7 +172,7 @@
         key="transferorName"
         align="center"
         v-if="columns[7].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="账期"
@@ -187,7 +187,7 @@
         key="remark"
         align="center"
         v-if="columns[9].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
     </el-table>
     <pagination
@@ -285,20 +285,6 @@ function getrepaymentModes() {
   getRepaymentOptions().then((res) => {
     repayOptions.value = res.data;
   });
-}
-
-//气泡框展示
-function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.data;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //查询

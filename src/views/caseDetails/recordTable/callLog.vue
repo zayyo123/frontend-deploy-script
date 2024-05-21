@@ -3,8 +3,8 @@
     <el-table-column label="坐席组" align="center" key="groupCname" prop="groupCname" />
     <el-table-column label="坐席姓名" align="center" key="odvName" prop="odvName" />
     <el-table-column label="是否接通" align="center" key="answer" prop="answer">
-      <template #default="scope">
-        <span>{{ scope.row.answer === "n" ? "否" : "是" }}</span>
+      <template #default="{row}">
+        <span>{{ row.answer === "n" ? "否" : "是" }}</span>
       </template>
     </el-table-column>
     <el-table-column

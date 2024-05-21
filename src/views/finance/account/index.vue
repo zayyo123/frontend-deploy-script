@@ -62,21 +62,21 @@
         align="center"
         key="bankName"
         prop="bankName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="账户名称"
         align="center"
         key="accountName"
         prop="accountName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="开户账户"
         align="center"
         key="accountNumber"
         prop="accountNumber"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="账户状态"
@@ -84,19 +84,19 @@
         key="accountStatus"
         align="center"
       >
-        <template #default="scope">
+      <template #default="{row}">
           <el-switch
             class="myswitch"
-            v-model="scope.row.accountStatus"
+            v-model="row.accountStatus"
             active-color="#2ECC71"
             :active-value="0"
             :inactive-value="1"
             active-text="开"
             inactive-text="关"
             v-if="checkPermi(['finance:account:status'])"
-            @change="stateChange(scope.row)"
+            @change="stateChange(row)"
           ></el-switch>
-          <span v-else>{{scope.row.accountStatus == 0?'开启':'关闭'}}</span>
+          <span v-else>{{row.accountStatus == 0?'开启':'关闭'}}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -104,14 +104,14 @@
         align="center"
         key="createdBy"
         prop="createdBy"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="创建时间"
         align="center"
         key="createdTime"
         prop="createdTime"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">

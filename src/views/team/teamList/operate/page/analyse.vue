@@ -34,8 +34,8 @@
         :summary-method="getSummaries"
       >
         <el-table-column label="排名" type="index" align="center" width="60">
-          <template #default="scope">
-            <span>{{ scope.$index + 1 }}</span>
+          <template #default="{$index}">
+            <span>{{ $index + 1 }}</span>
           </template>
         </el-table-column>
         <el-table-column label="转让方产品" prop="productName" align="center" />

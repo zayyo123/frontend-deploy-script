@@ -9,13 +9,13 @@
 
     <el-table :data="dataList" v-loading="loading">
       <el-table-column label="还款渠道" prop="repaymentMethod" align="center" />
-      <el-table-column label="登记回款必填字段" prop="registerPayment" align="center" :show-overflow-tooltip="true" />
-      <el-table-column label="自动对账字段" prop="reconciliation" align="center" :show-overflow-tooltip="true" />
+      <el-table-column label="登记回款必填字段" prop="registerPayment" align="center" show-overflow-tooltip />
+      <el-table-column label="自动对账字段" prop="reconciliation" align="center" show-overflow-tooltip />
       <el-table-column label="创建人" prop="createBy" align="center" />
       <el-table-column label="创建时间" prop="createTime" align="center" />
       <el-table-column label="备注" prop="remark" align="center">
-        <template #default="scope">
-          <Tooltip :content="scope.row.remark" :length="10" width="500" />
+        <template #default="{row}">
+          <Tooltip :content="row.remark" :length="10" width="500" />
         </template>
       </el-table-column>
       <el-table-column label="状态" prop="state" align="center">

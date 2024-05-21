@@ -107,20 +107,20 @@
       <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[2].visible" />
       <el-table-column label="登录账号" align="center" key="account" prop="account" v-if="columns[3].visible" />
       <el-table-column label="机构类型" align="center" key="teamType" prop="teamType" v-if="columns[4].visible">
-        <template #default="scope">
-          <span v-if="scope.row.teamType !== null">{{
-            scope.row.teamType == 0 ? "自营" : "委外"
+        <template #default="{row}">
+          <span v-if="row.teamType !== null">{{
+            row.teamType == 0 ? "自营" : "委外"
           }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
       <el-table-column label="子账号个数" align="center" key="numbers" prop="numbers" v-if="columns[5].visible" />
       <el-table-column label="合作状态" align="center" key="cooperation" prop="cooperation" v-if="columns[6].visible">
-        <template #default="scope">
-          <dict-tag :options="team_cooperation_status" :value="scope.row.cooperation" />
+        <template #default="{row}">
+          <dict-tag :options="team_cooperation_status" :value="row.cooperation" />
         </template>
       </el-table-column>
-<!--      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible"
+     <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible"
       >
         <template #default="{ row }">
           {{ proxy.numFilter(row.debtRepayable || 0) }}
@@ -148,7 +148,7 @@
         <template #default="{ row }">
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
-      </el-table-column>-->
+      </el-table-column>
       <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible" />
       <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
       <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" show-overflow-tooltip
@@ -161,8 +161,6 @@
             @click="toSafeset(row)">安全设置</el-button>
           <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
             @click="toOperateAnalyse(row)">运营分析</el-button>
-<!--          <el-button type="primary" link size="small" v-hasPermi="['team:list:SetTarget']"
-            @click="openSetTarget(row)">目标设置</el-button>-->
         </template>
       </el-table-column>
     </el-table>

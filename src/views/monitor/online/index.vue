@@ -28,40 +28,40 @@
       style="width: 100%"
     >
       <el-table-column label="序号" type="index" align="center" width="50px">
-        <template #default="scope">
-          <span>{{ (pageNum - 1) * pageSize + scope.$index + 1 }}</span>
+         <template #default="{$index}">
+          <span>{{ (pageNum - 1) * pageSize + $index + 1 }}</span>
         </template>
       </el-table-column>
       <el-table-column
         label="会话编号"
         align="center"
         prop="tokenId"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="登录名称"
         align="center"
         prop="userName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="主机"
         align="center"
         prop="ipaddr"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="登录时间" align="center" prop="loginTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.loginTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.loginTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="Delete"
-            @click="handleForceLogout(scope.row)"
+            @click="handleForceLogout(row)"
             v-hasPermi="['monitor:online:forceLogout']"
             >强退</el-button
           >

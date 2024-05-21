@@ -11,14 +11,14 @@
           align="center"
           key="startTime"
           prop="startTime"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="诉讼状态"
           align="center"
           key="state"
           prop="state"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
           :formatter="stateFor"
         />
 

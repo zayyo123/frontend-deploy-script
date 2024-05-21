@@ -236,7 +236,7 @@
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[6].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
         v-if="columns[8].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
@@ -244,17 +244,17 @@
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
         v-if="columns[10].visible" width="150px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" :show-overflow-tooltip="true" />
+        v-if="columns[11].visible" show-overflow-tooltip />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[14].visible" width="180">
-        <template #default="scope">
+        <template #default="{row}">
           <div>
-            {{ scope.row.clientIdcard }}
+            {{ row.clientIdcard }}
           </div>
           <div class="text-ellipsis">
-            {{ `【${scope.row.clientCensusRegister || "--"}】` }}
+            {{ `【${row.clientCensusRegister || "--"}】` }}
           </div>
         </template>
       </el-table-column>

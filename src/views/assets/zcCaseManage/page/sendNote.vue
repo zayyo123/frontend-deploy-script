@@ -5,8 +5,8 @@
       <div class="send-people">
         <el-table :data="sendList">
           <el-table-column label="发短信数量" align="center" key="count" prop="count" :width="120"
-            :show-overflow-tooltip="true" />
-          <el-table-column label="发送对象" align="center" key="relation" prop="relation" :show-overflow-tooltip="true" />
+            show-overflow-tooltip />
+          <el-table-column label="发送对象" align="center" key="relation" prop="relation" show-overflow-tooltip />
         </el-table>
       </div>
       <div class="note-template">
@@ -57,15 +57,15 @@
         <el-table v-loading="loading" :data="noteList">
           <el-table-column label="发送手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="120" />
           <el-table-column label="短信内容" align="left" key="SmsContent" prop="SmsContent">
-            <template #default="scope">
+            <template #default="{row}">
               <el-tooltip placement="top">
                 <template #content>
-                  <p style="max-width:300px;">{{ scope.row.SmsContent }}</p>
+                  <p style="max-width:300px;">{{ row.SmsContent }}</p>
                 </template>
                 <div>
-                  <i v-if="scope.row.read != 1" class="reTip"></i>
-                  <span>{{ scope.row.SmsContent?.length > 60 ? `${scope.row.SmsContent?.substring(0, 60)}...` :
-                    scope.row.SmsContent }}</span>
+                  <i v-if="row.read != 1" class="reTip"></i>
+                  <span>{{ row.SmsContent?.length > 60 ? `${row.SmsContent?.substring(0, 60)}...` :
+                    row.SmsContent }}</span>
                 </div>
               </el-tooltip>
             </template>
@@ -198,9 +198,7 @@ function submit() {
   };
   getSendNote(req)
     .then((res) => {
-      // toBack();
       subLoading.value = false;
-      // proxy.$modal.msgSuccess("发送短信提交成功，查看进度请查看发送记录页面！");
       openResult(res.data)
     })
     .catch(() => {
@@ -242,8 +240,6 @@ function submitDetails() {
     .then((res) => {
       subLoading.value = false;
       openResult(res.data)
-      // toBack();
-      // proxy.$modal.msgSuccess("发送短信提交成功，查看进度请查看发送记录页面！");
     })
     .catch(() => {
       subLoading.value = false;

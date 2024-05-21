@@ -122,27 +122,27 @@
         label="字典名称"
         align="center"
         prop="dictName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="字典类型"
         align="center"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
-        <template #default="scope">
+        <template #default="{row}">
           <router-link
-            :to="'/system/dict-data/index/' + scope.row.dictId"
+            :to="'/system/dict-data/index/' + row.dictId"
             class="link-type"
             v-if="checkPermi(['system:dict:details'])"
           >
-            <span>{{ scope.row.dictType }}</span>
+            <span>{{ row.dictType }}</span>
           </router-link>
-          <span v-else>{{ scope.row.dictType }}</span>
+          <span v-else>{{ row.dictType }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+        <template #default="{row}">
+          <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -150,15 +150,8 @@
         align="center"
         prop="remark"
       >
-       <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width: 300px">{{ scope.row.remark }}</p>
-            </template>
-            <div>
-              <span>{{ scope.row.remark?.length > 50 ? `${scope.row.remark?.substring(0, 50)}...` : scope.row.remark }}</span>
-            </div>
-          </el-tooltip>
+       <template #default="{row}">
+        <Tooltip :content="row.remark" :length="50"/>
         </template>
       </el-table-column>
       <el-table-column
@@ -167,8 +160,8 @@
         prop="createTime"
         width="180"
       >
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+        <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -176,12 +169,12 @@
         align="center"
         class-name="small-padding fixed-width"
       >
-        <template #default="scope">
+        <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="Edit"
-            @click="edit(scope.row)"
+            @click="edit(row)"
             v-hasPermi="['system:dict:edit']"
             >修改</el-button
           >
@@ -189,7 +182,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="remove(row)"
             v-hasPermi="['system:dict:remove']"
             >删除</el-button
           >

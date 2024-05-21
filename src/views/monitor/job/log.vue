@@ -117,47 +117,47 @@
         label="任务名称"
         align="center"
         prop="jobName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="任务组名"
         align="center"
         prop="jobGroup"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
-        <template #default="scope">
-          <dict-tag :options="sys_job_group" :value="scope.row.jobGroup" />
+         <template #default="{row}">
+          <dict-tag :options="sys_job_group" :value="row.jobGroup" />
         </template>
       </el-table-column>
       <el-table-column
         label="调用目标字符串"
         align="center"
         prop="invokeTarget"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="日志信息"
         align="center"
         prop="jobMessage"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="执行状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_common_status" :value="scope.row.status" />
+         <template #default="{row}">
+          <dict-tag :options="sys_common_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="执行时间" align="center" prop="createTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="View"
-            @click="handleView(scope.row)"
+            @click="handleView(row)"
             v-hasPermi="['monitor:job:query']"
             >详细</el-button
           >

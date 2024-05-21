@@ -87,7 +87,7 @@
         key="id"
         align="center"
         width="60"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           <el-radio :label="row.id" v-model="billId">{{
@@ -102,7 +102,7 @@
           align="center"
           width="120"
           v-if="columns[0].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
       />
       <el-table-column
           label="还款金额"
@@ -111,7 +111,7 @@
           align="center"
           width="120"
           v-if="columns[1].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
@@ -124,7 +124,7 @@
           align="center"
           width="120"
           v-if="columns[2].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
       />
       <el-table-column
           label="转账人账号"
@@ -151,7 +151,7 @@
         align="center"
         width="80"
         v-if="columns[5].visible"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
           label="备注"
@@ -160,7 +160,7 @@
           align="center"
           width="120"
           v-if="columns[6].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
       />
     </el-table>
     <pagination
@@ -248,27 +248,6 @@ function getList() {
 function openDrawer() {
   open.value = true;
   getList();
-}
-
-//获取还款渠道
-function getrepaymentModes() {
-  getRepaymentOptions().then((res) => {
-    repayOptions.value = res.data;
-  });
-}
-
-//气泡框展示
-function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.data;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //查询

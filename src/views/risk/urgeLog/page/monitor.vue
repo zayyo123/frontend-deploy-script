@@ -77,19 +77,8 @@
         <el-table-column label="跟进状态" prop="followUpState" align="center" />
         <el-table-column label="催收状态" prop="urgeState" align="center" />
         <el-table-column label="沟通内容" prop="content" align="center">
-          <template #default="scope">
-            <el-tooltip placement="top">
-              <template #content>
-                <p style="max-width: 300px">{{ scope.row.content }}</p>
-              </template>
-              <div>
-                <span>{{
-                  scope.row.content?.length > 15
-                  ? `${scope.row.content?.substring(0, 15)}...`
-                  : scope.row.content
-                }}</span>
-              </div>
-            </el-tooltip>
+          <template #default="{row}">
+            <Tooltip :content="row.content" :length="15" />
           </template>
         </el-table-column>
         <el-table-column label="承诺还款信息/备注" prop="remarks" align="center" />

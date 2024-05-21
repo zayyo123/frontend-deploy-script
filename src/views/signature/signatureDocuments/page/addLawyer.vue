@@ -188,11 +188,6 @@ const isCompress = ref(false);
 
 //下载模板
 function downSigntrue() {
-  // proxy.downloadforjson(
-  //     "/sign/letter/template/downloadTemplateVariable",
-  //     { id: form.value.templateId },
-  //     `函件模板_${new Date().getTime()}.xlsx`
-  // );
   window.open(
     import.meta.env.VITE_APP_BASE_API + "/sign/letter/template/downloadTemplateVariable?id=" + form.value.templateId,
   );

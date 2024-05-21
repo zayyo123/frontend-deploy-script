@@ -62,27 +62,27 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="用户名称" prop="userName" :show-overflow-tooltip="true" />
-      <el-table-column label="用户昵称" prop="nickName" :show-overflow-tooltip="true" />
-      <el-table-column label="邮箱" prop="email" :show-overflow-tooltip="true" />
-      <el-table-column label="手机" prop="phonenumber" :show-overflow-tooltip="true" />
+      <el-table-column label="用户名称" prop="userName" show-overflow-tooltip />
+      <el-table-column label="用户昵称" prop="nickName" show-overflow-tooltip />
+      <el-table-column label="邮箱" prop="email" show-overflow-tooltip />
+      <el-table-column label="手机" prop="phonenumber" show-overflow-tooltip />
       <el-table-column label="状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+        <template #default="{row}">
+          <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+        <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="scope">
+        <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="CircleClose"
-            @click="cancelAuthUser(scope.row)"
+            @click="cancelAuthUser(row)"
             v-hasPermi="['system:role:remove']"
             >取消授权</el-button
           >

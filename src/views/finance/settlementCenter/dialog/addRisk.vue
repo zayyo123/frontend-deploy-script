@@ -27,10 +27,10 @@
       <el-table-column label="id" prop="id" width="120" />
       <el-table-column prop="rewardName" label="奖罚名称" width="120" />
       <el-table-column label="属性" key="positiveNegative" align="center">
-        <template #default="scope">
-          <span v-if="scope.row.positiveNegative && scope.row.floatingRate">{{
-            `${scope.row.positiveNegative == 1 ? "+" : "-"}${
-              scope.row.floatingRate
+        <template #default="{row}">
+          <span v-if="row.positiveNegative && row.floatingRate">{{
+            `${row.positiveNegative == 1 ? "+" : "-"}${
+              row.floatingRate
             }`
           }}</span>
           <span v-else>--</span>
@@ -42,19 +42,8 @@
         label="备注"
         class-name="remarks"
       >
-        <template #default="scope">
-          <el-tooltip placement="top">
-            <template #content>
-              <p style="max-width: 300px">{{ scope.row.remarks }}</p>
-            </template>
-            <div>
-              <span>{{
-                scope.row.remarks?.length > 50
-                  ? `${scope.row.remarks?.substring(0, 50)}...`
-                  : scope.row.remarks
-              }}</span>
-            </div>
-          </el-tooltip>
+        <template #default="{row}">
+        <Tooltip :content="row.remarks" :length="50"/>
         </template>
       </el-table-column>
     </el-table>

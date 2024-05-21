@@ -38,10 +38,10 @@
     <el-table v-loading="loading" ref="multipleTableRef" @select="handleSelect" @select-all="handleSelectAll"
       :data="dataList">
       <el-table-column type="selection" width="30" align="right" />
-      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" :width="80" :show-overflow-tooltip="true">
-        <template #default="scope">
-          <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${scope.row.caseId}`">{{
-            scope.row.caseId }}</router-link>
+      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" :width="80" show-overflow-tooltip>
+        <template #default="{row}">
+          <router-link class="text-primary" :to="`/assets/zccasemanage-details/caseDetails/${row.caseId}`">{{
+            row.caseId }}</router-link>
         </template>
       </el-table-column>
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" />

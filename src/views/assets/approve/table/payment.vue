@@ -49,17 +49,16 @@
       <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[16].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[17].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[18].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">
-                {{        scope.row.examineState      }}</el-button>
+              <el-button @click="showPopover(row)" type="text">                {{        row.examineState      }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
         </template>
@@ -277,7 +276,6 @@ const columns = ref([
   { key: 11, label: `交易时间`, visible: true },
   { key: 12, label: `转账人姓名`, visible: true },
   { key: 13, label: `转账人账号`, visible: true },
-  // { key: 14, label: `对方开户机构`, visible: true },
   { key: 14, label: `交易流水号`, visible: true },
   { key: 15, label: `处理状态`, visible: true },
   { key: 16, label: `处理人`, visible: true },
@@ -378,23 +376,6 @@ function settleStateChange(val) {
     getList(queryParams.value);
   });
 }
-
-//导出
-function download() {
-  let req = {};
-  if (checkedType.value[0] == "本页选中" || checkedType.value.length === 0) {
-    //本页选中
-    req.ids = ids.value;
-  } else {
-    //搜索结果全选
-    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-    req.queryParam.pageNum = undefined;
-    req.queryParam.pageSize = undefined;
-    req.queryParam.allQuery = true;
-  }
-  proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
-}
-
 //获取列表
 function getList(query) {
   query && (queryParams.value = JSON.parse(JSON.stringify(query)));
@@ -492,12 +473,6 @@ function createSettleProve(row, type) {
     console.log(error);
     LoadingInstance.close();
   }
-
-  // proxy.downloadforjson(
-  //   "caseManage/approve/repayment/settleCertificate",
-  //   query,
-  //   `结清证明.zip`
-  // );
 }
 
 //下载结清证明
@@ -609,10 +584,6 @@ function openCheckalter(row) {
       }
     }
     checkalter.value.form.id = data.id;
-    // if (data.accountNumber && data.accountNumber != "") {
-    //   checkalter.value.form.accountNumberFront = data.accountNumber.slice(0, 4);
-    //   checkalter.value.form.accountNumberBehind = data.accountNumber.slice(-4);
-    // }
     checkalter.value.open = true;
     //获取还款渠道下拉
     getRepaymentOptions().then((res) => {
@@ -638,18 +609,11 @@ function checkalterSubmit() {
         //清空其他不需要提交的字段
         if (mustfield.value.indexOf(key) === -1) {
           const form_key = subFields[key]; //form表单字段
-          // if (key == "银行卡号") {
-          //   checkalter.value.form[form_key[0]] = undefined;
-          //   checkalter.value.form[form_key[1]] = undefined;
-          // } else {
-          //   checkalter.value.form[form_key] = undefined;
-          // }
         }
       }
       checkalter.value.open = false;
       let req = JSON.parse(JSON.stringify(checkalter.value.form))
       openDrawer(req)
-      // proxy.$refs["billRef"].openDrawer();
     }
   });
 }
@@ -697,34 +661,10 @@ function openDrawer(row) {
           res.data[key] = formData[key];
         })
         checkalter.value.form = res.data;
-        // for (const key in checkalter.value.form) {
-        //   if (data[key]) {
-        //     checkalter.value.form[key] = data[key];
-        //   }
-        // }
-        //获取还款渠道下拉
-        // getRepaymentOptions().then((res) => {
-        //   repayOptions.value = res.data;
-        //   await repaymentModeChoose();
-        // });
-        //checkalter.value.form.id = data.id;
         if (data.accountNumber && data.accountNumber != "") {
           checkalter.value.form.accountNumberFront = data.accountNumber.slice(0, 4);
           checkalter.value.form.accountNumberBehind = data.accountNumber.slice(-4);
         }
-
-        // for (const key in subFields) {
-        //   //清空其他不需要提交的字段
-        //   if (mustfield.value.indexOf(key) === -1) {
-        //     const form_key = subFields[key]; //form表单字段
-        //     if (key == "银行卡号") {
-        //       checkalter.value.form[form_key[0]] = undefined;
-        //       checkalter.value.form[form_key[1]] = undefined;
-        //     } else {
-        //       checkalter.value.form[form_key] = undefined;
-        //     }
-        //   }
-        // }
         proxy.$refs["billRef"].openDrawer();
         loading.value = false;
       });
@@ -778,13 +718,6 @@ watch(caseList, (newval, preval) => {
 
 watch([selectedArr, checkedType], (newval) => {
   nextTick(async () => {
-    // if (!newval[1][0]) {
-    //   statistics.value = {
-    //     caseNum: 0,
-    //     payMoney: 0
-    //   };
-    //   return;
-    // }
     let type = newval[1][0] || checkedType.value[0];
     let select = newval[0];
     let pageIds = select.map((item) => item.id).filter((item) => item);

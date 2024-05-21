@@ -59,24 +59,20 @@
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" />
       <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="180px" />
       <el-table-column label="初始债权总额" align="center" key="entrustMoney" prop="entrustMoney" width="110px">
-        <template #default="scope">
-          <span>{{
-            scope.row.entrustMoney ? proxy.setNumberToFixed(scope.row.entrustMoney) : `--`
-          }}</span>
+         <template #default="{row}">
+          <span>{{            row.entrustMoney ? proxy.setNumberToFixed(row.entrustMoney) : `--`          }}</span>
         </template>
       </el-table-column>
       <el-table-column label="剩余债权总额" align="center" key="remainingDue" prop="remainingDue" width="110px">
-        <template #default="scope">
-          <span>{{
-            scope.row.remainingDue ? proxy.setNumberToFixed(scope.row.remainingDue) : `--`
-          }}</span>
+         <template #default="{row}">
+          <span>{{            row.remainingDue ? proxy.setNumberToFixed(row.remainingDue) : `--`          }}</span>
         </template>
       </el-table-column>
       <el-table-column label="回款金额" align="center" key="totalRepaymentMoney" prop="totalRepaymentMoney">
-        <template #default="scope">
+         <template #default="{row}">
           <span>{{
-            scope.row.totalRepaymentMoney
-              ? proxy.setNumberToFixed(scope.row.totalRepaymentMoney)
+            row.totalRepaymentMoney
+              ? proxy.setNumberToFixed(row.totalRepaymentMoney)
               : `--`
           }}</span>
         </template>
@@ -115,9 +111,6 @@ const caseObj = ref({
 });
 // 催收机构下拉
 const nameOfAgencyOption = ref([]);
-//多选字段
-const checkMoreList = ref(["urgeState"]);
-const checkMoreName = ref([urgeStateList]);
 // 阶段名称
 const stageName = ref(undefined);
 //表格数据
@@ -281,25 +274,6 @@ function handleDownload() {
   );
 }
 
-// 物流状态
-function writStatus(row) {
-  const writStatusObj = {
-    0: "在途",
-    1: "揽收",
-    2: "疑难",
-    3: "签收",
-    4: "退签",
-    5: "派件",
-    6: "退回",
-    7: "转投",
-    10: "待清关",
-    11: "清关中",
-    12: "已清关",
-    13: "清关异常",
-    14: "拒签",
-  };
-  return writStatusObj[row.status];
-}
 </script>
 
 <style lang="scss" scoped>

@@ -107,14 +107,14 @@
       <el-table-column label="系统模块" align="center" prop="title" />
       <el-table-column label="操作人员" align="center" prop="operName" />
       <el-table-column label="操作类型" align="center" prop="businessType">
-        <template #default="scope">
-          <dict-tag :options="sys_oper_type" :value="scope.row.businessType" />
+         <template #default="{row}">
+          <dict-tag :options="sys_oper_type" :value="row.businessType" />
         </template>
       </el-table-column>
       <el-table-column label="请求方式" align="center" prop="requestMethod" />
       <el-table-column label="操作状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_common_status" :value="scope.row.status" />
+         <template #default="{row}">
+          <dict-tag :options="sys_common_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column
@@ -125,8 +125,8 @@
         :sort-orders="['descending', 'ascending']"
         width="180"
       >
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.operTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.operTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -134,12 +134,12 @@
         align="center"
         class-name="small-padding fixed-width"
       >
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="View"
-            @click="handleView(scope.row, scope.index)"
+            @click="handleView(row, index)"
             v-hasPermi="['monitor:operlog:query']"
             >详细</el-button
           >

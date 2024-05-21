@@ -4,8 +4,8 @@
     <el-table-column label="导入文件名称" prop="importBatchNum" key="importBatchNum" align="center" v-if="columns[1].visible" />
     <el-table-column label="导入类型" prop="importTypeInfo" key="importTypeInfo" align="center" v-if="columns[2].visible" />
     <el-table-column label="产品类型【转让方】" prop="ownerName" key="ownerName" align="center" v-if="columns[3].visible">
-      <template #default="scope">
-        {{ `${scope.row.productName}【${scope.row.ownerName}】` }}
+      <template #default="{row}">
+        {{ `${row.productName}【${row.ownerName}】` }}
       </template>
     </el-table-column>
     <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[4].visible" >
@@ -17,12 +17,12 @@
     <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[6].visible" />
     <el-table-column label="导入状态" prop="importStartInfo" key="importStartInfo" align="center" v-if="columns[7].visible" />
     <el-table-column label="描述及原因" width="180px">
-      <template #default="scope">
-        <el-button type="primary" v-hasPermi="['assets:importLog:exportReply:source']" link v-if="scope.row.sourceFileUrl"
-          @click="downSourceFile(scope.row.sourceFileUrl)">源文件下载</el-button>
-        <el-button v-if="(scope.row.importStart == 2 || scope.row.importStart == 3) && scope.row.failFileUrl"
+      <template #default="{row}">
+        <el-button type="primary" v-hasPermi="['assets:importLog:exportReply:source']" link v-if="row.sourceFileUrl"
+          @click="downSourceFile(row.sourceFileUrl)">源文件下载</el-button>
+        <el-button v-if="(row.importStart == 2 || row.importStart == 3) && row.failFileUrl"
           type="primary" link v-hasPermi="['assets:importLog:exportReply:fail']"
-          @click="downFailFile(scope.row.failFileUrl)">失败下载</el-button>
+          @click="downFailFile(row.failFileUrl)">失败下载</el-button>
       </template>
     </el-table-column>
   </el-table>

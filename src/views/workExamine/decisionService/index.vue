@@ -7,11 +7,11 @@
     </el-row>
     <el-table class="ml10" v-loading="loading" ref="multipleTableRef" :data="dataList">
       <el-table-column label="策略名称" align="center" key="policyName" prop="policyName">
-        <template #default="scope">
+        <template #default="{row}">
           <router-link
             class="text-primary"
-            :to="`/workExamine/policyName/${scope.row.id}`"
-            >{{ scope.row.policyName }}</router-link
+            :to="`/workExamine/policyName/${row.id}`"
+            >{{ row.policyName }}</router-link
           >
         </template>
       </el-table-column>

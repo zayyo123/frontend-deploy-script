@@ -30,14 +30,14 @@
         align="center"
         key="collectionRate"
         prop="collectionRate"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="催记量"
         align="center"
         key="reminderQuantity"
         prop="reminderQuantity"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
@@ -48,7 +48,7 @@
         align="center"
         key="numberSeats"
         prop="numberSeats"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.numberSeats || 0) }}
@@ -59,7 +59,7 @@
         align="center"
         key="callVolume"
         prop="callVolume"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       >
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.callVolume || 0) }}
@@ -70,7 +70,7 @@
         align="center"
         key="countryCoverage"
         prop="countryCoverage"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">

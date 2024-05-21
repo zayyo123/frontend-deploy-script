@@ -107,8 +107,8 @@
           <el-table-column type="selection" :selectable="checkSelectable" width="44px" align="right" />
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
-            <template #default="scope">
-              <span>{{ scope.row.clientIdcard }}</span>
+            <template #default="{row}">
+              <span>{{ row.clientIdcard }}</span>
             </template>
           </el-table-column>
           <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr"

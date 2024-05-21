@@ -48,34 +48,34 @@
             <el-table-column label="机构名称" prop="cname" key="cname" align="center" />
             <el-table-column label="登录账号" prop="account" key="account" align="center" />
             <el-table-column label="合作状态" prop="cooperation" key="cooperation" align="center" >
-              <template #default="scope">
-                {{ cooperationStatus(scope.row.cooperation) }}
+              <template #default="{row}">
+                {{ cooperationStatus(row.cooperation) }}
               </template>
             </el-table-column>
             <el-table-column label="结佣日/每月" prop="settlementDay" key="settlementDay" align="center" />
             <el-table-column label="操作记录" prop="caseTotalMoney" key="caseTotalMoney" align="center" >
-              <template #default="scope">
-                <el-popover placement="bottom" :width="700" :ref="`popover-${scope.$index}`" trigger="click">
+              <template #default="{row,$index}">
+                <el-popover placement="bottom" :width="700" :ref="`popover-${$index}`" trigger="click">
                   <template #reference>
-                    <el-button type="text" :loading="subloading" :disabled=" scope.row.rateButton == 1" v-if="checkPermi([ 'finance:settlementSetting:commissionDate:optRecord', ])" @click="showPopover(scope.row)" >查看</el-button >
+                    <el-button type="text" :loading="subloading" :disabled=" row.rateButton == 1" v-if="checkPermi([ 'finance:settlementSetting:commissionDate:optRecord', ])" @click="showPopover(row)" >查看</el-button >
                     <span v-else>--</span>
                   </template>
                   <el-table :data="gridData">
                     <el-table-column prop="createTime" label="变更时间" align="center" width="200" />
                     <el-table-column prop="beforeChange" label="变更前账单日" align="center">
-                      <template #default="scope">
-                        {{scope.row?.beforeChange ? `${scope.row?.beforeChange}日` : '--'}}
+                      <template #default="{row}">
+                        {{row?.beforeChange ? `${row?.beforeChange}日` : '--'}}
                       </template>
                     </el-table-column>
                     <el-table-column prop="afterChange" label="变更后账单日" align="center">
-                      <template #default="scope">
-                        {{scope.row?.afterChange ? `${scope.row?.afterChange}日` : '--'}}
+                      <template #default="{row}">
+                        {{row?.afterChange ? `${row?.afterChange}日` : '--'}}
                       </template>
                     </el-table-column>
                     <el-table-column prop="createBy" label="变更人" align="center" />
                     <el-table-column prop="remarks" label="备注" align="center">
-                      <template #default="scope">
-                        <Tooltip :content="scope.row?.remarks" :length="10" />
+                      <template #default="{row}">
+                        <Tooltip :content="row?.remarks" :length="10" />
                       </template>
                     </el-table-column>
                   </el-table>
@@ -190,12 +190,6 @@ function nodeCheck(data, node) {
   commissionList.value = node.checkedKeys.filter((item) => item);
   queryParams.value.teamIdList = node.checkedKeys.filter((item) => item);
   getList();
-}
-
-// 跳转操作记录
-function toOperatingRecord(teamId) {
-  // router.push({path: "/finance/settlement-setting/settlementDayRecord/" + teamId,});
-  proxy.$refs["settlementDayRecordRef"].opendialog(teamId)
 }
 
 // 添加/修改转让方提交按钮

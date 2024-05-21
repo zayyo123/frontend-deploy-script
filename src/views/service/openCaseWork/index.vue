@@ -125,7 +125,7 @@
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[6].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
-        :show-overflow-tooltip="true" />
+        show-overflow-tooltip />
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
         v-if="columns[8].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
@@ -133,17 +133,17 @@
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
         v-if="columns[10].visible" width="150px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" :show-overflow-tooltip="true" />
+        v-if="columns[11].visible" show-overflow-tooltip />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[14].visible" width="180">
-        <template #default="scope">
+      <template #default="{row}">
           <div>
-            {{ scope.row.clientIdcard }}
+            {{ row.clientIdcard }}
           </div>
           <div class="text-ellipsis">
-            {{ `【${scope.row.clientCensusRegister || "--"}】` }}
+            {{ `【${row.clientCensusRegister || "--"}】` }}
           </div>
         </template>
       </el-table-column>
@@ -247,9 +247,9 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" v-if="columns[26].visible"
         width="100" />
       <el-table-column label="操作" width="100" fixed="right">
-        <template #default="scope">
+      <template #default="{row}">
           <el-button type="primary" link v-if="checkPermi(['openCase:manage:startworkorder'])"
-            @click="launchWork(scope.row)">发起工单</el-button>
+            @click="launchWork(row)">发起工单</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -516,12 +516,6 @@ function getTeamOptions(val) {
     .finally(() => { });
 }
 
-//获取跟进状态
-function FollowUpState() {
-  getFollowUpState().then((res) => {
-    follows.value = res.data;
-  });
-}
 
 // 排序
 function sortChange({ prop, order }) {
@@ -531,12 +525,6 @@ function sortChange({ prop, order }) {
   getList();
 }
 
-//催收状态
-function UrgeState() {
-  getUrgeState().then((res) => {
-    backs.value = res.data;
-  });
-}
 
 //户籍地
 function CensusRegisters() {
@@ -563,28 +551,6 @@ function handleQuery() {
   getList();
 }
 
-//下载模板
-function downTpl() {
-  proxy.download(
-    "caseManage/case/download/batchOperationTemplate",
-    {},
-    `tpl_批量操作.xlsx`
-  );
-}
-
-//结清状态
-function settleStateChange() {
-  handleQuery();
-}
-
-//tab选择
-function tabChange() {
-  selectedArr.value = [];
-  caseIds.value = [];
-  nextTick(() => {
-    getList();
-  });
-}
 
 //重置
 function resetQuery() {
@@ -625,15 +591,6 @@ function resetQuery() {
   getList();
 }
 
-//获取案件统计数据
-function getStaticForID(selected) {
-  statistics.value.caseNum = selected.length;
-  let num = 0;
-  selected.map((item) => {
-    num += item.clientMoney * 10000;
-  });
-  // statistics.value.totalRemainingClaims = (num / 10000).toFixed(2);
-}
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
@@ -754,7 +711,6 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
@@ -762,19 +718,12 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    // checkStatus.value[0].indeterminate =
-    //   selectedArr.value.length > 0 &&
-    //   selectedArr.value.length < caseList.value.length;
   }
 }
 
 //表格行能否选择
 function checkSelectable(row, index) {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+    return !queryParams.value.allQuery;
 }
 
 //动态设置宽度
@@ -884,59 +833,15 @@ function handleExport(i) {
   }
 }
 
-//打开模板分案
-function openTpldivision() {
-  proxy.$refs["tpldivisionRef"].opendialog();
-}
-
-//共债分案
-function tojointDebt() {
-  router.push("/assets/caseManage-outcase/jointDebt");
-}
-
-//案件批量操作
-function caseBatchHandle() {
-  router.push("/assets/caseManage-handle/batchHandle");
-}
-
-//打开回收案件等案件操作
-function opendialog(data) {
-  proxy.$refs["handleDialogRef"].openDialog(data.type, data.row);
-}
 
 //结清状态
 function settlementStatusFor(row) {
   return ['未结清', '已结清'][row.settlementStatus]
 }
 
-//标签案件
-function openLabelCase() {
-  let data = {};
-  if (checkedType.value[0] == "本页选中" || caseIds.value.length > 0) {
-    data.caseIds = caseIds.value;
-  } else {
-    data.queryParams = proxy.addFieldsRange(queryParams.value, rangfiles);
-    if (Array.isArray(data.queryParams.batchNum)) {
-      data.queryParams.batchNumArr = data.queryParams.batchNum;
-      data.queryParams.batchNum = undefined;
-    }
-  }
-  proxy.$refs["labelCaseRef"].opendialog(data);
-}
-
-//操作栏
-function handlesCommand(command) {
-  command.func(command.data);
-}
-
 //发起工单
 function launchWork(row) {
   proxy.$refs["workorderRef"].opendialog(row.caseId);
-}
-
-//案件分配历史
-function openHistory(row) {
-  proxy.$refs["historyRef"].opendialog(row.caseId);
 }
 
 //子组件查询参数处理

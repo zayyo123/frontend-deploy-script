@@ -24,15 +24,7 @@
         <el-select v-model="form.smsTemplateId" placeholder="请选择选择模板" clearable filterable :reserve-keyword="false"
           style="width: 360px" @change="smsTemplateContentSet()">
           <el-option v-for="item in templateList" :key="item.code" :label="item.info" :value="item.code">
-            <el-tooltip placement="top" v-if="item.info?.length >= 25">
-              <template #content>
-                <p style="max-width: 300px">{{ item.info }}</p>
-              </template>
-              <div>
-                <span>{{ item.info?.length >= 25 ? `${item.info.substring(0, 25)}...` : item.info }}</span>
-              </div>
-            </el-tooltip>
-            <span v-else>{{ item.info?.length >= 25 ? `${item.info.substring(0, 25)}...` : item.info }}</span>
+        <Tooltip :content="item.info" :length="25"/>
           </el-option>
         </el-select>
       </el-form-item>

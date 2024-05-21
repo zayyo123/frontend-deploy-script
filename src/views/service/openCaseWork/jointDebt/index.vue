@@ -107,8 +107,8 @@
           <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
-            <template #default="scope">
-              <span>{{ scope.row.clientIdcard }}</span>
+            <template #default="{row}">
+              <span>{{ row.clientIdcard }}</span>
             </template>
           </el-table-column>
           <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr"
@@ -430,7 +430,6 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  // caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
 
   if (checkedType.value[0] != "搜索结果全选") {

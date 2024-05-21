@@ -16,7 +16,7 @@
         key="autographName"
         prop="autographName"
         :width="120"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="模板内容"
@@ -35,7 +35,7 @@
         width="100px"
         key="smsChannel"
         prop="smsChannel"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="模板类型"
@@ -44,41 +44,8 @@
         key="smsType"
         prop="smsType"
         :formatter="smsTypeFor"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
-      <!-- <el-table-column
-        label="审核状态"
-        align="center"
-        width="180px"
-        key="examine"
-        prop="examine"
-        :show-overflow-tooltip="true"
-      >
-        <template #default="{ row }">
-          <span>{{ examineFor(row) }}</span>
-          <span class="ml10 examine-class">
-            <el-icon v-if="row.examine == 1" :size="14" color="#fff" class="clock-icon"
-              ><Clock
-            /></el-icon>
-            <el-icon v-else-if="row.examine == 2" :size="16" color="#2ecc71"
-              ><SuccessFilled
-            /></el-icon>
-            <el-popover
-              v-else-if="row.examine == 3"
-              placement="top"
-              :width="400"
-              trigger="click"
-            >
-              <template #reference>
-                <el-icon :size="16" color="#f70707"><WarningFilled /></el-icon>
-              </template>
-              <div class="error-reason">
-                {{ row.reason }}
-              </div>
-            </el-popover>
-          </span>
-        </template>
-      </el-table-column> -->
       <el-table-column
         label="状态"
         align="center"
@@ -86,19 +53,19 @@
         key="status"
         prop="status"
       >
-        <template #default="scope">
+      <template #default="{row}">
           <el-switch
             class="myswitch"
-            v-model="scope.row.status"
+            v-model="row.status"
             active-color="#2ECC71"
             :active-value="0"
             :inactive-value="1"
             active-text="启用"
             inactive-text="禁用"
             v-if="checkPermi(['note:template:status'])"
-            @change="stateChange(scope.row)"
+            @change="stateChange(row)"
           ></el-switch>
-          <span class="ml10">{{ scope.row.status == 0 ? "启用" : "禁用" }}</span>
+          <span class="ml10">{{ row.status == 0 ? "启用" : "禁用" }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -114,14 +81,14 @@
         width="100px"
         key="createdBy"
         prop="createdBy"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="添加时间"
         align="center"
         key="createdTime"
         prop="createdTime"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
         :width="180"
       />
       <el-table-column label="操作" fixed="right" width="180px">

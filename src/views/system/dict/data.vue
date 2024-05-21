@@ -46,36 +46,36 @@
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="字典编码" align="center" prop="dictCode" />
       <el-table-column label="字典标签" align="center" prop="dictLabel">
-        <template #default="scope">
-          <span v-if="scope.row.listClass == '' || scope.row.listClass == 'default'">{{
-            scope.row.dictLabel
+         <template #default="{row}">
+          <span v-if="row.listClass == '' || row.listClass == 'default'">{{
+            row.dictLabel
           }}</span>
-          <el-tag v-else :type="scope.row.listClass == 'primary' ? '' : scope.row.listClass">{{ scope.row.dictLabel
+          <el-tag v-else :type="row.listClass == 'primary' ? '' : row.listClass">{{ row.dictLabel
           }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="字典键值" align="center" prop="dictValue" />
       <el-table-column label="字典排序" align="center" prop="dictSort" />
       <el-table-column label="状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_normal_disable" :value="scope.row.status" />
+         <template #default="{row}">
+          <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark">
-        <template #default="scope">
-          <Tooltip :content="scope.row.remark" :length="10" />
+         <template #default="{row}">
+          <Tooltip :content="row.remark" :length="10" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
-        <template #default="scope">
-          <el-button type="primary" link icon="Edit" @click="edit(scope.row)"
+         <template #default="{row}">
+          <el-button type="primary" link icon="Edit" @click="edit(row)"
             v-hasPermi="['system:dict:edit']">修改</el-button>
-          <el-button type="primary" link icon="Delete" @click="remove(scope.row)"
+          <el-button type="primary" link icon="Delete" @click="remove(row)"
             v-hasPermi="['system:dict:remove']">删除</el-button>
         </template>
       </el-table-column>
@@ -93,7 +93,6 @@
         <el-form-item label="数据标签" prop="dictLabel">
           <el-input v-model="form.dictLabel" placeholder="请输入数据标签" />
         </el-form-item>
-        <!--TODO:改为非必填，为下拉单选框，支持模糊搜索  -->
         <el-form-item label="数据键值" prop="dictValue">
           <el-select v-if="form.dictType == 'model_variables'"  v-model="form.dictValue" style="width: 240px" clearable filterable
                      placeholder="请选择模板类型">
@@ -189,7 +188,6 @@ const data = reactive({
   },
   rules: {
     dictLabel: [{ required: true, message: "数据标签不能为空", trigger: "blur" }],
-    // dictValue: [{ required: true, message: "数据键值不能为空", trigger: "blur" }],
     dictSort: [{ required: true, message: "数据顺序不能为空", trigger: "blur" }],
   },
 });

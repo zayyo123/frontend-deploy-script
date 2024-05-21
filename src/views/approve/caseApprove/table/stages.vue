@@ -114,10 +114,10 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[6].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[7].visible"
         width="200">
-        <template #default="scope">
-          <div>{{ scope.row.clientIdcard }}</div>
+        <template #default="{row}">
+          <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
-            {{ `【${scope.row.clientCensusRegister || "--"}】` }}
+            {{ `【${row.clientCensusRegister || "--"}】` }}
           </div>
         </template>
       </el-table-column>
@@ -127,7 +127,7 @@
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
         v-if="columns[11].visible" />
-      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :show-overflow-tooltip="true"
+      <el-table-column label="申请原因" align="center" key="reason" prop="reason" show-overflow-tooltip
         v-if="columns[12].visible" width="280" />
       <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[13].visible" />
@@ -148,18 +148,16 @@
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[19].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[20].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">  
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="text">{{
-                scope.row.examineState
-              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{                row.examineState              }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
         </template>

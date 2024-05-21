@@ -14,25 +14,25 @@
     ></el-table-column>
     <el-table-column label="更新时间" prop="updateTime" align="center"></el-table-column>
     <el-table-column label="状态" prop="state" align="center">
-      <template #default="scope">
+     <template #default="{row}">
         <el-switch
           class="myswitch"
-          v-model="scope.row.state"
+          v-model="row.state"
           active-color="#2ECC71"
           active-value="0"
           inactive-value="1"
           active-text="开"
           inactive-text="关"
-          @change="handleState(scope.row)"
+          @change="handleState(row)"
           v-if="checkPermi(['tactics:handOutCase:status'])"
         ></el-switch>
-        <span v-else>{{scope.row.state == 0?'开启':'关闭'}}</span>
+        <span v-else>{{row.state == 0?'开启':'关闭'}}</span>
       </template>
     </el-table-column>
     <el-table-column label="操作">
-      <template #default="scope">
-        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:edit']" @click="editTactic(scope.row.id)">修改</el-button>
-        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']" @click="removeTactic(scope.row)">删除</el-button>
+     <template #default="{row}">
+        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:edit']" @click="editTactic(row.id)">修改</el-button>
+        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']" @click="removeTactic(row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -193,8 +193,8 @@
                   isPreview ? "关闭预览" : "打开预览"
                 }}</span>
               </template>
-              <template #default="scope">
-                <el-button type="primary" link @click="removeRuels(scope.$index, scope.row)"
+             <template #default="{row,$index}">
+                <el-button type="primary" link @click="removeRuels($index, row)"
                   >删除</el-button
                 >
               </template>

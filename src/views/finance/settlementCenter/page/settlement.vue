@@ -80,27 +80,27 @@
         </template>
       </el-table-column>
       <el-table-column label="状态" key="states" align="center">
-        <template #default="scope">
+       <template #default="{row,$index}">
           <div>
-            <span v-if="scope.row.states != '4'">
-              {{ statusFor(scope.row.states) }}
+            <span v-if="row.states != '4'">
+              {{ statusFor(row.states) }}
             </span>
             <el-popover
               placement="bottom"
               :width="400"
-              :ref="`popover-${scope.$index}`"
+              :ref="`popover-${$index}`"
               title="驳回原因"
               trigger="hover"
               v-else
             >
               <template #reference>
                 <el-button type="primary" link>
-                  {{ statusFor(scope.row.states) }}
+                  {{ statusFor(row.states) }}
                 </el-button>
               </template>
               <span>{{
-                scope.row.rejectReason && scope.row.rejectReason?.length > 0
-                  ? scope.row.rejectReason
+                row.rejectReason && row.rejectReason?.length > 0
+                  ? row.rejectReason
                   : `--`
               }}</span>
             </el-popover>
@@ -114,13 +114,13 @@
         align="center"
       />
       <el-table-column label="操作" align="center">
-        <template #default="scope">
+       <template #default="{row}">
           <div>
             <el-button
               type="primary"
               v-if="checkPermi(['finance:settlementCenter:details'])"
               link
-              @click="toDetail(scope.row)"
+              @click="toDetail(row)"
             >
               详情
             </el-button>
@@ -161,7 +161,6 @@ const activeName = ref("0");
 const dataList = ref([{ status: 4, id: 4 }]);
 const ids = ref([]);
 const selectedArr = ref([]);
-const stateList = ref([]);
 
 // 获取结算列表
 function getList() {
@@ -213,13 +212,6 @@ function defCommission() {
   if (ids.value.length == 0)
     return proxy.$modal.msgWarning("请勾选需要结佣的数据!");
   proxy.$refs["commissionVueRef"].opendialog(ids.value, dateList);
-}
-
-//获取状态
-function getBorState() {
-  getStatus().then((res) => {
-    stateList.value = res.data;
-  });
 }
 
 //选择列表

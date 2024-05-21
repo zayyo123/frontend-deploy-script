@@ -36,19 +36,19 @@
       @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="访问编号" align="center" prop="infoId" />
-      <el-table-column label="用户名称" align="center" prop="userName" :show-overflow-tooltip="true" sortable="custom"
+      <el-table-column label="用户名称" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
       <el-table-column label="登录状态" align="center" prop="status">
-        <template #default="scope">
-          <dict-tag :options="sys_common_status" :value="scope.row.status" />
+        <template #default="{row}">
+          <dict-tag :options="sys_common_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="描述" align="center" prop="msg" />
       <el-table-column label="访问时间" align="center" prop="accessTime" sortable="custom"
         :sort-orders="['descending', 'ascending']" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.accessTime) }}</span>
+        <template #default="{row}">
+          <span>{{ parseTime(row.accessTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="登录IP" align="center" prop="ipaddr" />

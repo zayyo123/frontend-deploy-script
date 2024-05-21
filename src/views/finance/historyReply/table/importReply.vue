@@ -59,11 +59,11 @@
       prop="fileUrl"
       show-overflow-tooltip
     >
-      <template #default="scope">
+    <template #default="{row}">
         <el-button
           type="primary"
           link
-          @click="downSourceFile(scope.row.fileUrl)"
+          @click="downSourceFile(row.fileUrl)"
           v-hasPermi="['finance:historyReply:source']"
           >下载</el-button
         >
@@ -77,16 +77,16 @@
       :formatter="stateFor"
       show-overflow-tooltip
     >
-      <template #default="scope">
-        <el-tooltip placement="top" v-if="scope.row.state == 2">
+      <template #default="{row}">
+        <el-tooltip placement="top" v-if="row.state == 2">
           <template #content>
-            <p style="max-width: 300px">{{ scope.row.failureReason }}</p>
+            <p style="max-width: 300px">{{ row.failureReason }}</p>
           </template>
           <div>
-            <el-button type="primary" link>{{ stateFor(scope.row) }}</el-button>
+            <el-button type="primary" link>{{ stateFor(row) }}</el-button>
           </div>
         </el-tooltip>
-        <span v-else>{{ stateFor(scope.row) }}</span>
+        <span v-else>{{ stateFor(row) }}</span>
       </template>
     </el-table-column>
   </el-table>

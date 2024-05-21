@@ -114,29 +114,29 @@
         v-if="columns[2].visible" />
       <el-table-column label="匹配结果（数量）" align="center" key="matchingResults" prop="matchingResults" :width="120"
         v-if="columns[3].visible">
-        <template #default="scope">
-          <span v-if="scope.row.matchingResults">{{ matchingResultsFor(scope.row?.matchingResults)
-            }}{{ scope.row.quantity == null ? "" : `(${scope.row.quantity})` }}</span>
+        <template #default="{row}">
+          <span v-if="row.matchingResults">{{ matchingResultsFor(row?.matchingResults)
+            }}{{ row.quantity == null ? "" : `(${row.quantity})` }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
       <el-table-column label="能否下载（数量）" align="center" key="canDownload" prop="canDownload" v-if="columns[4].visible">
-        <template #default="scope">
-          <el-popover placement="top" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="top" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button type="primary" link v-if="scope.row.canDownload == 1">是（{{ scope.row.quantity }}）</el-button>
-              <el-button type="primary" link v-if="scope.row.canDownload == 2">否{{ scope.row.quantity == null ? "" :
-                `(${scope.row.quantity})` }}</el-button>
+              <el-button type="primary" link v-if="row.canDownload == 1">是（{{ row.quantity }}）</el-button>
+              <el-button type="primary" link v-if="row.canDownload == 2">否{{ row.quantity == null ? "" :
+                `(${row.quantity})` }}</el-button>
             </template>
-            <div class="preview-link" v-if="scope.row.canDownload == 1">
+            <div class="preview-link" v-if="row.canDownload == 1">
               <span>案件资料地址：</span>
-              <el-button type="primary" link @click="setLink(scope.row.path)">{{ scope.row.path }}</el-button>
+              <el-button type="primary" link @click="setLink(row.path)">{{ row.path }}</el-button>
             </div>
-            <div v-else-if="scope.row.canDownload == 2">
-              <span>失败原因 : {{ scope.row.fileError }}</span>
+            <div v-else-if="row.canDownload == 2">
+              <span>失败原因 : {{ row.fileError }}</span>
             </div>
           </el-popover>
-          <span v-if="scope.row.canDownload == 0">--</span>
+          <span v-if="row.canDownload == 0">--</span>
         </template>
       </el-table-column>
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
@@ -158,16 +158,16 @@
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
-        <template #default="scope">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${scope.$index}`" trigger="click">
+        <template #default="{row,$index}">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(scope.row)" type="primary" link>{{ scope.row.examineState }}</el-button>
+              <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人" :show-overflow-tooltip="true" />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="scope.row.examineState == '未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
         </template>
@@ -213,8 +213,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" :disabled="fileDataList?.length == 0" :loading="passLoading"
-            @click="passAprove">确定</el-button>
-          <!-- <el-button @click="cancel">取 消</el-button> -->
+            @click="passAprove">确定</el-button>>
         </div>
       </template>
     </el-dialog>
@@ -681,30 +680,6 @@ function checkSelectable() {
   } else {
     return true;
   }
-}
-
-//分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案
-function allocationWayFor(row) {
-  return ["快速分案", "规则分案", "共债分案", "模板分案"][row.allocationWay];
-}
-
-//公司类型 0-委外机构，1-委内机构
-function categoryFor(row) {
-  return ["委外机构", "委内机构"][row.category];
-}
-
-//分案结果 0-成功，1-失败，2-部分成功
-function allocationUpshotFor(status) {
-  return ["成功", "失败", "部分成功"][status];
-}
-
-//下载失败结果
-function downFail(url) {
-  if (!url || url == "") {
-    proxy.$modal.msgWarning("暂无资料下载，请联系管理员～");
-    return false;
-  }
-  window.open(url);
 }
 
 //表格选中

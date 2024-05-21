@@ -122,29 +122,29 @@
         label="参数名称"
         align="center"
         prop="configName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="参数键名"
         align="center"
         prop="configKey"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="参数键值" align="center" prop="configValue" />
       <el-table-column label="系统内置" align="center" prop="configType">
-        <template #default="scope">
-          <dict-tag :options="sys_yes_no" :value="scope.row.configType" />
+         <template #default="{row}">
+          <dict-tag :options="sys_yes_no" :value="row.configType" />
         </template>
       </el-table-column>
       <el-table-column
         label="备注"
         align="center"
         prop="remark"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-        <template #default="scope">
-          <span>{{ parseTime(scope.row.createTime) }}</span>
+         <template #default="{row}">
+          <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -153,12 +153,12 @@
         width="150"
         class-name="small-padding fixed-width"
       >
-        <template #default="scope">
+         <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="Edit"
-            @click="handleUpdate(scope.row)"
+            @click="handleUpdate(row)"
             v-hasPermi="['system:config:edit']"
             >修改</el-button
           >
@@ -166,7 +166,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="remove(scope.row)"
+            @click="remove(row)"
             v-hasPermi="['system:config:remove']"
             >删除</el-button
           >

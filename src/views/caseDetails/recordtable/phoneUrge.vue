@@ -4,13 +4,13 @@
     <el-table-column label="调诉阶段" prop="mediationPhase" key="mediationPhase" align="center" />
     <el-table-column label="电催阶段" prop="urgeState" key="urgeState" align="center" />
     <el-table-column label="沟通内容" align="center">
-      <template #default="scope">
-        <span> {{ scope.row.content }}</span>
+      <template #default="{row}">
+        <span> {{ row.content }}</span>
       </template>
     </el-table-column>
     <el-table-column label="材料信息" prop="remarks" width="150px" key="remarks" align="center">
-         <template #default="scope">
-        <div v-for="(item,index) in JSON?.parse(scope.row?.mediateContent)" :key="index">
+         <template #default="{row}">
+        <div v-for="(item,index) in JSON?.parse(row?.mediateContent)" :key="index">
           <div>
             <span>{{item.fieldName}}:</span>
             <span class="ml10">{{item[item.receiveParam]}}</span>

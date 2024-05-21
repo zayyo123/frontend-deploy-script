@@ -65,8 +65,8 @@
         <el-table-column label="批次号" align="center" prop="batchNum" v-if="columns[6].visible" />
         <el-table-column label="委案机构" align="center" prop="outsourcingTeamName" v-if="columns[7].visible" />
         <el-table-column label="文件地址" align="center" prop="fileInformation" v-if="columns[8].visible">
-          <template #default="scope">
-            <el-popover placement="top" :width="500" :ref="`popover-${scope.$index}`" trigger="click" v-if="scope.row.fileInformation?.length > 0 &&
+          <template #default="{row,$index}">
+            <el-popover placement="top" :width="500" :ref="`popover-${$index}`" trigger="click" v-if="row.fileInformation?.length > 0 &&
               checkPermi(['datamanage:data:check'])
               ">
               <template #reference>
@@ -74,7 +74,7 @@
               </template>
               <div class="popover-file">
                 <div class="ml10">文件地址：</div>
-                <div class="file-path" v-for="(item, index) in scope.row.fileInformation" :key="index">
+                <div class="file-path" v-for="(item, index) in row.fileInformation" :key="index">
                   {{ item }}
                 </div>
               </div>
@@ -83,11 +83,11 @@
           </template>
         </el-table-column>
         <el-table-column fixed="right" width="250" label="操作">
-          <template #default="scope">
-            <el-button type="primary" v-hasPermi="['datamanage:data:repair']" v-if="scope.row.fileInformation.length > 0"
-              link @click="repairData(scope.row, 1)">修复资料</el-button>
+          <template #default="{row}">
+            <el-button type="primary" v-hasPermi="['datamanage:data:repair']" v-if="row.fileInformation.length > 0"
+              link @click="repairData(row, 1)">修复资料</el-button>
             <el-button type="primary" v-hasPermi="['datamanage:data:import']" link
-              @click="repairData(scope.row, 0)">上传资料</el-button>
+              @click="repairData(row, 0)">上传资料</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -268,11 +268,7 @@ function checkedTypeChange(val) {
 }
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.whetherSearch) {
-    return false;
-  } else {
-    return true;
-  }
+    return !queryParams.value.whetherSearch;
 }
 //表格选中
 function selectTable() {

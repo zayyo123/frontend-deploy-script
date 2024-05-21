@@ -28,42 +28,9 @@
           </div>
         </template>
       </el-table-column>
-<!--      <el-table-column
-        label="变更后回款目标"
-        prop="paymentTarget"
-        key="paymentTarget"
-        align="center"
-      >
-        <template #default="{ row }">
-          <div>{{ proxy.numFilter(row.paymentTarget||0) }}元</div>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="变更后回款周期"
-        prop="rateSettingPojos"
-        align="center"
-      >
-        <template #default="{ row }">
-          <div>
-            {{ FormatDate(row.cycleStart) }} - {{ FormatDate(row.cycleEnd) }}
-          </div>
-        </template>
-      </el-table-column>-->
        <el-table-column label="备注" prop="remarks" key="remarks" align="center" >
-            <template #default="scope">
-              <el-tooltip placement="top" v-if="scope.row?.remarks">
-                <template #content>
-                  <p style="max-width: 300px">{{ scope.row.remarks }}</p>
-                </template>
-                <div>
-                  <span>{{
-                    scope.row.remarks?.length > 10
-                      ? `${scope.row.remarks?.substring(0, 10)}...`
-                      : scope.row.remarks
-                  }}</span>
-                </div>
-              </el-tooltip>
-              <span v-else>--</span>
+        <template #default="{row}">
+        <Tooltip :content="row.remarks" :length="10"/>
             </template>
           </el-table-column>
     </el-table>

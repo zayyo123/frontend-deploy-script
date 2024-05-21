@@ -92,7 +92,7 @@
           key="createName"
           prop="createName"
           v-if="columns[0].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="白名单名称"
@@ -100,7 +100,7 @@
           key="whitelistName"
           prop="whitelistName"
           v-if="columns[1].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="IP地址"
@@ -108,7 +108,7 @@
           key="addressIp"
           prop="addressIp"
           v-if="columns[2].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="备注"
@@ -116,7 +116,7 @@
           key="note"
           prop="note"
           v-if="columns[3].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="创建人"
@@ -124,7 +124,7 @@
           key="founder"
           prop="founder"
           v-if="columns[4].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="创建时间"
@@ -132,7 +132,7 @@
           key="creationTime"
           prop="creationTime"
           v-if="columns[5].visible"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         />
         <el-table-column
           label="状态"
@@ -141,34 +141,34 @@
           prop="state"
           v-if="columns[6].visible"
         >
-          <template #default="scope">
+          <template #default="{row}">
             <el-switch
               class="myswitch"
-              v-model="scope.row.state"
+              v-model="row.state"
               active-color="#2ECC71"
               :active-value="1"
               :inactive-value="0"
               active-text="开"
               inactive-text="关"
-              @change="listStateChange(scope.row)"
+              @change="listStateChange(row)"
               :disabled="state.whitelistStatus === 0"
             ></el-switch>
           </template>
         </el-table-column>
         <el-table-column label="操作">
-          <template #default="scope">
+          <template #default="{row}">
             <el-button
               type="primary"
               link
               :disabled="state.whitelistStatus === 0"
-              @click="edit(scope.row)"
+              @click="edit(row)"
               >编辑</el-button
             >
             <el-button
               type="primary"
               link
               :disabled="state.whitelistStatus === 0"
-              @click="remove(scope.row)"
+              @click="remove(row)"
               >删除</el-button
             >
           </template>

@@ -28,8 +28,8 @@
       align="center"
       v-if="columns[3].visible"
     >
-      <template #default="scope">
-        {{ `${scope.row.productName}【${scope.row.ownerName}】` }}
+      <template #default="{row}">
+        {{ `${row.productName}【${row.ownerName}】` }}
       </template>
     </el-table-column>
     <el-table-column
@@ -65,18 +65,18 @@
       v-if="columns[7].visible"
     />
     <el-table-column label="描述及原因" width="180px">
-      <template #default="scope">
+      <template #default="{row}">
         <el-button type="primary"
             v-hasPermi="['assets:importLog:exportNote:source']"
-            link @click="downSourceFile(scope.row.sourceFileUrl)"
+            link @click="downSourceFile(row.sourceFileUrl)"
           >源文件下载</el-button
         >
         <el-button
-          v-if="scope.row.importStart == 2 || scope.row.importStart == 3"
+          v-if="row.importStart == 2 || row.importStart == 3"
           type="primary"
             link
             v-hasPermi="['assets:importLog:exportNote:fail']"
-          @click="downFailFile(scope.row.failFileUrl)"
+          @click="downFailFile(row.failFileUrl)"
           >失败下载</el-button
         >
       </template>

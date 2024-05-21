@@ -98,9 +98,9 @@
     >
       <el-table-column type="selection" align="center" width="55"></el-table-column>
       <el-table-column label="序号" type="index" width="50" align="center">
-        <template #default="scope">
+        <template #default="{$index}">
           <span>{{
-            (queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1
+            (queryParams.pageNum - 1) * queryParams.pageSize +$index + 1
           }}</span>
         </template>
       </el-table-column>
@@ -108,19 +108,19 @@
         label="表名称"
         align="center"
         prop="tableName"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="表描述"
         align="center"
         prop="tableComment"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column
         label="实体"
         align="center"
         prop="className"
-        :show-overflow-tooltip="true"
+        show-overflow-tooltip
       />
       <el-table-column label="创建时间" align="center" prop="createTime" width="150" />
       <el-table-column label="更新时间" align="center" prop="updateTime" width="150" />
@@ -130,12 +130,12 @@
         width="330"
         class-name="small-padding fixed-width"
       >
-        <template #default="scope">
+        <template #default="{row}">
           <el-button
             type="primary"
             link
             icon="View"
-            @click="handlePreview(scope.row)"
+            @click="handlePreview(row)"
             v-hasPermi="['tool:gen:preview']"
             >预览</el-button
           >
@@ -143,7 +143,7 @@
             type="primary"
             link
             icon="Edit"
-            @click="editTable(scope.row)"
+            @click="editTable(row)"
             v-hasPermi="['tool:gen:edit']"
             >编辑</el-button
           >
@@ -151,7 +151,7 @@
             type="primary"
             link
             icon="Delete"
-            @click="removeTable(scope.row)"
+            @click="removeTable(row)"
             v-hasPermi="['tool:gen:remove']"
             >删除</el-button
           >
@@ -159,7 +159,7 @@
             type="primary"
             link
             icon="Refresh"
-            @click="handleSynchDb(scope.row)"
+            @click="handleSynchDb(row)"
             v-hasPermi="['tool:gen:edit']"
             >同步</el-button
           >
@@ -167,7 +167,7 @@
             type="primary"
             link
             icon="Download"
-            @click="handleGenTable(scope.row)"
+            @click="handleGenTable(row)"
             v-hasPermi="['tool:gen:code']"
             >生成代码</el-button
           >

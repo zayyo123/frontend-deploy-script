@@ -54,22 +54,21 @@
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" />
       <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="180px" />
       <el-table-column label="初始债权总额" align="center" key="entrustMoney" prop="entrustMoney" width="110px">
-        <template #default="scope">
-          <span>{{ scope.row.entrustMoney ? proxy.setNumberToFixed(scope.row.entrustMoney) : `--` }}</span>
+         <template #default="{row}">
+          <span>{{ row.entrustMoney ? proxy.setNumberToFixed(row.entrustMoney) : `--` }}</span>
         </template>
       </el-table-column>
       <el-table-column label="剩余债权总额" align="center" key="remainingDue" prop="remainingDue" width="110px">
-        <template #default="scope">
-          <span>{{ scope.row.remainingDue ? proxy.setNumberToFixed(scope.row.remainingDue) : `--` }}</span>
+         <template #default="{row}">
+          <span>{{ row.remainingDue ? proxy.setNumberToFixed(row.remainingDue) : `--` }}</span>
         </template>
       </el-table-column>
       <el-table-column label="回款金额" align="center" key="totalRepaymentMoney" prop="totalRepaymentMoney">
-        <template #default="scope">
-          <span>{{ scope.row.totalRepaymentMoney ? proxy.setNumberToFixed(scope.row.totalRepaymentMoney) : `--` }}</span>
+         <template #default="{row}">
+          <span>{{ row.totalRepaymentMoney ? proxy.setNumberToFixed(row.totalRepaymentMoney) : `--` }}</span>
         </template>
       </el-table-column>
       <el-table-column label="律师" align="center" key="employeesName" prop="employeesName" width="100px" />
-      <!-- <el-table-column show-overflow-tooltip label="受理法院" align="center" key="courtName" prop="courtName" /> -->
       <el-table-column show-overflow-tooltip label="调诉机构" align="center" key="createName" prop="createName" />
       <el-table-column show-overflow-tooltip label="保全阶段" align="center" key="saveStage" prop="saveStage" />
       <el-table-column label="最近一次跟进时间" align="center" key="latestFollowUpTime" prop="latestFollowUpTime" width="160px" />

@@ -48,7 +48,7 @@
             align="center"
             key="amountReceived"
             prop="amountReceived"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row }">
               {{ proxy.numFilter(row.amountReceived || 0) }}
@@ -59,7 +59,7 @@
             align="center"
             key="teamFines"
             prop="teamFines"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row, $index }">
               <el-input
@@ -125,7 +125,7 @@
             align="center"
             key="commission"
             prop="commission"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
            <template #default="{ row }">
               <span>{{ proxy.numFilter(row.commission||0) }}</span>
@@ -136,7 +136,7 @@
             align="center"
             key="teamRewards"
             prop="teamRewards"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row, $index }">
               <el-input
@@ -154,7 +154,7 @@
             align="center"
             key="capitalInvestment"
             prop="capitalInvestment"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row, $index }">
               <el-input
@@ -172,7 +172,7 @@
             align="center"
             key="costCapital"
             prop="costCapital"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row, $index }">
               <el-input
@@ -190,7 +190,7 @@
             align="center"
             key="comprehensiveCost"
             prop="comprehensiveCost"
-            :show-overflow-tooltip="true"
+            show-overflow-tooltip
           >
             <template #default="{ row, $index }">
               <el-input
@@ -209,7 +209,7 @@
           align="center"
           key="profit"
           prop="profit"
-          :show-overflow-tooltip="true"
+          show-overflow-tooltip
         >
           <template #default="{ row }">
             <span>{{ row.profit }}</span>
