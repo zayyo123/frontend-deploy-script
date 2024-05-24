@@ -56,6 +56,7 @@ const infoList = ref([
   { info: '重呼间隔', code: 'retryInterval', width: '33.3%', unit: '分钟' },
 ])
 const open = ref(false);
+const loading = ref(false);
 const { form, rules } = toRefs(data);
 
 // 提交

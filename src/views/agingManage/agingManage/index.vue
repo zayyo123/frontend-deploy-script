@@ -145,6 +145,7 @@ import { isArray } from "@/utils/estimate";
 const rangFields = ["lastContactTime"]; //范围字段
 const { proxy } = getCurrentInstance()
 const router = useRouter()
+const store = useStore()
 const tabs = ref([
     { code: '0', info: '近1年' },
     { code: '1', info: '近2年' },
@@ -263,7 +264,20 @@ function handleSelectionChange(selection) {
 }
 
 // 发短信
-function handleSendMessage() { }
+function handleSendMessage(row) {
+    let req = {
+        count: row ? 1 : dataInfo.value.caseNum,
+        relation: "本人",
+        queryParams: { ...queryParams.value, allQuery: allQuery.value },
+        caseIds: row ? [row.id] : selectedArr.value.map(item => item.caseId),
+    };
+    if (row) {
+        req.queryParams.allQuery = false;
+    }
+    localStorage.setItem(`/send-note`, JSON.stringify(req));
+    store.dispatch("tagsView/delCachedView", { name: "SendNote" });
+    router.push(`/note/send-note/operate`);
+}
 // AI语音通知
 function handleAIInform() {
     proxy.$refs['AIInformRef'].openDialog()

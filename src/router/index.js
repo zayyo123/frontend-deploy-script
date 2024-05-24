@@ -600,6 +600,12 @@ export const constantRoutes = [
         name: 'agingDetails',
         meta: { title: '查看详情', activeMenu: '/agingManage/agingDetails/' }
       },
+      {
+        path: 'AlVoiceTaskDetails',
+        component: () => import('@/views/agingManage/AlVoiceTask/page/AlVoiceTaskDetails'),
+        name: 'AlVoiceTaskDetails',
+        meta: { title: '查看结果', activeMenu: '/agingManage/AlVoiceTaskDetails/' }
+      },
 
     ]
   },

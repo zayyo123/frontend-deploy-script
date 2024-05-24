@@ -14,6 +14,7 @@ body {
   text-rendering: optimizeLegibility;
   font-family: Helvetica Neue, Helvetica, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
 }
+
 * {
   margin: 0;
   padding: 0;
@@ -29,19 +30,25 @@ html {
 }
 
 /*滚动条样式*/
-::-webkit-scrollbar {/*滚动条整体样式*/
-    width: 6px; /*高宽分别对应横竖滚动条的尺寸*/
-    height: 6px;
+::-webkit-scrollbar {
+  /*滚动条整体样式*/
+  width: 6px;
+  /*高宽分别对应横竖滚动条的尺寸*/
+  height: 6px;
 }
-::-webkit-scrollbar-thumb { /*滚动条里面小方块*/
-    border-radius: 5px;
-    /* -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2); */
-    background:  rgba(0,0,0,0.3);
+
+::-webkit-scrollbar-thumb {
+  /*滚动条里面小方块*/
+  border-radius: 5px;
+  /* -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2); */
+  background: rgba(0, 0, 0, 0.3);
 }
-::-webkit-scrollbar-track { /*滚动条里面轨道*/
-    /* -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2); */
-    border-radius: 0;
-    /* background: rgba(0,0,0,0.1); */
+
+::-webkit-scrollbar-track {
+  /*滚动条里面轨道*/
+  /* -webkit-box-shadow: inset 0 0 5px rgba(0,0,0,0.2); */
+  border-radius: 0;
+  /* background: rgba(0,0,0,0.1); */
 }
 
 #app {
@@ -158,9 +165,11 @@ aside {
 .text-center {
   text-align: center
 }
-.text-right{
+
+.text-right {
   text-align: right;
 }
+
 .text-left {
   text-align: left;
 }
@@ -225,16 +234,31 @@ aside {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-i.danger{
+
+i.danger {
   color: red;
   font-size: 16px;
   font-weight: bold;
   font-style: normal;
 }
+
 .h-50 {
   height: 50px;
   overflow: hidden;
 }
+
 .h-auto {
   height: auto !important;
+}
+
+.range-area {
+  display: flex;
+
+  .el-input {
+    flex: 1;
+  }
+
+  span {
+    padding: 0 10px;
+  }
 }
