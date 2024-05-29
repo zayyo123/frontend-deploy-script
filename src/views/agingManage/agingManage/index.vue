@@ -280,14 +280,20 @@ function handleSendMessage(row) {
 }
 // AI语音通知
 function handleAIInform() {
-    proxy.$refs['AIInformRef'].openDialog()
+    proxy.$refs['AIInformRef'].openDialog(getQueryParams())
 }
 // 批量导出时效催记
-function handleDownloadBatch() { }
+function handleDownloadBatch() {
+    proxy.downloadforjson('/caseManage/time/exportTimeManageAndDetails', getQueryParams(), `时效催记列表_${+new Date()}.xlsx`)
+}
 
 // 导出
 function handleDownload() {
-    let reqForm = { allQuery: allQuery.value }
+    proxy.downloadforjson('/caseManage/time/exportTimeManage', getQueryParams(), `时效管理列表_${+new Date()}.xlsx`)
+}
+
+function getQueryParams() {
+    let reqForm = {}
     if (allQuery.value) {
         reqForm = JSON.parse(JSON.stringify(queryParams.value))
         reqForm.recentYears = activetab.value == 'all' ? '' : activetab.value
@@ -296,11 +302,14 @@ function handleDownload() {
                 reqForm[key] = reqForm[key].join(',')
             }
         }
+        delete reqForm.pageNum
+        delete reqForm.pageSize
     }
-    if (selectedArr.value.length > 0) {
+    if (!allQuery.value && selectedArr.value.length > 0) {
         reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')
     }
-    proxy.downloadforjson('/caseManage/time/exportTimeManage', reqForm, `时效管理列表_${+new Date()}.xlsx`)
+    reqForm.allQuery = allQuery.value
+    return reqForm
 }
 // 重置
 function resetQuery() {

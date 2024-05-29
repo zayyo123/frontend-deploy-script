@@ -26,11 +26,11 @@
                         :value="item.code" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="" label="接通率">
+            <el-form-item label="接通率">
                 <div class="range-area" style="width: 240px;">
-                    <el-input :loading="loading" />
+                    <el-input v-model="queryParams.callCompletingRate1" :loading="loading" />
                     <span>-</span>
-                    <el-input :loading="loading" />
+                    <el-input v-model="queryParams.callCompletingRate2" :loading="loading" />
                 </div>
             </el-form-item>
             <el-form-item class="pl20">
@@ -40,32 +40,32 @@
             </el-form-item>
         </el-form>
         <div class="operation-area mb20">
-            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:execute'])" :loading="loading" type="primary"
-                @click="handleTask('执行')">执行</el-button>
-            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:pause'])" :loading="loading" type="primary"
-                @click="handleTask('暂停')">暂停</el-button>
-            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:repeal'])" :loading="loading" type="primary"
-                @click="handleTask('撤销')">撤销</el-button>
+            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:execute'])" :disabled="selectedArr.length == 0"
+                :loading="loading" type="primary" @click="handleTask('执行')">执行</el-button>
+            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:pause'])" :disabled="selectedArr.length == 0"
+                :loading="loading" type="primary" @click="handleTask('暂停')">暂停</el-button>
+            <el-button v-if="checkPermi(['agingManage:AlVoiceTask:repeal'])" :disabled="selectedArr.length == 0"
+                :loading="loading" type="primary" @click="handleTask('撤销')">撤销</el-button>
         </div>
         <div class="table-area">
             <el-table :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange"
                 v-loading="loading">
                 <el-table-column type="selection" width="44px" align="right" />
                 <el-table-column prop="id" label="ID" />
-                <el-table-column prop="" label="任务名称" />
-                <el-table-column prop="" label="话术模板名称" />
-                <el-table-column prop="" label="呼叫数量" />
-                <el-table-column prop="" label="机器人数量" />
-                <el-table-column prop="" label="创建时间" />
-                <el-table-column prop="" label="任务状态" />
-                <el-table-column prop="" label="任务完成进度">
+                <el-table-column prop="taskName" label="任务名称" />
+                <el-table-column prop="smsTemplateName" label="话术模板名称" />
+                <el-table-column prop="callNum" label="呼叫数量" />
+                <el-table-column prop="robotNum" label="机器人数量" />
+                <el-table-column prop="createTime" label="创建时间" />
+                <el-table-column prop="status" label="任务状态" :formatter="row => statusFor(row.status)" />
+                <el-table-column label="任务完成进度">
                     <template #default="{ row }">
-                        <el-progress :percentage="50" />
+                        <el-progress :percentage="row.callCompletingRate || 0" />
                     </template>
                 </el-table-column>
-                <el-table-column prop="" label="接通率" />
-                <el-table-column prop="" label="备注" />
-                <el-table-column prop="" label="任务结果">
+                <el-table-column prop="callCompletingRate" label="接通率" />
+                <el-table-column prop="remark" label="备注" />
+                <el-table-column label="任务结果">
                     <template #default="{ row }">
                         <el-button type="text" :loading="loading" @click="checkResult(row)"
                             v-if="checkPermi(['agingManage:AlVoiceTask:check'])">
@@ -77,11 +77,14 @@
                     <template #default="{ row }">
                         <div>
                             <el-button type="text" :loading="loading" @click="handleTask('执行', row)"
-                                v-if="checkPermi(['agingManage:AlVoiceTask:execute'])">执行</el-button>
+                                v-if="checkPermi(['agingManage:AlVoiceTask:execute'])"
+                                :disabled="row.status != 1">执行</el-button>
                             <el-button type="text" :loading="loading" @click="handleTask('暂停', row)"
-                                v-if="checkPermi(['agingManage:AlVoiceTask:pause'])">暂停</el-button>
+                                v-if="checkPermi(['agingManage:AlVoiceTask:pause'])"
+                                :disabled="row.status != 0">暂停</el-button>
                             <el-button type="text" :loading="loading" @click="handleTask('撤销', row)"
-                                v-if="checkPermi(['agingManage:AlVoiceTask:repeal'])">撤销</el-button>
+                                v-if="checkPermi(['agingManage:AlVoiceTask:repeal'])"
+                                :disabled="row.status != 1">撤销</el-button>
                         </div>
                     </template>
                 </el-table-column>
@@ -93,6 +96,8 @@
 </template>
 <script setup name="AlVoiceTask">
 import { checkPermi } from "@/utils/permission";
+import { aiTaskList, updateAiTask } from "@/api/agingManage/AlVoiceTask";
+const rangFields = ["createTime"]; //范围字段
 const router = useRouter()
 const { proxy } = getCurrentInstance()
 const data = reactive({
@@ -104,6 +109,7 @@ const data = reactive({
     total: 0,
     loading: false,
 })
+const selectedArr = ref([])
 const options = reactive({
     taskNameOption: [],
     speechTemOption: [],
@@ -113,7 +119,12 @@ const { taskNameOption, speechTemOption, stutasOption } = toRefs(options)
 const { queryParams, dataList, total, loading } = toRefs(data)
 getList()
 function getList() {
-
+    loading.value = true
+    const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
+    aiTaskList(reqForm).then(res => {
+        dataList.value = res.rows
+        total.value = res.total
+    }).finally(() => loading.value = false)
 }
 
 // 查询
@@ -130,11 +141,12 @@ function resetQuery() {
 
 function handleTask(type, row) {
     const taskType = {
-        '执行': { reqApi: '', title: '提醒', content: '执行后将会进行语音通知', reqForm: {} },
-        '暂停': { reqApi: '', title: '提醒', content: '暂停后将会停止语音通知任务', reqForm: {} },
-        '撤销': { reqApi: '', title: '提醒', content: '撤销后不可恢复，请谨慎操作', reqForm: {} },
+        '执行': { reqApi: updateAiTask, title: '提醒', content: '执行后将会进行语音通知', reqForm: { status: 0 } },
+        '暂停': { reqApi: updateAiTask, title: '提醒', content: '暂停后将会停止语音通知任务', reqForm: { status: 1 } },
+        '撤销': { reqApi: updateAiTask, title: '提醒', content: '撤销后不可恢复，请谨慎操作', reqForm: { status: 2 } },
     }
     const { reqApi, reqForm, title, content } = taskType[type]
+    reqForm.ids = row ? [row.id] : selectedArr.value.map(item => item.id)
     const tipMsg = `<div class="modal-msg"><div class="title">是否确认${type}该任务？</div><div class="content">${content}</div></div>`
     proxy.$modal.confirm(tipMsg, title).then(() => {
         if (reqApi) {
@@ -151,14 +163,22 @@ function handleTask(type, row) {
 }
 
 // 列表数据选择
-function handleSelectionChange() { }
+function handleSelectionChange(selection) {
+    selectedArr.value = selection
+}
 
 // 查看结果
 function checkResult(row) {
     const path = '/agingManage/AlVoiceTaskDetails'
-    const query = {}
+    const query = { id: row.id }
     router.push({ path, query })
 }
+
+function statusFor(val) {
+    const statusObj = { 0: '进行中', 1: '已暂停', 2: '已撤销', 3: '失败', 4: '已完成,' }
+    return statusObj[val]
+}
+
 </script>
 <style lang="scss">
 .modal-msg {

@@ -2,18 +2,33 @@
     <div>
         <div class="baidu-map-key">
             <span>百度地图密钥</span>
-            <el-input class="ml10 mr20" v-model="form.baiduMapKey" :maxlength="50" style="width:280px;"
+            <el-input class="ml10 mr20" v-model="form.key" :maxlength="50" style="width:280px;"
                 placeholder="请输入百度地图密钥" />
             <el-button type="primary" :loading="loading" @click="submit">保存</el-button>
         </div>
-        <div>注：百度地图的密钥的设置是用用于系统的外访功能！</div>
+        <div style="font-size:14px;">注：百度地图的密钥的设置是用用于系统的外访功能！</div>
     </div>
 </template>
 <script setup>
+import { getBaiduMapKey, updateBaiduMapKey } from '@/api/system/legal/baiduMap';
+const { proxy } = getCurrentInstance()
 const loading = ref(false)
-const form = ref({ baiduMapKey: undefined })
+const form = ref({ key: undefined })
 function submit() {
+    loading.vlaue = true
+    updateBaiduMapKey(form.value).then(res => {
+        if (res.code == 200) {
+            proxy.$modal.msgSuccess('操作成功！')
+        }
+    }).finally(() => loading.vlaue = false)
+}
 
+getBaiduMapKeyFun()
+function getBaiduMapKeyFun() {
+    loading.vlaue = true
+    getBaiduMapKey().then(res => {
+        form.value.key = res.msg
+    }).finally(() => loading.vlaue = false)
 }
 </script>
 <style lang="scss" scoped>

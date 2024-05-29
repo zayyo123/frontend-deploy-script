@@ -26,32 +26,43 @@
 import Describe from '@/components/Describe';
 import BaseInfo from './components/baseInfo';
 import HangSMS from './components/hangSMS';
+import { addAiTask } from '@/api/agingManage/AlVoiceTask';
 const { proxy } = getCurrentInstance()
 const activeStep = ref(0)
 const data = reactive({
   form: {
     taskName: undefined,
-    speechTemplate: undefined,
-    explicitNum: undefined,
-    taskPeriod: undefined,
-    executionTime: 0,
-    recallNum: undefined,
-    retryInterval: undefined,
-    remarks: undefined,
-    hangSMS: 1,
-    smsTemplate: undefined,
-    outboundTimeList: [
-      { outboundTime: undefined, key: +new Date() },
+    smsTemplateId: undefined,
+    taskDate: undefined,
+    taskTime: undefined,
+    recallNum: 0,
+    recallIntervalTime: undefined,
+    remark: undefined,
+    isSend: 0,
+    aiVoiceTimes: [
+      { callTime: undefined, key: +new Date() },
     ]
   },
   rules: {
-    taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }]
+    taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
+    smsTemplateId: [{ required: true, message: '请选择话术模板', trigger: 'change' }],
+    taskDate: [{ required: true, message: '请选择任务时段', trigger: 'change' }],
+    taskTime: [{ required: true, message: '请选择执行时间', trigger: 'change' }],
+    isSend: [{ required: true, message: '请选择是否添加挂机短信', trigger: 'change' }],
+    recallNum: [
+      { required: true, message: '请输入重呼次数', trigger: 'change' },
+      { pattern: /^[0123]$/, message: '请输入0、1、2、3', trigger: 'change' },
+    ],
+    recallIntervalTime: [
+      { required: true, message: '请输入重呼间隔时间', trigger: 'change' },
+      { pattern: /^[56789]{1}$|^1(\d{1}|1\d{1}|20)$/, message: '请输入0、1、2、3', trigger: 'change' },
+    ],
   },
 });
 const infoList = ref([
   { info: '执行时间', code: 'executionTime', width: '33.3%' },
   { info: '任务时段', code: 'taskPeriod', width: '66.6%' },
-  { info: '外呼时段', code: 'outboundTimeList', width: '33.3%' },
+  { info: '外呼时段', code: 'aiVoiceTimes', width: '33.3%' },
   { info: '重呼次数', code: 'recallNum', width: '33.3%', unit: '次' },
   { info: '重呼间隔', code: 'retryInterval', width: '33.3%', unit: '分钟' },
 ])
@@ -61,29 +72,62 @@ const { form, rules } = toRefs(data);
 
 // 提交
 function submit() {
-
+  proxy.$refs['formRef'].validate(valid => {
+    if (valid) {
+      loading.value = true
+      const reqForm = JSON.parse(JSON.stringify(form.value))
+      reqForm.taskStartDate = reqForm.taskDate[0]
+      reqForm.taskEndDate = reqForm.taskDate[1]
+      reqForm.aiVoiceTimes.forEach(item => {
+        item.callStartTime = item.callTime[0]
+        item.callEndTime = item.callTime[1]
+      })
+      addAiTask(reqForm).then(res => {
+        if (res.code == 200) {
+          cancel()
+          proxy.$modal.msgSuccess('操作成功')
+        }
+      }).finally(() => loading.value = false)
+    }
+  })
 }
 
 function openDialog(data) {
+  if (data.allQuery) {
+    form.value.params = data
+  } else {
+    form.value.id = data.caseIdsStr.split(',')
+  }
   open.value = true
 }
-function cancel() { }
+function cancel() {
+  form.value = {
+    taskName: undefined,
+    smsTemplateId: undefined,
+    taskDate: undefined,
+    taskTime: undefined,
+    recallNum: undefined,
+    recallIntervalTime: undefined,
+    remark: undefined,
+    aiVoiceTimes: [
+      { callTime: undefined, key: +new Date() },
+    ]
+  }
+}
 function perStep() {
   activeStep.value--
 }
 function nextStep() {
-  if (activeStep.value == 0) {
-    activeStep.value++
-    return false
-  }
+  proxy.$refs['formRef'].validate(valid => {
+    if (valid) {
+      if (activeStep.value == 0) {
+        activeStep.value++
+        return false
+      }
+    }
+  })
 }
 
-
-
-// 自定义校验
-function validateOutboundTime(rule, value, callback) {
-  console.log(rule, value);
-}
 
 defineExpose({ openDialog });
 </script>

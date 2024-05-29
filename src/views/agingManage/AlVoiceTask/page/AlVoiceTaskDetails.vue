@@ -1,6 +1,6 @@
 <template>
     <div class="app-container">
-        <Describe title="给你花呼叫任务" :list="formList" :fontSize="14" :labelWidth="100" color="#999" />
+        <Describe :title="form.taskName" :form="form" :list="formList" :fontSize="14" :labelWidth="100" color="#999" />
         <div class="center-info mt10 mb20">
             <div class="center-info-left">
                 <div class="center-info-img">
@@ -66,6 +66,8 @@
 </template>
 <script setup>
 import Describe from '@/components/Describe';
+import { aiDetailsById } from '@/api/agingManage/AlVoiceTask';
+const route = useRoute()
 const data = reactive({
     queryParams: {
         pageNum: 1,
@@ -76,22 +78,23 @@ const data = reactive({
     selectedArr: [],
     loading: false
 })
+const form = ref({})
 const { queryParams, total, dataList, selectedArr } = toRefs(data)
 const activetab = ref('')
 const formList = ref([
-    { code: '', info: '执行时间', width: '33.3%' },
-    { code: '', info: '任务时间段', width: '33.3%' },
-    { code: '', info: '外呼时段', width: '33.3%' },
-    { code: '', info: '重呼次数', unit: '次', width: '33.3%' },
-    { code: '', info: '重呼间隔', unit: '分钟', width: '33.3%' },
-    { code: '', info: '任务创建时间', width: '33.3%' },
+    { code: 'taskTime', info: '执行时间', width: '33.3%' },
+    { code: 'taskDate', info: '任务时间段', width: '33.3%' },
+    { code: 'aiVoiceTimes', info: '外呼时段', width: '33.3%' },
+    { code: 'recallNum', info: '重呼次数', unit: '次', width: '33.3%' },
+    { code: 'recallIntervalTime', info: '重呼间隔', unit: '分钟', width: '33.3%' },
+    { code: 'createTime', info: '任务创建时间', width: '33.3%' },
     { code: '', info: '话术模板', width: '33.3%' },
-    { code: '', info: '机器人数量', unit: '个', width: '33.3%' },
-    { code: '', info: '备注', width: '33.3%' },
-    { code: '', info: '短信模板', width: '33.3%' },
+    { code: 'robotNum', info: '机器人数量', unit: '个', width: '33.3%' },
+    { code: 'remark', info: '备注', width: '33.3%' },
+    { code: 'smsTemplateName', info: '短信模板', width: '33.3%' },
 ])
 const callList = ref([
-    { code: '', info: '外呼数量', width: '16.6%' },
+    { code: 'callNum', info: '外呼数量', width: '16.6%' },
     { code: '', info: '已呼叫', width: '16.6%' },
     { code: '', info: '已接通', width: '16.6%' },
     { code: '', info: '未接通', width: '16.6%' },
@@ -114,6 +117,12 @@ function handleDownload(row) {
 
 function handleSelectionChange(selection) {
     selectedArr.value = selection
+}
+getDetails()
+function getDetails() {
+    aiDetailsById({ id: route.query.id }).then(res => {
+        form.value = res.data
+    })
 }
 </script>
 <style lang="scss" scoped>

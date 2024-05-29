@@ -24,7 +24,7 @@ export function getDataRetrieval() {
     method: 'get',
   })
 }
-// 获取合规设置增加资料链接有效期的设置
+// 更新合规设置增加资料链接有效期的设置
 export function updaetDataRetrieval(data) {
   return request({
     url: '/caseManage/setup/legal/updaetDataRetrieval',
