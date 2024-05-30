@@ -3,7 +3,7 @@ import request from '@/utils/request'
 //获取websocket地址
 export function getWebSocketAddress() {
     return request({
-        url: '/caseManage/setup/cache/getWebSocketAddress',
+        url: '/mobile/setup/cache/getWebSocketAddress',
         method: 'get',
     })
 }

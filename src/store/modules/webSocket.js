@@ -1,5 +1,6 @@
 import { getToken } from '@/utils/auth'
 import { getNavMessage } from "@/api/message/homeMessage"
+import { getWebSocketAddress } from '@/api/system/legal/baiduMap'
 const webSocket = {
   state: {
     ws: null, //建立的连接
@@ -14,16 +15,16 @@ const webSocket = {
     headMsg: [], //头部消息
   },
   mutations: {
-    SET_HEAD_MSG: (state,headMsg) => {
+    SET_HEAD_MSG: (state, headMsg) => {
       state.headMsg = headMsg
     },
-    SET_WEBSOCKET_MSG: (state,msg) => {
+    SET_WEBSOCKET_MSG: (state, msg) => {
       state.webSocketmsg = msg
     },
-    SET_DOT_MSG: (state,dotMsg) => {
+    SET_DOT_MSG: (state, dotMsg) => {
       state.dotMsg = dotMsg
     },
-    SET_POP_MSG: (state,popMsg) => {
+    SET_POP_MSG: (state, popMsg) => {
       state.popMsg = popMsg
     },
     LOCK_RECONNECT: (state, value) => {
@@ -35,39 +36,43 @@ const webSocket = {
     SET_SERVER_TIMEOUT_OBJ: (state, value) => {
       state.serverTimeoutObj = value
     },
-    SET_TIMEOUT_NUM:  (state, value) => {
+    SET_TIMEOUT_NUM: (state, value) => {
       state.timeoutnum = value
     },
   },
   actions: {
     webSocketInit({ dispatch, commit, state }) {
-      state.ws = new WebSocket(import.meta.env.VITE_APP_WEBSOCKET_URL + getToken());
-      state.ws.onopen = function(res){
-        console.log("Connection success...");
-        if (state.dotMsg != null && state.dotMsg.data.unreadNum == 1) {
-          dispatch('getHeadMsgs')
+      getWebSocketAddress().then(res => {
+        const WebSocketUrl = res.msg ? res.msg : import.meta.env.VITE_APP_WEBSOCKET_URL
+        state.ws = new WebSocket(WebSocketUrl + getToken());
+        state.ws.onopen = function (res) {
+          console.log("Connection success...");
+          if (state.dotMsg != null && state.dotMsg.data.unreadNum == 1) {
+            dispatch('getHeadMsgs')
+          }
         }
-      }
-      state.ws.onmessage = function(res){
-        let data = JSON.parse(res.data);
-        if (data.reminderMode == 0) {
-          commit("SET_DOT_MSG",data)
-        } else {
-          commit("SET_POP_MSG",data)
+        state.ws.onmessage = function (res) {
+          let data = JSON.parse(res.data);
+          if (data.reminderMode == 0) {
+            commit("SET_DOT_MSG", data)
+          } else {
+            commit("SET_POP_MSG", data)
+          }
+          commit("SET_WEBSOCKET_MSG", data)
+          //}
         }
-        commit("SET_WEBSOCKET_MSG",data)
-        //}
-      }
-      state.ws.onclose = function(res){
-        console.log("Connection closed...");
-        //重连
-        dispatch('reconnect');
-      }
-      state.ws.onerror = function(res){
-        console.log("Connection error...");
-        //重连
-        dispatch('reconnect');
-      }
+        state.ws.onclose = function (res) {
+          console.log("Connection closed...");
+          //重连
+          dispatch('reconnect');
+        }
+        state.ws.onerror = function (res) {
+          console.log("Connection error...");
+          //重连
+          dispatch('reconnect');
+        }
+      })
+
     },
     // 
     start({ commit, dispatch, state }) {
@@ -77,7 +82,7 @@ const webSocket = {
         clearTimeout(state.timeoutObj)
         commit("SET_TIMEOUT_OBJ", null)
       }
-      
+
       //state.serverTimeoutObj && clearTimeout(state.serverTimeoutObj);
       if (state.serverTimeoutObj) {
         clearTimeout(state.serverTimeoutObj)
@@ -108,7 +113,7 @@ const webSocket = {
       state.lockReconnect = true;
       commit("LOCK_RECONNECT", true);
       //没连接上会一直重连,30秒重试请求重连，设置延迟避免请求过多
-      
+
       //state.timeoutnum && clearTimeout(state.timeoutnum);
       if (state.timeoutnum) {
         clearTimeout(state.timeoutnum);
@@ -141,11 +146,11 @@ const webSocket = {
       getNavMessage({ userId: rootState.user.userId }).then(res => {
         //当头部消息没有数据时清空红点消息
         if (res.data.length === 0) {
-          commit('SET_DOT_MSG', {reminderMode: 0,data: {unreadNum: 0}})
+          commit('SET_DOT_MSG', { reminderMode: 0, data: { unreadNum: 0 } })
         }
         commit('SET_HEAD_MSG', res.data)
       }).catch(() => {
-        commit('SET_DOT_MSG', {reminderMode: 0,data: {unreadNum: 0}})
+        commit('SET_DOT_MSG', { reminderMode: 0, data: { unreadNum: 0 } })
         commit('SET_HEAD_MSG', [])
       })
     }
