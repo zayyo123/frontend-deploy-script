@@ -2,8 +2,8 @@
     <div class="app-container">
         <el-form :model="queryParams" ref="formRef" label-width="90px" inline>
             <el-form-item prop="taskName" label="任务名称">
-                <el-select style="width: 240px;" multiple collapse-tags collapse-tags-tooltip filterable clearable
-                    placeholder="请选择任务名称">
+                <el-select style="width: 240px;" v-model="queryParams.taskName" multiple collapse-tags
+                    collapse-tags-tooltip filterable clearable placeholder="请选择任务名称">
                     <el-option v-for="(item, index) in taskNameOption" :key="index" :label="item.info"
                         :value="item.code" />
                 </el-select>
@@ -19,9 +19,9 @@
                 <el-date-picker style="width: 240px;" v-model="queryParams.createTime" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
-            <el-form-item prop="taskStutas" label="任务状态">
-                <el-select style="width: 240px;" multiple collapse-tags collapse-tags-tooltip filterable clearable
-                    placeholder="请选择任务状态">
+            <el-form-item prop="status" label="任务状态">
+                <el-select style="width: 240px;" v-model="queryParams.status" multiple collapse-tags
+                    collapse-tags-tooltip filterable clearable placeholder="请选择任务状态">
                     <el-option v-for="(item, index) in stutasOption" :key="index" :label="item.info"
                         :value="item.code" />
                 </el-select>
@@ -113,7 +113,9 @@ const selectedArr = ref([])
 const options = reactive({
     taskNameOption: [],
     speechTemOption: [],
-    stutasOption: [],
+    stutasOption: [
+        { code: 0, info: '进行中' }, { code: 1, info: '已暂停' }, { code: 2, info: '已撤销' }, { code: 3, info: '失败' }, { code: 4, info: '已完成' }
+    ],
 })
 const { taskNameOption, speechTemOption, stutasOption } = toRefs(options)
 const { queryParams, dataList, total, loading } = toRefs(data)
@@ -121,6 +123,13 @@ getList()
 function getList() {
     loading.value = true
     const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
+    for (const key in reqForm) {
+        if (Object.hasOwnProperty.call(reqForm, key)) {
+            if (Array.isArray(reqForm[key])) {
+                reqForm[key] = String(reqForm[key])
+            }
+        }
+    }
     aiTaskList(reqForm).then(res => {
         dataList.value = res.rows
         total.value = res.total
@@ -175,7 +184,7 @@ function checkResult(row) {
 }
 
 function statusFor(val) {
-    const statusObj = { 0: '进行中', 1: '已暂停', 2: '已撤销', 3: '失败', 4: '已完成,' }
+    const statusObj = { 0: '进行中', 1: '已暂停', 2: '已撤销', 3: '失败', 4: '已完成' }
     return statusObj[val]
 }
 
