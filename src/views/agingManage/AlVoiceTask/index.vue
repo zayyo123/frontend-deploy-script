@@ -1,18 +1,16 @@
 <template>
     <div class="app-container">
         <el-form :model="queryParams" ref="formRef" label-width="90px" inline>
-            <el-form-item prop="taskName" label="任务名称">
-                <el-select style="width: 240px;" v-model="queryParams.taskName" multiple collapse-tags
+            <el-form-item prop="taskNames" label="任务名称">
+                <el-select style="width: 240px;" v-model="queryParams.taskNames" multiple collapse-tags
                     collapse-tags-tooltip filterable clearable placeholder="请选择任务名称">
-                    <el-option v-for="(item, index) in taskNameOption" :key="index" :label="item.info"
-                        :value="item.code" />
+                    <el-option v-for="(item, index) in taskNameOption" :key="index" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="speechTemplate" label="话术模板">
-                <el-select style="width: 240px;" multiple collapse-tags collapse-tags-tooltip filterable clearable
-                    placeholder="请选择话术模板">
-                    <el-option v-for="(item, index) in speechTemOption" :key="index" :label="item.info"
-                        :value="item.code" />
+            <el-form-item prop="speechTemplateNames" label="话术模板">
+                <el-select style="width: 240px;" v-model="queryParams.speechTemplateNames" multiple collapse-tags
+                    collapse-tags-tooltip filterable clearable placeholder="请选择话术模板">
+                    <el-option v-for="(item, index) in speechTemOption" :key="index" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
             <el-form-item prop="createTime" label="创建时间">
@@ -97,6 +95,7 @@
 <script setup name="AlVoiceTask">
 import { checkPermi } from "@/utils/permission";
 import { aiTaskList, updateAiTask } from "@/api/agingManage/AlVoiceTask";
+import { getTaskNameOption, getTemplateOption } from "@/api/options";
 const rangFields = ["createTime"]; //范围字段
 const router = useRouter()
 const { proxy } = getCurrentInstance()
@@ -144,6 +143,10 @@ function handleQuery() {
 // 重置
 function resetQuery() {
     proxy.resetForm('formRef')
+    queryParams.value = {
+        pageNum: 1,
+        pageSize: 10,
+    }
     getList()
 }
 
@@ -186,6 +189,15 @@ function checkResult(row) {
 function statusFor(val) {
     const statusObj = { 0: '进行中', 1: '已暂停', 2: '已撤销', 3: '失败', 4: '已完成' }
     return statusObj[val]
+}
+getOptions()
+function getOptions() {
+    getTaskNameOption().then(res => {
+        taskNameOption.value = res.data
+    })
+    getTemplateOption().then(res => {
+        speechTemOption.value = res.data
+    })
 }
 
 </script>

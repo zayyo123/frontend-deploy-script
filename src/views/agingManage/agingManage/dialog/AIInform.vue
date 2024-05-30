@@ -1,6 +1,6 @@
 <template>
-  <el-dialog title="新建任务" v-model="open" append-to-body width="550px" @before-close="cancel">
-    <el-form :model="form" :rules="rules" ref="formRef" label-width="125px">
+  <el-dialog title="新建任务" v-model="open" append-to-body width="550px" :before-close="cancel">
+    <el-form :model="form" :rules="rules" ref="formRef" label-width="140px">
       <BaseInfo v-if="activeStep == 0" v-model:form="form" :rules="rules" />
       <HangSMS v-if="activeStep == 1" v-model:form="form" :rules="rules" />
     </el-form>
@@ -31,21 +31,22 @@ const { proxy } = getCurrentInstance()
 const activeStep = ref(0)
 const data = reactive({
   form: {
-    taskName: undefined,
-    smsTemplateId: undefined,
+    isSend: 0,
+    recallNum: 0,
+    remark: undefined,
     taskDate: undefined,
     taskTime: undefined,
-    recallNum: 0,
+    taskName: undefined,
+    speechTemplateName: undefined,
     recallIntervalTime: undefined,
-    remark: undefined,
-    isSend: 0,
+    smsTemplateName: '无挂机短信模板，请联系管理员添加；',
     aiVoiceTimes: [
       { callTime: undefined, key: +new Date() },
     ]
   },
   rules: {
     taskName: [{ required: true, message: '请输入任务名称', trigger: 'blur' }],
-    smsTemplateId: [{ required: true, message: '请选择话术模板', trigger: 'change' }],
+    speechTemplateName: [{ required: true, message: '请选择话术模板', trigger: 'change' }],
     taskDate: [{ required: true, message: '请选择任务时段', trigger: 'change' }],
     taskTime: [{ required: true, message: '请选择执行时间', trigger: 'change' }],
     isSend: [{ required: true, message: '请选择是否添加挂机短信', trigger: 'change' }],
@@ -82,6 +83,7 @@ function submit() {
         item.callStartTime = item.callTime[0]
         item.callEndTime = item.callTime[1]
       })
+      reqForm.callNum = reqForm.callNum ? reqForm.callNum : '18940071344'
       addAiTask(reqForm).then(res => {
         if (res.code == 200) {
           cancel()
@@ -93,22 +95,26 @@ function submit() {
 }
 
 function openDialog(data) {
+  activeStep.value = 0
   if (data.allQuery) {
-    form.value.params = data
+    form.value.timeManageParams = data
   } else {
-    form.value.id = data.caseIdsStr.split(',')
+    form.value.caseIds = data.caseIdsStr.split(',')
   }
   open.value = true
 }
 function cancel() {
+  open.value = false
   form.value = {
-    taskName: undefined,
-    smsTemplateId: undefined,
+    isSend: 0,
+    recallNum: 0,
+    remark: undefined,
     taskDate: undefined,
     taskTime: undefined,
-    recallNum: undefined,
+    taskName: undefined,
+    speechTemplateName: undefined,
     recallIntervalTime: undefined,
-    remark: undefined,
+    smsTemplateName: '无挂机短信模板，请联系管理员添加；',
     aiVoiceTimes: [
       { callTime: undefined, key: +new Date() },
     ]

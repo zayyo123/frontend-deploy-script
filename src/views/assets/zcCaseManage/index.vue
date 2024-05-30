@@ -404,6 +404,7 @@ function handleNodeClick(data) {
 //批量发送信息
 function toNote(row) {
   let req = {
+    type: 0 ,
     count: row ? 1 : statistics.value.caseNum,
     relation: "本人",
     queryParams: queryParams.value,

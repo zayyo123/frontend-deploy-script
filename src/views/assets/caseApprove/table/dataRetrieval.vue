@@ -114,14 +114,14 @@
         v-if="columns[2].visible" />
       <el-table-column label="匹配结果（数量）" align="center" key="matchingResults" prop="matchingResults" :width="120"
         v-if="columns[3].visible">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="row.matchingResults">{{ matchingResultsFor(row?.matchingResults)
             }}{{ row.quantity == null ? "" : `(${row.quantity})` }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
       <el-table-column label="能否下载（数量）" align="center" key="canDownload" prop="canDownload" v-if="columns[4].visible">
-        <template #default="{row,$index}">
+        <template #default="{ row, $index }">
           <el-popover placement="top" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button type="primary" link v-if="row.canDownload == 1">是（{{ row.quantity }}）</el-button>
@@ -158,7 +158,7 @@
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
-        <template #default="{row,$index}">
+        <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
@@ -440,8 +440,9 @@ function ExamineStates(val) {
       res.data.forEach((item, index) => {
         ExamineOptions.value.push(item);
       });
-    })
-    .finally(() => {
+    }).finally(() => {
+      selectedArr.value = [];
+      ids.value = [];
       selectLoading.value = false;
     });
 }

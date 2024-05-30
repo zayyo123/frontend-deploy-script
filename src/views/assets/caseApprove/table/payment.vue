@@ -113,7 +113,7 @@
       <el-table-column label="资产包名称" align="center" width="140" key="packageName" prop="packageName"
         v-if="columns[0].visible" />
       <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[1].visible">
-        <template #default="{row}">
+        <template #default="{ row }">
           <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
           <span v-else>{{ row.caseId }}</span>
         </template>
@@ -153,17 +153,16 @@
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[19].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[20].visible" />
         <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[21].visible">
-          <template #default="{row,$index}">
+          <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
-                <el-button @click="showPopover(row)" type="primary" link>{{                  row.examineState                }}</el-button>
+                <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
               </template>
               <el-table :data="gridData">
                 <el-table-column width="200" property="approveTime" label="处理时间" />
                 <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
                 <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'"
-                  label="原因" />
+                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
               </el-table>
             </el-popover>
           </template>
@@ -446,8 +445,9 @@ function getList() {
       caseList.value = res.rows;
       total.value = res.total;
       loading.value = false;
-    })
-    .catch(() => {
+    }).finally(() => {
+      selectedArr.value = [];
+      ids.value = [];
       loading.value = false;
     });
 }
@@ -539,7 +539,7 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable() {
-    return !allQuery.value;
+  return !allQuery.value;
 }
 
 //还款类型查询

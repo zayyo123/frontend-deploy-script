@@ -57,7 +57,7 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[6].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[7].visible"
         width="200">
-        <template #default="{row}">
+        <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
             {{ `【${row.clientCensusRegister || "--"}】` }}
@@ -94,7 +94,7 @@
         :formatter="approveStartChange" v-if="columns[18].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[19].visible" />
       <el-table-column label="审核状态" align="center" key="state" prop="state" v-if="columns[20].visible">
-        <template #default="{row,$index}">
+        <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="text">
@@ -318,11 +318,7 @@ function showPopover(row) {
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //获取列表
@@ -339,8 +335,9 @@ function getList(query) {
       caseList.value = res.rows;
       emit("update:total", res.total);
       loading.value = false;
-    })
-    .catch(() => {
+    }).finally(() => {
+      selectedArr.value = [];
+      ids.value = [];
       loading.value = false;
     });
 }

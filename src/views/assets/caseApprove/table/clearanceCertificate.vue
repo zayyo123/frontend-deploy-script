@@ -154,7 +154,10 @@ function getList() {
     settleList(JSON.parse(JSON.stringify(reqForm))).then(res => {
         dataList.value = res.rows
         total.value = res.total
-    }).finally(() => loading.value = false)
+    }).finally(() => {
+        ids.value = [];
+        loading.value = false;
+    });
 }
 //搜索
 function handleQuery() {

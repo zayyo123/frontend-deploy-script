@@ -13,6 +13,7 @@ const webSocket = {
     dotMsg: null, //红点
     popMsg: null, //弹窗
     headMsg: [], //头部消息
+    WebSocketUrl: null,//WebSocket的路径
   },
   mutations: {
     SET_HEAD_MSG: (state, headMsg) => {
@@ -39,39 +40,45 @@ const webSocket = {
     SET_TIMEOUT_NUM: (state, value) => {
       state.timeoutnum = value
     },
+    SET_WEBSOCKETURL(state, value) {
+      state.WebSocketUrl = value
+    }
   },
   actions: {
-    webSocketInit({ dispatch, commit, state }) {
+    getWebSocketAddressAction({ commit, dispatch }) {
       getWebSocketAddress().then(res => {
-        const WebSocketUrl = res.msg ? res.msg : import.meta.env.VITE_APP_WEBSOCKET_URL
-        state.ws = new WebSocket(WebSocketUrl + getToken());
-        state.ws.onopen = function (res) {
-          console.log("Connection success...");
-          if (state.dotMsg != null && state.dotMsg.data.unreadNum == 1) {
-            dispatch('getHeadMsgs')
-          }
-        }
-        state.ws.onmessage = function (res) {
-          let data = JSON.parse(res.data);
-          if (data.reminderMode == 0) {
-            commit("SET_DOT_MSG", data)
-          } else {
-            commit("SET_POP_MSG", data)
-          }
-          commit("SET_WEBSOCKET_MSG", data)
-          //}
-        }
-        state.ws.onclose = function (res) {
-          console.log("Connection closed...");
-          //重连
-          dispatch('reconnect');
-        }
-        state.ws.onerror = function (res) {
-          console.log("Connection error...");
-          //重连
-          dispatch('reconnect');
-        }
+        commit('SET_WEBSOCKETURL', res.msg)
       })
+    },
+    webSocketInit({ dispatch, commit, state }) {
+      const WebSocketUrl = state.WebSocketUrl ? state.WebSocketUrl : import.meta.env.VITE_APP_WEBSOCKET_URL
+      state.ws = new WebSocket(WebSocketUrl + getToken());
+      state.ws.onopen = function (res) {
+        console.log("Connection success...");
+        if (state.dotMsg != null && state.dotMsg.data.unreadNum == 1) {
+          dispatch('getHeadMsgs')
+        }
+      }
+      state.ws.onmessage = function (res) {
+        let data = JSON.parse(res.data);
+        if (data.reminderMode == 0) {
+          commit("SET_DOT_MSG", data)
+        } else {
+          commit("SET_POP_MSG", data)
+        }
+        commit("SET_WEBSOCKET_MSG", data)
+        //}
+      }
+      state.ws.onclose = function (res) {
+        console.log("Connection closed...");
+        //重连
+        dispatch('reconnect');
+      }
+      state.ws.onerror = function (res) {
+        console.log("Connection error...");
+        //重连
+        dispatch('reconnect');
+      }
 
     },
     // 

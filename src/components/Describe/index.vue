@@ -12,7 +12,7 @@
                         {{ item.info }}{{ itemDirection == 'column' ? '' : '：' }}
                     </div>
                 </slot>
-                <slot name="value" :fieldInfo="item">
+                <slot :name="item.code" :fieldInfo="form[item.code]">
                     <div class="info-item-value"
                         :style="`text-align: ${itemDirection == 'column' ? 'center' : ''};`">
                         {{ `${form[item.code] || ''}${item.unit || ''}` }}

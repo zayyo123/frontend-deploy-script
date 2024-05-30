@@ -4,8 +4,7 @@
       <div class="send-title">短信发送</div>
       <div class="send-people">
         <el-table :data="sendList">
-          <el-table-column label="发短信数量" align="center" key="count" prop="count" :width="120"
-            show-overflow-tooltip />
+          <el-table-column label="发短信数量" align="center" key="count" prop="count" :width="120" show-overflow-tooltip />
           <el-table-column label="发送对象" align="center" key="relation" prop="relation" show-overflow-tooltip />
         </el-table>
       </div>
@@ -48,7 +47,7 @@
       </div>
       <div class="mb10 mt10 text-center">
         <el-button @click="toBack">取消</el-button>
-        <el-button type="primary" @click="extype == 1 ? previewDetails() : preview()">预览信息</el-button>
+        <el-button type="primary" @click="handlePreview">预览信息</el-button>
       </div>
     </div>
     <div class="step-2" v-if="stepActive == 1">
@@ -57,7 +56,7 @@
         <el-table v-loading="loading" :data="noteList">
           <el-table-column label="发送手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="120" />
           <el-table-column label="短信内容" align="left" key="SmsContent" prop="SmsContent">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-tooltip placement="top">
                 <template #content>
                   <p style="max-width:300px;">{{ row.SmsContent }}</p>
@@ -72,12 +71,11 @@
           </el-table-column>
         </el-table>
         <pagination v-show="noteTotal > 0" :total="noteTotal" v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize" @pagination="extype == 1 ? previewDetails() : getPagePreview()" />
+          v-model:limit="queryParams.pageSize" @pagination="handlePageiation" />
       </div>
       <div class="mb10 mt10 text-center">
         <el-button @click="toReturn">取消</el-button>
-        <el-button type="primary" :loading="subLoading"
-          @click="extype == 1 ? submitDetails() : submit()">确认发送</el-button>
+        <el-button type="primary" :loading="subLoading" @click="handleSubmit">确认发送</el-button>
       </div>
     </div>
     <!-- 发送结果 -->
@@ -85,7 +83,7 @@
   </div>
 </template>
 <script setup name="SendNote">
-import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails, getSendNoteDetails } from "@/api/note/template";
+import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails, getSendNoteDetails, getPreviewAging } from "@/api/note/template";
 import sendResult from "../dialog/sendResult.vue"
 //全局属性
 const { proxy } = getCurrentInstance();
@@ -130,6 +128,12 @@ function getList() {
 }
 getList();
 
+// 提交
+function handleSubmit() {
+  const funcObj = { 0: submit(), 1: submitDetails(), 2: submit }
+  funObj[extype.value]()
+}
+
 function changeRadio(index) {
   radioActive.value = index;
 }
@@ -140,9 +144,36 @@ onMounted(() => {
     count: sendData.value.count,
     relation: sendData.value.relation,
   };
-  extype.value = sendData.value?.type ? 1 : 0;
+  extype.value = sendData.value?.type ? sendData.value?.type : 0;
   sendList.value.push(item);
 });
+
+// 预览
+function handlePreview() {
+  const funObj = { 0: preview, 1: previewDetails, 2: getPreviewAgingFun }
+  funObj[extype.value]()
+}
+
+// 时效管理进入--预览
+function getPreviewAgingFun(params) {
+  let req = {
+    caseIds: sendData.value.caseIds,
+    queryParams: sendData.value.queryParams,
+    templateSms: templateList.value[radioActive.value],
+  };
+  req.queryParams.pageNum = 1;
+  getPreviewAging(req).then((res) => {
+    loading.value = false;
+    noteList.value = res.rows;
+    noteTotal.value = res.total;
+    stepActive.value = 1;
+    queryParams.value.pageNum = 1;
+    queryParams.value.pageSize = 10;
+  })
+    .catch(() => {
+      loading.value = false;
+    });
+}
 
 //案件池进入
 //预览
@@ -187,6 +218,12 @@ function getPagePreview() {
     });
 }
 provide("getPagePreview", Function, true);
+
+// 分页
+function handlePageiation() {
+  const funcObj = { 0: getPagePreview, 1: previewDetails, getPreviewAgingFun }
+  funcObj[extype.value]()
+}
 
 //提交
 function submit() {

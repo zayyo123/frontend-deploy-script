@@ -140,7 +140,7 @@ import { checkPermi } from "@/utils/permission";
 import { agingManageList, getCaseCount } from '@/api/agingManage/agingManage'
 import { getOwners, getBatchNums, getEntrustingCaseBatchNums } from '@/api/assets/casemanage';
 import { getTeamTree } from "@/api/team/team";
-import { caseStutasEnum } from "@/utils/enum";
+import { caseStatusEnum } from "@/utils/enum";
 import { isArray } from "@/utils/estimate";
 const rangFields = ["lastContactTime"]; //范围字段
 const { proxy } = getCurrentInstance()
@@ -266,8 +266,9 @@ function handleSelectionChange(selection) {
 // 发短信
 function handleSendMessage(row) {
     let req = {
-        count: row ? 1 : dataInfo.value.caseNum,
+        type: 2 ,
         relation: "本人",
+        count: row ? 1 : dataInfo.value.caseNum,
         queryParams: { ...queryParams.value, allQuery: allQuery.value },
         caseIds: row ? [row.id] : selectedArr.value.map(item => item.caseId),
     };
@@ -369,7 +370,7 @@ function selectable() {
 }
 
 function stutasFor(row) {
-    return caseStutasEnum[row.caseState]
+    return caseStatusEnum[row.caseState]
 }
 watch(() => selectedArr.value, () => {
     if (!loading.value) {

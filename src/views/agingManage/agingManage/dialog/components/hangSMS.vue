@@ -6,8 +6,8 @@
                 <el-radio :label="1">否</el-radio>
             </el-radio-group>
         </el-form-item>
-        <el-form-item prop="smsTemplate" v-if="form.isSend == 0" label="短信模板">
-            <el-input v-model="form.smsTemplate" :rows="5" disabled type="textarea" placeholder="请输入短信模板" />
+        <el-form-item prop="smsTemplateName" v-if="form.isSend == 0" label="短信模板">
+            <el-input v-model="form.smsTemplateName" :rows="5" disabled type="textarea" placeholder="请输入短信模板" />
         </el-form-item>
     </div>
 </template>

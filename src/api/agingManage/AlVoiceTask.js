@@ -17,7 +17,7 @@ export function aiDetailsById(query) {
     })
 }
 // 根据任务id查询数据列表
-export function taskById(query) {
+export function taskDataById(query) {
     return request({
         url: '/caseManage/aiVoiceTask/selectRecordList',
         method: 'get',

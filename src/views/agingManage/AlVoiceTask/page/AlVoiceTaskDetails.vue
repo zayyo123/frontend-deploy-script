@@ -1,6 +1,15 @@
 <template>
     <div class="app-container">
-        <Describe :title="form.taskName" :form="form" :list="formList" :fontSize="14" :labelWidth="100" color="#999" />
+        <Describe :title="form.taskName" :form="form" :list="formList" :fontSize="14" :labelWidth="100" color="#999">
+            <template #aiVoiceTimes="{ fieldInfo }">
+                <span v-for="(item, index) in fieldInfo" :key="index">
+                    {{
+                        `${item.callStartTime} - ${item.callEndTime}
+                    ${(index > 0 && index != fieldInfo.length - 1) ? '和' : ''}`
+                    }}
+                </span>
+            </template>
+        </Describe>
         <div class="center-info mt10 mb20">
             <div class="center-info-left">
                 <div class="center-info-img">
@@ -15,15 +24,23 @@
             <div class="center-info-right">
                 <div class="progress-info">
                     <span>呼叫进度</span>
-                    <el-progress :percentage="50" />
+                    <el-progress :percentage="80" />
                 </div>
-                <Describe style="width:50%;" labelAlign="center" :list="callList" :fontSize="14" color="#999"
-                    itemDirection="column" />
+                <Describe style="width:50%;" :form="form" labelAlign="center" :list="callList" :fontSize="14"
+                    color="#999" itemDirection="column" />
             </div>
         </div>
         <div class="data-list">
+            <div class="data-list-title">
+                <div class="left">数据列表</div>
+                <div class="right">
+                    <el-button :loading="loading" :disabled="selectedArr.length == 0" @click="handleDownload()">
+                        批量导出
+                    </el-button>
+                </div>
+            </div>
             <el-radio-group>
-                <el-radio-group v-model="activetab" size="large">
+                <el-radio-group v-model="queryParams.callStatus" @change="handleChangeTab" size="large">
                     <el-radio-button label="" value="">全部</el-radio-button>
                     <el-radio-button label="0" value="0">已接通</el-radio-button>
                     <el-radio-button label="1" value="1">未接通</el-radio-button>
@@ -31,30 +48,47 @@
             </el-radio-group>
             <el-table class="mt20" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange"
                 v-loading="loading">
-                <el-table-column prop="" label="被叫号码"></el-table-column>
-                <el-table-column prop="" label="通话时间"></el-table-column>
-                <el-table-column prop="" label="主叫号码"></el-table-column>
-                <el-table-column prop="" label="通话状态"></el-table-column>
-                <el-table-column prop="" label="通话时长"></el-table-column>
-                <el-table-column prop="" label="短信发送状态">
+                <el-table-column type="selection" width="44px" align="right" />
+                <el-table-column prop="calledNumber" label="被叫号码" />
+                <el-table-column prop="callTime" label="通话时间" />
+                <el-table-column prop="callingNumber" label="主叫号码" />
+                <el-table-column prop="callStatus" label="通话状态" :formatter="(row) => statusFor(row.callStatus, 0)" />
+                <el-table-column prop="callDuration" label="通话时长" />
+                <el-table-column label="短信发送状态">
                     <template #default="{ row }">
                         <div>
-                            <el-button :loading="loading" type="text" @click="handleFail(row)">发送失败</el-button>
+                            <el-tooltip v-if="row.sendStatus == 1" :content="row.failCause" placement="top-start">
+                                <el-button :loading="loading" type="text">{{ statusFor(row.sendStatus, 1) }}</el-button>
+                            </el-tooltip>
+                            <span v-if="row.sendStatus != 1">{{ statusFor(row.sendStatus, 1) }}</span>
                         </div>
                     </template>
                 </el-table-column>
-                <el-table-column prop="" label="回复内容">
+                <el-table-column prop="replyContent" label="回复内容">
                     <template #default="{ row }">
-                        <div>
-                            <el-button :loading="loading" type="text" @click="check(row)">查看</el-button>
-                        </div>
+                        <el-popover placement="right" :width="400" trigger="click">
+                            <template #reference>
+                                <el-button :loading="loading" type="text" @click="check(row)">查看</el-button>
+                            </template>
+                            <el-table :data="gridData">
+                                <el-table-column prop="replyContent" label="回复内容" />
+                                <el-table-column width="160" prop="replyTime" label="回复时间" />
+                            </el-table>
+                        </el-popover>
                     </template>
                 </el-table-column>
-                <el-table-column prop="" label="操作">
-                    <template #default="{ row }">
+                <el-table-column label="操作">
+                    <template #default="scope">
                         <div>
-                            <el-button :loading="loading" type="text" @click="handlePlay(row)">播放</el-button>
-                            <el-button :loading="loading" type="text" @click="handleDownload(row)">下载</el-button>
+                            <el-popover placement="right" v-if="scope.row.voiceUrl" :width="400" trigger="click">
+                                <template #reference>
+                                    <el-button :loading="loading" type="text">播放</el-button>
+                                </template>
+                                <musicPlayer v-if="scope.row.voiceUrl" :ref="`audioRef${scope.$index}`"
+                                    @stopCheck="stopCheck(scope.$index)" :audioSrc="scope.row.voiceUrl"
+                                    v-model:audioObj="scope.row" />
+                            </el-popover>
+                            <el-button :loading="loading" type="text" @click="handleDownload(scope.row)">下载</el-button>
                         </div>
                     </template>
                 </el-table-column>
@@ -62,25 +96,32 @@
             <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
                 v-model:limit="queryParams.pageSize" @pagination="getList" />
         </div>
+
     </div>
 </template>
 <script setup>
 import Describe from '@/components/Describe';
-import { aiDetailsById } from '@/api/agingManage/AlVoiceTask';
+import { aiDetailsById, taskDataById } from '@/api/agingManage/AlVoiceTask';
+import { callStatusEnum, sendStatusEnum } from '@/utils/enum';
+import MusicPlayer from '@/components/MusicPlay/musicPlayer.vue';
+
+const { proxy } = getCurrentInstance()
 const route = useRoute()
 const data = reactive({
     queryParams: {
         pageNum: 1,
-        pageSize: 10
+        pageSize: 10,
+        callStatus: '',
+        id: route.query.id,
     },
     total: 0,
     dataList: [],
     selectedArr: [],
     loading: false
 })
+const gridData = ref([])
 const form = ref({})
-const { queryParams, total, dataList, selectedArr } = toRefs(data)
-const activetab = ref('')
+const { queryParams, total, dataList, selectedArr, loading } = toRefs(data)
 const formList = ref([
     { code: 'taskTime', info: '执行时间', width: '33.3%' },
     { code: 'taskDate', info: '任务时间段', width: '33.3%' },
@@ -88,44 +129,82 @@ const formList = ref([
     { code: 'recallNum', info: '重呼次数', unit: '次', width: '33.3%' },
     { code: 'recallIntervalTime', info: '重呼间隔', unit: '分钟', width: '33.3%' },
     { code: 'createTime', info: '任务创建时间', width: '33.3%' },
-    { code: '', info: '话术模板', width: '33.3%' },
+    { code: 'speechTemplateName', info: '话术模板', width: '33.3%' },
     { code: 'robotNum', info: '机器人数量', unit: '个', width: '33.3%' },
     { code: 'remark', info: '备注', width: '33.3%' },
     { code: 'smsTemplateName', info: '短信模板', width: '33.3%' },
 ])
 const callList = ref([
     { code: 'callNum', info: '外呼数量', width: '16.6%' },
-    { code: '', info: '已呼叫', width: '16.6%' },
-    { code: '', info: '已接通', width: '16.6%' },
-    { code: '', info: '未接通', width: '16.6%' },
-    { code: '', info: '通话总时长', width: '16.6%' },
-    { code: '', info: '平均时长', width: '16.6%' },
+    { code: 'called', info: '已呼叫', width: '16.6%' },
+    { code: 'connected', info: '已接通', width: '16.6%' },
+    { code: 'lostCall', info: '未接通', width: '16.6%' },
+    { code: 'totalCallDuration', info: '通话总时长', width: '16.6%' },
+    { code: 'averageDuratio', info: '平均时长', width: '16.6%' },
 ])
-
-function handleFail(row) {
-
+getList()
+function getList() {
+    loading.value = true
+    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    taskDataById(reqForm).then(res => {
+        dataList.value = res.rows
+    }).finally(() => loading.value = false)
 }
+
 function check(row) {
-
+    gridData.value = []
 }
-function handlePlay(row) {
 
+//当有录音播放的时候停止其他录音
+function stopCheck(count) {
+    dataList.value.forEach((item, index) => {
+        if (index !== count) {
+            proxy.$refs[`audioRef${index}`].stopAudio();
+        }
+    });
 }
 function handleDownload(row) {
-
+    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item.id) }
+    proxy.downloadforjson('/caseManage/aiVoiceTask/exportRecordList', reqForm, `查看结果数据列表_${+new Date()}.xlsx`)
 }
 
 function handleSelectionChange(selection) {
     selectedArr.value = selection
 }
+
+function handleChangeTab() {
+    queryParams.value.pageNum = 1
+    getList()
+}
 getDetails()
 function getDetails() {
     aiDetailsById({ id: route.query.id }).then(res => {
-        form.value = res.data
+        form.value = { ...res.data, called: 32, connected: 23, lostCall: 2, totalCallDuration: 3232, averageDuratio: 111 }
     })
+}
+function statusFor(val, type) {
+    const statusObj = { 0: callStatusEnum, 1: sendStatusEnum }
+    return statusObj[type] ? statusObj[type][val] : ''
 }
 </script>
 <style lang="scss" scoped>
+.data-list {
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+
+    .data-list-title {
+        display: flex;
+        margin-bottom: 10px;
+        justify-content: space-between;
+
+        .left {
+            font-size: 20px;
+            font-weight: bold;
+        }
+    }
+}
+
 .center-info {
     display: flex;
     align-items: center;

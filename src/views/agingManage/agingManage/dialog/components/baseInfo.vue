@@ -3,10 +3,9 @@
         <el-form-item prop="taskName" label="任务名称">
             <el-input v-model="form.taskName" :maxlength="20" style="width:100%" placeholder="请输入任务名称" />
         </el-form-item>
-        <el-form-item prop="smsTemplateId" label="话术模板">
-            <el-select v-model="form.smsTemplateId" style="width:100%" placeholder="请选择话术模板" filterable clearable
-                @change="handleCHangeHandSMS">
-                <el-option v-for="item in templateOption" :key="item.code" :label="item.info" :value="item.code" />
+        <el-form-item prop="speechTemplateName" label="话术模板">
+            <el-select v-model="form.speechTemplateName" style="width:100%" placeholder="请选择话术模板" filterable clearable>
+                <el-option v-for="item in templateOption" :key="item" :label="item" :value="item" />
             </el-select>
         </el-form-item>
         <el-form-item prop="callNumber" label="外显号码">
@@ -29,8 +28,8 @@
                     label-width="0px" :prop="`aiVoiceTimes.${index}.callTime`"
                     :rules="{ required: true, message: '请选择外呼时段', trigger: 'change' }">
                     <el-time-picker style="width:80%;" v-model="item.callTime" :editable="false" is-range clearable
-                        @blur=" handleChangeOutboundTime(`aiVoiceTimes.${index}.callTime`)" range-separator="-"
-                        start-placeholder="开始时间" disabled-seconds end-placeholder="结束时间" />
+                        @blur=" handleChangeOutboundTime(`aiVoiceTimes.${index}.callTime`)" range-separator="-" format="HH:mm"
+                        start-placeholder="开始时间" value-format="HH:mm" disabled-seconds end-placeholder="结束时间" />
                     <div class="outbound-time-btn">
                         <el-button type="info" size="large" link icon="Plus" @click="addOutboundTime(index)" />
                         <el-button type="info" size="large" v-if="index != 0" @click="removeOutboundTime(index)" link
@@ -53,7 +52,7 @@
     </div>
 </template>
 <script setup>
-import { getTemplateOption } from "@/api/note/automatic.js"
+import { getTemplateOption } from "@/api/options";
 
 const { proxy } = getCurrentInstance()
 const props = defineProps({
@@ -80,12 +79,6 @@ function removeOutboundTime(index) {
     props.form.aiVoiceTimes.splice(index, 1)
 }
 
-// 选择话术模板
-function handleCHangeHandSMS(val) {
-    props.form.smsTemplate = templateOption.value.find(item => item.code == val).info
-    props.form.templateContent = templateOption.value.find(item => item.code == val).info
-}
-
 getTemplateOptionFun()
 function getTemplateOptionFun() {
     getTemplateOption().then(res => {
@@ -106,7 +99,7 @@ function getTemplateOptionFun() {
 
     .outbound-time-title {
         display: inline-block;
-        width: 136px;
+        width: 158px;
         padding-right: 15px;
         line-height: 32px;
 

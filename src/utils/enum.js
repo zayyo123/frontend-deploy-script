@@ -2,4 +2,10 @@
 export const orderEnum = { ascending: 1, descending: 2, }
 
 // 案件状态
-export const caseStutasEnum = { 0: '未分配', 1: '已分配', 2: '停催', 3: '留案', 4: '退案', 5: '回收案件', 6: '案件结清' } 
+export const caseStatusEnum = { 0: '未分配', 1: '已分配', 2: '停催', 3: '留案', 4: '退案', 5: '回收案件', 6: '案件结清' }
+
+// 通话状态
+export const callStatusEnum = { 0: '已接通', 1: '未接通', }
+
+// 短信发送状态
+export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送', 3: '发送中' } 

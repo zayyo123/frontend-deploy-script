@@ -53,7 +53,7 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[18].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[5].visible"
         width="200">
-        <template #default="{row}">
+        <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
             {{ `【${row.clientCensusRegister || "--"}】` }}
@@ -84,10 +84,10 @@
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[17].visible">
-        <template #default="{row,$index}">
+        <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(row)" type="text">{{                row.examineState              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
@@ -278,9 +278,9 @@ function getList(query) {
     .then((res) => {
       caseList.value = res.rows;
       emit("update:total", res.total);
-      loading.value = false;
-    })
-    .catch(() => {
+    }).finally(() => {
+      selectedArr.value = [];
+      ids.value = [];
       loading.value = false;
     });
 }
