@@ -349,15 +349,15 @@ function handleSortChange({ prop, order }) {
 }
 
 function handleInputRemainingDue(val, filedType) {
+    if (val && /[^\d]/g.test(val)) {
+        queryParams.value[`remainingDue${filedType}`] = val.replace(/[^(\d.)]/g, '')
+    }
     if (val && val.includes('.')) {
         const valIndex = val.indexOf('.')
         const newVal = val.slice(valIndex, val.length)
         if (newVal.length > 5) {
             queryParams.value[`remainingDue${filedType}`] = val.slice(0, valIndex + 5)
         }
-    }
-    if (val && /[^\d]/g.test(val)) {
-        queryParams.value[`remainingDue${filedType}`] = val.replace(/[^\d]/g, '')
     }
 }
 

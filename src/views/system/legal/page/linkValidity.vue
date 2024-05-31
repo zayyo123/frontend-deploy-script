@@ -17,9 +17,8 @@
                 </el-form-item>
                 <el-form-item prop="customValue" v-if="form.duration == 'custom'">
                     <el-input :disabled="form.state == 1" v-model="form.customValue"
-                        onkeyup="value=value.replace(/[^\d]/g, '')"
-                        oninput="value=value.replace(/[^\d]/g, '')" @blur="handleSubmit" placeholder="请输入有效期"
-                        style="width:240px;" />&nbsp;&nbsp;h有效期
+                        onkeyup="value=value.replace(/[^\d]/g, '')" oninput="value=value.replace(/[^\d]/g, '')"
+                        @blur="handleSubmit" placeholder="请输入有效期" style="width:240px;" />&nbsp;&nbsp;h有效期
                 </el-form-item>
             </el-form>
         </div>
@@ -63,12 +62,11 @@ function getData() {
 // 是否开启
 function handleChangeSwitch() {
     const reqForm = JSON.parse(JSON.stringify(form.value))
-    if (reqForm.duration == 'custom') {
-        reqForm.duration = reqForm.customValue
-    }
+    reqForm.duration = 3
     delete reqForm.customValue
     updaetDataRetrieval(reqForm).then(res => {
         if (res.code == 200) {
+            getData()
             proxy.$modal.msgSuccess('操作成功')
         }
     }).finally(() => loading.value = false)
