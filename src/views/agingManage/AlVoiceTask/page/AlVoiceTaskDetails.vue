@@ -66,7 +66,7 @@
                 <el-table-column prop="callTime" label="通话时间" />
                 <el-table-column prop="callingNumber" label="主叫号码" />
                 <el-table-column prop="callStatus" label="通话状态" :formatter="(row) => statusFor(row.callStatus, 0)" />
-                <el-table-column prop="callDuration" label="通话时长" />
+                <el-table-column prop="callDurationStr" label="通话时长" />
                 <el-table-column label="短信发送状态">
                     <template #default="{ row }">
                         <div>

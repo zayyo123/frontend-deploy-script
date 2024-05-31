@@ -190,7 +190,7 @@
           <el-table-column label="状态" prop="importStartInfo" key="importStartInfo" align="center"
             v-if="columns[14].visible" />
           <el-table-column label="操作" align="center" fixed="right">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-dropdown v-if="row.importStart != '0'" trigger="hover" @command="handlesCommand">
                 <span class="el-dropdown-link">
                   操作栏
@@ -200,19 +200,27 @@
                 </span>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:edit']) && row.importStart == '1'                    " :command="{ data: row, func: editReacord }">编辑</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:edit']) && row.importStart == '1'"
+                      :command="{ data: row, func: editReacord }">编辑</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importUrgeReacord']) &&
-                      row.importStart == '1'                    " :command="{ data: row, func: openUrgeReacord }">导入催记</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) &&                      row.importStart == '1'                    " :command="{ data: row, func: openUpdateCase }">更新案件</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) &&                      row.importStart == '1'                    " :command="{ data: row, func: downExisting }">现案件下载</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:downCasesSource']) &&                      row.importStart == '1'                    " :command="{ data: row, func: downCasesSource }">案源下载</el-dropdown-item>
+                      row.importStart == '1'" :command="{ data: row, func: openUrgeReacord }">导入催记</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:updateCase']) && row.importStart == '1'"
+                      :command="{ data: row, func: openUpdateCase }">更新案件</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:downExisting']) && row.importStart == '1'"
+                      :command="{ data: row, func: downExisting }">现案件下载</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:downCasesSource']) && row.importStart == '1'"
+                      :command="{ data: row, func: downCasesSource }">案源下载</el-dropdown-item>
                     <el-dropdown-item v-if="row.importStart == '2' || row.importStart == '3'"
                       :command="{ data: row, func: faliReason }">失败原因</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:importcaseAgain']) &&                      row.importStart != '1'                    " :command="{ data: row, func: toimportCase }">重新导入案件</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:importContacts']) &&                      row.importStart == '1'                    " :command="{ data: row, func: openImportContact }">导入联系人</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) &&                      row.importStart == '1'                    " :command="{ data: row, func: openPlanPay }">导入还款计划</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) &&                      row.importStart == '1'                    " :command="{ data: row, func: openReduction }">减免设置</el-dropdown-item>
-                    <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) &&                      row.importStart == '1'                    "
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importcaseAgain']) && row.importStart != '1'"
+                      :command="{ data: row, func: toimportCase }">重新导入案件</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importContacts']) && row.importStart == '1'"
+                      :command="{ data: row, func: openImportContact }">导入联系人</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) && row.importStart == '1'"
+                      :command="{ data: row, func: openPlanPay }">导入还款计划</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) && row.importStart == '1'"
+                      :command="{ data: row, func: openReduction }">减免设置</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) && row.importStart == '1'"
                       :command="{ data: { id: row.id, entrustMoneyId: row.entrustMoneyId }, func: openEntrustMoney }">计息方式设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:toContractManage']) &&
                       row.importStart == '1'
@@ -501,12 +509,15 @@ function handleQuery() {
 
 //重置
 function resetQuery() {
-  const { productName, productId, ownerName } = queryParams.value
+  const { productName, productId, ownerName, ownerId } = queryParams.value
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    productName, productId, ownerName,
+    productName,
+    ownerId,
+    productId,
+    ownerName,
     batchNum: undefined,
     entrustMoneyTotal1: undefined,
     entrustMoneyTotal2: undefined,

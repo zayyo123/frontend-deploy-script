@@ -9,7 +9,7 @@ import mymessage from './plugins/modal'
 
 NProgress.configure({ showSpinner: false });
 
-const whiteList = ['/login', '/auth-redirect', '/bind', '/register','/FssoLogin'];
+const whiteList = ['/login', '/auth-redirect', '/bind', '/register', '/FssoLogin'];
 const fileDownLoad = '/case/checkFilelist';
 
 let flag = 0;
@@ -25,6 +25,7 @@ router.beforeEach((to, from, next) => {
       })
     } else {
       if (store.getters.roles.length === 0) {
+        store.dispatch("getWebSocketAddressAction")
         // 判断当前用户是否已拉取完user_info信息
         store.dispatch('GetInfo').then(() => {
 

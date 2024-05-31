@@ -83,7 +83,6 @@ onMounted(() => {
       watermark.out();
     }
   });
-  store.dispatch("getWebSocketAddressAction")
 });
 
 onUnmounted(() => {

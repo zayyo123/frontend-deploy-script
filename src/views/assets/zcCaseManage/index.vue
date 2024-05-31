@@ -404,7 +404,7 @@ function handleNodeClick(data) {
 //批量发送信息
 function toNote(row) {
   let req = {
-    type: 0 ,
+    type: 0,
     count: row ? 1 : statistics.value.caseNum,
     relation: "本人",
     queryParams: queryParams.value,
@@ -582,13 +582,16 @@ function handleQuery() {
 
 //重置搜索
 function resetQuery() {
-  const { entrustingPartyId, productId, batchNo } = queryParams.value
+  const { entrustingPartyId, productId, batchNo, ownerId } = queryParams.value
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
     caseId: undefined,
-    entrustingPartyId, productId, batchNo,
+    entrustingPartyId,
+    productId,
+    batchNo,
+    ownerId,
     clientName: undefined,
     clientPhone: undefined,
     clientIdNum: undefined,

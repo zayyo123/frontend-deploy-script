@@ -1,4 +1,4 @@
-<template>
+1<template>
     <div class="app-container">
         <el-form :model="queryParams" :class="showSearch ? 'h-auto' : 'h-50'" inline ref="queryRef" label-width="100px">
             <el-form-item prop="caseIdsStr" label="案件ID">
@@ -7,10 +7,10 @@
             <el-form-item prop="clientName" label="借款人">
                 <el-input v-model="queryParams.clientName" style="width:260px" placeholder="请输入借款人" />
             </el-form-item>
-            <el-form-item prop="transferor" label="转让方">
-                <el-select v-model="queryParams.transferor" collapse-tags collapse-tags-tooltip multiple
+            <el-form-item prop="entrustingPartyId" label="转让方">
+                <el-select v-model="queryParams.entrustingPartyId" collapse-tags collapse-tags-tooltip multiple
                     placeholder="请输入或选择转让方" clearable filterable :reserve-keyword="false" style="width: 260px">
-                    <el-option v-for="item in ownerOption" :key="item.info" :label="item.info" :value="item.info" />
+                    <el-option v-for="item in ownerOption" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item prop="entrustingCaseBatchNum" label="委案批次号">
@@ -23,19 +23,19 @@
             </el-form-item>
             <el-form-item prop="residueTime" label="剩余时效">
                 <div class="input-list">
-                    <el-input v-model="queryParams.residueTime1" onkeyup="value=value.replace(/[^0-9]/g, '')"
-                        oninput="value=value.replace(/[^0-9]/g, '')" placeholder="请输入(天)" class="input-item" />
+                    <el-input v-model="queryParams.residueTime1" onkeyup="value=value.replace(/[^\d]/g, '')"
+                        oninput="value=value.replace(/[^\d]/g, '')" placeholder="请输入(天)" class="input-item" />
                     <span class="transverse-line">-</span>
-                    <el-input v-model="queryParams.residueTime2" onkeyup="value=value.replace(/[^0-9]/g, '')"
-                        oninput="value=value.replace(/[^0-9]/g, '')" placeholder="请输入(天)" class="input-item" />
+                    <el-input v-model="queryParams.residueTime2" onkeyup="value=value.replace(/[^\d]/g, '')"
+                        oninput="value=value.replace(/[^\d]/g, '')" placeholder="请输入(天)" class="input-item" />
                 </div>
             </el-form-item>
             <el-form-item prop="remainingDue" label="剩余总额">
                 <div class="input-list">
-                    <el-input v-model="queryParams.remainingDue1" onkeyup="value=value.replace(/[^0-9]/g, '')"
+                    <el-input v-model="queryParams.remainingDue1" @input="(e) => handleInputRemainingDue(e, 1)"
                         placeholder="请输入(金额)" class="input-item" />
                     <span class="transverse-line">-</span>
-                    <el-input v-model="queryParams.remainingDue2" oninput="value=value.replace(/[^0-9]/g, '')"
+                    <el-input v-model="queryParams.remainingDue2" @input="(e) => handleInputRemainingDue(e, 2)"
                         placeholder="请输入(金额)" class="input-item" />
                 </div>
             </el-form-item>
@@ -71,13 +71,13 @@
         <div class="operation-area">
             <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:download'])" @click="handleDownload()">导出</el-button>
-            <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
+            <!-- <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:sendMessage'])" @click="handleSendMessage()">发短信</el-button>
             <el-button class="mb10" :loading="loading" type="primary" :disabled="selectedArr.length == 0"
                 v-if="checkPermi(['agingManage:index:AIInform'])" @click="handleAIInform()">AI语音通知</el-button>
             <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:downloadBatch'])"
-                @click="handleDownloadBatch()">批量导出时效催记</el-button>
+                @click="handleDownloadBatch()">批量导出时效催记</el-button> -->
             <SelectedAll ref="selectedAllRef" :dataList="dataList" :selectedArr="selectedArr"
                 v-model:allQuery="allQuery">
                 <template #content>
@@ -336,6 +336,7 @@ function resetQuery() {
 }
 // 搜索
 function handleQuery() {
+    queryParams.value.pageNum = 1
     getList()
 }
 
@@ -345,6 +346,19 @@ function handleSortChange({ prop, order }) {
     queryParams.value.orderBy = orderByObj[prop]
     queryParams.value.sortOrder = proxy.orderEnum[order]
     getList()
+}
+
+function handleInputRemainingDue(val, filedType) {
+    if (val && val.includes('.')) {
+        const valIndex = val.indexOf('.')
+        const newVal = val.slice(valIndex, val.length)
+        if (newVal.length > 5) {
+            queryParams.value[`remainingDue${filedType}`] = val.slice(0, valIndex + 5)
+        }
+    }
+    if (val && /[^\d]/g.test(val)) {
+        queryParams.value[`remainingDue${filedType}`] = val.replace(/[^\d]/g, '')
+    }
 }
 
 // 获取下拉

@@ -249,7 +249,7 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[14].visible" width="180">
-        <template #default="{row}">
+        <template #default="{ row }">
           <div>
             {{ row.clientIdcard }}
           </div>
@@ -951,6 +951,7 @@ async function handleExport(i) {
       }
       form.pageNum = undefined;
       form.pageSize = undefined;
+      form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
     }
     const result = await proxy.download(
       "caseManage/case/download/exportAllocationHistory",
@@ -1008,6 +1009,7 @@ function openLabelCase() {
       data.queryParams.batchNumArr = data.queryParams.batchNum;
       data.queryParams.batchNum = undefined;
     }
+    form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -1033,6 +1035,7 @@ function propData(query) {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
+  form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
   return form;
 }
 //获取委案批次号

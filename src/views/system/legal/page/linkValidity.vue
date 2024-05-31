@@ -16,9 +16,10 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item prop="customValue" v-if="form.duration == 'custom'">
-                    <el-input :disabled="form.state == 1" onkeyup="value=value.replace(/~[0-9]/g, '')"
-                        oninput="value=value.replace(/~[0-9]/g, '')" v-model="form.customValue" type="number"
-                        @blur="handleSubmit" placeholder="请输入有效期" style="width:240px;" />&nbsp;&nbsp;h有效期
+                    <el-input :disabled="form.state == 1" v-model="form.customValue"
+                        onkeyup="value=value.replace(/[^\d]/g, '')"
+                        oninput="value=value.replace(/[^\d]/g, '')" @blur="handleSubmit" placeholder="请输入有效期"
+                        style="width:240px;" />&nbsp;&nbsp;h有效期
                 </el-form-item>
             </el-form>
         </div>
