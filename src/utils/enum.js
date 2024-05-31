@@ -9,3 +9,6 @@ export const callStatusEnum = { 0: '已接通', 1: '未接通', }
 
 // 短信发送状态
 export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送', 3: '发送中' } 
+
+// 执行时间
+export const executionTimeEnum = { 0: '每天执行', 1: '周一至周五执行' } 

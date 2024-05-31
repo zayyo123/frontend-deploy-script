@@ -15,7 +15,8 @@
             <el-tab-pane label="合规宣导" name="4" v-if="checkPermi(['system:legal:rules'])"></el-tab-pane>
             <el-tab-pane label="实名认证" name="5" v-if="checkPermi(['system:legal:name'])"></el-tab-pane>
             <el-tab-pane label="安全验证" name="6" v-if="checkPermi(['system:legal:safety'])"></el-tab-pane>
-            <el-tab-pane label="百度地图密钥" name="7" v-if="checkPermi(['system:legal:baiduMapKey'])"></el-tab-pane>
+            <el-tab-pane label="资料链接有效期" name="7" v-if="checkPermi(['system:legal:linkValidity'])" />
+            <el-tab-pane label="百度地图密钥" name="8" v-if="checkPermi(['system:legal:baiduMapKey'])"></el-tab-pane>
           </el-tabs>
         </div>
       </el-col>
@@ -28,7 +29,8 @@
         <propagate v-if="tabActive == 4" />
         <realname v-if="tabActive == 5" />
         <safetyCheck v-if="tabActive == 6" />
-        <baiduMapKey v-if="tabActive == 7" />
+        <linkValidity v-if="tabActive == 7" />
+        <baiduMapKey v-if="tabActive == 8" />
       </el-col>
     </el-row>
   </div>
@@ -44,6 +46,7 @@ import realname from "./page/realname";
 import safetyCheck from "./page/safetyCheck";
 import baiduMapKey from "./page/baiduMapKey";
 import { checkPermi } from "@/utils/permission";
+import linkValidity from "./page/linkValidity";
 const { proxy } = getCurrentInstance();
 
 const tabActive = ref("0");
@@ -63,8 +66,10 @@ function checkPower() {
     tabActive.value = "5";
   } else if (checkPermi(['system:legal:safety'])) {
     tabActive.value = "6";
-  } else if (checkPermi(['system:legal:baiduMapKey'])) {
+  }  else if (checkPermi(['system:legal:linkValidity'])) {
     tabActive.value = "7";
+  } else if (checkPermi(['system:legal:baiduMapKey'])) {
+    tabActive.value = "8";
   } else {
     tabActive.value = undefined;
   }

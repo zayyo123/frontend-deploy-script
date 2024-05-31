@@ -49,21 +49,26 @@
             <el-table :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange"
                 v-loading="loading">
                 <el-table-column type="selection" width="44px" align="right" />
-                <el-table-column prop="id" label="ID" />
-                <el-table-column prop="taskName" label="任务名称" />
-                <el-table-column prop="smsTemplateName" label="话术模板名称" />
-                <el-table-column prop="callNum" label="呼叫数量" />
-                <el-table-column prop="robotNum" label="机器人数量" />
-                <el-table-column prop="createTime" label="创建时间" />
-                <el-table-column prop="status" label="任务状态" :formatter="row => statusFor(row.status)" />
-                <el-table-column label="任务完成进度">
+                <el-table-column align="center" prop="id" label="ID" width="100px" />
+                <el-table-column align="center" prop="taskName" label="任务名称" width="100px" show-overflow-tooltip />
+                <el-table-column align="center" prop="speechTemplateName" label="话术模板名称" show-overflow-tooltip />
+                <el-table-column align="center" prop="callNum" label="呼叫数量" width="86px" />
+                <el-table-column align="center" prop="robotNum" label="机器人数量" width="100px" />
+                <el-table-column align="center" prop="createTime" label="创建时间" width="160px" />
+                <el-table-column align="center" prop="status" label="任务状态" width="90px"
+                    :formatter="row => statusFor(row.status)" />
+                <el-table-column align="center" label="任务完成进度">
                     <template #default="{ row }">
                         <el-progress :percentage="row.callCompletingRate || 0" />
                     </template>
                 </el-table-column>
-                <el-table-column prop="callCompletingRate" label="接通率" />
-                <el-table-column prop="remark" label="备注" />
-                <el-table-column label="任务结果">
+                <el-table-column align="center" prop="callCompletingRate" label="接通率" width="80px" />
+                <el-table-column align="center" prop="remark" label="备注">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.remark" length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="任务结果" width="86px">
                     <template #default="{ row }">
                         <el-button type="text" :loading="loading" @click="checkResult(row)"
                             v-if="checkPermi(['agingManage:AlVoiceTask:check'])">

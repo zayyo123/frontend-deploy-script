@@ -266,7 +266,7 @@ function handleSelectionChange(selection) {
 // 发短信
 function handleSendMessage(row) {
     let req = {
-        type: 2 ,
+        type: 2,
         relation: "本人",
         count: row ? 1 : dataInfo.value.caseNum,
         queryParams: { ...queryParams.value, allQuery: allQuery.value },
@@ -308,6 +308,8 @@ function getQueryParams() {
     }
     if (!allQuery.value && selectedArr.value.length > 0) {
         reqForm.caseIdsStr = selectedArr.value.map(item => item.caseId).join(',')
+        reqForm.pageNum = queryParams.value.pageNum
+        reqForm.pageSize = queryParams.value.pageSize
     }
     reqForm.allQuery = allQuery.value
     return reqForm

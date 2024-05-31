@@ -2,11 +2,24 @@
     <div class="app-container">
         <Describe :title="form.taskName" :form="form" :list="formList" :fontSize="14" :labelWidth="100" color="#999">
             <template #aiVoiceTimes="{ fieldInfo }">
-                <span v-for="(item, index) in fieldInfo" :key="index">
-                    {{
-                        `${item.callStartTime} - ${item.callEndTime}
-                    ${(index > 0 && index != fieldInfo.length - 1) ? '和' : ''}`
-                    }}
+                <span class="describe-value" v-for="(item, index) in fieldInfo" :key="index">
+                    <Tooltip :content="` ${(index > 0) ? ' 和 ' : ' '}  ${item.callStartTime} - ${item.callEndTime} `"
+                        length="25" width="400" />
+                </span>
+            </template>
+            <template #remark="{ fieldInfo }">
+                <span class="describe-value">
+                    <Tooltip :content="fieldInfo" length="25" width="400" />
+                </span>
+            </template>
+            <template #taskDate>
+                <span class="describe-value">
+                    {{ `${form.taskStartDate}至${form.taskEndDate}` }}
+                </span>
+            </template>
+            <template #taskTime>
+                <span class="describe-value">
+                    {{ executionTimeEnum[form.taskTime] }}
                 </span>
             </template>
         </Describe>
@@ -66,7 +79,7 @@
                 </el-table-column>
                 <el-table-column prop="replyContent" label="回复内容">
                     <template #default="{ row }">
-                        <el-popover placement="right" :width="400" trigger="click">
+                        <el-popover placement="right" v-if="row.aiVoiceReplyList" :width="400" trigger="click">
                             <template #reference>
                                 <el-button :loading="loading" type="text" @click="check(row)">查看</el-button>
                             </template>
@@ -75,6 +88,7 @@
                                 <el-table-column width="160" prop="replyTime" label="回复时间" />
                             </el-table>
                         </el-popover>
+                        <span v-if="!row.aiVoiceReplyList">查看</span>
                     </template>
                 </el-table-column>
                 <el-table-column label="操作">
@@ -88,7 +102,8 @@
                                     @stopCheck="stopCheck(scope.$index)" :audioSrc="scope.row.voiceUrl"
                                     v-model:audioObj="scope.row" />
                             </el-popover>
-                            <el-button :loading="loading" type="text" @click="handleDownload(scope.row)">下载</el-button>
+                            <el-button :loading="loading" v-if="scope.row.voiceUrl" type="text"
+                                @click="handleDownload(scope.row)">下载</el-button>
                         </div>
                     </template>
                 </el-table-column>
@@ -106,6 +121,7 @@ import { callStatusEnum, sendStatusEnum } from '@/utils/enum';
 import MusicPlayer from '@/components/MusicPlay/musicPlayer.vue';
 
 const { proxy } = getCurrentInstance()
+import { executionTimeEnum } from "@/utils/enum";
 const route = useRoute()
 const data = reactive({
     queryParams: {
@@ -113,6 +129,7 @@ const data = reactive({
         pageSize: 10,
         callStatus: '',
         id: route.query.id,
+        taskId: route.query.id,
     },
     total: 0,
     dataList: [],
@@ -147,12 +164,12 @@ function getList() {
     loading.value = true
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     taskDataById(reqForm).then(res => {
-        dataList.value = res.rows
+        dataList.value = res.data
     }).finally(() => loading.value = false)
 }
 
 function check(row) {
-    gridData.value = []
+    gridData.value = row.aiVoiceReplyList
 }
 
 //当有录音播放的时候停止其他录音
@@ -164,7 +181,11 @@ function stopCheck(count) {
     });
 }
 function handleDownload(row) {
-    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item.id) }
+    if (row) {
+        window.open(row.voiceUrl)
+        return false
+    }
+    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item=>item.id) }
     proxy.downloadforjson('/caseManage/aiVoiceTask/exportRecordList', reqForm, `查看结果数据列表_${+new Date()}.xlsx`)
 }
 
@@ -261,5 +282,10 @@ function statusFor(val, type) {
             }
         }
     }
+}
+</style>
+<style>
+.describe-value {
+    color: #666;
 }
 </style>

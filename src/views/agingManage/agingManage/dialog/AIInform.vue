@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="新建任务" v-model="open" append-to-body width="550px" :before-close="cancel">
+  <el-dialog title="新建任务" v-model="open" append-to-body width="580px" :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="140px">
       <BaseInfo v-if="activeStep == 0" v-model:form="form" :rules="rules" />
       <HangSMS v-if="activeStep == 1" v-model:form="form" :rules="rules" />
@@ -9,7 +9,21 @@
         <el-button type="primary" size="small" icon="Check" circle class="mr10" />
         任务已创建成功并执行中，如需查看进度请前往任务管理中查看
       </div>
-      <Describe :form="form" :list="infoList" />
+      <Describe :form="form" :list="infoList">
+        <template #aiVoiceTimes="{ fieldInfo }">
+          <div class="time-list">
+            <div v-for="(item, index) in fieldInfo" :key="index">
+              {{
+                ` ${item.callTime[0]} - ${item.callTime[1]} `
+              }}
+            </div>
+          </div>
+        </template>
+        <template #taskDate="{ fieldInfo }">
+          <div>{{ `${fieldInfo[0] && fieldInfo[0].replaceAll('-', '/')}-${fieldInfo[1] && fieldInfo[1].replaceAll('-',
+            '/')}` }}</div>
+        </template>
+      </Describe>
     </div>
     <template #footer>
       <div>
@@ -41,7 +55,7 @@ const data = reactive({
     recallIntervalTime: undefined,
     smsTemplateName: '无挂机短信模板，请联系管理员添加；',
     aiVoiceTimes: [
-      { callTime: undefined, key: +new Date() },
+      { callTime: [], key: +new Date() },
     ]
   },
   rules: {
@@ -51,21 +65,21 @@ const data = reactive({
     taskTime: [{ required: true, message: '请选择执行时间', trigger: 'change' }],
     isSend: [{ required: true, message: '请选择是否添加挂机短信', trigger: 'change' }],
     recallNum: [
-      { required: true, message: '请输入重呼次数', trigger: 'change' },
-      { pattern: /^[0123]$/, message: '请输入0、1、2、3', trigger: 'change' },
+      { required: true, message: '请输入重呼次数', trigger: 'blur' },
+      { pattern: /^[0123]$/, message: '请输入0、1、2、3', trigger: 'blur' },
     ],
     recallIntervalTime: [
-      { required: true, message: '请输入重呼间隔时间', trigger: 'change' },
-      { pattern: /^[56789]{1}$|^1(\d{1}|1\d{1}|20)$/, message: '请输入0、1、2、3', trigger: 'change' },
+      { required: true, message: '请输入重呼间隔时间', trigger: 'blur' },
+      { pattern: /^[56789]{1}$|^1(\d{1}|1\d{1}|20)$|^\d{2}$/, message: '请输入5～120的数字', trigger: 'blur' },
     ],
   },
 });
 const infoList = ref([
-  { info: '执行时间', code: 'executionTime', width: '33.3%' },
-  { info: '任务时段', code: 'taskPeriod', width: '66.6%' },
+  { info: '执行时间', code: 'taskTimeName', width: '33.3%' },
+  { info: '任务时段', code: 'taskDate', width: '66.6%' },
   { info: '外呼时段', code: 'aiVoiceTimes', width: '33.3%' },
   { info: '重呼次数', code: 'recallNum', width: '33.3%', unit: '次' },
-  { info: '重呼间隔', code: 'retryInterval', width: '33.3%', unit: '分钟' },
+  { info: '重呼间隔', code: 'recallIntervalTime', width: '33.3%', unit: '分钟' },
 ])
 const open = ref(false);
 const loading = ref(false);
@@ -83,10 +97,10 @@ function submit() {
         item.callStartTime = item.callTime[0]
         item.callEndTime = item.callTime[1]
       })
-      reqForm.callNum = reqForm.callNum ? reqForm.callNum : '18940071344'
+      reqForm.callPhoneNumber = reqForm.callPhoneNumber ? reqForm.callPhoneNumber : '18940071344'
       addAiTask(reqForm).then(res => {
         if (res.code == 200) {
-          cancel()
+          activeStep.value++
           proxy.$modal.msgSuccess('操作成功')
         }
       }).finally(() => loading.value = false)
@@ -97,10 +111,12 @@ function submit() {
 function openDialog(data) {
   activeStep.value = 0
   if (data.allQuery) {
-    form.value.timeManageParams = data
+    form.value.timeManageParam = data
   } else {
     form.value.caseIds = data.caseIdsStr.split(',')
+    form.value.timeManageParam = { allQuery: false, pageNum: data.pageNum, pageSize: data.pageSize }
   }
+  form.value.allQuery = data.allQuery
   open.value = true
 }
 function cancel() {
@@ -109,14 +125,14 @@ function cancel() {
     isSend: 0,
     recallNum: 0,
     remark: undefined,
-    taskDate: undefined,
+    taskDate: [],
     taskTime: undefined,
     taskName: undefined,
     speechTemplateName: undefined,
     recallIntervalTime: undefined,
     smsTemplateName: '无挂机短信模板，请联系管理员添加；',
     aiVoiceTimes: [
-      { callTime: undefined, key: +new Date() },
+      { callTime: [], key: +new Date() },
     ]
   }
 }
@@ -139,7 +155,14 @@ defineExpose({ openDialog });
 </script>
 <style lang="scss" scoped>
 .tip-msg {
+  font-size: 16px;
+  font-weight: bold;
   padding: 10px 0 30px;
   text-align: center;
+}
+
+.time-list {
+  max-height: 200px;
+  overflow: auto;
 }
 </style>

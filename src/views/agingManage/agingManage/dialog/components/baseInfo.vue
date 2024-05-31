@@ -16,9 +16,10 @@
                 range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
         </el-form-item>
         <el-form-item prop="taskTime" label="执行时间">
-            <el-radio-group v-model="form.taskTime">
-                <el-radio :label="0" :name="0">每天执行</el-radio>
-                <el-radio :label="1" :name="1">周一至周五执行</el-radio>
+            <el-radio-group v-model="form.taskTime" @change="handleChangeTime">
+                <el-radio v-for="(item, index) in executionTimeEnum" :key="index" :label="index" :name="index">
+                    {{ item }}
+                </el-radio>
             </el-radio-group>
         </el-form-item>
         <div class="outbound-time-container">
@@ -28,8 +29,9 @@
                     label-width="0px" :prop="`aiVoiceTimes.${index}.callTime`"
                     :rules="{ required: true, message: '请选择外呼时段', trigger: 'change' }">
                     <el-time-picker style="width:80%;" v-model="item.callTime" :editable="false" is-range clearable
-                        @blur=" handleChangeOutboundTime(`aiVoiceTimes.${index}.callTime`)" range-separator="-" format="HH:mm"
-                        start-placeholder="开始时间" value-format="HH:mm" disabled-seconds end-placeholder="结束时间" />
+                        @blur=" handleChangeOutboundTime(`aiVoiceTimes.${index}.callTime`)" range-separator="-"
+                        format="HH:mm" start-placeholder="开始时间" value-format="HH:mm" disabled-seconds
+                        end-placeholder="结束时间" />
                     <div class="outbound-time-btn">
                         <el-button type="info" size="large" link icon="Plus" @click="addOutboundTime(index)" />
                         <el-button type="info" size="large" v-if="index != 0" @click="removeOutboundTime(index)" link
@@ -53,12 +55,14 @@
 </template>
 <script setup>
 import { getTemplateOption } from "@/api/options";
+import { executionTimeEnum } from "@/utils/enum";
 
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     form: { type: Object, default: {} },
     rules: { type: Object, default: {} },
 })
+
 const templateOption = ref([])
 // 选择时间
 function handleChangeOutboundTime(field) {
@@ -69,6 +73,11 @@ function handleChangeOutboundTime(field) {
             console.log('字段没有选值：', error);
         }
     })
+}
+
+// 选择执行时间
+function handleChangeTime(val) {
+    props.form.taskTimeName = executionTimeOption.value.find(item => item.code == val).info
 }
 
 function addOutboundTime(index) {
@@ -99,7 +108,7 @@ function getTemplateOptionFun() {
 
     .outbound-time-title {
         display: inline-block;
-        width: 158px;
+        width: 150px;
         padding-right: 15px;
         line-height: 32px;
 
