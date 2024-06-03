@@ -185,7 +185,7 @@ function handleDownload(row) {
         window.open(row.voiceUrl)
         return false
     }
-    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item=>item.id) }
+    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item => item.id) }
     proxy.downloadforjson('/caseManage/aiVoiceTask/exportRecordList', reqForm, `查看结果数据列表_${+new Date()}.xlsx`)
 }
 
@@ -200,7 +200,7 @@ function handleChangeTab() {
 getDetails()
 function getDetails() {
     aiDetailsById({ id: route.query.id }).then(res => {
-        form.value = { ...res.data, called: 32, connected: 23, lostCall: 2, totalCallDuration: 3232, averageDuratio: 111 }
+        form.value = { ...res.data, callNum: 3445, called: 32, connected: 23, lostCall: 2, totalCallDuration: 3232, averageDuratio: 111 }
     })
 }
 function statusFor(val, type) {

@@ -571,7 +571,8 @@ function getList() {
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
+  const caseState = row.settlementStatus == 1 ? 6 : row.caseState
+  const query = { caseState: caseState }
   router.push({ path, query })
 }
 

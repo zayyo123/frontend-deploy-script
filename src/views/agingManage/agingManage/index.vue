@@ -71,13 +71,13 @@
         <div class="operation-area">
             <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:download'])" @click="handleDownload()">导出</el-button>
-            <!-- <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
+            <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:sendMessage'])" @click="handleSendMessage()">发短信</el-button>
             <el-button class="mb10" :loading="loading" type="primary" :disabled="selectedArr.length == 0"
                 v-if="checkPermi(['agingManage:index:AIInform'])" @click="handleAIInform()">AI语音通知</el-button>
             <el-button class="mb10" :disabled="selectedArr.length == 0" :loading="loading" type="primary"
                 v-if="checkPermi(['agingManage:index:downloadBatch'])"
-                @click="handleDownloadBatch()">批量导出时效催记</el-button> -->
+                @click="handleDownloadBatch()">批量导出时效催记</el-button>
             <SelectedAll ref="selectedAllRef" :dataList="dataList" :selectedArr="selectedArr"
                 v-model:allQuery="allQuery">
                 <template #content>

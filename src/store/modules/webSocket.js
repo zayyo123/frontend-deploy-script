@@ -46,10 +46,9 @@ const webSocket = {
   },
   actions: {
     getWebSocketAddressAction({ commit, dispatch }) {
-      console.log(11111111111);
-      // getWebSocketAddress().then(res => {
-        // commit('SET_WEBSOCKETURL', res.data)
-      // })
+      getWebSocketAddress().then(res => {
+        commit('SET_WEBSOCKETURL', res.data)
+      })
     },
     webSocketInit({ dispatch, commit, state }) {
       const WebSocketUrl = state.WebSocketUrl ? state.WebSocketUrl : import.meta.env.VITE_APP_WEBSOCKET_URL

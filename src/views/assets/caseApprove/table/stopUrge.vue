@@ -312,8 +312,9 @@ function handle(type, row) {
 }
 // 跳转详情
 function toDetails(row) {
+  const caseState = activeTab.value == 0 ? 2 : ''
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
+  const query = { caseState: caseState }
   router.push({ path, query })
 }
 //清除查询

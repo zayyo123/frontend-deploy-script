@@ -41,10 +41,12 @@
             </div>
         </div>
         <el-form-item prop="recallNum" label="重呼次数">
-            <el-input v-model="form.recallNum" type="number" style="width:40%" />&nbsp;次&nbsp;&nbsp;(重拨次数不能超过3次)
+            <el-input v-model="form.recallNum" onkeyup="value=value.replace(/[^\d]/g, '')"
+                style="width:40%" />&nbsp;次&nbsp;&nbsp;(重拨次数不能超过3次)
         </el-form-item>
         <el-form-item v-if="form.recallNum > 0" prop="recallIntervalTime" label="重呼间隔时间">
-            <el-input v-model="form.recallIntervalTime" type="number" style="width:40%" />&nbsp;次&nbsp;&nbsp;
+            <el-input v-model="form.recallIntervalTime" oninput="value=value.replace(/[^\d]/g, '')"
+                style="width:40%" />&nbsp;次&nbsp;&nbsp;
             (间隔时间为5 ~ 120分钟)
         </el-form-item>
         <el-form-item prop="remark" label="备注">
@@ -77,7 +79,7 @@ function handleChangeOutboundTime(field) {
 
 // 选择执行时间
 function handleChangeTime(val) {
-    props.form.taskTimeName = executionTimeOption.value.find(item => item.code == val).info
+    props.form.taskTimeName = executionTimeEnum[val]
 }
 
 function addOutboundTime(index) {

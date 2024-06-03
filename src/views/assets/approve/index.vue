@@ -1,72 +1,70 @@
 <template>
   <div class="app-container">
-    <div>
-      <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
-        :inline="true" label-width="82px">
-        <el-form-item label="案件ID" prop="caseId">
-          <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-            oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-            style="width: 240px" @keyup.enter="handleQuery" />
-        </el-form-item>
-        <el-form-item label="姓名" prop="clientName">
-          <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
-            @keyup.enter="handleQuery" />
-        </el-form-item>
-        <el-form-item label="证件号码" prop="clientIdcard">
-          <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
-            @keyup.enter="handleQuery" />
-        </el-form-item>
-        <el-form-item label="批次号" prop="batchNum">
-          <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
-            @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
-            <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="资产包名称" prop="packageNameList">
-          <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-            multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
-            <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="申请人" prop="registrar">
-          <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
-            @keyup.enter="handleQuery" />
-        </el-form-item>
-        <el-form-item label="处理时间" prop="approveTime">
-          <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
-            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="申请时间" prop="createTime">
-          <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
-            range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="委案日期" prop="entrustingCaseDate">
-          <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
-            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="退案日期" prop="returnCaseDate">
-          <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
-            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-        </el-form-item>
-        <el-form-item label="审批状态" prop="examineState">
-          <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
-            placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
-            :loading="selectLoading" style="width: 240px">
-            <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
-          </el-select>
-        </el-form-item>
-      </el-form>
+    <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
+      :inline="true" label-width="82px">
+      <el-form-item label="案件ID" prop="caseId">
+        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="姓名" prop="clientName">
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdcard">
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="批次号" prop="batchNum">
+        <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
+          @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
+          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="资产包名称" prop="packageNameList">
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="申请人" prop="registrar">
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="处理时间" prop="approveTime">
+        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="申请时间" prop="createTime">
+        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="委案日期" prop="entrustingCaseDate">
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="退案日期" prop="returnCaseDate">
+        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="审批状态" prop="examineState">
+        <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
+          :loading="selectLoading" style="width: 240px">
+          <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+    </el-form>
 
-      <div class="text-center">
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
-      </div>
-
-      <!-- 回款审批 -->
-      <paymentVue v-if="radioType === '0'" :query="queryParams" ref="paymentRef" v-model:total="total" />
-      <pagination v-show="total > 0 && radioType !== '7'" :total="total" v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <div class="text-center">
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
+
+    <!-- 回款审批 -->
+    <paymentVue v-if="radioType === '0'" :query="queryParams" ref="paymentRef" v-model:total="total" />
+    <pagination v-show="total > 0 && radioType !== '7'" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 

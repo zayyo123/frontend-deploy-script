@@ -13,9 +13,8 @@
                     </div>
                 </slot>
                 <slot :name="item.code" :fieldInfo="form[item.code]">
-                    <div class="info-item-value"
-                        :style="`text-align: ${itemDirection == 'column' ? 'center' : ''};`">
-                        {{ `${form[item.code] || ''}${item.unit || ''}` }}
+                    <div class="info-item-value" v-if="valueFor(form[item.code])" :style="`text-align: ${itemDirection == 'column' ? 'center' : ''};`">
+                        {{ `${valueFor(form[item.code])}${item.unit || ''}` }}
                     </div>
                 </slot>
             </div>
@@ -36,6 +35,12 @@ const props = defineProps({
     labelWidth: { type: Number, default: 'right' },
 })
 
+function valueFor(val) {
+    if (val == 0) {
+        return String(val)
+    }
+    return val ? val : ''
+}
 </script>
 <style lang="scss" scoped>
 .title {

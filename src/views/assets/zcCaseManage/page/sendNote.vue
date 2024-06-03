@@ -131,7 +131,7 @@ getList();
 // 提交
 function handleSubmit() {
   const funcObj = { 0: submit(), 1: submitDetails(), 2: submit }
-  funObj[extype.value]()
+  funcObj[extype.value]()
 }
 
 function changeRadio(index) {
@@ -150,15 +150,16 @@ onMounted(() => {
 
 // 预览
 function handlePreview() {
-  const funObj = { 0: preview, 1: previewDetails, 2: getPreviewAgingFun }
-  funObj[extype.value]()
+  const funcObj = { 0: preview, 1: previewDetails, 2: getPreviewAgingFun }
+  funcObj[extype.value]()
 }
 
 // 时效管理进入--预览
-function getPreviewAgingFun(params) {
+function getPreviewAgingFun() {
   let req = {
     caseIds: sendData.value.caseIds,
     queryParams: sendData.value.queryParams,
+    timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value],
   };
   req.queryParams.pageNum = 1;
@@ -181,6 +182,7 @@ function preview() {
   let req = {
     caseIds: sendData.value.caseIds,
     queryParams: sendData.value.queryParams,
+    timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value],
   };
   req.queryParams.pageNum = 1;
@@ -203,6 +205,7 @@ function getPagePreview() {
   let req = {
     caseIds: sendData.value.caseIds,
     queryParams: sendData.value.queryParams,
+    timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value]
   };
   req.queryParams.pageNum = queryParams.value.pageNum;
@@ -231,6 +234,7 @@ function submit() {
   let req = {
     caseIds: sendData.value.caseIds,
     queryParams: sendData.value.queryParams,
+    timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value],
   };
   getSendNote(req)

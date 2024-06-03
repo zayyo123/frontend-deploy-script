@@ -16,9 +16,8 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item prop="customValue" v-if="form.duration == 'custom'">
-                    <el-input :disabled="form.state == 1" v-model="form.customValue"
-                        onkeyup="value=value.replace(/[^\d]/g, '')" oninput="value=value.replace(/[^\d]/g, '')"
-                        @blur="handleSubmit" placeholder="请输入有效期" style="width:240px;" />&nbsp;&nbsp;h有效期
+                    <el-input :disabled="form.state == 1" v-model="form.customValue" @input="handleInputTime"
+                        @blur="handleSubmitBlur" placeholder="请输入有效期" style="width:240px;" />&nbsp;&nbsp;h有效期
                 </el-form-item>
             </el-form>
         </div>
@@ -70,6 +69,34 @@ function handleChangeSwitch() {
             proxy.$modal.msgSuccess('操作成功')
         }
     }).finally(() => loading.value = false)
+}
+
+// 输入有效期
+function handleInputTime(val) {
+    if (val == '' || val == undefined) {
+        return false
+    }
+    if (/[^\d]/.test(val)) {
+        form.value.customValue = form.value.customValue.replace(/[^\d]/g, '')
+    }
+    const index = form.value.customValue.indexOf('0')
+    if (index == 0) {
+        form.value.customValue = form.value.customValue.slice(1, form.value.customValue.length)
+    }
+
+}
+
+// 失焦发送有效期
+function handleSubmitBlur() {
+    if (form.value.duration == 'custom' && !form.value.customValue) {
+        proxy.$modal.msgWarning('请输入有效期！')
+        return false
+    }
+    if (form.value.duration == 'custom' && form.value.customValue == 0) {
+        proxy.$modal.msgWarning('请输入正整数！')
+        return false
+    }
+    handleSubmit()
 }
 
 // 选择有效期

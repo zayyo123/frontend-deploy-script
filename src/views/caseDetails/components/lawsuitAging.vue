@@ -1,14 +1,14 @@
 <template>
-    <el-drawer v-model="open" @before-close="cancel" append-to-body lock-scroll title="诉讼时效" size="55vw">
+    <el-drawer v-model="open" @before-close="cancel" append-to-body lock-scroll title="诉讼时效" size="1000px">
         <div class="form-content">
             <el-form :model="queryParams" ref="queryRef" inline label-width="90px">
                 <el-form-item label="日期" prop="createTime">
-                    <el-date-picker style="width:260px;" v-model="queryParams.createTime" placeholder="请选择日期" value-format="YYYY-MM-DD"
-                        type="date" />
+                    <el-date-picker style="width:240px;" v-model="queryParams.createTime" placeholder="请选择日期"
+                        value-format="YYYY-MM-DD" type="date" />
                 </el-form-item>
                 <el-form-item label="跟进类型" prop="contactInformation">
                     <el-select v-model="queryParams.contactInformation" collapse-tags-tooltip collapse-tags multiple
-                        clearable filterable style="width:260px;" placeholder="请选择跟进类型">
+                        clearable filterable style="width:240px;" placeholder="请选择跟进类型">
                         <el-option v-for="item in followOption" :key="item" :label="item" :value="item" />
                     </el-select>
                 </el-form-item>
@@ -56,6 +56,9 @@
                                         <i>{{ item2.createBy }}</i>
                                     </span>
                                     <span class="mr20" v-if="isBelong(item2.contactInformation)">坐席所属人：
+                                        <i>{{ item2.createBy }}</i>
+                                    </span>
+                                    <span class="mr20" v-if="isFacilitator(item2.contactInformation)">协催人：
                                         <i>{{ item2.createBy }}</i>
                                     </span>
                                 </div>
@@ -172,7 +175,7 @@ function isApply(val) {
 
 // 是否联系人
 function isLiaison(val) {
-    return ['做催记', '外呼', '发短信', '申请回款', '申请减免', '申请停催', '停催', '申请外访', '外访记录', '申请分期', '申请资料', '诉讼', '工单', '更新工单'].includes(val)
+    return ['催记', '外呼', '发短信', '申请回款', '申请减免', '申请停催', '停催', '申请外访', '外访记录', '申请分期', '申请资料', '诉讼', '工单', '更新工单'].includes(val)
 }
 // 是否申请人
 function isProposer(val) {
@@ -185,11 +188,11 @@ function isInitiator(val) {
 }
 // 是否操作人
 function isOperator(val) {
-    return ['退案', '申请停催', '停催', '诉讼', '回收案件', '留案', '申请留案'].includes(val)
+    return ['退案', '申请停催', '停催', '诉讼', '回收', '留案'].includes(val)
 }
 // 是否登记人
 function isRegistrant(val) {
-    return ['申请回款', '做催记','回款登记'].includes(val)
+    return ['申请回款', '催记', '回款登记'].includes(val)
 }
 // 是否创建人
 function isCreator(val) {
@@ -202,6 +205,10 @@ function isFollow(val) {
 // 是否坐席所属人
 function isBelong(val) {
     return ['外呼'].includes(val)
+}
+// 是否协催人
+function isFacilitator(val) {
+    return ['协催'].includes(val)
 }
 defineExpose({ openDialog })
 </script>

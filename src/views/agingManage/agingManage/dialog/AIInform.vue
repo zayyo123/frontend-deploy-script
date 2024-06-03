@@ -20,8 +20,10 @@
           </div>
         </template>
         <template #taskDate="{ fieldInfo }">
-          <div>{{ `${fieldInfo[0] && fieldInfo[0].replaceAll('-', '/')}-${fieldInfo[1] && fieldInfo[1].replaceAll('-',
-            '/')}` }}</div>
+          <div>
+            {{ `${fieldInfo[0] && fieldInfo[0].replaceAll('-', '/')}-${fieldInfo[1] && fieldInfo[1].replaceAll('-',
+              '/')}` }}
+          </div>
         </template>
       </Describe>
     </div>
@@ -37,12 +39,14 @@
   </el-dialog>
 </template>
 <script setup>
+import { executionTimeEnum } from "@/utils/enum";
 import Describe from '@/components/Describe';
 import BaseInfo from './components/baseInfo';
 import HangSMS from './components/hangSMS';
 import { addAiTask } from '@/api/agingManage/AlVoiceTask';
 const { proxy } = getCurrentInstance()
 const activeStep = ref(0)
+
 const data = reactive({
   form: {
     isSend: 0,
