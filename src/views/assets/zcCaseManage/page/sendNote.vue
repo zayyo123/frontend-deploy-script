@@ -83,7 +83,7 @@
   </div>
 </template>
 <script setup name="SendNote">
-import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails, getSendNoteDetails, getPreviewAging } from "@/api/note/template";
+import { selectAvailableTemplate, getPreview, getSendNote, getPreviewDetails, getSendNoteDetails, getPreviewAging, getSendNoteAging } from "@/api/note/template";
 import sendResult from "../dialog/sendResult.vue"
 //全局属性
 const { proxy } = getCurrentInstance();
@@ -130,7 +130,7 @@ getList();
 
 // 提交
 function handleSubmit() {
-  const funcObj = { 0: submit, 1: submitDetails, 2: submit }
+  const funcObj = { 0: submit, 1: submitDetails, 2: submitAging }
   funcObj[extype.value]()
 }
 
@@ -238,6 +238,24 @@ function submit() {
     templateSms: templateList.value[radioActive.value],
   };
   getSendNote(req)
+    .then((res) => {
+      subLoading.value = false;
+      openResult(res.data)
+    })
+    .catch(() => {
+      loading.value = false;
+      subLoading.value = false;
+    });
+}
+function submitAging() {
+  subLoading.value = true;
+  let req = {
+    caseIds: sendData.value.caseIds,
+    queryParams: sendData.value.queryParams,
+    timeManageParam: sendData.value.queryParams,
+    templateSms: templateList.value[radioActive.value],
+  };
+  getSendNoteAging(req)
     .then((res) => {
       subLoading.value = false;
       openResult(res.data)

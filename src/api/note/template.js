@@ -154,8 +154,11 @@ export function getPreviewAging(data) {
   })
 }
 
-
-
-
-
-
+//获取短信发送 -- 时效管理
+export function getSendNoteAging(data) {
+  return request({
+    url: '/caseManage/management/sendMessageWithTime',
+    method: 'post',
+    data: data
+  })
+}
