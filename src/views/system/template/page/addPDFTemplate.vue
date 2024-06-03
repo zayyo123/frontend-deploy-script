@@ -284,7 +284,6 @@ function updateScrollPDFPosition(){
 function getOffsetTop() {
   //补充距离
   const keepPosition = 316;
-  console.log(1111111)
   //修改top距离
   nextTick(() =>{
     let distance = document.querySelector('.sign-form').offsetHeight;

@@ -265,12 +265,19 @@ function handleSelectionChange(selection) {
 
 // 发短信
 function handleSendMessage(row) {
+    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    for (const key in reqForm) {
+        if (isArray(reqForm[key])) {
+            reqForm[key] = reqForm[key].join(',')
+        }
+    }
     let req = {
         type: 2,
         relation: "本人",
         count: row ? 1 : dataInfo.value.caseNum,
-        queryParams: { ...queryParams.value, allQuery: allQuery.value },
+        queryParams: { ...reqForm, allQuery: allQuery.value },
         caseIds: row ? [row.id] : selectedArr.value.map(item => item.caseId),
+        caseId: row ? [row.id] : selectedArr.value.map(item => item.caseId),
     };
     if (row) {
         req.queryParams.allQuery = false;

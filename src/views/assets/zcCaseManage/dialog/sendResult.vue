@@ -45,7 +45,6 @@ const result = ref({
 
 // 打开
 function opendialog(data) {
-  console.log(11111)
   open.value = true;
   result.value = data;
 }

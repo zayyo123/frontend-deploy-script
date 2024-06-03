@@ -130,7 +130,7 @@ getList();
 
 // 提交
 function handleSubmit() {
-  const funcObj = { 0: submit(), 1: submitDetails(), 2: submit }
+  const funcObj = { 0: submit, 1: submitDetails, 2: submit }
   funcObj[extype.value]()
 }
 
@@ -144,7 +144,7 @@ onMounted(() => {
     count: sendData.value.count,
     relation: sendData.value.relation,
   };
-  extype.value = sendData.value?.type ? sendData.value?.type : 0;
+  extype.value = sendData.value?.type
   sendList.value.push(item);
 });
 
