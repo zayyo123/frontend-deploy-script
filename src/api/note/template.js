@@ -148,7 +148,7 @@ export function updateTemplateStatus(data) {
 //根据条件查询案件信息，发送短信-(生成短信预览) --时效管理
 export function getPreviewAging(data) {
   return request({
-    url: '/management/sendMessageVerificationWithTime',
+    url: '/caseManage/management/sendMessageVerificationWithTime',
     method: 'post',
     data: data
   })
