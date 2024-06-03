@@ -328,8 +328,7 @@ function listCancel() {
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
-  router.push({ path, query })
+  router.push({ path })
 }
 //清除查询
 function resetIds() {

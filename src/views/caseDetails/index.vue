@@ -13,7 +13,7 @@
         <div class="table-box">
           <el-table v-loading="loading" :data="contactData">
             <el-table-column label="联系人/关系" prop="contactRelation" align="center">
-              <template #default="{row}">
+              <template #default="{ row }">
                 <div class="wx-Name">
                   {{ row.contactName }}
                   <svg v-if="row.appFlag === '1'" t="1706507293373" class="wx-Icon" viewBox="0 0 1024 1024"
@@ -265,7 +265,7 @@ function openLawsuit() {
 // 改变图片
 function imgFor() {
   const imgObj = { 2: discontinuation, 6: settle }
-  return imgObj[route.query.caseState]
+  return imgObj[caseInfoData.value.caseState]
 }
 </script>
 

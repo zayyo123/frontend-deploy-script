@@ -153,8 +153,7 @@ function getMaxLength(arr) {
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
-  router.push({ path, query })
+  router.push({ path })
 }
 // 计算内容所占宽度
 function getTextWidth(str) {

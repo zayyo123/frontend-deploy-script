@@ -76,48 +76,22 @@ import coobligationInfo from './tableCom/coobligationInfo';
 const { proxy } = getCurrentInstance();
 const route = useRoute()
 const props = defineProps({
-  caseId: {
-    //案件ID
-    type: String,
-    default: "0",
-  },
-  infoBase: {
-    //案件详情信息
-    type: Object,
-    default: {},
-  },
-  infoLoan: {
-    //债权信息
-    type: Object,
-    default: {},
-  },
-  jointDebtData: {
-    //共债信息
-    type: Array,
-    default: [],
-  },
-  infoPlan: {
-    //还款计划
-    type: Object,
-    default: [],
-  },
-  infoExtras: {
-    //附加信息
-    type: Array,
-    default: [],
-  },
-  accounts: {
-    //账户信息
-    type: Array,
-    default: []
-  },
-  imgFor: {
-    type: Function,
-  },
-  count: {
-    type: Number,
-    default: 0,
-  },
+  //案件ID
+  caseId: { type: String, default: "0", },
+  //案件详情信息
+  infoBase: { type: Object, default: {}, },
+  //债权信息
+  infoLoan: { type: Object, default: {}, },
+  //共债信息
+  jointDebtData: { type: Array, default: [], },
+  //还款计划
+  infoPlan: { type: Object, default: [], },
+  //附加信息
+  infoExtras: { type: Array, default: [], },
+  //账户信息
+  accounts: { type: Array, default: [] },
+  imgFor: { type: Function, },
+  count: { type: Number, default: 0, },
 });
 const infotype = ref("案件详情");
 const infoBaseList = ref([

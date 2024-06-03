@@ -171,9 +171,8 @@ function resetQuery() {
 }
 // 跳转详情
 function toDetails(row) {
-  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
-  router.push({ path, query })
+    const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+    router.push({ path })
 }
 //选择列表
 function handleSelectionChange(selection) {

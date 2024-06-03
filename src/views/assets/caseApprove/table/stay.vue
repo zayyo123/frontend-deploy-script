@@ -225,8 +225,7 @@ function listCancel() {
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  const query = { caseState: row.caseState }
-  router.push({ path, query })
+  router.push({ path })
 }
 //处理状态  0-通过，1-不通过 null-待处理
 function approveStartChange(row) {
