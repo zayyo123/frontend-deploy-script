@@ -130,7 +130,7 @@ export function getFingerprint() {
 export function getIpAddress(timeout = 1000) {
 
   const ipv4Regex =
-      /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
+    /\b((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b/;
 
   const ipv6Regex = /\b(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}\b/i;
 
@@ -233,8 +233,8 @@ export function blobToOriginalData(blob) {
       const reader = new FileReader();
       reader.onload = () => {
         const originalData = reader.result;
-        if(JSON.parse(originalData)){
-          if(JSON.parse(originalData).code == 200){
+        if (JSON.parse(originalData)) {
+          if (JSON.parse(originalData).code == 200) {
             mymessage.ClosePrompt();
             resolve(JSON.parse(originalData));
           }

@@ -26,9 +26,11 @@
             </el-form-item>
             <el-form-item label="接通率">
                 <div class="range-area" style="width: 240px;">
-                    <el-input v-model="queryParams.callCompletingRate1" :loading="loading" />
+                    <el-input onkeyup="value=value.replace(/[^\d]/g, '')" oninput="value=value.replace(/[^\d]/g, '')"
+                        v-model="queryParams.callCompletingRate1" :loading="loading" />
                     <span>-</span>
-                    <el-input v-model="queryParams.callCompletingRate2" :loading="loading" />
+                    <el-input onkeyup="value=value.replace(/[^\d]/g, '')" oninput="value=value.replace(/[^\d]/g, '')"
+                        v-model="queryParams.callCompletingRate2" :loading="loading" />
                 </div>
             </el-form-item>
             <el-form-item class="pl20">
@@ -134,6 +136,7 @@ function getList() {
             }
         }
     }
+    console.log(1111111111,reqForm);
     aiTaskList(reqForm).then(res => {
         dataList.value = res.rows
         total.value = res.total

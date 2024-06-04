@@ -79,7 +79,7 @@
                 </el-table-column>
                 <el-table-column prop="replyContent" label="回复内容">
                     <template #default="{ row }">
-                        <el-popover placement="right" v-if="row.aiVoiceReplyList" :width="400" trigger="click">
+                        <el-popover placement="bottom" v-if="row.aiVoiceReplyList" :width="400" trigger="click">
                             <template #reference>
                                 <el-button :loading="loading" type="text" @click="check(row)">查看</el-button>
                             </template>
@@ -164,7 +164,8 @@ function getList() {
     loading.value = true
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     taskDataById(reqForm).then(res => {
-        dataList.value = res.data
+        dataList.value = res.rows
+        total.value = res.total
     }).finally(() => loading.value = false)
 }
 

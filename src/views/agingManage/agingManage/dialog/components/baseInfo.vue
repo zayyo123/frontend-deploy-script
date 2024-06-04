@@ -31,9 +31,10 @@
                     <el-time-picker style="width:80%;" v-model="item.callTime" :editable="false" is-range clearable
                         @blur=" handleChangeOutboundTime(`aiVoiceTimes.${index}.callTime`)" range-separator="-"
                         format="HH:mm" start-placeholder="开始时间" value-format="HH:mm" disabled-seconds
-                        end-placeholder="结束时间" />
+                        :disabled-hours="disabledHours" end-placeholder="结束时间" />
                     <div class="outbound-time-btn">
-                        <el-button type="info" size="large" link icon="Plus" @click="addOutboundTime(index)" />
+                        <el-button type="info" size="large" :disabled="form.aiVoiceTimes.length == 5"
+                            @click="addOutboundTime(index)" link icon="Plus" />
                         <el-button type="info" size="large" v-if="index != 0" @click="removeOutboundTime(index)" link
                             icon="Delete" />
                     </div>
@@ -83,6 +84,10 @@ function handleChangeTime(val) {
 }
 
 function addOutboundTime(index) {
+    if (props.form.aiVoiceTimes.length > 4) {
+        proxy.$modal.msgWarning('外呼时段已经上限！')
+        return false
+    }
     const addInfo = { callTime: undefined, key: +new Date() }
     props.form.aiVoiceTimes.splice(index + 1, 0, addInfo)
 }
@@ -97,6 +102,15 @@ function getTemplateOptionFun() {
     })
 }
 
+// 禁止时间
+function disabledHours() {
+    const disabledHourArr = []
+    for (let i = 0; i < 24; i++) {
+        if (i >= 8 && i <= 21) continue
+        disabledHourArr.push(i)
+    }
+    return disabledHourArr;
+}
 </script>
 <style lang="scss" scoped>
 .outbound-time-container {
