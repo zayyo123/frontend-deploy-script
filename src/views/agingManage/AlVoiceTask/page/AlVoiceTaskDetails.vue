@@ -186,7 +186,7 @@ function handleDownload(row) {
         window.open(row.voiceUrl)
         return false
     }
-    const reqForm = { id: row ? [row.id] : selectedArr.value.map(item => item.id) }
+    const reqForm = { ids: row ? row.id : String(selectedArr.value.map(item => item.id)) }
     proxy.downloadforjson('/caseManage/aiVoiceTask/exportRecordList', reqForm, `查看结果数据列表_${+new Date()}.xlsx`)
 }
 
