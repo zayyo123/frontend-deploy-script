@@ -27,7 +27,7 @@ getBaiduMapKeyFun()
 function getBaiduMapKeyFun() {
     loading.vlaue = true
     getBaiduMapKey().then(res => {
-        form.value.key = res.msg
+        form.value.key = res.data
     }).finally(() => loading.vlaue = false)
 }
 </script>
