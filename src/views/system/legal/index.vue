@@ -16,7 +16,7 @@
             <el-tab-pane label="实名认证" name="5" v-if="checkPermi(['system:legal:name'])"></el-tab-pane>
             <el-tab-pane label="安全验证" name="6" v-if="checkPermi(['system:legal:safety'])"></el-tab-pane>
             <el-tab-pane label="资料链接有效期" name="7" v-if="checkPermi(['system:legal:linkValidity'])" />
-            <el-tab-pane label="百度地图密钥" name="8" v-if="checkPermi(['system:legal:baiduMapKey'])"></el-tab-pane>
+            <!-- <el-tab-pane label="百度地图密钥" name="8" v-if="checkPermi(['system:legal:baiduMapKey'])"></el-tab-pane> -->
           </el-tabs>
         </div>
       </el-col>
