@@ -177,6 +177,7 @@ function getDurationTime() {
 defineExpose({
   stopAudio,
   getDurationTime,
+  handlePauseOrPlay,
 });
 </script>
 <style lang="scss" scoped>

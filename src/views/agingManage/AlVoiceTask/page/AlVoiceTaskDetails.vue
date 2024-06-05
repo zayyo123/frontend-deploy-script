@@ -94,7 +94,9 @@
                 <el-table-column label="操作">
                     <template #default="scope">
                         <div>
-                            <el-popover placement="right" v-if="scope.row.voiceUrl" :width="400" trigger="click">
+                            <el-popover placement="right" @show="handleShowPlay(scope)"
+                                @before-leave="handleBeforeLeavePlay(scope)" v-if="scope.row.voiceUrl" :width="400"
+                                trigger="click">
                                 <template #reference>
                                     <el-button :loading="loading" type="text">播放</el-button>
                                 </template>
@@ -173,6 +175,16 @@ function check(row) {
     gridData.value = row.aiVoiceReplyList
 }
 
+// 显示播放
+function handleShowPlay({ row, index }) {
+    proxy.$refs[`audioRef${index}`].handlePauseOrPlay();
+}
+
+// 停止播放
+function handleBeforeLeavePlay({ index }) {
+    proxy.$refs[`audioRef${index}`].stopAudio();
+}
+
 //当有录音播放的时候停止其他录音
 function stopCheck(count) {
     dataList.value.forEach((item, index) => {
@@ -181,6 +193,8 @@ function stopCheck(count) {
         }
     });
 }
+
+// 下载
 function handleDownload(row) {
     if (row) {
         window.open(row.voiceUrl)
@@ -190,20 +204,26 @@ function handleDownload(row) {
     proxy.downloadforjson('/caseManage/aiVoiceTask/exportRecordList', reqForm, `查看结果数据列表_${+new Date()}.xlsx`)
 }
 
+// 表格数据选择
 function handleSelectionChange(selection) {
     selectedArr.value = selection
 }
 
+// 切换tab
 function handleChangeTab() {
     queryParams.value.pageNum = 1
     getList()
 }
+
+// 获取详情
 getDetails()
 function getDetails() {
     aiDetailsById({ id: route.query.id }).then(res => {
         form.value = { ...res.data, callNum: 3445, called: 32, connected: 23, lostCall: 2, totalCallDuration: 3232, averageDuratio: 111 }
     })
 }
+
+// 格式化状态
 function statusFor(val, type) {
     const statusObj = { 0: callStatusEnum, 1: sendStatusEnum }
     return statusObj[type] ? statusObj[type][val] : ''
