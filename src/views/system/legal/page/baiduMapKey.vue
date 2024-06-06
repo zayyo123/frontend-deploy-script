@@ -2,8 +2,8 @@
     <div>
         <div class="baidu-map-key">
             <span>百度地图密钥</span>
-            <el-input class="ml10 mr20" v-model="form.key" :maxlength="50" style="width:280px;"
-                placeholder="请输入百度地图密钥" />
+            <el-input class="ml10 mr20" v-model="form.key" :maxlength="50" style="width:280px;" placeholder="请输入百度地图密钥"
+                onkeyup="value=value.replace(/\s/g, '')" oninput="value=value.replace(/\s/g, '')" />
             <el-button type="primary" :loading="loading" @click="submit">保存</el-button>
         </div>
         <div style="font-size:14px;">注：百度地图的密钥的设置是用用于系统的外访功能！</div>
