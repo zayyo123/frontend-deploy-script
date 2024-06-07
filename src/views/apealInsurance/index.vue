@@ -13,7 +13,7 @@
             <div class="home-item" v-for="item in assetsOptions" :key="item.name">
               <div class="home-item-title">
                 <span>{{ item.name }}</span>
-                <span class="home-item-count">{{ item.count }}</span>
+                <span class="home-item-count ml10">({{ item.count }})</span>
               </div>               
             </div>
           </div>
@@ -29,8 +29,11 @@
 <script setup>
 const { proxy } = getCurrentInstance();
 const router = useRouter();
+const route = useRoute();
 const store = useStore()
 const assetsName = ref("");
+console.log(route)
+
 const assetsOptions = ref([
     {name:'芙蓉律所',count:'108'},
     {name:'恒天律所',count:'120'},
