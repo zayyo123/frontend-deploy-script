@@ -82,7 +82,7 @@
     <!--  底部  -->
     <div class="el-login-footer">
       <span>为了更好的网站体验，建议您使用谷歌、火狐高版本的浏览器</span>
-      <!-- <span>国瑞金资<a href="#" @click="redirectToBeian">@黑ICP备2024020663号</a>｜Copyright  © M+科技 , All Rights Reserved.</span> -->
+      <span>© 深圳市债卫士信息科技有限公司|粤ICP备18144451号 客服电话：400 0000 0567 </span>
     </div>
     <!-- 合规宣导 -->
     <Propaganda ref="propagandaRef" />
