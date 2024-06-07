@@ -74,26 +74,30 @@
                 v-if="columns[8].visible" />
             <el-table-column label="操作人" align="center" key="examineBy" prop="examineBy" width="100px"
                 v-if="columns[9].visible" />
-            <el-table-column label="状态" align="center" key="examineState" prop="examineState" :formatter="statusFor"
-                width="100px" v-if="columns[10].visible" />
+            <el-table-column label="状态" align="center" width="120px" key="examineState" prop="examineState"
+                :formatter="statusFor" v-if="columns[10].visible" />
             <el-table-column label="操作" fixed="right" width="320px">
                 <template #default="{ row }">
-                    <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:pass'])
-                    " type="primary" link :disabled="loading || row.authority == 0"
-                        @click="handle(1, row)">通过</el-button>
-                    <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:notpass'])
-                    " type="primary" link :disabled="loading || row.authority == 0"
-                        @click="handle(0, row)">不通过</el-button>
-                    <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:clearanceCertificate:download'])"
-                        type="primary" link :disabled="loading" @click="handleDownload(row)">下载结清证明</el-button>
-                    <el-button v-if="row.examineState == 0 && checkPermi(['assets:clearanceCertificate:issue'])"
-                        type="primary" link :disabled="loading" @click="handleIssue(row)">下发结清证明</el-button>
-                    <reasonTable :gridData="gridData"
-                        v-if="row.examineState != 2 && checkPermi(['assets:clearanceCertificate:reason'])">
-                        <template #referenceTip>
-                            <el-button type="primary" link :disabled="loading" @click="handleReason(row)">原因</el-button>
-                        </template>
-                    </reasonTable>
+                    <div v-if="row.examineState != '已退案关闭'">
+                        <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:pass'])
+                        " type="primary" link :disabled="loading || row.authority == 0"
+                            @click="handle(1, row)">通过</el-button>
+                        <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:notpass'])
+                        " type="primary" link :disabled="loading || row.authority == 0"
+                            @click="handle(0, row)">不通过</el-button>
+                        <el-button
+                            v-if="row.settleCertificateUrl && checkPermi(['assets:clearanceCertificate:download'])"
+                            type="primary" link :disabled="loading" @click="handleDownload(row)">下载结清证明</el-button>
+                        <el-button v-if="row.examineState == 0 && checkPermi(['assets:clearanceCertificate:issue'])"
+                            type="primary" link :disabled="loading" @click="handleIssue(row)">下发结清证明</el-button>
+                        <reasonTable :gridData="gridData"
+                            v-if="row.examineState != 2 && checkPermi(['assets:clearanceCertificate:reason'])">
+                            <template #referenceTip>
+                                <el-button type="primary" link :disabled="loading"
+                                    @click="handleReason(row)">原因</el-button>
+                            </template>
+                        </reasonTable>
+                    </div>
                 </template>
             </el-table-column>
         </el-table>

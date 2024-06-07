@@ -83,7 +83,8 @@
         :formatter="approveStartChange" v-if="columns[15].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[16].visible" />
-      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[17].visible">
+      <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+        v-if="columns[17].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
