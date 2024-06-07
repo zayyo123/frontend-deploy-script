@@ -91,10 +91,12 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backPass'])" type="primary"
-            :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backNotpass'])" type="primary"
-            :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
+          <div v-if="row.examineState != '已退案关闭'">
+            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backPass'])" type="primary"
+              :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
+            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backNotpass'])" type="primary"
+              :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
