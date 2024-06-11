@@ -1,7 +1,7 @@
 <template>
     <div class="mt20">
-        <el-form class="form-content h-50 mt20" :model="queryParams" :class="{ 'h-auto': showSearch }" ref="queryRef" inline
-            label-width="82px">
+        <el-form class="form-content h-50 mt20" :model="queryParams" :class="{ 'h-auto': showSearch }" ref="queryRef"
+            inline label-width="82px">
             <el-form-item label="借据号" prop="contractNo">
                 <el-input v-model="queryParams.contractNo" placeholder="请输入借据号" clearable style="width: 240px"
                     @keyup.enter="handleQuery" />
@@ -16,11 +16,13 @@
             </el-form-item>
             <el-form-item label="申请时间" prop="createTime">
                 <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
             <el-form-item label="审核时间" prop="auditTime">
                 <el-date-picker v-model="queryParams.auditTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
         </el-form>
         <div class="text-center">
@@ -45,20 +47,19 @@
             <el-table-column align="center" prop="borrowerName" label="借款人" v-if="columns[2].visible" />
             <el-table-column align="center" prop="clientIdcard" label="证件号码" v-if="columns[3].visible" />
             <el-table-column align="center" prop="clientPhone" label="手机号码" v-if="columns[4].visible" />
-            <el-table-column align="center" prop="settlementAmount" label="结清金额" v-if="columns[5].visible"
-            >
-              <template #default="{ row }">
-                {{ proxy.numFilter(row.settlementAmount || 0) }}
-              </template>
+            <el-table-column align="center" prop="settlementAmount" label="结清金额" v-if="columns[5].visible">
+                <template #default="{ row }">
+                    {{ proxy.numFilter(row.settlementAmount || 0) }}
+                </template>
             </el-table-column>
             <el-table-column align="center" prop="clearDate" label="结清时间" v-if="columns[6].visible" />
             <el-table-column align="center" prop="createTime" label="申请时间" v-if="columns[7].visible" />
             <el-table-column align="center" prop="creatBy" label="操作人" v-if="columns[8].visible" />
             <el-table-column align="center" prop="createTime" label="操作时间" v-if="columns[9].visible" />
-            <el-table-column align="center" prop="status" label="状态" v-if="columns[10].visible" />
+            <el-table-column align="center" prop="status" width="120px" label="状态" v-if="columns[10].visible" />
             <el-table-column label="操作" width="150px">
                 <template #default="{ row }">
-                    <div>
+                    <div v-if="row.status != '已退案关闭'">
                         <el-button type="text" @click="handlePass(0, row)">通过</el-button>
                         <el-button type="text" @click="handlePass(1, row)">不通过</el-button>
                         <el-button type="text" @click="handleDownload(row)">下载结清证明</el-button>

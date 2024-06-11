@@ -370,7 +370,7 @@ const upload = reactive({
   // 设置上传的请求头部
   headers: { Authorization: "Bearer " + getToken() },
   // 上传的地址
-  url: import.meta.env.VITE_APP_BASE_API + "/team/file/minioUpload",
+  url: import.meta.env.VITE_APP_BASE_API + "/dispose/file/minioUpload",
 });
 
 const categoryOptions = ref([]); //机构类别下拉

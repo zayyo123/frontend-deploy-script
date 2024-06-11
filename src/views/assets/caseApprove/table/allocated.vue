@@ -127,7 +127,8 @@
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="state" prop="state" v-if="columns[14].visible" />
-      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
+      <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+        v-if="columns[15].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -158,14 +159,16 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
-          <el-button :loading="loading" type="primary" @click="handle(1, row)" link
-            :disabled="loading || row.authority == 0"
-            v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
-          <el-button :loading="loading" type="primary" @click="handle(0, row)" link
-            :disabled="loading || row.authority == 0"
-            v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
-          <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
-            v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
+          <div v-if="row.examineState != '已退案关闭'">
+            <el-button :loading="loading" type="primary" @click="handle(1, row)" link
+              :disabled="loading || row.authority == 0"
+              v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
+            <el-button :loading="loading" type="primary" @click="handle(0, row)" link
+              :disabled="loading || row.authority == 0"
+              v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
+            <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
+              v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
