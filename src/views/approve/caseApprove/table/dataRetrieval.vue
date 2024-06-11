@@ -659,6 +659,7 @@ function passCancel() {
   if (passLoading.value) return false;
   passReset()
   openPass.value = false;
+  checkAll.value = false;
 }
 
 //全选类型

@@ -215,7 +215,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" :disabled="fileDataList?.length == 0" :loading="passLoading"
-            @click="passAprove">确定</el-button>>
+            @click="passAprove">确定</el-button>
         </div>
       </template>
     </el-dialog>
@@ -638,6 +638,7 @@ function passCancel() {
   if (passLoading.value) return false;
   passReset()
   openPass.value = false;
+  checkAll.value = false;
 }
 
 //全选类型
