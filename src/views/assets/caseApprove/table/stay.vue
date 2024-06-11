@@ -74,7 +74,8 @@
         :formatter="approveStartChange" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
-      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
+      <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+        v-if="columns[15].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -91,10 +92,12 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayPass'])"
-            :disabled="loading || row.authority == 0" type="primary" link @click="handle(1, row)">通过</el-button>
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayNotPass'])"
-            :disabled="loading || row.authority == 0" type="primary" link @click="handle(0, row)">不通过</el-button>
+          <div v-if="row.examineState != '已退案关闭'">
+            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayPass'])"
+              :disabled="loading || row.authority == 0" type="primary" link @click="handle(1, row)">通过</el-button>
+            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayNotPass'])"
+              :disabled="loading || row.authority == 0" type="primary" link @click="handle(0, row)">不通过</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>

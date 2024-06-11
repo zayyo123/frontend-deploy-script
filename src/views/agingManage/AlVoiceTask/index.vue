@@ -111,7 +111,7 @@ const data = reactive({
         pageNum: 1,
         pageSize: 10,
     },
-    dataList: [{ id: 1 }],
+    dataList: [],
     total: 0,
     loading: false,
 })

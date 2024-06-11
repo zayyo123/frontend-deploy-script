@@ -265,7 +265,8 @@ function openLawsuit() {
 // 改变图片
 function imgFor() {
   const imgObj = { 2: discontinuation, 6: settle }
-  return imgObj[caseInfoData.value.caseState]
+  const state = caseInfoData.value.settleState == 1 ? 6 : caseInfoData.value.caseState
+  return imgObj[state]
 }
 </script>
 

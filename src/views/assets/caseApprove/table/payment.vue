@@ -152,7 +152,8 @@
           :formatter="approveStartChange" v-if="columns[18].visible" />
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[19].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[20].visible" />
-        <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[21].visible">
+        <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+          v-if="columns[21].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
@@ -169,20 +170,23 @@
         </el-table-column>
         <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
-              查看凭证
-            </el-button>
-            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])" type="primary"
-              link @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
-            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])" type="primary"
-              link :disabled="loading || row.authority == 0" @click="openCheckalter(row)">修正</el-button>
-            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:relationBelong'])"
-              type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
-            <el-button
-              v-if="row.repaymentType === '结清还款' && row.examineStateCode == '3' && !row.settleCertificateUrl && checkPermi(['assets:caseApprove:Prove'])"
-              type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
-            <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary"
-              link :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
+            <div v-if="row.examineState != '已退案关闭'">
+              <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
+                查看凭证
+              </el-button>
+              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])" type="primary"
+                link @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
+              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])"
+                type="primary" link :disabled="loading || row.authority == 0"
+                @click="openCheckalter(row)">修正</el-button>
+              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:relationBelong'])"
+                type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
+              <el-button
+                v-if="row.repaymentType === '结清还款' && row.examineStateCode == '3' && !row.settleCertificateUrl && checkPermi(['assets:caseApprove:Prove'])"
+                type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+              <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary"
+                link :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
+            </div>
           </template>
         </el-table-column>
       </template>
