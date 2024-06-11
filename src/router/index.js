@@ -562,10 +562,16 @@ export const constantRoutes = [
     hidden: true,
     children: [
       {
+        path: 'decisionLog',
+        component: () => import('@/views/workExamine/decisionService/page/decisionLog'),
+        name: 'decisionLog',
+        meta: { title: '分案决策记录', activeMenu: '/decisionService/decisionLog' }
+      },
+      {
         path: 'policyName/:id(\\d+)',
         component: () => import('@/views/workExamine/decisionService/page/strategyIndex'),
         name: 'policyName',
-        meta: { title: '策略详情', activeMenu: '/workExamine/decisionService' }
+        meta: { title: '设置分案决策', activeMenu: '/workExamine/decisionService' }
       },
     ]
   },
