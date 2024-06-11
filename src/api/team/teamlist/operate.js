@@ -62,3 +62,21 @@ export function operationalAnalysis(query) {
     params: query
   })
 }
+
+//获取团队接案规则
+export function getTeamAcceptRule(query) {
+  return request({
+    url: '/caseManage/team/acceptRule/getTeamAcceptRule',
+    method: 'get',
+    params: query
+  })
+}
+
+//编辑团队接案规则
+export function editTeamAcceptRule(data) {
+  return request({
+    url: '/caseManage/team/acceptRule/editTeamAcceptRule',
+    method: 'post',
+    data: data
+  })
+}
