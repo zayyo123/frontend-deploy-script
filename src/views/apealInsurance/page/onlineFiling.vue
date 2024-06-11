@@ -1,12 +1,11 @@
 <template>
   <div class="online-filing">
     <el-form
-      class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"
+      class="form-content mt20"
       :model="queryParams"
       ref="queryRef"
       :inline="true"
-      label-width="82px"
+      label-width="130px"
     >
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select
@@ -54,27 +53,27 @@
         />
       </el-form-item>
       <el-form-item label="是否失信被执行人" prop="autoReduction">
-        <el-radio-group v-model="queryParams.autoReduction">
-          <el-radio :label="0">是</el-radio>
-          <el-radio :label="1">否</el-radio>
-        </el-radio-group>
+        <el-select v-model="queryParams.autoReduction" style="width: 240px">
+          <el-option label="是" :value="1" ></el-option>
+          <el-option label="否" :value="0"></el-option>
+        </el-select>
       </el-form-item>
       <el-form-item label="是否被限制高消费" prop="whetherToLimit">
-        <el-radio-group v-model="queryParams.whetherToLimit">
-          <el-radio :label="0">是</el-radio>
-          <el-radio :label="1">否</el-radio>
-        </el-radio-group>
+        <el-select v-model="queryParams.whetherToLimit" style="width: 240px">
+          <el-option label="是" :value="1" ></el-option>
+          <el-option label="否" :value="0"></el-option>
+        </el-select>
       </el-form-item>
-      <el-form-item label="案件量" style="width: 322px">
+      <el-form-item label="标的额" style="width: 322px">
         <el-row>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseNumber1" clearable />
+            <el-input v-model="queryParams.amount1" clearable />
           </el-col>
           <el-col :span="2" class="text-center">
             <span>-</span>
           </el-col>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseNumber2" clearable />
+            <el-input v-model="queryParams.amount2" clearable />
           </el-col>
         </el-row>
       </el-form-item>
@@ -91,8 +90,8 @@
         >重置</el-button
       >
     </div>
-    <div class="operation-area">
-      <el-button :loading="loading" type="primary" @click="handleDownload"
+    <div class="operation-area mb10">
+      <el-button :loading="loading" type="primary" @click="handleDownload" plain
         >户籍地法院检索</el-button
       >
     </div>
@@ -109,7 +108,7 @@
       <el-checkbox-group
         v-model="checkedType"
         @change="checkedTypeChange"
-        :disabled="caseList.length === 0"
+        :disabled="dataList.length === 0"
       >
         <el-checkbox
           v-for="item in checkStatus"
@@ -118,41 +117,283 @@
           :indeterminate="item.indeterminate"
         />
       </el-checkbox-group>
-      <el-col class="ml20">
+      <el-row class="ml20 text-count">
         <span>客户数量：</span
-        ><span class="text-danger">{{ statistics.clientNum || 0 }}</span>
+        ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
         <span>初始债权总额：</span>
-        <span class="text-danger mr10">{{ statistics.totalEntrustMoney || 0 }}</span>
+        <span class="text-danger ml10 mr10">{{ statistics.totalEntrustMoney || 0 }}</span>
         <span>初始债权本金</span>
-        <span class="text-danger mr10">{{ statistics.totalRemainingClaims || 0 }}</span>
-      </el-col>
+        <span class="text-danger ml10">{{ statistics.totalRemainingClaims || 0 }}</span>
+      </el-row>
     </el-row>
+    <el-table
+      v-loading="loading"
+      :data="dataList"
+      ref="multipleTableRef"
+      @selection-change="handleSelectionChange"
+    >
+      <el-table-column
+        type="selection"
+        :selectable="checkSelectable"
+        width="30px"
+        align="right"
+      />
+      <el-table-column label="案件ID" align="left" key="id" prop="id">
+        <template #default="{ row }">
+          <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="资产包名称" align="center" prop="packageName" />
+      <el-table-column label="是否失信被执行人" align="center" prop="ycIsDishonest" :width="150" />
+      <el-table-column
+        label="是否被限制高消费"
+        align="center"
+        key="ycIsLimitConsumption"
+        prop="ycIsLimitConsumption"
+        show-overflow-tooltip
+        :width="150"
+      />
+      <el-table-column
+        label="转让方"
+        align="center"
+        key="transferor"
+        prop="transferor"
+        show-overflow-tooltip
+      />
+      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
+      <el-table-column label="户籍地法院" align="center" prop="court" />
+      <el-table-column label="被告" align="center" prop="defendant" />
+      <el-table-column label="标的额" align="center" prop="amount" />
+      <el-table-column label="跟进人员" align="center" prop="followBy" />
+      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" :width="180" />
+    </el-table>
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
+    <!-- 户籍地法院检索 -->
+    <searchCensusRegister ref="searchCensusRegisterRef" />
   </div>
 </template>
 
 <script setup>
+import { getPackName } from "@/api/assets/asset/asset";
+import searchCensusRegister from "../dialog/searchCensusRegister"
+//全局参数
+const { proxy } = getCurrentInstance();
+const router = useRouter();
+const route = useRoute();
+//全局参数
 const checkedType = ref([]);
+const dataList = ref([]);
+const total = ref(0);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 const activeTab = ref("0");
 const selectedArr = ref([]); //列表选中集合
-const queryParams = reactive({
-  caseId: undefined,
-  plaintiff: undefined,
-  defendant: undefined,
-  autoReduction: undefined,
-  whetherToLimit: undefined,
-  caseNumber1: undefined,
-  caseNumber2: undefined,
+const ids = ref([]);
+const data = reactive({
+  queryParams: {
+    caseId: undefined,
+    plaintiff: undefined,
+    defendant: undefined,
+    autoReduction: undefined,
+    whetherToLimit: undefined,
+    amount1: undefined,
+    amount2: undefined,
+    packageNameList: undefined,
+    approveState: undefined,
+    pageNum: 1,
+    pageSize: 10,
+  },
 });
-
+const { queryParams } = toRefs(data);
+//数据金额
 const statistics = ref({
   clientNum: 1825,
   totalEntrustMoney: "155544.00",
-  totalRemainingClaims: '19100.00',
+  totalRemainingClaims: "19100.00",
+});
+const packageNameList = ref([]);
+const backList = ref([]);
+const loading = ref(false);
+
+//切换资产包
+function changePackageName() {
+  queryParams.value.packageNameList = packageNameList.value?.toString();
+}
+
+//获取资产包
+function getPackList() {
+  getPackName().then((res) => {
+    backList.value = res.data;
+  });
+}
+getPackList();
+
+//获取列表数据
+function getList() {
+  //   loading.value = true;
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  dataList.value = [];
+  total.value = 0;
+  loading.value = false;
+}
+getList();
+
+//查询
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+//重置
+function resetQuery() {
+  proxy.resetForm("queryRef");
+  queryParams.value = {
+    caseId: undefined,
+    plaintiff: undefined,
+    defendant: undefined,
+    autoReduction: undefined,
+    whetherToLimit: undefined,
+    amount1: undefined,
+    amount2: undefined,
+    packageNameList: undefined,
+    approveState: undefined,
+    allQuery: false,
+    pageNum: 1,
+    pageSize: 10,
+  };
+  getList();
+}
+
+//切换
+function tabChange() {
+  getList();
+}
+
+//打开弹窗
+function handleDownload(){
+    proxy.$refs['searchCensusRegisterRef'].openDialog()
+}
+
+//全选类型
+function checkedTypeChange(val) {
+  checkedType.value?.length > 1 && checkedType.value.shift(); //单选
+  if (checkedType.value?.length === 0) {
+    //全不选
+    proxy.$refs["multipleTableRef"].clearSelection();
+    checkStatus.value[0].indeterminate = false;
+  } else {
+    dataList.value?.length > 0 &&
+      dataList.value.map((item) => {
+        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+      });
+  }
+  if (checkedType.value[0] == "搜索结果全选") {
+    checkStatus.value[0].indeterminate = false;
+    queryParams.value.allQuery = true;
+  } else {
+    queryParams.value.allQuery = false;
+  }
+}
+
+
+//选择列表
+function handleSelectionChange(selection) {
+  selectedArr.value = selection;
+  if (checkedType.value[0] != "搜索结果全选") {
+    if (selectedArr.value?.length == dataList.value?.length) {
+      checkedType.value[0] = "本页选中";
+    } else {
+      checkedType.value = [];
+    }
+  }
+}
+
+//表格行能否选择
+function checkSelectable() {
+  console.log(queryParams.value.allQuery)
+  if (queryParams.value.allQuery) {
+    return false;
+  } else {
+    return true;
+  }
+}
+
+//表格选中
+function selectTable() {
+  return new Promise((reslove, reject) => {
+    try {
+      dataList.value.map((item, index) => {
+        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+      });
+      reslove(true);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}
+
+watch(dataList, (newval, preval) => {
+  if (newval?.length > 0) {
+    //处理禁用表格复选框时无法选中的情况
+    if (queryParams.value.allQuery) {
+      queryParams.value.allQuery = false;
+      nextTick(() => {
+        selectTable()
+          .then((res) => { })
+          .finally(() => {
+            queryParams.value.allQuery = true;
+          });
+      });
+    } else {
+      // proxy.$refs["multipleTableRef"].toggleAllSelection();
+      nextTick(() => {
+        dataList.value?.forEach((item, index) => {
+          if (ids.value?.includes(item.id)) {
+            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+          }
+        });
+      })
+    }
+  }
+});
+
+watch([selectedArr, checkedType], (newval) => {
+  nextTick(() => {
+    let type = newval[1][0];
+    let select = newval[0];
+    let pageIds = select.map((item) => item.id).filter((item => item));
+    //添加选择的数据
+    let caseTableIds = dataList.value.map(item => item.id)
+    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
+    ids.value = [...new Set([...ids.value, ...pageIds])];
+    single.value = !(ids.value?.length > 0);
+    if (type === "本页选中" || ids.value?.length > 0) {
+      statistics.value.caseNum = ids.value?.length;
+    } else if (type === "搜索结果全选") {
+      statistics.value.caseNum = total.value;
+    } else {
+      statistics.value = {
+        caseNum: 0,
+      };
+    }
+  });
 });
 </script>
 
-<style></style>
+<style scoped>
+.text-count{
+    line-height: 33px;
+    font-size: 14px;
+    color: #333;
+}
+</style>

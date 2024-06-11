@@ -7,6 +7,9 @@
       <el-tab-pane label="催记报表" name="1" v-if="checkPermi(['risk:urgelog:report'])">
         <reportVue v-if="active == '1'" />
       </el-tab-pane>
+      <el-tab-pane label="调诉记录报表" name="2" v-if="checkPermi(['risk:urgelog:lawsuit'])">
+        <reportVue v-if="active == '2'" />
+      </el-tab-pane>
     </el-tabs>
   </div>
 </template>

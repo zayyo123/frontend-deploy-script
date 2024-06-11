@@ -20,19 +20,44 @@
         </div>
       </el-col>
       <el-col :span="20" :xs="24">
-        
+        <!-- 网上立案 -->
+        <onlineFiling  ref="onlineFilingRef" v-if="activeTab==0" />
+        <!-- 立案开庭 -->
+        <caseTrail  ref="caseTrailRef" v-if="activeTab==1" />
+        <!-- 裁判结果 -->
+        <judgment  ref="judgmentRef" v-if="activeTab==2" />
+        <!-- 诉讼执行 -->
+        <litigation  ref="litigationRef" v-if="activeTab==3" />
+        <!-- 诉讼保全 -->
+        <save  ref="saveRef" v-if="activeTab==4" />
+        <!-- 诉讼材料送达 -->
+        <materialsSend  ref="materialsSendRef" v-if="activeTab==5" />
       </el-col>
     </el-row>
   </div>
 </template>
 
 <script setup>
+import onlineFiling from "./page/onlineFiling.vue"
+import caseTrail from "./page/caseTrail.vue"
+import judgment from "./page/judgment.vue"
+import litigation from "./page/litigation.vue"
+import materialsSend from "./page/materialsSend.vue"
+import save from "./page/save.vue"
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
 const store = useStore()
 const assetsName = ref("");
-console.log(route)
+const activeTab = ref("0");
+const tabData = ref({
+  OnlineFiling:0,
+  CaseTrial:1,
+  Judgment:2,
+  Litigation:3,
+  PreservativeMeasures:4,
+  MaterialStatistics:5
+})
 
 const assetsOptions = ref([
     {name:'芙蓉律所',count:'108'},
@@ -40,6 +65,25 @@ const assetsOptions = ref([
     {name:'海德律所',count:'86'},
     {name:'华泰律所',count:'108'},
 ]);
+
+//路由判断
+function getRouteName(){
+  console.log(route)
+  let routeName = route.name;
+  activeTab.value = tabData.value[routeName];
+}
+getRouteName();
+
+//点击全部
+function clickAll(){
+  router.push({
+    name:'home'
+  })
+}
+
+onMounted(() => {
+  getRouteName();
+})
 
 </script>
 

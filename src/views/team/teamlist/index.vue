@@ -155,6 +155,8 @@
         v-if="columns[15].visible" />
       <el-table-column label="操作" fixed="right" width="280">
         <template #default="{ row }">
+          <el-button type="primary" link size="small" v-hasPermi="['team:list:task']"
+            @click="takeCaseRules(row)">接案规则</el-button>
           <el-button type="primary" link size="small" v-hasPermi="['team:list:manage']"
             @click="toTeamManage(row)">机构管理</el-button>
           <el-button type="primary" link size="small" v-hasPermi="['team:list:safeset']"
@@ -174,6 +176,8 @@
     <v-target ref="targetRef" />
     <!-- 重置密码 -->
     <edit-password ref="editPasswordRef" />
+        <!-- 接案规则 -->
+    <taskCaseRules ref="taskCaseRulesRef" @getList="getList" />
 
     <el-dialog v-model="resetopen" width="600px" append-to-body>
       <div class="text-center reset-pwd">
@@ -198,6 +202,7 @@
 import vCooperation from "./dialog/cooperation";
 import vTarget from "./dialog/target";
 import editPassword from "./dialog/editPassword";
+import taskCaseRules from "./dialog/taskCaseRules";
 
 import {
   selectDictData,
@@ -309,6 +314,12 @@ selectDictData().then((res) => {
 //创建机构
 function toaddteam() {
   router.push("/team/teamlist-add/addteam");
+}
+
+//打开接案规则
+function takeCaseRules(row){
+  let req = JSON.parse(JSON.stringify(row))
+  proxy.$refs['taskCaseRulesRef'].opendialog(req)
 }
 
 //tabs

@@ -2,7 +2,7 @@
     <div :class="`node ${status}`">
         <img :src="images.logo" v-if="['success','failed','running'].includes(status)" alt="logo" />
         <img :src="images?.[status]" v-else alt="logo"/>
-        <span class="label">{{label}}</span>
+        <span class="label" :title="label">{{label}}</span>
         <span class="status">
             <img v-if="['success'].includes(status)" :src="images.success" alt="success" />
             <img v-if="status === 'failed'" :src="images.failed" alt="failed" />
@@ -14,7 +14,6 @@
 import { inject } from "vue";
 
 const { proxy } = getCurrentInstance();
-const setRules = inject("setRules");
 const props = defineProps({
     node: { type: Object }
 })
@@ -69,6 +68,9 @@ onMounted(() => {
   color: #666;
   font-size: 12px;
   text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .node .status {
   flex-shrink: 0;
