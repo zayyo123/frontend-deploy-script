@@ -1,5 +1,8 @@
 <template>
   <div class="app-container">
+    <div class="img-box mb20">
+      <img src="@/assets/images/court.png" />
+    </div>
     <el-form
       :model="queryParams"
       ref="queryRef"
@@ -64,8 +67,8 @@
       <el-table-column
         label="综合排名"
         align="center"
-        key="paiming"
-        prop="paiming"
+        key="id"
+        prop="id"
         v-if="columns[0].visible"
       />
       <el-table-column
@@ -73,7 +76,7 @@
         align="center"
         key="courtName"
         prop="courtName"
-        show-overflow-tooltip
+        :width="250"
         v-if="columns[1].visible"
       />
       <el-table-column
@@ -213,12 +216,168 @@ function getList() {
   loading.value = true;
   setTimeout(() => {
     total.value = 20;
-    dataList.value = [];
-    for (let i = 0; i < 20; i++) {
-      dataList.value.push({
-        paiming: i + 1,
-      });
-    }
+    dataList.value = [
+       {
+        id: 1,
+        courtName: "北京市第一中级人民法院",
+        liannum:1524524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 45552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:1205,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 2,
+        courtName: "广东省广州市中级人民法院",
+        liannum:1024524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 35552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:905,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 3,
+        courtName: "广东省高级人民法院",
+        liannum:924524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 25552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:805,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 4,
+        courtName: "山东省东营市中级人民法院",
+        liannum:704524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 15552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:705,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 5,
+        courtName: "河南省商丘市中级人民法院",
+        liannum:52828.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 9552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:605,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 6,
+        courtName: "天津市第二中级人民法院",
+        liannum:50024.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 8552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:605,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 7,
+        courtName: "吉林省吉林市中级人民法院分院",
+        liannum:44524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 7552,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:1205,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 8,
+        courtName: "浙江省绍兴市中级人民法院",
+        liannum:44524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 452,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:45,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 9,
+        courtName: "福建省福州市中级人民法院",
+        liannum:524.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 232,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:45,
+        lingkuanmoney: 100000.00,
+      },
+      {
+        id: 10,
+        courtName: "上海市高级人民法院",
+        liannum:124.00,
+        lianmoney: 1000000.00,
+        lianfangnum: 452,
+        lianfangmoney: 1000000.00,
+        kaitingnum: 100,
+        kaitingmoney: 10000,
+        zhixingnum: 100,
+        zhixingmoney: 10000,
+        baoquannum: 100,
+        baoquanmoney: 10000,
+        lingkuannum:45,
+        lingkuanmoney: 100000.00,
+      },
+    ];
     loading.value = false;
   }, 500);
 }
@@ -237,4 +396,14 @@ function resetQuery() {
 }
 </script>
 
-<style scoped></style>
+<style lang="scss" scoped>
+.img-box{
+  width: 100%;
+  height: 684px;
+  img{
+    width: 100%;
+    height: 100%;
+  }
+}
+</style>
+

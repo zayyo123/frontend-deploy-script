@@ -151,18 +151,37 @@
           <div> {{ scope.row.clientIdcard }} </div>
         </template>
       </el-table-column>
-      <el-table-column label="被告" align="center" prop="defendant" />
+      <el-table-column label="被告" align="center" prop="clientName" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="执行状态" align="center" prop="actionState" />
-      <el-table-column label="标的额" align="center" prop="amount" />
-      <el-table-column label="案件涉及" align="center" prop="caseInvolves" />
-      <el-table-column label="被执行人下落不明" align="center" prop="whereabouts" />
-      <el-table-column label="执行法院" align="center" prop="court" />
-      <el-table-column label="结案案由" align="center" prop="result" />
-      <el-table-column label="结案方式" align="center" prop="resultType" />
-      <el-table-column label="有无结案文书" align="center" prop="isResultBook" />
-      <el-table-column label="跟进人员" align="center" prop="followBy" />
-      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" />
+      <el-table-column label="执行状态" align="center" prop="actionState">
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '执行中' : '已执行'}} </template></el-table-column
+      >
+      <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column label="案件涉及" align="center" prop="caseInvolves" >
+        <template #default> 借贷纠纷 </template></el-table-column
+      >
+      <el-table-column label="被执行人下落不明" align="center" prop="whereabouts" >
+        <template #default> 否 </template>
+      </el-table-column>
+      <el-table-column label="执行法院" align="center" prop="court" >
+        <template #default> 湖南第一人民法院 </template></el-table-column
+      >
+      <el-table-column label="结案案由" align="center" prop="result" >
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '' : '执行到位'}} </template></el-table-column
+      >
+      <el-table-column label="结案方式" align="center" prop="resultType" >
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '' : '执行完毕'}} </template></el-table-column
+      >
+      <el-table-column label="有无结案文书" align="center" prop="isResultBook" >
+        <template #default> 有 </template>
+      </el-table-column>
+      <el-table-column label="跟进人员" align="center" prop="createBy" />
+      <el-table-column
+        label="最近一次跟进时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -175,6 +194,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -233,12 +253,14 @@ getPackList();
 //获取列表数据
 function getList() {
   //   loading.value = true;
-  queryParams.value.approveState =
+   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 

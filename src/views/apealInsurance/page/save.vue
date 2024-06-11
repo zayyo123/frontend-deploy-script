@@ -100,10 +100,10 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="材料提交" name="2"></el-tab-pane>
-      <el-tab-pane label="待缴纳保证金" name="0"></el-tab-pane>
-      <el-tab-pane label="已缴纳保证金" name="1"></el-tab-pane>
-      <el-tab-pane label="已完成财产保全" name="3"></el-tab-pane>
+      <el-tab-pane label="材料提交" name="材料提交"></el-tab-pane>
+      <el-tab-pane label="待缴纳保证金" name="待缴纳保证金"></el-tab-pane>
+      <el-tab-pane label="已缴纳保证金" name="已缴纳保证金"></el-tab-pane>
+      <el-tab-pane label="已完成财产保全" name="已完成财产保全"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -151,17 +151,28 @@
           <div> {{ scope.row.clientIdcard }} </div>
         </template>
       </el-table-column>
-      <el-table-column label="被告" align="center" prop="defendant" />
+      <el-table-column label="被告" align="center" prop="clientName" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="诉保状态" align="center" prop="actionState" />
-      <el-table-column label="申请保全金额" align="center" prop="applyAmount" />
-      <el-table-column label="实际保全金额" align="center" prop="practicalAmount" />
-      <el-table-column label="保全标的物" align="center" prop="preservation" />
-      <el-table-column label="保全法院" align="center" prop="court" />
-      <el-table-column label="保全期限开始时间" align="center" prop="startTime" />
-      <el-table-column label="保全期限结束时间" align="center" prop="endTime" />
-      <el-table-column label="跟进人员" align="center" prop="followBy" />
-      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" />
+      <el-table-column label="诉保状态" align="center" prop="actionState">
+        <template  #default> {{activeTab == "all" ?'材料提交' : activeTab}} </template></el-table-column
+      >
+      <el-table-column label="申请保全金额" align="center" prop="clientMoney" />
+      <el-table-column label="实际保全金额" align="center" prop="clientMoney" />
+      <el-table-column label="保全标的物" align="center" prop="preservation" >
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '执行中' : '已执行'}} </template></el-table-column
+      >
+      <el-table-column label="保全法院" align="center" prop="court" >
+        <template #default> 湖南第一人民法院 </template></el-table-column
+      >
+      <el-table-column label="保全期限开始时间" align="center" prop="createTime" />
+      <el-table-column label="保全期限结束时间" align="center" prop="createTime" />
+      <el-table-column label="跟进人员" align="center" prop="createBy" />
+      <el-table-column
+        label="最近一次跟进时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -174,6 +185,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -185,7 +197,7 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-const activeTab = ref("0");
+const activeTab = ref("材料提交");
 const dataList = ref([]);
 const total = ref(0);
 const selectedArr = ref([]); //列表选中集合
@@ -236,9 +248,11 @@ function getList() {
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 

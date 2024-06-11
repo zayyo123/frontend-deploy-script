@@ -8,7 +8,7 @@
         <reportVue v-if="active == '1'" />
       </el-tab-pane>
       <el-tab-pane label="调诉记录报表" name="2" v-if="checkPermi(['risk:urgelog:lawsuit'])">
-        <reportVue v-if="active == '2'" />
+        <lawsuitVue v-if="active == '2'" />
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -17,6 +17,7 @@
 <script setup name="Urgelog">
 import monitorVue from "./page/monitor.vue";
 import reportVue from "./page/report.vue";
+import lawsuitVue from "./page/lawsuit.vue";
 import { checkPermi } from "@/utils/permission";
 
 const active = ref("0");

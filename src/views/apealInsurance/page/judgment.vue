@@ -145,16 +145,29 @@
           <div> {{ scope.row.clientIdcard }} </div>
         </template>
       </el-table-column>
-      <el-table-column label="被告" align="center" prop="defendant" />
+      <el-table-column label="被告" align="center" prop="clientName" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="判决状态" align="center" prop="judgmentState" />
-      <el-table-column label="判决结果" align="center" prop="judgmentResult" />
-      <el-table-column label="判决时间" align="center" prop="judgmentTime" />
-      <el-table-column label="缴费金额" align="center" prop="getMoney" />
-      <el-table-column label="法院" align="center" prop="court" />
-      <el-table-column label="判决描述" align="center" prop="serverContent" />
-      <el-table-column label="跟进人员" align="center" prop="followBy" />
-      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" :width="180"/>
+      <el-table-column label="判决状态" align="center" prop="judgmentState">
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '审理中' : '已结案'}} </template></el-table-column
+      >
+      <el-table-column label="判决结果" align="center" prop="judgmentResult">
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '' : '胜诉'}} </template></el-table-column
+      >
+      <el-table-column label="判决时间" align="center" prop="createTime" />
+      <el-table-column label="缴费金额" align="center" prop="clientMoney" />
+      <el-table-column label="法院" align="center" prop="court" >
+        <template #default> 湖南第一人民法院 </template></el-table-column
+      >
+      <el-table-column label="判决描述" align="center" prop="serverContent">
+        <template #default> 无 </template></el-table-column
+      >
+      <el-table-column label="跟进人员" align="center" prop="createBy" />
+      <el-table-column
+        label="最近一次跟进时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -167,6 +180,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -180,7 +194,7 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-const activeTab = ref("0");
+const activeTab = ref("2");
 const selectedArr = ref([]); //列表选中集合
 const ids = ref([]);
 const data = reactive({
@@ -228,9 +242,11 @@ function getList() {
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 

@@ -118,16 +118,28 @@
           <div>{{ scope.row.clientIdcard }}</div>
         </template>
       </el-table-column>
-      <el-table-column label="被告" align="center" prop="defendant" />
+      <el-table-column label="被告" align="center" prop="clientName" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="执行状态" align="center" prop="actionState" />
-      <el-table-column label="标的额" align="center" prop="amount" />
-      <el-table-column label="寄送状态" align="center" prop="sendStatus" />
-      <el-table-column label="材料寄送数量" align="center" prop="sendCount" />
-      <el-table-column label="寄送法院" align="center" prop="court" />
-      <el-table-column label="寄送单号" align="center" prop="sendNo" />
-      <el-table-column label="跟进人员" align="center" prop="followBy" />
-      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" />
+      <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column label="寄送状态" align="center" prop="sendStatus" >
+        <template #default="{ $index }"> {{$index % 2 === 0 ? '运输中' : '已签收'}} </template></el-table-column
+      >
+      <el-table-column label="材料寄送数量" align="center" prop="sendCount" >
+         <template #default> 5 </template>
+      </el-table-column>
+      <el-table-column label="寄送法院" align="center" prop="court" >
+        <template #default> 湖南第一人民法院 </template></el-table-column
+      >
+      <el-table-column label="寄送单号" align="center" prop="sendNo" >
+        <template #default="{row}"> SF00192{{`${row.caseId}`}} </template></el-table-column
+      >
+      <el-table-column label="跟进人员" align="center" prop="createBy" />
+      <el-table-column
+        label="最近一次跟进时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -140,6 +152,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -197,9 +210,11 @@ function getList() {
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 

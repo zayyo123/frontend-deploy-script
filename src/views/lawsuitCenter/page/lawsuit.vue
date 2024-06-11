@@ -67,14 +67,12 @@
           :indeterminate="item.indeterminate"
         />
       </el-checkbox-group>
-      <el-col class="ml20">
-        <span>客户数量：</span
+      <el-row class="ml20 text-count">
+         <span>数量：</span
         ><span class="text-danger">{{ statistics.clientNum || 0 }}</span>
-        <span>初始债权总额：</span>
+        <span class="mr10 ml10">{{textList[route.name]}}：</span>
         <span class="text-danger mr10">{{ statistics.totalEntrustMoney || 0 }}</span>
-        <span>初始债权本金</span>
-        <span class="text-danger mr10">{{ statistics.totalRemainingClaims || 0 }}</span>
-      </el-col>
+      </el-row>
     </el-row>
     <el-table
       v-loading="loading"
@@ -88,19 +86,25 @@
         width="30px"
         align="right"
       />
-      <el-table-column label="案件ID" align="left" key="id" prop="id">
+      <el-table-column label="案件ID" align="left" key="id" prop="id" :width="80">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="姓名" align="center" prop="defendant" />
-      <el-table-column label="登记时间" align="center" prop="registrationTime" />
-      <el-table-column label="收费类型" align="center" prop="chargeType" />
-      <el-table-column label="收费金额" align="center" prop="amount" />
-      <el-table-column label="收费日期" align="center" prop="chargeTime" />
-      <el-table-column label="付款方式" align="center" prop="payFor" />
-      <el-table-column label="入账单位" align="center" prop="accountUnit" />
-      <el-table-column label="备注" align="center" prop="remark" />
+      <el-table-column label="姓名" align="center" prop="clientName"  />
+      <el-table-column label="登记时间" align="center" prop="createTime" />
+      <el-table-column label="收费类型" align="center" prop="chargeType">
+        <template #default> {{textList[route.name]}} </template>
+      </el-table-column>
+      <el-table-column label="收费金额" align="center" prop="clientMoney" />
+      <el-table-column label="收费日期" align="center" prop="createTime" />
+      <el-table-column label="付款方式" align="center" prop="payFor">
+        <template #default> 银联支付 </template>
+      </el-table-column>
+      <el-table-column label="入账单位" align="center" prop="createTime" />
+      <el-table-column label="备注" align="center" prop="remark" >
+        <template #default> {{textList[route.name]}} </template>
+      </el-table-column>
     </el-table>
     <pagination
       v-show="total > 0"
@@ -113,6 +117,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -120,19 +125,31 @@ const router = useRouter();
 const route = useRoute();
 //全局参数
 const checkedType = ref([]);
+const dataList = ref([]);
+const total = ref(0);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 const selectedArr = ref([]); //列表选中集合
 const ids = ref([]);
-const queryParams = reactive({
-  caseId: undefined,
-  clientName: undefined,
-  payFor: undefined,
-  pageNum: 1,
-  pageSize: 10,
+const data = reactive({
+  queryParams: {
+    caseId: undefined,
+    clientName: undefined,
+    payFor: undefined,
+    pageNum: 1,
+    pageSize: 10,
+  },
 });
+const { queryParams } = toRefs(data);
+//费用字段
+const textList = ref({
+    LawMoney:'诉讼费',
+    OpenMoney:'开庭费',
+    SaveMoney:'保全费',
+    CourtMoney:'回款金额',
+})
 //数据金额
 const statistics = ref({
   clientNum: 1825,
@@ -159,12 +176,12 @@ getPackList();
 //获取列表数据
 function getList() {
   //   loading.value = true;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 
@@ -292,4 +309,10 @@ watch([selectedArr, checkedType], (newval) => {
 });
 </script>
 
-<style></style>
+<style scoped>
+.text-count{
+    line-height: 33px;
+    font-size: 14px;
+    color: #333;
+}
+</style>

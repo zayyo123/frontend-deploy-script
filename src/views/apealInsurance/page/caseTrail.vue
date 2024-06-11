@@ -53,12 +53,19 @@
         />
       </el-form-item>
       <el-form-item label="开庭时间" prop="openTime">
-        <el-date-picker v-model="queryParams.openTime" value-format="YYYY-MM-DD"  style="width: 240px"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker
+          v-model="queryParams.openTime"
+          value-format="YYYY-MM-DD"
+          style="width: 240px"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item label="开庭法院" prop="whetherToLimit">
-        <el-select v-model="queryParams.whetherToLimit"  style="width: 240px">
-          <el-option label="东莞第一法院" :value="1" ></el-option>
+        <el-select v-model="queryParams.whetherToLimit" style="width: 240px">
+          <el-option label="东莞第一法院" :value="1"></el-option>
           <el-option label="东莞第二法院" :value="0"></el-option>
         </el-select>
       </el-form-item>
@@ -140,32 +147,57 @@
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="是否失信被执行人" align="center" prop="ycIsDishonest" :width="180" />
+      <el-table-column
+        label="是否失信被执行人"
+        align="center"
+        prop="ycIsDishonest"
+        :width="150"
+      >
+        <template #default> 否 </template>
+      </el-table-column>
       <el-table-column
         label="是否被限制高消费"
         align="center"
         key="ycIsLimitConsumption"
         prop="ycIsLimitConsumption"
         show-overflow-tooltip
-        :width="180"
-      />
+        :width="150"
+      >
+        <template #default> 否 </template>
+      </el-table-column>
       <el-table-column
         label="转让方"
         align="center"
-        key="transferor"
-        prop="transferor"
+        key="entrustingPartyName"
+        prop="entrustingPartyName"
         show-overflow-tooltip
+        :width="180"
       />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="承办律师" align="center" prop="lawyer" />
-      <el-table-column label="开庭次数" align="center" prop="openCount" />
-      <el-table-column label="开庭时间" align="center" prop="openTime" />
-      <el-table-column label="缴费金额" align="center" prop="getMoney" />
-      <el-table-column label="开庭法院" align="center" prop="court" />
-      <el-table-column label="开庭方式" align="center" prop="openType" />
-      <el-table-column label="服务内容" align="center" prop="serverContent" />
-      <el-table-column label="跟进人员" align="center" prop="followBy" />
-      <el-table-column label="最近一次跟进时间" align="center" prop="followTime" :width="180" />
+      <el-table-column label="承办律师" align="center" prop="lawyer"
+        ><template #default> 小飞 </template>
+      </el-table-column>
+      <el-table-column label="开庭次数" align="center" prop="openCount">
+        <template #default> 5 </template>
+      </el-table-column>
+      <el-table-column label="开庭时间" align="center" prop="createTime" :width="180" />
+      <el-table-column label="缴费金额" align="center" prop="clientMoney" />
+      <el-table-column label="开庭法院" align="center" prop="court">
+        <template #default> 湖南第一人民法院 </template></el-table-column
+      >
+      <el-table-column label="开庭方式" align="center" prop="openType" >
+        <template #default> 线上 </template></el-table-column
+      >
+      <el-table-column label="服务内容" align="center" prop="serverContent" >
+        <template #default> 开庭 </template></el-table-column
+      >
+      <el-table-column label="跟进人员" align="center" prop="createBy" />
+      <el-table-column
+        label="最近一次跟进时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
     </el-table>
     <pagination
       v-show="total > 0"
@@ -178,6 +210,7 @@
 </template>
 
 <script setup>
+import { caseManageList } from "@/api/assets/casemanage.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -189,7 +222,7 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-const activeTab = ref("0");
+const activeTab = ref("2");
 const selectedArr = ref([]); //列表选中集合
 const ids = ref([]);
 const dataList = ref([]);
@@ -239,9 +272,11 @@ function getList() {
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
-  total.value = 0;
-  loading.value = false;
+  caseManageList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  });
 }
 getList();
 
@@ -297,7 +332,6 @@ function checkedTypeChange(val) {
   }
 }
 
-
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
@@ -312,7 +346,7 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable() {
-  console.log(queryParams.value.allQuery)
+  console.log(queryParams.value.allQuery);
   if (queryParams.value.allQuery) {
     return false;
   } else {
@@ -341,7 +375,7 @@ watch(dataList, (newval, preval) => {
       queryParams.value.allQuery = false;
       nextTick(() => {
         selectTable()
-          .then((res) => { })
+          .then((res) => {})
           .finally(() => {
             queryParams.value.allQuery = true;
           });
@@ -354,7 +388,7 @@ watch(dataList, (newval, preval) => {
             proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
           }
         });
-      })
+      });
     }
   }
 });
@@ -363,10 +397,10 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let type = newval[1][0];
     let select = newval[0];
-    let pageIds = select.map((item) => item.id).filter((item => item));
+    let pageIds = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = dataList.value.map(item => item.id)
-    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
+    let caseTableIds = dataList.value.map((item) => item.id);
+    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
     if (type === "本页选中" || ids.value?.length > 0) {
@@ -383,9 +417,9 @@ watch([selectedArr, checkedType], (newval) => {
 </script>
 
 <style scoped>
-.text-count{
-    line-height: 33px;
-    font-size: 14px;
-    color: #333;
+.text-count {
+  line-height: 33px;
+  font-size: 14px;
+  color: #333;
 }
 </style>

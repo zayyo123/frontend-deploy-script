@@ -8,22 +8,21 @@
   >
     <el-form :model="queryParams" label-width="100px" ref="formRef">
       <el-form-item label="户籍地" prop="clientCensusRegister">
-        <el-select
-          v-model="queryParams.clientCensusRegister"
+        <el-cascader
+          :options="areas"
+          filterable
+          ref="clientCensusRegisterRef"
+          v-model="clientCensusRegisterList"
+          collapse-tags-tooltip
+          collapse-tags
+          @change="changeOption"
+          :reserve-keyword="false"
           placeholder="请输入或选择地区"
           clearable
-          filterable
-          :reserve-keyword="false"
           @focus="CensusRegisters"
           style="width: 240px"
-        >
-          <el-option
-            v-for="item in areas"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+          :props="{ multiple: true, value: 'label' }"
+        />
       </el-form-item>
     </el-form>
     <el-row class="mt10 mb10">
@@ -35,7 +34,7 @@
             }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="省份/直辖市" align="center" prop="provinces" />
+        <el-table-column label="省份/直辖市" align="center" prop="provinces"/>
         <el-table-column label="城市" align="center" prop="city" />
         <el-table-column
           label="区县镇"
@@ -77,6 +76,7 @@ const dataList = ref([]);
 const total = ref(0);
 const multipleSelection = ref([]);
 const areas = ref([]); //户籍地
+const clientCensusRegisterList = ref([]);
 const data = reactive({
   queryParams: {
     pageNum: 1,
@@ -99,7 +99,32 @@ function openDialog(data) {
 function getList() {
   //   loading.value = true;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  dataList.value = [];
+  dataList.value = [
+    {
+      provinces: "北京市",
+      city: "北京市",
+      districts: "朝阳区",
+      court: "朝阳区人民法院",
+    },
+    {
+      provinces: "湖南省",
+      city: "长沙市",
+      districts: "雨花区",
+      court: "雨花区人民法院",
+    },
+    {
+      provinces: "广东省",
+      city: "广州市",
+      districts: "天河区",
+      court: "天河区人民法院",
+    },
+    {
+      provinces: "上海市",
+      city: "上海市",
+      districts: "浦东新区",
+      court: "浦东新区人民法院",
+    }
+  ];
   total.value = 0;
   loading.value = false;
 }
@@ -110,6 +135,46 @@ function CensusRegisters() {
   getCensusRegisters().then((res) => {
     areas.value = res.data;
   });
+}
+
+//拼接字段
+function changeOption() {
+  if (clientCensusRegisterList.value?.length > 0) {
+    let checkedMap = proxy.$refs["clientCensusRegisterRef"].getCheckedNodes();
+    let checkedMapLabel = checkedMap.map((item) => item.label);
+    let provinceList = clientCensusRegisterList.value.map((item, index) => {
+      let prolabel = "";
+      if (checkedMapLabel.includes(item?.[0])) {
+        prolabel = item?.[0];
+      }
+      return prolabel;
+    });
+    let clientCensusRegisterFormat = Array.from(
+      new Set(provinceList.filter((item) => item?.length > 0))
+    ).toString();
+    clientCensusRegisterList.value.forEach((item, index) => {
+      if (provinceList.includes(item?.[0])) {
+        return true;
+      } else {
+        let text = "";
+        item.forEach((v, h) => {
+          text = text + v;
+        });
+        clientCensusRegisterFormat =
+          clientCensusRegisterFormat +
+          `${
+            index == 0 && clientCensusRegisterFormat.length == 0
+              ? ""
+              : text.length > 0
+              ? ","
+              : ""
+          }${text}`;
+      }
+    });
+    queryParams.value.clientCensusRegister = clientCensusRegisterFormat;
+  } else {
+    queryParams.value.clientCensusRegister = undefined;
+  }
 }
 
 // 关闭
