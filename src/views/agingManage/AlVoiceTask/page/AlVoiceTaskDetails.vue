@@ -2,10 +2,12 @@
     <div class="app-container">
         <Describe :title="form.taskName" :form="form" :list="formList" :fontSize="14" :labelWidth="100" color="#999">
             <template #aiVoiceTimes="{ fieldInfo }">
-                <span class="describe-value" v-for="(item, index) in fieldInfo" :key="index">
-                    <Tooltip :content="` ${(index > 0) ? ' 和 ' : ' '}  ${item.callStartTime} - ${item.callEndTime} `"
-                        length="25" width="400" />
-                </span>
+                <div class="describe-value-call-time">
+                    <div class="describe-value" v-for="(item, index) in fieldInfo" :key="index">
+                        {{ `${item.callStartTime} - ${item.callEndTime}${(fieldInfo.length - 1 > index) ? ' 和 ' : ' '}`
+                        }}
+                    </div>
+                </div>
             </template>
             <template #remark="{ fieldInfo }">
                 <span class="describe-value">
@@ -305,8 +307,18 @@ function statusFor(val, type) {
     }
 }
 </style>
-<style>
+<style lang="scss">
 .describe-value {
     color: #666;
+}
+
+.describe-value-call-time {
+    display: flex;
+    flex-wrap: wrap;
+
+    .describe-value {
+        width: 110px;
+        color: #666;
+    }
 }
 </style>
