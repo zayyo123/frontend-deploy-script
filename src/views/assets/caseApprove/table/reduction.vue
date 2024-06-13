@@ -30,10 +30,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"></el-tab-pane>
-      <el-tab-pane label="已同意" name="0"></el-tab-pane>
-      <el-tab-pane label="未同意" name="1"></el-tab-pane>
-      <el-tab-pane label="全部" name="全部"></el-tab-pane>
+      <el-tab-pane label="待处理" name="2"/>
+      <el-tab-pane label="已同意" name="0"/>
+      <el-tab-pane label="未同意" name="1"/>
+      <el-tab-pane label="已退案关闭" name="4"/>
+      <el-tab-pane label="全部" name="全部"/>
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -52,7 +53,7 @@
         v-if="columns[3].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[4].visible" />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[5].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[6].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[7].visible"
@@ -66,7 +67,7 @@
       </el-table-column>
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[8].visible" />
-      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="180"
+      <el-table-column label=" 委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
         prop="entrustingCaseBatchNum" v-if="columns[9].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="180"
@@ -227,11 +228,11 @@ const columns = ref([
   { key: 2, label: `资产包名称`, visible: true },
   { key: 3, label: `转让方`, visible: true },
   { key: 4, label: `产品类型`, visible: true },
-  { key: 5, label: `姓名`, visible: true },
+  { key: 5, label: `借款人`, visible: true },
   { key: 6, label: `证件类型`, visible: true },
   { key: 7, label: `证件号码【户籍地】`, visible: true },
   { key: 8, label: `机构名称`, visible: true },
-  { key: 9, label: `委外批次号`, visible: true },
+  { key: 9, label: ` 委案批次号`, visible: true },
   { key: 10, label: `申请人`, visible: true },
   { key: 11, label: `申请时间`, visible: true },
   { key: 12, label: `委案日期`, visible: true },

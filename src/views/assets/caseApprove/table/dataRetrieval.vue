@@ -1,21 +1,21 @@
 <template>
   <div class="mt20">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }" label-width="96px">
+    <el-form :model="queryParams" ref="queryRef" inline class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }"
+      label-width="96px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
           style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="姓名" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+      <el-form-item label="借款人" prop="clientName">
+        <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="委案批次" prop="entrustingCaseBatchNum">
+      <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
         <el-select v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入或选择批次号" clearable filterable
           :reserve-keyword="false" @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
@@ -94,10 +94,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"></el-tab-pane>
-      <el-tab-pane label="已同意" name="0"></el-tab-pane>
-      <el-tab-pane label="未同意" name="1"></el-tab-pane>
-      <el-tab-pane label="全部" name="全部"></el-tab-pane>
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -108,7 +109,7 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[1].visible" />
       <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="170px"
         v-if="columns[2].visible" />
@@ -143,7 +144,7 @@
         v-if="columns[5].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[6].visible" />
-      <el-table-column label="委案批次" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="90"
+      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="90"
         show-overflow-tooltip v-if="columns[7].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
         show-overflow-tooltip v-if="columns[8].visible" />
@@ -157,7 +158,8 @@
         :formatter="approveStartChange" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
-      <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState" v-if="columns[15].visible">
+      <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+        v-if="columns[15].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -320,13 +322,13 @@ import { checkPermi } from "@/utils/permission";
 //列显示/隐藏
 const columns = ref([
   { key: 0, label: `案件ID`, visible: true },
-  { key: 1, label: `姓名`, visible: true },
+  { key: 1, label: `借款人`, visible: true },
   { key: 2, label: `证件号码`, visible: true },
   { key: 3, label: `匹配结果（数量）`, visible: true },
   { key: 4, label: `能否下载（数量）`, visible: true },
   { key: 5, label: `转让方`, visible: true },
   { key: 6, label: `产品类型`, visible: true },
-  { key: 7, label: `委案批次`, visible: true },
+  { key: 7, label: `委案批次号`, visible: true },
   { key: 8, label: `资产包名称`, visible: true },
   { key: 9, label: `机构名称`, visible: true },
   { key: 10, label: `申请人`, visible: true },
