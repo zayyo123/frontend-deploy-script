@@ -1,6 +1,7 @@
 <template>
   <div class="mt20">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="96px">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
+      :class="{ 'h-auto': showSearch }" label-width="96px">
       <el-form-item label="委案日期" style="width: 336px">
         <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
@@ -16,7 +17,7 @@
         <el-input v-model="queryParams.cname" clearable @keyup.enter="handleQuery" placeholder="请输入机构名称"
           style="width: 240px" />
       </el-form-item>
-      <el-form-item label="债权总金额" style="width: 336px">
+      <el-form-item label="委托总金额" style="width: 336px">
         <el-row>
           <el-col :span="11">
             <el-input v-model="queryParams.totalAmount1" clearable />
@@ -49,11 +50,11 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item>
-        <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-        <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
-      </el-form-item>
     </el-form>
+    <div class="query-butn text-center">
+      <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+    </div>
     <div class="operation-area">
       <div class="left">
         <el-button v-if="checkPermi(['assets:caseApprove:allocatPass']) && activeTab == '2'" type="success" plain
@@ -70,7 +71,7 @@
 
     <div class="mb8">
       <selectedAll :selectedArr="selectedArr" :dataList="caseList" v-model:allQuery="queryParams.allQuery" />
-      <right-toolbar :columns="columns" @queryTable="getList" :types="[2, 3]"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -95,7 +96,7 @@
           </el-button>
         </template>
       </el-table-column>
-      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="110"
+      <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="130"
         sortable="caseQuantity" v-if="columns[3].visible">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
@@ -107,7 +108,7 @@
           <span>{{ row.totalJointDebNum == null ? '--' : proxy.formatAmountWithComma(row.totalJointDebNum) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="110"
+      <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"
         sortable="totalAmount" v-if="columns[5].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
@@ -115,7 +116,7 @@
       </el-table-column>
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
         row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[6].visible" />
-      <el-table-column label="回款目标金额" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
+      <el-table-column label="回款目标金额" align="center" key="targetBackMoney" prop="targetBackMoney" width="110" :formatter="(row) =>
         row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[7].visible" />
       <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[9].visible" />
@@ -209,6 +210,7 @@ import { checkPermi } from "@/utils/permission";
 const router = useRouter()
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
+const showSearch = inject("showSearch");
 const selectLoading = ref(false);
 const batchs = ref([]);
 const gridData = ref([]);
@@ -516,6 +518,18 @@ function downFail(url) {
 <style lang="scss" scoped>
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
+}
+
+.form-content {
+  overflow: hidden;
+}
+
+.h-50 {
+  height: 50px;
+}
+
+.h-auto {
+  height: auto !important;
 }
 
 .operation-area {

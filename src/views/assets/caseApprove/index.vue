@@ -15,7 +15,7 @@
     <!-- 回款审批 -->
     <paymentVue v-if="radioType === '0'" ref="paymentRef" />
     <!-- 委案审批 -->
-    <allocatedVue v-else-if="radioType === '6'" />
+    <allocatedVue v-else-if="radioType === '6'" ref="allocatedRef" />
     <!-- 资料申请审批 -->
     <dataRetrievalVue v-else-if="radioType === '7'" ref="dataRetrievalRef" />
     <!-- 结清证明审批 -->
@@ -85,10 +85,11 @@
           </el-select>
         </el-form-item>
         <el-form-item label="机构名称" prop="teamName">
-          <el-select v-model="queryParams.teamName" multiple collapse-tags collapse-tags-tooltip
-            placeholder="请输入或选择机构名称" clearable filterable :reserve-keyword="false" :loading="selectLoading"
-            style="width: 240px">
-            <el-option v-for="item in teamOption" :key="item.info" :label="item.info" :value="item.info" />
+          <el-select v-model="queryParams.teamName" multiple collapse-tags collapse-tags-tooltip placeholder="请选择机构名称"
+            clearable filterable :reserve-keyword="false" style="width: 240px">
+            <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+              <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.label" />
+            </el-option-group>
           </el-select>
         </el-form-item>
       </el-form>
@@ -130,8 +131,9 @@ import allocatedVue from "./table/allocated";
 import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
 import signurateVue from "./table/signurate";
+import { getTeamTree } from "@/api/team/team";
 
-import { getBatchNums } from "@/api/assets/casemanage";
+import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
@@ -146,7 +148,7 @@ const refArr = [
   "stopUrgeRef",
   "backcaseRef",
 ]; // 组件ref
-const radioType = ref("6");
+const radioType = ref("0");
 const showSearch = ref(false);
 provide("showSearch", showSearch);
 const selectLoading = ref(false);
@@ -218,7 +220,7 @@ function checkPower() {
     radioType.value = undefined;
   }
 }
-// checkPower()
+checkPower()
 
 //获取资产包
 function getPackList() {
@@ -293,6 +295,17 @@ function ExamineStates(val) {
       selectLoading.value = false;
     });
 }
+// 获取委案批次号
+getEntrustingCaseBatchNumsFunc()
+function getEntrustingCaseBatchNumsFunc() {
+  getEntrustingCaseBatchNums().then((res) => {
+    entrusteNumOption.value = res.data;
+  })
+}
+// 获取机构
+getTeamTree().then((res) => {
+  teamOption.value = res.data;
+})
 </script>
 
 <style scoped>

@@ -377,7 +377,7 @@ onBeforeUnmount(() => {
 .login-form {
   border-radius: 6px;
   background: #ffffff;
-  width: 400px;
+  width: 480px;
   padding: 25px 25px 5px 25px;
   margin-left: 20%;
 
