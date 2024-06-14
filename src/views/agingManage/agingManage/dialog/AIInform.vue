@@ -105,7 +105,6 @@ function submit() {
       addAiTask(reqForm).then(res => {
         if (res.code == 200) {
           activeStep.value++
-          proxy.$modal.msgSuccess('操作成功')
         }
       }).finally(() => loading.value = false)
     }
