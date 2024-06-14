@@ -146,7 +146,7 @@ const refArr = [
   "stopUrgeRef",
   "backcaseRef",
 ]; // 组件ref
-const radioType = ref("0");
+const radioType = ref("6");
 const showSearch = ref(false);
 provide("showSearch", showSearch);
 const selectLoading = ref(false);

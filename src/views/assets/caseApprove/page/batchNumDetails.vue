@@ -1,21 +1,58 @@
 <template>
     <div class="app-container">
-        <el-table>
-            <el-table-column label="案件ID" />
-            <el-table-column label="剩余本金" />
-            <el-table-column label="剩余债权金额" />
-            <el-table-column label="逾期天数" />
-            <el-table-column label="分案模式" />
-            <el-table-column label="委案批次号" />
-            <el-table-column label="机构类别" />
-            <el-table-column label="机构名称" />
-            <el-table-column label="借款人" />
-            <el-table-column label="操作人" />
-            <el-table-column label="申请时间" />
-            <el-table-column label="退案时间" />
-            <el-table-column label="委案时间" />
-            <el-table-column label="处理时间" />
+        <div class="operation-area">
+            <el-button type="text" icon="DArrowLeft" @click="toBack">返回</el-button>
+            <el-button icon="Download" @click="handleDownload">导出</el-button>
+        </div>
+        <el-table v-loading="loading" :data="dataList">
+            <el-table-column align="center" width="100px" prop="caseId" label="案件ID" />
+            <el-table-column align="center" width="120px" prop="households" label="剩余本金" />
+            <el-table-column align="center" width="120px" prop="residualDebt" label="剩余债权金额" />
+            <el-table-column align="center" width="90px" prop="overDueDay" label="逾期天数" />
+            <el-table-column align="center" width="100px" prop="allocationWay" label="分案模式" />
+            <el-table-column align="center" width="180px" prop="entrustingCaseBatchNum" label="委案批次号" />
+            <el-table-column align="center" width="100px" prop="category" label="机构类别" />
+            <el-table-column align="center" width="180px" prop="teamName" label="机构名称" />
+            <el-table-column align="center" width="90px" prop="clientName" label="借款人" />
+            <el-table-column align="center" width="90px" prop="applicant" label="操作人" />
+            <el-table-column align="center" width="160px" prop="createTime" label="申请时间" />
+            <el-table-column align="center" width="160px" prop="returnCaseDate" label="退案时间" />
+            <el-table-column align="center" width="160px" prop="entrustingCaseDate" label="委案时间" />
+            <el-table-column align="center" width="160px" prop="approveTime" label="处理时间" />
         </el-table>
+        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
 </template>
-<script setup></script>
+<script setup>
+const route = useRoute()
+const router = useRouter()
+const total = ref(0)
+const loading = ref(false)
+const dataList = ref([])
+const queryParams = ref({
+    pageNum: 1,
+    pageSize: 10,
+})
+getList()
+function getList() {
+    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+}
+
+// 导出
+function handleDownload() {
+
+}
+
+// 返回
+function toBack() {
+    router.go(-1)
+}
+</script>
+<style lang="scss" scoped>
+.operation-area {
+    display: flex;
+    margin-bottom: 20px;
+    justify-content: space-between;
+}
+</style>

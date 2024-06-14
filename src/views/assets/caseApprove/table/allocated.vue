@@ -54,31 +54,24 @@
         <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
-
-    <el-row class="mb8" :gutter="10">
-      <el-col :span="1.5">
+    <div class="operation-area">
+      <div class="left">
         <el-button v-if="checkPermi(['assets:caseApprove:allocatPass']) && activeTab == '2'" type="success" plain
           :loading="loading" :disabled="single || loading" @click="handle(1)">通过</el-button>
-      </el-col>
-      <el-col :span="1.5">
         <el-button v-if="checkPermi(['assets:caseApprove:allocatNotPass']) && activeTab == '2'" type="warning" plain
           :loading="loading" :disabled="single || loading" @click="handle(0)">不通过</el-button>
-      </el-col>
-      <el-col :span="1.5">
         <el-button v-if="checkPermi(['assets:caseApprove:downloadDetailsBatch'])" type="primary" :loading="loading"
           :disabled="single || loading" @click="downloadDetails()">批量下载案件明细</el-button>
-      </el-col>
-    </el-row>
+      </div>
+      <div class="right">
+        <el-button icon="Download" :disabled="single || loading" @click="handleDownload">导出</el-button>
+      </div>
+    </div>
 
-    <el-row class="mb8">
-      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :loading="loading"
-        :disabled="caseList.length === 0">
-        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
-          :indeterminate="item.indeterminate" />
-      </el-checkbox-group>
-
+    <div class="mb8">
+      <selectedAll :selectedArr="selectedArr" :dataList="caseList" v-model:allQuery="queryParams.allQuery" />
       <right-toolbar :columns="columns" @queryTable="getList" :types="[2, 3]"></right-toolbar>
-    </el-row>
+    </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="待处理" name="2" />
@@ -94,10 +87,10 @@
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
       <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay"
         :formatter="allocationWayFor" v-if="columns[1].visible" />
-      <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="110"
+      <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="180"
         v-if="columns[2].visible">
         <template #default="{ row }">
-          <el-button type="text" v-loading="loading" @click="toEntrustingBatchNum(row.entrustingBatchNum)">
+          <el-button type="text" v-loading="loading" @click="toEntrustingBatchNum(row)">
             {{ row.entrustingBatchNum }}
           </el-button>
         </template>
@@ -213,7 +206,7 @@ import {
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 
 import { checkPermi } from "@/utils/permission";
-
+const router = useRouter()
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
 const selectLoading = ref(false);
@@ -235,11 +228,6 @@ const queryParams = ref({
 });
 
 const single = ref(true);
-const checkedType = ref([]);
-const checkStatus = ref([
-  { label: "本页选中", is_settle: "1", indeterminate: false },
-  { label: "搜索结果全选", is_settle: "2", indeterminate: false },
-]);
 const activeTab = ref("2");
 const ids = ref([]);
 const selectedArr = ref([]);
@@ -297,10 +285,15 @@ function getList() {
 getList();
 
 // 跳转委案详情
-function toEntrustingBatchNum(batchNum) {
-  const path = ``
-  const query = { batchNum }
+function toEntrustingBatchNum(row) {
+  const path = `/assets/caseManage-details/batchNumDetails`
+  const query = { entrustingBatchNum: row.entrustingBatchNum }
   router.push({ path, query })
+}
+
+// 导出
+function handleDownload() {
+
 }
 
 //获取批次号
@@ -362,9 +355,12 @@ function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
 }
+//重置
 function resetQuery() {
+  const allQuery = queryParams.value.allQuery
   proxy.resetForm("queryRef");
   queryParams.value = {
+    allQuery,
     pageNum: 1,
     pageSize: 10,
     entrustingCaseDate: [],
@@ -374,12 +370,9 @@ function resetQuery() {
     totalAmount2: undefined,
     caseQuantity1: undefined,
     caseQuantity2: undefined,
-    allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];
-  selectedArr.va
-  //重置
-  lue = []
+  selectedArr.value = []
   handleQuery();
 }
 
@@ -395,11 +388,6 @@ function downloadDetails(row) {
     if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
       req.examineState = String(queryParams.value.examineState);
     }
-  } else {
-    req =
-      ids.value.length > 0
-        ? { ids: downloadIds }
-        : JSON.parse(JSON.stringify(queryParams.value));
   }
   if (row) {
     req = { ids: downloadIds };
@@ -429,19 +417,14 @@ function handle(type, row) {
       //操作栏
       req.ids = [row.id];
     } else {
-      if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+      if (!queryParams.value.allQuery) {
         req.ids = ids.value;
       } else {
         req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
         req.queryParam.pageNum = undefined;
         req.queryParam.pageSize = undefined;
-        req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum
-          .length
-          ? String(queryParams.value.entrustingBatchNum)
-          : undefined;
-        req.queryParam.examineState = queryParams.value.examineState.length
-          ? String(queryParams.value.examineState)
-          : undefined;
+        req.queryParam.entrustingBatchNum = String(queryParams.value.entrustingBatchNum)
+        req.queryParam.examineState = String(queryParams.value.examineState)
         req.queryParam = proxy.addFieldsRange(req.queryParam, rangFields);
       }
     }
@@ -498,54 +481,15 @@ function cancel() {
   open.value = false;
 }
 
-//全选类型
-function checkedTypeChange(val) {
-  checkedType.value.length > 1 && checkedType.value.shift(); //单选
-  if (checkedType.value.length === 0) {
-    //全不选
-    proxy.$refs["multipleTableRef"].clearSelection();
-    checkStatus.value[0].indeterminate = false;
-  } else if (checkedType.value?.[0] == '搜索结果全选') {
-    nextTick(() => {
-      caseList.value.length > 0 &&
-        caseList.value.map((item) => {
-          proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-        });
-    })
-  } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-      });
-  }
-  if (checkedType.value[0] == "搜索结果全选") {
-    checkStatus.value[0].indeterminate = false;
-    queryParams.value.allQuery = true;
-  } else {
-    queryParams.value.allQuery = false;
-  }
-}
 
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
-
-  if (checkedType.value[0] != "搜索结果全选") {
-    if (selectedArr.value.length == caseList.value?.length) {
-      checkedType.value[0] = "本页选中";
-    } else {
-      checkedType.value = [];
-    }
-  }
 }
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案
@@ -567,61 +511,16 @@ function downFail(url) {
   }
   window.open(url);
 }
-
-//表格选中
-function selectTable() {
-  return new Promise((reslove, reject) => {
-    try {
-      caseList.value.map((item, index) => {
-        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-      });
-      reslove(true);
-    } catch (error) {
-      reject(error);
-    }
-  });
-}
-
-watch(selectedArr, (newval) => {
-  nextTick(() => {
-    let select = newval;
-    let pageIds = select.map((item) => item.id).filter((item => item));
-    //添加选择的数据
-    let caseTableIds = caseList.value.map(item => item.id)
-    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
-    ids.value = [...new Set([...ids.value, ...pageIds])];
-    single.value = !(ids.value?.length > 0);
-  });
-});
-
-
-watch(caseList, (newval, preval) => {
-  if (newval.length > 0) {
-    //处理禁用表格复选框时无法选中的情况
-    if (queryParams.value.allQuery) {
-      queryParams.value.allQuery = false;
-      nextTick(() => {
-        selectTable()
-          .then((res) => { })
-          .finally(() => {
-            queryParams.value.allQuery = true;
-          });
-      });
-    } else {
-      nextTick(() => {
-        caseList.value?.forEach((item, index) => {
-          if (ids.value?.includes(item.id)) {
-            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-          }
-        });
-      })
-    }
-  }
-});
 </script>
 
 <style lang="scss" scoped>
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
+}
+
+.operation-area {
+  display: flex;
+  margin-bottom: 10px;
+  justify-content: space-between;
 }
 </style>

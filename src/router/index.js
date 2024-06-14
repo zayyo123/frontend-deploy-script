@@ -201,7 +201,13 @@ export const constantRoutes = [
         path: 'caseDetails/:caseId(\\d+)',
         component: () => import('@/views/caseDetails/index'),
         name: 'CaseDetails',
-        meta: { title: '案件详情' }
+        meta: { title: '案件详情' },
+      },
+      {
+        path: 'batchNumDetails',
+        component: () => import('@/views/assets/caseApprove/page/batchNumDetails'),
+        name: 'batchNumDetails',
+        meta: { title: '委案批次号详情' }
       }
     ]
   },
