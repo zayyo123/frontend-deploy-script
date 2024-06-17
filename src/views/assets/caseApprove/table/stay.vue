@@ -298,7 +298,7 @@ function handleDownload() {
   if (!reqForm.allQuery) {
     reqForm = { ids: String(ids.value) }
   }
-  proxy.downloadforjson('/caseManage/approve/retrieval/exportStayCase', reqForm, `留案审批列表_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/approve/stayCase/exportStayCase', reqForm, `留案审批列表_${+new Date()}.xlsx`)
 }
 //tab
 function tabChange(val) {

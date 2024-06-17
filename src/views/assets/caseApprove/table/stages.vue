@@ -234,7 +234,7 @@ function handleDownload() {
   if (!reqForm.allQuery) {
     reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
   }
-  proxy.downloadforjson('/caseManage/approve/stayCase/exportStayCase', reqForm, `分期审批列表_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/approve/staging/exportStaging', reqForm, `分期审批列表_${+new Date()}.xlsx`)
 }
 //全选类型
 function checkedTypeChange(val) {
