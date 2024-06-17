@@ -14,7 +14,7 @@
             <el-table-column align="center" width="100px" prop="category" label="机构类别" />
             <el-table-column align="center" width="180px" prop="cname" label="机构名称" />
             <el-table-column align="center" width="90px" prop="clientName" label="借款人" />
-            <el-table-column align="center" width="90px" prop="examineBy" label="操作人" />
+            <el-table-column align="center" width="90px" prop="applicant" label="操作人" />
             <el-table-column align="center" width="160px" prop="applyDate" label="申请时间" />
             <el-table-column align="center" width="160px" prop="returnCaseDate" label="退案时间" />
             <el-table-column align="center" width="160px" prop="entrustingCaseDate" label="委案时间" />
