@@ -346,6 +346,8 @@ function handleDownload() {
   if (reqForm.allQuery == undefined) {
     reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
+  delete reqForm.pageNum
+  delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
     reqForm = { ids: String(selectedArr.value.map(item => item.id)) }

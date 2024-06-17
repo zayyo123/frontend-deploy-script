@@ -382,15 +382,12 @@ getList();
 
 // 导出
 function handleDownload() {
-  queryParams.value.examineState =
-    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
-  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
-  queryParams.value.canDownload =
-    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
-  queryParams.value.matchingResults =
-    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+  let reqForm = JSON.parse(JSON.stringify(queryParams.value))
+  delete reqForm.pageNum
+  delete reqForm.pageSize
+  if (!reqForm.allQuery) {
+    reqForm.ids = String(ids.value)
+  }
   proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', queryParams.value, `退案审批列表_${+new Date()}.xlsx`)
 }
 // 跳转详情
