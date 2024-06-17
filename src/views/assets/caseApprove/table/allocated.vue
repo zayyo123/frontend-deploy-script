@@ -58,14 +58,14 @@
     <div class="operation-area">
       <div class="left">
         <el-button v-if="checkPermi(['assets:caseApprove:allocatPass']) && activeTab == '2'" type="success" plain
-          :loading="loading" :disabled="single || loading" @click="handle(1)">通过</el-button>
+          :loading="loading" :disabled="selectedArr.length == 0" @click="handle(1)">通过</el-button>
         <el-button v-if="checkPermi(['assets:caseApprove:allocatNotPass']) && activeTab == '2'" type="warning" plain
-          :loading="loading" :disabled="single || loading" @click="handle(0)">不通过</el-button>
+          :loading="loading" :disabled="selectedArr.length == 0" @click="handle(0)">不通过</el-button>
         <el-button v-if="checkPermi(['assets:caseApprove:downloadDetailsBatch'])" type="primary" :loading="loading"
-          :disabled="single || loading" @click="downloadDetails()">批量下载案件明细</el-button>
+          :disabled="selectedArr.length == 0" @click="downloadDetails()">批量下载案件明细</el-button>
       </div>
       <div class="right">
-        <el-button icon="Download" :disabled="single || loading" @click="handleDownload">导出</el-button>
+        <el-button icon="Download" :disabled="selectedArr.length == 0" @click="handleDownload">导出</el-button>
       </div>
     </div>
 

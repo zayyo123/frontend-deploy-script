@@ -190,7 +190,7 @@ function getList() {
   let refstr = refArr[radioType.value];
   let req = JSON.parse(JSON.stringify(queryParams.value));
   req.examineState = String(queryParams.value.examineState)
-  req.entrustingBatchNums = String(queryParams.value.entrustingBatchNums)
+  req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
   if (req.outsourcingTeamId) {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
     req.outsourcingTeamId = String(req.outsourcingTeamId)

@@ -156,7 +156,8 @@
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" v-if="columns[14].visible" />
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+        v-if="columns[14].visible" />
       <el-table-column label="委案批次号" align="center" width="140" key="entrustingCaseBatchNum"
         prop="entrustingCaseBatchNum" v-if="columns[15].visible" />
       <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[16].visible" />
@@ -464,7 +465,7 @@ function getList() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
-  req.entrustingBatchNums = String(queryParams.value.entrustingBatchNums)
+  req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
   if (req.outsourcingTeamId) {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
     req.outsourcingTeamId = String(req.outsourcingTeamId)
