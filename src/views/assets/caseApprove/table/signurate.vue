@@ -188,10 +188,7 @@ const gradLoading = ref(false);
 function getList() {
   loading.value = true;
   checkMoreList.value.forEach((item, index) => {
-    queryParams.value[item] =
-      checkMoreName.value[index].value.length === 0
-        ? undefined
-        : checkMoreName.value[index].value.toString();
+    queryParams.value[item] = String(checkMoreName.value[index].value)
   });
   queryParams.value.approveState = activeTab.value == "all" ? undefined : activeTab.value;
   getMessageList(queryParams.value)
@@ -205,7 +202,14 @@ function getList() {
     });
 }
 getList();
-
+// 导出
+function handleDownload() {
+  checkMoreList.value.forEach((item, index) => {
+    queryParams.value[item] = String(checkMoreName.value[index].value)
+  });
+  queryParams.value.approveState = activeTab.value == "all" ? undefined : activeTab.value;
+  proxy.downloadforjson('/caseManage/time/exportTimeManage', queryParams.value, `审批列表_${+new Date()}.xlsx`)
+}
 //获取模板数据
 function getTemplate() {
   const type = 0;

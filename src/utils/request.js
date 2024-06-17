@@ -55,11 +55,11 @@ service.interceptors.response.use(res => {
       cancelButtonText: '取消',
       type: 'warning'
     }
-    ).then(() => {
+    ).finally(() => {
       store.dispatch('LogOut').then(() => {
         location.href = '/index';
       })
-    }).catch(() => { });
+    })
     return true;
     // return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
   } else if (code === 500) {
@@ -120,7 +120,7 @@ export function download(url, params, filename) {
       const resText = await data.text();
       const rspObj = JSON.parse(resText);
       const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-      if(rspObj.code != 200){
+      if (rspObj.code != 200) {
         mymessage.msgWarning(errMsg)
       }
     }
@@ -150,7 +150,7 @@ export function downloadforjson(url, data, filename) {
       const resText = await res.text();
       const rspObj = JSON.parse(resText);
       const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
-      if(rspObj.code != 200){
+      if (rspObj.code != 200) {
         mymessage.msgWarning(errMsg)
       }
     }

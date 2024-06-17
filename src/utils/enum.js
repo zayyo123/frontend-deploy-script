@@ -8,7 +8,11 @@ export const caseStatusEnum = { 0: '未分配', 1: '已分配', 2: '停催', 3: 
 export const callStatusEnum = { 0: '已接通', 1: '未接通', }
 
 // 短信发送状态
-export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送', 3: '发送中' } 
+export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送', 3: '发送中' }
 
 // 执行时间
-export const executionTimeEnum = { 0: '每天执行', 1: '周一至周五执行' } 
+export const executionTimeEnum = { 0: '每天执行', 1: '周一至周五执行' }
+
+// 分配模式
+export const allocatWayEnum = { 0: '快速分案', 1: '规则分案', 2: '共债分案', 3: '模板分案' }
+

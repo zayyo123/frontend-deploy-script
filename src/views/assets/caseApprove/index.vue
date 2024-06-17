@@ -1,256 +1,121 @@
 <template>
   <div class="app-container">
     <el-radio-group v-model="radioType" @change="radioTypeChange">
-      <el-radio-button label="0" name="0" v-hasPermi="['assets:caseApprove:replyApprove']"
-        >回款审批</el-radio-button
-      >
-      <el-radio-button
-        label="1"
-        name="1"
-        v-hasPermi="['assets:caseApprove:reduceApprove']"
-        >减免审批</el-radio-button
-      >
-      <el-radio-button label="2" name="2" v-hasPermi="['assets:caseApprove:stayApprove']"
-        >分期审批</el-radio-button
-      >
-      <el-radio-button label="3" name="3" v-hasPermi="['assets:caseApprove:keepApprove']"
-        >留案审批</el-radio-button
-      >
-      <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']"
-        >停催审批</el-radio-button
-      >
-      <el-radio-button
-        label="5"
-        name="5"
-        v-hasPermi="['assets:caseApprove:returnApprove']"
-        >退案审批</el-radio-button
-      >
-      <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']"
-        >委案审批</el-radio-button
-      >
-      <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']"
-        >资料申请审批</el-radio-button
-      >
-      <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']"
-        >签章审批</el-radio-button
-      >
+      <el-radio-button label="0" name="0" v-hasPermi="['assets:caseApprove:replyApprove']">回款审批</el-radio-button>
+      <el-radio-button label="1" name="1" v-hasPermi="['assets:caseApprove:reduceApprove']">减免审批</el-radio-button>
+      <el-radio-button label="2" name="2" v-hasPermi="['assets:caseApprove:stayApprove']">分期审批</el-radio-button>
+      <el-radio-button label="3" name="3" v-hasPermi="['assets:caseApprove:keepApprove']">留案审批</el-radio-button>
+      <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']">停催审批</el-radio-button>
+      <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
+      <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
+      <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
+      <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']">签章审批</el-radio-button>
     </el-radio-group>
 
     <!-- 回款审批 -->
     <paymentVue v-if="radioType === '0'" ref="paymentRef" />
     <!-- 委案审批 -->
-    <allocatedVue v-else-if="radioType === '6'" />
+    <allocatedVue v-else-if="radioType === '6'" ref="allocatedRef" />
     <!-- 资料申请审批 -->
     <dataRetrievalVue v-else-if="radioType === '7'" ref="dataRetrievalRef" />
     <!-- 结清证明审批 -->
-    <clearanceCertificateVue v-else-if="radioType === '8'" ref="clearanceCertificateRef"
-    />
+    <clearanceCertificateVue v-else-if="radioType === '8'" ref="clearanceCertificateRef" />
     <!-- 签章审批 -->
     <signurateVue v-else-if="radioType === '9'" ref="signurateVueRef" />
     <div v-else-if="radioType">
-      <el-form
-        class="form-content h-50 mt20"
-        :class="{ 'h-auto': showSearch }"
-        :model="queryParams"
-        ref="queryRef"
-        :inline="true"
-        label-width="82px"
-      >
+      <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
+        :inline="true" label-width="82px">
         <el-form-item label="案件ID" prop="caseId">
-          <el-input
-            v-model="queryParams.caseId"
-            onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-            oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-            placeholder="请输入案件ID"
-            clearable
-            style="width: 240px"
-            @keyup.enter="handleQuery"
-          />
+          <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+            oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+            style="width: 240px" @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="姓名" prop="clientName">
-          <el-input
-            v-model="queryParams.clientName"
-            placeholder="请输入姓名"
-            clearable
-            style="width: 240px"
-            @keyup.enter="handleQuery"
-          />
+          <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+            @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="证件号码" prop="clientIdcard">
-          <el-input
-            v-model="queryParams.clientIdcard"
-            placeholder="请输入证件号码"
-            clearable
-            style="width: 240px"
-            @keyup.enter="handleQuery"
-          />
+          <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+            @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="批次号" prop="batchNum">
-          <el-select
-            v-model="queryParams.batchNum"
-            placeholder="请输入或选择批次号"
-            clearable
-            filterable
-            :reserve-keyword="false"
-            @visible-change="BatchList"
-            :loading="selectLoading"
-            style="width: 240px"
-          >
-            <el-option
-              v-for="item in batchs"
-              :key="item.info"
-              :label="item.info"
-              :value="item.info"
-            />
+          <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable
+            :reserve-keyword="false" @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
+            <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
           </el-select>
         </el-form-item>
         <el-form-item label="资产包名称" prop="packageNameList">
-          <el-select
-            v-model="packageNameList"
-            placeholder="请输入或选择资产包名称"
-            clearable
-            filterable
-            :reserve-keyword="false"
-            multiple
-            collapse-tags
-            collapse-tags-tooltip
-            @change="changePackageName"
-            style="width: 240px"
-          >
+          <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+            multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
             <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
           </el-select>
         </el-form-item>
         <el-form-item label="申请人" prop="registrar">
-          <el-input
-            v-model="queryParams.registrar"
-            placeholder="请输入申请人"
-            clearable
-            style="width: 240px"
-            @keyup.enter="handleQuery"
-          />
+          <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+            @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="处理时间" prop="approveTime">
-          <el-date-picker
-            v-model="queryParams.approveTime"
-            style="width: 240px"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
+          <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
+            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
         </el-form-item>
         <el-form-item label="申请时间" prop="createTime">
-          <el-date-picker
-            v-model="queryParams.createTime"
-            style="width: 240px"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
+          <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD"
+            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
         </el-form-item>
         <el-form-item label="委案日期" prop="entrustingCaseDate">
-          <el-date-picker
-            v-model="queryParams.entrustingCaseDate"
-            style="width: 240px"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
+          <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
         </el-form-item>
         <el-form-item label="退案日期" prop="returnCaseDate">
-          <el-date-picker
-            v-model="queryParams.returnCaseDate"
-            style="width: 240px"
-            value-format="YYYY-MM-DD"
-            type="daterange"
-            range-separator="-"
-            start-placeholder="开始日期"
-            end-placeholder="结束日期"
-          ></el-date-picker>
+          <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+            type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
         </el-form-item>
         <el-form-item label="审批状态" prop="examineState">
-          <el-select
-            v-model="queryParams.examineState"
-            multiple
-            collapse-tags
-            collapse-tags-tooltip
-            placeholder="请输入或选择审核状态"
-            clearable
-            filterable
-            :reserve-keyword="false"
-            @visible-change="ExamineStates"
-            :loading="selectLoading"
-            style="width: 240px"
-          >
-            <el-option
-              v-for="item in ExamineOptions"
-              :key="item.info"
-              :label="item.info"
-              :value="item.info"
-            />
+          <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
+            placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
+            :loading="selectLoading" style="width: 240px">
+            <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="委案批次号" prop="entrustingBatchNums">
+          <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
+            placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" :loading="selectLoading"
+            style="width: 240px">
+            <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="机构名称" prop="outsourcingTeamId">
+          <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+            placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+            <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+              <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
+            </el-option-group>
           </el-select>
         </el-form-item>
       </el-form>
 
       <div class="text-center">
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-          >搜索</el-button
-        >
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </div>
 
       <!-- 减免审批 -->
-      <reductionVue
-        v-if="radioType === '1'"
-        :query="queryParams"
-        ref="reductionRef"
-        v-model:total="total"
-      />
+      <reductionVue v-if="radioType === '1'" :query="queryParams" ref="reductionRef" v-model:total="total" />
 
       <!-- 分期审批 -->
-      <stagesVue
-        v-else-if="radioType === '2'"
-        :query="queryParams"
-        ref="stagesRef"
-        v-model:total="total"
-      />
+      <stagesVue v-else-if="radioType === '2'" :query="queryParams" ref="stagesRef" v-model:total="total" />
 
       <!-- 留案审批 -->
-      <stayVue
-        v-else-if="radioType === '3'"
-        :query="queryParams"
-        ref="stayRef"
-        v-model:total="total"
-      />
+      <stayVue v-else-if="radioType === '3'" :query="queryParams" ref="stayRef" v-model:total="total" />
 
       <!-- 停催审批 -->
-      <stopUrgeVue
-        v-else-if="radioType === '4'"
-        :query="queryParams"
-        ref="stopUrgeRef"
-        v-model:total="total"
-      />
+      <stopUrgeVue v-else-if="radioType === '4'" :query="queryParams" ref="stopUrgeRef" v-model:total="total" />
 
       <!-- 退案审批 -->
-      <backcaseVue
-        v-else-if="radioType === '5'"
-        :query="queryParams"
-        ref="backcaseRef"
-        v-model:total="total"
-      />
+      <backcaseVue v-else-if="radioType === '5'" :query="queryParams" ref="backcaseRef" v-model:total="total" />
 
-      <pagination
-        v-show="total > 0 && (radioType !== '7' || radioType !== '8')"
-        :total="total"
-        v-model:page="queryParams.pageNum"
-        v-model:limit="queryParams.pageSize"
-        @pagination="getList"
-      />
+      <pagination v-show="total > 0 && (radioType !== '7' || radioType !== '8')" :total="total"
+        v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
   </div>
 </template>
@@ -266,8 +131,9 @@ import allocatedVue from "./table/allocated";
 import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
 import signurateVue from "./table/signurate";
+import { getTeamTree } from "@/api/team/team";
 
-import { getBatchNums } from "@/api/assets/casemanage";
+import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
@@ -288,6 +154,8 @@ provide("showSearch", showSearch);
 const selectLoading = ref(false);
 const batchs = ref([]);
 const ExamineOptions = ref([]);
+const entrusteNumOption = ref([]);
+const teamOption = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
 const total = ref(0);
@@ -315,15 +183,18 @@ const { queryParams } = toRefs(data);
 
 //获取列表
 function getList() {
-  if (["0","6", "7", "8"].includes(radioType.value)) {
+  if (["0", "6", "7", "8"].includes(radioType.value)) {
     //分案审批不执行
     return false;
   }
   let refstr = refArr[radioType.value];
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  req.examineState = queryParams.value.examineState?.length
-    ? String(queryParams.value.examineState)
-    : undefined;
+  req.examineState = String(queryParams.value.examineState)
+  req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
+  if (req.outsourcingTeamId) {
+    req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
+    req.outsourcingTeamId = String(req.outsourcingTeamId)
+  }
   proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
 }
 //检测权限
@@ -346,13 +217,13 @@ function checkPower() {
     radioType.value = "7";
   } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
     radioType.value = "8";
-  }  else if (checkPermi(["assets:caseApprove:signurate"])) {
+  } else if (checkPermi(["assets:caseApprove:signurate"])) {
     radioType.value = "9";
-  }else {
+  } else {
     radioType.value = undefined;
   }
 }
-// checkPower()
+checkPower()
 
 //获取资产包
 function getPackList() {
@@ -369,7 +240,7 @@ function changePackageName() {
 
 //radio切换
 function radioTypeChange() {
-  if (["0", "6", "7", "8","9"].includes(radioType.value)) {
+  if (["0", "6", "7", "8", "9"].includes(radioType.value)) {
     //分案审批不执行
     return false;
   }
@@ -427,6 +298,17 @@ function ExamineStates(val) {
       selectLoading.value = false;
     });
 }
+// 获取委案批次号
+getEntrustingCaseBatchNumsFunc()
+function getEntrustingCaseBatchNumsFunc() {
+  getEntrustingCaseBatchNums().then((res) => {
+    entrusteNumOption.value = res.data;
+  })
+}
+// 获取机构
+getTeamTree().then((res) => {
+  teamOption.value = res.data;
+})
 </script>
 
 <style scoped>

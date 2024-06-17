@@ -1,18 +1,20 @@
 <template>
   <div>
     <div class="handle-div mt20 mb8">
-      <el-row v-if="activeTab == 2">
-        <el-col :span="1.5">
-          <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
-            :disabled="single || single" @click="handle(1)">
-            通过
-          </el-button>
-          <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
-            :disabled="single || single" @click="handle(0)">
-            不通过
-          </el-button>
-        </el-col>
-      </el-row>
+      <div class="left" v-if="activeTab == 2">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
+          :disabled="single || single" @click="handle(1)">
+          通过
+        </el-button>
+        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
+          :disabled="single || single" @click="handle(0)">
+          不通过
+        </el-button>
+      </div>
+      <div class="right">
+        <el-button :disabled="single || loading" icon="Download"
+          v-if="checkPermi(['assets:caseApprove:reductDownload'])" @click="handleDownload()">导出</el-button>
+      </div>
     </div>
 
     <el-row>
@@ -30,10 +32,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"></el-tab-pane>
-      <el-tab-pane label="已同意" name="0"></el-tab-pane>
-      <el-tab-pane label="未同意" name="1"></el-tab-pane>
-      <el-tab-pane label="全部" name="全部"></el-tab-pane>
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -52,7 +55,7 @@
         v-if="columns[3].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[4].visible" />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[5].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[6].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[7].visible"
@@ -66,7 +69,7 @@
       </el-table-column>
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[8].visible" />
-      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="180"
+      <el-table-column label=" 委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
         prop="entrustingCaseBatchNum" v-if="columns[9].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="180"
@@ -76,23 +79,24 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" width="100" prop="returnCaseDate"
         v-if="columns[13].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[14].visible" />
-      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="90"
+      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
         v-if="columns[15].visible">
         <template #default="{ row }">
           {{ numFilter(row.remainingDue || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction" width="90"
-        v-if="columns[16].visible">
+      <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction"
+        width="120px" v-if="columns[16].visible">
         <template #default="{ row }">
           {{ numFilter(row.amountAfterDeduction || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate"
+      <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
         v-if="columns[17].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
         :formatter="approveStartChange" v-if="columns[18].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[19].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
+        v-if="columns[19].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[20].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
@@ -227,11 +231,11 @@ const columns = ref([
   { key: 2, label: `资产包名称`, visible: true },
   { key: 3, label: `转让方`, visible: true },
   { key: 4, label: `产品类型`, visible: true },
-  { key: 5, label: `姓名`, visible: true },
+  { key: 5, label: `借款人`, visible: true },
   { key: 6, label: `证件类型`, visible: true },
   { key: 7, label: `证件号码【户籍地】`, visible: true },
   { key: 8, label: `机构名称`, visible: true },
-  { key: 9, label: `委外批次号`, visible: true },
+  { key: 9, label: ` 委案批次号`, visible: true },
   { key: 10, label: `申请人`, visible: true },
   { key: 11, label: `申请时间`, visible: true },
   { key: 12, label: `委案日期`, visible: true },
@@ -304,16 +308,12 @@ function resetIds() {
 
 //气泡框展示
 function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id };
+  getProce(req).then((res) => {
+    gridData.value = res.rows;
+  }).catch(() => {
+    loading.value = false;
+  });
 }
 
 //表格行能否选择
@@ -322,15 +322,14 @@ function checkSelectable() {
 }
 
 //获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+function getList() {
+  const reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
   }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
-  reductionList(queryParams.value)
+  reductionList(reqForm)
     .then((res) => {
       caseList.value = res.rows;
       emit("update:total", res.total);
@@ -340,6 +339,21 @@ function getList(query) {
       ids.value = [];
       loading.value = false;
     });
+}
+
+// 导出
+function handleDownload() {
+  let reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery == undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  delete reqForm.pageNum
+  delete reqForm.pageSize
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  if (!reqForm.allQuery) {
+    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+  }
+  proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', reqForm, `减免审批列表_${+new Date()}.xlsx`)
 }
 
 //上一张
@@ -596,9 +610,15 @@ defineExpose({
 
 <style lang="scss" scoped>
 .handle-div {
-  position: relative;
   display: flex;
-  height: 32px;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 
 .text-flex {

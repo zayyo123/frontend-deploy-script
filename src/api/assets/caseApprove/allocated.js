@@ -51,3 +51,11 @@ export function getProce(query) {
         params: query
     })
 }
+//委案详情-列表
+export function getGntrustingDetail(query) {
+    return request({
+        url: '/caseManage/approve/allocated/entrustingBatchNumDetail',
+        method: 'get',
+        params: query
+    })
+}
