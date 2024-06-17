@@ -272,13 +272,15 @@ function getList(query) {
 
 // 导出
 function handleDownload() {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  let reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  proxy.downloadforjson('/caseManage/approve/sendBack/exportSendBack', queryParams.value, `退案审批列表_${+new Date()}.xlsx`)
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  if (!reqForm.allQuery) {
+    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+  }
+  proxy.downloadforjson('/caseManage/approve/sendBack/exportSendBack', reqForm, `退案审批列表_${+new Date()}.xlsx`)
 }
 //tab
 function tabChange(val) {

@@ -12,7 +12,8 @@
         </el-button>
       </div>
       <div class="right">
-        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:reductDownload'])" @click="handleDownload()">导出</el-button>
+        <el-button :disabled="single || loading" icon="Download"
+          v-if="checkPermi(['assets:caseApprove:reductDownload'])" @click="handleDownload()">导出</el-button>
       </div>
     </div>
 
@@ -320,14 +321,14 @@ function checkSelectable() {
 }
 
 //获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+function getList() {
+  const reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
   }
-  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
-  reductionList(queryParams.value)
+  reductionList(reqForm)
     .then((res) => {
       caseList.value = res.rows;
       emit("update:total", res.total);
@@ -341,12 +342,15 @@ function getList(query) {
 
 // 导出
 function handleDownload() {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery == undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  let reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery == undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
-  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
-  proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', queryParams.value, `减免审批列表_${+new Date()}.xlsx`)
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  if (!reqForm.allQuery) {
+    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+  }
+  proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', reqForm, `减免审批列表_${+new Date()}.xlsx`)
 }
 
 //上一张

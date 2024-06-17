@@ -8,7 +8,8 @@
           :disabled="single || loading" @click="handle(0)">不通过</el-button>
       </div>
       <div class="right">
-        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:stageDownload'])" @click="handleDownload()">导出</el-button>
+        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:stageDownload'])"
+          @click="handleDownload()">导出</el-button>
       </div>
     </div>
 
@@ -223,12 +224,15 @@ function getList(query) {
 }
 // 导出
 function handleDownload() {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  let reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
-  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
-  proxy.downloadforjson('/caseManage/approve/staging/exportStaging', queryParams.value, `分期审批列表_${+new Date()}.xlsx`)
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  if (!reqForm.allQuery) {
+    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+  }
+  proxy.downloadforjson('/caseManage/approve/staging/exportStaging', reqForm, `分期审批列表_${+new Date()}.xlsx`)
 }
 //全选类型
 function checkedTypeChange(val) {

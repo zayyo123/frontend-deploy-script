@@ -586,7 +586,6 @@ async function download() {
     //本页选中
     req.ids = ids.value;
     req.queryParam = {}
-    req.queryParam.approveState = activeTab.value == "-1" ? activeTab.value : undefined; // 只有待主管审批带tab状态
   } else {
     //搜索结果全选
     req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
@@ -596,6 +595,12 @@ async function download() {
     req.queryParam.approveState = activeTab.value == "-1" ? activeTab.value : undefined; // 只有待主管审批带tab状态
     req.queryParam.approveTime2 = req.queryParam?.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     req.queryParam.createTime2 = req.queryParam?.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+    if (req.queryParam.outsourcingTeamId) {
+      req.queryParam.outsourcingTeamId = req.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
+      req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
+    }
+    req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
+    req.queryParam.examineState = req.queryParam.examineState ? String(req.queryParam.examineState) : ''
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
   blobToOriginalData(result).then(array => {
@@ -690,7 +695,6 @@ function downSettleProve(url) {
 
 //不通过
 async function approveHandle(row) {
-  console.log(row);
   reset();
   getNotPassType()
     .then((res) => {
@@ -720,6 +724,10 @@ async function approveHandle(row) {
       form.value.ids = undefined;
       form.value.queryParam = JSON.parse(JSON.stringify(queryParams.value));
       form.value.queryParam.allQuery = allQuery.value;
+      if (req.queryParam.outsourcingTeamId) {
+        req.queryParam.outsourcingTeamId = req.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
+        req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
+      }
     }
   }
   open.value = true;
