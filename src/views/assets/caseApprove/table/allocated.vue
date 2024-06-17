@@ -229,9 +229,7 @@ const queryParams = ref({
   allQuery: false,
 });
 
-const single = ref(true);
 const activeTab = ref("2");
-const ids = ref([]);
 const selectedArr = ref([]);
 const caseList = ref([]);
 const loading = ref(false);
@@ -280,7 +278,6 @@ function getList() {
     total.value = res.total;
   }).finally(() => {
     selectedArr.value = [];
-    ids.value = [];
     loading.value = false;
   });
 }
@@ -303,8 +300,11 @@ function handleDownload() {
   if (req.examineState && req.examineState.length > 0) {
     req.examineState = String(req.examineState);
   }
-  const reqForm = proxy.addFieldsRange(req, rangFields)
-  proxy.downloadforjson('/caseManage/approve/retrieval/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
+  let reqForm = proxy.addFieldsRange(req, rangFields)
+  if (!reqForm.allQuery) {
+    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+  }
+  proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
 }
 
 //获取批次号
@@ -343,7 +343,6 @@ function sortChange({ prop, order }) {
 //tab
 function tabChange(val) {
   selectedArr.value = [];
-  ids.value = [];
   nextTick(() => {
     handleQuery();
   });
@@ -361,7 +360,6 @@ function showPopover(row) {
 
 //搜索
 function handleQuery() {
-  ids.value = [];
   selectedArr.value = []
   queryParams.value.pageNum = 1;
   getList();
@@ -382,14 +380,13 @@ function resetQuery() {
     caseQuantity1: undefined,
     caseQuantity2: undefined,
   };
-  ids.value = [];
   selectedArr.value = []
   handleQuery();
 }
 
 // 下载明细
 function downloadDetails(row) {
-  const downloadIds = row ? [row.id] : ids.value;
+  const downloadIds = row ? [row.id] : selectedArr.value.map(item => item.id);
   let req = null;
   if (queryParams.value.allQuery) {
     req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
@@ -429,7 +426,7 @@ function handle(type, row) {
       req.ids = [row.id];
     } else {
       if (!queryParams.value.allQuery) {
-        req.ids = ids.value;
+        req.ids = selectedArr.value.map(item => item.id);
       } else {
         req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
         req.queryParam.pageNum = undefined;
