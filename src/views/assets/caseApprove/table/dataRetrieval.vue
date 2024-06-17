@@ -382,7 +382,7 @@ getList();
 
 // 导出
 function handleDownload() {
-  let reqForm = JSON.parse(JSON.stringify(queryParams.value))
+  let reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(req, rangFields)))
   delete reqForm.pageNum
   delete reqForm.pageSize
   if (!reqForm.allQuery) {
