@@ -67,7 +67,7 @@
       <el-table-column label=" 委案批次号" align="center" key="entrustingCaseBatchNum" width="170"
         prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160px"
         v-if="columns[9].visible" />
       <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[10].visible" />
@@ -84,7 +84,7 @@
       </el-table-column>
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
         :formatter="approveStartChange" v-if="columns[15].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
         v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
         v-if="columns[17].visible">

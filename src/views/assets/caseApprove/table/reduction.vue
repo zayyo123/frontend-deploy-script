@@ -79,23 +79,24 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" width="100" prop="returnCaseDate"
         v-if="columns[13].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[14].visible" />
-      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="90"
+      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
         v-if="columns[15].visible">
         <template #default="{ row }">
           {{ numFilter(row.remainingDue || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction" width="90"
-        v-if="columns[16].visible">
+      <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction"
+        width="120px" v-if="columns[16].visible">
         <template #default="{ row }">
           {{ numFilter(row.amountAfterDeduction || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate"
+      <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
         v-if="columns[17].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
         :formatter="approveStartChange" v-if="columns[18].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[19].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
+        v-if="columns[19].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[20].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">

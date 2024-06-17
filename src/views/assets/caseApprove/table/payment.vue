@@ -145,7 +145,7 @@
       <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[6].visible" />
       <el-table-column label="交易时间" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
         width="110" v-if="columns[7].visible" />
-      <el-table-column label="转账人借款人" align="center" key="transferorName" prop="transferorName" width="100"
+      <el-table-column label="转账人借款人" align="center" key="transferorName" prop="transferorName" width="120"
         v-if="columns[8].visible" />
       <el-table-column label="转账人账号" align="center" key="accountNumber" prop="accountNumber" width="100"
         v-if="columns[9].visible" />
@@ -158,10 +158,10 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[14].visible" />
-      <el-table-column label="委案批次号" align="center" width="140" key="entrustingCaseBatchNum"
+      <el-table-column label="委案批次号" align="center" width="160" key="entrustingCaseBatchNum"
         prop="entrustingCaseBatchNum" v-if="columns[15].visible" />
       <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[16].visible" />
-      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="100"
+      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[17].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[18].visible" />
@@ -169,7 +169,8 @@
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
           :formatter="approveStartChange" v-if="columns[19].visible" />
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[20].visible" />
-        <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[21].visible" />
+        <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
+          v-if="columns[21].visible" />
         <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
           v-if="columns[22].visible">
           <template #default="{ row, $index }">
@@ -617,6 +618,8 @@ async function download() {
 async function getListCount() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.allQuery = allQuery.value;
+  req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
+  req.outsourcingTeamId = req.outsourcingTeamId ? String(req.outsourcingTeamId.map(item => item.split(':')[1])) : ''
   if (!allQuery.value) {
     req.ids = ids.value;
   }
