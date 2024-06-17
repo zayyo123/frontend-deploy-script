@@ -116,8 +116,8 @@
       </el-table-column>
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
         row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[6].visible" />
-      <el-table-column label="回款目标金额" align="center" key="targetBackMoney" prop="targetBackMoney" width="110" :formatter="(row) =>
-        row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'" v-if="columns[7].visible" />
+      <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110" :formatter="(row) =>
+        row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'" v-if="columns[7].visible" />
       <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[9].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
@@ -295,7 +295,16 @@ function toEntrustingBatchNum(row) {
 
 // 导出
 function handleDownload() {
-
+  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = JSON.parse(JSON.stringify(queryParams.value));
+  if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
+    req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+  }
+  if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
+    req.examineState = String(queryParams.value.examineState);
+  }
+  const reqForm = proxy.addFieldsRange(req, rangFields)
+  proxy.downloadforjson('/caseManage/approve/retrieval/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
 }
 
 //获取批次号
@@ -535,6 +544,13 @@ function downFail(url) {
 .operation-area {
   display: flex;
   margin-bottom: 10px;
-  justify-content: space-between;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 </style>

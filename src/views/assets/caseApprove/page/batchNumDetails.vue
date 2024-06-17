@@ -6,16 +6,16 @@
         </div>
         <el-table v-loading="loading" :data="dataList">
             <el-table-column align="center" width="100px" prop="caseId" label="案件ID" />
-            <el-table-column align="center" width="120px" prop="households" label="剩余本金" />
-            <el-table-column align="center" width="120px" prop="residualDebt" label="剩余债权金额" />
-            <el-table-column align="center" width="90px" prop="overDueDay" label="逾期天数" />
+            <el-table-column align="center" width="120px" prop="residualPrincipal" label="剩余本金" />
+            <el-table-column align="center" width="120px" prop="remainingDue" label="剩余债权金额" />
+            <el-table-column align="center" width="90px" prop="overdueDays" label="逾期天数" />
             <el-table-column align="center" width="100px" prop="allocationWay" label="分案模式" />
-            <el-table-column align="center" width="180px" prop="entrustingCaseBatchNum" label="委案批次号" />
+            <el-table-column align="center" width="180px" prop="entrustingBatchNum" label="委案批次号" />
             <el-table-column align="center" width="100px" prop="category" label="机构类别" />
-            <el-table-column align="center" width="180px" prop="teamName" label="机构名称" />
+            <el-table-column align="center" width="180px" prop="cname" label="机构名称" />
             <el-table-column align="center" width="90px" prop="clientName" label="借款人" />
-            <el-table-column align="center" width="90px" prop="applicant" label="操作人" />
-            <el-table-column align="center" width="160px" prop="createTime" label="申请时间" />
+            <el-table-column align="center" width="90px" prop="examineBy" label="操作人" />
+            <el-table-column align="center" width="160px" prop="applyDate" label="申请时间" />
             <el-table-column align="center" width="160px" prop="returnCaseDate" label="退案时间" />
             <el-table-column align="center" width="160px" prop="entrustingCaseDate" label="委案时间" />
             <el-table-column align="center" width="160px" prop="approveTime" label="处理时间" />
@@ -25,6 +25,8 @@
     </div>
 </template>
 <script setup>
+import { getGntrustingDetail } from '@/api/assets/caseApprove/allocated';
+const { proxy } = getCurrentInstance();
 const route = useRoute()
 const router = useRouter()
 const total = ref(0)
@@ -33,15 +35,21 @@ const dataList = ref([])
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
+    entrustingBatchNum: route.query.entrustingBatchNum
 })
 getList()
 function getList() {
+    loading.value = true
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    getGntrustingDetail(reqForm).then(res => {
+        dataList.value = res.rows
+        total.value = res.total
+    }).finally(() => loading.value = false)
 }
 
 // 导出
 function handleDownload() {
-
+    proxy.downloadforjson('/caseManage/approve/allocated/exportEntrustingBatchNumDetail', {}, `委案批次号详情列表_${+new Date()}.xlsx`)
 }
 
 // 返回

@@ -77,18 +77,18 @@
             <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
           </el-select>
         </el-form-item>
-        <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
-          <el-select v-model="queryParams.entrustingCaseBatchNum" multiple collapse-tags collapse-tags-tooltip
+        <el-form-item label="委案批次号" prop="entrustingBatchNums">
+          <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
             placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" :loading="selectLoading"
             style="width: 240px">
             <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
           </el-select>
         </el-form-item>
-        <el-form-item label="机构名称" prop="teamName">
-          <el-select v-model="queryParams.teamName" multiple collapse-tags collapse-tags-tooltip placeholder="请选择机构名称"
-            clearable filterable :reserve-keyword="false" style="width: 240px">
+        <el-form-item label="机构名称" prop="outsourcingTeamId">
+          <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+            placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
             <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
-              <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.label" />
+              <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
             </el-option-group>
           </el-select>
         </el-form-item>
@@ -189,9 +189,12 @@ function getList() {
   }
   let refstr = refArr[radioType.value];
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  req.examineState = queryParams.value.examineState?.length
-    ? String(queryParams.value.examineState)
-    : undefined;
+  req.examineState = String(queryParams.value.examineState)
+  req.entrustingBatchNums = String(queryParams.value.entrustingBatchNums)
+  if (req.outsourcingTeamId) {
+    req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
+    req.outsourcingTeamId = String(req.outsourcingTeamId)
+  }
   proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
 }
 //检测权限

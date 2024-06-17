@@ -59,18 +59,18 @@
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
-        <el-select v-model="queryParams.entrustingCaseBatchNum" multiple collapse-tags collapse-tags-tooltip
+      <el-form-item label="委案批次号" prop="entrustingBatchNums">
+        <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" :loading="selectLoading"
           style="width: 240px">
           <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="机构名称" prop="teamName">
-        <el-select v-model="queryParams.teamName" multiple collapse-tags collapse-tags-tooltip placeholder="请选择机构名称"
-          clearable filterable :reserve-keyword="false" style="width: 240px">
+      <el-form-item label="机构名称" prop="outsourcingTeamId">
+        <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
           <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
-            <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.label" />
+            <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
           </el-option-group>
         </el-select>
       </el-form-item>
@@ -156,7 +156,7 @@
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
         v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
-      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" v-if="columns[14].visible" />
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" v-if="columns[14].visible" />
       <el-table-column label="委案批次号" align="center" width="140" key="entrustingCaseBatchNum"
         prop="entrustingCaseBatchNum" v-if="columns[15].visible" />
       <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[16].visible" />
@@ -464,16 +464,20 @@ function getList() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
-  repaymentList(req)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    }).finally(() => {
-      selectedArr.value = [];
-      ids.value = [];
-      loading.value = false;
-    });
+  req.entrustingBatchNums = String(queryParams.value.entrustingBatchNums)
+  if (req.outsourcingTeamId) {
+    req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
+    req.outsourcingTeamId = String(req.outsourcingTeamId)
+  }
+  repaymentList(req).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+    loading.value = false;
+  }).finally(() => {
+    selectedArr.value = [];
+    ids.value = [];
+    loading.value = false;
+  });
 }
 getList();
 

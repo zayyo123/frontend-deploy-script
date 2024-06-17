@@ -1,18 +1,19 @@
 <template>
   <div>
     <div class="handle-div mt20 mb8">
-      <el-row v-if="activeTab == 2">
-        <el-col :span="1.5">
-          <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
-            :disabled="single || single" @click="handle(1)">
-            通过
-          </el-button>
-          <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
-            :disabled="single || single" @click="handle(0)">
-            不通过
-          </el-button>
-        </el-col>
-      </el-row>
+      <div class="left" v-if="activeTab == 2">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
+          :disabled="single || single" @click="handle(1)">
+          通过
+        </el-button>
+        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
+          :disabled="single || single" @click="handle(0)">
+          不通过
+        </el-button>
+      </div>
+      <div class="right">
+        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:reductDownload'])" @click="handleDownload()">导出</el-button>
+      </div>
     </div>
 
     <el-row>
@@ -30,11 +31,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"/>
-      <el-tab-pane label="已同意" name="0"/>
-      <el-tab-pane label="未同意" name="1"/>
-      <el-tab-pane label="已退案关闭" name="4"/>
-      <el-tab-pane label="全部" name="全部"/>
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -305,16 +306,12 @@ function resetIds() {
 
 //气泡框展示
 function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id };
+  getProce(req).then((res) => {
+    gridData.value = res.rows;
+  }).catch(() => {
+    loading.value = false;
+  });
 }
 
 //表格行能否选择
@@ -328,8 +325,7 @@ function getList(query) {
   if (queryParams.value.allQuery === undefined) {
     queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
   }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
   reductionList(queryParams.value)
     .then((res) => {
@@ -341,6 +337,16 @@ function getList(query) {
       ids.value = [];
       loading.value = false;
     });
+}
+
+// 导出
+function handleDownload() {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery == undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', queryParams.value, `减免审批列表_${+new Date()}.xlsx`)
 }
 
 //上一张
@@ -597,9 +603,15 @@ defineExpose({
 
 <style lang="scss" scoped>
 .handle-div {
-  position: relative;
   display: flex;
-  height: 32px;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 
 .text-flex {

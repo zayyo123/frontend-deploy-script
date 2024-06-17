@@ -71,13 +71,16 @@
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-
-    <el-row class="mb8" :gutter="10" v-if="activeTab == '2'">
-      <el-col :span="1.5">
+    <div class="handle-div">
+      <div class="left">
         <el-button type="warning" v-if="checkPermi(['assets:caseApprove:dataNotPass'])" plain
           :disabled="single || loading" @click="handle(0)">不通过</el-button>
-      </el-col>
-    </el-row>
+      </div>
+      <div class="right">
+        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:dataDownload'])"
+          @click="handleDownload()">导出</el-button>
+      </div>
+    </div>
 
     <el-row class="mb8">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="caseList?.length === 0">
@@ -144,8 +147,8 @@
         v-if="columns[5].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[6].visible" />
-      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum" width="90"
-        show-overflow-tooltip v-if="columns[7].visible" />
+      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
+        width="90" show-overflow-tooltip v-if="columns[7].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
         show-overflow-tooltip v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
@@ -377,6 +380,19 @@ function getList() {
 }
 getList();
 
+// 导出
+function handleDownload() {
+  queryParams.value.examineState =
+    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
+  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
+  queryParams.value.canDownload =
+    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
+  queryParams.value.matchingResults =
+    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', queryParams.value, `退案审批列表_${+new Date()}.xlsx`)
+}
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
@@ -755,9 +771,15 @@ watch([selectedArr, checkedType], (newval) => {
 }
 
 .handle-div {
-  position: relative;
   display: flex;
-  height: 32px;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 
 .text-flex {

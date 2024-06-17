@@ -1,14 +1,15 @@
 <template>
   <div>
     <div class="handle-div mt20 mb8">
-      <el-row v-if="activeTab == 2">
-        <el-col :span="1.5">
-          <el-button v-if="checkPermi(['assets:caseApprove:stagePass'])" type="success" plain
-            :disabled="single || loading" @click="handle(1)">通过</el-button>
-          <el-button v-if="checkPermi(['assets:caseApprove:stageNotpass'])" type="warning" plain
-            :disabled="single || loading" @click="handle(0)">不通过</el-button>
-        </el-col>
-      </el-row>
+      <div class="left" v-if="activeTab == 2">
+        <el-button v-if="checkPermi(['assets:caseApprove:stagePass'])" type="success" plain
+          :disabled="single || loading" @click="handle(1)">通过</el-button>
+        <el-button v-if="checkPermi(['assets:caseApprove:stageNotpass'])" type="warning" plain
+          :disabled="single || loading" @click="handle(0)">不通过</el-button>
+      </div>
+      <div class="right">
+        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:stageDownload'])" @click="handleDownload()">导出</el-button>
+      </div>
     </div>
 
     <el-row>
@@ -26,11 +27,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"/>
-      <el-tab-pane label="已同意" name="0"/>
-      <el-tab-pane label="未同意" name="1"/>
-      <el-tab-pane label="已退案关闭" name="4"/>
-      <el-tab-pane label="全部" name="全部"/>
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -202,6 +203,33 @@ const columns = ref([
   { key: 19, label: `资产包名称`, visible: true },
 ]);
 
+//获取列表
+function getList(query) {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  loading.value = true;
+  stagingList(queryParams.value)
+    .then((res) => {
+      caseList.value = res.rows;
+      emit("update:total", res.total);
+    }).finally(() => {
+      selectedArr.value = [];
+      ids.value = [];
+      loading.value = false;
+    });
+}
+// 导出
+function handleDownload() {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+  proxy.downloadforjson('/caseManage/approve/staging/exportStaging', queryParams.value, `分期审批列表_${+new Date()}.xlsx`)
+}
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -256,36 +284,12 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //不通过取消
 function listCancel() {
   getList(queryParams.value)
-}
-
-//获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
-  }
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  loading.value = true;
-  stagingList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-    }).finally(() => {
-      selectedArr.value = [];
-      ids.value = [];
-      loading.value = false;
-    });
 }
 
 //tab
@@ -299,27 +303,17 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id };
+  getProce(req).then((res) => {
+    gridData.value = res.rows;
+  }).catch(() => {
+    loading.value = false;
+  });
 }
-
-
 
 //审核操作
 function handle(type, row) {
-  let req = {
-    queryParam: {
-      allQuery: false,
-    },
-  };
+  let req = { queryParam: { allQuery: false, } };
   if (row) {
     //操作栏
     req.ids = [row.id];
@@ -479,9 +473,15 @@ defineExpose({
 
 <style lang="scss" scoped>
 .handle-div {
-  position: relative;
   display: flex;
-  height: 32px;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 
 .text-flex {

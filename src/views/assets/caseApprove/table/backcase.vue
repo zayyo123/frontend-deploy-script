@@ -1,14 +1,16 @@
 <template>
   <div>
     <div class="handle-div mt20 mb8">
-      <el-row v-if="activeTab == 2">
-        <el-col :span="1.5">
-          <el-button v-if="checkPermi(['assets:caseApprove:backPass'])" type="success" plain
-            :disabled="single || loading" @click="handle(1)">通过</el-button>
-          <el-button v-if="checkPermi(['assets:caseApprove:backNotpass'])" type="warning" plain
-            :disabled="single || loading" @click="handle(0)">不通过</el-button>
-        </el-col>
-      </el-row>
+      <div class="left" v-if="activeTab == 2">
+        <el-button v-if="checkPermi(['assets:caseApprove:backPass'])" type="success" plain :disabled="single || loading"
+          @click="handle(1)">通过</el-button>
+        <el-button v-if="checkPermi(['assets:caseApprove:backNotpass'])" type="warning" plain
+          :disabled="single || loading" @click="handle(0)">不通过</el-button>
+      </div>
+      <div class="right">
+        <el-button :disabled="single || loading" v-if="checkPermi(['assets:caseApprove:backDownload'])" icon="Download"
+          @click="handleDownload()">导出</el-button>
+      </div>
     </div>
 
     <el-row>
@@ -26,11 +28,11 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2"/>
-      <el-tab-pane label="已同意" name="0"/>
-      <el-tab-pane label="未同意" name="1"/>
-      <el-tab-pane label="已退案关闭" name="4"/>
-      <el-tab-pane label="全部" name="全部"/>
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
@@ -252,7 +254,7 @@ function checkSelectable() {
 function getList(query) {
   queryParams.value = JSON.parse(JSON.stringify(query));
   if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
   }
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
@@ -268,6 +270,16 @@ function getList(query) {
     });
 }
 
+// 导出
+function handleDownload() {
+  queryParams.value = JSON.parse(JSON.stringify(query));
+  if (queryParams.value.allQuery === undefined) {
+    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  queryParams.value.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  proxy.downloadforjson('/caseManage/approve/sendBack/exportSendBack', queryParams.value, `退案审批列表_${+new Date()}.xlsx`)
+}
 //tab
 function tabChange(val) {
   selectedArr.value = [];
@@ -471,9 +483,15 @@ defineExpose({
 
 <style lang="scss" scoped>
 .handle-div {
-  position: relative;
   display: flex;
-  height: 32px;
+
+  div {
+    flex: 1;
+  }
+
+  .right {
+    text-align: right;
+  }
 }
 
 .text-flex {
