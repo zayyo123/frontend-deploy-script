@@ -600,7 +600,6 @@ async function download() {
       req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
     }
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
-    req.queryParam.examineState = req.queryParam.examineState ? String(req.queryParam.examineState) : ''
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
   blobToOriginalData(result).then(array => {
