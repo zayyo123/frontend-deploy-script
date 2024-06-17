@@ -9,7 +9,8 @@
             <el-table-column align="center" width="120px" prop="residualPrincipal" label="剩余本金" />
             <el-table-column align="center" width="120px" prop="remainingDue" label="剩余债权金额" />
             <el-table-column align="center" width="90px" prop="overdueDays" label="逾期天数" />
-            <el-table-column align="center" width="100px" prop="allocationWay" label="分案模式" />
+            <el-table-column align="center" width="100px" prop="allocationWay" label="分案模式"
+                :formatter="row => allocatWayEnum[row.allocationWay]" />
             <el-table-column align="center" width="180px" prop="entrustingBatchNum" label="委案批次号" />
             <el-table-column align="center" width="100px" prop="category" label="机构类别" />
             <el-table-column align="center" width="180px" prop="cname" label="机构名称" />
@@ -26,6 +27,8 @@
 </template>
 <script setup>
 import { getGntrustingDetail } from '@/api/assets/caseApprove/allocated';
+import { allocatWayEnum } from '@/utils/enum';
+
 const { proxy } = getCurrentInstance();
 const route = useRoute()
 const router = useRouter()
