@@ -52,7 +52,8 @@ function getList() {
 
 // 导出
 function handleDownload() {
-    proxy.downloadforjson('/caseManage/approve/allocated/exportEntrustingBatchNumDetail', {}, `委案批次号详情列表_${+new Date()}.xlsx`)
+    const reqForm = { entrustingCaseBatchNum: route.query.entrustingBatchNum }
+    proxy.downloadforjson('/caseManage/approve/allocated/exportEntrustingBatchNumDetail', reqForm, `委案批次号详情列表_${+new Date()}.xlsx`)
 }
 
 // 返回
