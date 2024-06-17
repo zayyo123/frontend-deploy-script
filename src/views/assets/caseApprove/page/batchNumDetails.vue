@@ -35,7 +35,7 @@ const dataList = ref([])
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
-    entrustingBatchNum: route.query.entrustingBatchNum
+    entrustingCaseBatchNum: route.query.entrustingBatchNum
 })
 getList()
 function getList() {
