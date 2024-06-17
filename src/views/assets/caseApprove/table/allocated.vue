@@ -297,11 +297,11 @@ function toEntrustingBatchNum(row) {
 function handleDownload() {
   queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
+    req.entrustingBatchNum = String(req.entrustingBatchNum);
   }
-  if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
-    req.examineState = String(queryParams.value.examineState);
+  if (req.examineState && req.examineState.length > 0) {
+    req.examineState = String(req.examineState);
   }
   const reqForm = proxy.addFieldsRange(req, rangFields)
   proxy.downloadforjson('/caseManage/approve/retrieval/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
