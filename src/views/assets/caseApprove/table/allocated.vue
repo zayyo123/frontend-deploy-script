@@ -303,7 +303,7 @@ function handleDownload() {
   }
   let reqForm = proxy.addFieldsRange(req, rangFields)
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+    reqForm = { ids: selectedArr.value.map(item => item.id) }
   }
   proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
 }
