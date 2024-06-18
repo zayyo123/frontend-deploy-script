@@ -388,7 +388,7 @@ function resetQuery() {
 // 下载明细
 function downloadDetails(row) {
   const downloadIds = row ? [row.id] : selectedArr.value.map(item => item.id);
-  let req = null;
+  let req = { ids: downloadIds };
   if (queryParams.value.allQuery) {
     req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
     if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
@@ -397,9 +397,6 @@ function downloadDetails(row) {
     if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
       req.examineState = String(queryParams.value.examineState);
     }
-  }
-  if (row) {
-    req = { ids: downloadIds };
   }
   const date = new Date();
   const year = date.getFullYear();
