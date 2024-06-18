@@ -386,7 +386,7 @@ function handleDownload() {
   delete reqForm.pageNum
   delete reqForm.pageSize
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(ids.value) }
+    reqForm = { ids: ids.value }
   }
   proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', reqForm, `退案审批列表_${+new Date()}.xlsx`)
 }
