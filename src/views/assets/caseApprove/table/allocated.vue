@@ -210,6 +210,7 @@ import {
   getEntrustingCaseBatchNums,
   getProce,
 } from "@/api/assets/caseApprove/allocated";
+import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 
 import { checkPermi } from "@/utils/permission";
@@ -236,6 +237,7 @@ const queryParams = ref({
   allQuery: false,
 });
 
+const teamOption = ref([]);
 const activeTab = ref("2");
 const selectedArr = ref([]);
 const caseList = ref([]);
@@ -464,6 +466,10 @@ function handle(type, row) {
     }
   }
 }
+// 获取机构
+getTeamTree().then((res) => {
+  teamOption.value = res.data;
+})
 
 //提交审核不通过
 function notPass() {
