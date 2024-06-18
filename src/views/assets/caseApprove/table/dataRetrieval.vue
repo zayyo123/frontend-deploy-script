@@ -382,9 +382,18 @@ getList();
 
 // 导出
 function handleDownload() {
-  let reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
-  delete reqForm.pageNum
-  delete reqForm.pageSize
+  let reqForm = {}
+  reqForm.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+  reqForm.queryParam.pageNum = undefined;
+  reqForm.queryParam.pageSize = undefined;
+  reqForm.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum?.length
+    ? String(queryParams.value.entrustingBatchNum)
+    : undefined;
+  reqForm.queryParam.examineState = queryParams.value.examineState?.length
+    ? String(queryParams.value.examineState)
+    : undefined;
+  reqForm.queryParam = proxy.addFieldsRange(reqForm.queryParam, rangFields);
+  reqForm.queryParam.cnameArr = reqForm?.cnameArr?.length > 0 ? reqForm.cnameArr?.split(",") : undefined
   if (!reqForm.allQuery) {
     reqForm = { ids: ids.value }
   }
