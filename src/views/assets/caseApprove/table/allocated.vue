@@ -40,13 +40,15 @@
       <el-form-item label="案件量" style="width: 336px">
         <el-row>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity1" clearable />
+            <el-input v-model="queryParams.caseQuantity1" onkeyup="value=value.replace(/[^\d]/g, '')"
+              oninput="value=value.replace(/[^\d]/g, '')" clearable />
           </el-col>
           <el-col :span="2" class="text-center">
             <span>-</span>
           </el-col>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity2" clearable />
+            <el-input v-model="queryParams.caseQuantity2" onkeyup="value=value.replace(/[^\d]/g, '')"
+              oninput="value=value.replace(/[^\d]/g, '')" clearable />
           </el-col>
         </el-row>
       </el-form-item>
