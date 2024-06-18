@@ -11,9 +11,23 @@
       >
         <el-row>
           <el-col :span="24">
+            <el-form-item label="一级分类" prop="teamLevelType">
+              <el-radio-group v-model="form.teamLevelType" @change="changeCategory">
+                <el-radio
+                  v-for="item in categoryOptions"
+                  :key="item.teamType"
+                  :label="item.teamType"
+                  >{{ item.teamType }}</el-radio
+                >
+              </el-radio-group>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="机构类别" prop="category">
               <el-radio-group v-model="form.category">
-                <el-radio v-for="item in categoryOptions" :key="item" :label="item">{{ item }}</el-radio>
+                <el-radio v-for="item in lawyerOptions" :key="item" :label="item">{{
+                  item
+                }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -34,7 +48,12 @@
                 size="default"
                 style="width: 220px"
               >
-                <el-option v-for="(item,index) in teamTypeList" :key="index" :label="item.info" :value="item.code"></el-option>
+                <el-option
+                  v-for="(item, index) in teamTypeList"
+                  :key="index"
+                  :label="item.info"
+                  :value="item.code"
+                ></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -192,7 +211,7 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
-import { verification, selectDictData ,OrganizationType} from "@/api/team/team";
+import { verification, selectDictData, OrganizationType } from "@/api/team/team";
 const { proxy } = getCurrentInstance();
 
 // 座机验证
@@ -246,14 +265,16 @@ const validateAccount = (rule, value, callback) => {
 };
 
 const categoryOptions = ref([]); //团队类型
+const lawyerOptions = ref([]);
 
 const data = reactive({
   form: {
-    cooperation:"0",
-    teamType:undefined
+    cooperation: "0",
+    teamType: undefined,
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
+    teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "change" }],
     cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
@@ -262,12 +283,14 @@ const data = reactive({
     email: [{ required: true, validator: validateEmail, trigger: "blur" }],
     cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
-    commissionRatio:[{ required: false, message: "请填入佣金比", trigger: "blur" },
+    commissionRatio: [
+      { required: false, message: "请填入佣金比", trigger: "blur" },
       {
         pattern: /[?!^0-9]/g,
         message: "请输入数字",
         trigger: "blur",
-      }],
+      },
+    ],
     // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }]
   },
 });
@@ -284,9 +307,9 @@ const teamTypeList = ref([]);
 let files = inject("files");
 
 //团队类别下拉
-selectDictData().then(res => {
-  categoryOptions.value = res.data
-})
+selectDictData().then((res) => {
+  categoryOptions.value = res.data;
+});
 
 //上传文件
 function submitFile() {
@@ -312,10 +335,10 @@ function handleEditChange(file, fileList) {
 }
 
 //获取机构类别
-function getTeamType(){
-  OrganizationType().then((res) =>{
+function getTeamType() {
+  OrganizationType().then((res) => {
     teamTypeList.value = res.data;
-  })
+  });
 }
 getTeamType();
 
@@ -368,6 +391,18 @@ function saveTeamInfo() {
     });
   });
 }
+
+// 处理机构
+const changeCategory = (value) => {
+  if (value) {
+    const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
+    lawyerArr.forEach((item) => {
+      lawyerOptions.value = item.categoryList;
+    });
+  } else {
+    lawyerOptions.value = [];
+  }
+};
 
 defineExpose({
   //暴露组件方法
