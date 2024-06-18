@@ -397,7 +397,7 @@ function handleDownload() {
   if (!reqForm.allQuery) {
     reqForm = { ids: ids.value }
   }
-  proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', reqForm, `退案审批列表_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', reqForm, `资料申请审批列表_${+new Date()}.xlsx`)
 }
 // 跳转详情
 function toDetails(row) {
