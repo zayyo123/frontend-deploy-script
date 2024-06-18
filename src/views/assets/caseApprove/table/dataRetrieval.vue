@@ -358,16 +358,12 @@ const passLoading = ref(false)
 //获取列表数据
 function getList() {
   loading.value = true;
-  queryParams.value.examineState =
-    examineStateStr.value == "全部" ? undefined : examineStateStr.value;
-  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
-  queryParams.value.canDownload =
-    canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
-  queryParams.value.matchingResults =
-    matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
+  req.examineState = examineStateStr.value == "全部" ? undefined : examineStateStr.value;
+  req.cnameArr = outsourcingTeamNameList.value.toString();
+  req.canDownload = canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
+  req.matchingResults = matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
+  req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   dataRetrievalList(proxy.addFieldsRange(req, rangFields))
     .then((res) => {
       caseList.value = res.rows;
@@ -523,14 +519,32 @@ function handleQuery() {
 //重置
 function resetQuery() {
   proxy.resetForm("queryRef");
-  queryParams.value.pageNum = 1;
-  queryParams.value.pageSize = 10;
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
+    caseId: undefined,
+    clientName: undefined,
+    registrar: undefined,
+    cnameArr: undefined,
+    clientIdcard: undefined,
+    createTime: [],
+    approveTime: [],
+    approveState: undefined,
+    matchingResults: undefined,
+    canDownload: undefined,
+    entrustingCaseBatchNum: undefined,
+    examineState: undefined,
+    packageNameList: undefined,
+    allQuery: false,
+  }
   packageNameList.value = []
-  handleQuery();
   outsourcingTeamNameList.value = [];
   examineStateStr.value = undefined;
   canDownloadStr.value = undefined;
   matchingResultsStr.value = undefined;
+  nextTick(() => {
+    handleQuery();
+  })
 }
 
 //审核操作

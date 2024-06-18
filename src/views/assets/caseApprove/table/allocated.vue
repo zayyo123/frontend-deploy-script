@@ -13,9 +13,13 @@
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="机构名称" prop="cname">
-        <el-input v-model="queryParams.cname" clearable @keyup.enter="handleQuery" placeholder="请输入机构名称"
-          style="width: 240px" />
+      <el-form-item label="机构名称" prop="outsourcingTeamId">
+        <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
+          </el-option-group>
+        </el-select>
       </el-form-item>
       <el-form-item label="委托总金额" style="width: 336px">
         <el-row>
@@ -269,11 +273,14 @@ function getList() {
   loading.value = true;
   queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
+    req.entrustingBatchNum = String(req.entrustingBatchNum);
   }
-  if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
-    req.examineState = String(queryParams.value.examineState);
+  if (req.examineState && req.examineState.length > 0) {
+    req.examineState = String(req.examineState);
+  }
+  if (req.outsourcingTeamId && req.outsourcingTeamId.length > 0) {
+    req.outsourcingTeamId = String(req.outsourcingTeamId);
   }
   const reqForm = proxy.addFieldsRange(req, rangFields)
   allocatedList(reqForm).then((res) => {
