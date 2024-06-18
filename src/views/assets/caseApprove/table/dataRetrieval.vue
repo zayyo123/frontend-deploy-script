@@ -442,7 +442,7 @@ function approveStartChange(row) {
   if (row.approveStart === null) {
     return "待处理";
   }
-  return ["已同意", "未同意"][row.approveStart];
+  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
 }
 
 //获取审核状态下拉
