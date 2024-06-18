@@ -208,6 +208,7 @@ import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 
 import { checkPermi } from "@/utils/permission";
 const router = useRouter()
+const route = useRoute()
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
 const showSearch = inject("showSearch");
@@ -286,7 +287,7 @@ getList();
 // 跳转委案详情
 function toEntrustingBatchNum(row) {
   const path = `/assets/caseManage-details/batchNumDetails`
-  const query = { entrustingBatchNum: row.entrustingBatchNum }
+  const query = { entrustingBatchNum: row.entrustingBatchNum, path: route.path }
   router.push({ path, query })
 }
 
