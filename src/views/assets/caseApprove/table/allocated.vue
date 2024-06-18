@@ -281,8 +281,9 @@ function getList() {
   if (req.examineState && req.examineState.length > 0) {
     req.examineState = String(req.examineState);
   }
-  if (req.outsourcingTeamId && req.outsourcingTeamId.length > 0) {
-    req.outsourcingTeamId = String(req.outsourcingTeamId);
+  if (req.outsourcingTeamId) {
+    req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
+    req.outsourcingTeamId = String(req.outsourcingTeamId)
   }
   const reqForm = proxy.addFieldsRange(req, rangFields)
   allocatedList(reqForm).then((res) => {
