@@ -134,15 +134,13 @@ import {
 import { checkPermi } from "@/utils/permission";
 
 const props = defineProps({
-  total: {
-    type: Number,
-    default: 0,
-  },
+  total: { type: Number, default: 0, },
+  query: { type: Object, default: {}, },
 });
 const router = useRouter()
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
-const queryParams = ref({});
+const allQuery = ref(false);
 const gridData = ref([]);
 const single = ref(true);
 const showSearch = inject("showSearch");
@@ -158,8 +156,6 @@ const activeTab = ref("2");
 
 const caseList = ref([]);
 const loading = ref(false);
-const total = ref(0);
-
 const open = ref(false);
 const form = ref({});
 const subloading = ref(false);
@@ -201,9 +197,9 @@ function checkedTypeChange(val) {
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
-    queryParams.value.allQuery = true;
+    allQuery.value = true;
   } else {
-    queryParams.value.allQuery = false;
+    allQuery.value = false;
   }
 }
 
@@ -230,33 +226,32 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable() {
-  return !queryParams.value.allQuery;
+  return !allQuery.value;
 }
 
 //获取列表
-function getList(query) {
-  queryParams.value = JSON.parse(JSON.stringify(query));
-  if (queryParams.value.allQuery === undefined) {
-    queryParams.value.allQuery = checkedType.value[0] === "搜索结果全选"
+function getList() {
+  const reqForm = JSON.parse(JSON.stringify(props.query));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
-  queryParams.value.approveState =
+  reqForm.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
-  stopUrgeList(queryParams.value)
-    .then((res) => {
-      caseList.value = res.rows;
-      emit("update:total", res.total);
-      loading.value = false;
-    }).finally(() => {
-      selectedArr.value = [];
-      ids.value = [];
-      loading.value = false;
-    });
+  stopUrgeList(reqForm).then((res) => {
+    caseList.value = res.rows;
+    emit("update:total", res.total);
+    loading.value = false;
+  }).finally(() => {
+    selectedArr.value = [];
+    ids.value = [];
+    loading.value = false;
+  });
 }
 
 // 导出
 function handleDownload() {
-  let reqForm = JSON.parse(JSON.stringify(queryParams.value));
+  let reqForm = JSON.parse(JSON.stringify(props.query));
   if (reqForm.allQuery === undefined) {
     reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   }
@@ -273,7 +268,7 @@ function tabChange(val) {
   selectedArr.value = [];
   ids.value = [];
   nextTick(() => {
-    getList(queryParams.value);
+    getList()
   });
 }
 
@@ -291,7 +286,7 @@ function handle(type, row) {
     if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
       req.ids = ids.value;
     } else {
-      req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+      req.queryParam = JSON.parse(JSON.stringify(props.query));
       req.queryParam.pageNum = undefined;
       req.queryParam.pageSize = undefined;
     }
@@ -312,7 +307,7 @@ function handle(type, row) {
           })
           .then(() => {
             proxy.$modal.msgSuccess("操作成功！");
-            getList(queryParams.value);
+            getList()
           }).catch(() => {
             loading.value = false;
           });
@@ -354,7 +349,7 @@ function setUnpass(data) {
   checkedType.value = [];
   ids.value = data;
   proxy.$refs["multipleTableRef"].clearSelection();
-  getList(queryParams.value);
+  getList()
   caseList.value.forEach((item, index) => {
     if (ids.value.includes(item.id)) {
       proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
@@ -387,7 +382,7 @@ function cancel() {
 
 //不通过取消
 function listCancel() {
-  getList(queryParams.value)
+  getList()
 }
 
 //提交审核不通过
@@ -399,7 +394,7 @@ function notPass() {
       subloading.value = false;
       proxy.$modal.msgSuccess("操作成功！");
       cancel();
-      getList(queryParams.value);
+      getList()
     })
     .finally(() => {
       subloading.value = false;
@@ -409,13 +404,13 @@ function notPass() {
 watch(caseList, (newval, preval) => {
   if (newval.length > 0) {
     //处理禁用表格复选框时无法选中的情况
-    if (queryParams.value.allQuery) {
-      queryParams.value.allQuery = false;
+    if (allQuery.value) {
+      allQuery.value = false;
       nextTick(() => {
         selectTable()
           .then((res) => { })
           .finally(() => {
-            queryParams.value.allQuery = true;
+            allQuery.value = true;
           });
       });
     } else {

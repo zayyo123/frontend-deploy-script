@@ -100,19 +100,19 @@
       </div>
 
       <!-- 减免审批 -->
-      <reductionVue v-if="radioType === '1'" :query="queryParams" ref="reductionRef" v-model:total="total" />
+      <reductionVue v-if="radioType === '1'" :query="reqForm" ref="reductionRef" v-model:total="total" />
 
       <!-- 分期审批 -->
-      <stagesVue v-else-if="radioType === '2'" :query="queryParams" ref="stagesRef" v-model:total="total" />
+      <stagesVue v-else-if="radioType === '2'" :query="reqForm" ref="stagesRef" v-model:total="total" />
 
       <!-- 留案审批 -->
-      <stayVue v-else-if="radioType === '3'" :query="queryParams" ref="stayRef" v-model:total="total" />
+      <stayVue v-else-if="radioType === '3'" :query="reqForm" ref="stayRef" v-model:total="total" />
 
       <!-- 停催审批 -->
-      <stopUrgeVue v-else-if="radioType === '4'" :query="queryParams" ref="stopUrgeRef" v-model:total="total" />
+      <stopUrgeVue v-else-if="radioType === '4'" :query="reqForm" ref="stopUrgeRef" v-model:total="total" />
 
       <!-- 退案审批 -->
-      <backcaseVue v-else-if="radioType === '5'" :query="queryParams" ref="backcaseRef" v-model:total="total" />
+      <backcaseVue v-else-if="radioType === '5'" :query="reqForm" ref="backcaseRef" v-model:total="total" />
 
       <pagination v-show="total > 0 && (radioType !== '7' || radioType !== '8')" :total="total"
         v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -180,7 +180,7 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
-
+const reqForm = ref({})
 //获取列表
 function getList() {
   if (["0", "6", "7", "8"].includes(radioType.value)) {
@@ -195,7 +195,10 @@ function getList() {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
     req.outsourcingTeamId = String(req.outsourcingTeamId)
   }
-  proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
+  reqForm.value = proxy.addFieldsRange(req, rangFields)
+  nextTick(() => {
+    proxy.$refs[refstr].getList();
+  })
 }
 //检测权限
 function checkPower() {

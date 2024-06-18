@@ -154,7 +154,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
-          <el-form-item label="企业编码" prop="enterprise_num">
+          <el-form-item label="企业编码" prop="companyNum">
             <el-tooltip effect="light" placement="bottom-start">
               <div class="table-title-question">
                 <svg-icon class="hint-item" icon-class="question"/>
@@ -167,9 +167,9 @@
             </el-tooltip>
             <el-input
                 :disabled="isEdit"
-                v-model="form.enterpriseNum"
+                v-model="form.companyNum"
                 placeholder="请输入"
-                @input="value => form.enterpriseNum = value.replace(/[^a-zA-Z0-9]/g, '')"
+                @input="value => form.companyNum = value.replace(/[^a-zA-Z0-9]/g, '')"
                 style="width: 206px"
             ></el-input>
           </el-form-item>

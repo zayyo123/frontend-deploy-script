@@ -525,7 +525,7 @@ function showPopover(row) {
 
 //不通过取消
 function listCancel() {
-  getList(queryParams.value);
+  getList()
 }
 
 //搜索
@@ -556,7 +556,6 @@ function approveStartChange(row) {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
-
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
@@ -576,7 +575,7 @@ function settleStateChange(val) {
   selectedArr.value = [];
   ids.value = [];
   nextTick(() => {
-    getList(queryParams.value);
+    getList()
   });
 }
 
@@ -643,7 +642,7 @@ function tabChange() {
   selectedArr.value = [];
   ids.value = [];
   nextTick(() => {
-    getList(queryParams.value);
+    getList()
   });
 }
 
@@ -762,7 +761,7 @@ function submit() {
         .then((res) => {
           subloading.value = false;
           proxy.$modal.msgSuccess("操作成功！");
-          getList(queryParams.value);
+          getList()
           cancel();
         })
         .catch(() => {
