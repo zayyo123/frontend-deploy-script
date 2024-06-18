@@ -23,9 +23,27 @@
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
+          <el-form-item label="一级类别" prop="teamLevelType">
+            <el-radio-group
+              :disabled="isEdit"
+              v-model="form.teamLevelType"
+              @change="changeCategory"
+            >
+              <el-radio
+                v-for="item in categoryOptions"
+                :key="item.teamType"
+                :label="item.teamType"
+                >{{ item.teamType }}</el-radio
+              >
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24" :xs="24">
           <el-form-item label="机构类别" prop="category">
             <el-radio-group :disabled="isEdit" v-model="form.category">
-              <el-radio v-for="item in categoryOptions" :key="item" :label="item">{{ item }}</el-radio>
+              <el-radio v-for="item in lawyerOptions" :key="item" :label="item">{{
+                item
+              }}</el-radio>
             </el-radio-group>
           </el-form-item>
         </el-col>
@@ -37,7 +55,12 @@
               style="width: 220px"
               :disabled="isEdit"
             >
-              <el-option v-for="(item,index) in teamTypeList" :key="index" :label="item.info" :value="item.code"></el-option>
+              <el-option
+                v-for="(item, index) in teamTypeList"
+                :key="index"
+                :label="item.info"
+                :value="item.code"
+              ></el-option>
             </el-select>
           </el-form-item>
         </el-col>
@@ -78,12 +101,12 @@
               ></el-input>
             </el-tooltip>
             <el-input
-                v-else
-                :disabled="isEdit"
-                v-model="form.email"
-                placeholder="请输入联系人邮箱"
-                style="width: 220px"
-              ></el-input>
+              v-else
+              :disabled="isEdit"
+              v-model="form.email"
+              placeholder="请输入联系人邮箱"
+              style="width: 220px"
+            ></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -157,7 +180,7 @@
           <el-form-item label="企业编码" prop="enterprise_num">
             <el-tooltip effect="light" placement="bottom-start">
               <div class="table-title-question">
-                <svg-icon class="hint-item" icon-class="question"/>
+                <svg-icon class="hint-item" icon-class="question" />
               </div>
               <template #content>
                 <div class="info-tip">
@@ -166,11 +189,13 @@
               </template>
             </el-tooltip>
             <el-input
-                :disabled="isEdit"
-                v-model="form.enterpriseNum"
-                placeholder="请输入"
-                @input="value => form.enterpriseNum = value.replace(/[^a-zA-Z0-9]/g, '')"
-                style="width: 206px"
+              :disabled="isEdit"
+              v-model="form.enterpriseNum"
+              placeholder="请输入"
+              @input="
+                (value) => (form.enterpriseNum = value.replace(/[^a-zA-Z0-9]/g, ''))
+              "
+              style="width: 206px"
             ></el-input>
           </el-form-item>
         </el-col>
@@ -201,7 +226,7 @@
         </el-col>
         <el-col :span="24" :xs="24">
           <div class="upload-label">委托合同及相关凭证</div>
-          <el-form-item >
+          <el-form-item>
             <el-upload
               ref="uploadRef"
               :disabled="isEdit"
@@ -231,20 +256,26 @@
                 <el-button type="success" @click="submitFile">上传到服务器</el-button>
               </template>
             </el-upload>
-            <div class="file-download"  v-if="isEdit">
-              <div class="file-box" v-for="(item,index) in dowmloadFileList" :key="index">
+            <div class="file-download" v-if="isEdit">
+              <div
+                class="file-box"
+                v-for="(item, index) in dowmloadFileList"
+                :key="index"
+              >
                 <el-icon class="mt5" color="#909399" :size="16"><Tickets /></el-icon>
-                <span class="file-name">{{item.firstName}}</span>
-                 <el-button
-                    type="primary"
-                    link
-                    class="mt5"
-                    style="float:right"
-                    @click="downFileByLink(item.firstName,item.fileUrl)"
-                    >点击下载</el-button
-                  >
+                <span class="file-name">{{ item.firstName }}</span>
+                <el-button
+                  type="primary"
+                  link
+                  class="mt5"
+                  style="float: right"
+                  @click="downFileByLink(item.firstName, item.fileUrl)"
+                  >点击下载</el-button
+                >
               </div>
-              <div class="none-file" v-if="dowmloadFileList.length == 0">当前用户没有上传委托合同及相关凭证</div>
+              <div class="none-file" v-if="dowmloadFileList.length == 0">
+                当前用户没有上传委托合同及相关凭证
+              </div>
             </div>
           </el-form-item>
         </el-col>
@@ -266,14 +297,22 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
-import { teamInfo, deleteTeamFile, addTeamFiles, editTeamInfo, selectDictData ,OrganizationType} from "@/api/team/team";
+import {
+  teamInfo,
+  deleteTeamFile,
+  addTeamFiles,
+  editTeamInfo,
+  selectDictData,
+  OrganizationType,
+} from "@/api/team/team";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const isEdit = ref(true);
 const files = ref([]);
 const dowmloadFileList = ref([]);
 const subloading = ref(false);
-const teamTypeList = ref([])
+const teamTypeList = ref([]);
+const lawyerOptions = ref([]);
 
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -341,10 +380,12 @@ const data = reactive({
     complete: undefined,
     enterpriseNum: undefined,
     describes: undefined,
-    teamType:undefined
+    teamType: undefined,
+    teamLevelType: undefined,
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "blur" }],
+    teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "blur" }],
     cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
@@ -355,12 +396,14 @@ const data = reactive({
     // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
     loginId: [{ required: true, message: "请输入登录标识", trigger: "blur" }],
-    commissionRatio:[{ required: false, message: "请填入佣金比", trigger: "blur" },
+    commissionRatio: [
+      { required: false, message: "请填入佣金比", trigger: "blur" },
       {
         pattern: /[?!^0-9]/,
         message: "请输入数字",
         trigger: "blur",
-      }],
+      },
+    ],
   },
 });
 const { form, rules } = toRefs(data);
@@ -375,9 +418,9 @@ const upload = reactive({
 
 const categoryOptions = ref([]); //机构类别下拉
 
-selectDictData().then(res => {
-  categoryOptions.value = res.data
-})
+selectDictData().then((res) => {
+  categoryOptions.value = res.data;
+});
 
 //获取机构信息
 function getTeamInfo() {
@@ -511,36 +554,36 @@ function saveteamInfo() {
 }
 
 //获取机构类别
-function getTeamType(){
-  OrganizationType().then((res) =>{
+function getTeamType() {
+  OrganizationType().then((res) => {
     teamTypeList.value = res.data;
-  })
+  });
 }
 getTeamType();
 
 //文件下载
-function downFileByLink(name,fileUrl){
-    if (
-      fileUrl.indexOf(".png") > -1 ||
-      fileUrl.indexOf(".jpg") > -1 ||
-      fileUrl.indexOf(".jpeg") > -1
-    ) {
-      let data = {
-        url: fileUrl,
-        type: "img",
-        name: name,
-      };
-      downloadType(data);
-    } else if (fileUrl.indexOf(".pdf") > -1) {
-      let data = {
-        url: fileUrl,
-        type: "pdf",
-        name: name,
-      };
-      downloadType(data);
-    } else {
-      window.open(fileUrl, "_blank");
-    }
+function downFileByLink(name, fileUrl) {
+  if (
+    fileUrl.indexOf(".png") > -1 ||
+    fileUrl.indexOf(".jpg") > -1 ||
+    fileUrl.indexOf(".jpeg") > -1
+  ) {
+    let data = {
+      url: fileUrl,
+      type: "img",
+      name: name,
+    };
+    downloadType(data);
+  } else if (fileUrl.indexOf(".pdf") > -1) {
+    let data = {
+      url: fileUrl,
+      type: "pdf",
+      name: name,
+    };
+    downloadType(data);
+  } else {
+    window.open(fileUrl, "_blank");
+  }
 }
 
 //判断下载类型
@@ -631,6 +674,7 @@ function cancle() {
     cname: undefined,
     contact: undefined,
     category: undefined,
+    teamLevelType: undefined,
     machine: undefined,
     account: undefined,
     email: undefined,
@@ -645,38 +689,53 @@ function cancle() {
   };
   getTeamInfo();
 }
+
+watch(
+  () => form.value.teamLevelType,
+  (value) => {
+    if (value) {
+      const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
+      lawyerArr.forEach((item) => {
+        lawyerOptions.value = item.categoryList;
+      });
+    } else {
+      lawyerOptions.value = [];
+    }
+  },
+  { deep: true }
+);
 </script>
 
 <style lang="scss" scoped>
-.file-download{
+.file-download {
   width: 400px;
-  line-height:30px;
+  line-height: 30px;
   margin-bottom: 30px;
-  .file-box{
-    padding: 5px 10px ;
-    .file-name{
-      margin-left:6px;
+  .file-box {
+    padding: 5px 10px;
+    .file-name {
+      margin-left: 6px;
       font-size: 16px;
       color: #909399;
       vertical-align: top;
     }
   }
 }
-.file-box:hover{
+.file-box:hover {
   background-color: #f5fcfd;
 }
-.none-file{
+.none-file {
   color: #999;
   font-size: 16px;
   line-height: 30px;
-  padding: 5px 10px ;
+  padding: 5px 10px;
 }
-.upload-label{
+.upload-label {
   font-size: 14px;
   display: inline-block;
   margin-left: -30px;
   font-weight: 700;
-  color:#606266;
+  color: #606266;
   position: relative;
   top: 28px;
 }
