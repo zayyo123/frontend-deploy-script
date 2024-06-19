@@ -316,7 +316,7 @@ function handleDownload() {
       req.queryParam.examineState = String(req.queryParam.examineState);
     }
   }
-  proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', req, `委案审批列表_${+new Date()}.xlsx`)
 }
 
 //获取批次号
