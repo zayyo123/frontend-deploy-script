@@ -307,11 +307,12 @@ function toEntrustingBatchNum(row) {
 function handleDownload() {
   queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(req.entrustingBatchNum);
+  req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+  if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
+    req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
   }
-  if (req.examineState && req.examineState.length > 0) {
-    req.examineState = String(req.examineState);
+  if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
+    req.queryParam.examineState = String(req.queryParam.examineState);
   }
   let reqForm = proxy.addFieldsRange(req, rangFields)
   if (!reqForm.allQuery) {
@@ -402,12 +403,13 @@ function downloadDetails(row) {
   const downloadIds = row ? [row.id] : selectedArr.value.map(item => item.id);
   let req = { ids: downloadIds };
   if (queryParams.value.allQuery) {
-    req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-    if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
-      req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+    req = { queryParam: { allQuery: false } };
+    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
+      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
     }
-    if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
-      req.examineState = String(queryParams.value.examineState);
+    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
+      req.queryParam.examineState = String(req.queryParam.examineState);
     }
   }
   const date = new Date();
