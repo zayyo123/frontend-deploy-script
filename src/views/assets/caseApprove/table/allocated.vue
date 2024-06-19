@@ -13,9 +13,13 @@
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="机构名称" prop="cname">
-        <el-input v-model="queryParams.cname" clearable @keyup.enter="handleQuery" placeholder="请输入机构名称"
-          style="width: 240px" />
+      <el-form-item label="机构名称" prop="outsourcingTeamId">
+        <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
+          </el-option-group>
+        </el-select>
       </el-form-item>
       <el-form-item label="委托总金额" style="width: 336px">
         <el-row>
@@ -40,13 +44,15 @@
       <el-form-item label="案件量" style="width: 336px">
         <el-row>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity1" clearable />
+            <el-input v-model="queryParams.caseQuantity1" onkeyup="value=value.replace(/[^\d]/g, '')"
+              oninput="value=value.replace(/[^\d]/g, '')" clearable />
           </el-col>
           <el-col :span="2" class="text-center">
             <span>-</span>
           </el-col>
           <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity2" clearable />
+            <el-input v-model="queryParams.caseQuantity2" onkeyup="value=value.replace(/[^\d]/g, '')"
+              oninput="value=value.replace(/[^\d]/g, '')" clearable />
           </el-col>
         </el-row>
       </el-form-item>
@@ -204,10 +210,12 @@ import {
   getEntrustingCaseBatchNums,
   getProce,
 } from "@/api/assets/caseApprove/allocated";
+import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 
 import { checkPermi } from "@/utils/permission";
 const router = useRouter()
+const route = useRoute()
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
 const showSearch = inject("showSearch");
@@ -229,6 +237,7 @@ const queryParams = ref({
   allQuery: false,
 });
 
+const teamOption = ref([]);
 const activeTab = ref("2");
 const selectedArr = ref([]);
 const caseList = ref([]);
@@ -266,11 +275,15 @@ function getList() {
   loading.value = true;
   queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
+    req.entrustingBatchNum = String(req.entrustingBatchNum);
   }
-  if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
-    req.examineState = String(queryParams.value.examineState);
+  if (req.examineState && req.examineState.length > 0) {
+    req.examineState = String(req.examineState);
+  }
+  if (req.outsourcingTeamId) {
+    req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
+    req.outsourcingTeamId = String(req.outsourcingTeamId)
   }
   const reqForm = proxy.addFieldsRange(req, rangFields)
   allocatedList(reqForm).then((res) => {
@@ -286,25 +299,24 @@ getList();
 // 跳转委案详情
 function toEntrustingBatchNum(row) {
   const path = `/assets/caseManage-details/batchNumDetails`
-  const query = { entrustingBatchNum: row.entrustingBatchNum }
+  const query = { entrustingBatchNum: row.entrustingBatchNum, path: route.path }
   router.push({ path, query })
 }
 
 // 导出
 function handleDownload() {
-  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(req.entrustingBatchNum);
+  let req = { ids: selectedArr.value.map(item => item.id) };
+  if (queryParams.value.allQuery) {
+    req = { queryParam: { allQuery: false } };
+    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
+      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
+    }
+    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
+      req.queryParam.examineState = String(req.queryParam.examineState);
+    }
   }
-  if (req.examineState && req.examineState.length > 0) {
-    req.examineState = String(req.examineState);
-  }
-  let reqForm = proxy.addFieldsRange(req, rangFields)
-  if (!reqForm.allQuery) {
-    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
-  }
-  proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', req, `委案审批列表_${+new Date()}.xlsx`)
 }
 
 //获取批次号
@@ -387,18 +399,16 @@ function resetQuery() {
 // 下载明细
 function downloadDetails(row) {
   const downloadIds = row ? [row.id] : selectedArr.value.map(item => item.id);
-  let req = null;
+  let req = { ids: downloadIds };
   if (queryParams.value.allQuery) {
-    req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-    if (queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length > 0) {
-      req.entrustingBatchNum = String(queryParams.value.entrustingBatchNum);
+    req = { queryParam: { allQuery: false } };
+    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
+      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
     }
-    if (queryParams.value.examineState && queryParams.value.examineState.length > 0) {
-      req.examineState = String(queryParams.value.examineState);
+    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
+      req.queryParam.examineState = String(req.queryParam.examineState);
     }
-  }
-  if (row) {
-    req = { ids: downloadIds };
   }
   const date = new Date();
   const year = date.getFullYear();
@@ -457,6 +467,10 @@ function handle(type, row) {
     }
   }
 }
+// 获取机构
+getTeamTree().then((res) => {
+  teamOption.value = res.data;
+})
 
 //提交审核不通过
 function notPass() {

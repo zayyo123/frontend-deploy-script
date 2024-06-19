@@ -189,13 +189,11 @@
               </template>
             </el-tooltip>
             <el-input
-              :disabled="isEdit"
-              v-model="form.companyNum"
-              placeholder="请输入"
-              @input="
-                (value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))
-              "
-              style="width: 206px"
+                :disabled="isEdit"
+                v-model="form.companyNum"
+                placeholder="请输入"
+                @input="value => form.companyNum = value.replace(/[^a-zA-Z0-9]/g, '')"
+                style="width: 206px"
             ></el-input>
           </el-form-item>
         </el-col>

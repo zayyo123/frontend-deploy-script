@@ -58,7 +58,7 @@ function handleDownload() {
 
 // 返回
 function toBack() {
-    router.go(-1)
+    proxy.$tab.closeOpenPage({ path: route.query.path });
 }
 </script>
 <style lang="scss" scoped>
