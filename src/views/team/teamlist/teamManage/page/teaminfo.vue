@@ -1,6 +1,6 @@
 <template>
   <div style="width: 80%; margin: 0 auto">
-    <el-form :model="form" :rules="rules" ref="teamRef" label-width="106px">
+    <el-form :model="form" :rules="rules" ref="teamRef" label-width="116px">
       <el-row>
         <el-col :span="12" :xs="24">
           <el-form-item label="机构名称" prop="cname">
@@ -177,7 +177,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
-          <el-form-item label="企业编码" prop="enterprise_num">
+          <el-form-item label="企业编码" prop="companyNum">
             <el-tooltip effect="light" placement="bottom-start">
               <div class="table-title-question">
                 <svg-icon class="hint-item" icon-class="question" />
@@ -190,10 +190,10 @@
             </el-tooltip>
             <el-input
               :disabled="isEdit"
-              v-model="form.enterpriseNum"
+              v-model="form.companyNum"
               placeholder="请输入"
               @input="
-                (value) => (form.enterpriseNum = value.replace(/[^a-zA-Z0-9]/g, ''))
+                (value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))
               "
               style="width: 206px"
             ></el-input>
@@ -378,7 +378,7 @@ const data = reactive({
     margin: undefined,
     starts: undefined,
     complete: undefined,
-    enterpriseNum: undefined,
+    companyNum: undefined,
     describes: undefined,
     teamType: undefined,
     teamLevelType: undefined,
@@ -685,7 +685,7 @@ function cancle() {
     starts: undefined,
     complete: undefined,
     describes: undefined,
-    enterpriseNum: undefined,
+    companyNum: undefined,
   };
   getTeamInfo();
 }

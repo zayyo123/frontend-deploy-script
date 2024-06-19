@@ -3,8 +3,13 @@
     <el-row class="row-scroll" :gutter="20">
       <el-col :span="6">
         <div class="head-container">
-          <el-input v-model="search" placeholder="请输入联系人/联系号码" clearable @click="clearSearch"
-            style="margin-bottom: 20px; max-width: 240px">
+          <el-input
+            v-model="search"
+            placeholder="请输入联系人/联系号码"
+            clearable
+            @click="clearSearch"
+            style="margin-bottom: 20px; max-width: 240px"
+          >
             <template #append>
               <el-button icon="Search" type="primary" @click="getContactList"></el-button>
             </template>
@@ -16,31 +21,56 @@
               <template #default="{ row }">
                 <div class="wx-Name">
                   {{ row.contactName }}
-                  <svg v-if="row.appFlag === '1'" t="1706507293373" class="wx-Icon" viewBox="0 0 1024 1024"
-                    version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="4264" width="32" height="32">
+                  <svg
+                    v-if="row.appFlag === '1'"
+                    t="1706507293373"
+                    class="wx-Icon"
+                    viewBox="0 0 1024 1024"
+                    version="1.1"
+                    xmlns="http://www.w3.org/2000/svg"
+                    p-id="4264"
+                    width="32"
+                    height="32"
+                  >
                     <path
                       d="M669.3 369.4c9.8 0 19.6 0 29.4 1.6C671 245.2 536.9 152 383.2 152 211.6 152 71 269.7 71 416.8c0 85 45.8 156.9 124.2 210.9l-31.1 93.2L273.6 667c39.2 8.2 70.3 16.3 109.5 16.3 9.8 0 19.6 0 31.1-1.6-6.5-21.3-9.8-42.5-9.8-65.4 0.1-135.7 116.2-246.9 264.9-246.9z m-168.4-85c24.5 0 39.2 16.3 39.2 39.2 0 22.9-16.3 39.2-39.2 39.2-24.5 0-47.4-16.4-47.4-39.2 0-24.5 24.6-39.2 47.4-39.2z m-216.3 73.1c-24.7 0-47.8-16.2-47.8-38.8 0-24.3 24.7-38.8 47.8-38.8s39.5 16.2 39.5 38.8c0.1 22.7-16.4 38.8-39.5 38.8z"
-                      fill="#24DB5A" p-id="4265"></path>
+                      fill="#24DB5A"
+                      p-id="4265"
+                    ></path>
                     <path
                       d="M953.8 613c0-125.9-124.2-227.2-264.8-227.2-148.8 0-266.5 103-266.5 227.2 0 125.9 117.7 227.2 266.5 227.2 31.1 0 62.1-8.2 93.2-16.3l85 47.4-22.9-78.5c62.1-47.4 109.5-109.5 109.5-179.8z m-351.5-39.2c-14.7 0-31.1-14.7-31.1-31.1 0-14.7 16.3-31.1 31.1-31.1 22.9 0 39.2 16.3 39.2 31.1 0 16.4-14.7 31.1-39.2 31.1z m178-7.6c-14.8 0-31.3-14.6-31.3-30.7 0-14.6 16.5-30.7 31.3-30.7 23.1 0 39.5 16.2 39.5 30.7 0 16.2-16.4 30.7-39.5 30.7z"
-                      fill="#24DB5A" p-id="4266"></path>
+                      fill="#24DB5A"
+                      p-id="4266"
+                    ></path>
                   </svg>
                 </div>
                 <div>{{ row.contactRelation }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="联系号码【状态｜归属地】" prop="contactPhone" align="center">
+            <el-table-column
+              label="联系号码【状态｜归属地】"
+              prop="contactPhone"
+              align="center"
+            >
               <template #default="{ row }">
                 <span> {{ `${row.contactPhone}` }}</span>
                 <span v-if="!imgFor()">
-                  <el-icon class="note-icon" color="#409eff" :size="18" v-if="row.phoneState == 0" @click="toNote(row)">
+                  <el-icon
+                    class="note-icon"
+                    color="#409eff"
+                    :size="18"
+                    v-if="row.phoneState == 0"
+                    @click="toNote(row)"
+                  >
                     <ChatLineSquare />
                   </el-icon>
                   <el-icon class="note-icon" color="#b6b4b4" v-else :size="18">
                     <ChatLineSquare />
                   </el-icon>
                 </span>
-                <span>{{ `【${row.phoneStateInfo} | ${row.phoneLocation || "--"}】` }}</span>
+                <span>{{
+                  `【${row.phoneStateInfo} | ${row.phoneLocation || "--"}】`
+                }}</span>
               </template>
             </el-table-column>
             <el-table-column label="备注" prop="remarks" align="center">
@@ -49,11 +79,25 @@
                   <el-icon><more-filled /></el-icon>
                   <template #dropdown>
                     <el-dropdown-menu>
-                      <el-dropdown-item :command="{ data: row, func: edit }">编辑</el-dropdown-item>
-                      <el-dropdown-item v-if="row.phoneState == '1'"
-                        :command="{ data: { row: row, type: '0' }, func: changePhoneClean, }">有效</el-dropdown-item>
-                      <el-dropdown-item v-else
-                        :command="{ data: { row: row, type: '1' }, func: changePhoneClean, }">无效</el-dropdown-item>
+                      <el-dropdown-item :command="{ data: row, func: edit }"
+                        >编辑</el-dropdown-item
+                      >
+                      <el-dropdown-item
+                        v-if="row.phoneState == '1'"
+                        :command="{
+                          data: { row: row, type: '0' },
+                          func: changePhoneClean,
+                        }"
+                        >有效</el-dropdown-item
+                      >
+                      <el-dropdown-item
+                        v-else
+                        :command="{
+                          data: { row: row, type: '1' },
+                          func: changePhoneClean,
+                        }"
+                        >无效</el-dropdown-item
+                      >
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
@@ -69,17 +113,27 @@
         <div class="warp">
           <div class="case-title mb20">
             <div class="stamp">
-              <caseLabel v-if="caseInfoData.infoBase && caseInfoData.infoBase.labelAsset"
-                :code="caseInfoData.infoBase.labelAsset" :text="caseInfoData.infoBase.labelAssetInfo" />
+              <caseLabel
+                v-if="caseInfoData.infoBase && caseInfoData.infoBase.labelAsset"
+                :code="caseInfoData.infoBase.labelAsset"
+                :text="caseInfoData.infoBase.labelAssetInfo"
+              />
               <div v-else>暂无标签</div>
             </div>
             <div class="ml10">（案件ID：{{ route.params.caseId }}）</div>
           </div>
 
-          <caseInfo :infoBase="caseInfoData.infoBase" :infoLoan="caseInfoData.infoLoan" :imgFor="imgFor"
-            :jointDebtData="caseInfoData.jointDebtInfo" :infoExtras="caseInfoData.infoExtras"
-            :infoPlan="caseInfoData.infoPlan" :caseId="route.params.caseId" :count="caseInfoData.count"
-            :accounts="caseInfoData.accounts" />
+          <caseInfo
+            :infoBase="caseInfoData.infoBase"
+            :infoLoan="caseInfoData.infoLoan"
+            :imgFor="imgFor"
+            :jointDebtData="caseInfoData.jointDebtInfo"
+            :infoExtras="caseInfoData.infoExtras"
+            :infoPlan="caseInfoData.infoPlan"
+            :caseId="route.params.caseId"
+            :count="caseInfoData.count"
+            :accounts="caseInfoData.accounts"
+          />
 
           <caseRecord :caseId="route.params.caseId" />
         </div>
@@ -96,7 +150,13 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
-          <el-input type="textarea" v-model="form.remarks" :rows="5" show-word-limit maxlength="300"></el-input>
+          <el-input
+            type="textarea"
+            v-model="form.remarks"
+            :rows="5"
+            show-word-limit
+            maxlength="300"
+          ></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -116,12 +176,12 @@
 </template>
 
 <script setup name="CaseDetails">
-import discontinuation from '@/assets/images/discontinuation.png';
-import settle from '@/assets/images/settle.png';
+import discontinuation from "@/assets/images/discontinuation.png";
+import settle from "@/assets/images/settle.png";
 import caseInfo from "./caseInfo";
 import caseRecord from "./caseRecord";
 import fixedBtn from "@/components/fixedBtn";
-import lawsuitAging from './components/lawsuitAging';
+import lawsuitAging from "./components/lawsuitAging";
 import caseLabel from "@/components/CaseLabel/index";
 
 import { contactList, editContact, getCaseInfo } from "@/api/details/details";
@@ -240,10 +300,10 @@ function toNote(row) {
     relation: row.contactRelation,
     contactsId: row.id,
     caseId: row.caseId,
-    type: 1
-  }
+    type: 1,
+  };
   localStorage.setItem(`/send-note`, JSON.stringify(req));
-  router.push(`/note/send-note/operate`)
+  router.push(`/note/send-note/operate`);
 }
 //提交
 function submit() {
@@ -260,13 +320,13 @@ function submit() {
 
 // 打开诉讼时效
 function openLawsuit() {
-  proxy.$refs['lawsuitAgingRef'].openDialog()
+  proxy.$refs["lawsuitAgingRef"].openDialog();
 }
 // 改变图片
 function imgFor() {
-  const imgObj = { 2: discontinuation, 6: settle }
-  const state = caseInfoData.value.settleState == 1 ? 6 : caseInfoData.value.caseState
-  return imgObj[state]
+  const imgObj = { 2: discontinuation, 6: settle };
+  const state = caseInfoData.value.settleState == 1 ? 6 : caseInfoData.value.caseState;
+  return imgObj[state];
 }
 </script>
 
@@ -322,7 +382,7 @@ function imgFor() {
   }
 }
 
-.app-container> :deep(.el-row) {
+.app-container > :deep(.el-row) {
   height: 100%;
 }
 

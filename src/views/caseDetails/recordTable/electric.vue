@@ -14,7 +14,7 @@
                 </template>
             </el-table-column>
             <el-table-column prop="" label="机构" />
-            <el-table-column prop="" label="操作人员" />
+            <el-table-column prop="" label="记录人员" />
         </el-table>
     </div>
 </template>

@@ -202,7 +202,7 @@
               </td>
             </tr>
             <tr>
-              <td colspan="3">是否携带催记：{{ form.bringDiary ? "是" : "否" }}</td>
+              <td colspan="3">是否携带记录：{{ form.bringDiary ? "是" : "否" }}</td>
               <td colspan="3" v-if="form.bringDiary">
                 是否携带智能催记：{{
                   form.bringDiary

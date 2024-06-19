@@ -3,9 +3,19 @@
     <el-row class="mt10" :gutter="20">
       <el-col :span="6">
         <el-input class="mb8" v-model="filterText" placeholder="请输入关键字" />
-        <el-tree ref="treeRef" class="filter-tree" show-checkbox :data="data" :props="defaultProps"
-          :expand-on-click-node="false" check-on-click-node :render-after-expand="false" node-key="id"
-          @check-change="getChecked" :filter-node-method="filterNode" />
+        <el-tree
+          ref="treeRef"
+          class="filter-tree"
+          show-checkbox
+          :data="data"
+          :props="defaultProps"
+          :expand-on-click-node="false"
+          check-on-click-node
+          :render-after-expand="false"
+          node-key="id"
+          @check-change="getChecked"
+          :filter-node-method="filterNode"
+        />
       </el-col>
       <el-col :span="18">
         <div class="text-left" style="line-height: 32px">
@@ -14,34 +24,68 @@
         <el-table :data="tableList" border>
           <el-table-column label="机构名称" prop="teamName" align="center" />
           <el-table-column :label="colLable" align="center" width="150px">
-            <template #default="{row}">
-              <el-input v-if="isjointDebt" v-model="row.jointDebNumber" placeholder="请输入共债人数" />
-              <el-input v-else-if="type === 1" v-model="row.caseNum" placeholder="请输入案件数量" class="topbut botbut"
-                type="number" />
-              <el-input v-else-if="type === 2" v-model="row.caseNumPercentage" v-inputMoney
-                placeholder="请输入案件数量(%)" />
-              <el-input v-else-if="type === 3" v-model="row.caseMoney" v-inputMoney placeholder="请输入案件金额" />
-              <el-input v-else-if="type === 4" v-model="row.caseMoneyPercentage" v-inputMoney
-                placeholder="请输入案件金额(%)" />
+            <template #default="{ row }">
+              <el-input
+                v-if="isjointDebt"
+                v-model="row.jointDebNumber"
+                placeholder="请输入共债人数"
+              />
+              <el-input
+                v-else-if="type === 1"
+                v-model="row.caseNum"
+                placeholder="请输入案件数量"
+                class="topbut botbut"
+                type="number"
+              />
+              <el-input
+                v-else-if="type === 2"
+                v-model="row.caseNumPercentage"
+                v-inputMoney
+                placeholder="请输入案件数量(%)"
+              />
+              <el-input
+                v-else-if="type === 3"
+                v-model="row.caseMoney"
+                v-inputMoney
+                placeholder="请输入案件金额"
+              />
+              <el-input
+                v-else-if="type === 4"
+                v-model="row.caseMoneyPercentage"
+                v-inputMoney
+                placeholder="请输入案件金额(%)"
+              />
             </template>
           </el-table-column>
 
           <el-table-column label="委案批次号" align="center">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-input v-model="row.entrustingCaseBatchNum" />
             </template>
           </el-table-column>
           <el-table-column label="退案时间" align="center">
-            <template #default="{row}">
-              <el-date-picker v-model="row.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
-                style="width: auto" :disabledDate="disabledDate" />
+            <template #default="{ row }">
+              <el-date-picker
+                v-model="row.returnCaseDate"
+                value-format="YYYY-MM-DD"
+                type="date"
+                placeholder="请选择时间"
+                style="width: auto"
+                :disabledDate="disabledDate"
+              />
             </template>
           </el-table-column>
           <el-table-column label="回款目标" align="center" width="200px">
-            <template #default="{row, $index}">
-              <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number" step="0.001"
-                @change="handleTargetBackMoney($event, $index)" v-model="row.targetBackMoney" /><span
-                class="ml10">%</span>
+            <template #default="{ row, $index }">
+              <el-input
+                style="width: 80%"
+                class="topbut botbut"
+                placeholder="请输入回款目标"
+                type="number"
+                step="0.001"
+                @change="handleTargetBackMoney($event, $index)"
+                v-model="row.targetBackMoney"
+              /><span class="ml10">%</span>
             </template>
           </el-table-column>
         </el-table>
@@ -51,7 +95,7 @@
 </template>
 
 <script setup>
-import { getTeamTree } from "@/api/team/team";
+import { getTeamTree, getTreeNodeLevel } from "@/api/team/team";
 const { proxy } = getCurrentInstance();
 const typeFileds = [
   "",
@@ -108,7 +152,7 @@ function autoWrite(newval) {
     let average = Math.trunc(totalData.value / amount);
     let leftover = totalData.value % amount;
     tableList.value.forEach((item, index) => {
-      console.log(props.isjointDebt)
+      console.log(props.isjointDebt);
       if (props.isjointDebt) {
         //共债
         item.caseNum = undefined;
@@ -144,13 +188,9 @@ const colLable = computed(() => {
   let title = props.isjointDebt
     ? "共债人数"
     : props.type == 1 || props.type == 2
-      ? "案件数量"
-      : "案件金额";
-  title += props.isjointDebt
-    ? ""
-    : props.type == 2 || props.type == 4
-      ? "(%)"
-      : "";
+    ? "案件数量"
+    : "案件金额";
+  title += props.isjointDebt ? "" : props.type == 2 || props.type == 4 ? "(%)" : "";
   if (!props.isjointDebt) {
     tableList.value.map((item) => {
       typeFileds.map((list, index) => {
@@ -164,7 +204,13 @@ const colLable = computed(() => {
 });
 
 getTeamTree().then((res) => {
+  // data.value = res.data;
+  console.log(res, "res1");
+});
+
+getTreeNodeLevel().then((res) => {
   data.value = res.data;
+  console.log(res, "res2");
 });
 
 //机构过滤
@@ -186,12 +232,9 @@ function getChecked(node, ischecked) {
       var toDay = new Date();
       var year = toDay.getFullYear(); //年
       var month =
-        toDay.getMonth() + 1 < 10
-          ? "0" + (toDay.getMonth() + 1)
-          : toDay.getMonth() + 1; //月
+        toDay.getMonth() + 1 < 10 ? "0" + (toDay.getMonth() + 1) : toDay.getMonth() + 1; //月
       var data = toDay.getDate() < 10 ? "0" + toDay.getDate() : toDay.getDate(); //日
-      var hour =
-        toDay.getHours() < 10 ? "0" + toDay.getHours() : toDay.getHours(); //时
+      var hour = toDay.getHours() < 10 ? "0" + toDay.getHours() : toDay.getHours(); //时
       var minute =
         toDay.getMinutes() < 10 ? "0" + toDay.getMinutes() : toDay.getMinutes(); //分
       var second =
@@ -243,7 +286,7 @@ function validate() {
         key = "jointDebNumber";
       }
       //获取共债人数
-      let joinPeople = 0
+      let joinPeople = 0;
       tableList.value.forEach((item) => {
         if (item[key] == 0) {
           proxy.$modal.msgWarning("请填写大于0的整数！");
@@ -253,7 +296,7 @@ function validate() {
         if (props.isjointDebt) {
           joinPeople += Number(item.jointDebNumber) || 0;
           console.log(item.jointDebNumber);
-          console.log(joinPeople)
+          console.log(joinPeople);
           if (joinPeople > totalData.value) {
             proxy.$modal.msgWarning("填写的共债人数大于总共债人数！");
             reslove(false);
@@ -297,9 +340,7 @@ function validate() {
           }
           const reg = /^[0-9]+(\.[0-9]{1,3})?$|^0+[0-9]+(\.[0-9]{1,3})?$/;
           if (!reg.test(item.targetBackMoney)) {
-            proxy.$modal.msgWarning(
-              "回款目标请输⼊正确的格式，只能保留三位小数"
-            );
+            proxy.$modal.msgWarning("回款目标请输⼊正确的格式，只能保留三位小数");
             reslove(false);
             throw new Error("回款目标请输⼊正确的格式，只能保留两位小数");
           }
@@ -312,7 +353,7 @@ function validate() {
       }
     }
     if (num > totalData.value) {
-      if (key === "caseNum" || key === 'caseNumPercentage') {
+      if (key === "caseNum" || key === "caseNumPercentage") {
         proxy.$modal.msgWarning("可分配案件案件不够了～");
       } else {
         proxy.$modal.msgWarning("案件金额大于可分配的案件总金额～");

@@ -262,3 +262,13 @@ export function getTeamExportList(query) {
     params: query
   })
 }
+
+// 获取树状机构
+export function getTreeNodeLevel(query) {
+  return request({
+    url: '/caseManage/team/getTreeNodeLevel',
+    method: 'get',
+    params: query
+  })
+}
+

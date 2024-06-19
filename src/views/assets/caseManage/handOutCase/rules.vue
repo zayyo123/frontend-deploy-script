@@ -187,7 +187,7 @@
                 class="content-left-right-bottom"
                 style="border-left: 1px solid #e9e9e9"
               >
-                是否携带催记：{{ form.bringDiary ? "是" : "否" }}
+                是否携带记录：{{ form.bringDiary ? "是" : "否" }}
               </div>
             </div>
             <div class="content-item">

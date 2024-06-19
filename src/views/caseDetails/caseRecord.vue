@@ -2,52 +2,72 @@
   <div class="caseinfo-wrap">
     <div class="pd20">
       <el-radio-group v-model="recordtype" @change="tabChange()">
-        <el-radio-button label="0">催收记录</el-radio-button>
-        <el-radio-button label="1">回款记录</el-radio-button>
-        <el-radio-button label="2">短信记录</el-radio-button>
-        <el-radio-button label="3">通话记录</el-radio-button>
-        <el-radio-button label="4">协催记录</el-radio-button>
-        <el-radio-button label="5">减免记录</el-radio-button>
-        <el-radio-button label="6">诉讼记录</el-radio-button>
-        <el-radio-button label="7">便签记录</el-radio-button>
-        <el-radio-button label="8">投诉记录</el-radio-button>
-        <el-radio-button label="9">外访记录</el-radio-button>
+        <el-radio-button label="0">调诉记录</el-radio-button>
+        <el-radio-button label="1">电调记录</el-radio-button>
+        <el-radio-button label="2">催收记录</el-radio-button>
+        <el-radio-button label="3">回款记录</el-radio-button>
+        <el-radio-button label="4">短信记录</el-radio-button>
+        <el-radio-button label="5">通话记录</el-radio-button>
+        <el-radio-button label="6">协催记录</el-radio-button>
+        <el-radio-button label="7">减免记录</el-radio-button>
+        <el-radio-button label="8">诉讼记录</el-radio-button>
+        <el-radio-button label="9">便签记录</el-radio-button>
+        <el-radio-button label="10">投诉记录</el-radio-button>
+        <el-radio-button label="11">外访记录</el-radio-button>
+        <el-radio-button label="12">保全记录</el-radio-button>
+        <el-radio-button label="13">收费记录</el-radio-button>
       </el-radio-group>
-
     </div>
 
+    <!-- 调诉记录 -->
+    <vMediation v-show="recordtype == 0" :dataList="result[0]" :loading="loading" />
+
+    <!-- 电调记录 -->
+    <vElectric v-show="recordtype == 1" :dataList="result[1]" :loading="loading" />
+
     <!-- 催收记录  -->
-    <vUrge v-show="recordtype == 0" :dataList="result[0]" :loading="loading" />
+    <vUrge v-show="recordtype == 2" :dataList="result[2]" :loading="loading" />
 
     <!-- 回款记录 -->
-    <vRepay v-show="recordtype == 1" :dataList="result[1]" :loading="loading" />
+    <vRepay v-show="recordtype == 3" :dataList="result[3]" :loading="loading" />
 
     <!-- 短信记录 -->
-    <vNoteLog v-show="recordtype == 2" :dataList="result[2]" />
+    <vNoteLog v-show="recordtype == 4" :dataList="result[4]" />
 
     <!-- 通话记录 -->
-    <vCallLog v-show="recordtype == 3" :dataList="result[3]" :loading="loading" />
+    <vCallLog v-show="recordtype == 5" :dataList="result[5]" :loading="loading" />
 
     <!-- 协催记录 -->
-    <vAssist v-show="recordtype == 4" :dataList="result[4]" />
+    <vAssist v-show="recordtype == 6" :dataList="result[6]" :loading="loading" />
 
     <!-- 减免记录 -->
-    <vReduction v-show="recordtype == 5" :dataList="result[5]" />
+    <vReduction v-show="recordtype == 7" :dataList="result[7]" :loading="loading" />
 
     <!-- 诉讼记录 -->
-    <vLawsuit v-show="recordtype == 6" :dataList="result[6]" />
+    <vLawsuit v-show="recordtype == 8" :dataList="result[8]" :loading="loading" />
 
     <!-- 便签记录 -->
-    <vNote v-show="recordtype == 7" :dataList="result[7]" />
+    <vNote v-show="recordtype == 9" :dataList="result[9]" :loading="loading" />
 
     <!-- 投诉记录 -->
-    <vComplaint v-show="recordtype == 8" :dataList="result[8]" />
+    <vComplaint v-show="recordtype == 10" :dataList="result[10]" :loading="loading" />
 
     <!-- 外访记录 -->
-    <vOutside v-show="recordtype == 9" :dataList="result[9]" />
+    <vOutside v-show="recordtype == 11" :dataList="result[11]" :loading="loading" />
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <!-- 保全记录 -->
+    <vAssure v-show="recordtype == 12" :dataList="result[12]" :loading="loading" />
+
+    <!-- 收费记录 -->
+    <vCharge v-show="recordtype == 13" :dataList="result[13]" :loading="loading" />
+
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
@@ -62,6 +82,10 @@ import vNote from "./recordtable/note";
 import vComplaint from "./recordtable/complaint";
 import vOutside from "./recordtable/outside";
 import vCallLog from "./recordtable/callLog";
+import vMediation from "./recordtable/mediation";
+import vElectric from "./recordtable/electric";
+import vAssure from "./recordtable/assure";
+import vCharge from "./recordtable/charge";
 
 import {
   getUrge,
@@ -103,6 +127,8 @@ function tabChange() {
 const recordtype = ref("0");
 const apis = [
   getUrge,
+  getUrge,
+  getUrge,
   getRepay,
   getNoteLog,
   getCallLog,
@@ -112,6 +138,8 @@ const apis = [
   getNote,
   getComplaint,
   getOutside,
+  getUrge,
+  getUrge,
 ];
 const result = ref({
   0: [],
@@ -124,17 +152,22 @@ const result = ref({
   7: [],
   8: [],
   9: [],
+  10: [],
+  11: [],
+  12: [],
+  13: [],
 });
 
 //获取列表数据
 function getList() {
   loading.value = true;
-  apis[recordtype.value](queryParams.value).then((res) => {
-    console.log(res.rows);
-    loading.value = false;
-    result.value[recordtype.value] = res.rows;
-    total.value = res.total;
-  }).finally(() => loading.value = false);
+  apis[recordtype.value](queryParams.value)
+    .then((res) => {
+      loading.value = false;
+      result.value[recordtype.value] = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => (loading.value = false));
 }
 
 onMounted(() => {
