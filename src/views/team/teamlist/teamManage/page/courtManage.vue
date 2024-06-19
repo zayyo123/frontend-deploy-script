@@ -1,10 +1,24 @@
 <template>
   <div class="app-container">
     <el-table :data="dataTable" v-loading="loading">
-      <el-table-column label="法院名称" prop="" key="" align="center" />
-      <el-table-column label="辖区" prop="" key="" align="center" />
-      <el-table-column label="地址" prop="" key="" align="center" />
-      <el-table-column label="关联文书" prop="" key="" align="center" />
+      <el-table-column
+        label="法院名称"
+        prop="agencyName"
+        key="agencyName"
+        align="center"
+      />
+      <el-table-column label="辖区" align="center">
+        <template #default="{ row }">
+          <span>{{ row.province + row.city }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="地址"
+        prop="agencyAddress"
+        key="agencyAddress"
+        align="center"
+      />
+      <el-table-column label="关联文书" prop="number" key="number" align="center" />
     </el-table>
 
     <pagination
@@ -18,7 +32,11 @@
 </template>
 
 <script setup>
+import { getLawAgencyList } from "@/api/team/teamManage";
+
 const { proxy } = getCurrentInstance();
+
+const route = useRoute();
 
 const dataTable = ref([]);
 const total = ref(0);
@@ -29,7 +47,18 @@ const queryParams = ref({
   pageSize: 10,
 });
 
-const getList = () => {};
+const getList = () => {
+  loading.value = true;
+  getLawAgencyList({ teamId: route.params.teamId })
+    .then((res) => {
+      dataTable.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+};
+getList();
 </script>
 
 <style lang="scss" scoped></style>

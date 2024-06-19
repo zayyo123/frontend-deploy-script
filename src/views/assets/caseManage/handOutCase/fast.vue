@@ -23,9 +23,7 @@
                 <p>
                   1、只分配资产未分配的委托案件池的案件，其中留案通过的案件、留案待资产管理端审核的案件不分配；
                 </p>
-                <p>
-                  2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；
-                </p>
+                <p>2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；</p>
                 <p>3、状态为停催的案件不分配；</p>
               </td>
             </tr>
@@ -45,10 +43,10 @@
               <td>可分配案件总金额</td>
             </tr>
             <tr>
-              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}</td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -69,9 +67,7 @@
                   </el-checkbox>
                 </el-form-item>
                 <div class="description">
-                  <div>
-                    共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
-                  </div>
+                  <div>共债分案：将所有未分配的共债案件单独列出来，统一进行分配;</div>
                   <div>
                     隔月分案：上个月至今分过的案件，本月不重复分给同一团队，且本月分过案件不可再分;
                   </div>
@@ -93,16 +89,29 @@
               <td colspan="5">
                 <el-form-item label="分配模式" prop="allocationMode">
                   <el-radio-group v-model="form.allocationMode" size="default">
-                    <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
+                    <el-radio
+                      v-for="item in modeList"
+                      :key="item.value"
+                      :label="item.value"
+                      >{{ item.label }}</el-radio
+                    >
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item label="是否携带催记" prop="bringDiary">
-                  <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+                <el-form-item label="是否携带记录" prop="bringDiary">
+                  <el-radio-group
+                    v-model="form.bringDiary"
+                    size="default"
+                    @change="bringDiaryChange"
+                  >
                     <el-radio :label="true">携带</el-radio>
                     <el-radio :label="false">不携带</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary" label="是否智能携带催记" prop="aiDringDiary">
+                <el-form-item
+                  v-if="form.bringDiary"
+                  label="是否智能携带催记"
+                  prop="aiDringDiary"
+                >
                   <el-radio-group v-model="form.aiDringDiary" size="default">
                     <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
                     <el-radio :label="false">否，携带历史所有机构的历史催记</el-radio>
@@ -120,7 +129,11 @@
           <tbody class="text-center">
             <tr>
               <td colspan="5">
-                <optTeam ref="optteamRef" :type="form.allocationMode" :queryRes="queryRes" />
+                <optTeam
+                  ref="optteamRef"
+                  :type="form.allocationMode"
+                  :queryRes="queryRes"
+                />
               </td>
             </tr>
           </tbody>
@@ -129,7 +142,14 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button :loading="loading" v-show="stepActive === 0" type="primary" plain @click="nextstep">下一步</el-button>
+        <el-button
+          :loading="loading"
+          v-show="stepActive === 0"
+          type="primary"
+          plain
+          @click="nextstep"
+          >下一步</el-button
+        >
       </div>
     </div>
     <Fragment v-show="stepActive === 1">
@@ -146,8 +166,12 @@
               <td :colspan="form.jointDebt ? 4 : 3">总金额</td>
             </tr>
             <tr>
-              <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
-              <td :colspan="form.jointDebt ? 4 : 3">{{ proxy.numFilter(previewData.caseMoney||0) }}</td>
+              <td colspan="3">
+                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
+              </td>
+              <td :colspan="form.jointDebt ? 4 : 3">
+                {{ proxy.numFilter(previewData.caseMoney || 0) }}
+              </td>
             </tr>
           </tbody>
           <thead>
@@ -178,16 +202,14 @@
               </td>
             </tr>
             <tr>
-              <td colspan="3">
-                是否携带催记：{{ form.bringDiary ? "是" : "否" }}
-              </td>
+              <td colspan="3">是否携带催记：{{ form.bringDiary ? "是" : "否" }}</td>
               <td colspan="3" v-if="form.bringDiary">
                 是否携带智能催记：{{
                   form.bringDiary
-                  ? form.aiDringDiary
-                    ? "是，仅携带本机构历史催记"
-                    : "否，携带历史所有机构的历史催记"
-                  : "--"
+                    ? form.aiDringDiary
+                      ? "是，仅携带本机构历史催记"
+                      : "否，携带历史所有机构的历史催记"
+                    : "--"
                 }}
               </td>
             </tr>
@@ -214,8 +236,10 @@
             </tr>
             <tr v-else v-for="item in previewData.teams" :key="item.teamId">
               <td>{{ item.teamName }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</td>
-              <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
+              <td v-if="form.jointDebt">
+                {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
+              </td>
               <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
               <td>{{ item.entrustingCaseBatchNum }}</td>
               <td>{{ item.returnCaseDate }}</td>
@@ -226,14 +250,19 @@
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
           <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button :loading="loading" type="primary" plain @click="submit">提交分案</el-button>
+          <el-button :loading="loading" type="primary" plain @click="submit"
+            >提交分案</el-button
+          >
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
+        <divisionalLoad
+          ref="divisionalLoadRef"
+          :scheduleName="scheduleName"
+          :getData="getDivisionalLoadData"
+        />
       </div>
     </Fragment>
-
 
     <div v-show="stepActive === 2" class="step-item pt20">
       <div class="text-center reset-pwd">
@@ -242,9 +271,7 @@
             <check />
           </el-icon>
         </div>
-        <h2>
-          分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作!
-        </h2>
+        <h2>分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作!</h2>
       </div>
       <div class="text-center mt30">
         <el-button @click="toBack">返回</el-button>
@@ -256,10 +283,7 @@
 <script setup name="Fast">
 import optTeam from "@/components/CaseOptTeam";
 
-import {
-  getFastAllocationQuery,
-  fastAllocation,
-} from "@/api/assets/casemanage/fast.js";
+import { getFastAllocationQuery, fastAllocation } from "@/api/assets/casemanage/fast.js";
 import { previewAllocationResults } from "@/api/assets/casemanage.js";
 
 import { numFilter } from "@/utils/common";
@@ -267,7 +291,7 @@ import { numFilter } from "@/utils/common";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 //进度名称
-const scheduleName = ref(`case-manage-fast-schedule-${route.query.time}`)
+const scheduleName = ref(`case-manage-fast-schedule-${route.query.time}`);
 
 const stepActive = ref(0); //步骤
 const loading = ref(false);
@@ -307,8 +331,8 @@ const data = reactive({
   },
 });
 
-const isShowDivisionalLoad = ref('none');
-const schedule = ref(0) // 进度值
+const isShowDivisionalLoad = ref("none");
+const schedule = ref(0); // 进度值
 const previewData = ref({
   //预览数据
   caseMoney: 0,
@@ -342,7 +366,7 @@ onActivated(() => {
       queryRes.value = res.data;
     });
   } catch (error) {
-    toBack()
+    toBack();
   }
 });
 
@@ -361,12 +385,15 @@ function nextstep() {
       reqData.allocationTeamList.forEach((item, index) => {
         item.sort = index + 1;
       });
-      isShowDivisionalLoad.value = 'block'
-      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, 'block')
+      isShowDivisionalLoad.value = "block";
+      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "block");
       previewAllocationResults(reqData)
         .then((res) => {
-          sessionStorage.setItem(`case-manage-fast-no-${route.query.time}`, res.data.scheduleNo)
-          proxy.$refs['divisionalLoadRef']?.pollTime(res.data.scheduleNo, '0')
+          sessionStorage.setItem(
+            `case-manage-fast-no-${route.query.time}`,
+            res.data.scheduleNo
+          );
+          proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
           loading.value = false;
           stepActive.value++;
         })
@@ -379,34 +406,38 @@ function nextstep() {
   });
 }
 
-watch(isShowDivisionalLoad.value, () => {
-  if (sessionStorage.getItem(`case-manage-fast-loading-${route.query.time}`) == 'block') {
-    stepActive.value = 1
-    proxy.$refs['divisionalLoadRef']?.pollTime(sessionStorage.getItem(`case-manage-fast-no-${route.query.time}`))
-  }
-}, { deep: true, immediate: true })
+watch(
+  isShowDivisionalLoad.value,
+  () => {
+    if (
+      sessionStorage.getItem(`case-manage-fast-loading-${route.query.time}`) == "block"
+    ) {
+      stepActive.value = 1;
+      proxy.$refs["divisionalLoadRef"]?.pollTime(
+        sessionStorage.getItem(`case-manage-fast-no-${route.query.time}`)
+      );
+    }
+  },
+  { deep: true, immediate: true }
+);
 //下载明细
 function downloadDetails() {
   let req = {
     key: previewData.value?.detailKey,
-    type: "快速分案"
-  }
-  proxy.downloadforjson(
-    "/caseManage/case/manage/divisionDetails",
-    req,
-    `案件明细.xlsx`
-  );
+    type: "快速分案",
+  };
+  proxy.downloadforjson("/caseManage/case/manage/divisionDetails", req, `案件明细.xlsx`);
 }
 
 //上一步
 function prevStep() {
   stepActive.value--;
   if (stepActive.value == 0) {
-    removeLocalData()
-    schedule.value = 0
+    removeLocalData();
+    schedule.value = 0;
   }
   //预览数据
-  previewData.value = { caseMoney: 0, caseNum: 0, teams: [], }
+  previewData.value = { caseMoney: 0, caseNum: 0, teams: [] };
 }
 
 //提交分案
@@ -427,14 +458,14 @@ function getDivisionalLoadData(data) {
     schedule.value = data.schedule;
     if (data.schedule == 100) {
       previewData.value = data.originalData;
-      isShowDivisionalLoad.value = 'none'
-      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, 'none')
+      isShowDivisionalLoad.value = "none";
+      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "none");
     }
   } else {
-    form.strategyId = undefined
-    proxy.$modal.msgWarning(data.remarks)
-    stepActive.value = 0
-    sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, 'none')
+    form.strategyId = undefined;
+    proxy.$modal.msgWarning(data.remarks);
+    stepActive.value = 0;
+    sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "none");
   }
 }
 //跳转案件审核
@@ -444,14 +475,14 @@ function tocaseApprove() {
 }
 // 移除数据
 function removeLocalData() {
-  sessionStorage.removeItem(`case-manage-fast-loading-${route.query.time}`)
-  sessionStorage.removeItem(`case-manage-fast-no-${route.query.time}`)
-  sessionStorage.removeItem(`case-manage-fast-schedule-${route.query.time}`)
+  sessionStorage.removeItem(`case-manage-fast-loading-${route.query.time}`);
+  sessionStorage.removeItem(`case-manage-fast-no-${route.query.time}`);
+  sessionStorage.removeItem(`case-manage-fast-schedule-${route.query.time}`);
 }
 //返回
 const toBack = () => {
   const obj = { path: "/assets/caseManage" };
-  removeLocalData()
+  removeLocalData();
   proxy.$tab.closeOpenPage(obj);
 };
 </script>

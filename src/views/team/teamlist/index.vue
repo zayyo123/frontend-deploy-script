@@ -58,7 +58,7 @@
       </el-form-item>
       <el-form-item label="机构类别">
         <el-row style="width: 240px">
-          <el-col :span="12">
+          <el-col :span="11">
             <el-select
               v-model="queryParams.teamLevelType"
               placeholder="调诉机构"
@@ -73,7 +73,8 @@
               ></el-option>
             </el-select>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="2"></el-col>
+          <el-col :span="11">
             <el-select v-model="queryParams.category" placeholder="律所机构" clearable>
               <el-option
                 v-for="(item, index) in lawyerOptions"
@@ -192,8 +193,6 @@
       <el-table-column
         label="机构类别"
         align="center"
-        key="category"
-        prop="category"
         :width="160"
         v-if="columns[2].visible"
       >

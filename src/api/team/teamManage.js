@@ -59,3 +59,12 @@ export function selectEmployees(query) {
     params: query
   })
 }
+
+// 获取法院管理
+export function getLawAgencyList(query) {
+  return request({
+    url: `/dispose/create/getLawAgencyList`,
+    method: 'get',
+    params: query
+  })
+}

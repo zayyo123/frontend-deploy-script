@@ -13,14 +13,28 @@
           <div class="title">分案规则</div>
           <div class="content">
             <el-form-item label="分案规则" prop="strategyId">
-              <el-select v-model="form.strategyId" clearable filterable :reserve-keyword="false" @change="rulesChange"
-                style="width: 240px">
-                <el-option v-for="item in strategyOption" :key="item.code" :value="item.code" :label="item.info">
+              <el-select
+                v-model="form.strategyId"
+                clearable
+                filterable
+                :reserve-keyword="false"
+                @change="rulesChange"
+                style="width: 240px"
+              >
+                <el-option
+                  v-for="item in strategyOption"
+                  :key="item.code"
+                  :value="item.code"
+                  :label="item.info"
+                >
                 </el-option>
               </el-select>
               <div class="hint ml10">
-                如没有符合的分案规则，可前往策略设置-<router-link class="text-primary" to="/system/tactic"><span>分案策略</span>
-                </router-link>>进行设置
+                如没有符合的分案规则，可前往策略设置-<router-link
+                  class="text-primary"
+                  to="/system/tactic"
+                  ><span>分案策略</span> </router-link
+                >>进行设置
               </div>
             </el-form-item>
             <div style="height: 24px">{{ ruleChinese }}</div>
@@ -31,7 +45,9 @@
           <div class="content search-result">
             <div class="content-item">
               <div class="item-title">案件量</div>
-              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</div>
+              <div class="item-content">
+                {{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}
+              </div>
             </div>
             <div class="content-item">
               <div class="item-title">总金额</div>
@@ -39,11 +55,15 @@
             </div>
             <div class="content-item">
               <div class="item-title">不可分配案件量</div>
-              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</div>
+              <div class="item-content">
+                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
+              </div>
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件量</div>
-              <div class="item-content">{{ proxy.formatAmountWithComma(queryRes.assignedNum ||0)}}</div>
+              <div class="item-content">
+                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
+              </div>
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件总金额</div>
@@ -55,17 +75,13 @@
           <div class="title">分案模式</div>
           <div class="content">
             <el-form-item label="分案模式">
-              <el-checkbox v-model="form.jointDebt" :label="true">
-                共债分案
-              </el-checkbox>
+              <el-checkbox v-model="form.jointDebt" :label="true"> 共债分案 </el-checkbox>
               <el-checkbox v-model="form.intervalMonth" :label="true">
                 隔月分案
               </el-checkbox>
             </el-form-item>
             <div class="description">
-              <div>
-                共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
-              </div>
+              <div>共债分案：将所有未分配的共债案件单独列出来，统一进行分配;</div>
               <div>
                 隔月分案：上个月至今分过的案件，本月不重复分给同一机构，且本月分过案件不可再分;
               </div>
@@ -80,16 +96,29 @@
           <div class="content">
             <el-form-item label="分配模式" prop="allocationMode">
               <el-radio-group v-model="form.allocationMode" size="default">
-                <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
+                <el-radio
+                  v-for="item in modeList"
+                  :key="item.value"
+                  :label="item.value"
+                  >{{ item.label }}</el-radio
+                >
               </el-radio-group>
             </el-form-item>
-            <el-form-item label="是否携带催记" prop="bringDiary">
-              <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+            <el-form-item label="是否携带记录" prop="bringDiary">
+              <el-radio-group
+                v-model="form.bringDiary"
+                size="default"
+                @change="bringDiaryChange"
+              >
                 <el-radio :label="true">携带</el-radio>
                 <el-radio :label="false">不携带</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item v-if="form.bringDiary" label="是否智能携带催记" prop="aiDringDiary">
+            <el-form-item
+              v-if="form.bringDiary"
+              label="是否智能携带催记"
+              prop="aiDringDiary"
+            >
               <el-radio-group v-model="form.aiDringDiary" size="default">
                 <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
                 <el-radio :label="false">否，携带历史所有机构的历史催记</el-radio>
@@ -107,7 +136,9 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button type="primary" :loading="loading" plain @click="nextstep">下一步</el-button>
+        <el-button type="primary" :loading="loading" plain @click="nextstep"
+          >下一步</el-button
+        >
       </div>
     </div>
 
@@ -117,21 +148,27 @@
           <div class="title">分案目标（搜索结果）</div>
           <div class="content-left-right search-result">
             <div class="content-item">
-              <div class="content-left-right-title" style="width:100%;">可分配案件数量</div>
-              <div class="content-left-right-content" style="width:100%;">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</div>
-            </div>
-            <div class="content-item">
-              <div class="content-left-right-title" style="width:100%;">总金额</div>
-              <div class="content-left-right-content" style="width:100%;">{{ numFilter(previewData.caseMoney || 0) }}
+              <div class="content-left-right-title" style="width: 100%">
+                可分配案件数量
+              </div>
+              <div class="content-left-right-content" style="width: 100%">
+                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
               </div>
             </div>
-
+            <div class="content-item">
+              <div class="content-left-right-title" style="width: 100%">总金额</div>
+              <div class="content-left-right-content" style="width: 100%">
+                {{ numFilter(previewData.caseMoney || 0) }}
+              </div>
+            </div>
           </div>
         </div>
         <div class="item">
           <div class="title">分案模式</div>
           <div class="content-left-right">
-            <div class="content-left-right-title" style="border:1px solid #e9e9e9">分案模式：</div>
+            <div class="content-left-right-title" style="border: 1px solid #e9e9e9">
+              分案模式：
+            </div>
             <div class="content-left-right-content">
               <span v-if="form.jointDebt">共债分案</span>
               <span v-if="form.jointDebt && form.intervalMonth">、</span>
@@ -143,16 +180,29 @@
           <div class="title">分案规则设置</div>
           <div class="content-left-right">
             <div class="content-item">
-              <div class="content-left-right-top" style="border-left:1px solid #e9e9e9">分案方式：规则分案</div>
-              <div class="content-left-right-bottom" style="border-left:1px solid #e9e9e9"> 是否携带催记：{{ form.bringDiary ?
-                "是"
-                : "否" }}</div>
+              <div class="content-left-right-top" style="border-left: 1px solid #e9e9e9">
+                分案方式：规则分案
+              </div>
+              <div
+                class="content-left-right-bottom"
+                style="border-left: 1px solid #e9e9e9"
+              >
+                是否携带催记：{{ form.bringDiary ? "是" : "否" }}
+              </div>
             </div>
             <div class="content-item">
-              <div class="content-left-right-top"> 分配模式：{{ modeList[form.allocationMode - 1].label }}</div>
+              <div class="content-left-right-top">
+                分配模式：{{ modeList[form.allocationMode - 1].label }}
+              </div>
               <div class="content-left-right-bottom">
                 <span v-if="form.bringDiary">
-                  是否携带智能催记：{{ form.bringDiary ? form.aiDringDiary ? "是，仅携带本机构历史催记" : "否，携带历史所有机构的历史催记" : "--" }}
+                  是否携带智能催记：{{
+                    form.bringDiary
+                      ? form.aiDringDiary
+                        ? "是，仅携带本机构历史催记"
+                        : "否，携带历史所有机构的历史催记"
+                      : "--"
+                  }}
                 </span>
               </div>
             </div>
@@ -171,10 +221,18 @@
               <div class="content-title-item">回款目标</div>
             </div>
             <div class="content-value">
-              <div class="content-value-item" v-for="item in previewData.teams" :key="item.teamId">
+              <div
+                class="content-value-item"
+                v-for="item in previewData.teams"
+                :key="item.teamId"
+              >
                 <div class="value">{{ item.teamName }}</div>
-                <div class="value">{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</div>
-                <div class="value" v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum ||0)}}</div>
+                <div class="value">
+                  {{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}
+                </div>
+                <div class="value" v-if="form.jointDebt">
+                  {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
+                </div>
                 <div class="value">{{ numFilter(item.totalCaseMoney || 0) }}</div>
                 <div class="value">{{ item.entrustingCaseBatchNum }}</div>
                 <div class="value">{{ item.returnCaseDate }}</div>
@@ -186,13 +244,18 @@
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
           <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button type="primary" :loading="loading" plain @click="submit">提交分案</el-button>
+          <el-button type="primary" :loading="loading" plain @click="submit"
+            >提交分案</el-button
+          >
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
+        <divisionalLoad
+          ref="divisionalLoadRef"
+          :scheduleName="scheduleName"
+          :getData="getDivisionalLoadData"
+        />
       </div>
-
     </Fragment>
 
     <div v-if="stepActive === 2" class="step-item pt20">
@@ -217,7 +280,12 @@
 <script setup name="Rules">
 import optTeam from "@/components/CaseOptTeam";
 import { previewAllocationResults } from "@/api/assets/casemanage.js";
-import { getStrategyOption, getStrategyRulesChinese, strategyAllocationQuery, strategyAllocation } from "@/api/assets/casemanage/rules.js";
+import {
+  getStrategyOption,
+  getStrategyRulesChinese,
+  strategyAllocationQuery,
+  strategyAllocation,
+} from "@/api/assets/casemanage/rules.js";
 
 import { numFilter } from "@/utils/common";
 import { onActivated, onMounted } from "vue";
@@ -225,10 +293,10 @@ import { onActivated, onMounted } from "vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 //进度名称
-const scheduleName = ref(`case-manage-fast-schedule-${route.query.time}`)
+const scheduleName = ref(`case-manage-fast-schedule-${route.query.time}`);
 const stepActive = ref(0);
 const loading = ref(false);
-const isShowDivisionalLoad = ref('none');
+const isShowDivisionalLoad = ref("none");
 const strategyOption = ref([]);
 const ruleChinese = ref("");
 const modeList = [
@@ -255,15 +323,11 @@ const data = reactive({
     intervalMonth: false,
   },
   rules: {
-    strategyId: [
-      { required: true, message: "请选择分案规则！", trigger: "change" },
-    ],
-    allocationMode: [
-      { required: true, message: "请选择分案模式", trigger: "change" },
-    ],
+    strategyId: [{ required: true, message: "请选择分案规则！", trigger: "change" }],
+    allocationMode: [{ required: true, message: "请选择分案模式", trigger: "change" }],
   },
 });
-const schedule = ref(0) // 进度值
+const schedule = ref(0); // 进度值
 const previewData = ref({
   //预览数据
   caseMoney: 0,
@@ -273,22 +337,26 @@ const previewData = ref({
 
 const { form, rules } = toRefs(data);
 
-onMounted(() =>{
-  goToRules()
-})
+onMounted(() => {
+  goToRules();
+});
 
-onActivated(() =>{
-  goToRules()
-})
+onActivated(() => {
+  goToRules();
+});
 
-watch(route.query.time,() =>{
-  console.log(route.query.time)
-  if(route.query.time){
-    goToRules()
-  }
-},{immediate:true})
+watch(
+  route.query.time,
+  () => {
+    console.log(route.query.time);
+    if (route.query.time) {
+      goToRules();
+    }
+  },
+  { immediate: true }
+);
 
-function goToRules(){
+function goToRules() {
   try {
     const { checkedType, query } = JSON.parse(
       localStorage.getItem(`${route.query.time}`)
@@ -313,7 +381,7 @@ function goToRules(){
     }
     reqQuery.value = obj;
   } catch (error) {
-    toBack()
+    toBack();
   }
 }
 
@@ -346,13 +414,9 @@ function bringDiaryChange(val) {
 function downloadDetails() {
   let req = {
     key: previewData.value?.detailKey,
-    type: "规则分案"
-  }
-  proxy.downloadforjson(
-    "/caseManage/case/manage/divisionDetails",
-    req,
-    `案件明细.xlsx`
-  );
+    type: "规则分案",
+  };
+  proxy.downloadforjson("/caseManage/case/manage/divisionDetails", req, `案件明细.xlsx`);
 }
 
 //下一步
@@ -369,12 +433,18 @@ function nextstep() {
           reqData.allocationTeamList.forEach((item, index) => {
             item.sort = index + 1;
           });
-          isShowDivisionalLoad.value = 'block'
-          sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, 'block')
+          isShowDivisionalLoad.value = "block";
+          sessionStorage.setItem(
+            `case-manage-rules-loading-${route.query.time}`,
+            "block"
+          );
           previewAllocationResults(reqData)
             .then((res) => {
-              sessionStorage.setItem(`case-manage-rules-no-${route.query.time}`, res.data.scheduleNo)
-              proxy.$refs['divisionalLoadRef'].pollTime(res.data.scheduleNo, '0')
+              sessionStorage.setItem(
+                `case-manage-rules-no-${route.query.time}`,
+                res.data.scheduleNo
+              );
+              proxy.$refs["divisionalLoadRef"].pollTime(res.data.scheduleNo, "0");
               loading.value = false;
               stepActive.value++;
             })
@@ -395,33 +465,41 @@ function getDivisionalLoadData(data) {
     schedule.value = data.schedule;
     if (data.schedule == 100) {
       previewData.value = data.originalData;
-      isShowDivisionalLoad.value = 'none'
-      sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, 'none')
+      isShowDivisionalLoad.value = "none";
+      sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "none");
     }
   } else {
-    form.strategyId = undefined
-    proxy.$modal.msgWarning(data.remarks)
-    stepActive.value = 0
-    sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, 'none')
+    form.strategyId = undefined;
+    proxy.$modal.msgWarning(data.remarks);
+    stepActive.value = 0;
+    sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "none");
   }
 }
 
-watch(isShowDivisionalLoad.value, () => {
-  if (sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) == 'block') {
-    stepActive.value = 1
-    proxy.$refs['divisionalLoadRef']?.pollTime(sessionStorage.getItem(`case-manage-rules-no-${route.query.time}`))
-  }
-}, { deep: true, immediate: true })
+watch(
+  isShowDivisionalLoad.value,
+  () => {
+    if (
+      sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) == "block"
+    ) {
+      stepActive.value = 1;
+      proxy.$refs["divisionalLoadRef"]?.pollTime(
+        sessionStorage.getItem(`case-manage-rules-no-${route.query.time}`)
+      );
+    }
+  },
+  { deep: true, immediate: true }
+);
 //上一步
 function prevStep() {
   stepActive.value--;
   if (stepActive.value == 0) {
-    removeLocalData()
-    schedule.value = 0
+    removeLocalData();
+    schedule.value = 0;
   }
-  form.strategyId = undefined
+  form.strategyId = undefined;
   //预览数据
-  previewData.value = { caseMoney: 0, caseNum: 0, teams: [], }
+  previewData.value = { caseMoney: 0, caseNum: 0, teams: [] };
 }
 
 //提交分案
@@ -441,7 +519,6 @@ function submit() {
     });
 }
 
-
 //跳转案件审核
 function tocaseApprove() {
   const obj = { path: "/assets/caseApprove", query: { type: 6 } };
@@ -449,15 +526,15 @@ function tocaseApprove() {
 }
 // 移除数据
 function removeLocalData() {
-  isShowDivisionalLoad.value = 'none'
-  sessionStorage.removeItem(`case-manage-rules-loading-${route.query.time}`)
-  sessionStorage.removeItem(`case-manage-rules-no-${route.query.time}`)
-  sessionStorage.removeItem(`case-manage-rules-schedule-${route.query.time}`)
+  isShowDivisionalLoad.value = "none";
+  sessionStorage.removeItem(`case-manage-rules-loading-${route.query.time}`);
+  sessionStorage.removeItem(`case-manage-rules-no-${route.query.time}`);
+  sessionStorage.removeItem(`case-manage-rules-schedule-${route.query.time}`);
 }
 //返回
 const toBack = () => {
   const obj = { path: "/assets/caseManage" };
-  removeLocalData()
+  removeLocalData();
   proxy.$tab.closeOpenPage(obj);
 };
 </script>
@@ -465,7 +542,6 @@ const toBack = () => {
 <style lang="scss" scoped>
 .step-item-two {
   .search-result {
-
     .content-left-right-title,
     .content-left-right-content {
       border-bottom: 1px solid #e9e9e9;
@@ -475,8 +551,6 @@ const toBack = () => {
   .content-left-right {
     display: flex;
     line-height: 44px;
-
-
 
     .content-left-right-title {
       width: 50%;
@@ -601,8 +675,8 @@ const toBack = () => {
   padding: 15px 20px;
   text-align: center;
   background-color: #eceef4;
-  border-right: 1px solid #E8e8e8;
-  border-bottom: 1px solid #E8e8e8;
+  border-right: 1px solid #e8e8e8;
+  border-bottom: 1px solid #e8e8e8;
 }
 
 .content {
