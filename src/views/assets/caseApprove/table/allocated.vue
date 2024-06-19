@@ -305,18 +305,16 @@ function toEntrustingBatchNum(row) {
 
 // 导出
 function handleDownload() {
-  queryParams.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-  if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
-    req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
-  }
-  if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
-    req.queryParam.examineState = String(req.queryParam.examineState);
-  }
-  let reqForm = proxy.addFieldsRange(req, rangFields)
-  if (!reqForm.allQuery) {
-    reqForm = { ids: selectedArr.value.map(item => item.id) }
+  let req = { ids: selectedArr.value.map(item => item.id) };
+  if (queryParams.value.allQuery) {
+    req = { queryParam: { allQuery: false } };
+    req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    if (req.queryParam.entrustingBatchNum && req.queryParam.entrustingBatchNum.length > 0) {
+      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
+    }
+    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
+      req.queryParam.examineState = String(req.queryParam.examineState);
+    }
   }
   proxy.downloadforjson('/caseManage/approve/allocated/exportAllocated', reqForm, `委案审批列表_${+new Date()}.xlsx`)
 }
