@@ -61,7 +61,7 @@
           <el-col :span="11">
             <el-select
               v-model="queryParams.teamLevelType"
-              placeholder="调诉机构"
+              placeholder="请选择"
               clearable
               @change="changeCategory"
             >
@@ -75,7 +75,7 @@
           </el-col>
           <el-col :span="2"></el-col>
           <el-col :span="11">
-            <el-select v-model="queryParams.category" placeholder="律所机构" clearable>
+            <el-select v-model="queryParams.category" placeholder="请选择" clearable>
               <el-option
                 v-for="(item, index) in lawyerOptions"
                 :key="index"
@@ -513,16 +513,21 @@ selectDictData().then((res) => {
   categoryOptions.value = res.data;
 });
 
+const resetTeamTree = () => {
+  queryParams.value.category = undefined;
+  lawyerOptions.value = [];
+};
+
 // 处理机构下拉
 const changeCategory = (value) => {
   if (value) {
+    resetTeamTree();
     const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
     lawyerArr.forEach((item) => {
       lawyerOptions.value = item.categoryList;
     });
   } else {
-    queryParams.value.category = undefined;
-    lawyerOptions.value = [];
+    resetTeamTree();
   }
 };
 

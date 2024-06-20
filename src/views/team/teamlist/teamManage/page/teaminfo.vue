@@ -192,9 +192,7 @@
               :disabled="isEdit"
               v-model="form.companyNum"
               placeholder="请输入"
-              @input="
-                (value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))
-              "
+              @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))"
               style="width: 206px"
             ></el-input>
           </el-form-item>

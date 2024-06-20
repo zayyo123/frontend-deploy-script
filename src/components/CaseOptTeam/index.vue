@@ -95,7 +95,7 @@
 </template>
 
 <script setup>
-import { getTeamTree, getTreeNodeLevel } from "@/api/team/team";
+import { getTreeNodeLevel } from "@/api/team/team";
 const { proxy } = getCurrentInstance();
 const typeFileds = [
   "",
@@ -203,14 +203,8 @@ const colLable = computed(() => {
   return title;
 });
 
-getTeamTree().then((res) => {
-  // data.value = res.data;
-  console.log(res, "res1");
-});
-
 getTreeNodeLevel().then((res) => {
   data.value = res.data;
-  console.log(res, "res2");
 });
 
 //机构过滤
