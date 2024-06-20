@@ -1,71 +1,34 @@
 <template>
   <div class="app-container">
-    <el-form
-      class="form-content h-50"
-      :class="{ 'h-auto': showSearch }"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="68px"
-    >
+    <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
+      :inline="true" label-width="68px">
       <el-form-item label="主叫号码" prop="callFrom">
-        <el-input
-          v-model="queryParams.callFrom"
-          placeholder="请输入"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.callFrom" placeholder="请输入" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="被叫号码" prop="callTo">
-        <el-input
-          v-model="queryParams.callTo"
-          placeholder="请输入"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.callTo" placeholder="请输入" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称" prop="teamName">
-        <el-input
-          v-model="queryParams.teamName"
-          placeholder="请输入"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.teamName" placeholder="请输入" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="呼叫类型" prop="callroter">
-        <el-select
-          v-model="queryParams.callroter"
-          placeholder="请选择"
-          clearable
-          :loading="selectLoading"
-          style="width: 240px"
-        >
-          <el-option label="全部" value="全部"/>
-          <el-option label="呼入" value="0"/>
-          <el-option label="呼出" value="1"/>
+        <el-select v-model="queryParams.callroter" placeholder="请选择" clearable :loading="selectLoading"
+          style="width: 240px">
+          <el-option label="全部" value="全部" />
+          <el-option label="呼入" value="0" />
+          <el-option label="呼出" value="1" />
         </el-select>
       </el-form-item>
       <el-form-item label="催收员" prop="odvName">
-        <el-input
-          v-model="queryParams.odvName"
-          placeholder="请输入"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.odvName" placeholder="请输入" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="呼叫时间" prop="callTime" style="width: 308px">
-        <el-date-picker
-          v-model="queryParams.callTime"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
+        <el-date-picker v-model="queryParams.callTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="通话时长" style="width: 308px">
         <el-row>
@@ -82,40 +45,21 @@
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
     <el-row class="mb8">
-      <el-button
-        v-if="checkPermi(['seat:calllog:createtask']) && activeTab == 'y'"
-        plain
-        :disabled="single"
-        type="primary"
-        @click="addDownTask"
-        >创建下载录音任务</el-button
-      >
-      <el-button
-        v-hasPermi="['seat:calllog:export']"
-        plain
-        :disabled="single"
-        type="info"
-        @click="downloadRecord"
-        >导出记录</el-button
-      >
+      <el-button v-if="checkPermi(['seat:calllog:createtask']) && activeTab == 'y'" plain :disabled="single"
+        type="primary" @click="addDownTask">创建下载录音任务</el-button>
+      <el-button v-hasPermi="['seat:calllog:export']" plain :disabled="single" type="info"
+        @click="downloadRecord">导出记录</el-button>
     </el-row>
 
     <el-row class="hint">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
-        <el-checkbox
-          v-for="item in checkStatus"
-          :key="item.label"
-          :label="item.label"
-          :indeterminate="item.indeterminate"
-          :disabled="dataList.length === 0"
-        />
+        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+          :indeterminate="item.indeterminate" :disabled="dataList.length === 0" />
       </el-checkbox-group>
 
       <el-tooltip effect="light" placement="bottom-start">
@@ -139,152 +83,49 @@
           </div>
         </template>
       </el-tooltip>
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        :columns="columns"
-        @queryTable="getList"
-        :types="[1, 2, 3]"
-      />
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :types="[1, 2, 3]" />
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane
-        v-for="item in answerOptions"
-        :key="item.code"
-        :label="item.info"
-        :name="item.code"
-      />
+      <el-tab-pane v-for="item in answerOptions" :key="item.code" :label="item.info" :name="item.code" />
     </el-tabs>
 
-    <el-table
-      v-loading="loading"
-      ref="multipleTableRef"
-      :data="dataList"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        align="right"
-        width="30px"
-      />
-      <el-table-column
-        label="案件ID"
-        key="id"
-        prop="id"
-        align="left"
-        v-if="columns[0].visible"
-      >
-      <template #default="{row}">
-          <router-link
-            v-if="row.caseId"
-            class="text-primary"
-            :to="`/risk/calllog-details/caseDetails/${row.caseId}`"
-            >{{ row.caseId }}</router-link
-          >
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" align="right" width="30px" />
+      <el-table-column label="案件ID" key="id" prop="id" align="left" v-if="columns[0].visible">
+        <template #default="{ row }">
+          <router-link v-if="row.caseId" class="text-primary" :to="`/risk/calllog-details/caseDetails/${row.caseId}`">{{
+            row.caseId }}</router-link>
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="呼叫时间"
-        align="center"
-        key="callTime"
-        prop="callTime"
-        v-if="columns[1].visible"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="通话时长（s）"
-        align="center"
-        key="agentDuration"
-        prop="agentDuration"
-        :width="120"
-        v-if="columns[2].visible"
-      />
-      <el-table-column
-        label="主叫号码"
-        align="center"
-        key="callFrom"
-        prop="callFrom"
-        v-if="columns[3].visible"
-      />
-      <el-table-column
-        label="被叫号码"
-        align="center"
-        key="callTo"
-        prop="callTo"
-        v-if="columns[4].visible"
-      />
-      <el-table-column
-        label="借款人"
-        align="center"
-        key="borrower"
-        prop="borrower"
-        v-if="columns[5].visible"
-      />
-      <el-table-column
-        label="外显号码"
-        align="center"
-        key="number"
-        prop="number"
-        v-if="columns[6].visible"
-      />
-      <el-table-column
-        label="呼叫类型"
-        align="center"
-        key="callroter"
-        prop="callroter"
-        :formatter="callroterChange"
-        v-if="columns[7].visible"
-      />
-      <el-table-column
-        label="机构名称"
-        align="center"
-        key="teamName"
-        prop="teamName"
-        v-if="columns[8].visible"
-      />
-      <el-table-column
-        label="催收员"
-        align="center"
-        key="odvName"
-        prop="odvName"
-        v-if="columns[9].visible"
-      />
+      <el-table-column label="呼叫时间" align="center" key="callTime" prop="callTime" v-if="columns[1].visible"
+        show-overflow-tooltip />
+      <el-table-column label="通话时长（s）" align="center" key="agentDuration" prop="agentDuration" :width="120"
+        v-if="columns[2].visible" />
+      <el-table-column label="主叫号码" align="center" key="callFrom" prop="callFrom" v-if="columns[3].visible" />
+      <el-table-column label="被叫号码" align="center" key="callTo" prop="callTo" v-if="columns[4].visible" />
+      <el-table-column label="借款人" align="center" key="borrower" prop="borrower" v-if="columns[5].visible" />
+      <el-table-column label="外显号码" align="center" key="number" prop="number" v-if="columns[6].visible" />
+      <el-table-column label="呼叫类型" align="center" key="callroter" prop="callroter" :formatter="callroterChange"
+        v-if="columns[7].visible" />
+      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" v-if="columns[8].visible" />
+      <el-table-column label="催收员" align="center" key="odvName" prop="odvName" v-if="columns[9].visible" />
       <el-table-column label="操作" width="350">
         <template #default="scope">
-          <div
-            class="play-button"
-            :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`"
-          >
-            <musicPlayer
-              v-if="checkPermi(['seat:calllog:play']) && row.recordUrl"
-              :ref="`audioRef${scope.$index}`"
-              @stopCheck="stopCheck(scope.$index)"
-              :audioSrc="scope.row.recordUrl"
-              v-model:audioObj="scope.row"
-            />
+          <div class="play-button" :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`">
+            <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl" :ref="`audioRef${scope.$index}`"
+              @stopCheck="stopCheck(scope.$index)" :audioSrc="scope.row.recordUrl" v-model:audioObj="scope.row" />
           </div>
           <div class="download-button">
-            <el-button
-              v-show="scope.row.recordUrl"
-              type="primary"
-              v-hasPermi="['seat:calllog:down']"
-              link
-              @click="downVideo(scope.row.recordUrl)"
-              >下载</el-button
-            >
+            <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
+              @click="downVideo(scope.row.recordUrl)">下载</el-button>
           </div>
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -440,8 +281,8 @@ function addDownTask() {
   createDownloadTask(form).then((res) => {
     proxy.$modal
       .confirm(res.msg, "操作成功")
-      .then(() => {})
-      .catch(() => {});
+      .then(() => { })
+      .catch(() => { });
   });
 }
 
@@ -536,7 +377,7 @@ watch(dataList, (newval, preval) => {
       handledForm.value.allQuery = false;
       nextTick(() => {
         selectTable()
-          .then((res) => {})
+          .then((res) => { })
           .finally(() => {
             queryParams.value.allQuery = true;
             handledForm.value.allQuery = true;
@@ -584,33 +425,41 @@ function downVideo(url) {
 .form-content {
   overflow: hidden;
 }
+
 .h-50 {
   height: 50px;
 }
+
 .h-auto {
   height: auto !important;
 }
+
 :deep(.hint .el-tooltip__trigger) {
   display: inline-flex;
   align-items: center;
   margin-left: 10px;
 }
+
 .hint-item {
   font-size: 18px;
   // color: #5a5e66;
   cursor: pointer;
 }
+
 .info-tip {
   border: unset;
 }
+
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }
+
 .play-button {
   display: inline-block;
   width: 80%;
   vertical-align: middle;
 }
+
 .download-button {
   display: inline-block;
   width: 20%;
