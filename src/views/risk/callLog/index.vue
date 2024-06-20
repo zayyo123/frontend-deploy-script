@@ -114,12 +114,13 @@
       <el-table-column label="操作" width="350">
         <template #default="scope">
           <div class="play-button" :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`">
-            <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl" :ref="`audioRef${scope.$index}`"
-              @stopCheck="stopCheck(scope.$index)" :audioSrc="scope.row.recordUrl" v-model:audioObj="scope.row" />
+            <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
+              :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
+              :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
           </div>
           <div class="download-button">
             <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
-              @click="downVideo(scope.row.recordUrl)">下载</el-button>
+              @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
           </div>
         </template>
       </el-table-column>
