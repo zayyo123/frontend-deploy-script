@@ -3,7 +3,7 @@
     <!-- <div class="img-box mb20">
       <img src="@/assets/images/lawyer.png" />
     </div> -->
-    <div id="mapDom" style="height: 700px; width: 50%"></div>
+    <div id="mapDom" style="height: 700px; width: 70%"></div>
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
       <el-form-item label="律所名称" prop="courtName">
         <el-input
@@ -167,7 +167,8 @@
 
 <script setup name="LawyerRank">
 import * as echarts from "echarts";
-import china from "./china.json";
+import logoIcon from "@/assets/logo/logo.png";
+import china from "../china.json";
 import { getCityPositionByName } from "./data";
 const { proxy } = getCurrentInstance();
 
@@ -393,13 +394,11 @@ function resetQuery() {
 }
 
 let mockData = ref([
-  { name: "北京", value: 500 },
-  { name: "天津", value: 200 },
-  { name: "河南", value: 300 },
-  { name: "广西", value: 300 },
-  { name: "广东", value: 300 },
+  { name: "北京", value: "北京市第一中级人民法院" },
+  // { name: "天津", value: 200 },
+  // { name: "河南", value: 300 },
   { name: "广州", value: "广东省广州市中级人民法院" },
-  { name: "河北", value: 300 },
+  // { name: "河北", value: 300 },
 ]);
 
 onMounted(() => {
@@ -414,6 +413,37 @@ onMounted(() => {
   let initMap = echarts.init(document.querySelector("#mapDom"));
   echarts.registerMap("china", china);
   initMap.setOption({
+    title: {
+      text:
+        "{roundBox1|}{title|立案数量 0 ~ 200}{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
+      textStyle: {
+        rich: {
+          title: {
+            fontSize: 12,
+            color: "#333",
+            padding: [2, 20, 0, 5],
+          },
+          roundBox1: {
+            width: 12,
+            height: 12,
+            backgroundColor: "#FED23D",
+            borderRadius: 50,
+          },
+          roundBox2: {
+            width: 12,
+            height: 12,
+            backgroundColor: "#FE993B",
+            borderRadius: 50,
+          },
+          roundBox3: {
+            width: 12,
+            height: 12,
+            backgroundColor: "#F75A5B",
+            borderRadius: 50,
+          },
+        },
+      },
+    },
     backgroundColor: "transparent", // 设置背景色透明
     // 必须设置
     // 地图阴影配置
@@ -426,11 +456,11 @@ onMounted(() => {
       label: {
         show: false,
       },
-      zoom: 1.0,
+      zoom: 1.2,
       silent: true, // 不响应鼠标时间
       show: true,
       roam: false, // 地图缩放和平移
-      aspectScale: 1, // scale 地图的长宽比
+      aspectScale: 0.75, // scale 地图的长宽比
       itemStyle: {
         borderColor: "#0FA3F0",
         borderWidth: 1,
@@ -472,19 +502,19 @@ onMounted(() => {
       {
         type: "map",
         map: "china",
-        zoom: 1,
+        zoom: 1.2,
         tooltip: {
           show: false,
         },
         label: {
           show: true, // 显示省份名称
           color: "#ffffff",
-          align: "center",
-          fontSize: 10,
+          // align: "center",
+          // fontSize: 10,
         },
         top: "10%",
         left: "center",
-        aspectScale: 1,
+        aspectScale: 0.75,
         roam: false, // 地图缩放和平移
         itemStyle: {
           borderColor: "#ffffff", // 省分界线颜色  阴影效果的
@@ -516,22 +546,49 @@ onMounted(() => {
         type: "scatter",
         coordinateSystem: "geo",
         symbol: "pin",
-        symbolSize: [50, 50],
-        tooltip: {
-          trigger: "item",
-          show: true,
-          formatter(value) {
-            return "我是提示框";
-          },
-        },
+        symbolSize: [20, 20],
         // value.data.value[2]
         // label: {
         //   show: true,
-        //   color: "#fff",
+        //   color: "#000",
+        //   position: "top",
         //   formatter(value) {
         //     return value.data.value[2];
         //   },
         // },
+        label: {
+          normal: {
+            formatter: (value) => {
+              return "{vIcon|}{title|" + value.data.value[2] + " }";
+            },
+            show: true,
+            lineHeight: 20,
+            backgroundColor: "#fff",
+            borderColor: "#80cffd",
+            borderWidth: "1",
+            padding: [5, 15, 4],
+            color: "#000000",
+            fontSize: 14,
+            position: "top",
+            fontWeight: "normal",
+            rich: {
+              title: {
+                color: "#000",
+                fontWeight: "bold",
+                padding: [0, 0, 0, 10],
+              },
+              vIcon: {
+                name: "logoIcon",
+                width: 20,
+                height: 20,
+                align: "left",
+                backgroundColor: {
+                  image: logoIcon,
+                },
+              },
+            },
+          },
+        },
         itemStyle: {
           color: "#e30707", //标志颜色
         },
@@ -539,6 +596,9 @@ onMounted(() => {
         data: data,
       },
     ],
+  });
+  initMap.on("click", (params) => {
+    console.log(params, "params");
   });
 });
 </script>

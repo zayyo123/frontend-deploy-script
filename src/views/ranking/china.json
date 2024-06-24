@@ -5,7 +5,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 110000,
-        "name": "北京市",
+        "name": "北京",
         "center": [
           116.405285,
           39.904989
@@ -1010,7 +1010,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 120000,
-        "name": "天津市",
+        "name": "天津",
         "center": [
           117.190182,
           39.125596
@@ -8557,7 +8557,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 150000,
-        "name": "内蒙古自治区",
+        "name": "内蒙古",
         "center": [
           111.670801,
           40.818311
@@ -28239,7 +28239,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 310000,
-        "name": "上海市",
+        "name": "上海",
         "center": [
           121.472644,
           31.231706
@@ -54462,7 +54462,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 450000,
-        "name": "广西壮族自治区",
+        "name": "广西",
         "center": [
           108.320004,
           22.82402
@@ -61252,7 +61252,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 500000,
-        "name": "重庆市",
+        "name": "重庆",
         "center": [
           106.504962,
           29.533155
@@ -101511,7 +101511,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 810000,
-        "name": "香港特别行政区",
+        "name": "香港",
         "center": [
           114.173355,
           22.320048
@@ -102012,7 +102012,7 @@
       "type": "Feature",
       "properties": {
         "adcode": 820000,
-        "name": "澳门特别行政区",
+        "name": "澳门",
         "center": [
           113.54909,
           22.198951
