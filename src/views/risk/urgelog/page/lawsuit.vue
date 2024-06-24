@@ -1,6 +1,12 @@
 <template>
   <div style="height: calc(100vh - 203px); overflow: auto; padding-bottom: 20px">
-    <el-form class="form-content" :model="queryParams" ref="queryRef" :inline="true" label-width="68px">
+    <el-form
+      class="form-content"
+      :model="queryParams"
+      ref="queryRef"
+      :inline="true"
+      label-width="68px"
+    >
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select
           v-model="queryParams.outsourcingTeamId"
@@ -51,7 +57,9 @@
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+        >搜索</el-button
+      >
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <!-- 每日联系情况 -->

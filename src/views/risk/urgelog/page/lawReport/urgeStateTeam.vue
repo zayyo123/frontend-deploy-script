@@ -1,6 +1,6 @@
 <template>
   <div class="warp">
-    <div class="title">调诉状态分布--机构名称</div>
+    <div class="title">诉讼机构——调诉阶段分布</div>
     <el-table :data="dataList" v-loading="loading" height="400px">
       <template v-for="item in dictDataList" :key="item.value">
         <el-table-column
@@ -209,38 +209,39 @@ function getUrgeStateDistribution(query) {
       dataList.value = res.data.tableData;
       dictDataMap.value = res.data.dictDataMap || {};
       dictDataList.value = [
-            {
-                "title": "机构名称",
-                "value": "cname"
-            },
-            {
-                "title": "电话调解",
-                "value": "重点跟进"
-            },
-            {
-                "title": "网上立案",
-                "value": "失联跟进"
-            },
-            {
-                "title": "立案开庭",
-                "value": "每日跟进"
-            },
-            {
-                "title": "判决与结果",
-                "value": "难联户"
-            },
-            {
-                "title": "诉讼执行",
-                "value": "特殊状态"
-            },
-            {
-                "title": "诉讼保全",
-                "value": "待跟进"
-            },
-            {
-                "title": "查找占比",
-                "value": "searchingProportion"
-            }]
+        {
+          title: "机构名称",
+          value: "cname",
+        },
+        {
+          title: "电话调解",
+          value: "重点跟进",
+        },
+        {
+          title: "网上立案",
+          value: "失联跟进",
+        },
+        {
+          title: "立案开庭",
+          value: "每日跟进",
+        },
+        {
+          title: "判决与结果",
+          value: "难联户",
+        },
+        {
+          title: "诉讼执行",
+          value: "特殊状态",
+        },
+        {
+          title: "诉讼保全",
+          value: "待跟进",
+        },
+        {
+          title: "查找占比",
+          value: "searchingProportion",
+        },
+      ];
       histogramData.value = res.data.histogramData || [];
     })
     .finally(() => {

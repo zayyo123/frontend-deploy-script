@@ -98,6 +98,8 @@ import {
   getNote,
   getComplaint,
   getOutside,
+  caseCostRecordList,
+  registerRecordList,
 } from "@/api/details/details.js";
 
 const props = defineProps({
@@ -126,7 +128,7 @@ function tabChange() {
 
 const recordtype = ref("0");
 const apis = [
-  getUrge,
+  registerRecordList,
   getUrge,
   getUrge,
   getRepay,
@@ -138,8 +140,8 @@ const apis = [
   getNote,
   getComplaint,
   getOutside,
-  getUrge,
-  getUrge,
+  registerRecordList,
+  caseCostRecordList,
 ];
 const result = ref({
   0: [],
@@ -161,6 +163,22 @@ const result = ref({
 //获取列表数据
 function getList() {
   loading.value = true;
+  queryParams.value.urgeTpye = undefined;
+  queryParams.value.registerType = undefined;
+  switch (recordtype.value) {
+    case "1":
+      queryParams.value.urgeTpye = 0;
+      break;
+    case "2":
+      queryParams.value.urgeTpye = 1;
+      break;
+    case "0":
+      queryParams.value.registerType = 2;
+      break;
+    case "12":
+      queryParams.value.registerType = 3;
+      break;
+  }
   apis[recordtype.value](queryParams.value)
     .then((res) => {
       loading.value = false;

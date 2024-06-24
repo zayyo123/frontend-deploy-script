@@ -1,14 +1,10 @@
 <template>
   <div class="app-container">
-    <div class="img-box mb20">
+    <!-- <div class="img-box mb20">
       <img src="@/assets/images/lawyer.png" />
-    </div>
-    <el-form
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      v-show="showSearch"
-    >
+    </div> -->
+    <div id="mapDom" style="height: 700px; width: 50%"></div>
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
       <el-form-item label="律所名称" prop="courtName">
         <el-input
           v-model="queryParams.courtName"
@@ -33,9 +29,7 @@
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
           >搜索</el-button
         >
-        <el-button icon="Refresh" @click="antiShake(resetQuery)"
-          >重置</el-button
-        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -172,6 +166,9 @@
 </template>
 
 <script setup name="LawyerRank">
+import * as echarts from "echarts";
+import china from "./china.json";
+import { getCityPositionByName } from "./data";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
@@ -220,162 +217,162 @@ function getList() {
       {
         id: 1,
         courtName: "法德东恒律师事务所",
-        liannum:1524524.00,
-        lianmoney: 1000000.00,
+        liannum: 1524524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 45552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:1205,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 1205,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 2,
         courtName: "众成清泰律师事务所",
-        liannum:1024524.00,
-        lianmoney: 1000000.00,
+        liannum: 1024524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 35552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:905,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 905,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 3,
         courtName: "求正沃德律师事务所",
-        liannum:924524.00,
-        lianmoney: 1000000.00,
+        liannum: 924524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 25552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:805,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 805,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 4,
         courtName: "广信君达律师事务所（广州）",
-        liannum:704524.00,
-        lianmoney: 1000000.00,
+        liannum: 704524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 15552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:705,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 705,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 5,
         courtName: "泰和泰律师事务所",
-        liannum:52828.00,
-        lianmoney: 1000000.00,
+        liannum: 52828.0,
+        lianmoney: 1000000.0,
         lianfangnum: 9552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:605,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 605,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 6,
         courtName: "海普睿诚律师事务所",
-        liannum:50024.00,
-        lianmoney: 1000000.00,
+        liannum: 50024.0,
+        lianmoney: 1000000.0,
         lianfangnum: 8552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:605,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 605,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 7,
         courtName: "珠穆朗玛律师事务所",
-        liannum:44524.00,
-        lianmoney: 1000000.00,
+        liannum: 44524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 7552,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:1205,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 1205,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 8,
         courtName: "元正盛业律师事务所",
-        liannum:44524.00,
-        lianmoney: 1000000.00,
+        liannum: 44524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 452,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 45,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 9,
         courtName: "华人律师事务所",
-        liannum:524.00,
-        lianmoney: 1000000.00,
+        liannum: 524.0,
+        lianmoney: 1000000.0,
         lianfangnum: 232,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 45,
+        lingkuanmoney: 100000.0,
       },
       {
         id: 10,
         courtName: "珠穆朗玛律师事务所",
-        liannum:124.00,
-        lianmoney: 1000000.00,
+        liannum: 124.0,
+        lianmoney: 1000000.0,
         lianfangnum: 452,
-        lianfangmoney: 1000000.00,
+        lianfangmoney: 1000000.0,
         kaitingnum: 100,
         kaitingmoney: 10000,
         zhixingnum: 100,
         zhixingmoney: 10000,
         baoquannum: 100,
         baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
+        lingkuannum: 45,
+        lingkuanmoney: 100000.0,
       },
     ];
     loading.value = false;
@@ -394,15 +391,161 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   handleQuery();
 }
+
+let mockData = ref([
+  { name: "北京", value: 500 },
+  { name: "天津", value: 200 },
+  { name: "河南", value: 300 },
+  { name: "广西", value: 300 },
+  { name: "广东", value: 300 },
+  { name: "广州", value: "广东省广州市中级人民法院" },
+  { name: "河北", value: 300 },
+]);
+
+onMounted(() => {
+  let data = mockData.value.map((i) => {
+    let cityPosition = getCityPositionByName(i.name).value;
+    return {
+      name: i.name,
+      value: cityPosition.concat(i.value),
+    };
+  });
+
+  let initMap = echarts.init(document.querySelector("#mapDom"));
+  echarts.registerMap("china", china);
+  initMap.setOption({
+    backgroundColor: "transparent", // 设置背景色透明
+    // 必须设置
+    // 地图阴影配置
+    geo: {
+      map: "china",
+      // 这里必须定义，不然后面series里面不生效
+      tooltip: {
+        show: false,
+      },
+      label: {
+        show: false,
+      },
+      zoom: 1.0,
+      silent: true, // 不响应鼠标时间
+      show: true,
+      roam: false, // 地图缩放和平移
+      aspectScale: 1, // scale 地图的长宽比
+      itemStyle: {
+        borderColor: "#0FA3F0",
+        borderWidth: 1,
+        areaColor: "#070f71",
+        shadowColor: "rgba(1,34,73,0.48)",
+        shadowBlur: 10,
+        shadowOffsetX: -10,
+        shadowOffsetY: 10,
+      },
+      select: {
+        disabled: true,
+      },
+      emphasis: {
+        disabled: true,
+        areaColor: "#00F1FF",
+      },
+      // 地图区域的多边形 图形样式 阴影效果
+      // z值小的图形会被z值大的图形覆盖
+      top: "10%",
+      left: "center",
+      // 去除南海诸岛阴影 series map里面没有此属性
+      regions: [
+        {
+          name: "南海诸岛",
+          selected: false,
+          emphasis: {
+            disabled: true,
+          },
+          itemStyle: {
+            areaColor: "#00000000",
+            borderColor: "#00000000",
+          },
+        },
+      ],
+      z: 1,
+    },
+    series: [
+      // 地图配置
+      {
+        type: "map",
+        map: "china",
+        zoom: 1,
+        tooltip: {
+          show: false,
+        },
+        label: {
+          show: true, // 显示省份名称
+          color: "#ffffff",
+          align: "center",
+          fontSize: 10,
+        },
+        top: "10%",
+        left: "center",
+        aspectScale: 1,
+        roam: false, // 地图缩放和平移
+        itemStyle: {
+          borderColor: "#ffffff", // 省分界线颜色  阴影效果的
+          borderWidth: 1,
+          areaColor: "#409EFF",
+          opacity: 1,
+        },
+        // 去除选中状态
+        select: {
+          disabled: true,
+        },
+        // 控制鼠标悬浮上去的效果
+        emphasis: {
+          // 聚焦后颜色
+          disabled: false, // 开启高亮
+          label: {
+            align: "center",
+            color: "#ffffff",
+          },
+          itemStyle: {
+            color: "#ffffff",
+            areaColor: "#0075f4", // 阴影效果 鼠标移动上去的颜色
+          },
+        },
+        z: 2,
+        data: data,
+      },
+      {
+        type: "scatter",
+        coordinateSystem: "geo",
+        symbol: "pin",
+        symbolSize: [50, 50],
+        tooltip: {
+          trigger: "item",
+          show: true,
+          formatter(value) {
+            return "我是提示框";
+          },
+        },
+        // value.data.value[2]
+        // label: {
+        //   show: true,
+        //   color: "#fff",
+        //   formatter(value) {
+        //     return value.data.value[2];
+        //   },
+        // },
+        itemStyle: {
+          color: "#e30707", //标志颜色
+        },
+        z: 2,
+        data: data,
+      },
+    ],
+  });
+});
 </script>
 
 <style lang="scss" scoped>
-.img-box{
+.img-box {
   width: 100%;
-  height: 684px;
-  img{
-    width: 100%;
-    height: 100%;
-  }
+  height: 640px;
 }
 </style>

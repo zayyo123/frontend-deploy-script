@@ -113,11 +113,11 @@ export function getCallLog(query) {
 
 //短信记录
 export function getNoteLog(query) {
-    return request({
-        url: '/caseManage/management/getSmsRecord',
-        method: 'get',
-        params: query
-    })
+  return request({
+    url: '/caseManage/management/getSmsRecord',
+    method: 'get',
+    params: query
+  })
 }
 
 //查询id查询回款信息
@@ -160,6 +160,24 @@ export function getArchivalList(query) {
 export function getFileOnlinePreviewHost(query) {
   return request({
     url: '/caseManage/management/getFileOnlinePreviewHost',
+    method: 'get',
+    params: query
+  })
+}
+
+// 收费记录
+export function caseCostRecordList(query) {
+  return request({
+    url: '/caseManage/record/urge/caseCostRecordList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 保全/调诉记录列表
+export function registerRecordList(query) {
+  return request({
+    url: '/caseManage/record/urge/registerRecordList',
     method: 'get',
     params: query
   })

@@ -28,7 +28,7 @@
         />
       </el-form-item>
       <el-form-item label="付款方式" prop="payFor">
-        <el-select v-model="queryParams.payFor">
+        <el-select style="width: 240px" v-model="queryParams.payFor">
           <el-option label="银联支付" :value="0"></el-option>
           <el-option label="微信支付" :value="1"></el-option>
           <el-option label="支付宝支付" :value="2"></el-option>
@@ -68,9 +68,9 @@
         />
       </el-checkbox-group>
       <el-row class="ml20 text-count">
-         <span>数量：</span
+        <span>数量：</span
         ><span class="text-danger">{{ statistics.clientNum || 0 }}</span>
-        <span class="mr10 ml10">{{textList[route.name]}}：</span>
+        <span class="mr10 ml10">{{ textList[route.name] }}：</span>
         <span class="text-danger mr10">{{ statistics.totalEntrustMoney || 0 }}</span>
       </el-row>
     </el-row>
@@ -91,10 +91,10 @@
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="姓名" align="center" prop="clientName"  />
+      <el-table-column label="姓名" align="center" prop="clientName" />
       <el-table-column label="登记时间" align="center" prop="createTime" />
       <el-table-column label="收费类型" align="center" prop="chargeType">
-        <template #default> {{textList[route.name]}} </template>
+        <template #default> {{ textList[route.name] }} </template>
       </el-table-column>
       <el-table-column label="收费金额" align="center" prop="clientMoney" />
       <el-table-column label="收费日期" align="center" prop="createTime" />
@@ -102,8 +102,8 @@
         <template #default> 银联支付 </template>
       </el-table-column>
       <el-table-column label="入账单位" align="center" prop="createTime" />
-      <el-table-column label="备注" align="center" prop="remark" >
-        <template #default> {{textList[route.name]}} </template>
+      <el-table-column label="备注" align="center" prop="remark">
+        <template #default> {{ textList[route.name] }} </template>
       </el-table-column>
     </el-table>
     <pagination
@@ -145,11 +145,11 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 //费用字段
 const textList = ref({
-    LawMoney:'诉讼费',
-    OpenMoney:'开庭费',
-    SaveMoney:'保全费',
-    CourtMoney:'回款金额',
-})
+  LawMoney: "诉讼费",
+  OpenMoney: "开庭费",
+  SaveMoney: "保全费",
+  CourtMoney: "回款金额",
+});
 //数据金额
 const statistics = ref({
   clientNum: 1825,
@@ -310,9 +310,9 @@ watch([selectedArr, checkedType], (newval) => {
 </script>
 
 <style scoped>
-.text-count{
-    line-height: 33px;
-    font-size: 14px;
-    color: #333;
+.text-count {
+  line-height: 33px;
+  font-size: 14px;
+  color: #333;
 }
 </style>

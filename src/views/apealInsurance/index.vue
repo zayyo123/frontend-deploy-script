@@ -7,7 +7,7 @@
             <el-icon>
               <home-filled />
             </el-icon>
-            <span class="ml5">{{titleObj[activeTab]}}</span>
+            <span class="ml5">{{ titleObj[activeTab] }}</span>
           </div>
           <div class="home-box">
             <div class="home-item" v-for="item in assetsOptionsComputed" :key="item.name">
@@ -20,62 +20,66 @@
         </div>
       </el-col>
       <el-col :span="20" :xs="24">
+        <!-- 调解案件 -->
+        <mediate ref="mediateRef" v-if="activeTab == 0" />
         <!-- 网上立案 -->
-        <onlineFiling ref="onlineFilingRef" v-if="activeTab == 0" />
+        <onlineFiling ref="onlineFilingRef" v-if="activeTab == 1" />
         <!-- 立案开庭 -->
-        <caseTrail ref="caseTrailRef" v-if="activeTab == 1" />
+        <caseTrail ref="caseTrailRef" v-if="activeTab == 2" />
         <!-- 裁判结果 -->
-        <judgment ref="judgmentRef" v-if="activeTab == 2" />
+        <judgment ref="judgmentRef" v-if="activeTab == 3" />
         <!-- 诉讼执行 -->
-        <litigation ref="litigationRef" v-if="activeTab == 3" />
+        <litigation ref="litigationRef" v-if="activeTab == 4" />
         <!-- 诉讼保全 -->
-        <save ref="saveRef" v-if="activeTab == 4" />
+        <save ref="saveRef" v-if="activeTab == 5" />
         <!-- 诉讼材料送达 -->
-        <materialsSend ref="materialsSendRef" v-if="activeTab == 5" />
+        <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
       </el-col>
     </el-row>
   </div>
 </template>
 
 <script setup>
-import onlineFiling from "./page/onlineFiling.vue"
-import caseTrail from "./page/caseTrail.vue"
-import judgment from "./page/judgment.vue"
-import litigation from "./page/litigation.vue"
-import materialsSend from "./page/materialsSend.vue"
-import save from "./page/save.vue"
+import mediate from "./page/mediate.vue";
+import onlineFiling from "./page/onlineFiling.vue";
+import caseTrail from "./page/caseTrail.vue";
+import judgment from "./page/judgment.vue";
+import litigation from "./page/litigation.vue";
+import materialsSend from "./page/materialsSend.vue";
+import save from "./page/save.vue";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
-const store = useStore()
+const store = useStore();
 const activeTab = ref("0");
 const tabData = ref({
-  OnlineFiling: 0,
-  CaseTrial: 1,
-  Judgment: 2,
-  Litigation: 3,
-  PreservativeMeasures: 4,
-  MaterialStatistics: 5
-})
+  Mediate: 0,
+  OnlineFiling: 1,
+  CaseTrial: 2,
+  Judgment: 3,
+  Litigation: 4,
+  PreservativeMeasures: 5,
+  MaterialStatistics: 6,
+});
 
 const titleObj = {
-  0: '机构立案排名',
-  1: '机构开庭排名',
-  2: '机构判决案件排名',
-  3: '机构执行案件排名',
-  4: '机构保全案件排名',
-  5: '机构送达材料排名',
-}
+  0: "机构立案排名",
+  1: "机构开庭排名",
+  2: "机构判决案件排名",
+  3: "机构执行案件排名",
+  4: "机构保全案件排名",
+  5: "机构送达材料排名",
+};
 
 const assetsOptions = ref([
-  { name: '法德东恒律师事务所', count: (+new Date() % 900) },
-  { name: '众成清泰律师事务所', count: (+new Date() % 899) },
-  { name: '求正沃德律师事务所', count: (+new Date() % 899) },
-  { name: '广信君达律师事务所', count: (+new Date() % 897) },
-  { name: '泰和泰律师事务所', count: (+new Date() % 897) },
-  { name: '海普睿诚律师事务所', count: (+new Date() % 896) },
-  { name: '珠穆朗玛律师事务所', count: (+new Date() % 888) },
-  { name: '元正盛业律师事务所', count: (+new Date() % 877) }
+  { name: "法德东恒律师事务所", count: +new Date() % 900 },
+  { name: "众成清泰律师事务所", count: +new Date() % 899 },
+  { name: "求正沃德律师事务所", count: +new Date() % 899 },
+  { name: "广信君达律师事务所", count: +new Date() % 897 },
+  { name: "泰和泰律师事务所", count: +new Date() % 897 },
+  { name: "海普睿诚律师事务所", count: +new Date() % 896 },
+  { name: "珠穆朗玛律师事务所", count: +new Date() % 888 },
+  { name: "元正盛业律师事务所", count: +new Date() % 877 },
 ]);
 
 //路由判断
@@ -88,15 +92,16 @@ getRouteName();
 //点击全部
 function clickAll() {
   router.push({
-    name: 'home'
-  })
+    name: "home",
+  });
 }
-const assetsOptionsComputed = computed(() => assetsOptions.value.sort((a, b) => b.count - a.count))
+const assetsOptionsComputed = computed(() =>
+  assetsOptions.value.sort((a, b) => b.count - a.count)
+);
 
 onMounted(() => {
   getRouteName();
-})
-
+});
 </script>
 
 <style lang="scss" scoped>
@@ -116,5 +121,10 @@ onMounted(() => {
     background-color: #e6f7ff;
     border-right: 2px solid #1890ff;
   }
+}
+</style>
+<style>
+.el-table__header-wrapper .el-checkbox {
+  display: none;
 }
 </style>
