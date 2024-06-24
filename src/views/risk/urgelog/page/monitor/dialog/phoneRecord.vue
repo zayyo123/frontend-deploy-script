@@ -94,6 +94,7 @@ const cancel = () => {
 const getList = () => {
   urgeList(queryParams.value).then((res) => {
     dataTable.value = res.rows;
+    total.value = res.total;
   });
 };
 
