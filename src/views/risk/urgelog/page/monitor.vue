@@ -430,6 +430,7 @@ function getUrgeList() {
 function openUrgeDetails(row) {
   urgeDetail.value.query.pageNum = 1;
   urgeDetail.value.query.caseId = row.caseId;
+  urgeDetail.value.query.urgeTpye = "1";
   urgeList(urgeDetail.value.query).then((res) => {
     urgeDetail.value.total = res.total;
     urgeDetail.value.list = res.rows;
@@ -439,7 +440,12 @@ function openUrgeDetails(row) {
 
 // 打开电话记录
 const phoneDetails = (row) => {
-  proxy.$refs["phoneRecordRef"].openDialog();
+  const req = {
+    pageNum: 1,
+    caseId: row.caseId,
+    urgeTpye: "0",
+  };
+  proxy.$refs["phoneRecordRef"].openDialog(req);
 };
 </script>
 

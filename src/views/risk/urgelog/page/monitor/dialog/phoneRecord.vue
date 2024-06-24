@@ -7,21 +7,49 @@
     append-to-body
   >
     <el-table :data="dataTable">
-      <el-table-column label="记录时间" prop="" key="" align="center" />
-      <el-table-column label="联络人(关系)" prop="" key="" align="center" />
-      <el-table-column label="联络方式" prop="" key="" align="center" />
-      <el-table-column label="跟进状态" prop="" key="" align="center" />
-      <el-table-column label="跟进记录" prop="" key="" align="center" />
-      <el-table-column label="沟通内容" prop="" key="" align="center" />
+      <el-table-column
+        label="记录时间"
+        prop="createTime"
+        key="createTime"
+        align="center"
+      />
+      <el-table-column label="联络人(关系)" align="center">
+        <template #default="{ row }">
+          {{ `${row.liaison}（${row.relation || "--"}）` }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="联络方式"
+        prop="contactMode"
+        key="contactMode"
+        align="center"
+      />
+      <el-table-column
+        label="跟进状态"
+        prop="followUpState"
+        key="followUpState"
+        align="center"
+      />
+      <el-table-column label="跟进记录" prop="urgeState" key="urgeState" align="center" />
+      <el-table-column label="沟通内容" align="center">
+        <template #default="{ row }">
+          <Tooltip :content="row.content" :length="15" />
+        </template>
+      </el-table-column>
       <el-table-column
         label="承诺还款信息/备注"
         :width="160"
-        prop=""
-        key=""
+        prop="remarks"
+        key="remarks"
         align="center"
       />
-      <el-table-column label="催收员" prop="" key="" align="center" />
-      <el-table-column label="操作" prop="" key="" align="center" />
+      <el-table-column label="催收员" prop="odvName" key="odvName" align="center" />
+      <el-table-column label="操作" align="center">
+        <template #default="{ row }">
+          <el-button type="primary" link @click="edit(row)">编辑</el-button>
+          <el-button type="primary" link @click="remove(row)">删除</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination
@@ -39,6 +67,7 @@
 </template>
 
 <script setup>
+import { urgeList } from "@/api/risk/urgelog/monitor";
 const { proxy } = getCurrentInstance();
 
 const open = ref(false);
@@ -52,15 +81,21 @@ const queryParams = ref({
   pageSize: 10,
 });
 
-const openDialog = () => {
+const openDialog = (query) => {
   open.value = true;
+  queryParams.value = query;
+  getList();
 };
 
 const cancel = () => {
   open.value = false;
 };
 
-const getList = () => {};
+const getList = () => {
+  urgeList(queryParams.value).then((res) => {
+    dataTable.value = res.rows;
+  });
+};
 
 defineExpose({ openDialog });
 </script>

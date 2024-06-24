@@ -394,12 +394,13 @@ function resetQuery() {
 }
 
 let mockData = ref([
-  { name: "北京", value: "北京市第一中级人民法院" },
+  { name: "北京", value: "北京市第一中级人民法院", color: "#F75A5B", roundSize: 20 },
   // { name: "天津", value: 200 },
   // { name: "河南", value: 300 },
-  { name: "广州", value: "广东省广州市中级人民法院" },
+  { name: "广州", value: "广东省广州市中级人民法院", color: "#F75A5B", roundSize: 20 },
   // { name: "河北", value: 300 },
 ]);
+
 
 onMounted(() => {
   let data = mockData.value.map((i) => {
@@ -407,193 +408,215 @@ onMounted(() => {
     return {
       name: i.name,
       value: cityPosition.concat(i.value),
+      color: i.color,
+      roundSize: i.roundSize,
     };
   });
 
-  let initMap = echarts.init(document.querySelector("#mapDom"));
-  echarts.registerMap("china", china);
-  initMap.setOption({
-    backgroundColor: "transparent", // 设置背景色透明
-    tooltip: {
-      trigger: "item",
-      show: true,
-      padding: 0,
-      backgroundColor: "#ffffff33",
-      
-    },
-    title: {
-      text:
-        "{roundBox1|}{title|立案数量 0 ~ 200}{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
-      textStyle: {
-        rich: {
-          title: {
-            fontSize: 12,
-            color: "#333",
-            padding: [2, 20, 0, 5],
-          },
-          roundBox1: {
-            width: 12,
-            height: 12,
-            backgroundColor: "#FED23D",
-            borderRadius: 50,
-          },
-          roundBox2: {
-            width: 12,
-            height: 12,
-            backgroundColor: "#FE993B",
-            borderRadius: 50,
-          },
-          roundBox3: {
-            width: 12,
-            height: 12,
-            backgroundColor: "#F75A5B",
-            borderRadius: 50,
-          },
-        },
-      },
-    },
-    // 必须设置
-    // 地图阴影配置
-    geo: {
-      show: true,
-      map: "china",
-      // 这里必须定义，不然后面series里面不生效
+  nextTick(() => {
+    let initMap = echarts.init(document.querySelector("#mapDom"));
+    echarts.registerMap("china", china);
+    initMap.setOption({
+      backgroundColor: "transparent", // 设置背景色透明
       tooltip: {
-        show: false,
+        trigger: "item",
+        show: true,
+        triggerOn: "mousemove",
+        borderColor: "#fff",
+        backgroundColor: "#fff",
+        formatter: (value) => {
+          return value.data.value[2];
+        },
       },
-      label: {
-        show: false,
-      },
-      zoom: 1.2,
-      silent: true, // 不响应鼠标时间
-      show: true,
-      roam: false, // 地图缩放和平移
-      aspectScale: 0.75, // scale 地图的长宽比
-      itemStyle: {
-        borderColor: "#0FA3F0",
-        borderWidth: 1,
-        areaColor: "#070f71",
-        shadowColor: "rgba(1,34,73,0.48)",
-        shadowBlur: 10,
-        shadowOffsetX: -10,
-        shadowOffsetY: 10,
-      },
-      select: {
-        disabled: true,
-      },
-      emphasis: {
-        disabled: true,
-        areaColor: "#00F1FF",
-      },
-      // 地图区域的多边形 图形样式 阴影效果
-      // z值小的图形会被z值大的图形覆盖
-      top: "10%",
-      left: "center",
-      // 去除南海诸岛阴影 series map里面没有此属性
-      regions: [
-        {
-          name: "南海诸岛",
-          selected: false,
-          emphasis: {
-            disabled: true,
-          },
-          itemStyle: {
-            areaColor: "#00000000",
-            borderColor: "#00000000",
+      title: {
+        text:
+          "{roundBox1|}{title|立案数量 0 ~ 200}{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
+        textStyle: {
+          rich: {
+            title: {
+              fontSize: 12,
+              color: "#333",
+              padding: [2, 20, 0, 5],
+            },
+            roundBox1: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#FED23D",
+              borderRadius: 50,
+            },
+            roundBox2: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#FE993B",
+              borderRadius: 50,
+            },
+            roundBox3: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#F75A5B",
+              borderRadius: 50,
+            },
           },
         },
-      ],
-      z: 1,
-    },
-    series: [
-      // 地图配置
-      {
-        type: "map",
+      },
+      // 必须设置
+      // 地图阴影配置
+      geo: {
+        show: true,
         map: "china",
-        zoom: 1.2,
         tooltip: {
-          show: false,
+          trigger: "item",
+          show: true,
+          triggerOn: "mousemove",
+          borderColor: "#fff",
+          backgroundColor: "#fff",
+          textStyle: {
+            color: "#000",
+            fontWeight: "bold",
+          },
+          formatter: (value) => {
+            return value.data.value[2];
+          },
         },
         label: {
-          show: true, // 显示省份名称
-          color: "#000",
-          align: "center",
-          // fontSize: 10,
+          show: false,
         },
-        top: "10%",
-        left: "center",
-        aspectScale: 0.75,
+        zoom: 1.2,
+        silent: true, // 不响应鼠标时间
+        show: true,
         roam: false, // 地图缩放和平移
+        aspectScale: 0.75, // scale 地图的长宽比
         itemStyle: {
-          borderColor: "#ffffff", // 省分界线颜色  阴影效果的
+          borderColor: "#0FA3F0",
           borderWidth: 1,
-          areaColor: "#6ec8f0",
-          opacity: 1,
+          areaColor: "#070f71",
+          shadowColor: "rgba(1,34,73,0.48)",
+          shadowBlur: 10,
+          shadowOffsetX: -10,
+          shadowOffsetY: 10,
         },
-        // 去除选中状态
         select: {
           disabled: true,
         },
-        // 控制鼠标悬浮上去的效果
         emphasis: {
-          // 聚焦后颜色
-          disabled: false, // 开启高亮
-          label: {
-            align: "center",
-            color: "#000",
-          },
-          itemStyle: {
-            color: "#ffffff",
-            areaColor: "#0075f4", // 阴影效果 鼠标移动上去的颜色
-          },
+          disabled: true,
+          areaColor: "#00F1FF",
         },
-        z: 2,
-        data: data,
-      },
-      {
-        type: "scatter",
-        coordinateSystem: "geo",
-        symbol: "pin",
-        symbolSize: [20, 20],
-        label: {
-          normal: {
-            formatter: (value) => {
-              return "{vIcon|}{title|" + value.data.value[2] + " }";
+        // 地图区域的多边形 图形样式 阴影效果
+        // z值小的图形会被z值大的图形覆盖
+        top: "10%",
+        left: "center",
+        // 去除南海诸岛阴影 series map里面没有此属性
+        regions: [
+          {
+            name: "南海诸岛",
+            selected: false,
+            emphasis: {
+              disabled: true,
             },
-            show: true,
-            lineHeight: 20,
-            backgroundColor: "#fff",
-            padding: [5, 15, 4],
-            fontSize: 14,
-            position: "top",
-            rich: {
-              title: {
-                color: "#000",
-                fontWeight: "bold",
-                padding: [0, 0, 0, 10],
+            itemStyle: {
+              areaColor: "#00000000",
+              borderColor: "#00000000",
+            },
+          },
+        ],
+        z: 1,
+      },
+      series: [
+        // 地图配置
+        {
+          type: "map",
+          map: "china",
+          zoom: 1.2,
+          tooltip: {
+            show: false,
+          },
+          label: {
+            show: true, // 显示省份名称
+            color: "#000",
+            align: "center",
+            // fontSize: 10,
+          },
+          top: "10%",
+          left: "center",
+          aspectScale: 0.75,
+          roam: false, // 地图缩放和平移
+          itemStyle: {
+            borderColor: "#ffffff", // 省分界线颜色  阴影效果的
+            borderWidth: 1,
+            areaColor: "#6ec8f0",
+            opacity: 1,
+          },
+          // 去除选中状态
+          select: {
+            disabled: true,
+          },
+          // 控制鼠标悬浮上去的效果
+          emphasis: {
+            // 聚焦后颜色
+            disabled: false, // 开启高亮
+            label: {
+              align: "center",
+              color: "#000",
+            },
+            itemStyle: {
+              color: "#ffffff",
+              areaColor: "#0075f4", // 阴影效果 鼠标移动上去的颜色
+            },
+          },
+          z: 2,
+          data: data,
+        },
+        {
+          type: "scatter",
+          coordinateSystem: "geo",
+          symbol: "pin",
+          symbolSize: (rawValue, params) => {
+            return params.data.roundSize;
+          },
+          label: {
+            normal: {
+              formatter: (value) => {
+                return "{vIcon|}{title|" + value.data.value[2] + " }";
               },
-              vIcon: {
-                name: "logoIcon",
-                width: 20,
-                height: 20,
-                align: "left",
-                backgroundColor: {
-                  image: logoIcon,
+              show: true,
+              lineHeight: 20,
+              backgroundColor: "#fff",
+              padding: [5, 15, 4],
+              fontSize: 14,
+              position: "top",
+              rich: {
+                title: {
+                  color: "#000",
+                  fontWeight: "bold",
+                  padding: [0, 0, 0, 10],
+                },
+                vIcon: {
+                  name: "logoIcon",
+                  width: 20,
+                  height: 20,
+                  align: "left",
+                  backgroundColor: {
+                    image: logoIcon,
+                  },
                 },
               },
             },
           },
+          itemStyle: {
+            //标志颜色
+            color: function (value) {
+              return value.data.color;
+            },
+          },
+          z: 2,
+          data: data,
         },
-        itemStyle: {
-          color: "#e30707", //标志颜色
-        },
-        z: 2,
-        data: data,
-      },
-    ],
-  });
-  initMap.on("click", (params) => {
-    console.log(params, "params");
+      ],
+    });
+    initMap.on("click", (params) => {
+      console.log(params, "params");
+    });
   });
 });
 </script>
