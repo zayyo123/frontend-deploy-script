@@ -413,6 +413,14 @@ onMounted(() => {
   let initMap = echarts.init(document.querySelector("#mapDom"));
   echarts.registerMap("china", china);
   initMap.setOption({
+    backgroundColor: "transparent", // 设置背景色透明
+    tooltip: {
+      trigger: "item",
+      show: true,
+      padding: 0,
+      backgroundColor: "#ffffff33",
+      
+    },
     title: {
       text:
         "{roundBox1|}{title|立案数量 0 ~ 200}{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
@@ -444,10 +452,10 @@ onMounted(() => {
         },
       },
     },
-    backgroundColor: "transparent", // 设置背景色透明
     // 必须设置
     // 地图阴影配置
     geo: {
+      show: true,
       map: "china",
       // 这里必须定义，不然后面series里面不生效
       tooltip: {
@@ -508,8 +516,8 @@ onMounted(() => {
         },
         label: {
           show: true, // 显示省份名称
-          color: "#ffffff",
-          // align: "center",
+          color: "#000",
+          align: "center",
           // fontSize: 10,
         },
         top: "10%",
@@ -519,7 +527,7 @@ onMounted(() => {
         itemStyle: {
           borderColor: "#ffffff", // 省分界线颜色  阴影效果的
           borderWidth: 1,
-          areaColor: "#409EFF",
+          areaColor: "#6ec8f0",
           opacity: 1,
         },
         // 去除选中状态
@@ -532,7 +540,7 @@ onMounted(() => {
           disabled: false, // 开启高亮
           label: {
             align: "center",
-            color: "#ffffff",
+            color: "#000",
           },
           itemStyle: {
             color: "#ffffff",
@@ -547,15 +555,6 @@ onMounted(() => {
         coordinateSystem: "geo",
         symbol: "pin",
         symbolSize: [20, 20],
-        // value.data.value[2]
-        // label: {
-        //   show: true,
-        //   color: "#000",
-        //   position: "top",
-        //   formatter(value) {
-        //     return value.data.value[2];
-        //   },
-        // },
         label: {
           normal: {
             formatter: (value) => {
@@ -564,13 +563,9 @@ onMounted(() => {
             show: true,
             lineHeight: 20,
             backgroundColor: "#fff",
-            borderColor: "#80cffd",
-            borderWidth: "1",
             padding: [5, 15, 4],
-            color: "#000000",
             fontSize: 14,
             position: "top",
-            fontWeight: "normal",
             rich: {
               title: {
                 color: "#000",

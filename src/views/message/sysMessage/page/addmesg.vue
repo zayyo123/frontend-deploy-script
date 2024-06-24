@@ -36,8 +36,8 @@
             <el-radio label="1">资产端账号</el-radio>
             <el-radio label="2">催收端账号</el-radio>
             <el-radio label="3">催收端主账号</el-radio>
-            <el-radio label="4">调诉端账号</el-radio>
-            <el-radio label="5">调诉端主账号</el-radio>
+            <el-radio label="5">调诉端账号</el-radio>
+            <el-radio label="6">调诉端主账号</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="currentId === '*'" label="提醒方式" prop="reminderModes">
