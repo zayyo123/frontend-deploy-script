@@ -27,9 +27,9 @@
           :inline="true"
           label-width="130px"
         >
-          <el-form-item label="资产包名称" prop="packageNameList">
+          <el-form-item label="资产包名称" prop="packageName">
             <el-select
-              v-model="packageNameList"
+              v-model="packageName"
               placeholder="请输入或选择资产包名称"
               clearable
               filterable
@@ -59,18 +59,18 @@
               @keyup.enter="handleQuery"
             />
           </el-form-item>
-          <el-form-item label="立案号" prop="plaintiff">
+          <el-form-item label="立案号" prop="filingNumber">
             <el-input
-              v-model="queryParams.plaintiff"
+              v-model="queryParams.filingNumber"
               placeholder="请输入"
               clearable
               style="width: 240px"
               @keyup.enter="handleQuery"
             />
           </el-form-item>
-          <el-form-item label="被告" prop="defendant">
+          <el-form-item label="被告" prop="clientName">
             <el-input
-              v-model="queryParams.defendant"
+              v-model="queryParams.clientName"
               placeholder="请输入"
               clearable
               style="width: 240px"
@@ -91,10 +91,9 @@
             </el-row>
           </el-form-item>
           <el-form-item label="是否诉保">
-            <el-select style="width: 240px" v-model="queryParams.tellDont">
-              <el-option label="全部" value="" />
-              <el-option label="是" :value="1" />
-              <el-option label="否" :value="0" />
+            <el-select style="width: 240px" v-model="queryParams.isFreeze">
+              <el-option label="未保全" :value="0" />
+              <el-option label="已保全" :value="1" />
             </el-select>
           </el-form-item>
         </el-form>
@@ -110,18 +109,19 @@
             >重置</el-button
           >
         </div>
-        <!-- <div class="operation-area mb10">
-      <el-button :loading="loading" type="primary" @click="handleDownload" plain
-        >户籍地法院检索</el-button
-      >
-    </div> -->
+
+        <div class="mb20">
+          <el-button :disabled="single" type="primary" @click="exportFile"
+            >批量导出</el-button
+          >
+        </div>
 
         <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-          <el-tab-pane label="未提交立案" name="2"></el-tab-pane>
-          <el-tab-pane label="审核中" name="0"></el-tab-pane>
-          <el-tab-pane label="立案不通过" name="1"></el-tab-pane>
-          <el-tab-pane label="接受调解" name="3"></el-tab-pane>
-          <el-tab-pane label="立案通过" name="4"></el-tab-pane>
+          <el-tab-pane label="未提交立案" name="未提交立案"></el-tab-pane>
+          <el-tab-pane label="审核中" name="审核中"></el-tab-pane>
+          <el-tab-pane label="立案不通过" name="立案不通过"></el-tab-pane>
+          <el-tab-pane label="接受调解" name="接受调解"></el-tab-pane>
+          <el-tab-pane label="立案通过" name="立案通过"></el-tab-pane>
           <el-tab-pane label="全部" name="all"></el-tab-pane>
         </el-tabs>
 
@@ -253,6 +253,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 import searchCensusRegister from "../dialog/searchCensusRegister";
 //全局参数
 const { proxy } = getCurrentInstance();
+const emit = defineEmits(["downFile"]);
 const router = useRouter();
 const route = useRoute();
 
@@ -269,17 +270,19 @@ const dataList = ref([]);
 const total = ref(0);
 const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
+const single = ref(true); //操作栏是否可操作
+const caseIds = ref([]);
 const data = reactive({
   queryParams: {
     caseId: undefined,
-    plaintiff: undefined,
-    defendant: undefined,
-    autoReduction: undefined,
-    whetherToLimit: undefined,
+    caseIds: [],
+    smallStageList: [],
+    clientName: undefined,
+    filingNumber: undefined,
+    isFreeze: undefined,
     amount1: undefined,
     amount2: undefined,
-    packageNameList: undefined,
-    approveState: undefined,
+    packageName: undefined,
     pageNum: 1,
     pageSize: 10,
     allQuery: false,
@@ -292,9 +295,11 @@ const statistics = ref({
   entrustMoneyTotal: 0,
   residualPrincipalTotal: 0,
 });
-const packageNameList = ref([]);
+const packageName = ref([]);
 const backList = ref([]);
 const loading = ref(false);
+
+const activeTabArr = ref(["未提交立案", "审核中", "立案不通过", "接受调解", "立案通过"]);
 
 const assetsOptions = ref([
   { name: "法德东恒律师事务所", count: +new Date() % 900 },
@@ -316,7 +321,7 @@ function getMoney() {
 
 //切换资产包
 function changePackageName() {
-  queryParams.value.packageNameList = packageNameList.value?.toString();
+  queryParams.value.packageName = packageName.value?.toString();
 }
 
 //获取资产包
@@ -330,8 +335,13 @@ getPackList();
 //获取列表数据
 function getList() {
   loading.value = true;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.smallStageList = [];
+  queryParams.value.caseIds = [];
+  if (activeTab.value == "all") {
+    queryParams.value.smallStageList = activeTabArr.value;
+  } else {
+    queryParams.value.smallStageList.push(activeTab.value);
+  }
   let req = JSON.parse(JSON.stringify(queryParams.value));
   getFilingCaseList(req)
     .then((res) => {
@@ -355,14 +365,14 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
     caseId: undefined,
-    plaintiff: undefined,
-    defendant: undefined,
-    autoReduction: undefined,
-    whetherToLimit: undefined,
+    caseIds: [],
+    smallStageList: [],
+    clientName: undefined,
+    filingNumber: undefined,
+    isFreeze: undefined,
     amount1: undefined,
     amount2: undefined,
-    packageNameList: undefined,
-    approveState: undefined,
+    packageName: undefined,
     allQuery: false,
     pageNum: 1,
     pageSize: 10,
@@ -371,7 +381,7 @@ function resetQuery() {
 }
 
 //切换
-function tabChange() {
+function tabChange(value) {
   activeTab.value = value.props.name;
   getList();
 }
@@ -403,9 +413,9 @@ function checkedTypeChange(val) {
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
-    queryParams.value.condition = true;
+    queryParams.value.allQuery = true;
   } else {
-    queryParams.value.condition = false;
+    queryParams.value.allQuery = false;
   }
 }
 
@@ -413,11 +423,12 @@ function checkedTypeChange(val) {
 function handleSelectionChange(selection) {
   caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
+  single.value = !(selection.length > 0);
   queryParams.value.caseIds = caseIds.value;
 
   if (selectedArr.value.length) {
     //选择了案件时
-    checkedType.value = queryParams.value.condition ? ["搜索结果全选"] : ["本页选中"];
+    checkedType.value = queryParams.value.allQuery ? ["搜索结果全选"] : ["本页选中"];
     checkStatus.value.map((item) => {
       //全选/半选样式变化
       if (item.label === checkedType.value[0]) {
@@ -446,9 +457,15 @@ function clickAll() {
     name: "home",
   });
 }
+
 const assetsOptionsComputed = computed(() =>
   assetsOptions.value.sort((a, b) => b.count - a.count)
 );
+
+const exportFile = () => {
+  queryParams.value.caseIds = queryParams.value.allQuery ? undefined : caseIds.value;
+  emit("downFile", queryParams.value);
+};
 
 //监听选择发生改变
 watch(dataList, (newval, preval) => {

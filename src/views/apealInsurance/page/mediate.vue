@@ -89,7 +89,8 @@
             </el-row>
           </el-form-item>
         </el-form>
-        <div class="text-center">
+
+        <div class="text-center mb20">
           <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
             >重置</el-button
           >
@@ -99,6 +100,12 @@
             icon="Search"
             @click="antiShake(handleQuery)"
             >搜索</el-button
+          >
+        </div>
+
+        <div class="mb20">
+          <el-button :disabled="single" type="primary" @click="exportFile"
+            >批量导出</el-button
           >
         </div>
 
@@ -181,11 +188,6 @@
             prop="clientCensusRegister"
             :width="180"
           />
-          <el-table-column label="户籍地法院" align="center" :width="180">
-            <template #default="{ row }">
-              {{ `${row.clientCensusRegister}人民法院` }}
-            </template></el-table-column
-          >
           <el-table-column
             label="被告"
             prop="clientName"
@@ -252,6 +254,8 @@ import searchCensusRegister from "../dialog/searchCensusRegister";
 //全局参数
 const { proxy } = getCurrentInstance();
 
+const emit = defineEmits(["downFile"]);
+
 const multipleTableRef = ref(null);
 
 const checkedType = ref(["本页选中"]);
@@ -267,6 +271,7 @@ const dataList = ref([]);
 const total = ref(0);
 const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
+const single = ref(true); //操作栏是否可操作
 const caseIds = ref([]);
 const data = reactive({
   queryParams: {
@@ -279,6 +284,7 @@ const data = reactive({
     pageNum: 1,
     pageSize: 10,
     allQuery: false,
+    caseIds: [],
     smallStageList: [],
   },
 });
@@ -372,6 +378,8 @@ function resetQuery() {
     allQuery: false,
     pageNum: 1,
     pageSize: 10,
+    caseIds: [],
+    smallStageList: [],
   };
   packageName.value = [];
   getList();
@@ -405,9 +413,9 @@ function checkedTypeChange(val) {
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
-    queryParams.value.condition = true;
+    queryParams.value.allQuery = true;
   } else {
-    queryParams.value.condition = false;
+    queryParams.value.allQuery = false;
   }
 }
 
@@ -415,11 +423,12 @@ function checkedTypeChange(val) {
 function handleSelectionChange(selection) {
   caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
+  single.value = !(selection.length > 0);
   queryParams.value.caseIds = caseIds.value;
 
   if (selectedArr.value.length) {
     //选择了案件时
-    checkedType.value = queryParams.value.condition ? ["搜索结果全选"] : ["本页选中"];
+    checkedType.value = queryParams.value.allQuery ? ["搜索结果全选"] : ["本页选中"];
     checkStatus.value.map((item) => {
       //全选/半选样式变化
       if (item.label === checkedType.value[0]) {
@@ -451,6 +460,11 @@ function clickAll() {
 const assetsOptionsComputed = computed(() =>
   assetsOptions.value.sort((a, b) => b.count - a.count)
 );
+
+const exportFile = () => {
+  queryParams.value.caseIds = queryParams.value.allQuery ? undefined : caseIds.value;
+  emit("downFile", queryParams.value);
+};
 
 //监听选择发生改变
 watch(dataList, (newval, preval) => {

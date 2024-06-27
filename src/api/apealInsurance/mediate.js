@@ -17,3 +17,4 @@ export function getPhoneMediationCount(data) {
     data: data
   })
 }
+
