@@ -336,7 +336,6 @@ const { queryParams, form, rules } = toRefs(data);
 
 /** 查询字典数据列表 */
 function getList() {
-  console.log("我走到了这里了");
   loading.value = true;
   listData(queryParams.value).then((response) => {
     dataList.value = response.rows;
@@ -348,7 +347,6 @@ function getList() {
 function getTemVariable() {
   getTemplateVariable().then((response) => {
     classifyList.value = response.data;
-    console.log(classifyList.value);
   });
 }
 getTemVariable();
@@ -429,9 +427,8 @@ function remove(row) {
 }
 /** 查询字典类型详细 */
 function getTypes(dictId) {
-  console.log(dictId, "dictId");
   getType(dictId).then((response) => {
-    console.log("我走到了getType");
+    console.log(response, "response");
     queryParams.value.dictType = response.data.dictType;
     defaultDictType.value = response.data.dictType;
     getList();

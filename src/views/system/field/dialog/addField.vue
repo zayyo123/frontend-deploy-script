@@ -16,6 +16,7 @@
     >
       <el-form-item class="mar0" label="分类" prop="disposeWay">
         <el-select
+          style="width: 100%"
           v-model="form.disposeWay"
           placeholder="请选择分类"
           clearable
@@ -32,6 +33,7 @@
       </el-form-item>
       <el-form-item class="mar0" label="类型" prop="fieldType">
         <el-select
+          style="width: 100%"
           v-model="form.fieldType"
           placeholder="请选择类型"
           clearable
@@ -48,12 +50,7 @@
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="字段名称" prop="fieldName">
-        <el-input
-          v-model="form.fieldName"
-          type="textarea"
-          :rows="4"
-          placeholder="请输入字段名称"
-        />
+        <el-input v-model="form.fieldName" placeholder="请输入字段名称" />
       </el-form-item>
       <el-form-item class="mar0" label="参数配置" prop="must">
         <el-switch

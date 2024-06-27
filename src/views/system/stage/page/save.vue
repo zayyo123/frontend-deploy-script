@@ -13,26 +13,7 @@
     <el-table :data="dataList" v-loading="loading">
       <el-table-column label="ID" prop="id" key="id" align="center" />
       <el-table-column label="阶段名称" prop="stageName" key="stageName" align="center" />
-      <el-table-column label="排序" prop="sortNum" key="sortNum" align="center">
-        <template #default="{ row, $index }">
-          <el-tooltip content="上移" placement="top">
-            <el-button
-              type="text"
-              icon="Top"
-              :disabled="row.sortNum == 0"
-              @click="moveUp($index, row)"
-            />
-          </el-tooltip>
-          <el-tooltip content="下移" placement="top">
-            <el-button
-              type="text"
-              :disabled="row.sortNum == total - 1"
-              @click="moveDown($index, row)"
-              icon="Bottom"
-            />
-          </el-tooltip>
-        </template>
-      </el-table-column>
+      <el-table-column label="排序" prop="sortNum" key="sortNum" align="center" />
       <el-table-column
         label="创建时间"
         prop="createTime"
@@ -112,10 +93,8 @@ function getList() {
   loading.value = true;
   getStageList(queryParams.value)
     .then((res) => {
-      total.value = res.data.total;
-      dataList.value = res.data.list;
-      beforeData.value = res.data.before;
-      afterData.value = res.data.after;
+      total.value = res.total;
+      dataList.value = res.rows;
     })
     .finally(() => {
       loading.value = false;

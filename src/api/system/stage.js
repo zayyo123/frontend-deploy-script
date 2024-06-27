@@ -75,6 +75,14 @@ export function getFieldList(query) {
     })
 }
 
+export function selectListWithStageId(query) {
+    return request({
+        url: '/caseManage/dispose/stageField/selectListWithStageId',
+        method: 'get',
+        params: query
+    })
+}
+
 // 新增阶段配置
 export function addField(data) {
     return request({

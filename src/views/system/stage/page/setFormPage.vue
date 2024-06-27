@@ -40,7 +40,7 @@
 
 <script setup name="SetFormPage">
 import setFormVue from "../dialog/setForm.vue";
-import { sortStageForm, getFieldList, removeField } from "@/api/system/stage";
+import { sortStageForm, selectListWithStageId, removeField } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
@@ -64,12 +64,11 @@ const dataList = ref([]);
 //查询参数
 function getList() {
   loading.value = true;
-  getFieldList(queryParams.value)
+  selectListWithStageId(queryParams.value)
     .then((res) => {
-      total.value = res.data.total;
-      dataList.value = res.data.list;
-      beforeData.value = res.data.before;
-      afterData.value = res.data.after;
+      console.log(11);
+      total.value = res.total;
+      dataList.value = res.rows;
     })
     .finally(() => {
       loading.value = false;

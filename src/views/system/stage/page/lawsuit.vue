@@ -14,26 +14,7 @@
         key="stageTwoName"
         align="center"
       />
-      <el-table-column label="排序" prop="sortNum" key="sortNum" align="center">
-        <template #default="{ row, $index }">
-          <el-tooltip content="上移" placement="top">
-            <el-button
-              type="text"
-              icon="Top"
-              :disabled="row.sortNum == 0"
-              @click="moveUp(row, $index)"
-            />
-          </el-tooltip>
-          <el-tooltip content="下移" placement="top">
-            <el-button
-              type="text"
-              :disabled="row.sortNum == total - 1"
-              @click="moveDown(row, $index)"
-              icon="Bottom"
-            />
-          </el-tooltip>
-        </template>
-      </el-table-column>
+      <el-table-column label="排序" prop="sortNum" key="sortNum" align="center" />
       <el-table-column
         label="创建时间"
         prop="createTime"
@@ -71,6 +52,8 @@
 import { sortStage, getStageList, removeStage } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
 
+const router = useRouter();
+
 import { checkPermi } from "@/utils/permission";
 
 const dataList = ref([]);
@@ -91,18 +74,14 @@ function getList() {
   loading.value = true;
   getStageList(queryParams.value)
     .then((res) => {
-      total.value = res.data.total;
-      dataList.value = res.data.list;
-      beforeData.value = res.data.before;
-      afterData.value = res.data.after;
+      total.value = res.total;
+      dataList.value = res.rows;
     })
     .finally(() => {
       loading.value = false;
     });
 }
 getList();
-
-const handleSet = () => {};
 
 //上移
 function moveUp(row, index) {
@@ -151,6 +130,16 @@ function resetSort(listData) {
   sortStage(listData).then((res) => {
     proxy.$modal.msgSuccess("操作成功！");
     getList();
+  });
+}
+
+//设置表单
+function handleSet(row) {
+  router.push({
+    path: `/system/mediation-data/index/${row.id}`,
+    query: {
+      disposeWay: queryParams.value.disposeWay || 2,
+    },
   });
 }
 </script>
