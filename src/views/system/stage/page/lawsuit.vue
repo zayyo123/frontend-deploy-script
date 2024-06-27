@@ -49,7 +49,7 @@
 </template>
 
 <script setup name="Field">
-import { sortStage, getStageList, removeStage } from "@/api/system/stage";
+import { getStageList } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
 
 const router = useRouter();
@@ -65,11 +65,6 @@ const queryParams = ref({
 const total = ref(0);
 const loading = ref(false);
 
-// 前一页最后一条数据
-const beforeData = ref(undefined);
-// 下一页第一条数据
-const afterData = ref(undefined);
-
 function getList() {
   loading.value = true;
   getStageList(queryParams.value)
@@ -83,62 +78,12 @@ function getList() {
 }
 getList();
 
-//上移
-function moveUp(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == 0) {
-    const curSortNum = row.sortNum;
-    const newSortNum = beforeData.value.info;
-    beforeData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = row.sortNum;
-    const newSortNum = dataList.value[index - 1].sortNum;
-    listData[index - 1].sortNum = curSortNum;
-    listData[index].sortNum = newSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//下移
-function moveDown(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == dataList.value.length - 1) {
-    const curSortNum = row.sortNum;
-    const newSortNum = afterData.value.info;
-    afterData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = dataList.value[index].sortNum;
-    const newSortNum = dataList.value[index + 1].sortNum;
-    listData[index].sortNum = newSortNum;
-    listData[index + 1].sortNum = curSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//重新排序
-function resetSort(listData) {
-  afterData.value &&
-    listData.push({ id: afterData.value.code, sortNum: afterData.value.info });
-  beforeData.value &&
-    listData.push({ id: beforeData.value.code, sortNum: beforeData.value.info });
-  sortStage(listData).then((res) => {
-    proxy.$modal.msgSuccess("操作成功！");
-    getList();
-  });
-}
-
 //设置表单
 function handleSet(row) {
   router.push({
     path: `/system/mediation-data/index/${row.id}`,
     query: {
-      disposeWay: queryParams.value.disposeWay || 2,
+      disposeWay: queryParams.value.disposeWay,
     },
   });
 }

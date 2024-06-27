@@ -195,10 +195,10 @@ const { selectPayMethod } = toRefs(props);
 const router = useRouter();
 const route = useRoute();
 //全局参数
-const checkedType = ref(["本页选中"]);
 const dataList = ref([]);
 const total = ref(0);
 const multipleTableRef = ref(null);
+const checkedType = ref(["本页选中"]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },

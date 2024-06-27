@@ -38,7 +38,7 @@
   </div>
 </template>
 
-<script setup name="SetFormPage">
+<script setup>
 import setFormVue from "../dialog/setForm.vue";
 import { sortStageForm, selectListWithStageId, removeField } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
@@ -50,7 +50,7 @@ const total = ref(0);
 const data = reactive({
   queryParams: {
     pageNum: 1,
-    pageSize: 4,
+    pageSize: 10,
     disposeStageId: route.params.id,
   },
 });
@@ -66,7 +66,6 @@ function getList() {
   loading.value = true;
   selectListWithStageId(queryParams.value)
     .then((res) => {
-      console.log(11);
       total.value = res.total;
       dataList.value = res.rows;
     })
@@ -75,56 +74,6 @@ function getList() {
     });
 }
 getList();
-
-//上移
-function moveUp(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == 0) {
-    const curSortNum = row.sortNum;
-    const newSortNum = beforeData.value.info;
-    beforeData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = row.sortNum;
-    const newSortNum = dataList.value[index - 1].sortNum;
-    listData[index - 1].sortNum = curSortNum;
-    listData[index].sortNum = newSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//下移
-function moveDown(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == dataList.value.length - 1) {
-    const curSortNum = row.sortNum;
-    const newSortNum = afterData.value.info;
-    afterData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = dataList.value[index].sortNum;
-    const newSortNum = dataList.value[index + 1].sortNum;
-    listData[index].sortNum = newSortNum;
-    listData[index + 1].sortNum = curSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//重新排序
-function resetSort(listData) {
-  afterData.value &&
-    listData.push({ id: afterData.value.code, sortNum: afterData.value.info });
-  beforeData.value &&
-    listData.push({ id: beforeData.value.code, sortNum: beforeData.value.info });
-  sortStageForm(listData).then((res) => {
-    proxy.$modal.msgSuccess("操作成功！");
-    getList();
-  });
-}
 
 //新增阶段
 function addField(row) {

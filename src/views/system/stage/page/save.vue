@@ -53,7 +53,7 @@
 <script setup name="Field">
 import { checkPermi } from "@/utils/permission";
 import addStageVue from "../dialog/addStage";
-import { sortStage, getStageList, removeStage } from "@/api/system/stage";
+import { getStageList } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 
@@ -68,10 +68,7 @@ const data = reactive({
   },
 });
 const { queryParams } = toRefs(data);
-// 前一页最后一条数据
-const beforeData = ref(undefined);
-// 下一页第一条数据
-const afterData = ref(undefined);
+
 //表格数据
 const dataList = ref([]);
 //查询参数
@@ -88,95 +85,14 @@ function getList() {
 }
 getList();
 
-//上移
-function moveUp(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == 0) {
-    const curSortNum = row.sortNum;
-    const newSortNum = beforeData.value.info;
-    beforeData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = row.sortNum;
-    const newSortNum = dataList.value[index - 1].sortNum;
-    listData[index - 1].sortNum = curSortNum;
-    listData[index].sortNum = newSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//下移
-function moveDown(row, index) {
-  const listData = JSON.parse(JSON.stringify(dataList.value));
-  if (index == dataList.value.length - 1) {
-    const curSortNum = row.sortNum;
-    const newSortNum = afterData.value.info;
-    afterData.value.info = curSortNum;
-    listData[index].sortNum = newSortNum;
-  } else {
-    const curSortNum = dataList.value[index].sortNum;
-    const newSortNum = dataList.value[index + 1].sortNum;
-    listData[index].sortNum = newSortNum;
-    listData[index + 1].sortNum = curSortNum;
-  }
-  nextTick(() => {
-    resetSort(listData);
-  });
-}
-
-//重新排序
-function resetSort(listData) {
-  afterData.value &&
-    listData.push({ id: afterData.value.code, sortNum: afterData.value.info });
-  beforeData.value &&
-    listData.push({ id: beforeData.value.code, sortNum: beforeData.value.info });
-  sortStage(listData).then((res) => {
-    proxy.$modal.msgSuccess("操作成功！");
-    getList();
-  });
-}
-
-//新增阶段
-function addStage(row) {
-  const reqForm = row ? JSON.parse(JSON.stringify(row)) : undefined;
-  const sortNum = row ? row.sortNum : total.value;
-  proxy.$refs["addStageVueRef"].opendialog(
-    reqForm,
-    queryParams.value.disposeWay,
-    sortNum
-  );
-}
-
 //设置表单
 function handleSet(row) {
   router.push({
     path: `/system/mediation-data/index/${row.id}`,
     query: {
-      disposeWay: queryParams.value.disposeWay || 2,
+      disposeWay: queryParams.value.disposeWay,
     },
   });
-}
-
-//删除阶段
-function delDate(row) {
-  let req = {
-    id: row.id,
-  };
-  proxy.$modal
-    .confirm("此操作将删除该阶段, 是否继续?")
-    .then(function () {
-      loading.value = true;
-      return removeStage(req);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
 }
 </script>
 

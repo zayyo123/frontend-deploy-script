@@ -1,41 +1,19 @@
 <template>
   <div class="app-container">
-    <el-row :gutter="20" style="height: 100%">
-      <el-col :span="4" :xs="24">
-        <div class="head-container tree-height">
-          <div class="home-style" @click="clickAll">
-            <el-icon>
-              <home-filled />
-            </el-icon>
-            <span class="ml5">{{ titleObj[activeTab] }}</span>
-          </div>
-          <div class="home-box">
-            <div class="home-item" v-for="item in assetsOptionsComputed" :key="item.name">
-              <div class="home-item-title">
-                <span>{{ item.name }}</span>
-                <span class="home-item-count ml10">({{ item.count }})</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </el-col>
-      <el-col :span="20" :xs="24">
-        <!-- 调解案件 -->
-        <mediate ref="mediateRef" v-if="activeTab == 0" />
-        <!-- 网上立案 -->
-        <onlineFiling ref="onlineFilingRef" v-if="activeTab == 1" />
-        <!-- 立案开庭 -->
-        <caseTrail ref="caseTrailRef" v-if="activeTab == 2" />
-        <!-- 裁判结果 -->
-        <judgment ref="judgmentRef" v-if="activeTab == 3" />
-        <!-- 诉讼执行 -->
-        <litigation ref="litigationRef" v-if="activeTab == 4" />
-        <!-- 诉讼保全 -->
-        <save ref="saveRef" v-if="activeTab == 5" />
-        <!-- 诉讼材料送达 -->
-        <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
-      </el-col>
-    </el-row>
+    <!-- 调解案件 -->
+    <mediate ref="mediateRef" v-if="activeTab == 0" />
+    <!-- 网上立案 -->
+    <onlineFiling ref="onlineFilingRef" v-if="activeTab == 1" />
+    <!-- 立案开庭 -->
+    <caseTrail ref="caseTrailRef" v-if="activeTab == 2" />
+    <!-- 裁判结果 -->
+    <judgment ref="judgmentRef" v-if="activeTab == 3" />
+    <!-- 诉讼执行 -->
+    <litigation ref="litigationRef" v-if="activeTab == 4" />
+    <!-- 诉讼保全 -->
+    <save ref="saveRef" v-if="activeTab == 5" />
+    <!-- 诉讼材料送达 -->
+    <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
   </div>
 </template>
 
@@ -89,42 +67,32 @@ function getRouteName() {
 }
 getRouteName();
 
-//点击全部
-function clickAll() {
-  router.push({
-    name: "home",
-  });
-}
-const assetsOptionsComputed = computed(() =>
-  assetsOptions.value.sort((a, b) => b.count - a.count)
-);
-
 onMounted(() => {
   getRouteName();
 });
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss" scoped></style>
+<style>
+.el-table__header-wrapper .el-checkbox {
+  display: none;
+}
+
 .home-box {
   color: #666;
   min-height: 800px;
   border-right: 1px solid #f1f1f1;
   margin-top: 20px;
-
-  .home-item {
-    padding: 10px 20px;
-    font-size: 15px;
-    cursor: pointer;
-  }
-
-  .home-item:hover {
-    background-color: #e6f7ff;
-    border-right: 2px solid #1890ff;
-  }
 }
-</style>
-<style>
-.el-table__header-wrapper .el-checkbox {
-  display: none;
+
+.home-box .home-item {
+  padding: 10px 20px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.home-box .home-item:hover {
+  background-color: #e6f7ff;
+  border-right: 2px solid #1890ff;
 }
 </style>

@@ -87,7 +87,7 @@ const { form, rules } = toRefs(data);
 
 //开启弹窗
 function opendialog(row, disposeWay, sortNum) {
-  getFieldNameList(disposeWay);
+  getFieldNameList();
   title.value = row ? "编辑字段" : "新增字段";
   exType.value = row ? 1 : 0;
   form.value.disposeWay = disposeWay;
@@ -99,9 +99,9 @@ function opendialog(row, disposeWay, sortNum) {
 }
 
 //获取字段名称
-function getFieldNameList(disposeWay) {
+function getFieldNameList() {
   let req = {
-    disposeWay: disposeWay,
+    disposeWay: route.query.disposeWay,
   };
   getFieldName(req).then((res) => {
     optionalFieldList.value = res.data;
@@ -121,12 +121,11 @@ function submit() {
       loading.value = true;
       typeInfo.value[exType.value](form.value)
         .then((res) => {
-          loading.value = false;
           proxy.$modal.msgSuccess("操作成功");
           cancel();
           emit("getList");
         })
-        .catch(() => {
+        .finally(() => {
           loading.value = false;
         });
     } else {
