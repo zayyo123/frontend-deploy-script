@@ -461,11 +461,11 @@ function checkSelectable() {
   }
 }
 
-//点击全部
 function clickAll(value) {
   queryParams.value.teamId = value.id;
   getList();
 }
+
 const assetsOptionsComputed = computed(() =>
   assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
 );

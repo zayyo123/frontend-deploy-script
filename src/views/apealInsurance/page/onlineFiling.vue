@@ -10,10 +10,16 @@
             <span class="ml5">机构立案排名</span>
           </div>
           <div class="home-box">
-            <div class="home-item" v-for="item in assetsOptionsComputed" :key="item.name">
+            <div
+              class="home-item"
+              v-for="item in assetsOptionsComputed"
+              :key="item.id"
+              :class="{ actived: item.id == queryParams.teamId }"
+              @click="clickAll(item)"
+            >
               <div class="home-item-title">
-                <span>{{ item.name }}</span>
-                <span class="home-item-count ml10">({{ item.count }})</span>
+                <span>{{ item.cname }}</span>
+                <span class="home-item-count ml10">({{ item.teamCaseCount }})</span>
               </div>
             </div>
           </div>
@@ -249,7 +255,7 @@ import {
   getFilingCaseCount,
 } from "@/api/apealInsurance/onlineFiling.js";
 import { getPackName } from "@/api/assets/asset/asset";
-
+import { getCaseSmallStageCount } from "@/api/apealInsurance/common";
 import searchCensusRegister from "../dialog/searchCensusRegister";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -301,16 +307,7 @@ const loading = ref(false);
 
 const activeTabArr = ref(["未提交立案", "审核中", "立案不通过", "接受调解", "立案通过"]);
 
-const assetsOptions = ref([
-  { name: "法德东恒律师事务所", count: +new Date() % 900 },
-  { name: "众成清泰律师事务所", count: +new Date() % 899 },
-  { name: "求正沃德律师事务所", count: +new Date() % 899 },
-  { name: "广信君达律师事务所", count: +new Date() % 897 },
-  { name: "泰和泰律师事务所", count: +new Date() % 897 },
-  { name: "海普睿诚律师事务所", count: +new Date() % 896 },
-  { name: "珠穆朗玛律师事务所", count: +new Date() % 888 },
-  { name: "元正盛业律师事务所", count: +new Date() % 877 },
-]);
+const assetsOptions = ref([]);
 
 // 获取统计金额
 function getMoney() {
@@ -354,6 +351,13 @@ function getList() {
 }
 getList();
 
+const getStageCount = () => {
+  getCaseSmallStageCount(queryParams.value).then((res) => {
+    assetsOptions.value = res.data;
+  });
+};
+getStageCount();
+
 //查询
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -384,6 +388,7 @@ function resetQuery() {
 function tabChange(value) {
   activeTab.value = value.props.name;
   getList();
+  getStageCount();
 }
 
 //打开弹窗
@@ -453,11 +458,9 @@ function checkSelectable() {
   }
 }
 
-//点击全部
-function clickAll() {
-  router.push({
-    name: "home",
-  });
+function clickAll(value) {
+  queryParams.value.teamId = value.id;
+  getList();
 }
 
 const assetsOptionsComputed = computed(() =>
@@ -498,5 +501,10 @@ watch([selectedArr, checkedType], (newval) => {
   line-height: 33px;
   font-size: 14px;
   color: #333;
+}
+
+.actived {
+  background-color: #e6f7ff;
+  border-right: 2px solid #1890ff;
 }
 </style>
