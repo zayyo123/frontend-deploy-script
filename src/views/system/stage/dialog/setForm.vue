@@ -13,7 +13,7 @@
             v-for="item in optionalFieldList"
             :key="item.code"
             :label="item.info"
-            :value="item.code"
+            :value="item.info"
           ></el-option>
         </el-select>
       </el-form-item>
@@ -63,6 +63,7 @@ const data = reactive({
     disposeStageId: route.params.id,
     dictId: undefined,
     fieldName: undefined,
+    disposeFieldId: undefined,
     remark: undefined,
     disposeWay: undefined,
     sortNum: undefined,
@@ -134,11 +135,24 @@ function submit() {
   });
 }
 
+watch(
+  () => form.value.fieldName,
+  (value) => {
+    if (value) {
+      let filterArr = optionalFieldList.value.filter((item) => item.info == value);
+      filterArr.forEach((item) => {
+        form.value.disposeFieldId = item.code;
+      });
+    }
+  }
+);
+
 //重置
 function reset() {
   proxy.resetForm("formRef");
   form.value = {
     disposeStageId: route.params.id,
+    disposeFieldId: undefined,
     dictId: undefined,
     fieldName: undefined,
     remark: undefined,

@@ -34,20 +34,6 @@
             @click="handleSet(scope.row)"
             >设置表单</el-button
           >
-          <el-button
-            type="primary"
-            v-if="checkPermi(['system:stage:mediation:edit'])"
-            link
-            @click="addStage(scope.row)"
-            >修改</el-button
-          >
-          <el-button
-            type="primary"
-            v-if="checkPermi(['system:stage:mediation:delete'])"
-            link
-            @click="delDate(scope.row)"
-            >删除</el-button
-          >
         </template>
       </el-table-column>
     </el-table>
