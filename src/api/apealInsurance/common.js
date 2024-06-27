@@ -8,3 +8,12 @@ export function getCourtNameOptions(query) {
     params: query
   })
 }
+
+// 根据调诉状态小阶段统计机构案件数量
+export function getCaseSmallStageCount(data) {
+  return request({
+    url: '/caseManage/litigation/caseSmallStageCount',
+    method: 'post',
+    data: data
+  })
+}

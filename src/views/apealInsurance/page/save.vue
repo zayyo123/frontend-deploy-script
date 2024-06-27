@@ -285,7 +285,7 @@ const assetsOptions = ref([
 
 const activeTabArr = ref(["材料提交", "待缴纳保证金", "已缴纳保证金", "已完成财产保全"]);
 
-const rangFields = ["trialTime"];
+const rangFields = ["startDate"];
 
 //点击全部
 function clickAll() {
@@ -387,8 +387,10 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
+    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
+    queryParams.value.caseIds = caseIds.value;
   }
 }
 
@@ -426,7 +428,7 @@ function checkSelectable() {
 
 const exportFile = () => {
   queryParams.value.caseIds = queryParams.value.allQuery ? undefined : caseIds.value;
-  emit("downFile", queryParams.value);
+  emit("downFile", proxy.addFieldsRange(queryParams.value, rangFields));
 };
 
 //监听选择发生改变

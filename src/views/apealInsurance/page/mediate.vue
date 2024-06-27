@@ -3,17 +3,23 @@
     <el-row :gutter="20">
       <el-col :span="4" :xs="24">
         <div class="head-container tree-height">
-          <div class="home-style" @click="clickAll">
+          <div class="home-style">
             <el-icon>
               <home-filled />
             </el-icon>
             <span class="ml5">机构调解排名</span>
           </div>
           <div class="home-box">
-            <div class="home-item" v-for="item in assetsOptionsComputed" :key="item.name">
+            <div
+              class="home-item"
+              v-for="item in assetsOptionsComputed"
+              :key="item.id"
+              :class="{ actived: item.id == queryParams.teamId }"
+              @click="clickAll(item)"
+            >
               <div class="home-item-title">
-                <span>{{ item.name }}</span>
-                <span class="home-item-count ml10">({{ item.count }})</span>
+                <span>{{ item.cname }}</span>
+                <span class="home-item-count ml10">({{ item.teamCaseCount }})</span>
               </div>
             </div>
           </div>
@@ -248,6 +254,7 @@ import {
   getPhoneMediationList,
   getPhoneMediationCount,
 } from "@/api/apealInsurance/mediate.js";
+import { getCaseSmallStageCount } from "@/api/apealInsurance/common";
 import { getPackName } from "@/api/assets/asset/asset";
 
 import searchCensusRegister from "../dialog/searchCensusRegister";
@@ -276,6 +283,7 @@ const caseIds = ref([]);
 const data = reactive({
   queryParams: {
     caseId: undefined,
+    teamId: undefined,
     clientName: undefined,
     mediationNum: undefined,
     amount1: undefined,
@@ -307,16 +315,7 @@ const activeTabArr = ref([
   "司法确认书",
 ]);
 
-const assetsOptions = ref([
-  { name: "法德东恒律师事务所", count: +new Date() % 900 },
-  { name: "众成清泰律师事务所", count: +new Date() % 899 },
-  { name: "求正沃德律师事务所", count: +new Date() % 899 },
-  { name: "广信君达律师事务所", count: +new Date() % 897 },
-  { name: "泰和泰律师事务所", count: +new Date() % 897 },
-  { name: "海普睿诚律师事务所", count: +new Date() % 896 },
-  { name: "珠穆朗玛律师事务所", count: +new Date() % 888 },
-  { name: "元正盛业律师事务所", count: +new Date() % 877 },
-]);
+const assetsOptions = ref([]);
 
 //切换资产包
 function changePackageName() {
@@ -352,6 +351,13 @@ function getList() {
 }
 getList();
 
+const getStageCount = () => {
+  getCaseSmallStageCount(queryParams.value).then((res) => {
+    assetsOptions.value = res.data;
+  });
+};
+getStageCount();
+
 // 获取统计金额
 function getMoney() {
   getPhoneMediationCount(queryParams.value).then((res) => {
@@ -370,6 +376,7 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
     caseId: undefined,
+    teamId: undefined,
     mediationNum: undefined,
     clientName: undefined,
     amount1: undefined,
@@ -389,6 +396,7 @@ function resetQuery() {
 function tabChange(value) {
   activeTab.value = value.props.name;
   getList();
+  getStageCount();
 }
 
 //全选类型
@@ -414,8 +422,10 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
+    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
+    queryParams.value.caseIds = caseIds.value;
   }
 }
 
@@ -452,13 +462,12 @@ function checkSelectable() {
 }
 
 //点击全部
-function clickAll() {
-  router.push({
-    name: "home",
-  });
+function clickAll(value) {
+  queryParams.value.teamId = value.id;
+  getList();
 }
 const assetsOptionsComputed = computed(() =>
-  assetsOptions.value.sort((a, b) => b.count - a.count)
+  assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
 );
 
 const exportFile = () => {
@@ -495,5 +504,10 @@ watch([selectedArr, checkedType], (newval) => {
   line-height: 33px;
   font-size: 14px;
   color: #333;
+}
+
+.actived {
+  background-color: #e6f7ff;
+  border-right: 2px solid #1890ff;
 }
 </style>

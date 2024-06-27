@@ -400,8 +400,10 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
+    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
+    queryParams.value.caseIds = caseIds.value;
   }
 }
 
