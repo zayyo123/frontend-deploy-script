@@ -3,7 +3,48 @@
     <!-- <div class="img-box mb20">
       <img src="@/assets/images/lawyer.png" />
     </div> -->
-    <div id="mapDom" style="height: 700px; width: 70%"></div>
+    <el-row>
+      <el-col :span="17">
+        <div id="mapDom" style="height: 700px; width: 100%"></div>
+      </el-col>
+      <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
+        <div class="rankingInfo-box">
+          <div class="box-top">
+            <div class="top-title">法院排名</div>
+            <div class="top-tab">
+              <el-radio-group v-model="tabsValue">
+                <el-radio-button :label="0">立案数量</el-radio-button>
+                <el-radio-button :label="1">立案金额</el-radio-button>
+              </el-radio-group>
+            </div>
+          </div>
+          <hr style="background-color: #ebeef5" />
+          <ul class="box-bottom">
+            <li v-for="(item, index) in tabsInfoData" :key="index">
+              <div>
+                <span
+                  :style="{ backgroundColor: index + 1 <= 3 ? '#F75A5B' : '#409EFF' }"
+                  class="sequence-box"
+                  >{{ index + 1 }}</span
+                >
+                <span>{{ item.title }}</span>
+              </div>
+              <span>{{ item.value }}/件</span>
+            </li>
+          </ul>
+
+          <pagination
+            v-show="tabsTotal > 0"
+            :total="tabsTotal"
+            layout="prev, pager, next"
+            :background="false"
+            v-model:page="tabsParams.pageNum"
+            v-model:limit="tabsParams.pageSize"
+            @pagination="getList"
+          />
+        </div>
+      </el-col>
+    </el-row>
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
       <el-form-item label="律所名称" prop="courtName">
         <el-input
@@ -175,6 +216,22 @@ const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const showSearch = ref(true);
 const total = ref(0);
+
+const tabsValue = ref(0);
+
+const tabsInfoData = ref([
+  { title: "北京市第一中级人民法院", value: "1866" },
+  { title: "广东省广州市中级人民法院", value: "1562" },
+  { title: "广东省高级人民法院", value: "1235" },
+  { title: "山东省东营市中级人民法院", value: "985" },
+  { title: "河南省商丘市中级人民法院", value: "866" },
+  { title: "天津市第二中级人民法院", value: "848" },
+  { title: "吉林省吉林市中级人民法院分院", value: "658" },
+  { title: "浙江省绍兴市中级人民法院", value: "654" },
+  { title: "福建省福州市中级人民法院", value: "555" },
+  { title: "上海市高级人民法院", value: "534" },
+]);
+
 const dataList = ref([]);
 const selectedArr = ref([]);
 const queryParams = ref({
@@ -183,6 +240,14 @@ const queryParams = ref({
   courtName: undefined,
   timeRange: undefined,
 });
+
+const tabsParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+});
+
+const tabsTotal = ref(0);
+
 const rangFields = ["timeRange"]; //范围字段
 
 // 列显隐信息
@@ -394,13 +459,30 @@ function resetQuery() {
 }
 
 let mockData = ref([
-  { name: "北京", value: "北京市第一中级人民法院", color: "#F75A5B", roundSize: 20 },
-  // { name: "天津", value: 200 },
+  {
+    name: "北京",
+    value: "北京市第一中级人民法院",
+    color: "#F75A5B",
+    roundSize: 20,
+    show: true,
+  },
   // { name: "河南", value: 300 },
-  { name: "广州", value: "广东省广州市中级人民法院", color: "#F75A5B", roundSize: 20 },
+  {
+    name: "广州",
+    value: "广东省广州市中级人民法院",
+    color: "#F75A5B",
+    roundSize: 20,
+    show: true,
+  },
+  {
+    name: "天津",
+    value: "天津中级人民法院",
+    color: "#F75A5B",
+    roundSize: 20,
+    show: false,
+  },
   // { name: "河北", value: 300 },
 ]);
-
 
 onMounted(() => {
   let data = mockData.value.map((i) => {
@@ -410,6 +492,7 @@ onMounted(() => {
       value: cityPosition.concat(i.value),
       color: i.color,
       roundSize: i.roundSize,
+      show: i.show,
     };
   });
 
@@ -481,11 +564,11 @@ onMounted(() => {
         label: {
           show: false,
         },
-        zoom: 1.2,
+        zoom: 1.25,
         silent: true, // 不响应鼠标时间
         show: true,
         roam: false, // 地图缩放和平移
-        aspectScale: 0.75, // scale 地图的长宽比
+        aspectScale: 0.85, // scale 地图的长宽比
         itemStyle: {
           borderColor: "#0FA3F0",
           borderWidth: 1,
@@ -527,7 +610,7 @@ onMounted(() => {
         {
           type: "map",
           map: "china",
-          zoom: 1.2,
+          zoom: 1.25,
           tooltip: {
             show: false,
           },
@@ -539,7 +622,7 @@ onMounted(() => {
           },
           top: "10%",
           left: "center",
-          aspectScale: 0.75,
+          aspectScale: 0.85,
           roam: false, // 地图缩放和平移
           itemStyle: {
             borderColor: "#ffffff", // 省分界线颜色  阴影效果的
@@ -625,5 +708,55 @@ onMounted(() => {
 .img-box {
   width: 100%;
   height: 640px;
+}
+
+.rankingInfo-box {
+  .box-top {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .top-title {
+      position: relative;
+      color: #333;
+      font-size: 16px;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        top: 1px;
+        width: 3px;
+        height: 20px;
+        background-color: #409eff;
+        border-radius: 5px;
+      }
+    }
+  }
+
+  .box-bottom {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    li {
+      display: flex;
+      justify-content: space-between;
+      color: #333;
+      list-style: none;
+
+      .sequence-box {
+        display: inline-block;
+        text-align: center;
+        line-height: 20px;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        color: #fff;
+        border-radius: 5px;
+        margin-right: 6px;
+      }
+    }
+  }
 }
 </style>

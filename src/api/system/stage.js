@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 查询字段配置列表
 export function getStageList(query) {
     return request({
-        url: '/caseManage/stage/config/list',
+        url: '/caseManage/dispose/stageConfig/selectList',
         method: 'get',
         params: query
     })
@@ -78,7 +78,7 @@ export function getFieldList(query) {
 // 新增阶段配置
 export function addField(data) {
     return request({
-        url: '/caseManage/stage/field/add',
+        url: '/caseManage/dispose/stageField/add',
         method: 'post',
         data: data
     })
@@ -87,7 +87,7 @@ export function addField(data) {
 // 编辑阶段配置
 export function editField(data) {
     return request({
-        url: '/caseManage/stage/field/edit',
+        url: '/caseManage/dispose/stageField/edit',
         method: 'post',
         data: data
     })
@@ -96,7 +96,7 @@ export function editField(data) {
 // 删除阶段配置
 export function removeField(data) {
     return request({
-        url: '/caseManage/stage/field/remove',
+        url: '/caseManage/dispose/stageField/remove',
         method: 'post',
         data: data
     })
@@ -114,7 +114,7 @@ export function getDisposeWays(query) {
 // 获取字段名称配置
 export function getFieldName(query) {
     return request({
-        url: '/system/dict/type/getFieldOption',
+        url: '/caseManage/dispose/field/getFieldOption',
         method: 'get',
         params: query
     })

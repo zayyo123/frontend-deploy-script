@@ -313,6 +313,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/system/mediation-data',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'index/:id(\\d+)',
+        component: () => import('@/views/system/stage/page/setFormPage.vue'),
+        name: 'SetFormPage',
+        meta: { title: '设置表单', activeMenu: '/system' }
+      }
+    ]
+  },
+  {
     path: '/system/dict-data',
     component: Layout,
     hidden: true,

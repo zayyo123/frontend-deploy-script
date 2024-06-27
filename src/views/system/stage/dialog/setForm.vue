@@ -1,14 +1,29 @@
 <template>
-  <el-dialog :title="title" v-model="open" width="700px" :before-close="cancel" append-to-body>
+  <el-dialog
+    :title="title"
+    v-model="open"
+    width="700px"
+    :before-close="cancel"
+    append-to-body
+  >
     <el-form :model="form" class="mt10" label-width="120px" :rules="rules" ref="formRef">
-      <el-form-item class="mar0" label="选择字段" prop="dictId">
-        <el-select v-model="form.dictId" placeholder="请选择" @change="changeDictId()">
-          <el-option v-for="item in optionalFieldList" :key="item.dictId" :label="item.dictName"
-            :value="item.dictId"></el-option>
+      <el-form-item class="mar0" label="选择字段" prop="fieldName">
+        <el-select v-model="form.fieldName" placeholder="请选择" clearable>
+          <el-option
+            v-for="item in optionalFieldList"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="备注" prop="remark">
-        <el-input v-model="form.remark" :rows="4" type="textarea" placeholder="请选择备注" />
+        <el-input
+          v-model="form.remark"
+          :rows="4"
+          type="textarea"
+          placeholder="请选择备注"
+        />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="form.status">
@@ -54,7 +69,7 @@ const data = reactive({
     status: 0,
   },
   rules: {
-    dictId: [{ required: true, message: "请选择字段", trigger: "blur" }],
+    fieldName: [{ required: true, message: "请选择字段", trigger: "change" }],
     remark: [
       {
         required: true,
@@ -62,7 +77,7 @@ const data = reactive({
         message: "请不要输入空格",
         trigger: "blur",
       },
-      { required: true, message: "请选择备注", trigger: "blur" }
+      { required: true, message: "请选择备注", trigger: "blur" },
     ],
     status: [{ required: true, message: "请选择状态", trigger: "change" }],
   },
@@ -71,7 +86,7 @@ const { form, rules } = toRefs(data);
 
 //开启弹窗
 function opendialog(row, disposeWay, sortNum) {
-  getFieldNameList(disposeWay)
+  getFieldNameList(disposeWay);
   title.value = row ? "编辑字段" : "新增字段";
   exType.value = row ? 1 : 0;
   form.value.disposeWay = disposeWay;
@@ -85,11 +100,11 @@ function opendialog(row, disposeWay, sortNum) {
 //获取字段名称
 function getFieldNameList(disposeWay) {
   let req = {
-    disposeWay: disposeWay
-  }
+    disposeWay: disposeWay,
+  };
   getFieldName(req).then((res) => {
     optionalFieldList.value = res.data;
-  })
+  });
 }
 
 //取消
@@ -115,15 +130,6 @@ function submit() {
         });
     } else {
       loading.value = false;
-    }
-  });
-}
-
-//获取字典名称
-function changeDictId() {
-  optionalFieldList.value.forEach(item => {
-    if (item.dictId == form.value.dictId) {
-      form.value.fieldName = item.dictName
     }
   });
 }

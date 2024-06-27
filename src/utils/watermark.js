@@ -67,8 +67,8 @@ let setWatermark = (text, el, font, textColor) => {
       div.style.width = el.clientWidth  + 'px'
       div.style.height = el.clientHeight + 'px'
       div.style.background = 'url(' + can.toDataURL('image/png') + ') left top repeat'
-      observer.disconnect();
       observer.observe(el, options)
+      observer.disconnect();
       return false
     })
     observer.observe(el, options) // 监听水印父节点

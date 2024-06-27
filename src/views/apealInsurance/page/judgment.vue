@@ -44,7 +44,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="开庭法院" prop="court">
+      <el-form-item label="判决法院" prop="court">
         <el-select v-model="queryParams.court" style="width: 240px">
           <el-option label="东莞第一法院" :value="1"></el-option>
           <el-option label="东莞第二法院" :value="0"></el-option>
@@ -94,11 +94,11 @@
         <div class="ml20 text-count">
           <span>客户数量：</span
           ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-          <span>初始债权总额：</span>
+          <span>标的额：</span>
           <span class="text-danger ml10 mr10">{{
             statistics.totalEntrustMoney || 0
           }}</span>
-          <span>初始债权本金</span>
+          <span>判决金额：</span>
           <span class="text-danger ml10">{{ statistics.totalRemainingClaims || 0 }}</span>
         </div>
       </template>
@@ -122,17 +122,6 @@
           }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      >
-        <template #default="{ row }">
-          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
-        </template>
-      </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName">
         <template #default>
           <div>
@@ -142,6 +131,18 @@
               ]
             }}
           </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        key="clientIdcard"
+        prop="clientIdcard"
+        width="168"
+      >
+        <template #default="{ row }">
+          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
         </template>
       </el-table-column>
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
@@ -155,9 +156,9 @@
           {{ $index % 2 === 0 ? "" : "胜诉" }}
         </template></el-table-column
       >
-      <el-table-column label="判决时间" align="center" prop="createTime" />
-      <el-table-column label="缴费金额" align="center" prop="clientMoney" />
-      <el-table-column label="法院" align="center" prop="court">
+      <el-table-column label="判决时间" align="center" prop="createTime" :width="180" />
+      <el-table-column label="判决金额" align="center" prop="clientMoney" />
+      <el-table-column label="法院" align="center" prop="court" :width="160">
         <template #default="{ row }">
           {{ `${row.clientCensusRegister}人民法院` }}
         </template></el-table-column
@@ -193,7 +194,7 @@ const route = useRoute();
 //全局参数
 const dataList = ref([]);
 const total = ref(0);
-const activeTab = ref("2");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const ids = ref([]);
 const data = reactive({

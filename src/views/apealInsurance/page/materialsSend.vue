@@ -16,6 +16,13 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
+      <el-form-item label="案件ID" prop="caseId">
+        <el-input
+          v-model="queryParams.caseId"
+          style="width: 240px"
+          placeholder="请输入案件ID"
+        />
+      </el-form-item>
       <el-form-item label="寄送单号" prop="sendNo">
         <el-input
           v-model="queryParams.sendNo"
@@ -50,10 +57,10 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="材料提交" name="2"></el-tab-pane>
-      <el-tab-pane label="待缴纳保证金" name="0"></el-tab-pane>
-      <el-tab-pane label="已缴纳保证金" name="1"></el-tab-pane>
-      <el-tab-pane label="已完成财产保全" name="3"></el-tab-pane>
+      <el-tab-pane label="待寄送" name="2"></el-tab-pane>
+      <el-tab-pane label="运输中" name="0"></el-tab-pane>
+      <el-tab-pane label="已送达" name="1"></el-tab-pane>
+      <el-tab-pane label="已拒收" name="3"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -67,13 +74,9 @@
           <div class="ml20 text-count">
             <span>客户数量：</span
             ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-            <span>初始债权总额：</span>
+            <span>标的额：</span>
             <span class="text-danger ml10 mr10">{{
               statistics.totalEntrustMoney || 0
-            }}</span>
-            <span>初始债权本金</span>
-            <span class="text-danger ml10">{{
-              statistics.totalRemainingClaims || 0
             }}</span>
           </div>
         </template>
@@ -99,17 +102,6 @@
           }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      >
-        <template #default="{ row }">
-          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
-        </template>
-      </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName">
         <template #default>
           <div>
@@ -121,8 +113,19 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        key="clientIdcard"
+        prop="clientIdcard"
+        width="168"
+      >
+        <template #default="{ row }">
+          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="寄送状态" align="center" prop="sendStatus">
         <template #default="{ $index }">
           {{ $index % 2 === 0 ? "运输中" : "已签收" }}
@@ -169,7 +172,7 @@ const route = useRoute();
 //全局参数
 const dataList = ref([]);
 const total = ref(0);
-const activeTab = ref("0");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const data = reactive({
   queryParams: {

@@ -1,5 +1,11 @@
 <template>
-  <el-dialog :title="title" v-model="open" width="700px" :before-close="cancel" append-to-body>
+  <el-dialog
+    :title="title"
+    v-model="open"
+    width="700px"
+    :before-close="cancel"
+    append-to-body
+  >
     <el-form :model="form" class="mt10" label-width="120px" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label="阶段名称" prop="stageName">
         <el-input v-model="form.stageName" type="text" placeholder="请输入阶段名称" />
@@ -46,7 +52,7 @@ const data = reactive({
         message: "请不要输入空格",
         trigger: "blur",
       },
-      { required: true, message: "请输入阶段名称", trigger: "blur" }
+      { required: true, message: "请输入阶段名称", trigger: "blur" },
     ],
     status: [{ required: true, message: "请选择状态", trigger: "change" }],
   },
@@ -98,7 +104,7 @@ function reset() {
   form.value = {
     stageName: undefined,
     status: 0,
-    disposeWay: undefined
+    disposeWay: undefined,
   };
   proxy.$refs["uploadRef"]?.clearFiles();
 }

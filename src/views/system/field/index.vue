@@ -1,20 +1,31 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" inline>
-      <el-form-item label="分类" prop="fieldClassify">
-        <el-select v-model="queryParams.fieldClassify" style="width: 240px">
-          <el-option :value="0" label="诉讼" />
-          <el-option :value="1" label="保全" />
-          <el-option :value="2" label="调解" />
+      <el-form-item label="分类" prop="disposeWay">
+        <el-select
+          v-model="queryParams.disposeWay"
+          style="width: 240px"
+          @focus="changeDisposeWays"
+        >
+          <el-option
+            v-for="item in classifyData"
+            :key="item.code"
+            :value="item.code"
+            :label="item.info"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="类型" prop="fieldType">
-        <el-select v-model="queryParams.fieldType" style="width: 240px">
+        <el-select
+          v-model="queryParams.fieldType"
+          style="width: 240px"
+          @focus="changeFieldType"
+        >
           <el-option
             v-for="item in seleteTypeData"
-            :key="item.id"
-            :value="item.id"
-            :label="item.title"
+            :key="item.code"
+            :value="item.code"
+            :label="item.info"
           />
         </el-select>
       </el-form-item>
@@ -41,32 +52,24 @@
       >
     </el-row>
     <el-table :data="dataList" v-loading="loading">
-      <el-table-column label="ID" prop="dictId" key="dictId" align="center" />
-      <el-table-column
-        label="分类"
-        prop="fieldClassify"
-        key="fieldClassify"
-        align="classify"
-      />
-      <el-table-column label="类型" prop="fieldType" key="fieldType" align="center" />
-      <el-table-column label="是否必填" prop="isDefault" key="isDefault" align="center">
+      <el-table-column label="ID" prop="id" key="id" align="center" />
+      <el-table-column label="分类" prop="disposeWay" key="disposeWay" align="center">
         <template #default="{ row }">
-          {{ row.isDefault == "Y" ? "是" : "否" }}
+          <span>{{ ["", "调解", "诉讼", "保全"][row.disposeWay] }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="字段名称" prop="dictName" key="dictName" align="center" />
+      <el-table-column label="类型" prop="fieldType" key="fieldType" align="center" />
+      <el-table-column label="是否必填" align="center">
+        <template #default="{ row }">
+          {{ ["是", "否"][row.must] }}
+        </template>
+      </el-table-column>
+      <el-table-column label="字段名称" prop="fieldName" key="fieldName" align="center" />
       <el-table-column label="参数字典" prop="dictType" key="dictType" align="center">
         <template #default="{ row }">
-          <el-button
-            v-if="row.configStatus == 0"
-            type="primary"
-            link
-            plain
-            @click="toDictPage(row)"
-          >
+          <el-button type="primary" link plain @click="toDictPage(row)">
             {{ row.dictType }}
           </el-button>
-          <span v-else>{{ row.dictType }}</span>
         </template>
       </el-table-column>
       <el-table-column
@@ -82,7 +85,7 @@
         key="createTime"
         align="center"
       />
-      <el-table-column label="状态" prop="status" key="status" align="center">
+      <el-table-column label="状态" align="center">
         <template #default="{ row }">
           <!-- <el-switch
             class="myswitch"
@@ -94,7 +97,7 @@
             inactive-text="关"
             @change="stateChange(row)"
           ></el-switch> -->
-          <span>{{ row.status == 0 ? "开启" : "关闭" }}</span>
+          <span>{{ ["开启", "禁用"][row.status] }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center">
@@ -131,7 +134,12 @@
 
 <script setup name="Field">
 import { checkPermi } from "@/utils/permission";
-import { getFieldList, removeField } from "@/api/system/field";
+import {
+  getFieldList,
+  removeField,
+  getDisposeWays,
+  getFieldType,
+} from "@/api/system/field";
 import addFieldVue from "./dialog/addField";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -142,7 +150,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    fieldClassify: undefined,
+    disposeWay: undefined,
     fieldType: undefined,
     fieldName: undefined,
   },
@@ -151,50 +159,58 @@ const { queryParams } = toRefs(data);
 //表格数据
 const dataList = ref([]);
 
-const seleteTypeData = ref([
-  { id: 0, title: "下拉框（单选）" },
-  { id: 1, title: "下拉框（多选）" },
-  { id: 2, title: "单选按钮" },
-  { id: 3, title: "多选按钮" },
-  { id: 4, title: "上传文件" },
-  { id: 5, title: "选择日期" },
-  { id: 6, title: "选择时间" },
-]);
+const classifyData = ref([]);
+
+const seleteTypeData = ref([]);
 
 //查询参数
 function getList() {
   loading.value = true;
   getFieldList(queryParams.value)
     .then((res) => {
-      loading.value = false;
       total.value = res.total;
       dataList.value = res.rows;
     })
-    .catch(() => {
+    .finally(() => {
       loading.value = false;
     });
 }
 provide("getList", Function, true);
 getList();
 
+const changeDisposeWays = () => {
+  getDisposeWays().then((res) => {
+    classifyData.value = res.data;
+  });
+};
+
+const changeFieldType = () => {
+  getFieldType().then((res) => {
+    seleteTypeData.value = res.data;
+  });
+};
+
 const resetSearch = () => {
   proxy.resetForm("queryRef");
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    fieldClassify: undefined,
+    disposeWay: undefined,
     fieldType: undefined,
     fieldName: undefined,
   };
+  getList();
 };
 
-const searchData = () => {};
+const searchData = () => {
+  queryParams.value.pageNum = 1;
+  getList();
+};
 
 //添加字段
 function addField(row) {
   if (row) {
-    let req = JSON.parse(JSON.stringify(row));
-    proxy.$refs["addFieldVueRef"].opendialog(req);
+    proxy.$refs["addFieldVueRef"].opendialog(row.id);
   } else {
     proxy.$refs["addFieldVueRef"].opendialog();
   }
@@ -203,7 +219,7 @@ function addField(row) {
 //删除阶段
 function delDate(row) {
   let req = {
-    id: row.dictId,
+    id: row.id,
   };
   proxy.$modal
     .confirm("此操作将删除该阶段, 是否继续?")

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <el-row class="mt10 mb8">
+    <!-- <el-row class="mt10 mb8">
       <el-button
         type="primary"
         plain
@@ -9,7 +9,7 @@
         @click="addStage()"
         >新增阶段</el-button
       >
-    </el-row>
+    </el-row> -->
     <el-table :data="dataList" v-loading="loading">
       <el-table-column label="ID" prop="id" key="id" align="center" />
       <el-table-column label="阶段名称" prop="stageName" key="stageName" align="center" />
@@ -89,6 +89,7 @@ import addStageVue from "../dialog/addStage";
 import { sortStage, getStageList, removeStage } from "@/api/system/stage";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
+
 //表格属性
 const loading = ref(false);
 const total = ref(0);
@@ -96,7 +97,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    disposeWay: 3,
+    disposeWay: "3",
   },
 });
 const { queryParams } = toRefs(data);
@@ -107,21 +108,20 @@ const afterData = ref(undefined);
 //表格数据
 const dataList = ref([]);
 //查询参数
-getList();
 function getList() {
   loading.value = true;
   getStageList(queryParams.value)
     .then((res) => {
-      loading.value = false;
       total.value = res.data.total;
       dataList.value = res.data.list;
       beforeData.value = res.data.before;
       afterData.value = res.data.after;
     })
-    .catch(() => {
+    .finally(() => {
       loading.value = false;
     });
 }
+getList();
 
 //上移
 function moveUp(row, index) {

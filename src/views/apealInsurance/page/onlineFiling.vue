@@ -34,10 +34,10 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="原告" prop="plaintiff">
+      <el-form-item label="立案号" prop="plaintiff">
         <el-input
           v-model="queryParams.plaintiff"
-          placeholder="请输入姓名"
+          placeholder="请输入"
           clearable
           style="width: 240px"
           @keyup.enter="handleQuery"
@@ -46,23 +46,11 @@
       <el-form-item label="被告" prop="defendant">
         <el-input
           v-model="queryParams.defendant"
-          placeholder="请输入姓名"
+          placeholder="请输入"
           clearable
           style="width: 240px"
           @keyup.enter="handleQuery"
         />
-      </el-form-item>
-      <el-form-item label="是否失信被执行人" prop="autoReduction">
-        <el-select v-model="queryParams.autoReduction" style="width: 240px">
-          <el-option label="是" :value="1"></el-option>
-          <el-option label="否" :value="0"></el-option>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="是否被限制高消费" prop="whetherToLimit">
-        <el-select v-model="queryParams.whetherToLimit" style="width: 240px">
-          <el-option label="是" :value="1"></el-option>
-          <el-option label="否" :value="0"></el-option>
-        </el-select>
       </el-form-item>
       <el-form-item label="标的额">
         <el-row style="width: 240px">
@@ -77,6 +65,13 @@
           </el-col>
         </el-row>
       </el-form-item>
+      <el-form-item label="是否诉保">
+        <el-select style="width: 240px" v-model="queryParams.tellDont">
+          <el-option label="全部" value="" />
+          <el-option label="是" :value="1" />
+          <el-option label="否" :value="0" />
+        </el-select>
+      </el-form-item>
     </el-form>
     <div class="text-center">
       <el-button
@@ -90,11 +85,11 @@
         >重置</el-button
       >
     </div>
-    <div class="operation-area mb10">
+    <!-- <div class="operation-area mb10">
       <el-button :loading="loading" type="primary" @click="handleDownload" plain
         >户籍地法院检索</el-button
       >
-    </div>
+    </div> -->
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="未提交立案" name="2"></el-tab-pane>
@@ -102,6 +97,7 @@
       <el-tab-pane label="立案不通过" name="1"></el-tab-pane>
       <el-tab-pane label="接受调解" name="3"></el-tab-pane>
       <el-tab-pane label="立案通过" name="4"></el-tab-pane>
+      <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
     <selectedAll
@@ -142,25 +138,12 @@
           }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="资产包名称" align="center" prop="packageName" />
       <el-table-column
-        label="是否失信被执行人"
+        label="资产包名称"
         align="center"
-        prop="ycIsDishonest"
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
-      <el-table-column
-        label="是否被限制高消费"
-        align="center"
-        key="ycIsLimitConsumption"
-        prop="ycIsLimitConsumption"
-        show-overflow-tooltip
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
+        prop="packageName"
+        :width="120"
+      />
       <el-table-column
         label="转让方"
         align="center"
@@ -169,14 +152,19 @@
         show-overflow-tooltip
         :width="180"
       />
-      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="户籍地法院" align="center" prop="court">
-        <template #default="{ row }">
-          {{ `${row.clientCensusRegister}人民法院` }}
-        </template></el-table-column
-      >
+      <el-table-column label="立案状态" prop="" key="" align="center" />
       <el-table-column label="被告" align="center" prop="clientName" />
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        prop="clientIdcard"
+        :width="180"
+      />
+      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
+      <el-table-column label="立案号" align="center" prop="" />
+      <el-table-column label="立案时间" align="center" prop="" :width="180" />
       <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column label="是否诉保" prop="" key="" align="center" />
       <el-table-column label="跟进人员" align="center" prop="createBy" />
       <el-table-column
         label="最近一次跟进时间"
@@ -209,7 +197,7 @@ const route = useRoute();
 //全局参数
 const dataList = ref([]);
 const total = ref(0);
-const activeTab = ref("2");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const data = reactive({
   queryParams: {

@@ -18,10 +18,10 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="原告" prop="plaintiff">
+      <el-form-item label="被告" prop="plaintiff">
         <el-input
           v-model="queryParams.plaintiff"
-          placeholder="请输入姓名"
+          placeholder="请输入"
           clearable
           style="width: 240px"
           @keyup.enter="handleQuery"
@@ -90,6 +90,7 @@
       <el-tab-pane label="已预约开庭" name="0"></el-tab-pane>
       <el-tab-pane label="开庭进行中" name="1"></el-tab-pane>
       <el-tab-pane label="开庭完成" name="3"></el-tab-pane>
+      <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
     <selectedAll
       :selectedArr="selectedArr"
@@ -100,11 +101,11 @@
         <div class="ml20 text-count">
           <span>客户数量：</span
           ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-          <span>初始债权总额：</span>
+          <span>标的额：</span>
           <span class="text-danger ml10 mr10">{{
             statistics.totalEntrustMoney || 0
           }}</span>
-          <span>初始债权本金</span>
+          <span>缴费金额：</span>
           <span class="text-danger ml10">{{ statistics.totalRemainingClaims || 0 }}</span>
         </div>
       </template>
@@ -128,33 +129,16 @@
           }}</el-button>
         </template>
       </el-table-column>
+      <el-table-column label="被告" align="center" prop="clientName" />
+      <el-table-column label="标的额" align="center" prop="clientMoney" />
       <el-table-column
-        label="是否失信被执行人"
+        label="身份证号码"
         align="center"
-        prop="ycIsDishonest"
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
-      <el-table-column
-        label="是否被限制高消费"
-        align="center"
-        key="ycIsLimitConsumption"
-        prop="ycIsLimitConsumption"
-        show-overflow-tooltip
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
-      <el-table-column
-        label="转让方"
-        align="center"
-        key="entrustingPartyName"
-        prop="entrustingPartyName"
-        show-overflow-tooltip
+        prop="clientIdcard"
         :width="180"
       />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
+      <el-table-column label="开庭律所" align="center" prop="" />
       <el-table-column label="承办律师" align="center" prop="lawyer"
         ><template #default>
           {{
@@ -187,6 +171,11 @@
         prop="createTime"
         :width="180"
       />
+      <el-table-column label="操作" align="center" :width="200">
+        <template #default>
+          <el-button type="text">查看详情</el-button>
+        </template>
+      </el-table-column>
     </el-table>
     <pagination
       v-show="total > 0"
@@ -205,7 +194,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
-const activeTab = ref("2");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const ids = ref([]);
 const dataList = ref([]);

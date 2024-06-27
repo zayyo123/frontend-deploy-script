@@ -83,7 +83,7 @@
       <el-tab-pane label="司法确认材料" name="2"></el-tab-pane>
       <el-tab-pane label="司法公示材料" name="3"></el-tab-pane>
       <el-tab-pane label="司法确认书" name="4"></el-tab-pane>
-      <el-tab-pane label="全部" name=""></el-tab-pane>
+      <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
     <selectedAll
@@ -131,29 +131,17 @@
         :width="140"
       />
       <el-table-column
-        label="是否失信被执行人"
-        align="center"
-        prop="ycIsDishonest"
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
-      <el-table-column
-        label="是否被限制高消费"
-        align="center"
-        key="ycIsLimitConsumption"
-        prop="ycIsLimitConsumption"
-        show-overflow-tooltip
-        :width="150"
-      >
-        <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
-      </el-table-column>
-      <el-table-column
         label="转让方"
         align="center"
         key="entrustingPartyName"
         prop="entrustingPartyName"
         show-overflow-tooltip
+        :width="180"
+      />
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        prop="clientIdcard"
         :width="180"
       />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
@@ -198,7 +186,7 @@ const route = useRoute();
 //全局参数
 const dataList = ref([]);
 const total = ref(0);
-const activeTab = ref("0");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const data = reactive({
   queryParams: {

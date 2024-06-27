@@ -1,88 +1,168 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form
+      :model="queryParams"
+      ref="queryRef"
+      :inline="true"
+      v-show="showSearch"
+      label-width="68px"
+    >
       <el-form-item label="字典名称" prop="dictType">
         <el-select v-model="queryParams.dictType">
-          <el-option v-for="item in typeOptions" :key="item.dictId" :label="item.dictName" :value="item.dictType" />
+          <el-option
+            v-for="item in typeOptions"
+            :key="item.dictId"
+            :label="item.dictName"
+            :value="item.dictType"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="字典标签" prop="dictLabel">
-        <el-input v-model="queryParams.dictLabel" placeholder="请输入字典标签" clearable @keyup.enter="handleQuery" />
+        <el-input
+          v-model="queryParams.dictLabel"
+          placeholder="请输入字典标签"
+          clearable
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="数据状态" clearable>
-          <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
+          <el-option
+            v-for="dict in sys_normal_disable"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+          >搜索</el-button
+        >
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['system:dict:add']">新增</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="Plus"
+          @click="add"
+          v-hasPermi="['system:dict:add']"
+          >新增</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Edit" :disabled="single || loading" @click="edit"
-          v-hasPermi="['system:dict:edit']">修改</el-button>
+        <el-button
+          type="success"
+          plain
+          icon="Edit"
+          :disabled="single || loading"
+          @click="edit"
+          v-hasPermi="['system:dict:edit']"
+          >修改</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain icon="Delete" :disabled="multiple || loading" @click="remove"
-          v-hasPermi="['system:dict:remove']">删除</el-button>
+        <el-button
+          type="danger"
+          plain
+          icon="Delete"
+          :disabled="multiple || loading"
+          @click="remove"
+          v-hasPermi="['system:dict:remove']"
+          >删除</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="Download" @click="handleExport"
-          v-hasPermi="['system:dict:export']">导出</el-button>
+        <el-button
+          type="warning"
+          plain
+          icon="Download"
+          @click="handleExport"
+          v-hasPermi="['system:dict:export']"
+          >导出</el-button
+        >
       </el-col>
       <el-col :span="1.5">
         <el-button type="warning" plain icon="Close" @click="handleClose">关闭</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar
+        v-model:showSearch="showSearch"
+        @queryTable="getList"
+      ></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
+    <el-table
+      v-loading="loading"
+      :data="dataList"
+      @selection-change="handleSelectionChange"
+    >
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="字典编码" align="center" prop="dictCode" />
       <el-table-column label="字典标签" align="center" prop="dictLabel">
-         <template #default="{row}">
+        <template #default="{ row }">
           <span v-if="row.listClass == '' || row.listClass == 'default'">{{
             row.dictLabel
           }}</span>
-          <el-tag v-else :type="row.listClass == 'primary' ? '' : row.listClass">{{ row.dictLabel
+          <el-tag v-else :type="row.listClass == 'primary' ? '' : row.listClass">{{
+            row.dictLabel
           }}</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="字典键值" align="center" prop="dictValue" />
       <el-table-column label="字典排序" align="center" prop="dictSort" />
       <el-table-column label="状态" align="center" prop="status">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark">
-         <template #default="{row}">
+        <template #default="{ row }">
           <Tooltip :content="row.remark" :length="10" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-         <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
-         <template #default="{row}">
-          <el-button type="primary" link icon="Edit" @click="edit(row)"
-            v-hasPermi="['system:dict:edit']">修改</el-button>
-          <el-button type="primary" link icon="Delete" @click="remove(row)"
-            v-hasPermi="['system:dict:remove']">删除</el-button>
+      <el-table-column
+        label="操作"
+        align="center"
+        width="150"
+        class-name="small-padding fixed-width"
+      >
+        <template #default="{ row }">
+          <el-button
+            type="primary"
+            link
+            icon="Edit"
+            @click="edit(row)"
+            v-hasPermi="['system:dict:edit']"
+            >修改</el-button
+          >
+          <el-button
+            type="primary"
+            link
+            icon="Delete"
+            @click="remove(row)"
+            v-hasPermi="['system:dict:remove']"
+            >删除</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
 
     <!-- 添加或修改参数配置对话框 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body>
@@ -94,10 +174,20 @@
           <el-input v-model="form.dictLabel" placeholder="请输入数据标签" />
         </el-form-item>
         <el-form-item label="数据键值" prop="dictValue">
-          <el-select v-if="form.dictType == 'model_variables'"  v-model="form.dictValue" style="width: 240px" clearable filterable
-                     placeholder="请选择模板类型">
-            <el-option v-for="item in classifyList" :key="item.label" :label="item.label"
-                       :value="item.label" />
+          <el-select
+            v-if="form.dictType == 'model_variables'"
+            v-model="form.dictValue"
+            style="width: 240px"
+            clearable
+            filterable
+            placeholder="请选择模板类型"
+          >
+            <el-option
+              v-for="item in classifyList"
+              :key="item.label"
+              :label="item.label"
+              :value="item.label"
+            />
           </el-select>
           <el-input v-else v-model="form.dictValue" placeholder="请输入数据键值" />
         </el-form-item>
@@ -109,32 +199,70 @@
         </el-form-item>
         <el-form-item label="回显样式" prop="listClass">
           <el-select v-model="form.listClass">
-            <el-option v-for="item in listClassOptions" :key="item.value" :label="item.label"
-              :value="item.value"></el-option>
+            <el-option
+              v-for="item in listClassOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            ></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio>
+            <el-radio
+              v-for="dict in sys_normal_disable"
+              :key="dict.value"
+              :label="dict.value"
+              >{{ dict.label }}</el-radio
+            >
           </el-radio-group>
         </el-form-item>
-        <el-form-item class="el-form-item__content_tags" label="添加标签" v-if="defaultDictType == 'sys_flow_status'">
-          <div class="dict-tag-list" v-for="(item, index) in tags" :key="index" @dblclick="editTag(index, $event)">
-            <el-input :ref="'tagInputRef' + index" class="ml5" v-show="editIndex === index" v-model="tags[index]"
-              @blur="saveInput" size="small" />
+        <el-form-item
+          class="el-form-item__content_tags"
+          label="添加标签"
+          v-if="defaultDictType == 'sys_flow_status'"
+        >
+          <div
+            class="dict-tag-list"
+            v-for="(item, index) in tags"
+            :key="index"
+            @dblclick="editTag(index, $event)"
+          >
+            <el-input
+              :ref="'tagInputRef' + index"
+              class="ml5"
+              v-show="editIndex === index"
+              v-model="tags[index]"
+              @blur="saveInput"
+              size="small"
+            />
             <el-tag v-show="editIndex !== index" class="ml5" effect="plain" closable>
               {{ item }}
             </el-tag>
           </div>
-          <el-input v-if="inputVisible" class="ml5 mb5" ref="InputRef" v-model="inputValue" size="small"
-            @keyup.enter="handleInputConfirm" @blur="handleInputConfirm" style="width: 100px" />
+          <el-input
+            v-if="inputVisible"
+            class="ml5 mb5"
+            ref="InputRef"
+            v-model="inputValue"
+            size="small"
+            @keyup.enter="handleInputConfirm"
+            @blur="handleInputConfirm"
+            style="width: 100px"
+          />
           <el-button v-else class="ml5 mb5" icon="Plus" size="small" @click="addInput">
             添加新标签
           </el-button>
         </el-form-item>
         <el-form-item label="备注" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" show-word-limit maxlength="300"
-            @blur="saveRemark"></el-input>
+          <el-input
+            v-model="form.remark"
+            type="textarea"
+            placeholder="请输入内容"
+            show-word-limit
+            maxlength="300"
+            @blur="saveRemark"
+          ></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -149,7 +277,14 @@
 
 <script setup name="Data">
 import { listType, getType } from "@/api/system/dict/type";
-import { listData, getData, delData, addData, updateData,getTemplateVariable } from "@/api/system/dict/data";
+import {
+  listData,
+  getData,
+  delData,
+  addData,
+  updateData,
+  getTemplateVariable,
+} from "@/api/system/dict/data";
 
 const { proxy } = getCurrentInstance();
 const { sys_normal_disable } = proxy.useDict("sys_normal_disable");
@@ -192,9 +327,6 @@ const data = reactive({
   },
 });
 
-
-
-
 const tags = ref([]); //标签
 const inputVisible = ref(false);
 const inputValue = ref(undefined);
@@ -204,6 +336,7 @@ const { queryParams, form, rules } = toRefs(data);
 
 /** 查询字典数据列表 */
 function getList() {
+  console.log("我走到了这里了");
   loading.value = true;
   listData(queryParams.value).then((response) => {
     dataList.value = response.rows;
@@ -215,10 +348,10 @@ function getList() {
 function getTemVariable() {
   getTemplateVariable().then((response) => {
     classifyList.value = response.data;
-    console.log(classifyList.value)
+    console.log(classifyList.value);
   });
 }
-getTemVariable()
+getTemVariable();
 
 /** 新增按钮操作 */
 function add() {
@@ -290,11 +423,15 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => { loading.value = false; })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 /** 查询字典类型详细 */
 function getTypes(dictId) {
+  console.log(dictId, "dictId");
   getType(dictId).then((response) => {
+    console.log("我走到了getType");
     queryParams.value.dictType = response.data.dictType;
     defaultDictType.value = response.data.dictType;
     getList();

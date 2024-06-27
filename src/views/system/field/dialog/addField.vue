@@ -6,10 +6,17 @@
     :before-close="cancel"
     append-to-body
   >
-    <el-form :model="form" class="mt10" label-width="120px" :rules="rules" ref="formRef">
-      <el-form-item class="mar0" label="分类" prop="fieldClassify">
+    <el-form
+      v-loading="loading"
+      :model="form"
+      class="mt10"
+      label-width="120px"
+      :rules="rules"
+      ref="formRef"
+    >
+      <el-form-item class="mar0" label="分类" prop="disposeWay">
         <el-select
-          v-model="form.fieldClassify"
+          v-model="form.disposeWay"
           placeholder="请选择分类"
           clearable
           filterable
@@ -17,9 +24,9 @@
         >
           <el-option
             v-for="item in fieldClassifyList"
-            :key="item.info"
-            :label="item.label"
-            :value="item.info"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
           />
         </el-select>
       </el-form-item>
@@ -34,27 +41,27 @@
         >
           <el-option
             v-for="item in typeList"
-            :key="item"
-            :label="item"
-            :value="item"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
           />
         </el-select>
       </el-form-item>
-      <el-form-item class="mar0" label="字段名称" prop="dictName">
+      <el-form-item class="mar0" label="字段名称" prop="fieldName">
         <el-input
-          v-model="form.dictName"
+          v-model="form.fieldName"
           type="textarea"
           :rows="4"
           placeholder="请输入字段名称"
         />
       </el-form-item>
-      <el-form-item class="mar0" label="参数配置" prop="configStatus">
+      <el-form-item class="mar0" label="参数配置" prop="must">
         <el-switch
           class="myswitch"
-          v-model="form.configStatus"
-          active-value="0"
-          inactive-value="1"
-          :disabled="['填写项','上传文件'].includes(form.fieldType)"
+          v-model="form.must"
+          :active-value="0"
+          :inactive-value="1"
+          :disabled="['选择日期', '上传文件', '选择时间'].includes(form.fieldType)"
           active-text="开"
           inactive-text="关"
         ></el-switch>
@@ -69,22 +76,27 @@
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="form.status">
-          <el-radio label="0">启用</el-radio>
-          <el-radio label="1">禁用</el-radio>
+          <el-radio :label="0">启用</el-radio>
+          <el-radio :label="1">禁用</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel">取 消</el-button>
-        <el-button type="primary" :loading="loading" @click="submit">确认</el-button>
+        <el-button type="primary" :loading="loading" @click="submit">确 认</el-button>
       </div>
     </template>
   </el-dialog>
 </template>
 <script setup>
-import { getDisposeWays, addField, editField } from "@/api/system/field";
-import { getToken } from "@/utils/auth";
+import {
+  getDisposeWays,
+  getFieldType,
+  getDetailInfo,
+  addField,
+  editField,
+} from "@/api/system/field";
 
 //全局属性
 const { proxy } = getCurrentInstance();
@@ -95,55 +107,80 @@ const open = ref(false);
 const loading = ref(false);
 //状态
 const fieldClassifyList = ref([]);
-const typeInfo = ref([addField,editField]);
+const typeInfo = ref([addField, editField]);
 const exType = ref(0);
 const title = ref(undefined);
 
-const typeList = ref(["填写项","单选","多选","上传文件"]);
+const typeList = ref([]);
 //表单属性
 const data = reactive({
   form: {
-    fieldClassify: undefined,
+    disposeWay: undefined,
     fieldType: undefined,
-    dictName:undefined,
-    configStatus:0,
-    remark:undefined,
-    status:"0"
+    fieldName: undefined,
+    must: 1,
+    configStatus: 0,
+    remark: undefined,
+    status: 0,
   },
   rules: {
-    fieldClassify: [{ required: true, message: "请选择分类", trigger: "change" }],
+    disposeWay: [{ required: true, message: "请选择分类", trigger: "change" }],
     fieldType: [{ required: true, message: "请选择类型", trigger: "change" }],
-    dictName: [
+    fieldName: [
       {
         required: true,
         pattern: /^\S*$/,
         message: "请不要输入空格",
         trigger: "blur",
       },
-      { required: true, message: "请选择字段名称", trigger: "blur" }
+      { required: true, message: "请选择字段名称", trigger: "blur" },
     ],
-    configStatus: [{ required: true, message: "请选择参数配置", trigger: "change" }],
+    must: [{ required: true, message: "请选择参数配置", trigger: "change" }],
+    status: [{ required: true, message: "请选择状态", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
 
 //开启弹窗
 function opendialog(row) {
-  getTypeList()
-  reset()
+  reset();
   open.value = true;
-  exType.value = row? 1: 0;
+  exType.value = row ? 1 : 0;
   title.value = row ? "编辑字段" : "新增字段";
-  if(row){
-    form.value = row;
+  if (row) {
+    form.value.id = row;
+    getDetailData();
   }
 }
 
-//获取字段类型
-function getTypeList(){
-  getDisposeWays().then((res) =>{
+getTypeList();
+changeFieldType();
+
+// 获取数据详情
+const getDetailData = () => {
+  loading.value = true;
+  getDetailInfo({ id: form.value.id })
+    .then((res) => {
+      form.value = res.data;
+      form.value.disposeWay = String(form.value.disposeWay);
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+};
+
+//获取分类
+function getTypeList() {
+  getDisposeWays().then((res) => {
     fieldClassifyList.value = res.data;
-  })
+  });
+}
+
+// 获取字段类型
+function changeFieldType() {
+  getFieldType().then((res) => {
+    typeList.value = res.data;
+  });
 }
 
 //取消
@@ -174,7 +211,7 @@ function submit() {
 }
 
 //切换类型
-function changeType(){
+function changeType() {
   form.value.configStatus = 1;
 }
 
@@ -182,12 +219,13 @@ function changeType(){
 function reset() {
   proxy.resetForm("formRef");
   form.value = {
-    fieldClassify: undefined,
-    type: undefined,
-    dictName:undefined,
-    configStatus:0,
-    remark:undefined,
-    status:"0"
+    disposeWay: undefined,
+    fieldType: undefined,
+    fieldName: undefined,
+    configStatus: 0,
+    must: 1,
+    remark: undefined,
+    status: 0,
   };
   proxy.$refs["uploadRef"]?.clearFiles();
 }
@@ -196,5 +234,4 @@ defineExpose({
   opendialog,
 });
 </script>
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

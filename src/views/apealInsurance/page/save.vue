@@ -34,7 +34,7 @@
           <el-option label="驳回申请" :value="2"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="诉保申请时间" prop="openTime">
+      <el-form-item label="保全时间" prop="openTime">
         <el-date-picker
           v-model="queryParams.openTime"
           value-format="YYYY-MM-DD"
@@ -45,7 +45,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="判决法院" prop="court">
+      <el-form-item label="保全法院" prop="court">
         <el-select v-model="queryParams.court" style="width: 240px">
           <el-option label="东莞第一法院" :value="1"></el-option>
           <el-option label="东莞第二法院" :value="0"></el-option>
@@ -100,12 +100,10 @@
         <div class="ml20 text-count">
           <span>客户数量：</span
           ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-          <span>初始债权总额：</span>
+          <span>保全金额：</span>
           <span class="text-danger ml10 mr10">{{
             statistics.totalEntrustMoney || 0
           }}</span>
-          <span>初始债权本金</span>
-          <span class="text-danger ml10">{{ statistics.totalRemainingClaims || 0 }}</span>
         </div>
       </template>
     </selectedAll>
@@ -128,17 +126,6 @@
           }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      >
-        <template #default="{ row }">
-          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
-        </template>
-      </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName">
         <template #default>
           <div>
@@ -150,22 +137,58 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        key="clientIdcard"
+        prop="clientIdcard"
+        width="168"
+      >
+        <template #default="{ row }">
+          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="诉保状态" align="center" prop="actionState">
         <template #default>
           {{ activeTab == "all" ? "材料提交" : activeTab }}
         </template></el-table-column
       >
-      <el-table-column label="申请保全金额" align="center" prop="clientMoney" />
-      <el-table-column label="实际保全金额" align="center" prop="clientMoney" />
-      <el-table-column label="保全标的物" align="center" prop="preservation" />
+      <el-table-column
+        label="申请保全金额"
+        align="center"
+        prop="clientMoney"
+        width="140"
+      />
+      <el-table-column
+        label="实际保全金额"
+        align="center"
+        prop="clientMoney"
+        width="140"
+      />
+      <el-table-column
+        label="保全标的物"
+        align="center"
+        prop="preservation"
+        width="140"
+      />
       <el-table-column label="保全法院" align="center" prop="court">
         <template #default="{ row }">
           {{ `${row.clientCensusRegister}人民法院` }}
         </template></el-table-column
       >
-      <el-table-column label="保全期限开始时间" align="center" prop="createTime" />
-      <el-table-column label="保全期限结束时间" align="center" prop="createTime" />
+      <el-table-column
+        label="保全期限开始时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
+      <el-table-column
+        label="保全期限结束时间"
+        align="center"
+        prop="createTime"
+        :width="180"
+      />
       <el-table-column label="跟进人员" align="center" prop="createBy" />
       <el-table-column
         label="最近一次跟进时间"
@@ -191,7 +214,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
-const activeTab = ref("材料提交");
+const activeTab = ref("all");
 const dataList = ref([]);
 const total = ref(0);
 const selectedArr = ref([]); //列表选中集合

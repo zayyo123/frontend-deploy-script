@@ -36,7 +36,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="催收状态" prop="urgeState">
+      <!-- <el-form-item label="催收状态" prop="urgeState">
         <el-select
           v-model="queryParams.urgeState"
           placeholder="请输入或选择催收状态"
@@ -54,7 +54,7 @@
             :value="item.code"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"

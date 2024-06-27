@@ -27,32 +27,28 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="结案方式" prop="judgmentState">
+      <el-form-item label="执行状态" prop="judgmentState">
         <el-select v-model="queryParams.judgmentState" style="width: 240px">
           <el-option label="执行完毕" :value="1"></el-option>
           <el-option label="不予受理" :value="0"></el-option>
           <el-option label="驳回申请" :value="2"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="判决时间" prop="openTime">
-        <el-date-picker
-          v-model="queryParams.openTime"
-          value-format="YYYY-MM-DD"
+      <el-form-item label="案件涉及" prop="judgmentCaseId">
+        <el-input
           style="width: 240px"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+          v-model="queryParams.judgmentCaseId"
+          placeholder="请输入"
+        />
       </el-form-item>
-      <el-form-item label="判决法院" prop="court">
+      <el-form-item label="执行法院" prop="court">
         <el-select v-model="queryParams.court" style="width: 240px">
           <el-option label="东莞第一法院" :value="1"></el-option>
           <el-option label="东莞第二法院" :value="0"></el-option>
         </el-select>
       </el-form-item>
-      <el-form-item label="标的额" style="width: 322px">
-        <el-row>
+      <el-form-item label="标的额">
+        <el-row style="width: 240px">
           <el-col :span="11">
             <el-input v-model="queryParams.amount1" clearable />
           </el-col>
@@ -100,11 +96,11 @@
         <div class="ml20 text-count">
           <span>客户数量：</span
           ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-          <span>初始债权总额：</span>
+          <span>标的额：</span>
           <span class="text-danger ml10 mr10">{{
             statistics.totalEntrustMoney || 0
           }}</span>
-          <span>初始债权本金</span>
+          <span>执行金额：</span>
           <span class="text-danger ml10">{{ statistics.totalRemainingClaims || 0 }}</span>
         </div>
       </template>
@@ -128,17 +124,6 @@
           }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      >
-        <template #default="{ row }">
-          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
-        </template>
-      </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName">
         <template #default>
           <div>
@@ -150,20 +135,37 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column
+        label="身份证号码"
+        align="center"
+        key="clientIdcard"
+        prop="clientIdcard"
+        width="168"
+      >
+        <template #default="{ row }">
+          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="执行状态" align="center" prop="actionState">
         <template #default="{ $index }">
           {{ $index % 2 === 0 ? "执行中" : "已执行" }}
         </template></el-table-column
       >
-      <el-table-column label="标的额" align="center" prop="clientMoney" />
+      <el-table-column label="结案标的额" align="center" prop="" :width="140" />
       <el-table-column label="案件涉及" align="center" prop="caseInvolves">
         <template #default> 借贷纠纷 </template></el-table-column
       >
-      <el-table-column label="被执行人下落不明" align="center" prop="whereabouts">
+      <el-table-column
+        label="被执行人下落不明"
+        align="center"
+        prop="whereabouts"
+        :width="160"
+      >
         <template #default> {{ ["是", "否"][+new Date() % 2] }} </template>
       </el-table-column>
-      <el-table-column label="执行法院" align="center" prop="court">
+      <el-table-column label="执行法院" align="center" prop="court" :width="180">
         <template #default="{ row }">
           {{ `${row.clientCensusRegister}人民法院` }}
         </template></el-table-column
@@ -178,7 +180,12 @@
           {{ $index % 2 === 0 ? "" : "执行完毕" }}
         </template></el-table-column
       >
-      <el-table-column label="有无结案文书" align="center" prop="isResultBook">
+      <el-table-column
+        label="有无结案文书"
+        align="center"
+        prop="isResultBook"
+        :width="160"
+      >
         <template #default> 有 </template>
       </el-table-column>
       <el-table-column label="跟进人员" align="center" prop="createBy" />
@@ -209,7 +216,7 @@ const route = useRoute();
 //全局参数
 const dataList = ref([]);
 const total = ref(0);
-const activeTab = ref("0");
+const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const data = reactive({
   queryParams: {
@@ -222,6 +229,7 @@ const data = reactive({
     amount2: undefined,
     packageNameList: undefined,
     approveState: undefined,
+    judgmentCaseId: undefined,
     pageNum: 1,
     pageSize: 10,
   },
@@ -281,6 +289,7 @@ function resetQuery() {
     amount2: undefined,
     packageNameList: undefined,
     approveState: undefined,
+    judgmentCaseId: undefined,
     pageNum: 1,
     pageSize: 10,
   };
