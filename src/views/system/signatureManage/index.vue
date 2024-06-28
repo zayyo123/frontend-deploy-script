@@ -1,17 +1,17 @@
 <template>
   <div class="app-container">
     <el-form inline :model="queryParams" ref="queryRef" label-width="90px">
-      <el-form-item label="签章名称" prop="signatureName">
+      <el-form-item label="签章名称" prop="signName">
         <el-input
           style="width: 240px"
-          v-model="queryParams.signatureName"
+          v-model="queryParams.signName"
           placeholder="请输入签章名称"
         />
       </el-form-item>
-      <el-form-item label="签章类型" prop="signatureType">
+      <el-form-item label="签章类型" prop="signType">
         <el-select
           style="width: 240px"
-          v-model="queryParams.signatureType"
+          v-model="queryParams.signType"
           placeholder="请选择签章类型"
         >
           <el-option
@@ -22,17 +22,17 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="签章ID" prop="signatureId">
+      <el-form-item label="签章ID" prop="signCode">
         <el-input
           style="width: 240px"
-          v-model="queryParams.signatureId"
+          v-model="queryParams.signCode"
           placeholder="请输入签章ID"
         />
       </el-form-item>
-      <el-form-item label="状态" prop="">
+      <el-form-item label="状态" prop="status">
         <el-select
           style="width: 240px"
-          v-model="queryParams.signatureStatus"
+          v-model="queryParams.status"
           placeholder="请选择状态"
         >
           <el-option
@@ -46,29 +46,48 @@
     </el-form>
 
     <div class="search-box mt10 mb20">
-      <el-button @click="resetSearch">重置</el-button>
       <el-button type="primary" @click="searchData">搜索</el-button>
+      <el-button @click="resetSearch">重置</el-button>
     </div>
 
     <div class="btn-box">
-      <el-button type="primary" @click="changAddSignature">添加签章</el-button>
-      <el-button type="primary">批量导出</el-button>
+      <el-button type="primary" @click="changAddSignature(0)">添加签章</el-button>
+      <el-button type="primary" @click="exprotData">批量导出</el-button>
     </div>
 
-    <el-table class="mt20" :data="dataTable">
+    <el-table class="mt20" :data="dataList" v-loading="loading">
       <el-table-column type="selection" prop="" key="" align="center" />
-      <el-table-column label="签章名称" prop="" key="" align="center" />
-      <el-table-column label="签章类型" prop="" key="" align="center" />
-      <el-table-column label="签章ID" prop="" key="" align="center" />
-      <el-table-column label="状态" prop="" key="" align="center" />
-      <el-table-column label="备注" prop="" key="" align="center" />
-      <el-table-column label="修改时间" prop="" key="" align="center" />
+      <el-table-column label="签章名称" prop="signName" key="signName" align="center" />
+      <el-table-column label="签章类型" align="center">
+        <template #default="{ row }">
+          <span>{{ ["公司章", "个人章"][row.signType] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="签章ID" prop="signCode" key="signCode" align="center" />
+      <el-table-column label="状态" align="center">
+        <template #default="{ row }">
+          <span>{{ ["启用", "禁用"][row.status] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" prop="remark" key="remark" align="center" />
+      <el-table-column
+        label="修改时间"
+        prop="updateTime"
+        key="updateTime"
+        align="center"
+      />
       <el-table-column label="操作" prop="" key="" align="center">
-        <template #default>
-          <el-button type="text" v-if="checkPermi(['system:signatureManage:edit'])"
+        <template #default="{ row }">
+          <el-button
+            type="text"
+            v-if="checkPermi(['system:signatureManage:edit'])"
+            @click="changAddSignature(1, row)"
             >修改</el-button
           >
-          <el-button type="text" v-if="checkPermi(['system:signatureManage:delete'])"
+          <el-button
+            type="text"
+            v-if="checkPermi(['system:signatureManage:delete'])"
+            @click="remove(row)"
             >删除</el-button
           >
         </template>
@@ -84,57 +103,120 @@
     />
 
     <!-- 添加签章 -->
-    <addSignatureVue ref="addSignatureRef" />
+    <addSignatureVue @getList="getList" ref="addSignatureRef" />
   </div>
 </template>
 
 <script setup>
 import { checkPermi } from "@/utils/permission";
 import addSignatureVue from "./dialog/addSignature.vue";
+import { ElLoading } from "element-plus";
+import {
+  getSignList,
+  removeSignList,
+  exportSignList,
+} from "@/api/system/signatureManage";
 
 const { proxy } = getCurrentInstance();
 
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  signatureName: undefined,
-  signatureType: undefined,
-  signatureId: undefined,
-  signatureStatus: undefined,
+  signName: undefined,
+  signType: undefined,
+  signCode: undefined,
+  status: undefined,
 });
 
 const typeSelectData = ref([
-  { id: 1, title: "公司章" },
-  { id: 2, title: "个人章" },
+  { id: 0, title: "公司章" },
+  { id: 1, title: "个人章" },
 ]);
 
 const statusSelectData = ref([
   { id: 1, title: "禁用" },
-  { id: 2, title: "启用" },
+  { id: 0, title: "启用" },
 ]);
 
-const dataTable = ref([]);
+const dataList = ref([]);
 const total = ref(0);
 const loading = ref(false);
 
-const getList = () => {};
+const getList = () => {
+  loading.value = true;
+  getSignList(queryParams.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
+};
+getList();
 
-const searchData = () => {};
+const searchData = () => {
+  queryParams.value.pageNum = 1;
+  getList();
+};
 
 const resetSearch = () => {
   proxy.resetForm("queryRef");
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    signatureName: undefined,
-    signatureType: undefined,
-    signatureId: undefined,
-    signatureStatus: undefined,
+    signName: undefined,
+    signType: undefined,
+    signCode: undefined,
+    status: undefined,
   };
+  getList();
 };
 
-const changAddSignature = () => {
-  proxy.$refs["addSignatureRef"].openDialog();
+//删除
+function remove(row) {
+  proxy.$modal
+    .confirm("本次操作将会删除，是否继续？")
+    .then(() => {
+      loading.value = true;
+      return removeSignList({ id: row.id });
+    })
+    .then(() => {
+      proxy.$modal.msgSuccess("删除成功！");
+      getList();
+    })
+    .finally((err) => {
+      loading.value = false;
+    });
+}
+
+const exprotData = () => {
+  delete queryParams.value.pageNum;
+  delete queryParams.value.pageSize;
+  const loading = ElLoading.service({
+    lock: true,
+    text: "正在下载",
+    background: "rgba(0, 0, 0, 0.7)",
+  });
+  exportSignList(queryParams.value)
+    .then((res) => {
+      const link = document.createElement("a");
+      const blob = new Blob([res]);
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute("download", `数据表${+new Date()}.xlsx`);
+      link.click();
+      URL.revokeobjectuRL(link.href);
+    })
+    .finally(() => {
+      loading.close();
+    });
+};
+
+const changAddSignature = (value, row) => {
+  row
+    ? proxy.$refs["addSignatureRef"].openDialog(value, row)
+    : proxy.$refs["addSignatureRef"].openDialog(value);
 };
 </script>
 

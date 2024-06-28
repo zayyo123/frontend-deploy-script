@@ -45,10 +45,11 @@
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
+          clearable
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="开庭法院" prop="trialCourt">
-        <el-select v-model="queryParams.trialCourt" style="width: 240px">
+        <el-select v-model="queryParams.trialCourt" style="width: 240px" clearable>
           <el-option
             v-for="item in courtSelectData"
             :key="item.code"

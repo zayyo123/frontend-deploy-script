@@ -660,7 +660,7 @@ onMounted(() => {
           label: {
             normal: {
               formatter: (value) => {
-                return "{vIcon|}{title|" + value.data.value[2] + " }";
+                return "{title|" + value.data.value[2] + " }";
               },
               show: true,
               lineHeight: 20,

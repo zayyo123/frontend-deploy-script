@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-row :gutter="20">
       <el-col :span="4" :xs="24">
-        <div class="head-container tree-height">
+        <div class="head-container tree-height" v-loading="loading">
           <div class="home-style">
             <el-icon>
               <home-filled />
@@ -111,6 +111,8 @@ const store = useStore();
 
 const teamId = ref(undefined);
 
+const loading = ref(false);
+
 const courtSelectData = ref([]);
 
 const refList = ref([
@@ -160,11 +162,12 @@ function getRouteName() {
 }
 getRouteName();
 
-const getNameOptions = () => {
-  getCourtNameOptions().then((res) => {
+const getNameOptions = (value) => {
+  getCourtNameOptions({ teamId: value }).then((res) => {
     courtSelectData.value = res.data;
   });
 };
+getNameOptions();
 
 const assetsOptionsComputed = computed(() =>
   assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
@@ -172,17 +175,24 @@ const assetsOptionsComputed = computed(() =>
 
 // 获取左侧机构数据
 const getCourtData = (value) => {
-  getCaseSmallStageCount(value).then((res) => {
-    assetsOptions.value = res.data;
-  });
+  loading.value = true;
+  getCaseSmallStageCount(value)
+    .then((res) => {
+      assetsOptions.value = res.data;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 };
 
 const resetTeamId = (value) => {
   teamId.value = value;
+  getNameOptions();
 };
 
 function clickAll(value) {
   teamId.value = value.id;
+  getNameOptions(teamId.value);
   proxy.$refs[refList.value[activeTab.value]].clickAll(teamId.value);
 }
 

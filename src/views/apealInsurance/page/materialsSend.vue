@@ -57,31 +57,36 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待寄送" name="2"></el-tab-pane>
-      <el-tab-pane label="运输中" name="0"></el-tab-pane>
-      <el-tab-pane label="已送达" name="1"></el-tab-pane>
-      <el-tab-pane label="已拒收" name="3"></el-tab-pane>
+      <el-tab-pane label="待寄送" name="待寄送"></el-tab-pane>
+      <el-tab-pane label="运输中" name="运输中"></el-tab-pane>
+      <el-tab-pane label="已送达" name="已送达"></el-tab-pane>
+      <el-tab-pane label="已拒收" name="已拒收"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
-    <div class="mb8">
-      <selectedAll
-        :selectedArr="selectedArr"
-        v-model:allQuery="queryParams.allQuery"
-        :dataList="dataList"
+    <el-row class="mb8">
+      <el-checkbox-group
+        v-model="checkedType"
+        @change="checkedTypeChange"
+        :disabled="dataList.length === 0"
       >
-        <template #content>
-          <div class="ml20 text-count">
-            <span>客户数量：</span
-            ><span class="text-danger mr10">{{ statistics.clientNum || 0 }}</span>
-            <span>标的额：</span>
-            <span class="text-danger ml10 mr10">{{
-              statistics.totalEntrustMoney || 0
-            }}</span>
-          </div>
-        </template>
-      </selectedAll>
-    </div>
+        <el-checkbox
+          v-for="item in checkStatus"
+          :key="item.label"
+          :label="item.label"
+          :indeterminate="item.indeterminate"
+        />
+      </el-checkbox-group>
+      <div class="ml20 text-count">
+        <span>案件数量：</span
+        ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
+        <span>标的额：</span>
+        <span class="text-danger ml10 mr10">{{
+          statistics.entrustMoneyTotal.toFixed(2) || 0
+        }}</span>
+      </div>
+    </el-row>
+
     <el-table
       v-loading="loading"
       :data="dataList"
@@ -189,12 +194,25 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 //数据金额
 const statistics = ref({
-  clientNum: 0,
-  totalEntrustMoney: 0,
-  totalRemainingClaims: 0,
+  number: 0,
+  entrustMoneyTotal: 0,
 });
 const backList = ref([]);
 const loading = ref(false);
+
+const single = ref(false);
+
+const caseIds = ref([]);
+
+const activeTabArr = ref(["待寄送", "运输中", "已送达", "已拒收"]);
+
+const multipleTableRef = ref(null);
+
+const checkedType = ref(["本页选中"]);
+const checkStatus = ref([
+  { label: "本页选中", is_settle: "1", indeterminate: false },
+  { label: "搜索结果全选", is_settle: "2", indeterminate: false },
+]);
 
 //获取资产包
 function getPackList() {
@@ -246,30 +264,89 @@ function resetQuery() {
 function tabChange() {
   getList();
 }
+//全选类型
+function checkedTypeChange(val) {
+  checkedType.value.length > 1 && checkedType.value.shift(); //单选
+  if (checkedType.value.length === 0) {
+    //全不选
+    proxy.$refs["multipleTableRef"].clearSelection();
+    checkStatus.value[0].indeterminate = false;
+  } else if (checkedType.value?.[0] == "搜索结果全选") {
+    nextTick(() => {
+      dataList.value.length > 0 &&
+        dataList.value.map((item) => {
+          proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+        });
+    });
+  } else {
+    dataList.value.length > 0 &&
+      dataList.value.map((item) => {
+        proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+      });
+  }
+  if (checkedType.value[0] == "搜索结果全选") {
+    checkStatus.value[0].indeterminate = false;
+    queryParams.value.allQuery = true;
+    delete queryParams.value.caseIds;
+  } else {
+    queryParams.value.allQuery = false;
+    queryParams.value.caseIds = caseIds.value;
+  }
+}
+
 //选择列表
 function handleSelectionChange(selection) {
+  caseIds.value = selection.map((item) => item.caseId);
   selectedArr.value = selection;
+  single.value = !(selection.length > 0);
+  queryParams.value.caseIds = caseIds.value;
+
+  if (selectedArr.value.length) {
+    //选择了案件时
+    checkedType.value = queryParams.value.allQuery ? ["搜索结果全选"] : ["本页选中"];
+    checkStatus.value.map((item) => {
+      //全选/半选样式变化
+      if (item.label === checkedType.value[0]) {
+        item.indeterminate =
+          selectedArr.value.length > 0 &&
+          selectedArr.value.length < dataList.value.length;
+      }
+    });
+  } else {
+    checkedType.value = [];
+  }
 }
 
 //表格行能否选择
 function checkSelectable() {
-  return !queryParams.value.allQuery;
+  if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+    return true;
+  } else {
+    return false;
+  }
 }
-watch(
-  () => selectedArr.value,
-  () => {
-    if (!selectedArr.value.length) {
-      statistics.value = { clientNum: 0, totalEntrustMoney: 0, totalRemainingClaims: 0 };
-      return false;
+
+//监听选择发生改变
+watch(dataList, (newval, preval) => {
+  multipleTableRef.value.toggleAllSelection();
+});
+
+watch([selectedArr, checkedType], (newval) => {
+  nextTick(() => {
+    let select = newval[0];
+    let type = newval[1][0];
+    if (type === "本页选中") {
+      // getMoney();
+    } else if (type === "搜索结果全选") {
+      // getMoney();
+    } else {
+      statistics.value = {
+        number: 0,
+        entrustMoneyTotal: 0,
+      };
     }
-    statistics.value = {
-      clientNum: total.value,
-      totalEntrustMoney: +new Date() % 10000,
-      totalRemainingClaims: +new Date() % 1000,
-    };
-  },
-  { immediate: true, deep: true }
-);
+  });
+});
 </script>
 
 <style scoped>

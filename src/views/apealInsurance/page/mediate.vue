@@ -10,6 +10,7 @@
       <el-form-item label="资产包名称" prop="packageName">
         <el-select
           v-model="queryParams.packageName"
+          clearable
           placeholder="请输入或选择资产包名称"
           filterable
           style="width: 240px"
@@ -42,6 +43,7 @@
           v-model="queryParams.mediationNum"
           placeholder="请输入调解号"
           style="width: 240px"
+          clearable
         />
       </el-form-item>
       <el-form-item label="标的额">

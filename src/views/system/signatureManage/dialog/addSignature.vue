@@ -1,50 +1,71 @@
 <template>
   <el-dialog
-    title="添加签章"
+    :title="['添加签章', '修改签章'][apiType]"
     v-model="open"
     width="800px"
     :before-close="cancel"
     append-to-body
   >
     <el-form :model="queryParams" :rules="rules" ref="queryRef" label-width="130px">
-      <el-form-item label="签章名称" prop="signatureName">
+      <el-form-item label="签章名称" prop="signName">
         <el-input
-          v-model="queryParams.signatureName"
+          v-model="queryParams.signName"
           placeholder="请输入签章名称"
           maxlength="20"
           show-word-limit
         />
       </el-form-item>
-      <el-form-item label="签章类型" prop="signatureType">
-        <el-radio-group v-model="queryParams.signatureType">
+      <el-form-item label="签章类型" prop="signType">
+        <el-radio-group v-model="queryParams.signType">
           <el-radio :label="0">公司章</el-radio>
           <el-radio :label="1">个人章</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="签章ID" prop="signatureId">
+      <el-form-item label="签章ID" prop="signCode">
         <el-input
-          v-model="queryParams.signatureId"
+          v-model="queryParams.signCode"
           placeholder="请输入签章ID"
           maxlength="20"
           show-word-limit
         /><br />
         <span>签章ID来自深圳CA提供，如无请联系产品;</span>
       </el-form-item>
-      <el-form-item label="状态" prop="signatureStatus">
-        <el-radio-group v-model="queryParams.signatureStatus">
-          <el-radio :label="1">启动</el-radio>
-          <el-radio :label="0">禁用</el-radio>
+      <el-form-item label="状态" prop="status">
+        <el-radio-group v-model="queryParams.status">
+          <el-radio :label="0">启动</el-radio>
+          <el-radio :label="1">禁用</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="选择机构" prop="signatureOrganize">
+      <el-form-item label="选择机构" prop="teamIds">
         <el-select
-          v-model="queryParams.signatureOrganize"
-          placeholder="请选择机构"
-        ></el-select>
+          v-model="teamIdsList"
+          placeholder="请选择机构名称"
+          clearable
+          filterable
+          :reserve-keyword="false"
+          collapse-tags-tooltip
+          multiple
+          collapse-tags
+          style="width: 320px"
+          @change="changeTeam"
+        >
+          <el-option-group
+            v-for="group in teamOptions"
+            :key="group.label"
+            :label="group.label"
+          >
+            <el-option
+              v-for="item in group.children"
+              :key="item.id"
+              :label="item.label"
+              :value="item.id"
+            />
+          </el-option-group>
+        </el-select>
       </el-form-item>
-      <el-form-item label="备注" prop="signatureRemark">
+      <el-form-item label="备注" prop="remark">
         <el-input
-          v-model="queryParams.signatureRemark"
+          v-model="queryParams.remark"
           type="textarea"
           maxlength="300"
           show-word-limit
@@ -52,7 +73,8 @@
           placeholder="请输入备注"
         />
       </el-form-item>
-      <el-form-item label="上传签章" prop="">
+      <el-form-item label="上传签章" prop="signPic">
+        <el-input v-if="false" v-model="queryParams.signPic" />
         <el-upload
           drag
           :limit="1"
@@ -62,9 +84,10 @@
           :before-upload="handleFileUploadBefore"
           :on-change="handleEditChange"
           :before-remove="handleContractRemove"
-          :on-success="handleContractFileSuccess"
+          :on-success="handleFileSuccess"
           :file-list="fileList"
           :disabled="isedit"
+          :auto-upload="true"
         >
           <el-icon class="avatar-uploader-icon" color="#999999" :size="40"
             ><Plus
@@ -81,15 +104,19 @@
     </el-form>
 
     <template #footer>
-      <el-button type="primary" @click="changeSuccess">确定</el-button>
+      <el-button type="primary" @click="changeSuccess" :loading="loading">确定</el-button>
       <el-button @click="cancel">取消</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup>
+import { getTeamTree } from "@/api/team/team";
+import { addSignList, editSignList } from "@/api/system/signatureManage";
 import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
+
+const emit = defineEmits(["getList"]);
 
 const upload = reactive({
   // 设置上传的请求头部
@@ -98,39 +125,93 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/file/upload",
 });
 
+const apiType = ref(undefined);
+
+const apiInfo = ref([addSignList, editSignList]);
+
 const open = ref(false);
+
+const loading = ref(false);
 
 const data = reactive({
   queryParams: {
-    signatureName: undefined,
-    signatureType: undefined,
-    signatureId: undefined,
-    signatureOrganize: undefined,
-    signatureStatus: undefined,
-    signatureRemark: undefined,
+    signName: undefined,
+    signType: 0,
+    signCode: undefined,
+    status: 0,
+    teamIds: undefined,
+    signPic: undefined,
   },
 
   rules: {
-    signatureName: [{ required: true, message: "请输入签章名称", trigger: "blur" }],
-    signatureType: [{ required: true, message: "请选择签章类型", trigger: "change" }],
-    signatureStatus: [{ required: true, message: "请选择签章状态", trigger: "change" }],
+    signName: [{ required: true, message: "请输入签章名称", trigger: "blur" }],
+    signType: [{ required: true, message: "请选择签章类型", trigger: "change" }],
+    signCode: [{ required: true, message: "请选择签章状态", trigger: "change" }],
   },
 });
+
+const teamOptions = ref([]);
+
+const teamIdsList = ref([]);
+
 const { queryParams, rules } = toRefs(data);
 
-const openDialog = () => {
+getTeamTree().then((res) => {
+  teamOptions.value = res.data;
+});
+
+const openDialog = (value, row) => {
+  apiType.value = value;
+  if (row) {
+    queryParams.value = row;
+    if (queryParams.value.teamIds) {
+      teamIdsList.value = queryParams.value.teamIds.split(",");
+      teamIdsList.value = teamIdsList.value.map((item) => `temd:${item}`);
+    }
+  }
   open.value = true;
 };
 
 const cancel = () => {
+  reset();
   open.value = false;
+};
+
+const reset = () => {
+  proxy.resetForm("queryRef");
+  queryParams.value = {
+    signName: undefined,
+    signType: 0,
+    signCode: undefined,
+    status: 0,
+    teamIds: undefined,
+    signPic: undefined,
+  };
+  teamIdsList.value = [];
 };
 
 const changeSuccess = () => {
   proxy.$refs["queryRef"].validate((valid) => {
     if (valid) {
+      loading.value = true;
+      apiInfo.value[apiType.value](queryParams.value)
+        .then((res) => {
+          proxy.$modal.msgSuccess("操作成功");
+          cancel();
+          emit("getList");
+        })
+        .finally(() => {
+          loading.value = false;
+        });
+    } else {
+      loading.value = false;
     }
   });
+};
+
+const changeTeam = () => {
+  let teamString = teamIdsList.value?.toString();
+  queryParams.value.teamIds = teamString.replace(/temd:/g, "");
 };
 
 //上传案件文件
@@ -188,7 +269,6 @@ function handleRemove(file, fileList) {
   form.value.fileUrl = "";
 }
 
-/* 案件上传文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {
   const { code, data } = response;
   if (code !== 200) {
@@ -197,12 +277,11 @@ const handleFileSuccess = (response, file, fileList) => {
     return false;
   } else {
     proxy.$modal.msgSuccess("文件上传成功！");
-    // form.value.fileUrl = data.url;
-    // form.value.originalFilename = file.name;
+    queryParams.value.signPic = data.url;
   }
 };
 
-//委案合同上传文件移除
+//上传文件移除
 function handleContractRemove(file, fileList) {
   if (file.response && file.response.code === 200) {
     let id = file.response.data;
@@ -210,19 +289,6 @@ function handleContractRemove(file, fileList) {
     // form.value.contractIds.splice(index, 1);
   }
 }
-
-/* 委案合同上传文件上传成功处理 */
-const handleContractFileSuccess = (response, file, fileList) => {
-  const { code, data } = response;
-  if (code !== 200) {
-    proxy.$modal.msgWarning(`文件《${file.name}》上传失败！`);
-    file.status = "error";
-    return false;
-  } else {
-    proxy.$modal.msgSuccess("文件上传成功！");
-    // form.value.contractIds.push(response.data);
-  }
-};
 
 defineExpose({ openDialog });
 </script>

@@ -28,7 +28,7 @@
         />
       </el-form-item>
       <el-form-item label="结案方式" prop="closedMode">
-        <el-select v-model="queryParams.closedMode" style="width: 240px">
+        <el-select v-model="queryParams.closedMode" clearable style="width: 240px">
           <el-option label="执行完毕" :value="1"></el-option>
           <el-option label="不予受理" :value="0"></el-option>
           <el-option label="驳回申请" :value="2"></el-option>
@@ -39,10 +39,11 @@
           style="width: 240px"
           v-model="queryParams.involvedWith"
           placeholder="请输入"
+          clearable
         />
       </el-form-item>
       <el-form-item label="执行法院" prop="executiveCourt">
-        <el-select v-model="queryParams.executiveCourt" style="width: 240px">
+        <el-select v-model="queryParams.executiveCourt" clearable style="width: 240px">
           <el-option
             v-for="item in courtSelectData"
             :key="item.code"

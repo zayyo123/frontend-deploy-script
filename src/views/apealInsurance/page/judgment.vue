@@ -28,7 +28,7 @@
         />
       </el-form-item>
       <el-form-item label="判决状态" prop="caseStatus">
-        <el-select v-model="queryParams.caseStatus" style="width: 240px">
+        <el-select v-model="queryParams.caseStatus" clearable style="width: 240px">
           <el-option label="已提交" :value="1"></el-option>
           <el-option label="审核中" :value="0"></el-option>
         </el-select>
@@ -42,10 +42,11 @@
           range-separator="-"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
+          clearable
         ></el-date-picker>
       </el-form-item>
       <el-form-item label="判决法院" prop="trialCourt">
-        <el-select v-model="queryParams.trialCourt" style="width: 240px">
+        <el-select v-model="queryParams.trialCourt" clearable style="width: 240px">
           <el-option
             v-for="item in courtSelectData"
             :key="item.code"

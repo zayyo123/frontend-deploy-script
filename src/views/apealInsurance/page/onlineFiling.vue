@@ -12,6 +12,7 @@
           v-model="queryParams.packageName"
           placeholder="请输入或选择资产包名称"
           filterable
+          clearable
           style="width: 240px"
         >
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
@@ -60,7 +61,7 @@
         </el-row>
       </el-form-item>
       <el-form-item label="是否诉保">
-        <el-select style="width: 240px" v-model="queryParams.isFreeze">
+        <el-select style="width: 240px" clearable v-model="queryParams.isFreeze">
           <el-option label="未保全" :value="0" />
           <el-option label="已保全" :value="1" />
         </el-select>
