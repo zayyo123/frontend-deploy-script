@@ -41,6 +41,7 @@ export function exportSignList(data) {
   return request({
     url: '/sign/law/sign/export',
     method: 'post',
-    data: data
+    data: data,
+    responseType: "blob"
   })
 }
