@@ -1,39 +1,88 @@
 <template>
   <div class="app-container">
-    <!-- 调解案件 -->
-    <mediate ref="mediateRef" @downFile="exportFile" v-if="activeTab == 0" />
-    <!-- 网上立案 -->
-    <onlineFiling ref="onlineFilingRef" @downFile="exportFile" v-if="activeTab == 1" />
-    <!-- 立案开庭 -->
-    <caseTrail
-      ref="caseTrailRef"
-      @downFile="exportFile"
-      :courtSelectData="courtSelectData"
-      v-if="activeTab == 2"
-    />
-    <!-- 裁判结果 -->
-    <judgment
-      ref="judgmentRef"
-      @downFile="exportFile"
-      :courtSelectData="courtSelectData"
-      v-if="activeTab == 3"
-    />
-    <!-- 诉讼执行 -->
-    <litigation
-      ref="litigationRef"
-      @downFile="exportFile"
-      :courtSelectData="courtSelectData"
-      v-if="activeTab == 4"
-    />
-    <!-- 诉讼保全 -->
-    <save
-      ref="saveRef"
-      @downFile="exportFile"
-      :courtSelectData="courtSelectData"
-      v-if="activeTab == 5"
-    />
-    <!-- 诉讼材料送达 -->
-    <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
+    <el-row :gutter="20">
+      <el-col :span="4" :xs="24">
+        <div class="head-container tree-height">
+          <div class="home-style">
+            <el-icon>
+              <home-filled />
+            </el-icon>
+            <span class="ml5">{{ teamTitle[activeTab] }}</span>
+          </div>
+          <div class="home-box">
+            <div
+              class="home-item"
+              v-for="item in assetsOptionsComputed"
+              :key="item.id"
+              :class="{ actived: item.id == teamId }"
+              @click="clickAll(item)"
+            >
+              <div class="home-item-title">
+                <span>{{ item.cname }}</span>
+                <span class="home-item-count ml10">({{ item.teamCaseCount }})</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </el-col>
+      <el-col :span="20" :xs="24">
+        <!-- 调解案件 -->
+        <mediate
+          ref="mediateRef"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 0"
+        />
+        <!-- 网上立案 -->
+        <onlineFiling
+          ref="onlineFilingRef"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 1"
+        />
+        <!-- 立案开庭 -->
+        <caseTrail
+          ref="caseTrailRef"
+          :courtSelectData="courtSelectData"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 2"
+        />
+        <!-- 裁判结果 -->
+        <judgment
+          ref="judgmentRef"
+          :courtSelectData="courtSelectData"
+          :assetsOptions="assetsOptions"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 3"
+        />
+        <!-- 诉讼执行 -->
+        <litigation
+          ref="litigationRef"
+          :courtSelectData="courtSelectData"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 4"
+        />
+        <!-- 诉讼保全 -->
+        <save
+          ref="saveRef"
+          :courtSelectData="courtSelectData"
+          @getCourtData="getCourtData"
+          @downFile="exportFile"
+          @resetTeamId="resetTeamId"
+          v-if="activeTab == 5"
+        />
+        <!-- 诉讼材料送达 -->
+        <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
+      </el-col>
+    </el-row>
   </div>
 </template>
 
@@ -45,7 +94,7 @@ import judgment from "./page/judgment.vue";
 import litigation from "./page/litigation.vue";
 import materialsSend from "./page/materialsSend.vue";
 import save from "./page/save.vue";
-import { getCourtNameOptions } from "@/api/apealInsurance/common";
+import { getCourtNameOptions, getCaseSmallStageCount } from "@/api/apealInsurance/common";
 import {
   exportMediateData,
   exportFilingData,
@@ -60,7 +109,27 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 
+const teamId = ref(undefined);
+
 const courtSelectData = ref([]);
+
+const refList = ref([
+  "mediateRef",
+  "onlineFilingRef",
+  "caseTrailRef",
+  "judgmentRef",
+  "litigationRef",
+  "saveRef",
+]);
+
+const teamTitle = ref([
+  "机构调解排名",
+  "机构立案排名",
+  "机构开庭排名",
+  "机构判决案件排名",
+  "机构执行案件排名",
+  "机构保全案件排名",
+]);
 
 const apiInfo = ref([
   exportMediateData,
@@ -82,6 +151,8 @@ const tabData = ref({
   MaterialStatistics: 6,
 });
 
+const assetsOptions = ref([]);
+
 //路由判断
 function getRouteName() {
   let routeName = route.name;
@@ -89,9 +160,31 @@ function getRouteName() {
 }
 getRouteName();
 
-getCourtNameOptions().then((res) => {
-  courtSelectData.value = res.data;
-});
+const getNameOptions = () => {
+  getCourtNameOptions().then((res) => {
+    courtSelectData.value = res.data;
+  });
+};
+
+const assetsOptionsComputed = computed(() =>
+  assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
+);
+
+// 获取左侧机构数据
+const getCourtData = (value) => {
+  getCaseSmallStageCount(value).then((res) => {
+    assetsOptions.value = res.data;
+  });
+};
+
+const resetTeamId = (value) => {
+  teamId.value = value;
+};
+
+function clickAll(value) {
+  teamId.value = value.id;
+  proxy.$refs[refList.value[activeTab.value]].clickAll(teamId.value);
+}
 
 const exportFile = (value) => {
   const loading = ElLoading.service({
@@ -146,6 +239,11 @@ onMounted(() => {
 }
 
 .home-box .home-item:hover {
+  background-color: #e6f7ff;
+  border-right: 2px solid #1890ff;
+}
+
+.actived {
   background-color: #e6f7ff;
   border-right: 2px solid #1890ff;
 }
