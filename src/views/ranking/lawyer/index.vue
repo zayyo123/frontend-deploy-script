@@ -466,7 +466,6 @@ let mockData = ref([
     roundSize: 20,
     show: true,
   },
-  // { name: "河南", value: 300 },
   {
     name: "广州",
     value: "广东省广州市中级人民法院",
@@ -481,7 +480,6 @@ let mockData = ref([
     roundSize: 20,
     show: false,
   },
-  // { name: "河北", value: 300 },
 ]);
 
 onMounted(() => {
@@ -662,7 +660,9 @@ onMounted(() => {
               formatter: (value) => {
                 return "{title|" + value.data.value[2] + " }";
               },
-              show: true,
+              show: (rawValue, params) => {
+                return params.data.show;
+              },
               lineHeight: 20,
               backgroundColor: "#fff",
               padding: [5, 15, 4],
