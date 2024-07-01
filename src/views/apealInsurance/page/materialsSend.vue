@@ -7,7 +7,7 @@
             <el-icon>
               <home-filled />
             </el-icon>
-            <span class="ml5">机构送达材料排名</span>
+            <span class="ml5" style="font-weight: 400">机构送达材料排名</span>
           </div>
           <div class="dept-list">
             <div class="dept-item" v-for="dept in allDept" :key="dept.id">
@@ -86,7 +86,7 @@
         </div>
         <div class="operation-area">
           <el-button
-            :disabled="single"
+            :disabled="dataList.length == 0"
             :loading="loading"
             type="primary"
             @click="handleDownload"
@@ -153,24 +153,14 @@
             width="168"
           />
           <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-          <el-table-column label="寄送状态" align="center" prop="sendStatus">
-            <template #default="{ $index }">
-              {{ $index % 2 === 0 ? "运输中" : "已签收" }}
-            </template></el-table-column
-          >
-          <el-table-column label="材料寄送数量" align="center" prop="sendCount">
-            <template #default> 5 </template>
-          </el-table-column>
-          <el-table-column label="寄送法院" align="center" prop="court">
+          <el-table-column label="寄送状态" align="center" prop="sentStatus">
             <template #default="{ row }">
-              {{ `${row.clientCensusRegister}人民法院` }}
+              {{ ["待寄送", "运输中", "已送达", "已拒收"][row.sentStatus] }}
             </template></el-table-column
           >
-          <el-table-column label="寄送单号" align="center" prop="sendNo">
-            <template #default="{ row }">
-              SF00192{{ `${row.caseId}` }}
-            </template></el-table-column
-          >
+          <el-table-column label="材料寄送数量" align="center" prop="sentCount" />
+          <el-table-column label="寄送法院" align="center" prop="court" />
+          <el-table-column label="寄送单号" align="center" prop="sendNo" />
           <el-table-column label="跟进人员" align="center" prop="updateBy" />
           <el-table-column
             label="最近一次跟进时间"
@@ -243,10 +233,6 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-
-const assetsOptionsComputed = computed(() =>
-  assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
-);
 
 //获取资产包
 function getPackList() {
@@ -418,9 +404,42 @@ watch([selectedArr, checkedType], (newval) => {
   font-size: 14px;
   color: #333;
 }
+</style>
 
-.actived {
-  background-color: #e6f7ff;
-  border-right: 2px solid #1890ff;
+<style lang="scss" scoped>
+.side-edge {
+  height: calc(100vh - 125px);
+  padding: 0 !important;
+  border-right: 2px solid #eee;
+}
+
+.head-container {
+  color: #333;
+  font-weight: bold;
+}
+
+.dept-list {
+  color: #5a5a5a;
+  cursor: pointer;
+  height: 80vh;
+  overflow: auto;
+
+  .active {
+    border-right: 2px solid #60b2ff;
+    background-color: #e6f7ff;
+  }
+
+  .dept-item {
+    width: 100%;
+    line-height: 44px;
+    padding-left: 20px;
+  }
+
+  .employ-item {
+    width: 100%;
+    line-height: 44px;
+    height: 44px;
+    padding-left: 20px;
+  }
 }
 </style>
