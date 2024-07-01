@@ -10,7 +10,7 @@
       <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
         <div class="rankingInfo-box">
           <div class="box-top">
-            <div class="top-title">法院排名</div>
+            <div class="top-title">律所排名</div>
             <div class="top-tab">
               <el-radio-group v-model="tabsValue">
                 <el-radio-button :label="0">立案数量</el-radio-button>
