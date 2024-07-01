@@ -17,3 +17,12 @@ export function getCaseSmallStageCount(data) {
     data: data
   })
 }
+
+// 材料诉讼排序
+export function getMaterialCount(query) {
+  return request({
+    url: '/appeal/team/materialDeliveryRanking',
+    method: 'get',
+    params: query
+  })
+}

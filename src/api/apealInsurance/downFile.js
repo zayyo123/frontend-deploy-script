@@ -59,3 +59,13 @@ export function exportSaveData(data) {
     responseType: "blob"
   })
 }
+
+// 材料寄出统计
+export function exportMaterialData(data) {
+  return request({
+    url: '/appeal/team/exportWithMaterialDelivery',
+    method: 'post',
+    data: data,
+    responseType: "blob"
+  })
+}

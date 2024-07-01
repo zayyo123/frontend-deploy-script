@@ -1,177 +1,202 @@
 <template>
-  <div class="online-filing">
-    <el-form
-      class="form-content mt20"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="82px"
-    >
-      <el-form-item label="被告" prop="defendant">
-        <el-input
-          v-model="queryParams.defendant"
-          placeholder="请输入姓名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="案件ID" prop="caseId">
-        <el-input
-          v-model="queryParams.caseId"
-          style="width: 240px"
-          placeholder="请输入案件ID"
-        />
-      </el-form-item>
-      <el-form-item label="寄送单号" prop="sendNo">
-        <el-input
-          v-model="queryParams.sendNo"
-          placeholder="请输入姓名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
-      <el-form-item label="寄送状态" prop="sendState">
-        <el-select v-model="queryParams.sendState" style="width: 240px">
-          <el-option label="运输中" :value="1"></el-option>
-        </el-select>
-      </el-form-item>
-    </el-form>
-    <div class="text-center">
-      <el-button
-        :loading="loading"
-        type="primary"
-        icon="Search"
-        @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
-      <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
-        >重置</el-button
-      >
-    </div>
-    <div class="operation-area">
-      <el-button :loading="loading" type="primary" @click="handleDownload"
-        >导出数据</el-button
-      >
-    </div>
-
-    <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待寄送" name="待寄送"></el-tab-pane>
-      <el-tab-pane label="运输中" name="运输中"></el-tab-pane>
-      <el-tab-pane label="已送达" name="已送达"></el-tab-pane>
-      <el-tab-pane label="已拒收" name="已拒收"></el-tab-pane>
-      <el-tab-pane label="全部" name="all"></el-tab-pane>
-    </el-tabs>
-
-    <el-row class="mb8">
-      <el-checkbox-group
-        v-model="checkedType"
-        @change="checkedTypeChange"
-        :disabled="dataList.length === 0"
-      >
-        <el-checkbox
-          v-for="item in checkStatus"
-          :key="item.label"
-          :label="item.label"
-          :indeterminate="item.indeterminate"
-        />
-      </el-checkbox-group>
-      <div class="ml20 text-count">
-        <span>案件数量：</span
-        ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
-        <span>标的额：</span>
-        <span class="text-danger ml10 mr10">{{
-          statistics.entrustMoneyTotal.toFixed(2) || 0
-        }}</span>
-      </div>
-    </el-row>
-
-    <el-table
-      v-loading="loading"
-      :data="dataList"
-      class="multiple-table"
-      ref="multipleTableRef"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        width="30px"
-        align="right"
-      />
-      <el-table-column label="案件ID" align="left" key="id" prop="id">
-        <template #default="{ row }">
-          <el-button type="text" @click="toDetails(row)">{{
-            row.caseId + (+new Date() % 100)
-          }}</el-button>
-        </template>
-      </el-table-column>
-      <el-table-column label="被告" align="center" prop="clientName">
-        <template #default>
-          <div>
-            {{
-              ["黎诺懿", "郭美玲", "黄建新", "齐峰", "张伟欣", "杨子骅", "李丽丽"][
-                +new Date() % 7
-              ]
-            }}
+  <div class="app-container">
+    <el-row :gutter="20">
+      <el-col :span="4" :xs="24">
+        <div class="head-container tree-height" v-loading="loading">
+          <div class="home-style">
+            <el-icon>
+              <home-filled />
+            </el-icon>
+            <span class="ml5">机构送达材料排名</span>
           </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="标的额" align="center" prop="clientMoney" />
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      >
-        <template #default="{ row }">
-          <div>{{ row.clientIdcard.slice(0, 14) + `${+new Date() % 4}` }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
-      <el-table-column label="寄送状态" align="center" prop="sendStatus">
-        <template #default="{ $index }">
-          {{ $index % 2 === 0 ? "运输中" : "已签收" }}
-        </template></el-table-column
-      >
-      <el-table-column label="材料寄送数量" align="center" prop="sendCount">
-        <template #default> 5 </template>
-      </el-table-column>
-      <el-table-column label="寄送法院" align="center" prop="court">
-        <template #default="{ row }">
-          {{ `${row.clientCensusRegister}人民法院` }}
-        </template></el-table-column
-      >
-      <el-table-column label="寄送单号" align="center" prop="sendNo">
-        <template #default="{ row }">
-          SF00192{{ `${row.caseId}` }}
-        </template></el-table-column
-      >
-      <el-table-column label="跟进人员" align="center" prop="createBy" />
-      <el-table-column
-        label="最近一次跟进时间"
-        align="center"
-        prop="createTime"
-        :width="180"
-      />
-    </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+          <div class="dept-list">
+            <div class="dept-item" v-for="dept in allDept" :key="dept.id">
+              <div
+                :class="`${activeDept == dept.id ? 'active' : ''}`"
+                @click="handleChangeRanke(dept.id)"
+              >
+                {{ `${dept.name}(${dept.caseNum || 0})` }}
+              </div>
+              <div
+                :class="`employ-item ${activeDept == employ.id ? 'active' : ''}`"
+                v-for="employ in dept.children"
+                :key="employ.id"
+              >
+                <div @click="handleChangeRanke(employ.id, 1)">
+                  {{ `${employ.name}(${employ.caseNum || 0})` }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </el-col>
+      <el-col :span="20" :xs="24">
+        <el-form
+          class="form-content mt20"
+          :model="queryParams"
+          ref="queryRef"
+          :inline="true"
+          label-width="82px"
+        >
+          <el-form-item label="被告" prop="clientName">
+            <el-input
+              v-model="queryParams.clientName"
+              placeholder="请输入姓名"
+              clearable
+              style="width: 240px"
+              @keyup.enter="handleQuery"
+            />
+          </el-form-item>
+          <el-form-item label="案件ID" prop="caseId">
+            <el-input
+              v-model="queryParams.caseId"
+              style="width: 240px"
+              placeholder="请输入案件ID"
+            />
+          </el-form-item>
+          <el-form-item label="寄送单号" prop="sentNo">
+            <el-input
+              v-model="queryParams.sentNo"
+              placeholder="请输入姓名"
+              clearable
+              style="width: 240px"
+              @keyup.enter="handleQuery"
+            />
+          </el-form-item>
+          <el-form-item label="寄送状态" prop="sentStatus">
+            <el-select v-model="queryParams.sentStatus" style="width: 240px">
+              <el-option label="待寄送" :value="0"></el-option>
+              <el-option label="运输中" :value="1"></el-option>
+              <el-option label="已送达" :value="2"></el-option>
+              <el-option label="已拒收" :value="3"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-form>
+        <div class="text-center">
+          <el-button
+            :loading="loading"
+            type="primary"
+            icon="Search"
+            @click="antiShake(handleQuery)"
+            >搜索</el-button
+          >
+          <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
+            >重置</el-button
+          >
+        </div>
+        <div class="operation-area">
+          <el-button
+            :disabled="single"
+            :loading="loading"
+            type="primary"
+            @click="handleDownload"
+            >导出数据</el-button
+          >
+        </div>
+
+        <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
+          <el-tab-pane label="待寄送" name="0"></el-tab-pane>
+          <el-tab-pane label="运输中" name="1"></el-tab-pane>
+          <el-tab-pane label="已送达" name="2"></el-tab-pane>
+          <el-tab-pane label="已拒收" name="3"></el-tab-pane>
+          <el-tab-pane label="全部" name="all"></el-tab-pane>
+        </el-tabs>
+
+        <el-row class="mb8">
+          <el-checkbox-group
+            v-model="checkedType"
+            @change="checkedTypeChange"
+            :disabled="dataList.length === 0"
+          >
+            <el-checkbox
+              v-for="item in checkStatus"
+              :key="item.label"
+              :label="item.label"
+              :indeterminate="item.indeterminate"
+            />
+          </el-checkbox-group>
+          <div class="ml20 text-count">
+            <span>案件数量：</span
+            ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
+            <span>标的额：</span>
+            <span class="text-danger ml10 mr10">{{
+              statistics.entrustMoneyTotal.toFixed(2) || 0
+            }}</span>
+          </div>
+        </el-row>
+
+        <el-table
+          v-loading="loading"
+          :data="dataList"
+          class="multiple-table"
+          ref="multipleTableRef"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column
+            type="selection"
+            :selectable="checkSelectable"
+            width="30px"
+            align="right"
+          />
+          <el-table-column label="案件ID" align="left" key="caseId" prop="caseId">
+            <template #default="{ row }">
+              <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            </template>
+          </el-table-column>
+          <el-table-column label="被告" align="center" prop="clientName" />
+          <el-table-column label="标的额" align="center" prop="remainingDue" />
+          <el-table-column
+            label="身份证号码"
+            align="center"
+            key="clientIdcard"
+            prop="clientIdcard"
+            width="168"
+          />
+          <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
+          <el-table-column label="寄送状态" align="center" prop="sendStatus">
+            <template #default="{ $index }">
+              {{ $index % 2 === 0 ? "运输中" : "已签收" }}
+            </template></el-table-column
+          >
+          <el-table-column label="材料寄送数量" align="center" prop="sendCount">
+            <template #default> 5 </template>
+          </el-table-column>
+          <el-table-column label="寄送法院" align="center" prop="court">
+            <template #default="{ row }">
+              {{ `${row.clientCensusRegister}人民法院` }}
+            </template></el-table-column
+          >
+          <el-table-column label="寄送单号" align="center" prop="sendNo">
+            <template #default="{ row }">
+              SF00192{{ `${row.caseId}` }}
+            </template></el-table-column
+          >
+          <el-table-column label="跟进人员" align="center" prop="updateBy" />
+          <el-table-column
+            label="最近一次跟进时间"
+            align="center"
+            prop="updateTime"
+            :width="180"
+          />
+        </el-table>
+        <pagination
+          v-show="total > 0"
+          :total="total"
+          v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize"
+          @pagination="getList"
+        />
+      </el-col>
+    </el-row>
   </div>
 </template>
 
 <script setup>
-import { caseManageList } from "@/api/assets/casemanage.js";
+import { getMaterialList, getMaterialCount } from "@/api/apealInsurance/materialsSend.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
+
 const router = useRouter();
 const route = useRoute();
 //全局参数
@@ -181,13 +206,14 @@ const activeTab = ref("all");
 const selectedArr = ref([]); //列表选中集合
 const data = reactive({
   queryParams: {
-    caseId: undefined,
-    defendant: undefined,
-    sendNo: undefined,
-    snedState: undefined,
-    approveState: undefined,
     pageNum: 1,
     pageSize: 10,
+    caseId: undefined,
+    caseIds: [],
+    stringDeptId: undefined,
+    clientName: undefined,
+    sentNo: undefined,
+    sentStatus: undefined,
     allQuery: false,
   },
 });
@@ -204,6 +230,10 @@ const single = ref(false);
 
 const caseIds = ref([]);
 
+//树结构
+const activeDept = ref(undefined);
+const allDept = ref([]);
+
 const activeTabArr = ref(["待寄送", "运输中", "已送达", "已拒收"]);
 
 const multipleTableRef = ref(null);
@@ -213,6 +243,10 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
+
+const assetsOptionsComputed = computed(() =>
+  assetsOptions.value.sort((a, b) => b.teamCaseCount - a.teamCaseCount)
+);
 
 //获取资产包
 function getPackList() {
@@ -225,10 +259,10 @@ getPackList();
 //获取列表数据
 function getList() {
   loading.value = true;
-  queryParams.value.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryParams.value.caseIds = [];
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  caseManageList(req)
+  req.sentStatus = activeTab.value == "all" ? undefined : activeTab.value;
+  getMaterialList(req)
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;
@@ -238,6 +272,22 @@ function getList() {
     });
 }
 getList();
+
+// 获取统计金额
+function getMoney() {
+  getMaterialCount(queryParams.value).then((res) => {
+    statistics.value = res.data;
+  });
+}
+
+function handleChangeRanke(val, type) {
+  queryParams.value.stringDeptId = val;
+  activeDept.value = val;
+  queryParams.value.pageNum = 1;
+  nextTick(() => {
+    getList();
+  });
+}
 
 //查询
 function handleQuery() {
@@ -249,21 +299,34 @@ function handleQuery() {
 function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
-    caseId: undefined,
-    defendant: undefined,
-    sendNo: undefined,
-    snedState: undefined,
-    approveState: undefined,
     pageNum: 1,
     pageSize: 10,
+    caseId: undefined,
+    caseIds: [],
+    stringDeptId: undefined,
+    clientName: undefined,
+    sentNo: undefined,
+    sentStatus: undefined,
+    allQuery: false,
   };
   getList();
 }
 
+// 导出
+function handleDownload() {
+  proxy.download(
+    "/appeal/team/exportWithMaterialDelivery",
+    queryParams.value,
+    `材料寄送统计_${+new Date()}.xlsx`
+  );
+}
+
 //切换
-function tabChange() {
+function tabChange(value) {
+  activeTab.value = value.props.name;
   getList();
 }
+
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -336,9 +399,9 @@ watch([selectedArr, checkedType], (newval) => {
     let select = newval[0];
     let type = newval[1][0];
     if (type === "本页选中") {
-      // getMoney();
+      getMoney();
     } else if (type === "搜索结果全选") {
-      // getMoney();
+      getMoney();
     } else {
       statistics.value = {
         number: 0,
@@ -354,5 +417,10 @@ watch([selectedArr, checkedType], (newval) => {
   line-height: 33px;
   font-size: 14px;
   color: #333;
+}
+
+.actived {
+  background-color: #e6f7ff;
+  border-right: 2px solid #1890ff;
 }
 </style>

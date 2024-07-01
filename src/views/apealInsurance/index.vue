@@ -79,8 +79,6 @@
           @resetTeamId="resetTeamId"
           v-if="activeTab == 5"
         />
-        <!-- 诉讼材料送达 -->
-        <materialsSend ref="materialsSendRef" v-if="activeTab == 6" />
       </el-col>
     </el-row>
   </div>
@@ -92,9 +90,12 @@ import onlineFiling from "./page/onlineFiling.vue";
 import caseTrail from "./page/caseTrail.vue";
 import judgment from "./page/judgment.vue";
 import litigation from "./page/litigation.vue";
-import materialsSend from "./page/materialsSend.vue";
 import save from "./page/save.vue";
-import { getCourtNameOptions, getCaseSmallStageCount } from "@/api/apealInsurance/common";
+import {
+  getCourtNameOptions,
+  getCaseSmallStageCount,
+  getMaterialCount,
+} from "@/api/apealInsurance/common";
 import {
   exportMediateData,
   exportFilingData,
@@ -102,6 +103,7 @@ import {
   exportJudgmentData,
   exportLitigationData,
   exportSaveData,
+  exportMaterialData,
 } from "@/api/apealInsurance/downFile.js";
 import { ElLoading } from "element-plus";
 const { proxy } = getCurrentInstance();
