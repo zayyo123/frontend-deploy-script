@@ -201,7 +201,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="OnlineFiling">
 import {
   getFilingCaseList,
   getFilingCaseCount,
@@ -212,7 +212,7 @@ import searchCensusRegister from "../dialog/searchCensusRegister";
 //全局参数
 const { proxy } = getCurrentInstance();
 
-const emit = defineEmits(["downFile", "getCourtData", "resetTeamId"]);
+const emit = defineEmits(["downFile", "getChildCourtData", "resetTeamId"]);
 const router = useRouter();
 const route = useRoute();
 
@@ -302,7 +302,7 @@ const getStageCount = () => {
   const req = {
     smallStageList: queryParams.value.smallStageList,
   };
-  emit("getCourtData", req);
+  emit("getChildCourtData", req);
 };
 getStageCount();
 
@@ -332,6 +332,7 @@ function resetQuery() {
   };
   emit("resetTeamId", undefined);
   getList();
+  getStageCount();
 }
 
 //打开弹窗

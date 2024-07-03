@@ -29,55 +29,55 @@
         <!-- 调解案件 -->
         <mediate
           ref="mediateRef"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 0"
+          v-if="activeTab == '0'"
         />
         <!-- 网上立案 -->
         <onlineFiling
           ref="onlineFilingRef"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-show="activeTab == 1"
+          v-if="activeTab == '1'"
         />
         <!-- 立案开庭 -->
         <caseTrail
           ref="caseTrailRef"
           :courtSelectData="courtSelectData"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 2"
+          v-if="activeTab == '2'"
         />
         <!-- 裁判结果 -->
         <judgment
           ref="judgmentRef"
           :courtSelectData="courtSelectData"
           :assetsOptions="assetsOptions"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 3"
+          v-if="activeTab == '3'"
         />
         <!-- 诉讼执行 -->
         <litigation
           ref="litigationRef"
           :courtSelectData="courtSelectData"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 4"
+          v-if="activeTab == '4'"
         />
         <!-- 诉讼保全 -->
         <save
           ref="saveRef"
           :courtSelectData="courtSelectData"
-          @getCourtData="getCourtData"
+          @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 5"
+          v-if="activeTab == '5'"
         />
       </el-col>
     </el-row>
@@ -149,13 +149,13 @@ const apiInfo = ref([
 
 const activeTab = ref("0");
 const tabData = ref({
-  Mediate: 0,
-  OnlineFiling: 1,
-  CaseTrial: 2,
-  Judgment: 3,
-  Litigation: 4,
-  PreservativeMeasures: 5,
-  MaterialStatistics: 6,
+  Mediate: "0",
+  OnlineFiling: "1",
+  CaseTrial: "2",
+  Judgment: "3",
+  Litigation: "4",
+  PreservativeMeasures: "5",
+  MaterialStatistics: "6",
 });
 
 const assetsOptions = ref([]);
@@ -181,7 +181,7 @@ const assetsOptionsComputed = computed(() =>
 // 获取左侧机构数据
 const getCourtData = (value) => {
   loading.value = true;
-  if (activeTab.value == 5) {
+  if (activeTab.value == "5") {
     getCaseFreezeCaseCount(value)
       .then((res) => {
         assetsOptions.value = res.data;

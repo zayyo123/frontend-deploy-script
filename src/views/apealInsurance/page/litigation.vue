@@ -201,7 +201,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Litigation">
 import {
   getExecuteCaseList,
   getExecuteCaseCount,
@@ -210,7 +210,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
 
-const emit = defineEmits(["downFile", "getCourtData", "resetTeamId"]);
+const emit = defineEmits(["downFile", "getChildCourtData", "resetTeamId"]);
 
 const props = defineProps({
   courtSelectData: {
@@ -310,7 +310,10 @@ function getList() {
 getList();
 
 const getStageCount = () => {
-  emit("getCourtData", queryParams.value);
+  const req = {
+    smallStageList: queryParams.value.smallStageList,
+  };
+  emit("getChildCourtData", req);
 };
 getStageCount();
 
@@ -340,6 +343,7 @@ function resetQuery() {
   };
   emit("resetTeamId", undefined);
   getList();
+  getStageCount();
 }
 
 //切换

@@ -202,7 +202,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Mediate">
 import {
   getPhoneMediationList,
   getPhoneMediationCount,
@@ -222,7 +222,7 @@ const props = defineProps({
 
 const { assetsOptions } = toRefs(props);
 
-const emit = defineEmits(["downFile", "getCourtData", "resetTeamId"]);
+const emit = defineEmits(["downFile", "getChildCourtData", "resetTeamId"]);
 
 const multipleTableRef = ref(null);
 
@@ -306,8 +306,12 @@ function getList() {
 getList();
 
 const getStageCount = () => {
-  emit("getCourtData", queryParams.value);
+  const req = {
+    smallStageList: queryParams.value.smallStageList,
+  };
+  emit("getChildCourtData", req);
 };
+
 getStageCount();
 
 // 获取统计金额
@@ -343,6 +347,7 @@ function resetQuery() {
   packageName.value = [];
   emit("resetTeamId", undefined);
   getList();
+  getStageCount();
 }
 
 //切换
