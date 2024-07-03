@@ -18,6 +18,15 @@ export function getCaseSmallStageCount(data) {
   })
 }
 
+// 诉讼保全排名
+export function getCaseFreezeCaseCount(data) {
+  return request({
+    url: '/caseManage/litigation/caseFreezeCaseCount',
+    method: 'post',
+    data: data
+  })
+}
+
 // 材料诉讼排序
 export function getMaterialCount(query) {
   return request({

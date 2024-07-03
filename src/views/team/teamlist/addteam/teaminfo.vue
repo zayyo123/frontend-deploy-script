@@ -174,6 +174,17 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-form-item label="机构地址" prop="teamAddress">
+              <el-input
+                style="height: 40px"
+                v-model="form.teamAddress"
+                id="suggestId"
+                placeholder="请输入地址"
+              />
+              <div id="container" class="mt20" style="width: 620px; height: 360px"></div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item label="委托合同及相关凭证">
               <el-upload
                 ref="uploadRef"
@@ -271,6 +282,7 @@ const data = reactive({
   form: {
     cooperation: "0",
     teamType: undefined,
+    teamAddress: "",
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
@@ -283,6 +295,7 @@ const data = reactive({
     email: [{ required: true, validator: validateEmail, trigger: "blur" }],
     cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
+    teamAddress: [{ required: true, message: "请输入机构地址", trigger: "blur" }],
     commissionRatio: [
       { required: false, message: "请填入佣金比", trigger: "blur" },
       {
@@ -309,6 +322,85 @@ let files = inject("files");
 //团队类别下拉
 selectDictData().then((res) => {
   categoryOptions.value = res.data;
+});
+
+const initMap = () => {
+  // 百度地图API功能
+  var map = new BMap.Map("container"); // 创建Map实例
+  map.centerAndZoom(new BMap.Point(116.404, 39.915), 11); // 初始化地图,设置中心点坐标和地图级别
+  //添加地图类型控件
+  map.addControl(
+    new BMap.MapTypeControl({
+      mapTypes: [BMAP_NORMAL_MAP, BMAP_HYBRID_MAP],
+    })
+  );
+  map.setCurrentCity("北京"); // 设置地图显示的城市 此项是必须设置的
+  map.enableScrollWheelZoom(true); //开启鼠标滚轮缩放
+
+  var geoc = new BMap.Geocoder();
+
+  var ac = new BMap.Autocomplete({
+    // suggestId 是输入框id
+    input: "suggestId",
+    //  这个是地图实例
+    location: map,
+  });
+
+  // 下拉列表里的内容确认发生的事件 ()
+  ac.addEventListener("onconfirm", function (e) {
+    // 把城市啥的拼接起来
+    const myValue =
+      e.item.value.province +
+      e.item.value.city +
+      e.item.value.district +
+      e.item.value.street +
+      e.item.value.business;
+    // 搜索
+    // 搜索结束执行的函数
+    const mySearchFun = () => {
+      // 传入定位函数的经纬度
+      getAddOverlay(local.getResults().getPoi(0).point, true);
+    };
+    // 创建一个搜索的实例
+    var local = new BMap.LocalSearch(map, {
+      //搜索成功后的回调
+      onSearchComplete: mySearchFun,
+    });
+    // 传入搜索位置的关键字
+    local.search(myValue);
+  });
+
+  // 下面是开始定位的
+  var point = new BMap.Point(116.404, 39.915); // 定位
+  getAddOverlay(point, true);
+  // 当地图点击的时候发生的事件
+  map.addEventListener("click", function (e) {
+    // 创建标点
+    getAddOverlay(new BMap.Point(e.point.lng, e.point.lat));
+  });
+  // 定位点的函数
+  function getAddOverlay(point, centerAndZoom = false) {
+    // 清空地图上所有的标准当然你想要多个点的话可以不清除
+    map.clearOverlays();
+    var marker = new BMap.Marker(point); // 创建标注
+    map.addOverlay(marker); // 添加到地图
+
+    centerAndZoom && map.centerAndZoom(point, 11); // 中心点位 15是级别
+
+    // 把定位转换为详细文字地址
+    geoc.getLocation(point, (rs) => {
+      // 显示到页面上
+      // address.value = rs.address;
+    });
+    // 把位置传出
+    // emits("addressData", point);
+
+    console.log(point, "point");
+  }
+};
+
+onMounted(() => {
+  initMap();
 });
 
 //上传文件

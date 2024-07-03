@@ -207,6 +207,7 @@ import {
   getFilingCaseCount,
 } from "@/api/apealInsurance/onlineFiling.js";
 import { getPackName } from "@/api/assets/asset/asset";
+import { nextTick, onMounted } from "vue";
 import searchCensusRegister from "../dialog/searchCensusRegister";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -298,7 +299,10 @@ function getList() {
 getList();
 
 const getStageCount = () => {
-  emit("getCourtData", queryParams.value);
+  const req = {
+    smallStageList: queryParams.value.smallStageList,
+  };
+  emit("getCourtData", req);
 };
 getStageCount();
 
@@ -330,15 +334,6 @@ function resetQuery() {
   getList();
 }
 
-//切换
-function tabChange(value) {
-  activeTab.value = value.props.name;
-  queryParams.value.teamId = undefined;
-  emit("resetTeamId", queryParams.value.teamId);
-  getList();
-  getStageCount();
-}
-
 //打开弹窗
 function handleDownload() {
   proxy.$refs["searchCensusRegisterRef"].openDialog();
@@ -367,10 +362,8 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
-    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
-    queryParams.value.caseIds = caseIds.value;
   }
 }
 
@@ -395,6 +388,16 @@ function handleSelectionChange(selection) {
   } else {
     checkedType.value = [];
   }
+}
+
+//切换
+function tabChange(value) {
+  activeTab.value = value.props.name;
+  queryParams.value.teamId = undefined;
+  queryParams.value.caseIds = [];
+  emit("resetTeamId", queryParams.value.teamId);
+  getList();
+  getStageCount();
 }
 
 //表格行能否选择
@@ -425,6 +428,11 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
+    if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+      queryParams.value.caseIds = caseIds.value;
+    } else {
+      delete queryParams.value.caseIds;
+    }
     if (type === "本页选中") {
       getMoney();
     } else if (type === "搜索结果全选") {

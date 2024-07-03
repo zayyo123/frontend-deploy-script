@@ -374,10 +374,8 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
-    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
-    queryParams.value.caseIds = caseIds.value;
   }
 }
 
@@ -427,6 +425,11 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
+    if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+      queryParams.value.caseIds = caseIds.value;
+    } else {
+      delete queryParams.value.caseIds;
+    }
     if (type === "本页选中") {
       getMoney();
     } else if (type === "搜索结果全选") {

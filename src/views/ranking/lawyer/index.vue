@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
-    <!-- <div class="img-box mb20">
+    <div class="img-box mb20">
       <img src="@/assets/images/lawyer.png" />
-    </div> -->
-    <el-row>
+    </div>
+    <!-- <el-row>
       <el-col :span="17">
         <div id="mapDom" style="height: 700px; width: 100%"></div>
       </el-col>
@@ -44,7 +44,7 @@
           />
         </div>
       </el-col>
-    </el-row>
+    </el-row> -->
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
       <el-form-item label="律所名称" prop="courtName">
         <el-input
@@ -705,9 +705,13 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.img-box {
+.img-box{
   width: 100%;
-  height: 640px;
+  height: 684px;
+  img{
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .rankingInfo-box {

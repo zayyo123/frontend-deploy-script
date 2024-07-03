@@ -40,7 +40,7 @@
           @getCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"
-          v-if="activeTab == 1"
+          v-show="activeTab == 1"
         />
         <!-- 立案开庭 -->
         <caseTrail
@@ -95,6 +95,7 @@ import {
   getCourtNameOptions,
   getCaseSmallStageCount,
   getMaterialCount,
+  getCaseFreezeCaseCount,
 } from "@/api/apealInsurance/common";
 import {
   exportMediateData,
@@ -110,6 +111,8 @@ const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();
 const store = useStore();
+
+const query = ref({});
 
 const teamId = ref(undefined);
 
@@ -178,13 +181,23 @@ const assetsOptionsComputed = computed(() =>
 // 获取左侧机构数据
 const getCourtData = (value) => {
   loading.value = true;
-  getCaseSmallStageCount(value)
-    .then((res) => {
-      assetsOptions.value = res.data;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  if (activeTab.value == 5) {
+    getCaseFreezeCaseCount(value)
+      .then((res) => {
+        assetsOptions.value = res.data;
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  } else {
+    getCaseSmallStageCount(value)
+      .then((res) => {
+        assetsOptions.value = res.data;
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  }
 };
 
 const resetTeamId = (value) => {
