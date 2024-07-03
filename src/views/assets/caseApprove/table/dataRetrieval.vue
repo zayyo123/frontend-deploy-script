@@ -172,7 +172,8 @@
               <el-table-column width="200" property="approveTime" label="处理时间" />
               <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)"
+                label="原因" />
             </el-table>
           </el-popover>
         </template>

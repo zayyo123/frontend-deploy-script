@@ -62,9 +62,9 @@
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="600" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(row)" type="text">{{
-                row.examineState
-              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">
+                {{ row.examineState }}
+              </el-button>
             </template>
             <el-table :data="gridData" v-loading="gradLoading">
               <el-table-column width="200" property="approveTime" label="处理时间" />
