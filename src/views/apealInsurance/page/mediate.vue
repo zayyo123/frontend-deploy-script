@@ -429,6 +429,12 @@ const exportFile = () => {
   emit("downFile", queryParams.value);
 };
 
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
+  router.push({ path });
+}
+
 //监听选择发生改变
 watch(dataList, (newval, preval) => {
   multipleTableRef.value.toggleAllSelection();

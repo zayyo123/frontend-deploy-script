@@ -223,6 +223,41 @@
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
+          <el-form-item label="机构地址" prop="outsideAddress">
+            <!-- <el-input
+              :disabled="isEdit"
+              v-model="form.outsideAddress2"
+              v-show="showInput == false"
+              @focus="changeInput"
+              style="width: 600px"
+            />
+            <el-input
+              :disabled="isEdit"
+              ref="InputRef"
+              v-show="showInput == true"
+              v-model="form.outsideAddress"
+              id="suggestId"
+              placeholder="请输入地址"
+              @blur="showInput = false"
+              style="width: 600px"
+            /> -->
+            <el-input
+              :disabled="isEdit"
+              ref="InputRef"
+              v-model="form.outsideAddress"
+              :id="isEdit ? '' : 'suggestId'"
+              placeholder="请输入地址"
+              style="width: 600px"
+            />
+            <div
+              v-if="!isEdit"
+              id="container"
+              class="mt20"
+              style="width: 620px; height: 360px"
+            ></div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24" :xs="24">
           <div class="upload-label">委托合同及相关凭证</div>
           <el-form-item>
             <el-upload
@@ -303,6 +338,7 @@ import {
   selectDictData,
   OrganizationType,
 } from "@/api/team/team";
+import { nextTick } from "vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const isEdit = ref(true);
@@ -311,6 +347,10 @@ const dowmloadFileList = ref([]);
 const subloading = ref(false);
 const teamTypeList = ref([]);
 const lawyerOptions = ref([]);
+
+const showInput = ref(false);
+
+const InputRef = ref(null);
 
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -380,6 +420,8 @@ const data = reactive({
     describes: undefined,
     teamType: undefined,
     teamLevelType: undefined,
+    outsideAddress: undefined,
+    longitudeAtitudeStart: undefined,
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "blur" }],
@@ -394,6 +436,7 @@ const data = reactive({
     // margin: [{  required: true, message: "请输入保证金", trigger: "blur"  }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
     loginId: [{ required: true, message: "请输入登录标识", trigger: "blur" }],
+    outsideAddress: [{ required: true, message: "请输入机构地址", trigger: "blur" }],
     commissionRatio: [
       { required: false, message: "请填入佣金比", trigger: "blur" },
       {
@@ -424,6 +467,7 @@ selectDictData().then((res) => {
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
     form.value = res.data.create || {};
+    form.value.outsideAddress2 = form.value.outsideAddress;
     let filearr = JSON.parse(JSON.stringify(res.data.files));
     dowmloadFileList.value = res.data.files;
     for (let i = 0; i < filearr.length; i++) {
@@ -436,6 +480,98 @@ function getTeamInfo() {
   });
 }
 getTeamInfo();
+
+watch(isEdit, (value) => {
+  if (value == false) {
+    nextTick(() => {
+      initMap();
+    });
+  }
+});
+
+const initMap = () => {
+  // 百度地图API功能
+  var map = new BMap.Map("container"); // 创建Map实例
+  const startArr = form.value.longitudeAtitudeStart?.split(",") || [39.915, 116.404];
+  const strCityValue = form.value.outsideAddress || "北京";
+  map.centerAndZoom(new BMap.Point(Number(startArr[1]), Number(startArr[0])), 15); // 初始化地图,设置中心点坐标和地图级别
+  //添加地图类型控件
+  map.addControl(
+    new BMap.MapTypeControl({
+      mapTypes: [BMAP_NORMAL_MAP, BMAP_HYBRID_MAP],
+    })
+  );
+  map.setCurrentCity(strCityValue); // 设置地图显示的城市 此项是必须设置的
+  map.enableScrollWheelZoom(true); //开启鼠标滚轮缩放
+
+  var geoc = new BMap.Geocoder();
+
+  var ac = new BMap.Autocomplete({
+    // suggestId 是输入框id
+    input: "suggestId",
+    //  这个是地图实例
+    location: map,
+  });
+
+  // 下拉列表里的内容确认发生的事件 ()
+  ac.addEventListener("onconfirm", function (e) {
+    // 把城市啥的拼接起来
+    const myValue =
+      e.item.value.province +
+      e.item.value.city +
+      e.item.value.district +
+      e.item.value.street +
+      e.item.value.business;
+    // 搜索
+    // 搜索结束执行的函数
+    const mySearchFun = () => {
+      // 传入定位函数的经纬度
+      getAddOverlay(local.getResults().getPoi(0).point, true);
+    };
+    // 创建一个搜索的实例
+    var local = new BMap.LocalSearch(map, {
+      //搜索成功后的回调
+      onSearchComplete: mySearchFun,
+    });
+    console.log(myValue, "myValue");
+    local.search(myValue);
+  });
+
+  // 下面是开始定位的
+  var point = new BMap.Point(Number(startArr[1]), Number(startArr[0])); // 定位
+  getAddOverlay(point, true);
+  // 当地图点击的时候发生的事件
+  map.addEventListener("click", function (e) {
+    // 创建标点
+    getAddOverlay(new BMap.Point(e.point.lng, e.point.lat));
+  });
+  // 定位点的函数
+  function getAddOverlay(point, centerAndZoom = false) {
+    // 清空地图上所有的标准当然你想要多个点的话可以不清除
+    map.clearOverlays();
+    var marker = new BMap.Marker(point); // 创建标注
+    map.addOverlay(marker); // 添加到地图
+
+    centerAndZoom && map.centerAndZoom(point, 15); // 中心点位 15是级别
+
+    // 把定位转换为详细文字地址
+    geoc.getLocation(point, (rs) => {
+      form.value.outsideAddress = rs.address;
+    });
+    // 把位置传出
+    // emits("addressData", point);
+    if (form.value.outsideAddress) {
+      form.value.longitudeAtitudeStart = String(point.lat) + "," + String(point.lng);
+    }
+  }
+};
+
+const changeInput = () => {
+  showInput.value = true;
+  nextTick(() => {
+    InputRef.value.input.focus();
+  });
+};
 
 //上传文件
 function submitFile() {

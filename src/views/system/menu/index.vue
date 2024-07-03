@@ -20,7 +20,9 @@
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+          >搜索</el-button
+        >
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
@@ -62,7 +64,7 @@
         width="160"
       ></el-table-column>
       <el-table-column prop="icon" label="图标" align="center" width="100">
-         <template #default="{row}">
+        <template #default="{ row }">
           <svg-icon :icon-class="row.icon" />
         </template>
       </el-table-column>
@@ -73,7 +75,7 @@
         width="60"
       ></el-table-column>
       <el-table-column label="菜单类型" align="center" prop="menuType">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_menu_type" :value="row.menuType" />
         </template>
       </el-table-column>
@@ -83,12 +85,12 @@
         show-overflow-tooltip
       ></el-table-column>
       <el-table-column prop="status" label="状态" width="80">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime">
-         <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
@@ -98,7 +100,7 @@
         width="210"
         class-name="small-padding fixed-width"
       >
-         <template #default="{row}">
+        <template #default="{ row }">
           <el-button
             type="primary"
             link
@@ -226,7 +228,12 @@
                   路由地址
                 </span>
               </template>
-              <el-input v-model="form.path" placeholder="请输入路由地址" />
+              <el-input
+                v-model="form.path"
+                placeholder="请输入路由地址"
+                onkeyup="value=value.replace(/\s/g, '')"
+                oninput="value=value.replace(/\s/g, '')"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.menuType == 'C'">
@@ -449,7 +456,9 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => {
+      loading.value = false;
+    });
 }
 /** 查询菜单下拉树结构 */
 async function getTreeselect() {

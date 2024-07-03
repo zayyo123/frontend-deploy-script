@@ -181,7 +181,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="MaterialStatistics">
 import { getMaterialList, getMaterialCount } from "@/api/apealInsurance/materialsSend.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数

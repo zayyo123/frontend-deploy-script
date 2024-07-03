@@ -174,14 +174,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="机构地址" prop="teamAddress">
+            <el-form-item label="机构地址" prop="outsideAddress">
               <el-input
-                style="height: 40px"
-                v-model="form.teamAddress"
+                v-model="form.outsideAddress"
                 id="suggestId"
                 placeholder="请输入地址"
               />
-              <div id="container" class="mt20" style="width: 620px; height: 360px"></div>
+              <div id="container" style="width: 620px; height: 360px"></div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -282,7 +281,8 @@ const data = reactive({
   form: {
     cooperation: "0",
     teamType: undefined,
-    teamAddress: "",
+    outsideAddress: "",
+    longitudeAtitudeStart: "",
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
@@ -295,7 +295,7 @@ const data = reactive({
     email: [{ required: true, validator: validateEmail, trigger: "blur" }],
     cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
-    teamAddress: [{ required: true, message: "请输入机构地址", trigger: "blur" }],
+    outsideAddress: [{ required: true, message: "请输入机构地址", trigger: "blur" }],
     commissionRatio: [
       { required: false, message: "请填入佣金比", trigger: "blur" },
       {
@@ -327,7 +327,7 @@ selectDictData().then((res) => {
 const initMap = () => {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  map.centerAndZoom(new BMap.Point(116.404, 39.915), 11); // 初始化地图,设置中心点坐标和地图级别
+  map.centerAndZoom(new BMap.Point(116.404, 39.915), 12); // 初始化地图,设置中心点坐标和地图级别
   //添加地图类型控件
   map.addControl(
     new BMap.MapTypeControl({
@@ -385,17 +385,18 @@ const initMap = () => {
     var marker = new BMap.Marker(point); // 创建标注
     map.addOverlay(marker); // 添加到地图
 
-    centerAndZoom && map.centerAndZoom(point, 11); // 中心点位 15是级别
+    centerAndZoom && map.centerAndZoom(point, 15); // 中心点位 15是级别
 
     // 把定位转换为详细文字地址
     geoc.getLocation(point, (rs) => {
-      // 显示到页面上
-      // address.value = rs.address;
+      // 显示到页面上s
+      form.value.outsideAddress = rs.address;
     });
     // 把位置传出
     // emits("addressData", point);
-
-    console.log(point, "point");
+    if (form.value.outsideAddress) {
+      form.value.longitudeAtitudeStart = String(point.lat) + "," + String(point.lng);
+    }
   }
 };
 

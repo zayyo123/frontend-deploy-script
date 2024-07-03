@@ -232,16 +232,12 @@ const exportFile = (value) => {
         }表${+new Date()}.xlsx`
       );
       link.click();
-      URL.revokeobjectuRL(link.href);
+      URL.revokeobjectURL(link.href);
     })
     .finally(() => {
       loading.close();
     });
 };
-
-onMounted(() => {
-  getRouteName();
-});
 </script>
 
 <style lang="scss" scoped></style>
