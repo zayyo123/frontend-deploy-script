@@ -24,11 +24,7 @@
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="一级类别" prop="teamLevelType">
-            <el-radio-group
-              :disabled="isEdit"
-              v-model="form.teamLevelType"
-              @change="changeCategory"
-            >
+            <el-radio-group :disabled="isEdit" v-model="form.teamLevelType">
               <el-radio
                 v-for="item in categoryOptions"
                 :key="item.teamType"
@@ -224,23 +220,6 @@
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="机构地址" prop="outsideAddress">
-            <!-- <el-input
-              :disabled="isEdit"
-              v-model="form.outsideAddress2"
-              v-show="showInput == false"
-              @focus="changeInput"
-              style="width: 600px"
-            />
-            <el-input
-              :disabled="isEdit"
-              ref="InputRef"
-              v-show="showInput == true"
-              v-model="form.outsideAddress"
-              id="suggestId"
-              placeholder="请输入地址"
-              @blur="showInput = false"
-              style="width: 600px"
-            /> -->
             <el-input
               :disabled="isEdit"
               ref="InputRef"
@@ -252,7 +231,7 @@
             <div
               v-if="!isEdit"
               id="container"
-              class="mt20"
+              class="mt5"
               style="width: 620px; height: 360px"
             ></div>
           </el-form-item>
@@ -492,9 +471,9 @@ watch(isEdit, (value) => {
 const initMap = () => {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  const startArr = form.value.longitudeAtitudeStart?.split(",") || [39.915, 116.404];
+  const startArr = form.value.longitudeAtitudeStart?.split(",") || [116.404, 39.915];
   const strCityValue = form.value.outsideAddress || "北京";
-  map.centerAndZoom(new BMap.Point(Number(startArr[1]), Number(startArr[0])), 15); // 初始化地图,设置中心点坐标和地图级别
+  map.centerAndZoom(new BMap.Point(Number(startArr[0]), Number(startArr[1])), 15); // 初始化地图,设置中心点坐标和地图级别
   //添加地图类型控件
   map.addControl(
     new BMap.MapTypeControl({
@@ -533,12 +512,11 @@ const initMap = () => {
       //搜索成功后的回调
       onSearchComplete: mySearchFun,
     });
-    console.log(myValue, "myValue");
     local.search(myValue);
   });
 
   // 下面是开始定位的
-  var point = new BMap.Point(Number(startArr[1]), Number(startArr[0])); // 定位
+  var point = new BMap.Point(Number(startArr[0]), Number(startArr[1])); // 定位
   getAddOverlay(point, true);
   // 当地图点击的时候发生的事件
   map.addEventListener("click", function (e) {
@@ -561,7 +539,9 @@ const initMap = () => {
     // 把位置传出
     // emits("addressData", point);
     if (form.value.outsideAddress) {
-      form.value.longitudeAtitudeStart = String(point.lat) + "," + String(point.lng);
+      const pointArr = [point.lng, point.lat];
+      form.value.longitudeAtitudeStart = pointArr.join(",");
+      console.log(form.value.longitudeAtitudeStart, "form.value.longitudeAtitudeStart");
     }
   }
 };

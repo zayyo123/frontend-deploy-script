@@ -592,7 +592,6 @@ watch(
   () => dataList.value,
   () => {
     nextTick(() => {
-      console.log(ids.value);
       dataList.value.forEach((item) => {
         if (ids.value.includes(item.id)) {
           proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);

@@ -206,7 +206,8 @@ const exprotData = () => {
       link.href = url;
       link.setAttribute("download", `数据表${+new Date()}.xlsx`);
       link.click();
-      URL.revokeobjectuRL(link.href);
+      link.remove();
+      URL.revokeObjectURL(link.href);
     })
     .finally(() => {
       loading.close();

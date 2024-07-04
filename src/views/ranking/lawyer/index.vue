@@ -511,7 +511,7 @@ onMounted(() => {
       },
       title: {
         text:
-          "{roundBox1|}{title|立案数量 0 ~ 200}{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
+          "{roundBox1|}{title|回款金额 > 5w}{roundBox2|}{title|回款金额 > 25w}{roundBox3|}{title|回款金额 > 50w}",
         textStyle: {
           rich: {
             title: {
@@ -705,10 +705,10 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-.img-box{
+.img-box {
   width: 100%;
   height: 684px;
-  img{
+  img {
     width: 100%;
     height: 100%;
   }

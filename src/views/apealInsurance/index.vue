@@ -232,7 +232,8 @@ const exportFile = (value) => {
         }表${+new Date()}.xlsx`
       );
       link.click();
-      URL.revokeobjectURL(link.href);
+      link.remove();
+      URL.revokeObjectURL(link.href);
     })
     .finally(() => {
       loading.close();

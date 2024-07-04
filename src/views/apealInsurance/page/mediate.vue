@@ -82,7 +82,7 @@
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="待上传调解材料" name="待上传调解材料"></el-tab-pane>
-      <el-tab-pane label="调解号" name="调解号"></el-tab-pane>
+      <el-tab-pane label="调解号" name="生成调解号"></el-tab-pane>
       <el-tab-pane label="司法确认材料" name="司法确认材料"></el-tab-pane>
       <el-tab-pane label="司法公示材料" name="司法公示材料"></el-tab-pane>
       <el-tab-pane label="司法确认书" name="司法确认书"></el-tab-pane>

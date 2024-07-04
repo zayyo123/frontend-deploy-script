@@ -180,7 +180,7 @@
                 id="suggestId"
                 placeholder="请输入地址"
               />
-              <div id="container" style="width: 620px; height: 360px"></div>
+              <div class="mt5" id="container" style="width: 620px; height: 360px"></div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -327,7 +327,7 @@ selectDictData().then((res) => {
 const initMap = () => {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  map.centerAndZoom(new BMap.Point(116.404, 39.915), 12); // 初始化地图,设置中心点坐标和地图级别
+  map.centerAndZoom(new BMap.Point(116.404, 39.915), 15); // 初始化地图,设置中心点坐标和地图级别
   //添加地图类型控件
   map.addControl(
     new BMap.MapTypeControl({
@@ -395,7 +395,8 @@ const initMap = () => {
     // 把位置传出
     // emits("addressData", point);
     if (form.value.outsideAddress) {
-      form.value.longitudeAtitudeStart = String(point.lat) + "," + String(point.lng);
+      const pointArr = [point.lng, point.lat];
+      form.value.longitudeAtitudeStart = pointArr.join(",");
     }
   }
 };
