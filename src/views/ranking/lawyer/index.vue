@@ -482,7 +482,7 @@ let mockData = ref([
   },
 ]);
 
-onMounted(() => {
+const createMap = () => {
   let data = mockData.value.map((i) => {
     let cityPosition = getCityPositionByName(i.name).value;
     return {
@@ -701,6 +701,10 @@ onMounted(() => {
       console.log(params, "params");
     });
   });
+};
+
+onMounted(() => {
+  createMap();
 });
 </script>
 

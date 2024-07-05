@@ -297,6 +297,7 @@ getStageCount();
 function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
+  getStageCount();
 }
 
 //重置

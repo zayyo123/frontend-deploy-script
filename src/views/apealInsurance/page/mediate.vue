@@ -270,7 +270,7 @@ const loading = ref(false);
 
 const activeTabArr = ref([
   "待上传调解材料",
-  "调解号",
+  "生成调解号",
   "司法确认材料",
   "司法公示材料",
   "司法确认书",
@@ -325,6 +325,7 @@ function getMoney() {
 function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
+  getStageCount();
 }
 
 //重置

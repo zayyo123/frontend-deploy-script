@@ -92,10 +92,9 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="已缴费" name="已缴费"></el-tab-pane>
-      <el-tab-pane label="已预约开庭" name="已预约开庭"></el-tab-pane>
-      <el-tab-pane label="开庭进行中" name="开庭进行中"></el-tab-pane>
-      <el-tab-pane label="开庭完成" name="开庭完成"></el-tab-pane>
+      <el-tab-pane label="开庭缴费" name="开庭缴费"></el-tab-pane>
+      <el-tab-pane label="预约开庭" name="预约开庭"></el-tab-pane>
+      <el-tab-pane label="正式开庭" name="正式开庭"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -121,7 +120,7 @@
         }}</span>
         <span>缴费金额：</span>
         <span class="text-danger ml10">{{
-          statistics.residualPrincipalTotal.toFixed(2) || 0
+          statistics.costAmtTotal.toFixed(2) || 0
         }}</span>
       </div>
     </el-row>
@@ -229,7 +228,7 @@ const { queryParams } = toRefs(data);
 const statistics = ref({
   number: 0,
   entrustMoneyTotal: 0,
-  residualPrincipalTotal: 0,
+  costAmtTotal: 0,
 });
 
 const backList = ref([]);
@@ -243,7 +242,7 @@ const checkStatus = ref([
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 
-const activeTabArr = ref(["已缴费", "已预约开庭", "开庭进行中", "开庭完成"]);
+const activeTabArr = ref(["开庭缴费", "预约开庭", "正式开庭"]);
 
 const rangFields = ["trialTime"];
 
@@ -301,6 +300,7 @@ function getMoney() {
 function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
+  getStageCount();
 }
 
 //重置
@@ -427,7 +427,7 @@ watch([selectedArr, checkedType], (newval) => {
       statistics.value = {
         number: 0,
         entrustMoneyTotal: 0,
-        residualPrincipalTotal: 0,
+        costAmtTotal: 0,
       };
     }
   });
