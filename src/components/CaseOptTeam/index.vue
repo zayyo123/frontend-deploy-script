@@ -14,12 +14,11 @@
         <el-table :data="tableList" border>
           <el-table-column label="机构名称" prop="teamName" align="center" />
           <el-table-column :label="colLable" align="center" width="150px">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-input v-if="isjointDebt" v-model="row.jointDebNumber" placeholder="请输入共债人数" />
               <el-input v-else-if="type === 1" v-model="row.caseNum" placeholder="请输入案件数量" class="topbut botbut"
                 type="number" />
-              <el-input v-else-if="type === 2" v-model="row.caseNumPercentage" v-inputMoney
-                placeholder="请输入案件数量(%)" />
+              <el-input v-else-if="type === 2" v-model="row.caseNumPercentage" v-inputMoney placeholder="请输入案件数量(%)" />
               <el-input v-else-if="type === 3" v-model="row.caseMoney" v-inputMoney placeholder="请输入案件金额" />
               <el-input v-else-if="type === 4" v-model="row.caseMoneyPercentage" v-inputMoney
                 placeholder="请输入案件金额(%)" />
@@ -27,18 +26,18 @@
           </el-table-column>
 
           <el-table-column label="委案批次号" align="center">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-input v-model="row.entrustingCaseBatchNum" />
             </template>
           </el-table-column>
           <el-table-column label="退案时间" align="center">
-            <template #default="{row}">
+            <template #default="{ row }">
               <el-date-picker v-model="row.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
                 style="width: auto" :disabledDate="disabledDate" />
             </template>
           </el-table-column>
           <el-table-column label="回款目标" align="center" width="200px">
-            <template #default="{row, $index}">
+            <template #default="{ row, $index }">
               <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number" step="0.001"
                 @change="handleTargetBackMoney($event, $index)" v-model="row.targetBackMoney" /><span
                 class="ml10">%</span>
@@ -82,11 +81,22 @@ const defaultProps = {
   label: "label",
 };
 const data = ref([]); //树结构
+const filterData = ref([]);//树结构
 const tableList = ref([]);
 const totalData = ref(0); //分配总量数值
 
 watch(filterText, (val) => {
   proxy.$refs["treeRef"].filter(val);
+  nextTick(() => {
+    if (tableList.value.length == 0) {
+      proxy.$refs["treeRef"].setCheckedKeys([])
+    } else {
+      proxy.$refs["treeRef"].setCheckedKeys([])
+      tableList.value.forEach(item => {
+        proxy.$refs["treeRef"].setChecked(item.id, true)
+      })
+    }
+  })
 });
 
 watch(props, (newval) => {
@@ -168,17 +178,35 @@ getTeamTree().then((res) => {
 });
 
 //机构过滤
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
+const filterNode = (value, treeData) => {
+  filterData.value = []
+  data.value.forEach(i1 => {
+    if (Array.isArray(i1.children) && i1.children.length > 0) {
+      i1.children.forEach(i2 => {
+        if (i2.label.indexOf(value) !== -1) {
+          filterData.value.push(i2)
+        }
+      });
+    }
+  })
+  return !value || treeData.label.indexOf(value) !== -1
+}
 
 //获取选中节点
 function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
+      let obj;
+      // 因为这里第一次进去的这个filterData.value是空的没有赋值只有触发了过滤的api才会去赋值
+      if (filterData.value.length == 0) {
+        obj = JSON.parse(JSON.stringify(node))
+      } else {
+        obj = []
+        obj = filterData.value.find(item => item.id == node.id);
+      }
+      // const obj = filterData.value.find(item => item.id == node.id);
       //选中状态
-      let obj = JSON.parse(JSON.stringify(node));
+      if (!obj) return false
       typeFileds.map((item) => {
         obj[item] = undefined;
       });
