@@ -196,15 +196,10 @@ const filterNode = (value, treeData) => {
 function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
-      let obj;
-      // 因为这里第一次进去的这个filterData.value是空的没有赋值只有触发了过滤的api才会去赋值
-      if (filterData.value.length == 0) {
-        obj = JSON.parse(JSON.stringify(node))
-      } else {
-        obj = []
-        obj = filterData.value.find(item => item.id == node.id);
+      let obj = JSON.parse(JSON.stringify(node));
+      if (filterData.value.length > 0) {
+        obj = filterData.value.find(item => item.id == node.id)
       }
-      // const obj = filterData.value.find(item => item.id == node.id);
       //选中状态
       if (!obj) return false
       typeFileds.map((item) => {
