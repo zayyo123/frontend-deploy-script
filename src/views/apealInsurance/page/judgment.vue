@@ -263,12 +263,15 @@ function getList() {
   loading.value = true;
   queryParams.value.smallStageList = [];
   queryParams.value.caseIds = [];
+  const req = JSON.parse(JSON.stringify(queryParams.value));
   if (activeTab.value == "all") {
     queryParams.value.smallStageList = activeTabArr.value;
+    req.smallStageList = activeTabArr.value.join(",");
   } else {
     queryParams.value.smallStageList.push(activeTab.value);
+    req.smallStageList.push(activeTab.value);
   }
-  getJudgeList(proxy.addFieldsRange(queryParams.value, rangFields))
+  getJudgeList(proxy.addFieldsRange(req, rangFields))
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;
