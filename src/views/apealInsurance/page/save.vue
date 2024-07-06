@@ -325,9 +325,16 @@ function resetQuery() {
 
 // 获取统计金额
 function getMoney() {
-  getFreezeCaseCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  getFreezeCaseCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        actualFreezeAmountTotal: 0,
+      };
+    });
 }
 
 //切换

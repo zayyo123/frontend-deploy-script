@@ -60,4 +60,8 @@ getPayMethodOption().then((res) => {
   background-color: #e6f7ff;
   border-right: 2px solid #1890ff;
 }
+
+.el-popper.is-dark {
+  max-width: 600px;
+}
 </style>

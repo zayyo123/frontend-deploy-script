@@ -245,9 +245,17 @@ function clickAll(value) {
 
 // 获取统计金额
 function getMoney() {
-  getJudgeCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  getJudgeCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        entrustMoneyTotal: 0,
+        residualPrincipalTotal: 0,
+      };
+    });
 }
 
 //获取资产包

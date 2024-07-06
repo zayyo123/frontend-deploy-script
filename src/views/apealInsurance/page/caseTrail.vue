@@ -294,9 +294,17 @@ getStageCount();
 
 // 获取统计金额
 function getMoney() {
-  getLawInfoCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  getLawInfoCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        entrustMoneyTotal: 0,
+        costAmtTotal: 0,
+      };
+    });
 }
 
 //查询

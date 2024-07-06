@@ -1,7 +1,7 @@
 <template>
   <div class="online-filing">
     <el-row :gutter="20">
-      <el-col :span="4" :xs="24">
+      <el-col :span="4" :xs="24" v-loading="teamLoading">
         <div class="head-container tree-height">
           <div class="home-style">
             <el-icon>
@@ -226,6 +226,7 @@ const ids = ref([]);
 const data = reactive({
   queryParams: {
     caseId: undefined,
+    condition: false,
     clientName: undefined,
     accountNumber: undefined,
     payFor: undefined,
@@ -248,29 +249,24 @@ const statistics = ref({
   remainingDueTotal: 0,
 });
 const packageNameList = ref([]);
-const backList = ref([]);
 const loading = ref(false);
+const teamLoading = ref(false);
 
 // 获取排名
-executeRepayment().then((res) => {
-  let optionsArr = res.data;
-  assetsOptions.value = optionsArr.sort((a, b) => {
-    return b.costAmt - a.costAmt;
-  });
-});
-
-//切换资产包
-function changePackageName() {
-  queryParams.value.packageNameList = packageNameList.value?.toString();
-}
-
-//获取资产包
-function getPackList() {
-  getPackName().then((res) => {
-    backList.value = res.data;
-  });
-}
-getPackList();
+const getRepaymentOpt = () => {
+  teamLoading.value = true;
+  executeRepayment()
+    .then((res) => {
+      let optionsArr = res.data;
+      assetsOptions.value = optionsArr.sort((a, b) => {
+        return b.costAmt - a.costAmt;
+      });
+    })
+    .finally(() => {
+      teamLoading.value = false;
+    });
+};
+getRepaymentOpt();
 
 //获取列表数据
 function getList() {
@@ -289,9 +285,22 @@ getList();
 
 // 获取统计金额
 function getMoney() {
-  getRefundRecordCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+    queryParams.value.ids = caseIds.value;
+  } else {
+    delete queryParams.value.ids;
+  }
+  getRefundRecordCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        refundAmountTotal: 0,
+        remainingDueTotal: 0,
+      };
+    });
 }
 
 //查询
@@ -305,6 +314,7 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
     caseId: undefined,
+    condition: false,
     clientName: undefined,
     accountNumber: undefined,
     payFor: undefined,
@@ -312,6 +322,7 @@ function resetQuery() {
     pageSize: 10,
   };
   getList();
+  getRepaymentOpt();
 }
 
 //全选类型

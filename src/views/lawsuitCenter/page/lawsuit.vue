@@ -1,7 +1,7 @@
 <template>
   <div class="online-filing">
     <el-row :gutter="20">
-      <el-col :span="4" :xs="24">
+      <el-col :span="4" :xs="24" v-loading="teamLoading">
         <div class="head-container tree-height">
           <div class="home-style">
             <el-icon>
@@ -162,7 +162,13 @@
             key="accountUnit"
             align="center"
           />
-          <el-table-column label="备注" prop="remark" key="remark" align="center" />
+          <el-table-column
+            label="备注"
+            prop="remark"
+            key="remark"
+            align="center"
+            show-overflow-tooltip
+          />
         </el-table>
         <pagination
           v-show="total > 0"
@@ -233,29 +239,24 @@ const statistics = ref({
   costAmtTotal: 0,
 });
 const packageNameList = ref([]);
-const backList = ref([]);
 const loading = ref(false);
+const teamLoading = ref(false);
 
 // 获取排名
-teamCosts().then((res) => {
-  let optionsArr = res.data;
-  assetsOptions.value = optionsArr.sort((a, b) => {
-    return b.costAmt - a.costAmt;
-  });
-});
-
-//切换资产包
-function changePackageName() {
-  queryParams.value.packageNameList = packageNameList.value?.toString();
-}
-
-//获取资产包
-function getPackList() {
-  getPackName().then((res) => {
-    backList.value = res.data;
-  });
-}
-getPackList();
+const getTeamCosts = () => {
+  teamLoading.value = true;
+  teamCosts()
+    .then((res) => {
+      let optionsArr = res.data;
+      assetsOptions.value = optionsArr.sort((a, b) => {
+        return b.costAmt - a.costAmt;
+      });
+    })
+    .finally(() => {
+      teamLoading.value = false;
+    });
+};
+getTeamCosts();
 
 //获取列表数据
 function getList() {
@@ -274,9 +275,21 @@ getList();
 
 // 获取统计金额
 function getMoney() {
-  getTeamCostsCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+    queryParams.value.ids = caseIds.value;
+  } else {
+    delete queryParams.value.ids;
+  }
+  getTeamCostsCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        costAmtTotal: 0,
+      };
+    });
 }
 
 //查询
@@ -298,6 +311,7 @@ function resetQuery() {
     teamId: undefined,
   };
   getList();
+  getTeamCosts();
 }
 
 //全选类型

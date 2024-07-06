@@ -177,14 +177,14 @@
       <el-table-column label="标的额" align="center" prop="remainingDue" :width="160" />
       <el-table-column label="是否诉保" align="center">
         <template #default="{ row }">
-          <span>{{ ["为保全", "已保全"][row.isFreeze] }}</span>
+          <span>{{ ["否", "是"][row.isFreeze] }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="跟进人员" align="center" prop="updateBy" />
+      <el-table-column label="跟进人员" align="center" prop="follower" />
       <el-table-column
         label="最近一次跟进时间"
         align="center"
-        prop="updateTime"
+        prop="followUpTime"
         :width="180"
       />
     </el-table>
@@ -263,9 +263,17 @@ const activeTabArr = ref(["未提交立案", "审核中", "立案不通过", "�
 
 // 获取统计金额
 function getMoney() {
-  getFilingCaseCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  getFilingCaseCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        entrustMoneyTotal: 0,
+        residualPrincipalTotal: 0,
+      };
+    });
 }
 
 //获取资产包

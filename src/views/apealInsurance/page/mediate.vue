@@ -319,9 +319,17 @@ getStageCount();
 
 // 获取统计金额
 function getMoney() {
-  getPhoneMediationCount(queryParams.value).then((res) => {
-    statistics.value = res.data;
-  });
+  getPhoneMediationCount(queryParams.value)
+    .then((res) => {
+      statistics.value = res.data;
+    })
+    .catch(() => {
+      statistics.value = {
+        number: 0,
+        entrustMoneyTotal: 0,
+        residualPrincipalTotal: 0,
+      };
+    });
 }
 
 //查询
