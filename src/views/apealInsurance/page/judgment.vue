@@ -18,7 +18,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="原告" prop="clientName">
+      <el-form-item label="被告" prop="clientName">
         <el-input
           v-model="queryParams.clientName"
           placeholder="请输入姓名"
@@ -277,7 +277,7 @@ function getList() {
     req.smallStageList = activeTabArr.value.join(",");
   } else {
     queryParams.value.smallStageList.push(activeTab.value);
-    req.smallStageList.push(activeTab.value);
+    req.smallStageList = activeTab.value;
   }
   getJudgeList(proxy.addFieldsRange(req, rangFields))
     .then((res) => {

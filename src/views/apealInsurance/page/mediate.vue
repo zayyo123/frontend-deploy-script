@@ -295,7 +295,7 @@ function getList() {
     req.smallStageList = activeTabArr.value.join(",");
   } else {
     queryParams.value.smallStageList.push(activeTab.value);
-    req.smallStageList.push(activeTab.value);
+    req.smallStageList = activeTab.value;
   }
   getPhoneMediationList(req)
     .then((res) => {

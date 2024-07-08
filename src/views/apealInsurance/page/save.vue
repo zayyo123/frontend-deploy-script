@@ -85,8 +85,8 @@
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="材料提交" name="材料提交"></el-tab-pane>
       <el-tab-pane label="待缴纳保证金" name="待缴纳保证金"></el-tab-pane>
-      <el-tab-pane label="已缴纳保证金" name="已缴纳保证金"></el-tab-pane>
-      <el-tab-pane label="已完成财产保全" name="已完成财产保全"></el-tab-pane>
+      <el-tab-pane label="已缴纳保证金" name="已缴纳保证金，待上传回执单"></el-tab-pane>
+      <el-tab-pane label="已完成财产保全" name="已财产保全"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -247,7 +247,7 @@ const checkStatus = ref([
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 
-const activeTabArr = ref(["材料提交", "待缴纳保证金", "已缴纳保证金", "已完成财产保全"]);
+const activeTabArr = ref(["材料提交", "待缴纳保证金", "已缴纳保证金，待上传回执单", "已财产保全"]);
 
 const rangFields = ["startDate"];
 
@@ -275,7 +275,7 @@ function getList() {
     req.smallStageList = activeTabArr.value.join(",");
   } else {
     queryParams.value.smallStageList.push(activeTab.value);
-    req.smallStageList.push(activeTab.value);
+    req.smallStageList = activeTab.value;
   }
   getFreezeCaseList(proxy.addFieldsRange(req, rangFields))
     .then((res) => {

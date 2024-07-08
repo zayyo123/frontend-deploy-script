@@ -58,7 +58,9 @@
           v-model="form.must"
           :active-value="0"
           :inactive-value="1"
-          :disabled="['选择日期', '上传文件', '选择时间'].includes(form.fieldType)"
+          :disabled="
+            ['选择日期', '上传文件', '选择时间', '填写项'].includes(form.fieldType)
+          "
           active-text="开"
           inactive-text="关"
         ></el-switch>

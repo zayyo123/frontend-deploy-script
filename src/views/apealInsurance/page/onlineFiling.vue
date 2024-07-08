@@ -88,7 +88,7 @@
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="未提交立案" name="未提交立案"></el-tab-pane>
-      <el-tab-pane label="审核中" name="审核中"></el-tab-pane>
+      <el-tab-pane label="审核中" name="审核中案件"></el-tab-pane>
       <el-tab-pane label="立案不通过" name="立案不通过"></el-tab-pane>
       <el-tab-pane label="接受调解" name="接受调解"></el-tab-pane>
       <el-tab-pane label="立案通过" name="立案通过"></el-tab-pane>
@@ -259,7 +259,7 @@ const packageName = ref([]);
 const backList = ref([]);
 const loading = ref(false);
 
-const activeTabArr = ref(["未提交立案", "审核中", "立案不通过", "接受调解", "立案通过"]);
+const activeTabArr = ref(["未提交立案", "审核中案件", "立案不通过", "接受调解", "立案通过"]);
 
 // 获取统计金额
 function getMoney() {
@@ -295,7 +295,7 @@ function getList() {
     req.smallStageList = activeTabArr.value.join(",");
   } else {
     queryParams.value.smallStageList.push(activeTab.value);
-    req.smallStageList.push(activeTab.value);
+    req.smallStageList = activeTab.value;
   }
   getFilingCaseList(req)
     .then((res) => {
