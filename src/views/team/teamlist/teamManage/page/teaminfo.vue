@@ -541,7 +541,6 @@ const initMap = () => {
     if (form.value.outsideAddress) {
       const pointArr = [point.lng, point.lat];
       form.value.longitudeAtitudeStart = pointArr.join(",");
-      console.log(form.value.longitudeAtitudeStart, "form.value.longitudeAtitudeStart");
     }
   }
 };

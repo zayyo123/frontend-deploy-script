@@ -1,8 +1,8 @@
 <template>
   <div>
-    <div class="addcharge-button mb20">
+    <!-- <div class="addcharge-button mb20">
       <el-button type="primary" @click="editCharge()">新增收费</el-button>
-    </div>
+    </div> -->
     <el-table :data="dataList" v-loading="loading">
       <el-table-column
         label="记录时间"

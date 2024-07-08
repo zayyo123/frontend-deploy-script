@@ -219,6 +219,7 @@ const data = reactive({
   queryParams: {
     allQuery: false,
     caseId: undefined,
+    ids: undefined,
     clientName: undefined,
     court: undefined,
     startDate: [],
@@ -268,7 +269,7 @@ getPackList();
 function getList() {
   loading.value = true;
   queryParams.value.smallStageList = [];
-  queryParams.value.caseIds = [];
+  queryParams.value.ids = [];
   const req = JSON.parse(JSON.stringify(queryParams.value));
   if (activeTab.value == "all") {
     queryParams.value.smallStageList = activeTabArr.value;
@@ -309,6 +310,7 @@ function resetQuery() {
   queryParams.value = {
     allQuery: false,
     caseId: undefined,
+    ids: undefined,
     clientName: undefined,
     court: undefined,
     startDate: [],
@@ -376,10 +378,10 @@ function checkedTypeChange(val) {
 
 //选择列表
 function handleSelectionChange(selection) {
-  caseIds.value = selection.map((item) => item.caseId);
+  caseIds.value = selection.map((item) => item.id);
   selectedArr.value = selection;
   single.value = !(selection.length > 0);
-  queryParams.value.caseIds = caseIds.value;
+  queryParams.value.ids = caseIds.value;
 
   if (selectedArr.value.length) {
     //选择了案件时
@@ -407,7 +409,7 @@ function checkSelectable() {
 }
 
 const exportFile = () => {
-  queryParams.value.caseIds = queryParams.value.allQuery ? undefined : caseIds.value;
+  queryParams.value.ids = queryParams.value.allQuery ? undefined : caseIds.value;
   emit("downFile", proxy.addFieldsRange(queryParams.value, rangFields));
 };
 
@@ -427,9 +429,9 @@ watch([selectedArr, checkedType], (newval) => {
     let select = newval[0];
     let type = newval[1][0];
     if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
-      queryParams.value.caseIds = caseIds.value;
+      queryParams.value.ids = caseIds.value;
     } else {
-      delete queryParams.value.caseIds;
+      delete queryParams.value.ids;
     }
     if (type === "本页选中") {
       getMoney();
