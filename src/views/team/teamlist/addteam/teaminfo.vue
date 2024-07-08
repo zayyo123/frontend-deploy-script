@@ -323,6 +323,7 @@ let files = inject("files");
 //团队类别下拉
 selectDictData().then((res) => {
   categoryOptions.value = res.data;
+  console.log("func");
 });
 
 const initMap = () => {
@@ -489,12 +490,11 @@ function saveTeamInfo() {
 
 //
 watch(
-  () => form.value.teamLevelType,
+  () => form.value,
   (teamValue) => {
-    console.log(teamValue, "teamValue");
-    if (teamValue) {
+    if (teamValue.teamLevelType) {
       const lawyerArr = categoryOptions.value.filter(
-        (item) => item.teamType == teamValue
+        (item) => item.teamType == teamValue.teamLevelType
       );
       lawyerArr.forEach((item) => {
         lawyerOptions.value = item.categoryList;

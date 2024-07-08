@@ -185,13 +185,14 @@
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
         <el-select
-          v-model="queryParams.entrustingBatchNums"
+          v-model="entrustingList"
           multiple
           collapse-tags
           collapse-tags-tooltip
           placeholder="请输入或选择委案批次号"
           clearable
           filterable
+          @change="changeEntrusting"
           :reserve-keyword="false"
           style="width: 320px"
         >
@@ -950,6 +951,7 @@ const teamOptions = ref([]);
 const tags = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
+const entrustingList = ref([]);
 const batchOption = ref([]);
 
 const showSearch = ref(false);
@@ -1025,9 +1027,6 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  form.entrustingBatchNums = form.entrustingBatchNums
-    ? String(form.entrustingBatchNums)
-    : "";
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1073,6 +1072,11 @@ getPackList();
 //切换资产包
 function changePackageName() {
   queryParams.value.packageNameList = packageNameList.value?.toString();
+}
+
+// 处理委案批次号
+function changeEntrusting() {
+  queryParams.value.entrustingBatchNums = entrustingList.value?.join(",");
 }
 
 //获取批次号
@@ -1198,6 +1202,7 @@ function resetQuery() {
   selectedArr.value = [];
   packageNameList.value = [];
   lawyerOptions.value = [];
+  entrustingList.value = [];
   getList();
 }
 

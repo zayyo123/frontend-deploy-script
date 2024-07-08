@@ -21,7 +21,7 @@
         <div class="text-left" style="line-height: 32px">
           已选公司（{{ tableList.length }}）
         </div>
-        <el-table :data="tableList" border style="max-height:280px;overflow:auto">
+        <el-table :data="tableList" border style="max-height: 280px; overflow: auto">
           <el-table-column label="机构名称" prop="teamName" align="center" />
           <el-table-column :label="colLable" align="center" width="150px">
             <template #default="scope">
@@ -47,8 +47,10 @@
           </el-table-column> -->
           <el-table-column label="接案周期" align="center">
             <template #default="scope">
-                <span v-if="scope.row.cycle && scope.row.cycleUnit">{{scope.row.cycle}}{{scope.row.cycleUnit}}</span>
-                <span v-else>--</span>
+              <span v-if="scope.row.cycle && scope.row.cycleUnit"
+                >{{ scope.row.cycle }}{{ scope.row.cycleUnit }}</span
+              >
+              <span v-else>--</span>
             </template>
           </el-table-column>
         </el-table>
@@ -61,15 +63,13 @@
 import { getTeamTree } from "@/api/team/team";
 import { getTeamAcceptRule } from "@/api/workExamine/parameter";
 const { proxy } = getCurrentInstance();
-const typeFileds = [
-  "casePercentage",
-];
+const typeFileds = ["casePercentage"];
 const editType = ref(0);
 const props = defineProps({
   type: {
     required: true,
     type: Number,
-  }
+  },
 });
 
 const filterText = ref("");
@@ -81,6 +81,8 @@ const data = ref([]); //树结构
 const tableList = ref([]);
 const totalData = ref(0); //分配总量数值
 
+const filterData = ref([]);
+
 watch(filterText, (val) => {
   proxy.$refs["treeRef"].filter(val);
 });
@@ -91,14 +93,18 @@ watch(props.type, (newval) => {
   autoWrite(newval);
 });
 
-watch(()=>tableList.value.length,()=>{
-  if(editType.value == 0){
-    totalData.value = 100;
-    autoWrite(props.type);
-  }else{
-    editType.value = 0
-  }
-},{deep:false})
+watch(
+  () => tableList.value.length,
+  () => {
+    if (editType.value == 0) {
+      totalData.value = 100;
+      autoWrite(props.type);
+    } else {
+      editType.value = 0;
+    }
+  },
+  { deep: false }
+);
 
 //自动分配数量
 function autoWrite(newval) {
@@ -107,25 +113,26 @@ function autoWrite(newval) {
     let average = Math.trunc(totalData.value / amount);
     let leftover = totalData.value % amount;
     tableList.value.forEach((item, index) => {
-        item.casePercentage = undefined
-        item['casePercentage'] = 0;
-        item['casePercentage'] += average;
-        if (leftover >= 1) {
-          item['casePercentage']++;
-          leftover--;
-        }
+      item.casePercentage = undefined;
+      item["casePercentage"] = 0;
+      item["casePercentage"] += average;
+      if (leftover >= 1) {
+        item["casePercentage"]++;
+        leftover--;
+      }
     });
-    console.log(tableList.value)
+    console.log(tableList.value);
   }
 }
 
 //表格label
 const colLable = computed(() => {
-  let title = props.type == 1
-    ? "户数百分比(%)"
-    : props.type == 2
-    ? "金额百分比(%)"
-    : "数量百分比(%)";
+  let title =
+    props.type == 1
+      ? "户数百分比(%)"
+      : props.type == 2
+      ? "金额百分比(%)"
+      : "数量百分比(%)";
   // if (!props.isjointDebt) {
   //   tableList.value.map((item) => {
   //     typeFileds.map((list, index) => {
@@ -140,10 +147,41 @@ getTeamTree().then((res) => {
   data.value = res.data;
 });
 
+watch(
+  filterText,
+  (val) => {
+    filterData.value = [];
+    filterDataFun(data.value, filterText.value);
+    proxy.$refs["treeRef"].filter(val);
+    nextTick(() => {
+      if (tableList.value.length == 0) {
+        proxy.$refs["treeRef"].setCheckedKeys([]);
+      } else {
+        proxy.$refs["treeRef"].setCheckedKeys([]);
+        tableList.value.forEach((item) => {
+          proxy.$refs["treeRef"].setChecked(item.id, true);
+        });
+      }
+    });
+  },
+  { deep: true }
+);
+
+// 获取员工数据
+function filterDataFun(data, value) {
+  data.forEach((i1) => {
+    if (i1.id.indexOf("Dept:") == -1 && i1.label.indexOf(value) !== -1) {
+      filterData.value.push(i1);
+    }
+    if (Array.isArray(i1.children) && i1.children.length > 0) {
+      filterDataFun(i1.children, value);
+    }
+  });
+}
+
 //机构过滤
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
+const filterNode = (value, treeData) => {
+  return !value || treeData.label.indexOf(value) !== -1;
 };
 
 //获取选中节点
@@ -151,7 +189,12 @@ function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
       //选中状态
-      let obj = JSON.parse(JSON.stringify(node));
+      let obj;
+      obj =
+        filterData.value.length == 0
+          ? JSON.parse(JSON.stringify(node))
+          : filterData.value.find((item) => item.id == node.id);
+      if (!obj) return false;
       typeFileds.map((item) => {
         obj[item] = undefined;
       });
@@ -160,16 +203,18 @@ function getChecked(node, ischecked) {
       obj.id = node.id.split(":")[1];
       obj.teamId = node.id.split(":")[1];
       let req = {
-        teamId:node.id.split(":")[1]
-      }
-      if(!tableList.value.some((item,index) => item.teamId == node.id.split(":")[1])){
-        getTeamAcceptRule(req).then((res) =>{
-          obj.cycleUnit = res.data?.cycleUnit;
-          obj.cycle = res.data?.cycle;
-          tableList.value.push(obj);
-        }).catch((error) =>{
-          tableList.value.push(obj);
-        })
+        teamId: node.id.split(":")[1],
+      };
+      if (!tableList.value.some((item, index) => item.teamId == node.id.split(":")[1])) {
+        getTeamAcceptRule(req)
+          .then((res) => {
+            obj.cycleUnit = res.data?.cycleUnit;
+            obj.cycle = res.data?.cycle;
+            tableList.value.push(obj);
+          })
+          .catch((error) => {
+            tableList.value.push(obj);
+          });
       }
       //查询接案周期
     } else {
@@ -199,14 +244,14 @@ function getChecked(node, ischecked) {
 // }
 
 //选择节点
-function checkedNode(decisionNodeTeams){
-  console.log(decisionNodeTeams)
-   if(decisionNodeTeams?.length > 0){
-    let checkedList = decisionNodeTeams.map(item => `temd:${item.teamId}`);
-    proxy.$refs['treeRef'].setCheckedKeys(checkedList,true);
-    totalData.value = 100
+function checkedNode(decisionNodeTeams) {
+  console.log(decisionNodeTeams);
+  if (decisionNodeTeams?.length > 0) {
+    let checkedList = decisionNodeTeams.map((item) => `temd:${item.teamId}`);
+    proxy.$refs["treeRef"].setCheckedKeys(checkedList, true);
+    totalData.value = 100;
     editType.value = 1;
-    tableList.value = decisionNodeTeams
+    tableList.value = decisionNodeTeams;
   }
 }
 
@@ -228,14 +273,12 @@ function validate() {
           reslove(false);
           throw new Error("请填写大于0的整数！");
         }
-        console.log(item)
+        console.log(item);
         if (!item[key]) {
           proxy.$modal.msgWarning("请将表格数据填写完整！");
           reslove(false);
           throw new Error("请将表格数据填写完整！");
-        }  else if (
-          key == "casePercentage"
-        ) {
+        } else if (key == "casePercentage") {
           num += item[key] * 1;
         }
         // if (!item.targetBackMoney) {
@@ -256,8 +299,8 @@ function validate() {
         //     throw new Error("回款目标请输⼊正确的格式，只能保留两位小数");
         //   }
         // }
-        item.teamId = item.id?.toString().indexOf(":") > -1? item.id?.split(":")[1] : item.teamId;
-        
+        item.teamId =
+          item.id?.toString().indexOf(":") > -1 ? item.id?.split(":")[1] : item.teamId;
       });
     } catch (error) {
       if (error.message) {
@@ -265,7 +308,7 @@ function validate() {
       }
     }
     if (num > totalData.value) {
-        proxy.$modal.msgWarning("可分配案件案件不够了～");
+      proxy.$modal.msgWarning("可分配案件案件不够了～");
       reslove(false);
     } else {
       reslove(true);
@@ -284,7 +327,7 @@ async function exposeData() {
 
 defineExpose({
   exposeData,
-  checkedNode
+  checkedNode,
 });
 </script>
 
