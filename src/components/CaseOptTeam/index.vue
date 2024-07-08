@@ -86,6 +86,8 @@ const tableList = ref([]);
 const totalData = ref(0); //分配总量数值
 
 watch(filterText, (val) => {
+  filterData.value = []
+  filterDataFun(data.value, filterText.value)
   proxy.$refs["treeRef"].filter(val);
   nextTick(() => {
     if (tableList.value.length == 0) {
@@ -179,19 +181,20 @@ getTeamTree().then((res) => {
 
 //机构过滤
 const filterNode = (value, treeData) => {
-  filterData.value = []
-  data.value.forEach(i1 => {
-    if (Array.isArray(i1.children) && i1.children.length > 0) {
-      i1.children.forEach(i2 => {
-        if (i2.label.indexOf(value) !== -1) {
-          filterData.value.push(i2)
-        }
-      });
-    }
-  })
   return !value || treeData.label.indexOf(value) !== -1
 }
 
+// 获取员工数据
+function filterDataFun(data, value) {
+  data.forEach(i1 => {
+    if (i1.id.indexOf('Dept:') == -1 && i1.name.indexOf(value) !== -1) {
+      filterData.value.push(i1)
+    }
+    if (Array.isArray(i1.children) && i1.children.length > 0) {
+      filterDataFun(i1.children, value)
+    }
+  })
+}
 //获取选中节点
 function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {

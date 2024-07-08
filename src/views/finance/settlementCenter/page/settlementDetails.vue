@@ -463,7 +463,7 @@ function statesFor(states) {
 
 //返回
 function toBack() {
-  const obj = { path: "/settlementCenter/settlementCenter" };
+  const obj = { path : route.query.path };
   proxy.$tab.closeOpenPage(obj);
 }
 </script>
