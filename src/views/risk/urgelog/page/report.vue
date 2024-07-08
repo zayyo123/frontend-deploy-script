@@ -1,6 +1,12 @@
 <template>
   <div style="height: calc(100vh - 203px); overflow: auto; padding-bottom: 20px">
-    <el-form class="form-content" :model="queryParams" ref="queryRef" :inline="true" label-width="68px">
+    <el-form
+      class="form-content"
+      :model="queryParams"
+      ref="queryRef"
+      :inline="true"
+      label-width="68px"
+    >
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select
           v-model="queryParams.outsourcingTeamId"
@@ -51,17 +57,19 @@
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+        >搜索</el-button
+      >
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <!-- 每日联系情况 -->
-    <dailyInfoVue class="mb20" :queryParams="query" />
+    <dailyInfoVue class="mb20" :queryParams="{ ...query, teamLevelType: '催收类' }" />
 
     <!-- 催收状态分布--委外机构 -->
-    <urgeStateTeam class="mb20" :queryParams="query" />
+    <urgeStateTeam class="mb20" :queryParams="{ ...query, teamLevelType: '催收类' }" />
 
     <!-- 催收状态分布-联络结果 -->
-    <urgeStateResult :queryParams="query" />
+    <urgeStateResult :queryParams="{ ...query, teamLevelType: '催收类' }" />
   </div>
 </template>
 
@@ -81,6 +89,7 @@ const queryParams = ref({
   outsourcingTeamId: undefined,
   time: [],
   urgeState: undefined,
+  teamLevelType: "催收类",
 });
 const query = ref({});
 const rangFileds = ["time"];
@@ -123,6 +132,7 @@ function resetQuery() {
     outsourcingTeamId: undefined,
     time: [],
     urgeState: undefined,
+    teamLevelType: "催收类",
   };
   query.value = proxy.addFieldsRange(queryParams.value, rangFileds);
 }

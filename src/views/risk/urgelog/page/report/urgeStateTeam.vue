@@ -188,7 +188,7 @@ watch(
 );
 
 onMounted(() => {
-  getUrgeStateDistribution({});
+  getUrgeStateDistribution(props.queryParams);
 });
 
 //初始化echarts

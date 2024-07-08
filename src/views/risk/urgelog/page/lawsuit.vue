@@ -63,10 +63,10 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <!-- 每日联系情况 -->
-    <dailyInfoVue class="mb20" :queryParams="query" />
+    <dailyInfoVue class="mb20" :queryParams="{ ...query, teamLevelType: '调诉类' }" />
 
     <!-- 催收状态分布--委外机构 -->
-    <urgeStateTeam class="mb20" :queryParams="query" />
+    <urgeStateTeam class="mb20" :queryParams="{ ...query, teamLevelType: '调诉类' }" />
   </div>
 </template>
 
@@ -85,6 +85,7 @@ const queryParams = ref({
   outsourcingTeamId: undefined,
   time: [],
   urgeState: undefined,
+  teamLevelType: "调诉类",
 });
 const query = ref({});
 const rangFileds = ["time"];
@@ -127,6 +128,7 @@ function resetQuery() {
     outsourcingTeamId: undefined,
     time: [],
     urgeState: undefined,
+    teamLevelType: "调诉类",
   };
   query.value = proxy.addFieldsRange(queryParams.value, rangFileds);
 }

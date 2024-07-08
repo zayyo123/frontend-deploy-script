@@ -22,7 +22,7 @@
       </el-form-item>
       <el-form-item class="mar0" label="备注" prop="remark">
         <el-input
-          v-model="form.remark"
+          v-model.trim="form.remark"
           :rows="4"
           type="textarea"
           placeholder="请选择备注"
@@ -75,15 +75,6 @@ const data = reactive({
   },
   rules: {
     fieldName: [{ required: true, message: "请选择字段", trigger: "change" }],
-    remark: [
-      {
-        required: true,
-        pattern: /^\S*$/,
-        message: "请不要输入空格",
-        trigger: "blur",
-      },
-      { required: true, message: "请选择备注", trigger: "blur" },
-    ],
     sortNum: [{ required: true, message: "请输入排序", trigger: "blur" }],
     status: [{ required: true, message: "请选择状态", trigger: "change" }],
   },

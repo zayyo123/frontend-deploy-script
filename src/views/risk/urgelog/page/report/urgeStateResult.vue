@@ -258,7 +258,7 @@ function ecResultTwoInit() {
 }
 
 onMounted(() => {
-  geturgeStateDistributionContact({});
+  geturgeStateDistributionContact(props.queryParams);
 });
 
 //催收状态分布--联络结果

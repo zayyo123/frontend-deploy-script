@@ -30,7 +30,7 @@ watch(
 );
 
 onMounted(() => {
-  getDailyContactInfo({});
+  getDailyContactInfo(props.queryParams);
 });
 
 //每日练习情况

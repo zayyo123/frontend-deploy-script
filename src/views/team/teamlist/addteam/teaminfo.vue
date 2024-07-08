@@ -321,12 +321,24 @@ const teamTypeList = ref([]);
 let files = inject("files");
 
 //团队类别下拉
-selectDictData().then((res) => {
-  categoryOptions.value = res.data;
-  console.log("func");
-});
+const getselectDictData = () => {
+  selectDictData()
+    .then((res) => {
+      categoryOptions.value = res.data;
+    })
+    .finally(() => {
+      const filterData = categoryOptions.value;
+      const lawyerArr = filterData.filter(
+        (item) => item.teamType == form.value.teamLevelType
+      );
+      lawyerArr.forEach((item) => {
+        lawyerOptions.value = item.categoryList;
+      });
+    });
+};
+getselectDictData();
 
-const initMap = () => {
+function initMap() {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
   map.centerAndZoom(new BMap.Point(116.404, 39.915), 15); // 初始化地图,设置中心点坐标和地图级别
@@ -401,10 +413,12 @@ const initMap = () => {
       form.value.longitudeAtitudeStart = pointArr.join(",");
     }
   }
-};
+}
 
 onMounted(() => {
-  initMap();
+  nextTick(() => {
+    initMap();
+  });
 });
 
 //上传文件
@@ -490,12 +504,11 @@ function saveTeamInfo() {
 
 //
 watch(
-  () => form.value,
+  () => form.value.teamLevelType,
   (teamValue) => {
-    if (teamValue.teamLevelType) {
-      const lawyerArr = categoryOptions.value.filter(
-        (item) => item.teamType == teamValue.teamLevelType
-      );
+    if (teamValue) {
+      const filterData = categoryOptions.value;
+      const lawyerArr = filterData.filter((item) => item.teamType == teamValue);
       lawyerArr.forEach((item) => {
         lawyerOptions.value = item.categoryList;
       });
