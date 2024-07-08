@@ -69,7 +69,13 @@
           <span>{{ ["启用", "禁用"][row.status] }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="备注" prop="remark" key="remark" align="center" />
+      <el-table-column
+        label="备注"
+        prop="remark"
+        key="remark"
+        align="center"
+        show-overflow-tooltip
+      />
       <el-table-column
         label="修改时间"
         prop="updateTime"
@@ -225,5 +231,11 @@ const changAddSignature = (value, tableRow) => {
 .search-box {
   width: 100%;
   text-align: center;
+}
+</style>
+
+<style>
+.el-popper.is-dark {
+  max-width: 600px;
 }
 </style>

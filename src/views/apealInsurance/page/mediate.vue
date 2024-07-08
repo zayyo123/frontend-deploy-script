@@ -85,7 +85,7 @@
       <el-tab-pane label="调解号" name="生成调解号"></el-tab-pane>
       <el-tab-pane label="司法确认材料" name="司法确认材料"></el-tab-pane>
       <el-tab-pane label="司法公示材料" name="司法公示材料"></el-tab-pane>
-      <el-tab-pane label="司法确认书" name="司法确认书"></el-tab-pane>
+      <el-tab-pane label="司法确认书" name="下发司法确认书"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -273,7 +273,7 @@ const activeTabArr = ref([
   "生成调解号",
   "司法确认材料",
   "司法公示材料",
-  "司法确认书",
+  "下发司法确认书",
 ]);
 
 //获取资产包

@@ -86,7 +86,7 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="诉讼执行" name="诉讼执行"></el-tab-pane>
+      <el-tab-pane label="执行立案" name="执行立案"></el-tab-pane>
       <el-tab-pane label="判决审理" name="判决审理"></el-tab-pane>
       <el-tab-pane label="执行完成" name="执行完成"></el-tab-pane>
       <el-tab-pane label="执行撤案" name="执行撤案"></el-tab-pane>
@@ -265,7 +265,7 @@ const checkStatus = ref([
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 
-const activeTabArr = ref(["诉讼执行", "判决审理", "执行完成", "执行撤案", "终本案件"]);
+const activeTabArr = ref(["执行立案", "判决审理", "执行完成", "执行撤案", "终本案件"]);
 
 function clickAll(value) {
   queryParams.value.teamId = value;

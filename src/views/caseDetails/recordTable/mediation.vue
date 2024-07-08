@@ -8,11 +8,7 @@
           <div></div>
         </template>
       </el-table-column>
-      <el-table-column
-        prop="outsourcingTeamName"
-        key="outsourcingTeamName"
-        label="机构"
-      />
+      <el-table-column prop="createName" key="createName" label="机构" />
       <el-table-column prop="createBy" key="createBy" label="操作人员" />
     </el-table>
   </div>

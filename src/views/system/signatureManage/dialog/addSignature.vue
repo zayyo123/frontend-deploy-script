@@ -2,11 +2,11 @@
   <el-dialog
     :title="['添加签章', '修改签章'][apiType]"
     v-model="open"
-    width="800px"
+    width="750px"
     :before-close="cancel"
     append-to-body
   >
-    <el-form :model="queryParams" :rules="rules" ref="queryRef" label-width="130px">
+    <el-form :model="queryParams" :rules="rules" ref="queryRef" label-width="110px">
       <el-form-item label="签章名称" prop="signName">
         <el-input
           v-model="queryParams.signName"
@@ -68,7 +68,7 @@
           type="textarea"
           maxlength="300"
           show-word-limit
-          rows="4"
+          rows="3"
           placeholder="请输入备注"
         />
       </el-form-item>
@@ -110,7 +110,7 @@
 </template>
 
 <script setup>
-import { getTeamTree } from "@/api/team/team";
+import { getAppealTeam } from "@/api/team/team";
 import { addSignList, editSignList } from "@/api/system/signatureManage";
 import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
@@ -154,7 +154,7 @@ const teamIdsList = ref([]);
 
 const { queryParams, rules } = toRefs(data);
 
-getTeamTree().then((res) => {
+getAppealTeam().then((res) => {
   teamOptions.value = res.data;
 });
 

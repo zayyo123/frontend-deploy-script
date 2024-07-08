@@ -10,7 +10,7 @@
         <el-radio-button label="5">通话记录</el-radio-button>
         <el-radio-button label="6">协催记录</el-radio-button>
         <el-radio-button label="7">减免记录</el-radio-button>
-        <el-radio-button label="8">诉讼记录</el-radio-button>
+        <el-radio-button label="8" v-if="false">诉讼记录</el-radio-button>
         <el-radio-button label="9">便签记录</el-radio-button>
         <el-radio-button label="10">投诉记录</el-radio-button>
         <el-radio-button label="11">外访记录</el-radio-button>

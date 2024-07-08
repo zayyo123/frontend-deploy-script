@@ -12,7 +12,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="一级分类" prop="teamLevelType">
-              <el-radio-group v-model="form.teamLevelType" @change="changeCategory">
+              <el-radio-group v-model="form.teamLevelType">
                 <el-radio
                   v-for="item in categoryOptions"
                   :key="item.teamType"
@@ -283,6 +283,7 @@ const data = reactive({
     teamType: undefined,
     outsideAddress: "",
     longitudeAtitudeStart: "",
+    teamLevelType: "催收类",
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
@@ -486,17 +487,24 @@ function saveTeamInfo() {
   });
 }
 
-// 处理机构
-const changeCategory = (value) => {
-  if (value) {
-    const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
-    lawyerArr.forEach((item) => {
-      lawyerOptions.value = item.categoryList;
-    });
-  } else {
-    lawyerOptions.value = [];
-  }
-};
+//
+watch(
+  () => form.value.teamLevelType,
+  (teamValue) => {
+    console.log(teamValue, "teamValue");
+    if (teamValue) {
+      const lawyerArr = categoryOptions.value.filter(
+        (item) => item.teamType == teamValue
+      );
+      lawyerArr.forEach((item) => {
+        lawyerOptions.value = item.categoryList;
+      });
+    } else {
+      lawyerOptions.value = [];
+    }
+  },
+  { deep: true }
+);
 
 defineExpose({
   //暴露组件方法

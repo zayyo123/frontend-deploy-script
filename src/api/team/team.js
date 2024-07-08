@@ -16,6 +16,14 @@ export function getTeamTree() {
   })
 }
 
+// 获取签章下拉
+export function getAppealTeam() {
+  return request({
+    url: '/caseManage/team/getAppealTeamTree',
+    method: 'get'
+  })
+}
+
 //机构类别
 export function selectDictData() {
   return request({
