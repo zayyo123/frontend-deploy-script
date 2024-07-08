@@ -283,7 +283,7 @@ const data = reactive({
     teamType: undefined,
     outsideAddress: "",
     longitudeAtitudeStart: "",
-    teamLevelType: "催收类",
+    teamLevelType: "调诉类",
   },
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
@@ -327,11 +327,10 @@ const getselectDictData = () => {
       categoryOptions.value = res.data;
     })
     .finally(() => {
-      const filterData = categoryOptions.value;
-      const lawyerArr = filterData.filter(
+      categoryOptions.value = categoryOptions.value.filter(
         (item) => item.teamType == form.value.teamLevelType
       );
-      lawyerArr.forEach((item) => {
+      categoryOptions.value.forEach((item) => {
         lawyerOptions.value = item.categoryList;
       });
     });
@@ -341,7 +340,7 @@ getselectDictData();
 function initMap() {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  map.centerAndZoom(new BMap.Point(116.404, 39.915), 15); // 初始化地图,设置中心点坐标和地图级别
+  map.centerAndZoom(new BMap.Point(116.404, 39.915), 12); // 初始化地图,设置中心点坐标和地图级别
   //添加地图类型控件
   map.addControl(
     new BMap.MapTypeControl({
@@ -375,6 +374,7 @@ function initMap() {
       // 传入定位函数的经纬度
       getAddOverlay(local.getResults().getPoi(0).point, true);
     };
+
     // 创建一个搜索的实例
     var local = new BMap.LocalSearch(map, {
       //搜索成功后的回调
@@ -399,7 +399,7 @@ function initMap() {
     var marker = new BMap.Marker(point); // 创建标注
     map.addOverlay(marker); // 添加到地图
 
-    centerAndZoom && map.centerAndZoom(point, 15); // 中心点位 15是级别
+    centerAndZoom && map.centerAndZoom(point, 12); // 中心点位 15是级别
 
     // 把定位转换为详细文字地址
     geoc.getLocation(point, (rs) => {

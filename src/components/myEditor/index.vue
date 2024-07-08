@@ -119,8 +119,9 @@ export default {
       axios
         .post(props.imgUploadUrl, params, config)
         .then((res) => {
+          console.log(res, "res");
           if (res.data.code == 200) {
-            success(res.data.data.fileUrl[0]); // 上传成功，在成功函数里填入图片路径
+            success(res.data.data.url); // 上传成功，在成功函数里填入图片路径
           } else {
             failure("上传失败");
           }

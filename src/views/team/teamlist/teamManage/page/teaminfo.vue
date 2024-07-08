@@ -223,14 +223,14 @@
             <el-input
               :disabled="isEdit"
               ref="InputRef"
-              v-model="form.outsideAddress"
               :id="isEdit ? '' : 'suggestId'"
+              v-model="form.outsideAddress"
               placeholder="请输入地址"
               style="width: 600px"
             />
             <div
               v-if="!isEdit"
-              id="container"
+              :id="isEdit ? '' : 'container'"
               class="mt5"
               style="width: 620px; height: 360px"
             ></div>
@@ -398,7 +398,7 @@ const data = reactive({
     companyNum: undefined,
     describes: undefined,
     teamType: undefined,
-    teamLevelType: undefined,
+    teamLevelType: "调诉类",
     outsideAddress: undefined,
     longitudeAtitudeStart: undefined,
   },
@@ -438,15 +438,11 @@ const upload = reactive({
 
 const categoryOptions = ref([]); //机构类别下拉
 
-selectDictData().then((res) => {
-  categoryOptions.value = res.data;
-});
-
 //获取机构信息
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
-    form.value = res.data.create || {};
-    form.value.outsideAddress2 = form.value.outsideAddress;
+    form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
+    form.value.teamLevelType = "调诉类";
     let filearr = JSON.parse(JSON.stringify(res.data.files));
     dowmloadFileList.value = res.data.files;
     for (let i = 0; i < filearr.length; i++) {
@@ -460,19 +456,23 @@ function getTeamInfo() {
 }
 getTeamInfo();
 
-watch(isEdit, (value) => {
-  if (value == false) {
-    nextTick(() => {
-      initMap();
-    });
-  }
+selectDictData().then((res) => {
+  categoryOptions.value = res.data;
+  categoryOptions.value = categoryOptions.value.filter(
+    (item) => item.teamType == form.value.teamLevelType
+  );
+  categoryOptions.value.forEach((item) => {
+    lawyerOptions.value = item.categoryList;
+  });
 });
 
 const initMap = () => {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  const startArr = form.value.longitudeAtitudeStart?.split(",") || [116.404, 39.915];
-  const strCityValue = form.value.outsideAddress || "北京";
+  form.value.longitudeAtitudeStart = "116.404, 39.915";
+  const startArr = form.value.longitudeAtitudeStart?.split(",");
+  form.value.outsideAddress = "北京";
+  const strCityValue = form.value.outsideAddress;
   map.centerAndZoom(new BMap.Point(Number(startArr[0]), Number(startArr[1])), 15); // 初始化地图,设置中心点坐标和地图级别
   //添加地图类型控件
   map.addControl(
@@ -545,12 +545,13 @@ const initMap = () => {
   }
 };
 
-const changeInput = () => {
-  showInput.value = true;
-  nextTick(() => {
-    InputRef.value.input.focus();
-  });
-};
+watch(isEdit, (value) => {
+  if (value == false) {
+    nextTick(() => {
+      initMap();
+    });
+  }
+});
 
 //上传文件
 function submitFile() {
@@ -787,7 +788,7 @@ function cancle() {
     cname: undefined,
     contact: undefined,
     category: undefined,
-    teamLevelType: undefined,
+    teamLevelType: "调诉类",
     machine: undefined,
     account: undefined,
     email: undefined,
