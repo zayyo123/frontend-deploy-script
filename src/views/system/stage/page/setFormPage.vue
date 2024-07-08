@@ -78,8 +78,8 @@ getList();
 //新增阶段
 function addField(row) {
   const reqForm = row ? JSON.parse(JSON.stringify(row)) : undefined;
-  const sortNum = row ? row.sortNum : total.value;
-  proxy.$refs["setFormVueRef"].opendialog(reqForm, route.query.disposeWay, sortNum);
+  // const sortNum = row ? row.sortNum : total.value;
+  proxy.$refs["setFormVueRef"].opendialog(reqForm, route.query.disposeWay);
 }
 
 //删除阶段

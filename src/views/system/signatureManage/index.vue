@@ -56,7 +56,7 @@
     </div>
 
     <el-table class="mt20" :data="dataList" v-loading="loading">
-      <el-table-column type="selection" prop="" key="" align="center" />
+      <el-table-column type="selection" align="center" />
       <el-table-column label="签章名称" prop="signName" key="signName" align="center" />
       <el-table-column label="签章类型" align="center">
         <template #default="{ row }">
@@ -76,7 +76,7 @@
         key="updateTime"
         align="center"
       />
-      <el-table-column label="操作" prop="" key="" align="center">
+      <el-table-column label="操作" align="center">
         <template #default="{ row }">
           <el-button
             type="text"
@@ -214,9 +214,9 @@ const exprotData = () => {
     });
 };
 
-const changAddSignature = (value, row) => {
-  row
-    ? proxy.$refs["addSignatureRef"].openDialog(value, row)
+const changAddSignature = (value, tableRow) => {
+  tableRow
+    ? proxy.$refs["addSignatureRef"].openDialog(value, tableRow)
     : proxy.$refs["addSignatureRef"].openDialog(value);
 };
 </script>

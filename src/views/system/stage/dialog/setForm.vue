@@ -17,6 +17,9 @@
           ></el-option>
         </el-select>
       </el-form-item>
+      <el-form-item label="排序" prop="sortNum">
+        <el-input v-model="form.sortNum" placeholder="请输入排序" />
+      </el-form-item>
       <el-form-item class="mar0" label="备注" prop="remark">
         <el-input
           v-model="form.remark"
@@ -68,6 +71,7 @@ const data = reactive({
     disposeWay: undefined,
     sortNum: undefined,
     status: 0,
+    sortNum: undefined,
   },
   rules: {
     fieldName: [{ required: true, message: "请选择字段", trigger: "change" }],
@@ -80,18 +84,18 @@ const data = reactive({
       },
       { required: true, message: "请选择备注", trigger: "blur" },
     ],
+    sortNum: [{ required: true, message: "请输入排序", trigger: "blur" }],
     status: [{ required: true, message: "请选择状态", trigger: "change" }],
   },
 });
 const { form, rules } = toRefs(data);
 
 //开启弹窗
-function opendialog(row, disposeWay, sortNum) {
+function opendialog(row, disposeWay) {
   getFieldNameList();
   title.value = row ? "编辑字段" : "新增字段";
   exType.value = row ? 1 : 0;
   form.value.disposeWay = disposeWay;
-  form.value.sortNum = sortNum;
   open.value = true;
   if (row) {
     form.value = row;
@@ -156,6 +160,7 @@ function reset() {
     fieldName: undefined,
     remark: undefined,
     status: 0,
+    sortNum: undefined,
   };
   proxy.$refs["uploadRef"]?.clearFiles();
 }

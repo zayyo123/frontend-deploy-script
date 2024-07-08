@@ -41,7 +41,6 @@
           v-model="teamIdsList"
           placeholder="请选择机构名称"
           clearable
-          filterable
           :reserve-keyword="false"
           collapse-tags-tooltip
           multiple
@@ -146,7 +145,6 @@ const data = reactive({
   rules: {
     signName: [{ required: true, message: "请输入签章名称", trigger: "blur" }],
     signType: [{ required: true, message: "请选择签章类型", trigger: "change" }],
-    signCode: [{ required: true, message: "请选择签章状态", trigger: "change" }],
   },
 });
 
@@ -162,14 +160,30 @@ getTeamTree().then((res) => {
 
 const openDialog = (value, row) => {
   apiType.value = value;
-  if (row) {
-    queryParams.value = row;
+  if (apiType.value == 1) {
+    queryParams.value = JSON.parse(JSON.stringify(row));
     if (queryParams.value.teamIds) {
       teamIdsList.value = queryParams.value.teamIds.split(",");
       teamIdsList.value = teamIdsList.value.map((item) => `temd:${item}`);
     }
+  } else {
+    changeSelectAll();
+    changeTeam();
   }
   open.value = true;
+};
+
+// 处理新增的时候下拉框默认多选全选
+const changeSelectAll = () => {
+  const fliterOption = teamOptions.value
+    .filter((item) => item.children?.length !== 0)
+    .map((item) => item.children);
+  if (fliterOption?.length > 0) {
+    fliterOption.forEach((item) => {
+      teamIdsList.value.push(...item);
+    });
+  }
+  teamIdsList.value = teamIdsList.value.map((item) => item.id);
 };
 
 const cancel = () => {
@@ -188,6 +202,7 @@ const reset = () => {
     signPic: undefined,
   };
   teamIdsList.value = [];
+  // emit("getList");
 };
 
 const changeSuccess = () => {

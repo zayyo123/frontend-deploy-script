@@ -129,9 +129,44 @@ const data = ref([]); //树结构
 const tableList = ref([]);
 const totalData = ref(0); //分配总量数值
 
-watch(filterText, (val) => {
-  proxy.$refs["treeRef"].filter(val);
-});
+const filterData = ref([]);
+
+watch(
+  filterText,
+  (val) => {
+    filterData.value = [];
+    filterDataFun(data.value, filterText.value);
+    proxy.$refs["treeRef"].filter(val);
+    nextTick(() => {
+      if (tableList.value.length == 0) {
+        proxy.$refs["treeRef"].setCheckedKeys([]);
+      } else {
+        proxy.$refs["treeRef"].setCheckedKeys([]);
+        tableList.value.forEach((item) => {
+          proxy.$refs["treeRef"].setChecked(item.id, true);
+        });
+      }
+    });
+  },
+  { deep: true }
+);
+
+// 获取员工数据
+function filterDataFun(data, value) {
+  data.forEach((i1) => {
+    if (i1.id.indexOf("Dept:") == -1 && i1.label.indexOf(value) !== -1) {
+      filterData.value.push(i1);
+    }
+    if (Array.isArray(i1.children) && i1.children.length > 0) {
+      filterDataFun(i1.children, value);
+    }
+  });
+}
+
+//机构过滤
+const filterNode = (value, treeData) => {
+  return !value || treeData.label.indexOf(value) !== -1;
+};
 
 watch(props, (newval) => {
   //分配模式切换，数据变动
@@ -152,7 +187,6 @@ function autoWrite(newval) {
     let average = Math.trunc(totalData.value / amount);
     let leftover = totalData.value % amount;
     tableList.value.forEach((item, index) => {
-      console.log(props.isjointDebt);
       if (props.isjointDebt) {
         //共债
         item.caseNum = undefined;
@@ -207,18 +241,17 @@ getTreeNodeLevel().then((res) => {
   data.value = res.data;
 });
 
-//机构过滤
-const filterNode = (value, data) => {
-  if (!value) return true;
-  return data.label.indexOf(value) !== -1;
-};
-
 //获取选中节点
 function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
       //选中状态
-      let obj = JSON.parse(JSON.stringify(node));
+      let obj;
+      obj =
+        filterData.value.length == 0
+          ? JSON.parse(JSON.stringify(node))
+          : filterData.value.find((item) => item.id == node.id);
+      if (!obj) return false;
       typeFileds.map((item) => {
         obj[item] = undefined;
       });

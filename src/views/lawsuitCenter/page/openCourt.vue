@@ -267,6 +267,7 @@ getTeamCourtFees();
 //获取列表数据
 function getList() {
   loading.value = true;
+  queryParams.value.ids = [];
   let req = JSON.parse(JSON.stringify(queryParams.value));
   getTeamCourtFeesList(req)
     .then((res) => {
