@@ -96,6 +96,7 @@ import {
   getCaseSmallStageCount,
   getMaterialCount,
   getCaseFreezeCaseCount,
+  getMediateCaseCount,
 } from "@/api/apealInsurance/common";
 import {
   exportMediateData,
@@ -147,6 +148,15 @@ const apiInfo = ref([
   exportSaveData,
 ]);
 
+const courtApi = ref([
+  getMediateCaseCount,
+  getCaseSmallStageCount,
+  getCaseSmallStageCount,
+  getCaseSmallStageCount,
+  getCaseSmallStageCount,
+  getCaseFreezeCaseCount,
+]);
+
 const activeTab = ref("0");
 const tabData = ref({
   Mediate: "0",
@@ -181,23 +191,13 @@ const assetsOptionsComputed = computed(() =>
 // 获取左侧机构数据
 const getCourtData = (value) => {
   loading.value = true;
-  if (activeTab.value == "5") {
-    getCaseFreezeCaseCount(value)
-      .then((res) => {
-        assetsOptions.value = res.data;
-      })
-      .finally(() => {
-        loading.value = false;
-      });
-  } else {
-    getCaseSmallStageCount(value)
-      .then((res) => {
-        assetsOptions.value = res.data;
-      })
-      .finally(() => {
-        loading.value = false;
-      });
-  }
+  courtApi.value[activeTab.value](value)
+    .then((res) => {
+      assetsOptions.value = res.data;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 };
 
 const resetTeamId = (value) => {

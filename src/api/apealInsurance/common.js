@@ -35,3 +35,12 @@ export function getMaterialCount(query) {
     params: query
   })
 }
+
+// 调解排序
+export function getMediateCaseCount(data) {
+  return request({
+    url: '/caseManage/litigation/mediateCaseCount',
+    method: 'post',
+    data: data
+  })
+}

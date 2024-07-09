@@ -469,7 +469,9 @@ selectDictData().then((res) => {
 const initMap = () => {
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  form.value.longitudeAtitudeStart = "116.404, 39.915";
+  form.value.longitudeAtitudeStart = form.value.longitudeAtitudeStart
+    ? form.value.longitudeAtitudeStart
+    : "116.404, 39.915";
   const startArr = form.value.longitudeAtitudeStart?.split(",");
   form.value.outsideAddress = "北京";
   const strCityValue = form.value.outsideAddress;
