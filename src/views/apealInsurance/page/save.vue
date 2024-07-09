@@ -343,6 +343,7 @@ function getMoney() {
 function tabChange(value) {
   activeTab.value = value.props.name;
   queryParams.value.teamId = undefined;
+  queryParams.value.pageNum = 1;
   emit("resetTeamId", queryParams.value.teamId);
   getList();
   getStageCount();

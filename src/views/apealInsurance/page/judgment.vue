@@ -90,9 +90,9 @@
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="审理判决" name="审理判决"></el-tab-pane>
-      <el-tab-pane label="撤案" name="撤案"></el-tab-pane>
-      <el-tab-pane label="停诉" name="停诉"></el-tab-pane>
-      <el-tab-pane label="结案" name="结案"></el-tab-pane>
+      <el-tab-pane label="撤案" name="诉讼撤案"></el-tab-pane>
+      <el-tab-pane label="停诉" name="停止诉讼"></el-tab-pane>
+      <el-tab-pane label="结案" name="诉讼结案"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -234,7 +234,14 @@ const checkStatus = ref([
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 
-const activeTabArr = ref(["审理判决", "撤案", "停诉", "结案"]);
+const activeTabArr = ref([
+  "审理判决",
+  "判决审理",
+  "诉讼撤案",
+  "停止诉讼",
+  "诉讼结案",
+  "申请执行立案",
+]);
 
 const rangFields = ["judgeTime"];
 
@@ -331,6 +338,7 @@ function resetQuery() {
 function tabChange(value) {
   activeTab.value = value.props.name;
   queryParams.value.teamId = undefined;
+  queryParams.value.pageNum = 1;
   emit("resetTeamId", queryParams.value.teamId);
   getList();
   getStageCount();

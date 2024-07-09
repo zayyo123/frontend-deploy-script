@@ -91,7 +91,7 @@
       <el-tab-pane label="审核中" name="审核中案件"></el-tab-pane>
       <el-tab-pane label="立案不通过" name="立案不通过"></el-tab-pane>
       <el-tab-pane label="接受调解" name="接受调解"></el-tab-pane>
-      <el-tab-pane label="立案通过" name="立案通过"></el-tab-pane>
+      <el-tab-pane label="立案通过" name="已网上立案"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
 
@@ -259,7 +259,7 @@ const packageName = ref([]);
 const backList = ref([]);
 const loading = ref(false);
 
-const activeTabArr = ref(["未提交立案", "审核中案件", "立案不通过", "接受调解", "立案通过"]);
+const activeTabArr = ref(["未提交立案", "审核中案件", "立案不通过", "接受调解", "已网上立案"]);
 
 // 获取统计金额
 function getMoney() {
@@ -407,6 +407,7 @@ function tabChange(value) {
   activeTab.value = value.props.name;
   queryParams.value.teamId = undefined;
   queryParams.value.caseIds = [];
+  queryParams.value.pageNum = 1;
   emit("resetTeamId", queryParams.value.teamId);
   getList();
   getStageCount();

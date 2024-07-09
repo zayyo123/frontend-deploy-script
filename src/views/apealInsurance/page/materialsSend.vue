@@ -159,13 +159,13 @@
             </template></el-table-column
           >
           <el-table-column label="材料寄送数量" align="center" prop="sentCount" />
-          <el-table-column label="寄送法院" align="center" prop="court" />
-          <el-table-column label="寄送单号" align="center" prop="sendNo" />
-          <el-table-column label="跟进人员" align="center" prop="updateBy" />
+          <el-table-column label="寄送法院" align="center" prop="sentCourt" />
+          <el-table-column label="寄送单号" align="center" prop="expressNumber" />
+          <el-table-column label="跟进人员" align="center" prop="creatBy" />
           <el-table-column
             label="最近一次跟进时间"
             align="center"
-            prop="updateTime"
+            prop="creatTime"
             :width="180"
           />
         </el-table>
@@ -182,7 +182,8 @@
 </template>
 
 <script setup name="MaterialStatistics">
-import { getMaterialList, getMaterialCount } from "@/api/apealInsurance/materialsSend.js";
+import { getMaterialList, getMaterialMoney } from "@/api/apealInsurance/materialsSend.js";
+import { getMaterialCount } from "@/api/apealInsurance/common.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
 const { proxy } = getCurrentInstance();
@@ -266,12 +267,20 @@ function getMoney() {
   });
 }
 
+const getCount = () => {
+  getMaterialCount().then((res) => {
+    allDept.value = res.data;
+  });
+};
+getCount();
+
 function handleChangeRanke(val, type) {
   queryParams.value.stringDeptId = val;
   activeDept.value = val;
   queryParams.value.pageNum = 1;
   nextTick(() => {
     getList();
+    getCount();
   });
 }
 
@@ -296,6 +305,7 @@ function resetQuery() {
     allQuery: false,
   };
   getList();
+  getCount();
 }
 
 // 导出
@@ -310,6 +320,7 @@ function handleDownload() {
 //切换
 function tabChange(value) {
   activeTab.value = value.props.name;
+  queryParams.value.pageNum = 1;
   getList();
 }
 

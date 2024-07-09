@@ -10,7 +10,7 @@ export function getMaterialList(query) {
 }
 
 // 材料寄送统计 - 统计案件数量及金额
-export function getMaterialCount(data) {
+export function getMaterialMoney(data) {
   return request({
     url: '/appeal/team/selectMaterialDeliveryMoney',
     method: 'post',

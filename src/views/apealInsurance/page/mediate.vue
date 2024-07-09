@@ -84,7 +84,7 @@
       <el-tab-pane label="待上传调解材料" name="待上传调解材料"></el-tab-pane>
       <el-tab-pane label="调解号" name="生成调解号"></el-tab-pane>
       <el-tab-pane label="司法确认材料" name="司法确认材料"></el-tab-pane>
-      <el-tab-pane label="司法公示材料" name="司法公示材料"></el-tab-pane>
+      <el-tab-pane label="司法公示材料" name="司法确认公示"></el-tab-pane>
       <el-tab-pane label="司法确认书" name="下发司法确认书"></el-tab-pane>
       <el-tab-pane label="全部" name="all"></el-tab-pane>
     </el-tabs>
@@ -272,7 +272,7 @@ const activeTabArr = ref([
   "待上传调解材料",
   "生成调解号",
   "司法确认材料",
-  "司法公示材料",
+  "司法确认公示",
   "下发司法确认书",
 ]);
 
@@ -366,6 +366,7 @@ function resetQuery() {
 function tabChange(value) {
   activeTab.value = value.props.name;
   queryParams.value.teamId = undefined;
+  queryParams.value.pageNum = 1;
   emit("resetTeamId", queryParams.value.teamId);
   getList();
   getStageCount();
