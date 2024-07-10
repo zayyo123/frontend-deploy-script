@@ -5,7 +5,7 @@
     </div> -->
     <el-row>
       <el-col :span="17">
-        <div id="mapDom" style="height: 700px; width: 100%"></div>
+        <div id="mapDom" style="height: 900px; width: 100%"></div>
       </el-col>
       <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
         <div class="rankingInfo-box">
@@ -13,24 +13,27 @@
             <div class="top-title">律所排名</div>
             <div class="top-tab">
               <el-radio-group v-model="tabsValue">
-                <el-radio-button :label="0">立案数量</el-radio-button>
-                <el-radio-button :label="1">立案金额</el-radio-button>
+                <el-radio-button :label="0">回款金额</el-radio-button>
+                <el-radio-button :label="1">立案数量</el-radio-button>
               </el-radio-group>
             </div>
           </div>
           <hr style="background-color: #ebeef5" />
-          <ul class="box-bottom" v-loading="loading">
+          <ul class="box-bottom" v-loading="tabsLoading">
+            <div v-show="tabsValue == 0" style="width: 100%; text-align: right">
+              单位：万元
+            </div>
             <li v-for="(item, index) in tabsInfoData" :key="item.id">
               <div>
                 <span
                   :style="{ backgroundColor: index + 1 <= 3 ? '#F75A5B' : '#409EFF' }"
                   class="sequence-box"
-                  >{{ index + 1 }}</span
+                  >{{ tableRowIndex(tabsParams, index + 1) }}</span
                 >
                 <span>{{ item.name }}</span>
               </div>
-              <span v-if="tabsValue == 0">{{ item.registerNumber }}/件</span>
-              <span v-else>{{ item.registerMoney }}</span>
+              <span v-if="tabsValue == 1">{{ item.registerNumber }}/件</span>
+              <span v-else>{{ Number(item.registerMoney).toFixed(2) }}</span>
             </li>
           </ul>
 
@@ -41,30 +44,19 @@
             :background="false"
             v-model:page="tabsParams.pageNum"
             v-model:limit="tabsParams.pageSize"
-            @pagination="getList"
+            @pagination="getTeamRanking"
           />
         </div>
       </el-col>
     </el-row>
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
-      <el-form-item label="律所名称" prop="courtName">
+      <el-form-item label="律所名称" prop="name">
         <el-input
-          v-model="queryParams.courtName"
+          v-model="queryParams.name"
           clearable
           @keyup.enter="handleQuery"
           placeholder="输入搜索关键词"
           style="width: 240px"
-        />
-      </el-form-item>
-      <el-form-item label="时间范围" prop="timeRange">
-        <el-date-picker
-          style="width: 240px"
-          v-model="queryParams.timeRange"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
         />
       </el-form-item>
       <el-form-item>
@@ -81,7 +73,7 @@
           v-hasPermi="['ranking:lawyerRank:batchexport']"
           type="primary"
           plain
-          @click="handleBatchExport()"
+          @click="handleBatchExport"
           >批量导出</el-button
         >
       </el-col>
@@ -100,13 +92,11 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="44px" align="right" />
-      <el-table-column
-        label="综合排名"
-        align="center"
-        key="id"
-        prop="id"
-        v-if="columns[0].visible"
-      />
+      <el-table-column label="综合排名" align="center" v-if="columns[0].visible">
+        <template #default="{ $index }">
+          <span>{{ tableRowIndex(queryParams, $index + 1) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="律所名称"
         align="center"
@@ -208,14 +198,16 @@
 </template>
 
 <script setup name="LawyerRank">
-import { TeamRanking } from "@/api/ranking/lawyer";
+import { TeamRanking, downTeamRanking } from "@/api/ranking/lawyer";
 import * as echarts from "echarts";
 import logoIcon from "@/assets/logo/logo.png";
 import china from "../china.json";
+import { ElLoading } from "element-plus";
 import { getCityPositionByName } from "./data";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
+const tabsLoading = ref(false);
 const showSearch = ref(true);
 const total = ref(0);
 
@@ -228,8 +220,7 @@ const selectedArr = ref([]);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  courtName: undefined,
-  timeRange: undefined,
+  name: undefined,
 });
 
 const tabsParams = ref({
@@ -238,8 +229,6 @@ const tabsParams = ref({
 });
 
 const tabsTotal = ref(0);
-
-const rangFields = ["timeRange"]; //范围字段
 
 // 列显隐信息
 const columns = ref([
@@ -259,18 +248,48 @@ const columns = ref([
 
 // 获取律所排序数据
 const getTeamRanking = () => {
-  TeamRanking().then((res) => {
-    tabsInfoData.value = res.rows;
-    tabsTotal.value = res.total;
-    nextTick(() => {
-      createMap();
+  tabsLoading.value = true;
+  TeamRanking(tabsParams.value)
+    .then((res) => {
+      tabsInfoData.value = res.rows;
+      tabsTotal.value = res.total;
+    })
+    .finally(() => {
+      tabsLoading.value = false;
+      nextTick(() => {
+        createMap();
+      });
     });
-  });
 };
 getTeamRanking();
 
+const tableRowIndex = (queryParams, index) => {
+  const query = JSON.parse(JSON.stringify(queryParams));
+  return (query.pageNum - 1) * query.pageSize + index;
+};
+
 //批量导出
-function handleBatchExport() {}
+function handleBatchExport() {
+  const loading = ElLoading.service({
+    lock: true,
+    text: "正在下载",
+    background: "rgba(0, 0, 0, 0.7)",
+  });
+  downTeamRanking(queryParams.value)
+    .then((res) => {
+      const link = document.createElement("a");
+      const blob = new Blob([res]);
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute("download", `律所排序表${+new Date()}.xlsx`);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    })
+    .finally(() => {
+      loading.close();
+    });
+}
 
 // 列表数据选择
 function handleSelectionChange(selection) {
@@ -280,7 +299,7 @@ function handleSelectionChange(selection) {
 //获取列表
 function getList() {
   loading.value = true;
-  TeamRanking()
+  TeamRanking(queryParams.value)
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;
@@ -300,11 +319,13 @@ function handleQuery() {
 //重置搜索
 function resetQuery() {
   proxy.resetForm("queryRef");
+  queryParams.value = {
+    name: undefined,
+  };
   handleQuery();
 }
 
 const createMap = () => {
-  console.log(tabsInfoData.value, "tabsTotal");
   let cityPosition = tabsInfoData.value.filter((item) => item.longitudeAtitudeStart);
   let data = cityPosition.map((i) => {
     let Start = i.longitudeAtitudeStart?.split(",");
@@ -312,12 +333,21 @@ const createMap = () => {
       name: i.outsideAddress,
       value: [Start[0], Start[1]],
       title: i.name,
-      color: "red",
-      roundSize: "20",
     };
   });
-
-  console.log(data, "data");
+  data.forEach((item, index) => {
+    if (index < 3) {
+      // item.color = "#F75A5B";
+      item.color = "red";
+      item.roundSize = "30";
+      item.show = true;
+    } else {
+      // item.color = "#FED23D";
+      item.color = "yellow";
+      item.roundSize = "26";
+      item.show = false;
+    }
+  });
 
   nextTick(() => {
     let initMap = echarts.init(document.querySelector("#mapDom"));
@@ -483,18 +513,19 @@ const createMap = () => {
           label: {
             normal: {
               formatter: (value) => {
-                return "{title|" + value.data.title + " }";
+                return value.data.show ? "{title|" + value.data.title + " }" : "";
               },
               show: true,
               lineHeight: 20,
-              backgroundColor: "#fff",
-              padding: [5, 15, 4],
-              fontSize: 14,
+              backgroundColor: "#ecf5ff",
+              borderRadius: 5,
+              padding: [5, 15, 5],
               position: "top",
               rich: {
                 title: {
                   color: "#000",
                   fontWeight: "bold",
+                  fontSize: 16,
                   padding: [0, 0, 0, 10],
                 },
                 vIcon: {
@@ -519,9 +550,6 @@ const createMap = () => {
           data: data,
         },
       ],
-    });
-    initMap.on("click", (params) => {
-      console.log(params, "params");
     });
   });
 };

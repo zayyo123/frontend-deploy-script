@@ -13,7 +13,7 @@
             <div class="dept-item" v-for="dept in allDept" :key="dept.id">
               <div
                 :class="`${activeDept == dept.id ? 'active' : ''}`"
-                @click="handleChangeRanke(dept.id)"
+                @click="handleChangeRanke(dept, 0)"
               >
                 {{ `${dept.name}(${dept.caseNum || 0})` }}
               </div>
@@ -54,9 +54,9 @@
               placeholder="请输入案件ID"
             />
           </el-form-item>
-          <el-form-item label="寄送单号" prop="sentNo">
+          <el-form-item label="寄送单号" prop="expressNumber">
             <el-input
-              v-model="queryParams.sentNo"
+              v-model="queryParams.expressNumber"
               placeholder="请输入姓名"
               clearable
               style="width: 240px"
@@ -144,7 +144,12 @@
             prop="clientIdCard"
             width="168"
           />
-          <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
+          <el-table-column
+            label="户籍地"
+            align="center"
+            prop="clientCensusRegister"
+            :width="180"
+          />
           <el-table-column label="寄送状态" align="center" prop="sentStatus">
             <template #default="{ row }">
               {{ ["待寄送", "运输中", "已送达", "已拒收"][row.sentStatus] }}
@@ -152,7 +157,12 @@
           >
           <el-table-column label="材料寄送数量" align="center" prop="sentCount" />
           <el-table-column label="寄送法院" align="center" prop="sentCourt" />
-          <el-table-column label="寄送单号" align="center" prop="expressNumber" />
+          <el-table-column
+            label="寄送单号"
+            align="center"
+            prop="expressNumber"
+            :width="140"
+          />
           <el-table-column label="跟进人员" align="center" prop="creatBy" />
           <el-table-column
             label="最近一次跟进时间"
@@ -175,8 +185,10 @@
 
 <script setup name="MaterialStatistics">
 import { getMaterialList, getMaterialMoney } from "@/api/apealInsurance/materialsSend.js";
+import { exportMaterialData } from "@/api/apealInsurance/downFile.js";
 import { getMaterialCount } from "@/api/apealInsurance/common.js";
 import { getPackName } from "@/api/assets/asset/asset";
+import { ElLoading } from "element-plus";
 //全局参数
 const { proxy } = getCurrentInstance();
 
@@ -195,7 +207,7 @@ const data = reactive({
     caseIds: [],
     stringDeptId: undefined,
     clientName: undefined,
-    sentNo: undefined,
+    expressNumber: undefined,
     allQuery: false,
   },
 });
@@ -238,9 +250,8 @@ getPackList();
 function getList() {
   loading.value = true;
   queryParams.value.caseIds = [];
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  req.sentStatus = activeTab.value == "all" ? undefined : activeTab.value;
-  getMaterialList(req)
+  console.log(queryParams.value, "queryParams.value");
+  getMaterialList(queryParams.value)
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;
@@ -253,6 +264,12 @@ getList();
 
 // 获取统计金额
 function getMoney() {
+  if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+    queryParams.value.caseIds = caseIds.value;
+    delete queryParams.value.stringDeptId;
+  } else {
+    delete queryParams.value.caseIds;
+  }
   getMaterialMoney(queryParams.value).then((res) => {
     statistics.value = res.data;
   });
@@ -266,8 +283,14 @@ const getCount = () => {
 getCount();
 
 function handleChangeRanke(val, type) {
-  queryParams.value.stringDeptId = val;
-  activeDept.value = val;
+  if (type == 0) {
+    const filterArr = JSON.parse(JSON.stringify(val));
+    activeDept.value = val.id;
+    queryParams.value.stringDeptId = filterArr.children.map((item) => item.id).join(",");
+  } else {
+    activeDept.value = val;
+    queryParams.value.stringDeptId = val;
+  }
   queryParams.value.pageNum = 1;
   nextTick(() => {
     getList();
@@ -279,6 +302,7 @@ function handleChangeRanke(val, type) {
 function handleQuery() {
   queryParams.value.pageNum = 1;
   getList();
+  getCount();
 }
 
 //重置
@@ -291,20 +315,35 @@ function resetQuery() {
     caseIds: [],
     stringDeptId: undefined,
     clientName: undefined,
-    sentNo: undefined,
+    expressNumber: undefined,
     allQuery: false,
   };
+  activeDept.value = undefined;
   getList();
   getCount();
 }
 
 // 导出
 function handleDownload() {
-  proxy.download(
-    "/appeal/team/exportWithMaterialDelivery",
-    queryParams.value,
-    `材料寄送统计_${+new Date()}.xlsx`
-  );
+  const loading = ElLoading.service({
+    lock: true,
+    text: "正在下载",
+    background: "rgba(0, 0, 0, 0.7)",
+  });
+  exportMaterialData(queryParams.value)
+    .then((res) => {
+      const link = document.createElement("a");
+      const blob = new Blob([res]);
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute("download", `材料寄送统计_表${+new Date()}.xlsx`);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    })
+    .finally(() => {
+      loading.close();
+    });
 }
 
 //切换
@@ -383,11 +422,6 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
-    if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
-      queryParams.value.caseIds = caseIds.value;
-    } else {
-      delete queryParams.value.caseIds;
-    }
     if (type === "本页选中") {
       getMoney();
     } else if (type === "搜索结果全选") {
@@ -419,7 +453,6 @@ watch([selectedArr, checkedType], (newval) => {
 
 .head-container {
   color: #333;
-  font-weight: bold;
 }
 
 .dept-list {

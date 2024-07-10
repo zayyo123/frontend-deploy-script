@@ -55,7 +55,6 @@
         <judgment
           ref="judgmentRef"
           :courtSelectData="courtSelectData"
-          :assetsOptions="assetsOptions"
           @getChildCourtData="getCourtData"
           @downFile="exportFile"
           @resetTeamId="resetTeamId"

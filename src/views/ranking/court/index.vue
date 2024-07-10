@@ -1,41 +1,69 @@
 <template>
   <div class="app-container">
-    <div class="img-box mb20">
+    <!-- <div class="img-box mb20">
       <img src="@/assets/images/court.png" />
-    </div>
-    <el-form
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      v-show="showSearch"
-    >
-      <el-form-item label="法院名称" prop="courtName">
+    </div> -->
+    <el-row>
+      <el-col :span="17">
+        <div id="mapDom" style="height: 900px; width: 100%"></div>
+      </el-col>
+      <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
+        <div class="rankingInfo-box">
+          <div class="box-top">
+            <div class="top-title">法院排名</div>
+            <div class="top-tab">
+              <el-radio-group v-model="tabsValue">
+                <el-radio-button :label="0">立案数量</el-radio-button>
+                <el-radio-button :label="1">立案金额</el-radio-button>
+              </el-radio-group>
+            </div>
+          </div>
+          <hr style="background-color: #ebeef5" />
+          <ul class="box-bottom" v-loading="tabsLoading">
+            <div v-show="tabsValue == 1" style="width: 100%; text-align: right">
+              单位：万元
+            </div>
+            <li v-for="(item, index) in tabsInfoData" :key="item.id">
+              <div>
+                <span
+                  :style="{ backgroundColor: index + 1 <= 3 ? '#F75A5B' : '#409EFF' }"
+                  class="sequence-box"
+                  >{{ tableRowIndex(tabsParams, index + 1) }}</span
+                >
+                <span>{{ item.name }}</span>
+              </div>
+              <span v-if="tabsValue == 0">{{ item.registerNumber }}/件</span>
+              <span v-else>{{ Number(item.registerMoney).toFixed(2) }}</span>
+            </li>
+          </ul>
+
+          <pagination
+            v-show="tabsTotal > 0"
+            :total="tabsTotal"
+            layout="prev, pager, next"
+            :background="false"
+            v-model:page="tabsParams.pageNum"
+            v-model:limit="tabsParams.pageSize"
+            @pagination="getTeamRanking"
+          />
+        </div>
+      </el-col>
+    </el-row>
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
+      <el-form-item label="法院名称" prop="name">
         <el-input
-          v-model="queryParams.courtName"
+          v-model="queryParams.name"
           clearable
           @keyup.enter="handleQuery"
           placeholder="输入搜索关键词"
           style="width: 240px"
         />
       </el-form-item>
-      <el-form-item label="时间范围" prop="timeRange">
-        <el-date-picker
-          style="width: 240px"
-          v-model="queryParams.timeRange"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
           >搜索</el-button
         >
-        <el-button icon="Refresh" @click="antiShake(resetQuery)"
-          >重置</el-button
-        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
 
@@ -45,7 +73,7 @@
           v-hasPermi="['ranking:courtRank:batchexport']"
           type="primary"
           plain
-          @click="handleBatchExport()"
+          @click="handleBatchExport"
           >批量导出</el-button
         >
       </el-col>
@@ -64,98 +92,96 @@
       @selection-change="handleSelectionChange"
     >
       <el-table-column type="selection" width="44px" align="right" />
-      <el-table-column
-        label="综合排名"
-        align="center"
-        key="id"
-        prop="id"
-        v-if="columns[0].visible"
-      />
+      <el-table-column label="综合排名" align="center" v-if="columns[0].visible">
+        <template #default="{ $index }">
+          <span>{{ tableRowIndex(queryParams, $index + 1) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column
         label="法院名称"
         align="center"
-        key="courtName"
-        prop="courtName"
+        key="name"
+        prop="name"
         :width="250"
         v-if="columns[1].visible"
       />
       <el-table-column
         label="立案数量"
         align="center"
-        key="liannum"
-        prop="liannum"
+        key="registerNumber"
+        prop="registerNumber"
         show-overflow-tooltip
         v-if="columns[2].visible"
       />
       <el-table-column
         label="立案金额"
         align="center"
-        key="lianmoney"
-        prop="lianmoney"
+        key="registerMoney"
+        prop="registerMoney"
         show-overflow-tooltip
         v-if="columns[3].visible"
       />
       <el-table-column
         label="开庭数量"
         align="center"
-        key="kaitingnum"
-        prop="kaitingnum"
+        key="openHallNumber"
+        prop="openHallNumber"
         show-overflow-tooltip
         v-if="columns[4].visible"
       />
       <el-table-column
         label="开庭金额"
         align="center"
-        key="kaitingmoney"
-        prop="kaitingmoney"
+        key="openHallMoney"
+        prop="openHallMoney"
         show-overflow-tooltip
         v-if="columns[5].visible"
       />
       <el-table-column
         label="执行数量"
         align="center"
-        key="zhixingnum"
-        prop="zhixingnum"
+        key="executeNumber"
+        prop="executeNumber"
         show-overflow-tooltip
         v-if="columns[6].visible"
       />
       <el-table-column
         label="执行金额"
         align="center"
-        key="zhixingmoney"
-        prop="zhixingmoney"
+        key="executeMoney"
+        prop="executeMoney"
         show-overflow-tooltip
         v-if="columns[7].visible"
       />
       <el-table-column
         label="保全数量"
         align="center"
-        key="baoquannum"
-        prop="baoquannum"
+        key="saveDamageNumber"
+        prop="saveDamageNumber"
         show-overflow-tooltip
         v-if="columns[8].visible"
       />
       <el-table-column
         label="保全金额"
         align="center"
-        key="baoquanmoney"
-        prop="baoquanmoney"
+        key="saveDamageMoney"
+        prop="saveDamageMoney"
         show-overflow-tooltip
         v-if="columns[9].visible"
       />
       <el-table-column
         label="领款数量"
         align="center"
-        key="lingkuannum"
-        prop="lingkuannum"
+        key="drawMoneyNumber"
+        prop="drawMoneyNumber"
         show-overflow-tooltip
         v-if="columns[10].visible"
       />
       <el-table-column
         label="领款金额"
         align="center"
-        key="lingkuanmoney"
-        prop="lingkuanmoney"
+        key="drawMoney"
+        prop="drawMoney"
         show-overflow-tooltip
         v-if="columns[11].visible"
       />
@@ -172,9 +198,15 @@
 </template>
 
 <script setup name="CourtRank">
+import { TeamRanking, downTeamRanking } from "@/api/ranking/court";
+import * as echarts from "echarts";
+import logoIcon from "@/assets/logo/logo.png";
+import china from "../china.json";
+import { ElLoading } from "element-plus";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
+const tabsLoading = ref(false);
 const showSearch = ref(true);
 const total = ref(0);
 const dataList = ref([]);
@@ -182,10 +214,19 @@ const selectedArr = ref([]);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  courtName: undefined,
-  timeRange: undefined,
+  name: undefined,
 });
-const rangFields = ["timeRange"]; //范围字段
+
+const tabsParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+});
+
+const tabsValue = ref(0);
+
+const tabsInfoData = ref([]);
+
+const tabsTotal = ref(0);
 
 // 列显隐信息
 const columns = ref([
@@ -203,8 +244,45 @@ const columns = ref([
   { key: 11, label: `领款金额`, visible: true },
 ]);
 
+// 获取法院排序数据
+const getTeamRanking = () => {
+  tabsLoading.value = true;
+  TeamRanking(tabsParams.value)
+    .then((res) => {
+      tabsInfoData.value = res.rows;
+      tabsTotal.value = res.total;
+    })
+    .finally(() => {
+      tabsLoading.value = false;
+      nextTick(() => {
+        createMap();
+      });
+    });
+};
+getTeamRanking();
+
 //批量导出
-function handleBatchExport() {}
+function handleBatchExport() {
+  const loading = ElLoading.service({
+    lock: true,
+    text: "正在下载",
+    background: "rgba(0, 0, 0, 0.7)",
+  });
+  downTeamRanking(queryParams.value)
+    .then((res) => {
+      const link = document.createElement("a");
+      const blob = new Blob([res]);
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.setAttribute("download", `法院排序表${+new Date()}.xlsx`);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(link.href);
+    })
+    .finally(() => {
+      loading.close();
+    });
+}
 
 // 列表数据选择
 function handleSelectionChange(selection) {
@@ -214,174 +292,21 @@ function handleSelectionChange(selection) {
 //获取列表
 function getList() {
   loading.value = true;
-  setTimeout(() => {
-    total.value = 20;
-    dataList.value = [
-       {
-        id: 1,
-        courtName: "北京市第一中级人民法院",
-        liannum:1524524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 45552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:1205,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 2,
-        courtName: "广东省广州市中级人民法院",
-        liannum:1024524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 35552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:905,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 3,
-        courtName: "广东省高级人民法院",
-        liannum:924524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 25552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:805,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 4,
-        courtName: "山东省东营市中级人民法院",
-        liannum:704524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 15552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:705,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 5,
-        courtName: "河南省商丘市中级人民法院",
-        liannum:52828.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 9552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:605,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 6,
-        courtName: "天津市第二中级人民法院",
-        liannum:50024.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 8552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:605,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 7,
-        courtName: "吉林省吉林市中级人民法院分院",
-        liannum:44524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 7552,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:1205,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 8,
-        courtName: "浙江省绍兴市中级人民法院",
-        liannum:44524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 452,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 9,
-        courtName: "福建省福州市中级人民法院",
-        liannum:524.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 232,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
-      },
-      {
-        id: 10,
-        courtName: "上海市高级人民法院",
-        liannum:124.00,
-        lianmoney: 1000000.00,
-        lianfangnum: 452,
-        lianfangmoney: 1000000.00,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum:45,
-        lingkuanmoney: 100000.00,
-      },
-    ];
-    loading.value = false;
-  }, 500);
+  TeamRanking(queryParams.value)
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
+
+const tableRowIndex = (queryParams, index) => {
+  const query = JSON.parse(JSON.stringify(queryParams));
+  return (query.pageNum - 1) * query.pageSize + index;
+};
 
 //搜索
 function handleQuery() {
@@ -392,18 +317,299 @@ function handleQuery() {
 //重置搜索
 function resetQuery() {
   proxy.resetForm("queryRef");
+  queryParams.value = {
+    name: undefined,
+  };
   handleQuery();
 }
+
+const createMap = () => {
+  let cityPosition = tabsInfoData.value.filter((item) => item.longitudeAtitudeStart);
+  let data = cityPosition.map((i) => {
+    let Start = i.longitudeAtitudeStart?.split(",");
+    return {
+      name: i.outsideAddress,
+      value: [Start[0], Start[1]],
+      title: i.name,
+    };
+  });
+  data.forEach((item, index) => {
+    if (index < 3) {
+      // item.color = "#F75A5B";
+      item.color = "red";
+      item.roundSize = "30";
+      item.show = true;
+    } else {
+      // item.color = "#FED23D";
+      item.color = "yellow";
+      item.roundSize = "26";
+      item.show = false;
+    }
+  });
+
+  nextTick(() => {
+    let initMap = echarts.init(document.querySelector("#mapDom"));
+    echarts.registerMap("china", china);
+    initMap.setOption({
+      backgroundColor: "transparent", // 设置背景色透明
+      tooltip: {
+        trigger: "item",
+        show: true,
+        triggerOn: "mousemove",
+        borderColor: "#fff",
+        backgroundColor: "#fff",
+        formatter: (value) => {
+          return value.data.title;
+        },
+      },
+      title: {
+        text:
+          "{roundBox1|}{title|立案数量 0 ~ 200 }{roundBox2|}{title|立案数量 200 ~ 500}{roundBox3|}{title|立案数量 ≥ 500}",
+        textStyle: {
+          rich: {
+            title: {
+              fontSize: 12,
+              color: "#333",
+              padding: [2, 20, 0, 5],
+            },
+            roundBox1: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#FED23D",
+              borderRadius: 50,
+            },
+            roundBox2: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#FE993B",
+              borderRadius: 50,
+            },
+            roundBox3: {
+              width: 12,
+              height: 12,
+              backgroundColor: "#F75A5B",
+              borderRadius: 50,
+            },
+          },
+        },
+      },
+      // 必须设置
+      // 地图阴影配置
+      geo: {
+        show: true,
+        map: "china",
+        tooltip: {
+          trigger: "item",
+          show: true,
+          triggerOn: "mousemove",
+          borderColor: "#fff",
+          backgroundColor: "#fff",
+          textStyle: {
+            color: "#000",
+            fontWeight: "bold",
+          },
+          formatter: (value) => {
+            return value.data.title;
+          },
+        },
+        label: {
+          show: false,
+        },
+        zoom: 1.25,
+        silent: true, // 不响应鼠标时间
+        show: true,
+        roam: false, // 地图缩放和平移
+        aspectScale: 0.85, // scale 地图的长宽比
+        itemStyle: {
+          borderColor: "#0FA3F0",
+          borderWidth: 1,
+          areaColor: "#070f71",
+          shadowColor: "rgba(1,34,73,0.48)",
+          shadowBlur: 10,
+          shadowOffsetX: -10,
+          shadowOffsetY: 10,
+        },
+        select: {
+          disabled: true,
+        },
+        emphasis: {
+          disabled: true,
+          areaColor: "#00F1FF",
+        },
+        // 地图区域的多边形 图形样式 阴影效果
+        // z值小的图形会被z值大的图形覆盖
+        top: "10%",
+        left: "center",
+        // 去除南海诸岛阴影 series map里面没有此属性
+        regions: [
+          {
+            name: "南海诸岛",
+            selected: false,
+            emphasis: {
+              disabled: true,
+            },
+            itemStyle: {
+              areaColor: "#00000000",
+              borderColor: "#00000000",
+            },
+          },
+        ],
+        z: 1,
+      },
+      series: [
+        // 地图配置
+        {
+          type: "map",
+          map: "china",
+          zoom: 1.25,
+          tooltip: {
+            show: false,
+          },
+          label: {
+            show: true, // 显示省份名称
+            color: "#000",
+            align: "center",
+            // fontSize: 10,
+          },
+          top: "10%",
+          left: "center",
+          aspectScale: 0.85,
+          roam: false, // 地图缩放和平移
+          itemStyle: {
+            borderColor: "#ffffff", // 省分界线颜色  阴影效果的
+            borderWidth: 1,
+            areaColor: "#6ec8f0",
+            opacity: 1,
+          },
+          // 去除选中状态
+          select: {
+            disabled: true,
+          },
+          // 控制鼠标悬浮上去的效果
+          emphasis: {
+            // 聚焦后颜色
+            disabled: false, // 开启高亮
+            label: {
+              align: "center",
+              color: "#000",
+            },
+            itemStyle: {
+              color: "#ffffff",
+              areaColor: "#0075f4", // 阴影效果 鼠标移动上去的颜色
+            },
+          },
+          z: 2,
+          data: data,
+        },
+        {
+          type: "scatter",
+          coordinateSystem: "geo",
+          symbol: "pin",
+          symbolSize: (rawValue, params) => {
+            return params.data.roundSize;
+          },
+          label: {
+            normal: {
+              formatter: (value) => {
+                return value.data.show ? "{title|" + value.data.title + " }" : "";
+              },
+              show: true,
+              lineHeight: 20,
+              backgroundColor: "#ecf5ff",
+              borderRadius: 5,
+              padding: [5, 15, 5],
+              position: "top",
+              rich: {
+                title: {
+                  color: "#000",
+                  fontWeight: "bold",
+                  fontSize: 16,
+                  padding: [0, 0, 0, 10],
+                },
+                vIcon: {
+                  name: "logoIcon",
+                  width: 20,
+                  height: 20,
+                  align: "left",
+                  backgroundColor: {
+                    image: logoIcon,
+                  },
+                },
+              },
+            },
+          },
+          itemStyle: {
+            //标志颜色
+            color: function (value) {
+              return value.data.color;
+            },
+          },
+          z: 2,
+          data: data,
+        },
+      ],
+    });
+  });
+};
 </script>
 
 <style lang="scss" scoped>
-.img-box{
+.img-box {
   width: 100%;
   height: 684px;
-  img{
+  img {
     width: 100%;
     height: 100%;
   }
 }
-</style>
 
+.rankingInfo-box {
+  .box-top {
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .top-title {
+      position: relative;
+      color: #333;
+      font-size: 16px;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        top: 1px;
+        width: 3px;
+        height: 20px;
+        background-color: #409eff;
+        border-radius: 5px;
+      }
+    }
+  }
+
+  .box-bottom {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    li {
+      display: flex;
+      justify-content: space-between;
+      color: #333;
+      list-style: none;
+
+      .sequence-box {
+        display: inline-block;
+        text-align: center;
+        line-height: 20px;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        color: #fff;
+        border-radius: 5px;
+        margin-right: 6px;
+      }
+    }
+  }
+}
+</style>

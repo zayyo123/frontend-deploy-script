@@ -7,3 +7,14 @@ export function TeamRanking(query) {
     params: query
   })
 }
+
+// 律所排名导出
+export function downTeamRanking(data) {
+  return request({
+    url: '/caseManage/rankingManage/exportTeamRanking',
+    method: 'post',
+    data: data,
+    responseType: "blob"
+  })
+}
+
