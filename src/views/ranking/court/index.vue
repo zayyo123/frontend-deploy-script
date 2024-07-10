@@ -5,7 +5,7 @@
     </div> -->
     <el-row>
       <el-col :span="17">
-        <div id="mapDom" style="height: 900px; width: 100%"></div>
+        <div id="mapDom" style="height: 100%; width: 100%"></div>
       </el-col>
       <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
         <div class="rankingInfo-box">
@@ -339,13 +339,13 @@ const createMap = () => {
   data.forEach((item, index) => {
     if (item.courtNumber >= 200 && item.courtNumber < 500) {
       item.color = "orange";
-      item.roundSize = "28";
+      item.roundSize = "26";
     } else if (item.courtNumber >= 500) {
       item.color = "red";
       item.roundSize = "30";
     } else {
       item.color = "yellow";
-      item.roundSize = "26";
+      item.roundSize = "22";
     }
     if (index < 3) {
       item.show = true;
