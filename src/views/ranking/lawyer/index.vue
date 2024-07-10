@@ -339,7 +339,7 @@ const createMap = () => {
     };
   });
   data.forEach((item, index) => {
-    if (item.money > 50000 && item.registerMoney < 250000) {
+    if (item.money > 50000 && item.money < 250000) {
       item.color = "yellow";
       item.roundSize = "26";
     } else if (item.money > 250000 && item.money < 500000) {
@@ -348,6 +348,9 @@ const createMap = () => {
     } else if (item.money >= 500000) {
       item.color = "red";
       item.roundSize = "30";
+    } else {
+      item.color = "#00FFFF";
+      item.roundSize = "24";
     }
     if (index < 3) {
       item.show = true;
@@ -355,6 +358,8 @@ const createMap = () => {
       item.show = false;
     }
   });
+
+  console.log(data, "data");
 
   nextTick(() => {
     let initMap = echarts.init(document.querySelector("#mapDom"));

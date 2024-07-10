@@ -337,15 +337,15 @@ const createMap = () => {
     };
   });
   data.forEach((item, index) => {
-    if (item.courtNumber < 200) {
-      item.color = "yellow";
-      item.roundSize = "26";
-    } else if (item.courtNumber >= 200 && item.courtNumber < 500) {
+    if (item.courtNumber >= 200 && item.courtNumber < 500) {
       item.color = "orange";
       item.roundSize = "28";
     } else if (item.courtNumber >= 500) {
       item.color = "red";
       item.roundSize = "30";
+    } else {
+      item.color = "yellow";
+      item.roundSize = "26";
     }
     if (index < 3) {
       item.show = true;
