@@ -320,6 +320,8 @@ function handleQuery() {
 function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
     name: undefined,
   };
   handleQuery();
@@ -333,18 +335,23 @@ const createMap = () => {
       name: i.outsideAddress,
       value: [Start[0], Start[1]],
       title: i.name,
+      money: i.registerMoney,
     };
   });
   data.forEach((item, index) => {
-    if (index < 3) {
-      // item.color = "#F75A5B";
-      item.color = "red";
-      item.roundSize = "30";
-      item.show = true;
-    } else {
-      // item.color = "#FED23D";
+    if (item.money > 50000 && item.registerMoney < 250000) {
       item.color = "yellow";
       item.roundSize = "26";
+    } else if (item.money > 250000 && item.money < 500000) {
+      item.color = "orange";
+      item.roundSize = "28";
+    } else if (item.money >= 500000) {
+      item.color = "red";
+      item.roundSize = "30";
+    }
+    if (index < 3) {
+      item.show = true;
+    } else {
       item.show = false;
     }
   });
