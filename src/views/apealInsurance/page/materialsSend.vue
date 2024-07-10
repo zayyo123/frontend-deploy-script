@@ -117,10 +117,10 @@
           </el-checkbox-group>
           <div class="ml20 text-count">
             <span>案件数量：</span
-            ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
+            ><span class="text-danger mr10">{{ statistics.size || 0 }}</span>
             <span>标的额：</span>
             <span class="text-danger ml10 mr10">{{
-              statistics.entrustMoneyTotal.toFixed(2) || 0
+              Number(statistics.money).toFixed(2) || 0
             }}</span>
           </div>
         </el-row>
@@ -148,8 +148,8 @@
           <el-table-column
             label="身份证号码"
             align="center"
-            key="clientIdcard"
-            prop="clientIdcard"
+            key="clientIdCard"
+            prop="clientIdCard"
             width="168"
           />
           <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
@@ -211,8 +211,8 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 //数据金额
 const statistics = ref({
-  number: 0,
-  entrustMoneyTotal: 0,
+  size: 0,
+  money: 0,
 });
 const backList = ref([]);
 const loading = ref(false);
@@ -248,6 +248,7 @@ function getList() {
   loading.value = true;
   queryParams.value.caseIds = [];
   let req = JSON.parse(JSON.stringify(queryParams.value));
+  console.log(queryParams.value, "queryParams.value");
   req.sentStatus = activeTab.value == "all" ? undefined : activeTab.value;
   getMaterialList(req)
     .then((res) => {
@@ -262,7 +263,7 @@ getList();
 
 // 获取统计金额
 function getMoney() {
-  getMaterialCount(queryParams.value).then((res) => {
+  getMaterialMoney(queryParams.value).then((res) => {
     statistics.value = res.data;
   });
 }
@@ -347,10 +348,8 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
-    delete queryParams.value.caseIds;
   } else {
     queryParams.value.allQuery = false;
-    queryParams.value.caseIds = caseIds.value;
   }
 }
 
@@ -395,14 +394,19 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
+    if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
+      queryParams.value.caseIds = caseIds.value;
+    } else {
+      delete queryParams.value.caseIds;
+    }
     if (type === "本页选中") {
       getMoney();
     } else if (type === "搜索结果全选") {
       getMoney();
     } else {
       statistics.value = {
-        number: 0,
-        entrustMoneyTotal: 0,
+        size: 0,
+        money: 0,
       };
     }
   });
@@ -452,5 +456,10 @@ watch([selectedArr, checkedType], (newval) => {
     height: 44px;
     padding-left: 20px;
   }
+}
+</style>
+<style>
+.el-table__header-wrapper .el-checkbox {
+  display: none;
 }
 </style>

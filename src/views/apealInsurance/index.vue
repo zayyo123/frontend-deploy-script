@@ -94,7 +94,6 @@ import save from "./page/save.vue";
 import {
   getCourtNameOptions,
   getCaseSmallStageCount,
-  getMaterialCount,
   getCaseFreezeCaseCount,
   getMediateCaseCount,
 } from "@/api/apealInsurance/common";
@@ -165,7 +164,6 @@ const tabData = ref({
   Judgment: "3",
   Litigation: "4",
   PreservativeMeasures: "5",
-  MaterialStatistics: "6",
 });
 
 const assetsOptions = ref([]);
