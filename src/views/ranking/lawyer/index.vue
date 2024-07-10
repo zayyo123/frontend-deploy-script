@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
-    <div class="img-box mb20">
+    <!-- <div class="img-box mb20">
       <img src="@/assets/images/lawyer.png" />
-    </div>
-    <!-- <el-row>
+    </div> -->
+    <el-row>
       <el-col :span="17">
         <div id="mapDom" style="height: 700px; width: 100%"></div>
       </el-col>
@@ -19,17 +19,18 @@
             </div>
           </div>
           <hr style="background-color: #ebeef5" />
-          <ul class="box-bottom">
-            <li v-for="(item, index) in tabsInfoData" :key="index">
+          <ul class="box-bottom" v-loading="loading">
+            <li v-for="(item, index) in tabsInfoData" :key="item.id">
               <div>
                 <span
                   :style="{ backgroundColor: index + 1 <= 3 ? '#F75A5B' : '#409EFF' }"
                   class="sequence-box"
                   >{{ index + 1 }}</span
                 >
-                <span>{{ item.title }}</span>
+                <span>{{ item.name }}</span>
               </div>
-              <span>{{ item.value }}/件</span>
+              <span v-if="tabsValue == 0">{{ item.registerNumber }}/件</span>
+              <span v-else>{{ item.registerMoney }}</span>
             </li>
           </ul>
 
@@ -44,7 +45,7 @@
           />
         </div>
       </el-col>
-    </el-row> -->
+    </el-row>
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
       <el-form-item label="律所名称" prop="courtName">
         <el-input
@@ -109,104 +110,105 @@
       <el-table-column
         label="律所名称"
         align="center"
-        key="courtName"
-        prop="courtName"
+        key="name"
+        prop="name"
         :width="250"
         v-if="columns[1].visible"
       />
       <el-table-column
         label="立案数量"
         align="center"
-        key="liannum"
-        prop="liannum"
+        key="registerNumber"
+        prop="registerNumber"
         show-overflow-tooltip
         v-if="columns[2].visible"
       />
       <el-table-column
         label="立案金额"
         align="center"
-        key="lianmoney"
-        prop="lianmoney"
+        key="registerMoney"
+        prop="registerMoney"
         show-overflow-tooltip
         v-if="columns[3].visible"
       />
       <el-table-column
         label="开庭数量"
         align="center"
-        key="kaitingnum"
-        prop="kaitingnum"
+        key="openHallNumber"
+        prop="openHallNumber"
         show-overflow-tooltip
         v-if="columns[4].visible"
       />
       <el-table-column
         label="开庭金额"
         align="center"
-        key="kaitingmoney"
-        prop="kaitingmoney"
+        key="openHallMoney"
+        prop="openHallMoney"
         show-overflow-tooltip
         v-if="columns[5].visible"
       />
       <el-table-column
         label="执行数量"
         align="center"
-        key="zhixingnum"
-        prop="zhixingnum"
+        key="executeNumber"
+        prop="executeNumber"
         show-overflow-tooltip
         v-if="columns[6].visible"
       />
       <el-table-column
         label="执行金额"
         align="center"
-        key="zhixingmoney"
-        prop="zhixingmoney"
+        key="executeMoney"
+        prop="executeMoney"
         show-overflow-tooltip
         v-if="columns[7].visible"
       />
       <el-table-column
         label="保全数量"
         align="center"
-        key="baoquannum"
-        prop="baoquannum"
+        key="saveDamageNumber"
+        prop="saveDamageNumber"
         show-overflow-tooltip
         v-if="columns[8].visible"
       />
       <el-table-column
         label="保全金额"
         align="center"
-        key="baoquanmoney"
-        prop="baoquanmoney"
+        key="saveDamageMoney"
+        prop="saveDamageMoney"
         show-overflow-tooltip
         v-if="columns[9].visible"
       />
       <el-table-column
         label="领款数量"
         align="center"
-        key="lingkuannum"
-        prop="lingkuannum"
+        key="drawMoneyNumber"
+        prop="drawMoneyNumber"
         show-overflow-tooltip
         v-if="columns[10].visible"
       />
       <el-table-column
         label="领款金额"
         align="center"
-        key="lingkuanmoney"
-        prop="lingkuanmoney"
+        key="drawMoney"
+        prop="drawMoney"
         show-overflow-tooltip
         v-if="columns[11].visible"
       />
     </el-table>
 
-    <!-- <pagination
+    <pagination
       v-show="total > 0"
       :total="total"
       v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
-    /> -->
+    />
   </div>
 </template>
 
 <script setup name="LawyerRank">
+import { TeamRanking } from "@/api/ranking/lawyer";
 import * as echarts from "echarts";
 import logoIcon from "@/assets/logo/logo.png";
 import china from "../china.json";
@@ -219,18 +221,7 @@ const total = ref(0);
 
 const tabsValue = ref(0);
 
-const tabsInfoData = ref([
-  { title: "北京市第一中级人民法院", value: "1866" },
-  { title: "广东省广州市中级人民法院", value: "1562" },
-  { title: "广东省高级人民法院", value: "1235" },
-  { title: "山东省东营市中级人民法院", value: "985" },
-  { title: "河南省商丘市中级人民法院", value: "866" },
-  { title: "天津市第二中级人民法院", value: "848" },
-  { title: "吉林省吉林市中级人民法院分院", value: "658" },
-  { title: "浙江省绍兴市中级人民法院", value: "654" },
-  { title: "福建省福州市中级人民法院", value: "555" },
-  { title: "上海市高级人民法院", value: "534" },
-]);
+const tabsInfoData = ref([]);
 
 const dataList = ref([]);
 const selectedArr = ref([]);
@@ -266,6 +257,18 @@ const columns = ref([
   { key: 11, label: `领款金额`, visible: true },
 ]);
 
+// 获取律所排序数据
+const getTeamRanking = () => {
+  TeamRanking().then((res) => {
+    tabsInfoData.value = res.rows;
+    tabsTotal.value = res.total;
+    nextTick(() => {
+      createMap();
+    });
+  });
+};
+getTeamRanking();
+
 //批量导出
 function handleBatchExport() {}
 
@@ -277,172 +280,14 @@ function handleSelectionChange(selection) {
 //获取列表
 function getList() {
   loading.value = true;
-  setTimeout(() => {
-    total.value = 10;
-    dataList.value = [
-      {
-        id: 1,
-        courtName: "法德东恒律师事务所",
-        liannum: 1524524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 45552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 1205,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 2,
-        courtName: "众成清泰律师事务所",
-        liannum: 1024524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 35552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 905,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 3,
-        courtName: "求正沃德律师事务所",
-        liannum: 924524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 25552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 805,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 4,
-        courtName: "广信君达律师事务所（广州）",
-        liannum: 704524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 15552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 705,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 5,
-        courtName: "泰和泰律师事务所",
-        liannum: 52828.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 9552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 605,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 6,
-        courtName: "海普睿诚律师事务所",
-        liannum: 50024.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 8552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 605,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 7,
-        courtName: "珠穆朗玛律师事务所",
-        liannum: 44524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 7552,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 1205,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 8,
-        courtName: "元正盛业律师事务所",
-        liannum: 44524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 452,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 45,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 9,
-        courtName: "华人律师事务所",
-        liannum: 524.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 232,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 45,
-        lingkuanmoney: 100000.0,
-      },
-      {
-        id: 10,
-        courtName: "珠穆朗玛律师事务所",
-        liannum: 124.0,
-        lianmoney: 1000000.0,
-        lianfangnum: 452,
-        lianfangmoney: 1000000.0,
-        kaitingnum: 100,
-        kaitingmoney: 10000,
-        zhixingnum: 100,
-        zhixingmoney: 10000,
-        baoquannum: 100,
-        baoquanmoney: 10000,
-        lingkuannum: 45,
-        lingkuanmoney: 100000.0,
-      },
-    ];
-    loading.value = false;
-  }, 500);
+  TeamRanking()
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
 
@@ -458,41 +303,21 @@ function resetQuery() {
   handleQuery();
 }
 
-let mockData = ref([
-  {
-    name: "北京",
-    value: "北京市第一中级人民法院",
-    color: "#F75A5B",
-    roundSize: 20,
-    show: true,
-  },
-  {
-    name: "广州",
-    value: "广东省广州市中级人民法院",
-    color: "#F75A5B",
-    roundSize: 20,
-    show: true,
-  },
-  {
-    name: "天津",
-    value: "天津中级人民法院",
-    color: "#F75A5B",
-    roundSize: 20,
-    show: false,
-  },
-]);
-
 const createMap = () => {
-  let data = mockData.value.map((i) => {
-    let cityPosition = getCityPositionByName(i.name).value;
+  console.log(tabsInfoData.value, "tabsTotal");
+  let cityPosition = tabsInfoData.value.filter((item) => item.longitudeAtitudeStart);
+  let data = cityPosition.map((i) => {
+    let Start = i.longitudeAtitudeStart?.split(",");
     return {
-      name: i.name,
-      value: cityPosition.concat(i.value),
-      color: i.color,
-      roundSize: i.roundSize,
-      show: i.show,
+      name: i.outsideAddress,
+      value: [Start[0], Start[1]],
+      title: i.name,
+      color: "red",
+      roundSize: "20",
     };
   });
+
+  console.log(data, "data");
 
   nextTick(() => {
     let initMap = echarts.init(document.querySelector("#mapDom"));
@@ -506,7 +331,7 @@ const createMap = () => {
         borderColor: "#fff",
         backgroundColor: "#fff",
         formatter: (value) => {
-          return value.data.value[2];
+          return value.data.title;
         },
       },
       title: {
@@ -556,7 +381,7 @@ const createMap = () => {
             fontWeight: "bold",
           },
           formatter: (value) => {
-            return value.data.value[2];
+            return value.data.title;
           },
         },
         label: {
@@ -658,11 +483,9 @@ const createMap = () => {
           label: {
             normal: {
               formatter: (value) => {
-                return "{title|" + value.data.value[2] + " }";
+                return "{title|" + value.data.title + " }";
               },
-              show: (rawValue, params) => {
-                return params.data.show;
-              },
+              show: true,
               lineHeight: 20,
               backgroundColor: "#fff",
               padding: [5, 15, 4],
@@ -702,10 +525,6 @@ const createMap = () => {
     });
   });
 };
-
-onMounted(() => {
-  createMap();
-});
 </script>
 
 <style lang="scss" scoped>

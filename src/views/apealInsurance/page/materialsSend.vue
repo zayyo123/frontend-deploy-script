@@ -63,14 +63,6 @@
               @keyup.enter="handleQuery"
             />
           </el-form-item>
-          <el-form-item label="寄送状态" prop="sentStatus">
-            <el-select v-model="queryParams.sentStatus" style="width: 240px">
-              <el-option label="待寄送" :value="0"></el-option>
-              <el-option label="运输中" :value="1"></el-option>
-              <el-option label="已送达" :value="2"></el-option>
-              <el-option label="已拒收" :value="3"></el-option>
-            </el-select>
-          </el-form-item>
         </el-form>
         <div class="text-center">
           <el-button
@@ -204,7 +196,6 @@ const data = reactive({
     stringDeptId: undefined,
     clientName: undefined,
     sentNo: undefined,
-    sentStatus: undefined,
     allQuery: false,
   },
 });
@@ -248,7 +239,6 @@ function getList() {
   loading.value = true;
   queryParams.value.caseIds = [];
   let req = JSON.parse(JSON.stringify(queryParams.value));
-  console.log(queryParams.value, "queryParams.value");
   req.sentStatus = activeTab.value == "all" ? undefined : activeTab.value;
   getMaterialList(req)
     .then((res) => {
@@ -302,7 +292,6 @@ function resetQuery() {
     stringDeptId: undefined,
     clientName: undefined,
     sentNo: undefined,
-    sentStatus: undefined,
     allQuery: false,
   };
   getList();
