@@ -293,7 +293,7 @@ async function add(row) {
   if (row != null && row.menuCode) {
     form.value.parentCode = row.menuCode;
   } else {
-    form.value.parentId = 0;
+    form.value.parentCode = 0;
   }
   open.value = true;
   title.value = "添加菜单";
