@@ -290,11 +290,12 @@ function getList() {
 async function add(row) {
   reset();
   await getTreeselect();
-  if (row != null && row.menuId) {
+  if (row != null && row.menuCode) {
     form.value.parentId = String(row.menuId);
     form.value.parentCode = String(row.menuCode);
   } else {
     form.value.parentId = 0;
+    form.value.parentCode = 0;
   }
   open.value = true;
   title.value = "添加菜单";
