@@ -2,10 +2,14 @@ import request from '@/utils/request'
 
 //机构菜单列表
 export function selectTeamMenuTemplate(params) {
+  const query = {}
+  if (params) {
+    query.menuId = params.menuId
+  }
   return request({
     url: '/dispose/settings/selectMenuTemplate',
     method: 'get',
-    params
+    params: query
   })
 }
 //新增机构菜单

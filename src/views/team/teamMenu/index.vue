@@ -66,8 +66,8 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="上级菜单">
-              <tree-select v-model:value="form.parentId" :options="menuOptions"
-                :objMap="{ value: 'menuId', label: 'menuName', children: 'children' }" placeholder="选择上级菜单" />
+              <tree-select v-model:value="form.parentCode" :options="menuOptions"
+                :objMap="{ value: 'menuCode', label: 'menuName', children: 'children' }" placeholder="选择上级菜单" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -282,7 +282,7 @@ const { queryParams, form, rules } = toRefs(data);
 function getList() {
   loading.value = true;
   selectTeamMenuTemplate(queryParams.value).then((response) => {
-    menuList.value = proxy.handleTree(response.data, "menuId",'parentCode');
+    menuList.value = proxy.handleTree(response.data, "menuId", 'parentCode');
     loading.value = false;
   });
 }
@@ -290,10 +290,11 @@ function getList() {
 async function add(row) {
   reset();
   await getTreeselect();
-  if (row != null && row.menuCode) {
-    form.value.parentCode = row.menuCode;
+  if (row != null && row.menuId) {
+    form.value.parentId = String(row.menuId);
+    form.value.parentCode = String(row.menuCode);
   } else {
-    form.value.parentCode = 0;
+    form.value.parentId = 0;
   }
   open.value = true;
   title.value = "添加菜单";
@@ -303,8 +304,9 @@ async function add(row) {
 async function edit(row) {
   reset();
   await getTreeselect();
-  selectTeamMenuTemplate(row.menuId).then((response) => {
-    form.value = response.data;
+  selectTeamMenuTemplate(row).then((response) => {
+    form.value = row;
+    form.value.parentId = row.parentCode;
     form.value.orderNum = parseInt(form.value.orderNum);
     open.value = true;
     title.value = "修改菜单";
@@ -317,7 +319,7 @@ function remove(row) {
     .confirm('是否确认删除名称为"' + row.menuName + '"的数据项?')
     .then(function () {
       loading.value = true;
-      return deleteTeamMenuTemplate(row.menuId);
+      return deleteTeamMenuTemplate(row);
     })
     .then(() => {
       getList();
@@ -329,8 +331,8 @@ function remove(row) {
 async function getTreeselect() {
   menuOptions.value = [];
   await selectTeamMenuTemplate().then((response) => {
-    const menu = { menuId: 0, menuName: "主类目", children: [] };
-    menu.children = proxy.handleTree(response.data, "menuId");
+    const menu = { menuId: '0', menuCode: '0', menuName: "主类目", children: [] };
+    menu.children = proxy.handleTree(response.data, "menuId", 'parentCode');
     menuOptions.value.push(menu);
   });
 }
