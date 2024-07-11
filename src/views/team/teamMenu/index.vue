@@ -282,7 +282,7 @@ const { queryParams, form, rules } = toRefs(data);
 function getList() {
   loading.value = true;
   selectTeamMenuTemplate(queryParams.value).then((response) => {
-    menuList.value = proxy.handleTree(response.data, "menuId");
+    menuList.value = proxy.handleTree(response.data, "menuId",'parentCode');
     loading.value = false;
   });
 }
