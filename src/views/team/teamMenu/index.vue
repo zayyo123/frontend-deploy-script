@@ -282,7 +282,7 @@ const { queryParams, form, rules } = toRefs(data);
 function getList() {
   loading.value = true;
   selectTeamMenuTemplate(queryParams.value).then((response) => {
-    menuList.value = proxy.handleTree(response.data, "menuId", 'parentCode');
+    menuList.value = proxy.handleTree(response.data, "menuCode", 'parentCode');
     loading.value = false;
   });
 }
@@ -332,7 +332,7 @@ async function getTreeselect() {
   menuOptions.value = [];
   await selectTeamMenuTemplate().then((response) => {
     const menu = { menuId: '0', menuCode: '0', menuName: "主类目", children: [] };
-    menu.children = proxy.handleTree(response.data, "menuId", 'parentCode');
+    menu.children = proxy.handleTree(response.data, "menuCode", 'parentCode');
     menuOptions.value.push(menu);
   });
 }
