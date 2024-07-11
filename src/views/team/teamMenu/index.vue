@@ -291,10 +291,8 @@ async function add(row) {
   reset();
   await getTreeselect();
   if (row != null && row.menuCode) {
-    form.value.parentId = String(row.menuId);
     form.value.parentCode = String(row.menuCode);
   } else {
-    form.value.parentId = 0;
     form.value.parentCode = 0;
   }
   open.value = true;
@@ -305,13 +303,10 @@ async function add(row) {
 async function edit(row) {
   reset();
   await getTreeselect();
-  selectTeamMenuTemplate(row).then((response) => {
-    form.value = row;
-    form.value.parentId = row.parentCode;
-    form.value.orderNum = parseInt(form.value.orderNum);
-    open.value = true;
-    title.value = "修改菜单";
-  });
+  form.value = row;
+  form.value.orderNum = parseInt(form.value.orderNum);
+  open.value = true;
+  title.value = "修改菜单";
 }
 
 /** 删除按钮操作 */
@@ -346,7 +341,6 @@ function cancel() {
 function reset() {
   form.value = {
     menuId: undefined,
-    parentId: 0,
     menuName: undefined,
     icon: undefined,
     menuType: "M",
