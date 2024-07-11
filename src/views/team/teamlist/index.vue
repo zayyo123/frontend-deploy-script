@@ -163,8 +163,8 @@
             @click="toSafeset(row)">安全设置</el-button>
           <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
             @click="toOperateAnalyse(row)">运营分析</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:menu']"
-            @click="toOperateMenu(row)">菜单管理</el-button>
+          <!-- <el-button type="primary" link size="small" v-hasPermi="['team:list:menu']"
+            @click="toOperateMenu(row)">菜单管理</el-button> -->
         </template>
       </el-table-column>
     </el-table>
