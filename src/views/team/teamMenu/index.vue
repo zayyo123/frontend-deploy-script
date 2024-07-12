@@ -17,7 +17,7 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['system:menu:add']">新增</el-button>
+        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['teamMenu:menu:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="info" plain icon="Sort" @click="toggleExpandAll">展开/折叠</el-button>
@@ -52,10 +52,10 @@
       </el-table-column>
       <el-table-column label="操作" align="center" width="210" class-name="small-padding fixed-width">
         <template #default="{ row }">
-          <el-button type="primary" link icon="Edit" @click="edit(row)" v-hasPermi="['system:menu:edit']">修改</el-button>
-          <el-button type="primary" link icon="Plus" @click="add(row)" v-hasPermi="['system:menu:add']">新增</el-button>
+          <el-button type="primary" link icon="Edit" @click="edit(row)" v-hasPermi="['teamMenu:menu:edit']">修改</el-button>
+          <el-button type="primary" link icon="Plus" @click="add(row)" v-hasPermi="['teamMenu:menu:add']">新增</el-button>
           <el-button type="primary" link icon="Delete" @click="remove(row)"
-            v-hasPermi="['system:menu:remove']">删除</el-button>
+            v-hasPermi="['teamMenu:menu:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
