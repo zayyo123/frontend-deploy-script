@@ -228,12 +228,8 @@
                   路由地址
                 </span>
               </template>
-              <el-input
-                v-model="form.path"
-                placeholder="请输入路由地址"
-                onkeyup="value=value.replace(/\s/g, '')"
-                oninput="value=value.replace(/\s/g, '')"
-              />
+              <el-input v-model="form.path" onkeyup="value=value.replace(/\s/g, '')"
+              oninput="value=value.replace(/\s/g, '')" placeholder="请输入路由地址" />
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="form.menuType == 'C'">

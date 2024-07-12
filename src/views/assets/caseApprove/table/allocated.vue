@@ -135,7 +135,8 @@
         v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
-      <el-table-column label="处理状态" align="center" key="state" prop="state" v-if="columns[15].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
         v-if="columns[16].visible">
         <template #default="{ row, $index }">
@@ -147,7 +148,8 @@
               <el-table-column width="200" property="approveTime" label="处理时间" />
               <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" label="原因" v-if="row.examineState == '未通过'" />
+              <el-table-column width="150" property="refuseReason" label="原因"
+                v-if="['未通过', '已退案关闭'].includes(row.examineState)" />
             </el-table>
           </el-popover>
         </template>
@@ -212,8 +214,8 @@ import {
 } from "@/api/assets/caseApprove/allocated";
 import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
-
 import { checkPermi } from "@/utils/permission";
+import { approveStatusEnum } from "@/utils/enum";
 const router = useRouter()
 const route = useRoute()
 const { proxy } = getCurrentInstance();

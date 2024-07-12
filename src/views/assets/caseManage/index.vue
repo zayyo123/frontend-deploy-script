@@ -1218,6 +1218,7 @@ function getStaticForQuery() {
     }
     delete form.pageNum;
     delete form.pageSize;
+    form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
     let req = proxy.addFieldsRange(form, rangfiles);
     if (checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined) {
       req = form;
@@ -1381,6 +1382,7 @@ function toFast() {
     if (Array.isArray(obj.batchNum)) {
       obj.batchNum = String(obj.batchNum);
     }
+    obj.entrustingBatchNums = obj.entrustingBatchNums ? String(obj.entrustingBatchNums) : ''
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -1402,6 +1404,7 @@ function toRules() {
     if (Array.isArray(obj.batchNum)) {
       obj.batchNum = String(obj.batchNum);
     }
+    obj.entrustingBatchNums = obj.entrustingBatchNums ? String(obj.entrustingBatchNums) : ''
   }
   let time = new Date().getTime();
   let objStorage = {

@@ -303,62 +303,22 @@
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="联系手机号码"
-        align="center"
-        key="contact"
-        prop="contact"
-        v-if="columns[13].visible"
-      />
-      <el-table-column
-        label="创建人"
-        align="center"
-        key="founder"
-        prop="founder"
-        v-if="columns[14].visible"
-      />
-      <el-table-column
-        label="创建日期"
-        align="center"
-        key="creationtime"
-        prop="creationtime"
-        show-overflow-tooltip
-        v-if="columns[15].visible"
-      />
-      <el-table-column label="操作" fixed="right" width="280">
+      <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible" />
+      <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
+      <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" show-overflow-tooltip
+        v-if="columns[15].visible" />
+      <el-table-column label="操作" fixed="right" width="360">
         <template #default="{ row }">
-          <el-button
-            type="primary"
-            link
-            size="small"
-            v-hasPermi="['team:list:task']"
-            @click="takeCaseRules(row)"
-            >接案规则</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            size="small"
-            v-hasPermi="['team:list:manage']"
-            @click="toTeamManage(row)"
-            >机构管理</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            size="small"
-            v-hasPermi="['team:list:safeset']"
-            @click="toSafeset(row)"
-            >安全设置</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            size="small"
-            v-hasPermi="['team:list:opAn']"
-            @click="toOperateAnalyse(row)"
-            >运营分析</el-button
-          >
+          <el-button type="primary" link size="small" v-hasPermi="['team:list:task']"
+            @click="takeCaseRules(row)">接案规则</el-button>
+          <el-button type="primary" link size="small" v-hasPermi="['team:list:manage']"
+            @click="toTeamManage(row)">机构管理</el-button>
+          <el-button type="primary" link size="small" v-hasPermi="['team:list:safeset']"
+            @click="toSafeset(row)">安全设置</el-button>
+          <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
+            @click="toOperateAnalyse(row)">运营分析</el-button>
+          <!-- <el-button type="primary" link size="small" v-hasPermi="['team:list:menu']"
+            @click="toOperateMenu(row)">菜单管理</el-button> -->
         </template>
       </el-table-column>
     </el-table>
@@ -626,6 +586,11 @@ function toSafeset(row) {
 //运营分析
 function toOperateAnalyse(row) {
   router.push(`/team/teamlist-auth/operate/${row.id}`);
+}
+
+// 菜单管理
+function toOperateMenu(row) {
+  router.push(`/team/teamMenu/${row.id}`);
 }
 
 //打开目标设置

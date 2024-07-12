@@ -155,6 +155,7 @@ const queryParams = ref({
   teamName: undefined,
   states: undefined,
 });
+const route = useRoute()
 const total = ref(0);
 const loading = ref(false);
 const activeName = ref("0");
@@ -186,7 +187,8 @@ function tabChange() {
 
 // 跳转详情
 function toDetail(row) {
-  router.push({ path: "/finance/settlement-center/details/" + row.id ,query:{teamName:`${row.teamName}${row.settlementDate}`}});
+  const query = { path :route.path,teamName:`${row.teamName}${row.settlementDate}`}
+  router.push({ path: "/finance/settlement-center/details/" + row.id ,query});
 }
 
 // 重置

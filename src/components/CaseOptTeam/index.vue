@@ -126,10 +126,9 @@ const defaultProps = {
   label: "label",
 };
 const data = ref([]); //树结构
+const filterData = ref([]);//树结构
 const tableList = ref([]);
 const totalData = ref(0); //分配总量数值
-
-const filterData = ref([]);
 
 watch(
   filterText,

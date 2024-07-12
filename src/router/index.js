@@ -339,6 +339,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/team',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'teamMenu/:teamId(\\d+)',
+        component: () => import('@/views/team/teamMenu/index'),
+        name: 'TeamMenu',
+        meta: { title: '机构菜单管理', activeMenu: '/team/teamlist' }
+      }
+    ]
+  },
+  {
     path: '/team/teamlist-add',
     component: Layout,
     hidden: true,
