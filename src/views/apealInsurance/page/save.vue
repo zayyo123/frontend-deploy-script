@@ -108,7 +108,7 @@
         ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>保全金额：</span>
         <span class="text-danger ml10 mr10">{{
-          statistics?.actualFreezeAmountTotal?.toFixed(2) || 0
+          Number(statistics?.actualFreezeAmountTotal).toFixed(2) || 0
         }}</span>
       </div>
     </el-row>

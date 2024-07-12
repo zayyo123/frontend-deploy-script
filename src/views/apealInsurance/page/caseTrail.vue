@@ -116,11 +116,11 @@
         ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">{{
-          statistics.entrustMoneyTotal.toFixed(2) || 0
+          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
         }}</span>
         <span>缴费金额：</span>
         <span class="text-danger ml10">{{
-          statistics.costAmtTotal.toFixed(2) || 0
+          Number(statistics.costAmtTotal).toFixed(2) || 0
         }}</span>
       </div>
     </el-row>
