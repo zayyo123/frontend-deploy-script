@@ -5,7 +5,7 @@
     </div> -->
     <el-row>
       <el-col :span="17">
-        <div id="mapDom" style="height: 100%; width: 100%"></div>
+        <div id="mapDom" style="height: 736px; width: 100%"></div>
       </el-col>
       <el-col style="box-shadow: 0px 2px 4px 1px rgba(171, 186, 223, 0.2)" :span="7">
         <div class="rankingInfo-box">
@@ -42,6 +42,7 @@
             :total="tabsTotal"
             layout="prev, pager, next"
             :background="false"
+            :autoScroll="false"
             v-model:page="tabsParams.pageNum"
             v-model:limit="tabsParams.pageSize"
             @pagination="getTeamRanking"
@@ -190,6 +191,7 @@
     <pagination
       v-show="total > 0"
       :total="total"
+      :autoScroll="false"
       v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
@@ -197,13 +199,12 @@
   </div>
 </template>
 
-<script setup name="LawyerRank">
+<script setup>
 import { TeamRanking, downTeamRanking } from "@/api/ranking/lawyer";
 import * as echarts from "echarts";
 import logoIcon from "@/assets/logo/logo.png";
 import china from "../china.json";
 import { ElLoading } from "element-plus";
-import { getCityPositionByName } from "./data";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
@@ -256,12 +257,15 @@ const getTeamRanking = () => {
     })
     .finally(() => {
       tabsLoading.value = false;
-      nextTick(() => {
-        createMap();
-      });
     });
 };
 getTeamRanking();
+
+watch(tabsInfoData, () => {
+  nextTick(() => {
+    createMap();
+  });
+});
 
 const tableRowIndex = (queryParams, index) => {
   const query = JSON.parse(JSON.stringify(queryParams));
@@ -338,7 +342,7 @@ const createMap = () => {
       money: i.registerMoney,
     };
   });
-  data.forEach((item, index) => {
+  data = data.map((item, index) => {
     if (item.money > 50000 && item.money < 250000) {
       item.color = "yellow";
       item.roundSize = "22";
@@ -349,7 +353,7 @@ const createMap = () => {
       item.color = "red";
       item.roundSize = "30";
     } else {
-      item.color = "#00FFFF";
+      item.color = "#00CD00";
       item.roundSize = "18";
     }
     if (index < 3) {
@@ -357,12 +361,14 @@ const createMap = () => {
     } else {
       item.show = false;
     }
+    return item;
   });
 
-  console.log(data, "data");
-
   nextTick(() => {
-    let initMap = echarts.init(document.querySelector("#mapDom"));
+    // 加这个是为了切换页面的时候echarts不显示的问题
+    let changeDom = document.getElementById("mapDom");
+    changeDom.removeAttribute("_echarts_instance_");
+    let initMap = echarts.init(changeDom);
     echarts.registerMap("china", china);
     initMap.setOption({
       backgroundColor: "transparent", // 设置背景色透明
