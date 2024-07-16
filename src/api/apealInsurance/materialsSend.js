@@ -18,3 +18,12 @@ export function getMaterialMoney(data) {
   })
 }
 
+// 获取快递信息
+export function getExpressInfo(data) {
+  return request({
+    url: '/appeal/letter/item/getExpressInfo',
+    method: 'post',
+    data: data
+  })
+}
+

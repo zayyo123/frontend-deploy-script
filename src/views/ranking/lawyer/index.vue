@@ -23,7 +23,12 @@
             <div v-show="tabsValue == 0" style="width: 100%; text-align: right">
               单位：万元
             </div>
-            <li v-for="(item, index) in tabsInfoData" :key="item.id">
+            <li
+              v-for="(item, index) in tabsValue == 0
+                ? sortAmount(tabsInfoData)
+                : sortNumber(tabsInfoData)"
+              :key="item.id"
+            >
               <div>
                 <span
                   :style="{ backgroundColor: index + 1 <= 3 ? '#F75A5B' : '#409EFF' }"
@@ -33,7 +38,7 @@
                 <span>{{ item.name }}</span>
               </div>
               <span v-if="tabsValue == 1">{{ item.registerNumber }}/件</span>
-              <span v-else>{{ Number(item.registerMoney).toFixed(2) }}</span>
+              <span v-else>{{ Number(item.collectionAmount).toFixed(2) }}</span>
             </li>
           </ul>
 
@@ -88,7 +93,7 @@
 
     <el-table
       v-loading="loading"
-      :data="dataList"
+      :data="tabsValue == 0 ? sortAmount(dataList) : sortNumber(dataList)"
       ref="multipleTableRef"
       @selection-change="handleSelectionChange"
     >
@@ -246,6 +251,20 @@ const columns = ref([
   { key: 10, label: `领款数量`, visible: true },
   { key: 11, label: `领款金额`, visible: true },
 ]);
+
+const sortAmount = computed(() => (value) => {
+  value = value.sort((a, b) => {
+    return b.collectionAmount - a.collectionAmount;
+  });
+  return value;
+});
+
+const sortNumber = computed(() => (value) => {
+  value = value.sort((a, b) => {
+    return b.registerNumber - a.registerNumber;
+  });
+  return value;
+});
 
 // 获取律所排序数据
 const getTeamRanking = () => {

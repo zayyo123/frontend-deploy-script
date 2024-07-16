@@ -37,9 +37,12 @@
         <el-col :span="24" :xs="24">
           <el-form-item label="机构类别" prop="category">
             <el-radio-group :disabled="isEdit" v-model="form.category">
-              <el-radio v-for="item in lawyerOptions" :key="item" :label="item">{{
-                item
-              }}</el-radio>
+              <el-radio
+                v-for="item in changelawyer(form.teamLevelType)"
+                :key="item"
+                :label="item"
+                >{{ item }}</el-radio
+              >
             </el-radio-group>
           </el-form-item>
         </el-col>
@@ -317,7 +320,6 @@ import {
   selectDictData,
   OrganizationType,
 } from "@/api/team/team";
-import { nextTick } from "vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const isEdit = ref(true);
@@ -398,7 +400,7 @@ const data = reactive({
     companyNum: undefined,
     describes: undefined,
     teamType: undefined,
-    teamLevelType: "调诉类",
+    teamLevelType: undefined,
     outsideAddress: undefined,
     longitudeAtitudeStart: undefined,
   },
@@ -442,7 +444,6 @@ const categoryOptions = ref([]); //机构类别下拉
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
     form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
-    form.value.teamLevelType = "调诉类";
     let filearr = JSON.parse(JSON.stringify(res.data.files));
     dowmloadFileList.value = res.data.files;
     for (let i = 0; i < filearr.length; i++) {
@@ -456,15 +457,26 @@ function getTeamInfo() {
 }
 getTeamInfo();
 
-selectDictData().then((res) => {
-  categoryOptions.value = res.data;
-  categoryOptions.value = categoryOptions.value.filter(
-    (item) => item.teamType == form.value.teamLevelType
-  );
-  categoryOptions.value.forEach((item) => {
-    lawyerOptions.value = item.categoryList;
-  });
+const changelawyer = computed(() => (value) => {
+  let newLayer = [];
+  if (categoryOptions.value.length > 0) {
+    const lawyerArr = categoryOptions.value.filter(
+      (item) => item.teamType == form.value.teamLevelType
+    );
+    lawyerArr.forEach((item) => {
+      newLayer = item.categoryList;
+    });
+  }
+  return newLayer;
 });
+
+const getSelectDictData = () => {
+  selectDictData().then((res) => {
+    categoryOptions.value = res.data;
+  });
+};
+
+getSelectDictData();
 
 const initMap = () => {
   // 百度地图API功能
@@ -790,7 +802,7 @@ function cancle() {
     cname: undefined,
     contact: undefined,
     category: undefined,
-    teamLevelType: "调诉类",
+    teamLevelType: undefined,
     machine: undefined,
     account: undefined,
     email: undefined,
@@ -805,21 +817,6 @@ function cancle() {
   };
   getTeamInfo();
 }
-
-watch(
-  () => form.value.teamLevelType,
-  (value) => {
-    if (value) {
-      const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
-      lawyerArr.forEach((item) => {
-        lawyerOptions.value = item.categoryList;
-      });
-    } else {
-      lawyerOptions.value = [];
-    }
-  },
-  { deep: true }
-);
 </script>
 
 <style lang="scss" scoped>

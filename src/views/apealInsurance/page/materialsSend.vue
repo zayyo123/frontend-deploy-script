@@ -155,7 +155,12 @@
               {{ ["待寄送", "运输中", "已送达", "已拒收"][row.sentStatus] }}
             </template></el-table-column
           >
-          <el-table-column label="材料寄送数量" align="center" prop="sentCount" />
+          <el-table-column
+            label="材料寄送数量"
+            align="center"
+            prop="sentCount"
+            :width="140"
+          />
           <el-table-column label="寄送法院" align="center" prop="sentCourt" />
           <el-table-column
             label="寄送单号"
@@ -351,6 +356,12 @@ function tabChange(value) {
   activeTab.value = value.props.name;
   queryParams.value.pageNum = 1;
   getList();
+}
+
+// 跳转详情
+function toDetails(row) {
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
+  router.push({ path });
 }
 
 //全选类型

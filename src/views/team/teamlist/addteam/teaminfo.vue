@@ -25,9 +25,12 @@
           <el-col :span="24">
             <el-form-item label="机构类别" prop="category">
               <el-radio-group v-model="form.category">
-                <el-radio v-for="item in lawyerOptions" :key="item" :label="item">{{
-                  item
-                }}</el-radio>
+                <el-radio
+                  v-for="item in changelawyer(form.teamLevelType)"
+                  :key="item"
+                  :label="item"
+                  >{{ item }}</el-radio
+                >
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -283,11 +286,11 @@ const data = reactive({
     teamType: undefined,
     outsideAddress: "",
     longitudeAtitudeStart: "",
-    teamLevelType: "调诉类",
+    teamLevelType: "催收类",
   },
   rules: {
-    category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "change" }],
+    category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
     cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
@@ -320,22 +323,27 @@ const teamTypeList = ref([]);
 
 let files = inject("files");
 
-//团队类别下拉
-const getselectDictData = () => {
-  selectDictData()
-    .then((res) => {
-      categoryOptions.value = res.data;
-    })
-    .finally(() => {
-      categoryOptions.value = categoryOptions.value.filter(
-        (item) => item.teamType == form.value.teamLevelType
-      );
-      categoryOptions.value.forEach((item) => {
-        lawyerOptions.value = item.categoryList;
-      });
+const changelawyer = computed(() => (value) => {
+  let newLayer = [];
+  if (categoryOptions.value.length > 0) {
+    const lawyerArr = categoryOptions.value.filter(
+      (item) => item.teamType == form.value.teamLevelType
+    );
+    lawyerArr.forEach((item) => {
+      newLayer = item.categoryList;
     });
+  }
+  return newLayer;
+});
+
+//团队类别下拉
+const getSelectDictData = () => {
+  selectDictData().then((res) => {
+    categoryOptions.value = res.data;
+  });
 };
-getselectDictData();
+
+getSelectDictData();
 
 function initMap() {
   // 百度地图API功能
@@ -501,23 +509,6 @@ function saveTeamInfo() {
     });
   });
 }
-
-//
-watch(
-  () => form.value.teamLevelType,
-  (teamValue) => {
-    if (teamValue) {
-      const filterData = categoryOptions.value;
-      const lawyerArr = filterData.filter((item) => item.teamType == teamValue);
-      lawyerArr.forEach((item) => {
-        lawyerOptions.value = item.categoryList;
-      });
-    } else {
-      lawyerOptions.value = [];
-    }
-  },
-  { deep: true }
-);
 
 defineExpose({
   //暴露组件方法
