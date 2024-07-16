@@ -38,7 +38,11 @@
                 <span>{{ item.name }}</span>
               </div>
               <span v-if="tabsValue == 1">{{ item.registerNumber }}/件</span>
-              <span v-else>{{ Number(item.collectionAmount).toFixed(2) }}</span>
+              <span v-else>{{
+                item.collectionAmount == null
+                  ? "0.00"
+                  : Number(item.collectionAmount).toFixed(2)
+              }}</span>
             </li>
           </ul>
 
