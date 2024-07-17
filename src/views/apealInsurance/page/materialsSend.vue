@@ -162,12 +162,13 @@
             :width="140"
           />
           <el-table-column label="寄送法院" align="center" prop="sentCourt" />
-          <el-table-column
-            label="寄送单号"
-            align="center"
-            prop="expressNumber"
-            :width="140"
-          />
+          <el-table-column label="寄送单号" align="center" :width="140">
+            <template #default="{ row }">
+              <el-button type="text" @click="watchExpress(row)">{{
+                row.expressNumber
+              }}</el-button>
+            </template>
+          </el-table-column>
           <el-table-column label="跟进人员" align="center" prop="creatBy" />
           <el-table-column
             label="最近一次跟进时间"
@@ -185,10 +186,14 @@
         />
       </el-col>
     </el-row>
+
+    <!-- 查看物流 -->
+    <logisticsVue ref="logisticsRef" />
   </div>
 </template>
 
 <script setup name="MaterialStatistics">
+import logisticsVue from "../dialog/logisicsInfo.vue";
 import { getMaterialList, getMaterialMoney } from "@/api/apealInsurance/materialsSend.js";
 import { exportMaterialData } from "@/api/apealInsurance/downFile.js";
 import { getMaterialCount } from "@/api/apealInsurance/common.js";
@@ -423,6 +428,11 @@ function checkSelectable() {
     return false;
   }
 }
+
+// 查看物流信息
+const watchExpress = (row) => {
+  proxy.$refs["logisticsRef"].openDialog(row);
+};
 
 //监听选择发生改变
 watch(dataList, (newval, preval) => {
