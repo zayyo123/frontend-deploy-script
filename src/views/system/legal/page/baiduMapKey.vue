@@ -23,7 +23,10 @@ const loading = ref(false);
 const form = ref({ key: undefined });
 function submit() {
   loading.vlaue = true;
-  updateBaiduMapKey(form.value)
+  const req = {
+    key: form.value.legalVal
+  };
+  updateBaiduMapKey(req)
     .then((res) => {
       if (res.code == 200) {
         proxy.$modal.msgSuccess("操作成功！");
