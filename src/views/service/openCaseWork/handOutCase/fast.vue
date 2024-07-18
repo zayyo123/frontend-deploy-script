@@ -45,10 +45,10 @@
               <td>可分配案件总金额</td>
             </tr>
             <tr>
-              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum||0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}</td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -93,35 +93,27 @@
               <td colspan="5">
                 <el-form-item label="分配模式" prop="allocationMode">
                   <el-radio-group v-model="form.allocationMode" size="default">
-                    <el-radio
-                      v-for="item in modeList"
-                      :key="item.value"
-                      :label="item.value"
-                      >{{ item.label }}</el-radio
-                    >
+                    <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item label="是否携带催记" prop="bringDiary">
-                  <el-radio-group
-                    v-model="form.bringDiary"
-                    size="default"
-                    @change="bringDiaryChange"
-                  >
+                  <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
                     <el-radio :label="true">携带</el-radio>
                     <el-radio :label="false">不携带</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item
-                  v-if="form.bringDiary"
-                  label="是否智能携带催记"
-                  prop="aiDringDiary"
-                >
+                <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
                   <el-radio-group v-model="form.aiDringDiary" size="default">
-                    <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
-                    <el-radio :label="false"
-                      >否，携带历史所有机构的历史催记</el-radio
-                    >
+                    <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
+                    <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
                   </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+                  <el-checkbox-group v-model="form.historicalCate">
+                    <el-checkbox :label="0">催收记录</el-checkbox>
+                    <el-checkbox :label="1">调执记录</el-checkbox>
+                    <el-checkbox :label="2">调诉执记录</el-checkbox>
+                  </el-checkbox-group>
                 </el-form-item>
               </td>
             </tr>
@@ -135,11 +127,7 @@
           <tbody class="text-center">
             <tr>
               <td colspan="5">
-                <optTeam
-                  ref="optteamRef"
-                  :type="form.allocationMode"
-                  :queryRes="queryRes"
-                />
+                <optTeam ref="optteamRef" :type="form.allocationMode" :queryRes="queryRes" />
               </td>
             </tr>
           </tbody>
@@ -148,14 +136,7 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button
-          :loading="loading"
-          v-show="stepActive === 0"
-          type="primary"
-          plain
-          @click="nextstep"
-          >下一步</el-button
-        >
+        <el-button :loading="loading" v-show="stepActive === 0" type="primary" plain @click="nextstep">下一步</el-button>
       </div>
     </div>
 
@@ -163,22 +144,22 @@
       <table class="my-table">
         <thead>
           <tr>
-            <td :colspan="form.jointDebt?7:6">分案目标（搜索结果）</td>
+            <td :colspan="form.jointDebt ? 7 : 6">分案目标（搜索结果）</td>
           </tr>
         </thead>
         <tbody class="text-center">
           <tr>
             <td colspan="3">可分配案件数量</td>
-            <td :colspan="form.jointDebt?4:3">总金额</td>
+            <td :colspan="form.jointDebt ? 4 : 3">总金额</td>
           </tr>
           <tr>
-            <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
-            <td :colspan="form.jointDebt?4:3">{{ proxy.numFilter(previewData.caseMoney||0) }}</td>
+            <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}</td>
+            <td :colspan="form.jointDebt ? 4 : 3">{{ proxy.numFilter(previewData.caseMoney || 0) }}</td>
           </tr>
         </tbody>
         <thead>
           <tr>
-            <td :colspan="form.jointDebt?7:6">分案模式</td>
+            <td :colspan="form.jointDebt ? 7 : 6">分案模式</td>
           </tr>
         </thead>
         <tbody class="text-center">
@@ -193,13 +174,13 @@
 
         <thead>
           <tr>
-            <td :colspan="form.jointDebt?7:6">分案规则设置</td>
+            <td :colspan="form.jointDebt ? 7 : 6">分案规则设置</td>
           </tr>
         </thead>
         <tbody class="text-left">
           <tr>
             <td colspan="3">分案方式：快速分案</td>
-            <td :colspan="form.jointDebt?4:3">
+            <td :colspan="form.jointDebt ? 4 : 3">
               分配模式：{{ modeList[form.allocationMode - 1].label }}
             </td>
           </tr>
@@ -208,20 +189,23 @@
               是否携带催记：{{ form.bringDiary ? "是" : "否" }}
             </td>
             <td colspan="3" v-if="form.bringDiary">
-              是否携带智能催记：{{
+              是否携带历史记录：{{
                 form.bringDiary
                   ? form.aiDringDiary
-                    ? "是，仅携带本机构历史催记"
-                    : "否，携带历史所有机构的历史催记"
+                    ? "是，仅携带本机构历史记录"
+                    : "否，携带历史所有机构的历史记录"
                   : "--"
               }}
+            </td>
+            <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
+              历史记录类别：{{ form.historicalCate.map(item => ({ 0: '催收记录', 1: '调执记录', 2: '调诉执记录' }[item] || '')).join('、') }}
             </td>
           </tr>
         </tbody>
 
         <thead>
           <tr>
-            <td :colspan="form.jointDebt?7:6">预览分配结果</td>
+            <td :colspan="form.jointDebt ? 7 : 6">预览分配结果</td>
           </tr>
         </thead>
 
@@ -240,8 +224,8 @@
           </tr>
           <tr v-else v-for="item in previewData.teams" :key="item.teamId">
             <td>{{ item.teamName }}</td>
-            <td>{{ proxy.formatAmountWithComma(item.totalCaseNum ||0)}}</td>
-            <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum||0) }}</td>
+            <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
+            <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}</td>
             <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
             <td>{{ item.entrustingCaseBatchNum }}</td>
             <td>{{ item.returnCaseDate }}</td>
@@ -252,9 +236,7 @@
       <div class="text-center mt20">
         <el-button @click="prevStep">上一步，选择机构</el-button>
         <el-button @click="downloadDetails">下载明细</el-button>
-        <el-button :loading="loading" type="primary" plain @click="submit"
-          >提交分案</el-button
-        >
+        <el-button :loading="loading" type="primary" plain @click="submit">提交分案</el-button>
       </div>
     </div>
 
@@ -372,7 +354,7 @@ function nextstep() {
   proxy.$refs["optteamRef"].exposeData().then((res) => {
     if (res && res.length > 0) {
       reqData.allocationTeamList = res;
-      reqData.allocationTeamList.forEach((item,index) => {
+      reqData.allocationTeamList.forEach((item, index) => {
         item.sort = index + 1;
       });
       previewAllocationResults(reqData)
@@ -391,10 +373,10 @@ function nextstep() {
 }
 
 //下载明细
-function downloadDetails(){
+function downloadDetails() {
   let req = {
-    key:previewData.value?.detailKey,
-    type:"快速分案"
+    key: previewData.value?.detailKey,
+    type: "快速分案"
   }
   proxy.downloadforjson(
     "/caseManage/case/manage/divisionDetails",
@@ -439,13 +421,16 @@ const toBack = () => {
   width: 90%;
   margin: 0 auto;
 }
+
 .description {
   margin-left: 55px;
   color: var(--theme);
 }
+
 .reset-pwd {
   text-align: center;
   margin: 32px auto 25px;
+
   .step-icon {
     width: 48px;
     height: 48px;
@@ -455,10 +440,12 @@ const toBack = () => {
     margin: 0 auto;
     background-color: #3cc556;
     border-radius: 50%;
+
     .check-icon {
       font-size: 34px;
     }
   }
+
   h2 {
     font-weight: 500;
     line-height: 17px;
@@ -466,6 +453,7 @@ const toBack = () => {
     font-size: 18px;
     margin-bottom: 25px;
   }
+
   p {
     font-size: 12px;
     font-weight: 400;

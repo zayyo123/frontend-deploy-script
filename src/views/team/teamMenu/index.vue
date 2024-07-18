@@ -52,7 +52,8 @@
       </el-table-column>
       <el-table-column label="操作" align="center" width="210" class-name="small-padding fixed-width">
         <template #default="{ row }">
-          <el-button type="primary" link icon="Edit" @click="edit(row)" v-hasPermi="['teamMenu:menu:edit']">修改</el-button>
+          <el-button type="primary" link icon="Edit" @click="edit(row)"
+            v-hasPermi="['teamMenu:menu:edit']">修改</el-button>
           <el-button type="primary" link icon="Plus" @click="add(row)" v-hasPermi="['teamMenu:menu:add']">新增</el-button>
           <el-button type="primary" link icon="Delete" @click="remove(row)"
             v-hasPermi="['teamMenu:menu:remove']">删除</el-button>
@@ -239,17 +240,20 @@ import { ClickOutside as vClickOutside } from "element-plus";
 import SvgIcon from "@/components/SvgIcon";
 import IconSelect from "@/components/IconSelect";
 import {
-  insertTeamMenuTemplate, selectTeamMenuTemplate,
-  updateTeamMenuTemplate, deleteTeamMenuTemplate
+  insertTeamMenuTemplateCs, selectTeamMenuTemplateCs,
+  updateTeamMenuTemplateCs, deleteTeamMenuTemplateCs,
+  selectTeamMenuTemplateTs, insertTeamMenuTemplateTs,
+  updateTeamMenuTemplateTs, deleteTeamMenuTemplateTs,
+  selectTeamMenuTemplateTj, insertTeamMenuTemplateTj,
+  updateTeamMenuTemplateTj, deleteTeamMenuTemplateTj,
 } from "@/api/team/teamMenu";
-
 const { proxy } = getCurrentInstance();
 const { sys_show_hide, sys_normal_disable, sys_menu_type } = proxy.useDict(
   "sys_show_hide",
   "sys_normal_disable",
   "sys_menu_type"
 );
-
+const route = useRoute()
 const menuList = ref([]);
 const open = ref(false);
 const loading = ref(true);
@@ -281,10 +285,15 @@ const { queryParams, form, rules } = toRefs(data);
 /** 查询菜单列表 */
 function getList() {
   loading.value = true;
-  selectTeamMenuTemplate(queryParams.value).then((response) => {
+  const reqApi = {
+    0: selectTeamMenuTemplateCs,
+    1: selectTeamMenuTemplateTs,
+    2: selectTeamMenuTemplateTj,
+  }
+  reqApi[route.meta.query](queryParams.value).then((response) => {
     menuList.value = proxy.handleTree(response.data, "menuCode", 'parentCode');
     loading.value = false;
-  });
+  }).finally(() => loading.value = false);
 }
 /** 新增按钮操作 */
 async function add(row) {
@@ -315,7 +324,12 @@ function remove(row) {
     .confirm('是否确认删除名称为"' + row.menuName + '"的数据项?')
     .then(function () {
       loading.value = true;
-      return deleteTeamMenuTemplate(row);
+      const reqApi = {
+        0: deleteTeamMenuTemplateCs,
+        1: deleteTeamMenuTemplateTs,
+        2: deleteTeamMenuTemplateTj,
+      }
+      return reqApi[route.meta.query](row);
     })
     .then(() => {
       getList();
@@ -323,10 +337,15 @@ function remove(row) {
     })
     .catch(() => { loading.value = false; })
 }
+
+// 切换tab
+function handleClickTab() {
+  reset()
+}
 /** 查询菜单下拉树结构 */
 async function getTreeselect() {
   menuOptions.value = [];
-  await selectTeamMenuTemplate().then((response) => {
+  await selectTeamMenuTemplateCs().then((response) => {
     const menu = { menuId: '0', menuCode: '0', menuName: "主类目", children: [] };
     menu.children = proxy.handleTree(response.data, "menuCode", 'parentCode');
     menuOptions.value.push(menu);
@@ -384,13 +403,23 @@ function submitForm() {
   proxy.$refs["menuRef"].validate((valid) => {
     if (valid) {
       if (form.value.menuId != undefined) {
-        updateTeamMenuTemplate(form.value).then((response) => {
+        const reqApi = {
+          0: updateTeamMenuTemplateCs,
+          1: updateTeamMenuTemplateTs,
+          2: updateTeamMenuTemplateTj,
+        }
+        reqApi[route.meta.query](form.value).then((response) => {
           proxy.$modal.msgSuccess("修改成功");
           open.value = false;
           getList();
         });
       } else {
-        insertTeamMenuTemplate(form.value).then((response) => {
+        const reqApi = {
+          0: insertTeamMenuTemplateCs,
+          1: insertTeamMenuTemplateTs,
+          2: insertTeamMenuTemplateTj,
+        }
+        reqApi[route.meta.query](form.value).then((response) => {
           proxy.$modal.msgSuccess("新增成功");
           open.value = false;
           getList();
@@ -399,6 +428,10 @@ function submitForm() {
     }
   });
 }
+watch(() => {
+  if (route.meta.query) {
+    resetQuery()
+  }
+}, { immediate: true, deep: true })
 
-getList();
 </script>

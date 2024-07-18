@@ -32,9 +32,7 @@
           <div class="text">{{ infoBase.followUpState || "--" }}</div>
         </div>
       </div>
-      <div class="other-info">
-        <formCom :form="infoBase" :form2="infoLoan" :formList="infoBaseList" />
-      </div>
+      <formCom :form="infoBase" :form2="infoLoan" :formList="infoBaseList" />
     </div>
     <!-- 债权信息 -->
     <formCom v-if="infotype == '债权信息'" :form="infoLoan" :form2="infoBase" :formList="infoLoanList" />
@@ -206,7 +204,7 @@ const infoLoanList = ref([
 
 .radio-btn {
   position: relative;
-  padding: 20px;
+  padding: 15px 20px;
   border-bottom: 1px solid rgba(171, 186, 223, 0.1);
 }
 
@@ -217,7 +215,7 @@ const infoLoanList = ref([
 }
 
 .man-info.flex-wrap {
-  padding: 20px;
+  padding: 15px 20px;
   border-bottom: 1px solid rgba(171, 186, 223, 0.1);
 
   .flex-wrap-item {

@@ -1,31 +1,15 @@
 <template>
   <div>
     <el-table :data="dataList" v-loading="loading">
-      <el-table-column
-        label="记录时间"
-        prop="updateTime"
-        key="updateTime"
-        align="center"
-      />
+      <el-table-column label="记录时间" prop="updateTime" key="updateTime" align="center" />
       <el-table-column label="保全阶段" prop="saveStage" key="saveStage" align="center" />
-      <el-table-column
-        label="保全内容"
-        prop="saveContent"
-        key="saveContent"
-        align="center"
-      >
+      <el-table-column label="保全内容" prop="saveContent" key="saveContent" align="center">
         <template #default="scope">
-          <div
-            v-for="(item, index) in scope.row?.saveContent &&
-            JSON?.parse(scope.row?.saveContent)"
-            :key="index"
-          >
+          <div v-for="(item, index) in scope.row?.saveContent &&
+            JSON?.parse(scope.row?.saveContent)" :key="index">
             <div>
               <span>{{ item.fieldName }}:</span>
-              <span
-                class="ml10"
-                v-if="!isArray(item.labelName || item[item.receiveParam])"
-              >
+              <span class="ml10" v-if="!isArray(item.labelName || item[item.receiveParam])">
                 <span v-if="!item.fileUrl">
                   {{ item.labelName || item[item.receiveParam] }}
                 </span>
@@ -33,23 +17,13 @@
                   <el-button type="text">{{
                     item.labelName || item[item.receiveParam]
                   }}</el-button>
-                  <el-button
-                    :loading="loading"
-                    type="text"
-                    @click="handlePreview(item.fileUrl)"
-                    >预览</el-button
-                  >
-                  <el-button
-                    :loading="loading"
-                    type="text"
-                    @click="
-                      handleDownload(
-                        item.fileUrl,
-                        item.labelName || item[item.receiveParam]
-                      )
-                    "
-                    >下载</el-button
-                  >
+                  <el-button :loading="loading" type="text" @click="handlePreview(item.fileUrl)">预览</el-button>
+                  <el-button :loading="loading" type="text" @click="
+                    handleDownload(
+                      item.fileUrl,
+                      item.labelName || item[item.receiveParam]
+                    )
+                    ">下载</el-button>
                 </Fragment>
               </span>
               <span class="ml10" v-else>
@@ -63,24 +37,38 @@
       </el-table-column>
       <el-table-column label="记录人员" prop="createBy" key="createBy" align="center" />
     </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
     <previewFile ref="previewFileRef" />
   </div>
 </template>
 
 <script setup>
 import previewFile from "@/components/previewFile";
+import { registerRecordList } from "@/api/details/details.js";
 const { proxy } = getCurrentInstance();
-const props = defineProps({
-  dataList: {
-    type: Array,
-    default: [],
-  },
-  loading: {
-    type: Boolean,
-    default: false,
+const route = useRoute()
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    registerType: 3,
+    caseId: route.params.caseId,
   },
 });
+
 const loading = ref(false);
+const dataList = ref([])
+const total = ref(0)
+const { queryParams } = toRefs(data);
+getList()
+function getList() {
+  loading.value = true;
+  registerRecordList(queryParams.value).then((res) => {
+    dataList.vlaue = res.rows;
+    total.value = res.total;
+  }).finally(() => (loading.value = false));
+}
 // 预览
 function handlePreview(url) {
   if (url) {

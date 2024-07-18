@@ -13,28 +13,14 @@
           <div class="title">分案规则</div>
           <div class="content">
             <el-form-item label="分案规则" prop="strategyId">
-              <el-select
-                v-model="form.strategyId"
-                clearable
-                filterable
-                :reserve-keyword="false"
-                @change="rulesChange"
-                style="width: 240px"
-              >
-                <el-option
-                  v-for="item in strategyOption"
-                  :key="item.code"
-                  :value="item.code"
-                  :label="item.info"
-                >
+              <el-select v-model="form.strategyId" clearable filterable :reserve-keyword="false" @change="rulesChange"
+                style="width: 240px">
+                <el-option v-for="item in strategyOption" :key="item.code" :value="item.code" :label="item.info">
                 </el-option>
               </el-select>
               <div class="hint ml10">
-                如没有符合的分案规则，可前往策略设置-<router-link
-                  class="text-primary"
-                  to="/system/tactic"
-                  ><span>分案策略</span> </router-link
-                >>进行设置
+                如没有符合的分案规则，可前往策略设置-<router-link class="text-primary" to="/system/tactic"><span>分案策略</span>
+                </router-link>>进行设置
               </div>
             </el-form-item>
             <div style="height: 24px">{{ ruleChinese }}</div>
@@ -96,33 +82,27 @@
           <div class="content">
             <el-form-item label="分配模式" prop="allocationMode">
               <el-radio-group v-model="form.allocationMode" size="default">
-                <el-radio
-                  v-for="item in modeList"
-                  :key="item.value"
-                  :label="item.value"
-                  >{{ item.label }}</el-radio
-                >
+                <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
               </el-radio-group>
             </el-form-item>
             <el-form-item label="是否携带记录" prop="bringDiary">
-              <el-radio-group
-                v-model="form.bringDiary"
-                size="default"
-                @change="bringDiaryChange"
-              >
+              <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
                 <el-radio :label="true">携带</el-radio>
                 <el-radio :label="false">不携带</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item
-              v-if="form.bringDiary"
-              label="是否智能携带催记"
-              prop="aiDringDiary"
-            >
+            <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
               <el-radio-group v-model="form.aiDringDiary" size="default">
-                <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
-                <el-radio :label="false">否，携带历史所有机构的历史催记</el-radio>
+                <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
+                <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
               </el-radio-group>
+            </el-form-item>
+            <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+              <el-checkbox-group v-model="form.historicalCate">
+                <el-checkbox :label="0">催收记录</el-checkbox>
+                <el-checkbox :label="1">调执记录</el-checkbox>
+                <el-checkbox :label="2">调诉执记录</el-checkbox>
+              </el-checkbox-group>
             </el-form-item>
           </div>
         </div>
@@ -136,9 +116,7 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button type="primary" :loading="loading" plain @click="nextstep"
-          >下一步</el-button
-        >
+        <el-button type="primary" :loading="loading" plain @click="nextstep">下一步</el-button>
       </div>
     </div>
 
@@ -178,33 +156,24 @@
         </div>
         <div class="item rules-setting">
           <div class="title">分案规则设置</div>
-          <div class="content-left-right">
-            <div class="content-item">
-              <div class="content-left-right-top" style="border-left: 1px solid #e9e9e9">
-                分案方式：规则分案
-              </div>
-              <div
-                class="content-left-right-bottom"
-                style="border-left: 1px solid #e9e9e9"
-              >
-                是否携带记录：{{ form.bringDiary ? "是" : "否" }}
-              </div>
+          <div class="content-item-rules">
+            <div> 分案方式：规则分案 </div>
+            <div> 分配模式：{{ modeList[form.allocationMode - 1].label }} </div>
+            <div> 是否携带记录：{{ form.bringDiary ? "是" : "否" }} </div>
+            <div>
+              <span v-if="form.bringDiary">
+                是否携带智能催记：{{
+                  form.bringDiary
+                    ? form.aiDringDiary
+                      ? "是，仅携带本机构历史催记"
+                      : "否，携带历史所有机构的历史催记"
+                    : "--"
+                }}
+              </span>
             </div>
-            <div class="content-item">
-              <div class="content-left-right-top">
-                分配模式：{{ modeList[form.allocationMode - 1].label }}
-              </div>
-              <div class="content-left-right-bottom">
-                <span v-if="form.bringDiary">
-                  是否携带智能催记：{{
-                    form.bringDiary
-                      ? form.aiDringDiary
-                        ? "是，仅携带本机构历史催记"
-                        : "否，携带历史所有机构的历史催记"
-                      : "--"
-                  }}
-                </span>
-              </div>
+            <div>
+              历史记录类别：
+              {{ form.historicalCate.map(item => ({ 0: '催收记录', 1: '调执记录', 2: '调诉执记录' }[item] || '')).join('、') }}
             </div>
           </div>
         </div>
@@ -221,11 +190,7 @@
               <div class="content-title-item">回款目标</div>
             </div>
             <div class="content-value">
-              <div
-                class="content-value-item"
-                v-for="item in previewData.teams"
-                :key="item.teamId"
-              >
+              <div class="content-value-item" v-for="item in previewData.teams" :key="item.teamId">
                 <div class="value">{{ item.teamName }}</div>
                 <div class="value">
                   {{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}
@@ -244,17 +209,11 @@
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
           <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button type="primary" :loading="loading" plain @click="submit"
-            >提交分案</el-button
-          >
+          <el-button type="primary" :loading="loading" plain @click="submit">提交分案</el-button>
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad
-          ref="divisionalLoadRef"
-          :scheduleName="scheduleName"
-          :getData="getDivisionalLoadData"
-        />
+        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
       </div>
     </Fragment>
 
@@ -542,6 +501,7 @@ const toBack = () => {
 <style lang="scss" scoped>
 .step-item-two {
   .search-result {
+
     .content-left-right-title,
     .content-left-right-content {
       border-bottom: 1px solid #e9e9e9;
@@ -617,6 +577,25 @@ const toBack = () => {
       }
     }
   }
+}
+
+.content-item-rules {
+  display: flex;
+  flex-wrap: wrap;
+  border-left: 1px solid #e9e9e9;
+  border-right: 1px solid #e9e9e9;
+
+  &>div {
+    width: 50%;
+    padding-left: 20px;
+    line-height: 44px;
+    border-bottom: 1px solid #e9e9e9;
+
+    &:nth-of-type(2n - 1) {
+      border-right: 1px solid #e9e9e9;
+    }
+  }
+
 }
 
 .hint {

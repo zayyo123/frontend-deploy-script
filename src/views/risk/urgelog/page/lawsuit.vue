@@ -1,65 +1,19 @@
 <template>
   <div style="height: calc(100vh - 203px); overflow: auto; padding-bottom: 20px">
-    <el-form
-      class="form-content"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="68px"
-    >
+    <el-form class="form-content" :model="queryParams" ref="queryRef" :inline="true" label-width="68px">
       <el-form-item label="机构名称" prop="outsourcingTeamId">
-        <el-select
-          v-model="queryParams.outsourcingTeamId"
-          placeholder="请输入或选择机构名称"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          :loading="selectLoading"
-          @visible-change="OwnerList"
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in entrusts"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          />
+        <el-select v-model="queryParams.outsourcingTeamId" placeholder="请输入或选择机构名称" clearable filterable
+          :reserve-keyword="false" :loading="selectLoading" @visible-change="OwnerList" style="width: 240px">
+          <el-option v-for="item in entrusts" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="时间" style="width: 336px">
-        <el-date-picker
-          v-model="queryParams.time"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="queryParams.time" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <!-- <el-form-item label="催收状态" prop="urgeState">
-        <el-select
-          v-model="queryParams.urgeState"
-          placeholder="请输入或选择催收状态"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          :loading="selectLoading"
-          @visible-change="UrgeState"
-          style="width: 240px"
-        >
-          <el-option
-            v-for="item in backs"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          />
-        </el-select>
-      </el-form-item> -->
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <!-- 每日联系情况 -->

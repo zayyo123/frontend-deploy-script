@@ -40,7 +40,7 @@ function valueFor(row) {
 .list {
     display: flex;
     flex-wrap: wrap;
-    padding: 20px;
+    padding: 10px 20px;
     font-size: 14px;
 
     .item {

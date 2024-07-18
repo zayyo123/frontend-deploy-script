@@ -22,8 +22,8 @@
             <td>总金额</td>
           </tr>
           <tr>
-            <td>{{ proxy.formatAmountWithComma(queryRes.jointDebtNum||0) }}</td>
-            <td>{{ proxy.formatAmountWithComma(queryRes.caseNum||0) }}</td>
+            <td>{{ proxy.formatAmountWithComma(queryRes.jointDebtNum || 0) }}</td>
+            <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
             <td>{{ numFilter(queryRes.totalRemainingClaims || 0) }}</td>
           </tr>
         </tbody>
@@ -48,11 +48,18 @@
                     <el-radio :label="false">不携带</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary" label="是否智能携带催记" prop="aiDringDiary">
+                <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
                   <el-radio-group v-model="form.aiDringDiary" size="default">
-                    <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
-                    <el-radio :label="false">否，携带历史所有机构的历史催记</el-radio>
+                    <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
+                    <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
                   </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+                  <el-checkbox-group v-model="form.historicalCate">
+                    <el-checkbox :label="0">催收记录</el-checkbox>
+                    <el-checkbox :label="1">调执记录</el-checkbox>
+                    <el-checkbox :label="2">调诉执记录</el-checkbox>
+                  </el-checkbox-group>
                 </el-form-item>
               </el-form>
             </td>
@@ -91,7 +98,7 @@
               <td colspan="3">总金额</td>
             </tr>
             <tr>
-              <td colspan="4">{{ proxy.formatAmountWithComma(previewData.caseNum||0) }}</td>
+              <td colspan="4">{{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}</td>
               <td colspan="3">{{ numFilter(previewData.caseMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -111,13 +118,19 @@
                 是否携带催记：{{ form.bringDiary ? "是" : "否" }}
               </td>
               <td colspan="3" v-if="form.bringDiary">
-                是否携带智能催记：{{
+                是否携带历史记录：{{
                   form.bringDiary
-                  ? form.aiDringDiary
-                    ? "是，仅携带本机构历史催记"
-                    : "否，携带历史所有机构的历史催记"
-                  : "--"
+                    ? form.aiDringDiary
+                      ? "是，仅携带本机构历史记录"
+                      : "否，携带历史所有机构的历史记录"
+                    : "--"
                 }}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
+                历史记录类别：
+                {{ form.historicalCate.map(item => ({ 0: '催收记录', 1: '调执记录', 2: '调诉执记录' }[item] || '')).join('、') }}
               </td>
             </tr>
           </tbody>
@@ -142,8 +155,8 @@
             </tr>
             <tr v-else v-for="item in previewData.teams" :key="item.teamId">
               <td>{{ item.teamName }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.jointDebNumber||0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum||0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(item.jointDebNumber || 0) }}</td>
+              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
               <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
               <td>{{ item.entrustingCaseBatchNum }}</td>
               <td>{{ item.returnCaseDate }}</td>

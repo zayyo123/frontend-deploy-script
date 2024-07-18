@@ -1,79 +1,50 @@
 <template>
-  <el-dialog
-    title="模板分案"
-    v-model="open"
-    append-to-body
-    width="890px"
-    :before-close="cancel"
-  >
+  <el-dialog title="模板分案" v-model="open" append-to-body width="890px" :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
       <div>
         <div style="width: 50%; display: inline-block">
           <el-form-item label="退案时间" prop="returnCaseDate">
-            <el-date-picker
-              v-model="form.returnCaseDate"
-              value-format="YYYY-MM-DD"
-              type="date"
-              placeholder="请选择时间"
-              style="width: 240px"
-            />
+            <el-date-picker v-model="form.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
+              style="width: 240px" />
           </el-form-item>
         </div>
         <div style="width: 50%; display: inline-block">
           <el-form-item label="回款目标" prop="targetBackMoney">
-            <el-input
-              style="width: 80%"
-              class="topbut botbut"
-              placeholder="请输入回款目标"
-              type="number"
-              v-model="form.targetBackMoney"
-            /><span class="ml10">%</span>
+            <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number"
+              v-model="form.targetBackMoney" /><span class="ml10">%</span>
           </el-form-item>
         </div>
       </div>
       <el-form-item label="是否携带催记" prop="bringDiary">
-        <el-radio-group
-          v-model="form.bringDiary"
-          size="default"
-          @change="bringDiaryChange"
-        >
+        <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
           <el-radio :label="true">携带</el-radio>
           <el-radio :label="false">不携带</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item
-        v-if="form.bringDiary"
-        label="是否智能携带催记"
-        prop="aiDringDiary"
-      >
+      <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
         <el-radio-group v-model="form.aiDringDiary" size="default">
-          <el-radio :label="true">是，仅携带本机构历史催记</el-radio>
-          <el-radio :label="false">否，携带历史所有机构的历史催记</el-radio>
+          <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
+          <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
         </el-radio-group>
+      </el-form-item>
+      <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+        <el-checkbox-group v-model="form.historicalCate">
+          <el-checkbox label="催收记录" :value="0" />
+          <el-checkbox label="调执记录" :value="1" />
+          <el-checkbox label="调诉执记录" :value="2" />
+        </el-checkbox-group>
       </el-form-item>
       <el-form-item label="模板下载">
         <el-button type="primary" link @click="downTpl">模板下载</el-button>
       </el-form-item>
       <el-form-item label="文件上传">
-        <el-upload
-          ref="uploadRef"
-          :limit="1"
-          accept=".xls, .xlsx"
-          :headers="upload.headers"
-          :action="upload.url"
-          :file-list="files"
-          :before-upload="handleFileUploadBefore"
-          :on-change="handleEditChange"
-          :before-remove="handleRemove"
-          :on-success="handleFileSuccess"
-          :auto-upload="false"
-        >
+        <el-upload ref="uploadRef" :limit="1" accept=".xls, .xlsx" :headers="upload.headers" :action="upload.url"
+          :file-list="files" :before-upload="handleFileUploadBefore" :on-change="handleEditChange"
+          :before-remove="handleRemove" :on-success="handleFileSuccess" :auto-upload="false">
           <template #trigger>
             <el-button class="mr10" type="primary">选取文件</el-button>
           </template>
-          <el-button class="ml-12" type="success" @click="submitFile"
-            >上传到服务器</el-button
-          >
+          <el-button class="ml-12" type="success" @click="submitFile">上传到服务器</el-button>
         </el-upload>
       </el-form-item>
       <div class="info-tip">
@@ -90,20 +61,13 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="loading" @click="submit"
-          >确 定</el-button
-        >
+        <el-button type="primary" :loading="loading" @click="submit">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
   </el-dialog>
 
-  <el-dialog
-    v-model="hintOpen"
-    append-to-body
-    width="890px"
-    :before-close="toBack"
-  >
+  <el-dialog v-model="hintOpen" append-to-body width="890px" :before-close="toBack">
     <div class="text-center reset-pwd">
       <div class="step-icon">
         <el-icon class="check-icon" color="#FFFFFF">
@@ -285,9 +249,11 @@ defineExpose({
 .ml-12 {
   margin-left: 12px !important;
 }
+
 .reset-pwd {
   text-align: center;
   margin: 32px auto 25px;
+
   .step-icon {
     width: 48px;
     height: 48px;
@@ -297,10 +263,12 @@ defineExpose({
     margin: 0 auto;
     background-color: #3cc556;
     border-radius: 50%;
+
     .check-icon {
       font-size: 34px;
     }
   }
+
   h2 {
     font-weight: 500;
     line-height: 17px;
@@ -308,6 +276,7 @@ defineExpose({
     font-size: 18px;
     margin-bottom: 25px;
   }
+
   p {
     font-size: 12px;
     font-weight: 400;
@@ -321,9 +290,11 @@ defineExpose({
 .topbut input::-webkit-inner-spin-button {
   -webkit-appearance: none;
 }
+
 .topbut input[type="number"] {
   -moz-appearance: textfield;
 }
+
 .botbut inpit {
   border: none;
 }
