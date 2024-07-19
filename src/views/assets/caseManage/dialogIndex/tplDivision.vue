@@ -29,9 +29,9 @@
       </el-form-item>
       <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
         <el-checkbox-group v-model="form.historicalCate">
-          <el-checkbox label="催收记录" :value="1" />
-          <el-checkbox label="调执记录" :value="2" />
-          <el-checkbox label="调诉执记录" :value="3" />
+          <el-checkbox :label="1">催收记录</el-checkbox>
+          <el-checkbox :label="2">调执记录</el-checkbox>
+          <el-checkbox :label="3">调诉执记录</el-checkbox>
         </el-checkbox-group>
       </el-form-item>
       <el-form-item label="模板下载">
