@@ -93,8 +93,8 @@
             </el-form-item>
             <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
               <el-radio-group v-model="form.aiDringDiary" size="default">
-                <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
-                <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
+                <el-radio label="A">是，仅携带本机构历史记录</el-radio>
+                <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
               </el-radio-group>
             </el-form-item>
             <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
