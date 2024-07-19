@@ -15,7 +15,7 @@
           </el-form-item>
         </div>
       </div>
-      <el-form-item label="是否携带催记" prop="bringDiary">
+      <el-form-item label="是否携带记录" prop="bringDiary">
         <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
           <el-radio :label="true">携带</el-radio>
           <el-radio :label="false">不携带</el-radio>
@@ -23,15 +23,15 @@
       </el-form-item>
       <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
         <el-radio-group v-model="form.aiDringDiary" size="default">
-          <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
-          <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
+          <el-radio label="A">是，仅携带本机构历史记录</el-radio>
+          <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
         <el-checkbox-group v-model="form.historicalCate">
-          <el-checkbox label="催收记录" :value="0" />
-          <el-checkbox label="调执记录" :value="1" />
-          <el-checkbox label="调诉执记录" :value="2" />
+          <el-checkbox label="催收记录" :value="1" />
+          <el-checkbox label="调执记录" :value="2" />
+          <el-checkbox label="调诉执记录" :value="3" />
         </el-checkbox-group>
       </el-form-item>
       <el-form-item label="模板下载">
