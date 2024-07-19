@@ -100,15 +100,15 @@
                 </el-form-item>
                 <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
                   <el-radio-group v-model="form.aiDringDiary" size="default">
-                    <el-radio :label="true">是，仅携带本机构历史记录</el-radio>
-                    <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
+                    <el-radio label="A">是，仅携带本机构历史记录</el-radio>
+                    <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+                <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
                   <el-checkbox-group v-model="form.historicalCate">
-                    <el-checkbox :label="0">催收记录</el-checkbox>
-                    <el-checkbox :label="1">调执记录</el-checkbox>
-                    <el-checkbox :label="2">调诉执记录</el-checkbox>
+                    <el-checkbox :label="1">催收记录</el-checkbox>
+                    <el-checkbox :label="2">调执记录</el-checkbox>
+                    <el-checkbox :label="3">调诉执记录</el-checkbox>
                   </el-checkbox-group>
                 </el-form-item>
               </td>
@@ -188,18 +188,17 @@
               <td colspan="3">是否携带记录：{{ form.bringDiary ? "是" : "否" }}</td>
               <td colspan="3" v-if="form.bringDiary">
                 是否携带历史记录：{{
-                  form.bringDiary
-                    ? form.aiDringDiary
-                      ? "是，仅携带本机构历史记录"
-                      : "否，携带历史所有机构的历史记录"
-                    : "--"
+                  {
+                    'A': "是，仅携带本机构历史记录",
+                    'B': "否，携带历史所有机构的历史记录"
+                  }[form.aiDringDiary] || '--'
                 }}
               </td>
             </tr>
             <tr>
               <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
                 历史记录类别：
-                {{ form.historicalCate.map(item => ({ 0: '催收记录', 1: '调执记录', 2: '调诉执记录' }[item] || '')).join('、') }}
+                {{ form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
               </td>
             </tr>
           </tbody>
@@ -304,7 +303,7 @@ const data = reactive({
     caseIds: [],
     allocationMode: 1,
     bringDiary: false,
-    aiDringDiary: true,
+    aiDringDiary: "A",
     allocationTeamList: [],
     jointDebt: false, // 共债分案
     intervalMonth: false, // 隔月分案
@@ -355,7 +354,7 @@ onActivated(() => {
 
 //是否携带催记选择
 function bringDiaryChange(val) {
-  !val && (form.value.aiDringDiary = undefined);
+  !val && (form.value.aiDringDiary = "A");
 }
 
 //下一步

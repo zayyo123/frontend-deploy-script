@@ -97,11 +97,11 @@
                 <el-radio :label="false">否，携带历史所有机构的历史记录</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item v-if="form.bringDiary && form.aiDringDiary" label="历史记录类别" prop="historicalCate">
+            <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
               <el-checkbox-group v-model="form.historicalCate">
-                <el-checkbox :label="0">催收记录</el-checkbox>
-                <el-checkbox :label="1">调执记录</el-checkbox>
-                <el-checkbox :label="2">调诉执记录</el-checkbox>
+                <el-checkbox :label="1">催收记录</el-checkbox>
+                <el-checkbox :label="2">调执记录</el-checkbox>
+                <el-checkbox :label="3">调诉执记录</el-checkbox>
               </el-checkbox-group>
             </el-form-item>
           </div>
@@ -162,18 +162,16 @@
             <div> 是否携带记录：{{ form.bringDiary ? "是" : "否" }} </div>
             <div>
               <span v-if="form.bringDiary">
-                是否携带智能催记：{{
-                  form.bringDiary
-                    ? form.aiDringDiary
-                      ? "是，仅携带本机构历史催记"
-                      : "否，携带历史所有机构的历史催记"
-                    : "--"
+                是否携带智能催记：{{ {
+                  A: "是，仅携带本机构历史催记",
+                  B: "否，携带历史所有机构的历史催记"
+                }[form.aiDringDiary] || '--'
                 }}
               </span>
             </div>
             <div>
               历史记录类别：
-              {{ form.historicalCate.map(item => ({ 0: '催收记录', 1: '调执记录', 2: '调诉执记录' }[item] || '')).join('、') }}
+              {{ form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
             </div>
           </div>
         </div>
