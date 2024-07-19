@@ -382,12 +382,12 @@ function nextstep() {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
-      let reqData = form.value;
+      let reqFrom = form.value;
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {
         if (res && res.length > 0) {
-          reqData.allocationTeamList = res;
-          reqData.allocationTeamList.forEach((item, index) => {
+          reqFrom.allocationTeamList = res;
+          reqFrom.allocationTeamList.forEach((item, index) => {
             item.sort = index + 1;
           });
           isShowDivisionalLoad.value = "block";
@@ -395,7 +395,10 @@ function nextstep() {
             `case-manage-rules-loading-${route.query.time}`,
             "block"
           );
-          previewAllocationResults(reqData)
+          if (reqFrom.bringDiary) {
+            reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+          }
+          previewAllocationResults(reqFrom)
             .then((res) => {
               sessionStorage.setItem(
                 `case-manage-rules-no-${route.query.time}`,
@@ -461,12 +464,15 @@ function prevStep() {
 
 //提交分案
 function submit() {
-  let data = JSON.parse(JSON.stringify(form.value));
-  data.strategy = {
-    id: data.strategyId,
+  let reqFrom = JSON.parse(JSON.stringify(form.value));
+  reqFrom.strategy = {
+    id: reqFrom.strategyId,
   };
   loading.value = true;
-  strategyAllocation(data)
+  if (reqFrom.bringDiary) {
+    reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+  }
+  strategyAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
       loading.value = false;

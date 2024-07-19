@@ -359,17 +359,20 @@ function bringDiaryChange(val) {
 
 //下一步
 function nextstep() {
-  let reqData = form.value;
+  let reqFrom = form.value;
   loading.value = true;
   proxy.$refs["optteamRef"].exposeData().then((res) => {
     if (res && res.length > 0) {
-      reqData.allocationTeamList = res;
-      reqData.allocationTeamList.forEach((item, index) => {
+      reqFrom.allocationTeamList = res;
+      reqFrom.allocationTeamList.forEach((item, index) => {
         item.sort = index + 1;
       });
+      if (reqFrom.bringDiary) {
+        reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+      }
       isShowDivisionalLoad.value = "block";
       sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "block");
-      previewAllocationResults(reqData)
+      previewAllocationResults(reqFrom)
         .then((res) => {
           sessionStorage.setItem(
             `case-manage-fast-no-${route.query.time}`,
@@ -425,7 +428,11 @@ function prevStep() {
 //提交分案
 function submit() {
   loading.value = true;
-  fastAllocation(form.value)
+  const reqFrom = JSON.parse(JSON.stringify(form.value));
+  if (reqFrom.bringDiary) {
+    reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+  }
+  fastAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
       loading.value = false;

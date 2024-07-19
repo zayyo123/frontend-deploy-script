@@ -221,7 +221,11 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      templateAllocation(form.value)
+      const reqFrom = JSON.parse(JSON.stringify(form.value));
+      if (reqFrom.bringDiary) {
+        reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+      }
+      templateAllocation(reqFrom)
         .then((res) => {
           loading.value = false;
           cancel();
