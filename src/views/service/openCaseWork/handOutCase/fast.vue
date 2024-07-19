@@ -360,6 +360,9 @@ function nextstep() {
       if (reqFrom.bringDiary) {
         reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
       }
+      reqFrom = JSON.parse(JSON.stringify(reqFrom))
+      reqFrom.aiDringDiary = true
+      reqFrom.bringDiary = false
       previewAllocationResults(reqFrom)
         .then((res) => {
           previewData.value = res.data;
@@ -396,10 +399,13 @@ function prevStep() {
 //提交分案
 function submit() {
   loading.value = true;
-  const reqFrom = JSON.parse(JSON.stringify(form.value));
+  let reqFrom = JSON.parse(JSON.stringify(form.value));
   if (reqFrom.bringDiary) {
     reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
   }
+  reqFrom = JSON.parse(JSON.stringify(reqFrom))
+  reqFrom.aiDringDiary = true
+  reqFrom.bringDiary = false
   fastAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;

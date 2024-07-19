@@ -402,6 +402,9 @@ function nextstep() {
           if (reqFrom.bringDiary) {
             reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
           }
+          reqFrom = JSON.parse(JSON.stringify(reqFrom))
+          reqFrom.aiDringDiary = true
+          reqFrom.bringDiary = false
           previewAllocationResults(reqFrom)
             .then((res) => {
               previewData.value = res.data;
@@ -434,6 +437,9 @@ function submit() {
   if (reqFrom.bringDiary) {
     reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
   }
+  reqFrom = JSON.parse(JSON.stringify(reqFrom))
+  reqFrom.aiDringDiary = true
+  reqFrom.bringDiary = false
   strategyAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
