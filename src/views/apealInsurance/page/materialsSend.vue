@@ -17,7 +17,7 @@
               >
                 {{ `${dept.name}(${dept.caseNum || 0})` }}
               </div>
-              <div
+              <!-- <div
                 :class="`employ-item ${activeDept == employ.id ? 'active' : ''}`"
                 v-for="employ in dept.children"
                 :key="employ.id"
@@ -25,7 +25,7 @@
                 <div @click="handleChangeRanke(employ.id, 1)">
                   {{ `${employ.name}(${employ.caseNum || 0})` }}
                 </div>
-              </div>
+              </div> -->
             </div>
           </div>
         </div>
@@ -294,9 +294,8 @@ getCount();
 
 function handleChangeRanke(val, type) {
   if (type == 0) {
-    const filterArr = JSON.parse(JSON.stringify(val));
     activeDept.value = val.id;
-    queryParams.value.stringDeptId = filterArr.children.map((item) => item.id).join(",");
+    queryParams.value.stringDeptId = val.id;
   } else {
     activeDept.value = val;
     queryParams.value.stringDeptId = val;
