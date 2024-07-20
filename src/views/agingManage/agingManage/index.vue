@@ -118,7 +118,11 @@
                 <el-table-column v-if="columns[10].visible" align="center" prop="contactInformation" label="最近一次跟进方式"
                     width="140" />
                 <el-table-column v-if="columns[11].visible" align="center" prop="workFollowContent" label="最近一次跟进内容"
-                    width="140" />
+                    width="140">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.workFollowContent" :length="8" />
+                    </template>
+                </el-table-column>
                 <el-table-column label="操作" width="110px" fixed="right">
                     <template #default="{ row }">
                         <div>

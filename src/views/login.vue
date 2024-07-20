@@ -10,12 +10,12 @@
       <el-form ref="loginRef" v-if="!finUsernameCheck" :model="loginForm" :rules="loginRules" class="login-form">
         <h3 class="title">资产管理系统</h3>
         <el-form-item prop="username">
-          <el-input v-model="loginForm.username" type="text" size="large" auto-complete="off" placeholder="账号">
+          <el-input v-model.trim="loginForm.username" type="text" size="large" auto-complete="off" placeholder="账号">
             <template #prefix><svg-icon icon-class="user" class="el-input__icon input-icon" /></template>
           </el-input>
         </el-form-item>
         <el-form-item prop="password">
-          <el-input v-model="loginForm.password" type="password" size="large" auto-complete="off" placeholder="密码"
+          <el-input v-model.trim="loginForm.password" type="password" size="large" auto-complete="off" placeholder="密码"
             @keyup.enter="handleLogin" show-password>
             <template #prefix><svg-icon icon-class="password" class="el-input__icon input-icon" /></template>
           </el-input>
