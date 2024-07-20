@@ -47,6 +47,9 @@
 import previewFile from "@/components/previewFile";
 import { registerRecordList } from "@/api/details/details.js";
 const { proxy } = getCurrentInstance();
+const props = defineProps({
+  webSide: { type: [String, Number] }
+})
 const route = useRoute()
 const data = reactive({
   queryParams: {
@@ -64,7 +67,9 @@ const { queryParams } = toRefs(data);
 getList()
 function getList() {
   loading.value = true;
-  registerRecordList(queryParams.value).then((res) => {
+  const reqFrom = JSON.parse(JSON.stringify(queryParams.value))
+  reqFrom.webSide = props.webSide
+  registerRecordList(reqFrom).then((res) => {
     dataList.vlaue = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));

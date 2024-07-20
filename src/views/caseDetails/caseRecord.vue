@@ -46,10 +46,10 @@
     <vOutside v-if="recordtype == 11" />
 
     <!-- 保全记录 -->
-    <vAssure v-if="recordtype == 12" />
+    <vAssure v-if="recordtype == 12" :webSide="tabList[activeName][recordtype].webSide" />
 
     <!-- 收费记录 -->
-    <vCharge v-if="recordtype == 13" />
+    <vCharge v-if="recordtype == 13" :webSide="tabList[activeName][recordtype].webSide" />
     <!-- 物流记录 -->
     <vLogistics v-if="recordtype == 14" />
 
@@ -78,17 +78,17 @@ const tabList = ref({
     { label: '协催记录', prop: '6' },
     { label: '外访记录', prop: '11' },
   ],
-  "调执记录": [
-    { label: '调执记录', prop: '0' },
-    { label: '保全记录', prop: '12' },
-    { label: '收费记录', prop: '13' },
-    { label: '电话记录', prop: '1' },
-    { label: '物流记录', prop: '14' },
-  ],
+  // "调执记录": [
+  //   { label: '调执记录', prop: '0' },
+  //   { label: '保全记录', prop: '12', webSide: 2 },
+  //   { label: '收费记录', prop: '13', webSide: 2 },
+  //   { label: '电话记录', prop: '1' },
+  //   { label: '物流记录', prop: '14' },
+  // ],
   "调诉执记录": [
     { label: '调诉执记录', prop: '8' },
-    { label: '保全记录', prop: '12' },
-    { label: '收费记录', prop: '13' },
+    { label: '保全记录', prop: '12', webSide: 3 },
+    { label: '收费记录', prop: '13', webSide: 3 },
     { label: '电话记录', prop: '1' },
     { label: '物流记录', prop: '14' },
   ],

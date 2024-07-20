@@ -34,7 +34,8 @@ const { queryParams } = toRefs(data);
 getList()
 function getList() {
   loading.value = true;
-  registerRecordList(queryParams.value).then((res) => {
+  const reqFrom = JSON.parse(JSON.stringify(queryParams.value))
+  registerRecordList(reqFrom).then((res) => {
     dataList.vlaue = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));
