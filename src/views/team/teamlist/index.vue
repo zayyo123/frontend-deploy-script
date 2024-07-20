@@ -344,7 +344,7 @@ const changeCategory = (value) => {
 //创建机构
 function toaddteam() {
   const query = { path: route.path }
-  router.push("/team/teamlist-add/addteam", query);
+  router.push({ path: "/team/teamlist-add/addteam", query });
 }
 
 //打开接案规则

@@ -182,3 +182,11 @@ export function registerRecordList(query) {
     params: query
   })
 }
+// 物流记录/调诉记录列表
+export function expressRecordList(query) {
+  return request({
+    url: '/sign/letter/item/selectExpressInfo',
+    method: 'get',
+    params: query
+  })
+}
