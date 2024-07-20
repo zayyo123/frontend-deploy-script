@@ -169,9 +169,9 @@
                 }}
               </span>
             </div>
-            <div>
+            <div v-if="form.historicalCate">
               历史记录类别：
-              {{ form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+              {{  form.historicalCate&&form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
             </div>
           </div>
         </div>

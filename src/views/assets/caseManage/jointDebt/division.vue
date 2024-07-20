@@ -128,7 +128,8 @@
             <tr>
               <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
                 历史记录类别：
-                {{ form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+                {{ form.historicalCate && form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] ||
+                  '')).join('、') }}
               </td>
             </tr>
           </tbody>
@@ -375,7 +376,9 @@ function downloadDetails() {
 function submit() {
   loading.value = true;
   const req = JSON.parse(JSON.stringify(queryForm.value));
-  jointDebtAllocation({ ...form.value, queryParam: req })
+  const reqFrom = JSON.parse(JSON.stringify(form.value));
+  reqFrom.aiDringDiary = reqFrom.aiDringDiary == 'A'
+  jointDebtAllocation({ ...reqFrom, queryParam: req })
     .then((res) => {
       stepActive.value++;
       loading.value = false;
