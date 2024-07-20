@@ -52,8 +52,8 @@ import teamInfo from "./teaminfo.vue";
 import safeSet from "./safeset.vue";
 
 import { createTeam } from "@/api/team/team";
-
 const { proxy } = getCurrentInstance();
+const route = useRoute()
 const teaminfoRef = ref();
 
 const router = useRouter();
@@ -162,7 +162,8 @@ provide("desensitization", submitForm.value.desensitization);
 
 //返回列表
 function toBack() {
-  router.go(-1);
+  const obj = { path: route.query.path};
+  proxy.$tab.closeOpenPage(obj);
 }
 
 //上一步
