@@ -46,10 +46,10 @@
     <vOutside v-if="recordtype == 11" />
 
     <!-- 保全记录 -->
-    <vAssure v-if="recordtype == 12" :webSide="tabList[activeName][recordtype].webSide" />
+    <vAssure v-if="recordtype == 12" :webSide="tabList[activeName][recordtype]?.webSide" />
 
     <!-- 收费记录 -->
-    <vCharge v-if="recordtype == 13" :webSide="tabList[activeName][recordtype].webSide" />
+    <vCharge v-if="recordtype == 13" :webSide="tabList[activeName][recordtype]?.webSide" />
     <!-- 物流记录 -->
     <vLogistics v-if="recordtype == 14" />
 

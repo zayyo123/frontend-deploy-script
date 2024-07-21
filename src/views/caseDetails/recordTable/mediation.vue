@@ -36,7 +36,7 @@ function getList() {
   loading.value = true;
   const reqFrom = JSON.parse(JSON.stringify(queryParams.value))
   registerRecordList(reqFrom).then((res) => {
-    dataList.vlaue = res.rows;
+    dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));
 }

@@ -70,7 +70,7 @@ function getList() {
   const reqFrom = JSON.parse(JSON.stringify(queryParams.value))
   reqFrom.webSide = props.webSide
   registerRecordList(reqFrom).then((res) => {
-    dataList.vlaue = res.rows;
+    dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));
 }

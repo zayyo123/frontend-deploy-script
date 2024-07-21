@@ -1,6 +1,6 @@
 <template>
   <el-table v-loading="loading" :data="dataList">
-    <el-table-column label="登记时间" prop="createTime" key="createTime" align="center" />
+    <el-table-column label="登记时间" prop="createTime" key="createTime" align="center" width="160px" />
     <el-table-column label="登记人" prop="registrar" key="registrar" align="center" />
     <el-table-column label="还款时间" prop="repaymentDate" key="repaymentDate" align="center" />
     <el-table-column label="还款金额" prop="repaymentMoney" key="repaymentMoney" align="center">
@@ -50,7 +50,7 @@ getList()
 function getList() {
   loading.value = true;
   getRepay(queryParams.value).then((res) => {
-    dataList.vlaue = res.rows;
+    dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));
 }

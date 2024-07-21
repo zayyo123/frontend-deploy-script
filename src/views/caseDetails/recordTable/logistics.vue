@@ -36,7 +36,7 @@ getList()
 function getList() {
     loading.value = true;
     expressRecordList(queryParams.value).then((res) => {
-        dataList.vlaue = res.rows;
+        dataList.value = res.rows;
         total.value = res.total;
     }).finally(() => (loading.value = false));
 }
