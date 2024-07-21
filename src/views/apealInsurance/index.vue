@@ -10,13 +10,8 @@
             <span class="ml5">{{ teamTitle[activeTab] }}</span>
           </div>
           <div class="home-box">
-            <div
-              class="home-item"
-              v-for="item in assetsOptionsComputed"
-              :key="item.id"
-              :class="{ actived: item.id == teamId }"
-              @click="clickAll(item)"
-            >
+            <div class="home-item" v-for="item in assetsOptionsComputed" :key="item.id"
+              :class="{ actived: item.id == teamId }" @click="clickAll(item)">
               <div class="home-item-title">
                 <span>{{ item.cname }}</span>
                 <span class="home-item-count ml10">({{ item.teamCaseCount }})</span>
@@ -27,57 +22,23 @@
       </el-col>
       <el-col :span="20" :xs="24">
         <!-- 调解案件 -->
-        <mediate
-          ref="mediateRef"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '0'"
-        />
+        <mediate ref="mediateRef" @getChildCourtData="getCourtData" @downFile="exportFile" @resetTeamId="resetTeamId"
+          v-if="activeTab == '0'" />
         <!-- 网上立案 -->
-        <onlineFiling
-          ref="onlineFilingRef"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '1'"
-        />
+        <onlineFiling ref="onlineFilingRef" @getChildCourtData="getCourtData" @downFile="exportFile"
+          @resetTeamId="resetTeamId" v-if="activeTab == '1'" />
         <!-- 立案开庭 -->
-        <caseTrail
-          ref="caseTrailRef"
-          :courtSelectData="courtSelectData"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '2'"
-        />
+        <caseTrail ref="caseTrailRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '2'" />
         <!-- 裁判结果 -->
-        <judgment
-          ref="judgmentRef"
-          :courtSelectData="courtSelectData"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '3'"
-        />
+        <judgment ref="judgmentRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '3'" />
         <!-- 诉讼执行 -->
-        <litigation
-          ref="litigationRef"
-          :courtSelectData="courtSelectData"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '4'"
-        />
+        <litigation ref="litigationRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '4'" />
         <!-- 诉讼保全 -->
-        <save
-          ref="saveRef"
-          :courtSelectData="courtSelectData"
-          @getChildCourtData="getCourtData"
-          @downFile="exportFile"
-          @resetTeamId="resetTeamId"
-          v-if="activeTab == '5'"
-        />
+        <save ref="saveRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData" @downFile="exportFile"
+          @resetTeamId="resetTeamId" v-if="activeTab == '5'" />
       </el-col>
     </el-row>
   </div>
@@ -222,10 +183,9 @@ const exportFile = (value) => {
       link.href = url;
       link.setAttribute(
         "download",
-        `${
-          ["调解案件", "网上立案", "立案开庭", "判决与结果", "诉讼执行", "诉讼保全"][
-            activeTab.value
-          ]
+        `${["调解案件", "网上立案", "立案开庭", "判决与结果", "诉讼执行", "诉讼保全"][
+        activeTab.value
+        ]
         }表${+new Date()}.xlsx`
       );
       link.click();
@@ -244,11 +204,14 @@ const exportFile = (value) => {
   display: none;
 }
 
+.head-container {
+  height: 100%;
+  overflow: auto;
+  border-right: 1px solid #f1f1f1;
+}
+
 .home-box {
   color: #666;
-  min-height: 800px;
-  border-right: 1px solid #f1f1f1;
-  margin-top: 20px;
 }
 
 .home-box .home-item {
