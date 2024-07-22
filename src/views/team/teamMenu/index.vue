@@ -428,10 +428,5 @@ function submitForm() {
     }
   });
 }
-watch(() => {
-  if (route.meta.query) {
-    resetQuery()
-  }
-}, { immediate: true, deep: true })
-
+resetQuery()
 </script>
