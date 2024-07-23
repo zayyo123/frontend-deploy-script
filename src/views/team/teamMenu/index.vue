@@ -312,7 +312,7 @@ async function add(row) {
 async function edit(row) {
   reset();
   await getTreeselect();
-  form.value = row;
+  form.value = JSON.parse(JSON.stringify(row))
   form.value.orderNum = parseInt(form.value.orderNum);
   open.value = true;
   title.value = "修改菜单";

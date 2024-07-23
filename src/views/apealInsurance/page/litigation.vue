@@ -1,31 +1,14 @@
 <template>
   <div class="online-filing">
-    <el-form
-      class="form-content mt20"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="82px"
-    >
+    <el-form class="form-content mt20" :model="queryParams" ref="queryRef" :inline="true" label-width="82px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input
-          v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          placeholder="请输入案件ID"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="被告" prop="clientName">
-        <el-input
-          v-model="queryParams.clientName"
-          placeholder="请输入姓名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="结案方式" prop="closedMode">
         <el-select v-model="queryParams.closedMode" clearable style="width: 240px">
@@ -35,21 +18,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="案件涉及" prop="involvedWith">
-        <el-input
-          style="width: 240px"
-          v-model="queryParams.involvedWith"
-          placeholder="请输入"
-          clearable
-        />
+        <el-input style="width: 240px" v-model="queryParams.involvedWith" placeholder="请输入" clearable />
       </el-form-item>
       <el-form-item label="执行法院" prop="executiveCourt">
         <el-select v-model="queryParams.executiveCourt" clearable style="width: 240px">
-          <el-option
-            v-for="item in courtSelectData"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          ></el-option>
+          <el-option v-for="item in courtSelectData" :key="item.code" :label="item.info" :value="item.code"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="标的额">
@@ -67,22 +40,13 @@
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button
-        :loading="loading"
-        type="primary"
-        icon="Search"
-        @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
-      <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
-        >重置</el-button
-      >
+      <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
     <div class="mb20">
-      <el-button :disabled="single" type="primary" @click="exportFile"
-        >批量导出</el-button
-      >
+      <el-button :disabled="single" type="primary" v-if="checkPermi(['apealInsurance:litigation:download'])"
+        @click="exportFile">批量导出</el-button>
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -95,21 +59,12 @@
     </el-tabs>
 
     <el-row class="mb8">
-      <el-checkbox-group
-        v-model="checkedType"
-        @change="checkedTypeChange"
-        :disabled="dataList.length === 0"
-      >
-        <el-checkbox
-          v-for="item in checkStatus"
-          :key="item.label"
-          :label="item.label"
-          :indeterminate="item.indeterminate"
-        />
+      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="dataList.length === 0">
+        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+          :indeterminate="item.indeterminate" />
       </el-checkbox-group>
       <div class="ml20 text-count">
-        <span>案件数量：</span
-        ><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
+        <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">{{
           Number(statistics.entrustMoneyTotal).toFixed(2) || 0
@@ -121,18 +76,8 @@
       </div>
     </el-row>
 
-    <el-table
-      v-loading="loading"
-      :data="dataList"
-      ref="multipleTableRef"
-      @selection-change="handleSelectionChange"
-    >
-      <el-table-column
-        type="selection"
-        :selectable="checkSelectable"
-        width="30px"
-        align="right"
-      />
+    <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
@@ -140,42 +85,20 @@
       </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName" />
       <el-table-column label="标的额" align="center" prop="remainingDue" />
-      <el-table-column
-        label="身份证号码"
-        align="center"
-        key="clientIdcard"
-        prop="clientIdcard"
-        width="168"
-      />
-      <el-table-column
-        label="户籍地"
-        align="center"
-        prop="clientCensusRegister"
-        :width="180"
-      />
+      <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="168" />
+      <el-table-column label="户籍地" align="center" prop="clientCensusRegister" :width="180" />
       <el-table-column label="执行状态" align="center" prop="actionState">
         <template #default="{ $index }">
           {{ $index % 2 === 0 ? "执行中" : "已执行" }}
-        </template></el-table-column
-      >
-      <el-table-column
-        label="结案标的额"
-        align="center"
-        prop="concludeCaseAmount"
-        :width="140"
-      />
+        </template></el-table-column>
+      <el-table-column label="结案标的额" align="center" prop="concludeCaseAmount" :width="140" />
       <el-table-column label="案件涉及" align="center" prop="involvedWith" />
       <el-table-column label="被执行人下落不明" align="center" :width="160">
         <template #default="{ row }">
           {{ ["未失踪", "已失踪"][row.isMissing] }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="执行法院"
-        align="center"
-        prop="executiveCourt"
-        :width="180"
-      />
+      <el-table-column label="执行法院" align="center" prop="executiveCourt" :width="180" />
       <el-table-column label="结案案由" align="center" prop="closedReason" />
       <el-table-column label="结案方式" align="center" prop="closedMode" />
       <el-table-column label="有无结案文书" align="center" :width="160">
@@ -184,20 +107,10 @@
         </template>
       </el-table-column>
       <el-table-column label="跟进人员" align="center" prop="follower" />
-      <el-table-column
-        label="最近一次跟进时间"
-        align="center"
-        prop="followUpTime"
-        :width="180"
-      />
+      <el-table-column label="最近一次跟进时间" align="center" prop="followUpTime" :width="180" />
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 

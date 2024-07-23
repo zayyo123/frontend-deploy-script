@@ -40,16 +40,16 @@
     </div>
 
     <div class="mb20">
-      <el-button :disabled="single" type="primary" @click="exportFile">批量导出</el-button>
+      <el-button :disabled="single" type="primary" v-if="checkPermi(['apealInsurance:mediate:download'])" @click="exportFile">批量导出</el-button>
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待上传调解材料" name="待上传调解材料"></el-tab-pane>
-      <el-tab-pane label="调解号" name="生成调解号"></el-tab-pane>
-      <el-tab-pane label="司法确认材料" name="司法确认材料"></el-tab-pane>
-      <el-tab-pane label="司法公示材料" name="司法确认公示"></el-tab-pane>
-      <el-tab-pane label="司法确认书" name="下发司法确认书"></el-tab-pane>
-      <el-tab-pane label="全部" name="all"></el-tab-pane>
+      <el-tab-pane label="待上传调解材料" name="待上传调解材料" />
+      <el-tab-pane label="调解号" name="生成调解号" />
+      <el-tab-pane label="司法确认材料" name="司法确认材料" />
+      <el-tab-pane label="司法公示材料" name="司法确认公示" />
+      <el-tab-pane label="司法确认书" name="下发司法确认书" />
+      <el-tab-pane label="全部" name="all" />
     </el-tabs>
 
     <el-row class="mb8">
@@ -60,13 +60,9 @@
       <div class="ml20 text-count">
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>初始债权总额：</span>
-        <span class="text-danger ml10 mr10">{{
-          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
-        }}</span>
+        <span class="text-danger ml10 mr10">{{ Number(statistics.entrustMoneyTotal).toFixed(2) || 0 }}</span>
         <span>初始债权本金</span>
-        <span class="text-danger ml10">{{
-          Number(statistics.residualPrincipalTotal).toFixed(2) || 0
-        }}</span>
+        <span class="text-danger ml10">{{ Number(statistics.residualPrincipalTotal).toFixed(2) || 0 }}</span>
       </div>
     </el-row>
 
@@ -105,10 +101,8 @@
 </template>
 
 <script setup name="Mediate">
-import {
-  getPhoneMediationList,
-  getPhoneMediationCount,
-} from "@/api/apealInsurance/mediate.js";
+import { checkPermi } from "@/utils/permission";
+import { getPhoneMediationList, getPhoneMediationCount, } from "@/api/apealInsurance/mediate.js";
 import { getPackName } from "@/api/assets/asset/asset";
 
 import searchCensusRegister from "../dialog/searchCensusRegister";
