@@ -52,6 +52,11 @@ const permission = {
           commit('SET_DEFAULT_ROUTES', sidebarRoutes)
           commit('SET_TOPBAR_ROUTES', defaultRoutes)
           resolve(rewriteRoutes)
+        }).catch(() => {
+          modal.msgWarning('账号不存在！')
+          store.dispatch("LogOut").then(() => {
+            location.href = "/index";
+          });
         })
       })
     }
