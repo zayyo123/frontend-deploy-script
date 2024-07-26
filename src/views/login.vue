@@ -90,6 +90,7 @@
 </template>
 
 <script setup>
+import { getToken } from "@/utils/auth";
 import Propaganda from "@/components/Propaganda/index.vue";
 import { getCodeImg, sendSmsCode } from "@/api/login";
 import { verificationCode } from "@/api/authentication.js";
@@ -175,57 +176,72 @@ onMounted(() => {
   }
 })
 
+// 判断用户是否已经登录
+function isLogin() {
+  return new Promise((resolve, reject) => {
+    if (getToken()) {
+      proxy.$modal.msgWarning('同一浏览器同一系统只允许登录一个账号，请先退出账号再进行登录！')
+      reject(new Error('同一浏览器同一系统只允许登录一个账号，请先退出账号再进行登录！'))
+    } else {
+      resolve()
+    }
+  })
+}
+
 function handleLogin() {
   proxy.$refs.loginRef.validate((valid) => {
     if (valid) {
-      loading.value = true;
-      // 勾选了需要记住密码设置在cookie中设置记住用户明和名命
-      if (loginForm.value.rememberMe) {
-        Cookies.set("username", loginForm.value.username, { expires: 30 });
-        Cookies.set("password", encrypt(loginForm.value.password), {
-          expires: 30,
-        });
-        Cookies.set("rememberMe", loginForm.value.rememberMe, { expires: 30 });
-      } else {
-        // 否则移除
-        Cookies.remove("username");
-        Cookies.remove("password");
-        Cookies.remove("rememberMe");
-      }
-      // 调用action的登录方法
-      store
-        .dispatch("Login", loginForm.value)
-        .then((data) => {
-          loginForm.value.phonenumber = data?.phonenumber;
-          loginForm.value.smsUid = data?.smsUid;
-          openPhone.value = data?.securityVerification ?? 1;
-          if (openPhone.value == 0) {
-            finUsernameCheck.value = true;
+      isLogin().then(() => {
+        loading.value = true;
+        // 勾选了需要记住密码设置在cookie中设置记住用户明和名命
+        if (loginForm.value.rememberMe) {
+          Cookies.set("username", loginForm.value.username, { expires: 30 });
+          Cookies.set("password", encrypt(loginForm.value.password), {
+            expires: 30,
+          });
+          Cookies.set("rememberMe", loginForm.value.rememberMe, { expires: 30 });
+        } else {
+          // 否则移除
+          Cookies.remove("username");
+          Cookies.remove("password");
+          Cookies.remove("rememberMe");
+        }
+        // 调用action的登录方法
+        store
+          .dispatch("Login", loginForm.value)
+          .then((data) => {
+            loginForm.value.phonenumber = data?.phonenumber;
+            loginForm.value.smsUid = data?.smsUid;
+            openPhone.value = data?.securityVerification ?? 1;
+            if (openPhone.value == 0) {
+              finUsernameCheck.value = true;
+              loading.value = false;
+            } else {
+              getLoginPersuade()
+                .then((res) => {
+                  proxy.$refs["propagandaRef"].opendialog(res.msg);
+                })
+                .catch(() => {
+                  // 重新获取验证码
+                  if (captchaOnOff.value) {
+                    getCode();
+                  }
+                })
+                .finally(() => {
+                  loading.value = false;
+                });
+            }
+            //router.push({ path: redirect.value || "/" });
+          })
+          .catch(() => {
             loading.value = false;
-          } else {
-            getLoginPersuade()
-              .then((res) => {
-                proxy.$refs["propagandaRef"].opendialog(res.msg);
-              })
-              .catch(() => {
-                // 重新获取验证码
-                if (captchaOnOff.value) {
-                  getCode();
-                }
-              })
-              .finally(() => {
-                loading.value = false;
-              });
-          }
-          //router.push({ path: redirect.value || "/" });
-        })
-        .catch(() => {
-          loading.value = false;
-          // 重新获取验证码
-          if (captchaOnOff.value) {
-            getCode();
-          }
-        });
+            // 重新获取验证码
+            if (captchaOnOff.value) {
+              getCode();
+            }
+          });
+      })
+
     }
   });
 }
@@ -246,31 +262,33 @@ function backUserName() {
 function handleLoginByphone() {
   proxy.$refs.loginRef.validate((valid) => {
     if (valid) {
-      phoneLoading.value = true;
-      // 调用action的登录方法
-      store
-        .dispatch("SmsLogin", loginForm.value)
-        .then(() => {
-          phoneLoading.value = false;
-          getLoginPersuade()
-            .then((res) => {
-              proxy.$refs["propagandaRef"].opendialog(res.msg);
-            })
-            .catch(() => {
-              phoneLoading.value = false;
-            });
-          //router.push({ path: redirect.value || "/" });
-        })
-        .catch(() => {
-          phoneLoading.value = false;
-          // 重新获取验证码
-          if (captchaOnOff.value) {
-            getCode();
-          }
-        })
-        .catch(() => {
-          phoneLoading.value = false;
-        });
+      isLogin().then(() => {
+        phoneLoading.value = true;
+        // 调用action的登录方法
+        store
+          .dispatch("SmsLogin", loginForm.value)
+          .then(() => {
+            phoneLoading.value = false;
+            getLoginPersuade()
+              .then((res) => {
+                proxy.$refs["propagandaRef"].opendialog(res.msg);
+              })
+              .catch(() => {
+                phoneLoading.value = false;
+              });
+            //router.push({ path: redirect.value || "/" });
+          })
+          .catch(() => {
+            phoneLoading.value = false;
+            // 重新获取验证码
+            if (captchaOnOff.value) {
+              getCode();
+            }
+          })
+          .catch(() => {
+            phoneLoading.value = false;
+          });
+      })
     }
   });
 }
