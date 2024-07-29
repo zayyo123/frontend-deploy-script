@@ -96,8 +96,8 @@
             :disabled="single || loading" type="primary" @click="toCaseManage">分配到案件池</el-button>
           <el-button v-hasPermi="['assets:zccasemanage:note']" plain :disabled="single || loading" type="success"
             @click="toNote()">批量发送信息</el-button>
-          <el-button :disabled="single || loading" type="primary" v-hasPermi="['assets:zccasemanage:creditReport']"
-            @click="handleCreditReport()">征信报送</el-button>
+          <!-- <el-button :disabled="single || loading" type="primary" v-hasPermi="['assets:zccasemanage:creditReport']"
+            @click="handleCreditReport()">征信报送</el-button> -->
           <el-button plain :disabled="single || loading" type="danger" v-hasPermi="['assets:zccasemanage:download']"
             @click="handleDownload()">导出</el-button>
         </el-row>
