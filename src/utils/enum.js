@@ -22,3 +22,6 @@ export const approveStatusEnum = { 0: '已同意', 1: '未同意', 2: '待处理
 // 物流状态
 export const logisticsStatusEnum = { 0: '待邮寄', 1: '已邮寄', 2: '已签收', 4: '已拒收' }
 
+// 呼叫类型
+export const callOutEnum = { callOutManual: '呼出', clickCallOut: '呼出', outbound: '呼出', inbound: '呼入' }
+

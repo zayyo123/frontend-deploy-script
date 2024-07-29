@@ -152,17 +152,16 @@
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[19].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[20].visible" />
         <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[21].visible">
-          <template #default="{row,$index}">
+          <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
-                <el-button @click="showPopover(row)" type="primary" link>{{                  row.examineState                }}</el-button>
+                <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
               </template>
               <el-table :data="gridData">
                 <el-table-column width="200" property="approveTime" label="处理时间" />
                 <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
                 <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'"
-                  label="原因" />
+                <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
               </el-table>
             </el-popover>
           </template>
@@ -178,7 +177,9 @@
               link :disabled="loading || row.authority == 0" @click="openCheckalter(row)">修正</el-button>
             <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:relationBelong'])"
               type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
-            <el-button v-if="row.repaymentType === '结清还款' &&              row.examineStateCode == '3' &&              !row.settleCertificateUrl &&              checkPermi(['assets:caseApprove:Prove'])            " type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+            <el-button
+              v-if="row.repaymentType === '结清还款' && row.examineStateCode == '3' && !row.settleCertificateUrl && checkPermi(['assets:caseApprove:Prove'])"
+              type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
             <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary"
               link :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
             <el-button v-if="activeTab == 0 && checkPermi(['assets:caseApprove:disassociate'])" type="primary" link
@@ -555,6 +556,7 @@ async function download() {
     req.queryParam.approveState = activeTab.value == "-1" ? activeTab.value : undefined; // 只有待主管审批带tab状态
     req.queryParam.approveTime2 = req.queryParam?.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     req.queryParam.createTime2 = req.queryParam?.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+    req.queryParam.examineState = req.queryParam.examineState ? String(req.queryParam.examineState) : ''
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
   blobToOriginalData(result).then(array => {
@@ -576,6 +578,7 @@ function getList() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+  req.examineState = req.examineState ? String(req.examineState) : ''
   repaymentList(req)
     .then((res) => {
       caseList.value = res.rows;
@@ -644,6 +647,7 @@ function createSettleProve(row, type) {
         let obj = JSON.parse(JSON.stringify(queryParams.value));
         obj.pageNum = undefined;
         obj.pageSize = undefined;
+        obj.examineState = obj.examineState ? String(obj.examineState) : ''
         Object.assign(query.queryParam, obj);
       }
     }
@@ -698,6 +702,7 @@ async function approveHandle(row) {
       //搜索结果全选
       form.value.ids = undefined;
       form.value.queryParam = JSON.parse(JSON.stringify(queryParams.value));
+      form.value.queryParam.examineState = form.value.queryParam.examineState ? String(form.value.queryParam.examineState) : ''
       form.value.queryParam.allQuery = allQuery.value;
     }
   }
