@@ -104,25 +104,25 @@
     <el-table v-loading="loading" ref="multipleTableRef" class="mt20" :data="caseList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" v-if="columns[0].visible"
+      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[0].visible"
         :width="getWidth('caseId', caseList)">
-        <template #default="{row}">
+        <template #default="{ row }">
           <div class="df-center">
-            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <span class="primary-btn" @click="toDetails(row)">{{ row.caseId }}</span>
             <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" />
+      <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" width="100px" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[2].visible" />
-      <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr"
+      <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
         v-if="columns[3].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
         :formatter="settlementStatusFor" v-if="columns[4].visible" />
       <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr"
         v-if="columns[5].visible" />
-      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="130px"
         v-if="columns[6].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
         show-overflow-tooltip />
@@ -138,7 +138,7 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[14].visible" width="180">
-      <template #default="{row}">
+        <template #default="{ row }">
           <div>
             {{ row.clientIdcard }}
           </div>
@@ -191,8 +191,8 @@
           {{ numFilter(row.clientResidualPrincipal || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays"
-        sortable="clientOverdueDays" width="100px" v-if="columns[18].visible" />
+      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays" 
+        sortable="clientOverdueDays" width="140px" v-if="columns[18].visible" />
       <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" sortable="remainingDue"
         width="190px" v-if="columns[19].visible">
         <template #header>
@@ -247,7 +247,7 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" v-if="columns[26].visible"
         width="100" />
       <el-table-column label="操作" width="100" fixed="right">
-      <template #default="{row}">
+        <template #default="{ row }">
           <el-button type="primary" link v-if="checkPermi(['openCase:manage:startworkorder'])"
             @click="launchWork(row)">发起工单</el-button>
         </template>
@@ -722,7 +722,7 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择
 function checkSelectable(row, index) {
-    return !queryParams.value.allQuery;
+  return !queryParams.value.allQuery;
 }
 
 //动态设置宽度

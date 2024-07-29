@@ -243,7 +243,7 @@
         :width="getWidth('caseId', caseList)">
         <template #default="{ row }">
           <div class="df-center">
-            <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+            <span class="primary-btn" @click="toDetails(row)">{{ row.caseId }}</span>
             <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
           </div>
         </template>
