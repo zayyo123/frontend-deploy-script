@@ -11,15 +11,20 @@
     <el-table-column label="通话开始时间" align="center" key="answerStart" prop="answerStart" :width="180" />
     <el-table-column label="通话结束时间" align="center" key="answerEnd" prop="answerEnd" :width="180" />
     <el-table-column label="通话时长（s）" align="center" key="agentDuration" prop="agentDuration" :width="180" />
-    <el-table-column label="呼叫类型" align="center" key="callroter" prop="callroter" :formatter="callroterChange" />
+    <el-table-column label="呼叫类型" align="center" key="callroter" prop="callroter"
+      :formatter="row => callOutEnum[row.callroter]" />
   </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+  <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
+    @pagination="getList" />
 </template>
 
 <script setup>
 import { getCallLog } from "@/api/details/details.js";
+import { callOutEnum } from '@/utils/enum.js';
 const { proxy } = getCurrentInstance();
+const props = defineProps({
+  params: { type: Object, default: {} }
+})
 const route = useRoute()
 const data = reactive({
   queryParams: {
@@ -42,14 +47,6 @@ function getList() {
   }).finally(() => (loading.value = false));
 }
 
-//呼叫类型转换
-function callroterChange(row) {
-  if (row.callroter) {
-    return ["呼入", "呼出", "", "磋商", "内呼"][row.callroter];
-  } else {
-    return "--";
-  }
-}
 </script>
 
 <style scoped></style>
