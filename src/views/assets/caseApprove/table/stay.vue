@@ -290,7 +290,7 @@ function handleDownload() {
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(ids.value) }
+    reqForm = { ids: selectedArr.value.map(item => item.id) }
   }
   proxy.downloadforjson('/caseManage/approve/stayCase/exportStayCase', reqForm, `留案审批列表_${+new Date()}.xlsx`)
 }

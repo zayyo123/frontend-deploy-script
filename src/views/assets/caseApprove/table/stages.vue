@@ -97,7 +97,8 @@
               <el-table-column width="200" property="approveTime" label="处理时间" />
               <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)"
+                label="原因" />
             </el-table>
           </el-popover>
         </template>
@@ -227,7 +228,7 @@ function handleDownload() {
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+    reqForm = { ids: selectedArr.value.map(item => item.id) }
   }
   proxy.downloadforjson('/caseManage/approve/staging/exportStaging', reqForm, `分期审批列表_${+new Date()}.xlsx`)
 }

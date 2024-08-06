@@ -145,7 +145,7 @@
       <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[6].visible" />
       <el-table-column label="交易时间" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
         width="110" v-if="columns[7].visible" />
-      <el-table-column label="转账人借款人" align="center" key="transferorName" prop="transferorName" width="120"
+      <el-table-column label="转账人姓名" align="center" key="transferorName" prop="transferorName" width="120"
         v-if="columns[8].visible" />
       <el-table-column label="转账人账号" align="center" key="accountNumber" prop="accountNumber" width="100"
         v-if="columns[9].visible" />
@@ -182,7 +182,8 @@
                 <el-table-column width="200" property="approveTime" label="处理时间" />
                 <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
                 <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)" label="原因" />
+                <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)"
+                  label="原因" />
               </el-table>
             </el-popover>
           </template>
@@ -247,8 +248,8 @@
             <el-option v-for="item in repayOptions" :key="item.code" :label="item.info" :value="item.info"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item v-if="mustfield.indexOf('转账人借款人') > -1" label="转账人借款人" prop="transferorName">
-          <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人借款人" style="width: 300px" />
+        <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
+          <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
         </el-form-item>
         <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
           <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
@@ -400,7 +401,7 @@ const checkalter = ref({
   rules: {
     repaymentType: [{ required: true, message: "请选择还款类型！", trigger: "blur" }],
     repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
-    transferorName: [{ required: true, message: "请输入转账人借款人！", trigger: "blur" }],
+    transferorName: [{ required: true, message: "请输入转账人姓名！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入转账人账号！", trigger: "blur" }],
     ycAccountAgency: [
       { required: true, message: "请输入对方开户机构！", trigger: "blur" },
@@ -423,12 +424,12 @@ const repayOptions = ref([]);
 const mustfield = ref([]); //还款渠道的必填字段
 const subFields = {
   //所有有可能提交的字段
-  转账人借款人: "transferorName",
-  转账人账号: "accountNumber",
+  "转账人姓名": "transferorName",
+  "转账人账号": "accountNumber",
   "交易流水": "orderNo",
   "贷方发生额/元(收入)": "repaymentMoney",
-  交易时间: "repaymentDate",
-  对方开户机构: "ycAccountAgency",
+  "交易时间": "repaymentDate",
+  "对方开户机构": "ycAccountAgency",
 };
 
 //列显示/隐藏
@@ -441,7 +442,7 @@ const columns = ref([
   { key: 5, label: `还款金额`, visible: true },
   { key: 6, label: `还款渠道`, visible: true },
   { key: 7, label: `交易时间`, visible: true },
-  { key: 8, label: `转账人借款人`, visible: true },
+  { key: 8, label: `转账人姓名`, visible: true },
   { key: 9, label: `转账人账号`, visible: true },
   { key: 10, label: `交易流水号`, visible: true },
   { key: 11, label: `资产批次号`, visible: true },
@@ -470,6 +471,9 @@ function getList() {
   if (req.outsourcingTeamId) {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
     req.outsourcingTeamId = String(req.outsourcingTeamId)
+  }
+  if (req.examineState) {
+    req.examineState = String(req.examineState)
   }
   repaymentList(req).then((res) => {
     caseList.value = res.rows;
@@ -599,6 +603,9 @@ async function download() {
       req.queryParam.outsourcingTeamId = req.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
       req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
     }
+    if (req.queryParam.examineState) {
+      req.queryParam.examineState = String(req.queryParam.examineState)
+    }
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
@@ -619,6 +626,9 @@ async function getListCount() {
   req.allQuery = allQuery.value;
   req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
   req.outsourcingTeamId = req.outsourcingTeamId ? String(req.outsourcingTeamId.map(item => item.split(':')[1])) : ''
+  if (req.examineState) {
+    req.examineState = String(req.examineState)
+  }
   if (!allQuery.value) {
     req.ids = ids.value;
   }
@@ -671,6 +681,9 @@ function createSettleProve(row, type) {
         let obj = JSON.parse(JSON.stringify(queryParams.value));
         obj.pageNum = undefined;
         obj.pageSize = undefined;
+        if (query.queryParam.examineState) {
+          query.queryParam.examineState = String(query.queryParam.examineState)
+        }
         Object.assign(query.queryParam, obj);
       }
     }
@@ -728,6 +741,9 @@ async function approveHandle(row) {
       if (req.queryParam.outsourcingTeamId) {
         req.queryParam.outsourcingTeamId = req.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
         req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
+      }
+      if (req.queryParam.examineState) {
+        req.queryParam.examineState = String(req.queryParam.examineState)
       }
     }
   }

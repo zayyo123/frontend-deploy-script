@@ -260,7 +260,7 @@ function handleDownload() {
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+    reqForm = { ids: selectedArr.value.map(item => item.id) }
   }
   proxy.downloadforjson('/caseManage/approve/stopUrging/exportStopUrging', reqForm, `停催审批列表_${+new Date()}.xlsx`)
 }

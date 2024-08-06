@@ -109,7 +109,8 @@
               <el-table-column width="200" property="approveTime" label="处理时间" />
               <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" label="原因" v-if="['未通过', '已退案关闭'].includes(row.state)" />
+              <el-table-column width="150" property="refuseReason" label="原因"
+                v-if="['未通过', '已退案关闭'].includes(row.state)" />
             </el-table>
           </el-popover>
         </template>
@@ -117,7 +118,8 @@
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
           <div v-if="row.state != '已退案关闭'">
-            <el-button type="primary" link v-hasPermi="['assets:caseApprove:reductCheck']" @click="openCheckalter(row)">
+            <el-button type="primary" link v-if="checkPermi(['assets:caseApprove:reductCheck'])"
+              @click="openCheckalter(row)">
               查看凭证
             </el-button>
             <el-button type="primary" :disabled="loading || row.authority == 0"
@@ -346,7 +348,7 @@ function handleDownload() {
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
-    reqForm = { ids: String(selectedArr.value.map(item => item.id)) }
+    reqForm = { ids: selectedArr.value.map(item => item.id) }
   }
   proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', reqForm, `减免审批列表_${+new Date()}.xlsx`)
 }
