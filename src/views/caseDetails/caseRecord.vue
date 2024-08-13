@@ -52,6 +52,7 @@
     <vCharge v-if="recordtype == 13" :webSide="tabList[activeName][recordtype]?.webSide" />
     <!-- 物流记录 -->
     <vLogistics v-if="recordtype == 14" />
+    <vLogistics v-if="recordtype == 15" />
 
   </div>
 </template>
@@ -99,6 +100,7 @@ const tabList = ref({
     { label: '便签记录', prop: '9' },
     { label: '通话记录', prop: '5' },
     { label: '短信记录', prop: '4' },
+    { label: '工单记录', prop: '15' },
   ],
 })
 const activeName = ref('催收记录')

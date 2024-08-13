@@ -10,13 +10,22 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="登录状态" clearable style="width: 240px">
+        <el-select v-model="queryParams.status" placeholder="请选择登录状态" clearable style="width: 240px">
           <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="登录时间" style="width: 308px">
         <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="所属公司" prop="companyName">
+        <el-select v-model="queryParams.companyName" placeholder="请选择所属公司" clearable style="width: 240px">
+          <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="员工姓名" prop="nickName">
+        <el-input v-model="queryParams.nickName" placeholder="请输入员工姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -40,22 +49,22 @@
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
       <el-table-column label="登录状态" align="center" prop="status">
-        <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_common_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="描述" align="center" prop="msg" />
       <el-table-column label="访问时间" align="center" prop="accessTime" sortable="custom"
         :sort-orders="['descending', 'ascending']" width="180">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.accessTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="登录IP" align="center" prop="ipaddr" />
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
@@ -109,7 +118,7 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 /** 搜索按钮操作 */
 function handleQuery() {
@@ -165,7 +174,7 @@ function handleClean() {
       getList();
       proxy.$modal.msgSuccess("清空成功");
     })
-    .catch(() => {loading.value = false; })
+    .catch(() => { loading.value = false; })
 }
 /** 导出按钮操作 */
 function handleExport() {

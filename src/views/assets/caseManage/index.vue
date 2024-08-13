@@ -15,6 +15,14 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="手机号码" prop="clientPhone">
+        <el-input v-model="queryParams.clientPhone" placeholder="请输入手机号码" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdcard">
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="合同号" prop="ycContractNo">
         <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 320px"
           @keyup.enter="handleQuery" />

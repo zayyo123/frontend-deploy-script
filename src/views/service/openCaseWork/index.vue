@@ -15,6 +15,14 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="手机号码" prop="clientPhone">
+        <el-input v-model="queryParams.clientPhone" placeholder="请输入手机号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdcard">
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="合同号" prop="ycContractNo">
         <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -191,7 +199,7 @@
           {{ numFilter(row.clientResidualPrincipal || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays" 
+      <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays"
         sortable="clientOverdueDays" width="140px" v-if="columns[18].visible" />
       <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" sortable="remainingDue"
         width="190px" v-if="columns[19].visible">
