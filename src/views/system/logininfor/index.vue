@@ -18,8 +18,8 @@
         <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <el-form-item label="所属公司" prop="companyName">
-        <el-select v-model="queryParams.companyName" placeholder="请选择所属公司" clearable style="width: 240px">
+      <el-form-item label="所属公司" prop="deptName">
+        <el-select v-model="queryParams.deptName" placeholder="请选择所属公司" clearable style="width: 240px">
           <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
@@ -48,6 +48,7 @@
       <el-table-column label="用户名称" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="员工姓名" align="center" prop="nickName" show-overflow-tooltip />
       <el-table-column label="登录状态" align="center" prop="status">
         <template #default="{ row }">
           <dict-tag :options="sys_common_status" :value="row.status" />
