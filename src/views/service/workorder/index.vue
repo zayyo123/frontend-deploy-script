@@ -62,7 +62,7 @@
       <el-tab-pane v-for="item in tabsOptions" :key="item.code" :label="item.info" :name="item.code"></el-tab-pane>
     </el-tabs>
     <SelectedAll :selectedArr="selectedArr" :dataList="dataList" v-model:allQuery="allQuery" />
-    <el-table v-loading="loading" :data="dataList">
+    <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="selectable" width="30px" align="right" />
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[1].visible">
@@ -240,6 +240,11 @@ function getQuestionOptions(val) {
   }
 }
 
+// 选择列表数据
+function handleSelectionChange(selection) {
+  selectedArr.value = selection.map(item => item.id)
+}
+
 function tabClick() {
   nextTick(() => {
     handleQuery();
@@ -275,7 +280,17 @@ function toDetail(id) {
 
 // 导出
 function handleDownload() {
+  const reqForm = allQuery.value ? getReqParams() : { ids: selectedArr.value.map(item => item.id) }
+  proxy.downloadforjson('/case/workorder/exportWorOrder', reqForm, `我的工单_${+new Date()}.xlsx`)
+}
 
+function getReqParams() {
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)))
+  reqForm.orderStatusCode = activeTab.value == "全部" ? undefined : activeTab.value;
+  if (reqForm.outsourcingTeamId && reqForm.outsourcingTeamId != '') {
+    reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.split(':')[1]
+  }
+  return reqForm
 }
 
 //工单状态转换
