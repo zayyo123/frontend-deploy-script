@@ -35,12 +35,12 @@
             <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
               @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="手机号码" prop="clientPhone">
-            <el-input v-model="queryParams.clientPhone" placeholder="请输入手机号码" clearable style="width: 240px"
+          <el-form-item label="手机号码" prop="clientPhoneNum">
+            <el-input v-model="queryParams.clientPhoneNum" placeholder="请输入手机号码" clearable style="width: 240px"
               @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="证件号码" prop="clientIdcard">
-            <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+          <el-form-item label="证件号码" prop="clientIdNum">
+            <el-input v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable style="width: 240px"
               @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="案件ID" prop="caseId">
