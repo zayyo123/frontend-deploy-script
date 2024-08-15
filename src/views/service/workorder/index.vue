@@ -281,7 +281,7 @@ function toDetail(id) {
 // 导出
 function handleDownload() {
   const reqForm = allQuery.value ? getReqParams() : { ids: selectedArr.value.map(item => item.id) }
-  proxy.downloadforjson('/case/workorder/exportWorOrder', reqForm, `我的工单_${+new Date()}.xlsx`)
+  proxy.downloadforjson('/caseManage/case/workorder/exportWorOrder', reqForm, `我的工单_${+new Date()}.xlsx`)
 }
 
 function getReqParams() {

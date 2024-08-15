@@ -19,7 +19,7 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdNum">
-        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="来电号码" prop="callNum">

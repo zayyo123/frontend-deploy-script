@@ -15,8 +15,8 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="手机号码" prop="clientPhone">
-        <el-input v-model="queryParams.clientPhone" placeholder="请输入手机号码" clearable style="width: 320px"
+      <el-form-item label="手机号码" prop="clientPhoneNum">
+        <el-input v-model="queryParams.clientPhoneNum" placeholder="请输入手机号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
