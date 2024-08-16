@@ -255,7 +255,7 @@
         v-if="columns[3].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
         :formatter="settlementStatusFor" v-if="columns[4].visible" />
-      <el-table-column label="是否分配到催收员" align="center" key="caseStateStr" prop="caseStateStr"
+      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr"
         v-if="columns[5].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140px"
         show-overflow-tooltip v-if="columns[6].visible" />
