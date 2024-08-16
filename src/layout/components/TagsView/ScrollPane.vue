@@ -16,10 +16,10 @@ const { proxy } = getCurrentInstance();
 const scrollWrapper = computed(() => proxy.$refs.scrollContainer.$refs.wrap$);
 
 onMounted(() => {
-  scrollWrapper.value.addEventListener('scroll', emitScroll, true)
+  scrollWrapper.value?.addEventListener('scroll', emitScroll, true)
 })
 onBeforeUnmount(() => {
-  scrollWrapper.value.removeEventListener('scroll', emitScroll)
+  scrollWrapper.value?.removeEventListener('scroll', emitScroll)
 })
 
 function handleScroll(e) {
@@ -52,7 +52,7 @@ function moveToTarget(currentTag) {
   if (firstTag === currentTag) {
     $scrollWrapper.scrollLeft = 0
   } else if (lastTag === currentTag) {
-    $scrollWrapper.scrollLeft = $scrollWrapper.scrollWidth - $containerWidth
+    $scrollWrapper.scrollLeft = $scrollWrapper?.scrollWidth - $containerWidth
   } else {
     const tagListDom = document.getElementsByClassName('tags-view-item');
     const currentIndex = visitedViews.value.findIndex(item => item === currentTag)

@@ -17,25 +17,25 @@
           </el-col>
           <el-col :span="10">
             <el-form-item label="导入批次号" prop="importBatchNum">
-              <el-input v-model="form.importBatchNum" placeholder="请输入导入批次号" clearable style="width: 90%"
+              <el-input v-model="form.importBatchNum" placeholder="请输入导入批次号" clearable style="width: 85%"
                 :disabled="true" />
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="债权准入日期" prop="creditorAccessDate">
-              <el-date-picker v-model="form.creditorAccessDate" type="date" :disabled="isedit" style="width: 90%"
+              <el-date-picker v-model="form.creditorAccessDate" type="date" :disabled="isedit" style="width: 85%"
                 value-format="YYYY-MM-DD" placeholder="请选择债权准入日期" :disabledDate="disabledDate" />
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item label="资产包名称" prop="packageNameArr">
               <el-input v-model="form.packageNameArr" placeholder="请输入资产包名称" clearable maxlength="20" show-word-limit
-                style="width: 90%" :disabled="isedit" />
+                style="width: 85%" :disabled="isedit" />
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="回款开户账号" prop="accountId">
-              <el-select style="width: 90%" v-model="form.accountId" placeholder="请选择回款开户账号" clearable filterable
+              <el-select style="width: 85%" v-model="form.accountId" placeholder="请选择回款开户账号" clearable filterable
                 :disabled="isedit" :reserve-keyword="false">
                 <el-option v-for="item in repayAccountList" :key="item.code" :label="item.info" :value="item.code" />
               </el-select>
@@ -43,79 +43,63 @@
           </el-col>
           <el-col :span="10">
             <el-form-item label="收购成本:" prop="acquisitionCosts">
-              <el-input placeholder="请输入" v-model="form.acquisitionCosts" type="number" style="width: 90%" />
+              <el-input placeholder="请输入" v-model="form.acquisitionCosts" type="number" style="width: 85%" />
               &nbsp;&nbsp;元
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="回款目标金额:" prop="targetAmount">
-              <el-input placeholder="请输入" v-model="form.targetAmount" type="number" style="width: 90%" />
+              <el-input placeholder="请输入" v-model="form.targetAmount" type="number" style="width: 85%" />
               &nbsp;&nbsp;元
             </el-form-item>
           </el-col>
           <el-col :span="10">
-            <el-form-item label="回款目标周期:" prop="period" style="width: 92%">
-              <el-date-picker v-model="form.period" type="daterange" start-placeholder="起止日期" end-placeholder="截止日期"
-                format="YYYY/MM/DD" value-format="YYYY-MM-DD" clearable @change="handleChangeDatePicker" />
+            <el-form-item label="回款目标周期:" prop="period">
+              <div> <el-date-picker v-model="form.period" type="daterange" style="width: 85%" start-placeholder="起止日期"
+                  end-placeholder="截止日期" format="YYYY/MM/DD" value-format="YYYY-MM-DD" clearable
+                  @change="handleChangeDatePicker" /></div>
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="费率:" prop="rate">
-              <el-input placeholder="请输入" v-model="form.rate" type="number" style="width: 90%" />
+              <el-input placeholder="请输入" v-model="form.rate" type="number" style="width: 85%" />
               &nbsp;&nbsp;%
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item label="预期收益:" prop="expectedRevenue">
-              <el-input placeholder="请输入" v-model="form.expectedRevenue" type="number" style="width: 90%" />
+              <el-input placeholder="请输入" v-model="form.expectedRevenue" type="number" style="width: 85%" />
               &nbsp;&nbsp;元
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
             <el-form-item label="收购日期:" prop="acquisitionDate">
-              <el-date-picker v-model="form.acquisitionDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
+              <el-date-picker v-model="form.acquisitionDate" type="date" style="width: 85%" value-format="YYYY-MM-DD"
                 placeholder="YYYY-MM-DD" />
             </el-form-item>
           </el-col>
           <el-col :span="10">
             <el-form-item label="交割日期:" prop="closingDate">
-              <el-date-picker v-model="form.closingDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
-                placeholder="YYYY-MM-DD" />
-            </el-form-item>
-          </el-col>
-          <!-- <el-col :span="10" :offset="1">
-            <el-form-item label="债权公告日:" prop="creditorAnnouncementDate">
-              <el-date-picker v-model="form.creditorAnnouncementDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
-                placeholder="YYYY-MM-DD" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="22">
-            <el-form-item label="债权公告:" prop="creditorAnnouncement">
-              <el-input v-model="form.creditorAnnouncement" placeholder="请输入债权公告链接地址" style="width: 91%" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="10">
-            <el-form-item label="签订日:" prop="signingDate">
-              <el-date-picker v-model="form.signingDate" type="date" style="width: 90%" value-format="YYYY-MM-DD"
+              <el-date-picker v-model="form.closingDate" type="date" style="width: 85%" value-format="YYYY-MM-DD"
                 placeholder="YYYY-MM-DD" />
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
-            <el-form-item label="协议编号:" prop="protocolNumber">
-              <el-input v-model="form.protocolNumber" placeholder="请输入协议编号" style="width: 90%" />
+            <el-form-item label="结清证明" prop="settleId">
+              <el-select v-model="form.settleId" placeholder="请选择结清证明" clearable filterable :reserve-keyword="false"
+                style="width: 85%" @change="chooseSettle">
+                <el-option v-for="item in repaySettleList" :key="item.id" :label="item.templateName" :value="item.id" />
+              </el-select>
+              <el-button type="primary" class="ml10" :disabled="!form.settleId" link
+                @click="templateDetails()">预览</el-button>
             </el-form-item>
           </el-col>
-          <el-col :span="10">
-            <el-form-item label="协议名称:" prop="protocol">
-              <el-input v-model="form.protocol" placeholder="请输入协议名称" style="width: 90%" />
-            </el-form-item>
-          </el-col> -->
           <el-col :span="24">
             <el-form-item label="案件上传" prop="fileUrl">
               <el-input v-show="false" v-model="form.fileUrl" />
               <el-upload ref="uploadRef" drag :limit="1" accept=".xls,.xlsx,.csv" :headers="upload.headers"
-                :action="upload.url"  :on-change="handleFileEditChange" :on-progress="handleUploadProgress" :before-remove="handleRemove"
-                :on-success="handleFileSuccess" :auto-upload="false">
+                :action="upload.url" :on-change="handleFileEditChange" :on-progress="handleUploadProgress"
+                :before-remove="handleRemove" :on-success="handleFileSuccess" :auto-upload="false">
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">
                   将文件拖到此处，或<em>点击上传</em>
@@ -222,6 +206,8 @@
         <el-button @click="toBack">关闭</el-button>
       </div>
     </div>
+    <!-- 详情 -->
+    <templateDetailsBox ref="templateDetailsBoxRef" />
   </div>
 </template>
 
@@ -234,9 +220,11 @@ import {
   anewImportCaseInfo,
   getImportBatchNum,
   getReductionInfo,
-  getRepayAccountList
+  getRepayAccountList,
+  getSettleList
 } from "@/api/assets/asset/asset";
 import { contractList } from "@/api/assets/asset/contract";
+import templateDetailsBox from "@/views/signature/signatureDocuments/page/templateDetails.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -251,9 +239,11 @@ const importing = ref(false); // 是否导入中
 const fileList = ref([]); //合同文件列表
 const fileCaseList = ref([]);
 const repayAccountList = ref([]);
+const repaySettleList = ref([]);
 const isedit = computed(() => {
   return route.query.rowId ? true : false;
 });
+const settle = ref(null)
 onMounted(() => {
   if (route.query.rowId) {
     contractList({ assetManageId: route.query.rowId }).then((res) => {
@@ -370,6 +360,26 @@ const upload = reactive({
 });
 const files = ref([]); //委案合同上传成功列表
 
+//获取回款账号
+function getRepayAccount() {
+  getRepayAccountList().then(res => {
+    repayAccountList.value = res.data
+  })
+}
+getRepayAccount();
+
+//获取结清证明
+function getrepaySettleList() {
+  getSettleList().then(res => {
+    repaySettleList.value = res.data
+  })
+}
+getrepaySettleList();
+
+function chooseSettle(value) {
+  form.value.settleName = repaySettleList.value.filter(item => item.id == value)[0].templateName || '';
+}
+
 //限制日期选择范围
 function disabledDate(time) {
   return time.getTime() >= new Date().getTime();
@@ -381,13 +391,10 @@ function handleChangeDatePicker(date) {
   form.value.endPeriod = date[1];
 }
 
-//获取回款账号
-function getRepayAccount() {
-  getRepayAccountList().then(res => {
-    repayAccountList.value = res.data
-  })
+//预览
+function templateDetails() {
+  proxy.$refs["templateDetailsBoxRef"].opendialog(form.value.settleId);
 }
-getRepayAccount();
 
 //模板下载
 function downTpl() {
@@ -420,12 +427,12 @@ const handleFileUploadBefore = (file, fileList) => {
   }
 };
 
-function handleFileEditChange(file, fileList){
-    if(fileList?.length > 1){
-      proxy.$modal.msgWarning("只能上传一个文件");
-      fileList.pop();
-      return false;
-    }
+function handleFileEditChange(file, fileList) {
+  if (fileList?.length > 1) {
+    proxy.$modal.msgWarning("只能上传一个文件");
+    fileList.pop();
+    return false;
+  }
 }
 
 //文件列表变化
@@ -435,7 +442,7 @@ function handleEditChange(file, fileList) {
     fileList.pop();
     return false;
   }
-  if(fileList?.length > 1){
+  if (fileList?.length > 1) {
     proxy.$modal.msgWarning("只能上传一个文件");
     fileList.pop();
     return false;
