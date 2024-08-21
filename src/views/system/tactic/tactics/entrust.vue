@@ -1,49 +1,25 @@
 <template>
   <el-table v-loading="loading" :data="entrustList">
-    <el-table-column
-      label="序号"
-      type="index"
-      align="center"
-      width="50px"
-      :index="tableIndex"
-    ></el-table-column>
-    <el-table-column
-      label="策略名称"
-      prop="strategyName"
-      align="center"
-    ></el-table-column>
+    <el-table-column label="序号" type="index" align="center" width="50px" :index="tableIndex"></el-table-column>
+    <el-table-column label="策略名称" prop="strategyName" align="center"></el-table-column>
     <el-table-column label="更新时间" prop="updateTime" align="center"></el-table-column>
     <el-table-column label="状态" prop="state" align="center">
-      <template #default="{row}">
-        <el-switch
-          class="myswitch"
-          v-model="row.state"
-          active-color="#2ECC71"
-          active-value="0"
-          inactive-value="1"
-          active-text="开"
-          inactive-text="关"
-          @change="handleState(row)"
-          v-if="checkPermi(['tactics:entrust:status'])"
-        ></el-switch>
-        <span v-else>{{row.state == 0?'开启':'关闭'}}</span>
+      <template #default="{ row }">
+        <el-switch class="myswitch" v-model="row.state" active-color="#2ECC71" active-value="0" inactive-value="1"
+          active-text="开" inactive-text="关" @change="handleState(row)"
+          v-if="checkPermi(['tactics:entrust:status'])"></el-switch>
+        <span v-else>{{ row.state == 0 ? '开启' : '关闭' }}</span>
       </template>
     </el-table-column>
     <el-table-column label="操作">
-      <template #default="{row}">
+      <template #default="{ row }">
         <el-button type="primary" v-hasPermi="['tactics:entrust:edit']" link @click="editList(row)">修改</el-button>
         <el-button type="primary" v-hasPermi="['tactics:entrust:del']" link @click="removeList(row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
-  <el-dialog
-    :title="title"
-    v-model="open"
-    width="995px"
-    append-to-body
-    :before-close="cancel"
-  >
-    <el-form :model="form" :rules="rules" :inline="true" ref="entrustRef">
+  <el-dialog :title="title" v-model="open" width="850px" append-to-body :before-close="cancel">
+    <el-form :model="form" :rules="rules" inline ref="entrustRef" label-width="120px">
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="策略名称" prop="strategyName">
@@ -52,58 +28,43 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="状态" prop="state">
-            <el-switch
-              class="myswitch"
-              v-model="form.state"
-              active-color="#2ECC71"
-              active-value="0"
-              inactive-value="1"
-              active-text="开"
-              inactive-text="关"
-            ></el-switch>
+            <el-switch class="myswitch" v-model="form.state" active-color="#2ECC71" active-value="0" inactive-value="1"
+              active-text="开" inactive-text="关"></el-switch>
           </el-form-item>
         </el-col>
         <el-col :span="24">
-          <el-form-item label="合规利率公式："></el-form-item>
+          <el-form-item label="计息方式：" prop="interestType">
+            <el-radio-group v-model="form.interestType">
+              <el-radio value="0">日利息公式</el-radio>
+              <el-radio value="1">合规利率公式</el-radio>
+            </el-radio-group>
+          </el-form-item>
         </el-col>
         <el-col :span="24">
           <el-form-item label=" ">
-            债权本金 + 债权本金 * ( 当天日期 - 逾期日期（末次） ）/&nbsp;
-            <el-form-item prop="formulaPercent1">
-              <el-input
-                v-model="form.formulaPercent1"
-                style="width: 110px"
-                placeholder="请输入数值"
-              ></el-input
-              >&nbsp;
+            <el-form-item style="margin-right:10px">
+              <el-input v-model="form.formulaPercent1" style="width: 110px" disabled placeholder="剩余应还本金" />
             </el-form-item>
             * &nbsp;
-            <el-form-item prop="formulaPercent2">
-              <el-input
-                v-model="form.formulaPercent2"
-                style="width: 110px"
-                placeholder="请输入数值"
-              ></el-input
-              >&nbsp;%
+            <el-form-item style="margin-right:10px">
+              <el-input v-model="form.formulaPercent2" style="width: 110px" disabled placeholder="贷款利率" />
+            </el-form-item>/&nbsp;&nbsp;
+            <el-form-item style="margin-right:10px" prop="formulaPercent">
+              <el-input v-model="form.formulaPercent" style="width: 110px" placeholder="请输入天数" />
             </el-form-item>
-            + 剩余债权费用 &nbsp;
-            <el-form-item prop="formulaPercent3">
-              <el-input
-                v-model="form.formulaPercent3"
-                style="width: 110px"
-                placeholder="请输入数值"
-              ></el-input
-              >&nbsp;%
-            </el-form-item>
+          </el-form-item>
+        </el-col>
+        <el-col :span="19">
+          <el-form-item label=" ">
+            注：剩余应还本金为案件每日凌晨的剩余应还本金，贷款利率为案件的年利率，
+            每日凌晨计算当日的利息！
           </el-form-item>
         </el-col>
       </el-row>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="subloading" @click="submitForm"
-          >确 定</el-button
-        >
+        <el-button type="primary" :loading="subloading" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -125,19 +86,6 @@ const props = defineProps({
 });
 const { proxy } = getCurrentInstance();
 
-/** 添加编辑策略表单验证 */
-//数字（小数和整数）
-const validateNumber = (rule, value, callback) => {
-  let reg = /^(([^0][0-9]+|0)\.([0-9]{1,2})$)|^(([^0][0-9]+|0)$)|^(([1-9]+)\.([0-9]{1,2})$)|^(([1-9]+)$)/;
-  if (value === "" || value === undefined) {
-    callback(new Error("请输入"));
-  } else if (!reg.test(value)) {
-    callback(new Error("只能输入正数，保留两位小数"));
-  } else {
-    callback();
-  }
-};
-
 const total = inject("total");
 const $getList = inject("getList");
 
@@ -149,17 +97,24 @@ const title = ref("");
 const open = ref(false);
 const data = reactive({
   form: {
-    strategyName: undefined,
     state: "0",
-    formulaPercent1: undefined,
-    formulaPercent2: undefined,
-    formulaPercent3: undefined,
+    interestType: "0",
+    formulaPercent: 360
   },
   rules: {
     strategyName: [{ required: true, message: "策略名称不能为空", trigger: "blur" }],
-    formulaPercent1: [{ validator: validateNumber, trigger: "blur" }],
-    formulaPercent2: [{ validator: validateNumber, trigger: "blur" }],
-    formulaPercent3: [{ validator: validateNumber, trigger: "blur" }],
+    formulaPercent1: [
+      { required: true, message: '请输入剩余应还本金', trigger: "blur" },
+      { pattern: /^\d+(\.\d{1,2})?$/, message: '请输入数字，可保留两位小数', trigger: "blur" }
+    ],
+    formulaPercent2: [
+      { required: true, message: '请输入贷款利率', trigger: "blur" },
+      { pattern: /^\d+(\.\d{1,2})?$/, message: '请输入数字，可保留两位小数', trigger: "blur" }
+    ],
+    formulaPercent: [
+      { required: true, message: '请输入天数', trigger: "blur" },
+      { pattern: /^[1-4](\d{1,2})?$|^[5-9](\d)?$|500/, message: '请输入正整数，最大只能输入500', trigger: "blur" }
+    ],
   },
 });
 const { form, rules } = toRefs(data);
@@ -196,7 +151,7 @@ function removeList(row) {
       $getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 
 //列表序号递增
@@ -224,11 +179,9 @@ function handleState(row) {
 function reset() {
   proxy.resetForm("entrustRef");
   form.value = {
-    strategyName: undefined,
     state: "0",
-    formulaPercent1: undefined,
-    formulaPercent2: undefined,
-    formulaPercent3: undefined,
+    interestType: "0",
+    formulaPercent: 360
   };
 }
 
