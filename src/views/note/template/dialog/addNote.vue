@@ -19,7 +19,7 @@
         >
           <el-option label="轻催模板" :value="0"/>
           <el-option label="重催模板" :value="1"/>
-          <el-option label="通知模板" :value="2" />
+          <!-- <el-option label="通知模板" :value="2" /> -->
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="签名名称" prop="autographName">
