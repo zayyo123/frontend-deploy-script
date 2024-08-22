@@ -35,8 +35,8 @@
         <el-col :span="24">
           <el-form-item label="计息方式：" prop="interestType">
             <el-radio-group v-model="form.interestType">
-              <el-radio value="0">日利息公式</el-radio>
-              <el-radio value="1">合规利率公式</el-radio>
+              <el-radio label="0" value="0">日利息公式</el-radio>
+              <el-radio label="1" value="1">合规利率公式</el-radio>
             </el-radio-group>
           </el-form-item>
         </el-col>
