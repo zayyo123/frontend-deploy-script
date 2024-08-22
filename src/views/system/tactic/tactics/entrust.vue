@@ -40,24 +40,42 @@
             </el-radio-group>
           </el-form-item>
         </el-col>
-        <el-col :span="24">
+        <div v-if="form.interestType == 0">
+          <el-col :span="24">
+            <el-form-item label=" ">
+              <el-form-item style="margin-right:10px">
+                <el-input v-model="form.formulaPercent1" style="width: 110px" disabled placeholder="剩余应还本金" />
+              </el-form-item>
+              * &nbsp;
+              <el-form-item style="margin-right:10px">
+                <el-input v-model="form.formulaPercent2" style="width: 110px" disabled placeholder="贷款利率" />
+              </el-form-item>/&nbsp;&nbsp;
+              <el-form-item style="margin-right:10px" prop="formulaPercent">
+                <el-input v-model="form.formulaPercent" style="width: 110px" placeholder="请输入天数" />
+              </el-form-item>
+            </el-form-item>
+          </el-col>
+          <el-col :span="19">
+            <el-form-item label=" ">
+              注：剩余应还本金为案件每日凌晨的剩余应还本金，贷款利率为案件的年利率，
+              每日凌晨计算当日的利息！
+            </el-form-item>
+          </el-col>
+        </div>
+        <el-col :span="24" v-if="form.interestType == 1">
           <el-form-item label=" ">
-            <el-form-item style="margin-right:10px">
-              <el-input v-model="form.formulaPercent1" style="width: 110px" disabled placeholder="剩余应还本金" />
+            债权本金 + 债权本金 * ( 当天日期 - 逾期日期（末次） ）/&nbsp;
+            <el-form-item prop="formulaPercent1">
+              <el-input v-model="form.formulaPercent1" style="width: 110px" placeholder="请输入数值"></el-input>&nbsp;
             </el-form-item>
             * &nbsp;
-            <el-form-item style="margin-right:10px">
-              <el-input v-model="form.formulaPercent2" style="width: 110px" disabled placeholder="贷款利率" />
-            </el-form-item>/&nbsp;&nbsp;
-            <el-form-item style="margin-right:10px" prop="formulaPercent">
-              <el-input v-model="form.formulaPercent" style="width: 110px" placeholder="请输入天数" />
+            <el-form-item prop="formulaPercent2">
+              <el-input v-model="form.formulaPercent2" style="width: 110px" placeholder="请输入数值"></el-input>&nbsp;%
             </el-form-item>
-          </el-form-item>
-        </el-col>
-        <el-col :span="19">
-          <el-form-item label=" ">
-            注：剩余应还本金为案件每日凌晨的剩余应还本金，贷款利率为案件的年利率，
-            每日凌晨计算当日的利息！
+            + 剩余债权费用 &nbsp;
+            <el-form-item prop="formulaPercent3">
+              <el-input v-model="form.formulaPercent3" style="width: 110px" placeholder="请输入数值"></el-input>&nbsp;%
+            </el-form-item>
           </el-form-item>
         </el-col>
       </el-row>
