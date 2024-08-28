@@ -19,8 +19,9 @@
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="所属公司" prop="deptNames">
-        <el-select v-model="queryParams.deptNames" placeholder="请选择所属公司" clearable style="width: 240px">
-          <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
+        <el-select v-model="queryParams.deptNames" multiple filterable collapse-tags collapse-tags-tooltip
+          placeholder="请选择所属公司" clearable style="width: 240px">
+          <el-option v-for="item in teamOption" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="员工姓名" prop="employeeName">
@@ -100,7 +101,13 @@ const queryParams = ref({
 /** 查询登录日志列表 */
 function getList() {
   loading.value = true;
-  list(proxy.addDateRange(queryParams.value, dateRange.value)).then((response) => {
+  if (queryParams.value.deptNames && queryParams.value.deptNames.length > 0) {
+    queryParams.value.deptName = String(queryParams.value.deptName)
+  } else {
+    delete queryParams.value.deptNames
+  }
+  const reqForm = proxy.addDateRange(queryParams.value, dateRange.value)
+  list(reqForm).then((response) => {
     logininforList.value = response.rows;
     total.value = response.total;
     loading.value = false;
