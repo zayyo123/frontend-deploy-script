@@ -39,6 +39,9 @@ function moveToTarget(currentTag) {
   const $container = proxy.$refs.scrollContainer.$el
   const $containerWidth = $container.offsetWidth
   const $scrollWrapper = scrollWrapper.value;
+  if(!$scrollWrapper){
+    return false
+  }
 
   let firstTag = null
   let lastTag = null

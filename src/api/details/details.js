@@ -190,3 +190,11 @@ export function expressRecordList(query) {
     params: query
   })
 }
+//获取工单记录
+export function getWorkRecord(query) {
+  return request({
+    url: '/caseManage/case/workorder/getWorkRecord' ,
+    method: 'get',
+    params:query
+  })
+}

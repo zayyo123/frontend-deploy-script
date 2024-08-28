@@ -8,16 +8,27 @@
       </el-form-item>
       <el-form-item label="UID" prop="uid">
         <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-                  @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')"
-                  @keyup.enter="handleQuery" />
+          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="手机号码" prop="clientPhoneNum">
+        <el-input v-model="queryParams.clientPhoneNum" placeholder="请输入手机号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdNum">
+        <el-input v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="来电号码" prop="callNum">
+        <el-input v-model="queryParams.callNum" placeholder="请输入来电号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="催收员" prop="odvName">
         <el-input v-model="queryParams.odvName" placeholder="请输入催收员" clearable style="width: 240px"
-                  @keyup.enter="handleQuery" />
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select v-model="queryParams.outsourcingTeamId" placeholder="请选择机构名称" @visible-change="getTeamOptions"
@@ -89,8 +100,8 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
     <!-- 再次发起工单 -->
     <el-dialog title="发起工单" v-model="open" :before-close="cancel" :modal="false" append-to-body>
       <el-form :model="form" :rules="rules" ref="formRef">
