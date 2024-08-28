@@ -52,7 +52,8 @@
     <vCharge v-if="recordtype == 13" :webSide="tabList[activeName][recordtype]?.webSide" />
     <!-- 物流记录 -->
     <vLogistics v-if="recordtype == 14" />
-    <vLogistics v-if="recordtype == 15" />
+    <!-- 工单记录 -->
+    <vWorkRecord v-if="recordtype == 15" />
 
   </div>
 </template>
@@ -72,7 +73,8 @@ import vMediation from "./recordtable/mediation";
 import vElectric from "./recordtable/electric";
 import vAssure from "./recordtable/assure";
 import vCharge from "./recordtable/charge";
-import vLogistics from "./recordtable/charge";
+import vLogistics from "./recordtable/logistics";
+import vWorkRecord from "./recordtable/workRecord";
 const tabList = ref({
   "催收记录": [
     { label: '催收记录', prop: '2' },
