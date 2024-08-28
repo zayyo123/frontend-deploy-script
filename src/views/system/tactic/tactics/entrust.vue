@@ -182,6 +182,11 @@ function tableIndex(index) {
 function opendialog(tit) {
   title.value = tit;
   open.value = true;
+  form.value = {
+    state: "0",
+    interestType: "0",
+    formulaPercent: undefined
+  }
 }
 
 //状态
