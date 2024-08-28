@@ -5,8 +5,8 @@
         <el-input v-model="queryParams.ipaddr" placeholder="请输入登录地址" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="用户名称" prop="userName">
-        <el-input v-model="queryParams.userName" placeholder="请输入用户名称" clearable style="width: 240px"
+      <el-form-item label="登录账号" prop="userName">
+        <el-input v-model="queryParams.userName" placeholder="请输入登录账号" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
@@ -46,7 +46,7 @@
       @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="访问编号" align="center" prop="infoId" />
-      <el-table-column label="用户名称" align="center" prop="userName" show-overflow-tooltip sortable="custom"
+      <el-table-column label="登录账号" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
