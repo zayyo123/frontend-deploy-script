@@ -242,7 +242,7 @@ function getQuestionOptions(val) {
 
 // 选择列表数据
 function handleSelectionChange(selection) {
-  selectedArr.value = selection.map(item => item.id)
+  selectedArr.value = selection
 }
 
 function tabClick() {
