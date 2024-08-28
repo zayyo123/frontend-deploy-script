@@ -65,7 +65,7 @@ export default defineConfig(({ mode, command }) => {
       open: true,
       proxy: {
         '/dev-api': {
-          target: 'https://ts-assets.amcmj.com/prod-api', // 测试环境 
+          target: 'https://cy-test-assets.amcmj.com/prod-api', // 测试环境 
           // target: 'https://assest.amcmj.com/prod-api/', // 演示环境
           // target: 'https://cy-assets.amcmj.com/prod-api/', // 正式环境 
           changeOrigin: true,

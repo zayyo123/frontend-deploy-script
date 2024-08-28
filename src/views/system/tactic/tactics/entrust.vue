@@ -117,7 +117,7 @@ const data = reactive({
   form: {
     state: "0",
     interestType: "0",
-    formulaPercent: 360
+    formulaPercent: undefined
   },
   rules: {
     strategyName: [{ required: true, message: "策略名称不能为空", trigger: "blur" }],
@@ -153,6 +153,7 @@ function getList(query) {
 //打开编辑策略弹框
 function editList(row) {
   form.value = JSON.parse(JSON.stringify(row));
+  form.value.interestType = String(row.interestType)
   open.value = true;
   title.value = "编辑策略";
 }
