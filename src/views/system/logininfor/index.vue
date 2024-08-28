@@ -18,13 +18,13 @@
         <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <el-form-item label="所属公司" prop="deptName">
-        <el-select v-model="queryParams.deptName" placeholder="请选择所属公司" clearable style="width: 240px">
+      <el-form-item label="所属公司" prop="deptNames">
+        <el-select v-model="queryParams.deptNames" placeholder="请选择所属公司" clearable style="width: 240px">
           <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
-      <el-form-item label="员工姓名" prop="nickName">
-        <el-input v-model="queryParams.nickName" placeholder="请输入员工姓名" clearable style="width: 240px"
+      <el-form-item label="员工姓名" prop="employeeName">
+        <el-input v-model="queryParams.employeeName" placeholder="请输入员工姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
@@ -48,7 +48,7 @@
       <el-table-column label="用户名称" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="员工姓名" align="center" prop="nickName" show-overflow-tooltip />
+      <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
       <el-table-column label="登录状态" align="center" prop="status">
         <template #default="{ row }">
           <dict-tag :options="sys_common_status" :value="row.status" />
@@ -71,10 +71,11 @@
 
 <script setup name="Logininfor">
 import { list, delLogininfor, cleanLogininfor } from "@/api/system/logininfor";
+import { getTeamTreeOptions } from "@/api/team/team";
 
 const { proxy } = getCurrentInstance();
 const { sys_common_status } = proxy.useDict("sys_common_status");
-
+const teamOption = ref([])
 const logininforList = ref([]);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -142,6 +143,13 @@ function handleSelect(selection, row) {
 
 function handleSelectAll(selection) {
   proxy.handleSelectedAll(selection, logininforList, ids, single, multiple, "infoId");
+}
+
+getTeamTreeFun()
+function getTeamTreeFun() {
+  getTeamTreeOptions().then(res => {
+    teamOption.value = res.data
+  })
 }
 
 // 监听表格数组的变化
