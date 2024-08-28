@@ -48,8 +48,8 @@
       <el-table-column label="访问编号" align="center" prop="infoId" />
       <el-table-column label="用户名称" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
-      <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
       <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
+      <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
       <el-table-column label="登录状态" align="center" prop="status">
         <template #default="{ row }">
           <dict-tag :options="sys_common_status" :value="row.status" />
