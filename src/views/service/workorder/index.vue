@@ -62,7 +62,7 @@
       <el-tab-pane v-for="item in tabsOptions" :key="item.code" :label="item.info" :name="item.code"></el-tab-pane>
     </el-tabs>
     <SelectedAll :selectedArr="selectedArr" :dataList="dataList" v-model:allQuery="allQuery" />
-    <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" class="multiple-table" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="selectable" width="30px" align="right" />
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[1].visible">
