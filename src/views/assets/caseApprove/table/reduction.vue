@@ -376,7 +376,8 @@ function openCheckalter(row) {
   selectStagingRecord(req)
     .then((res) => {
       proxy.$modal.closeLoading();
-      if (res?.data?.length == 0) {
+      const filesBol = res?.data?.every((item) => !item.fileUrl);
+      if (filesBol) {
         return proxy.$modal.msgWarning("当前用户没有上传凭证！");
       }
       let allFileUrl = res.data?.map((item) => item.fileUrl);
@@ -388,11 +389,11 @@ function openCheckalter(row) {
           item?.indexOf(".pdf") !== -1
       );
       //获取不是png，pdf格式的
-      let downloadFileList = allFileUrl.filter(
+      let downloadFileList = res?.data?.filter(
         (item) =>
-          item?.indexOf(".png") === -1 &&
-          item?.indexOf(".jpg") === -1 &&
-          item?.indexOf(".pdf") === -1
+          item?.fileUrl?.indexOf(".png") === -1 &&
+          item?.fileUrl?.indexOf(".jpg") === -1 &&
+          item?.fileUrl?.indexOf(".pdf") === -1
       );
       if (srcUrl.value?.length > 0) {
         loadingPreview.value = true;
@@ -404,12 +405,40 @@ function openCheckalter(row) {
         }, 1000);
       }
       if (downloadFileList.length > 0) {
-        downloadFileList.forEach(item => window.open(item))
+        downloadFileList.forEach((item) => {
+          setTimeout(() => {
+            downloadFile(item.fileUrl, item.firstName);
+          }, 1000);
+        });
       }
     })
     .catch((error) => {
       proxy.$modal.closeLoading();
       loadingPreview.value = false;
+    });
+}
+
+// 文件下载
+function downloadFile(url, name) {
+  fetch(url, {
+    method: "get",
+    mode: "cors",
+  })
+    .then((response) => response.blob())
+    .then((res) => {
+      const blob = new Blob([res]);
+      const downloadUrl = window.URL.createObjectURL(blob);
+      //word文档为msword,pdf文档为pdf
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.setAttribute("download", name);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(downloadUrl);
+    })
+    .catch((error) => {
+      window.open(url + `?attname=${name}`, "_blank");
     });
 }
 
