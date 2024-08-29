@@ -264,6 +264,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/service/myWorkorder-detail',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'orderDetail/:orderId(\\d+)',
+        component: () => import('@/views/service/myWorkorder/orderDetail'),
+        name: 'MyOrderDetail',
+        meta: { title: '工单详情', activeMenu: '/service/myWorkorder' }
+      }
+    ]
+  },
+  {
     path: '/service/workorder-detail',
     component: Layout,
     hidden: true,

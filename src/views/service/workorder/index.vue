@@ -66,10 +66,10 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="催收员" prop="odvName">
+      <el-form-item label="处置人员" prop="odvName">
         <el-input
           v-model="queryParams.odvName"
-          placeholder="请输入催收员"
+          placeholder="请输入处置人员"
           clearable
           style="width: 240px"
           @keyup.enter="handleQuery"
@@ -137,9 +137,17 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="operation-revealing-area">
-      <el-button @click="handleDownload()" :disabled="selectedArr.length == 0"
-        >导出</el-button
-      >
+      <el-row style="display: flex">
+        <el-button @click="handleDownload()" :disabled="selectedArr.length == 0"
+          >导出</el-button
+        >
+        <SelectedAll
+          class="ml20"
+          :selectedArr="selectedArr"
+          :dataList="dataList"
+          v-model:allQuery="allQuery"
+        />
+      </el-row>
       <right-toolbar
         v-model:showSearch="showSearch"
         :columns="columns"
@@ -154,11 +162,6 @@
         :name="item.code"
       ></el-tab-pane>
     </el-tabs>
-    <SelectedAll
-      :selectedArr="selectedArr"
-      :dataList="dataList"
-      v-model:allQuery="allQuery"
-    />
     <el-table
       v-loading="loading"
       ref="multipleTableRef"
@@ -237,7 +240,7 @@
         v-if="columns[7].visible"
       />
       <el-table-column
-        label="催收员"
+        label="处置人员"
         align="center"
         key="odvName"
         prop="odvName"
@@ -391,7 +394,7 @@ const columns = ref([
   { key: 5, label: `来电号码`, visible: true },
   { key: 6, label: `姓名`, visible: true },
   { key: 7, label: `机构名称`, visible: true },
-  { key: 8, label: `催收员`, visible: true },
+  { key: 8, label: `处置人员`, visible: true },
   { key: 9, label: `发起时间`, visible: true },
   { key: 10, label: `处理时间`, visible: true },
   { key: 11, label: `状态`, visible: true },
@@ -505,6 +508,10 @@ function getReqParams() {
   const reqForm = JSON.parse(
     JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields))
   );
+  if (queryParams.value.createTime?.length > 0) {
+    reqForm.createTime1 = `${reqForm.createTime1} 00:00:00`;
+    reqForm.createTime2 = `${reqForm.createTime2} 23:59:59`;
+  }
   reqForm.orderStatusCode = activeTab.value == "全部" ? undefined : activeTab.value;
   if (reqForm.outsourcingTeamId && reqForm.outsourcingTeamId != "") {
     reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.split(":")[1];

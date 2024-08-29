@@ -150,7 +150,7 @@
   </div>
 </template>
 
-<script setup name="OrderDetail">
+<script setup name="MyOrderDetail">
 import { getToken } from "@/utils/auth";
 import dealWorkOrder from "./dialogC/dealWorkOrder.vue";
 import { orderDetails } from "@/api/service/workorder";
@@ -405,7 +405,7 @@ function pathToBase64(url) {
 
 //返回
 const toBack = () => {
-  const obj = { path: "/service/workorder" };
+  const obj = { path: "/service/myWorkorder" };
   proxy.$tab.closeOpenPage(obj);
 };
 </script>

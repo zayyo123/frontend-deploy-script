@@ -139,9 +139,9 @@
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
         v-if="columns[9].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        v-if="columns[10].visible" width="150px" />
+        v-if="columns[10].visible" width="160px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" show-overflow-tooltip />
+        v-if="columns[11].visible" :width="150" show-overflow-tooltip />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"

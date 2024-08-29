@@ -26,8 +26,8 @@
         <el-input v-model="queryParams.callNum" placeholder="请输入来电号码" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="催收员" prop="odvName">
-        <el-input v-model="queryParams.odvName" placeholder="请输入催收员" clearable style="width: 240px"
+      <el-form-item label="处置人员" prop="odvName">
+        <el-input v-model="queryParams.odvName" placeholder="请输入处置人员" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
@@ -77,7 +77,7 @@
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[6].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[7].visible" />
-      <el-table-column label="催收员" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
+      <el-table-column label="处置人员" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
       <el-table-column label="发起时间" align="center" key="createTime" prop="createTime" v-if="columns[9].visible" />
       <el-table-column label="最后处理时间" align="center" key="processingTime" prop="processingTime"
         v-if="columns[10].visible" />
@@ -175,7 +175,7 @@ const columns = ref([
   { key: 5, label: `来电号码`, visible: true },
   { key: 6, label: `姓名`, visible: true },
   { key: 7, label: `机构名称`, visible: true },
-  { key: 8, label: `催收员`, visible: true },
+  { key: 8, label: `处置人员`, visible: true },
   { key: 9, label: `发起时间`, visible: true },
   { key: 10, label: `处理时间`, visible: true },
   { key: 11, label: `状态`, visible: true },
@@ -281,7 +281,7 @@ function resetQuery() {
 
 //工单详情
 function toDetail(id) {
-  router.push({ path: `/service/workorder-detail/orderDetail/${id}` });
+  router.push({ path: `/service/myWorkorder-detail/orderDetail/${id}` });
 }
 
 //工单状态转换

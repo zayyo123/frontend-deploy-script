@@ -1,7 +1,7 @@
 <template>
   <el-radio-group v-model="value">
     <div v-for="item in labels" :key="item.id">
-      <el-radio :label="item.code" :value="value">
+      <el-radio :label="item.code">
         <labelVue :code="item.code" />
         <span class="mr10">{{ item.info }}</span>
       </el-radio>

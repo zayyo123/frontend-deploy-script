@@ -1,63 +1,154 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
+    <el-form
+      :model="queryParams"
+      ref="queryRef"
+      :inline="true"
+      v-show="showSearch"
+      label-width="68px"
+    >
       <el-form-item label="登录地址" prop="ipaddr">
-        <el-input v-model="queryParams.ipaddr" placeholder="请输入登录地址" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+        <el-input
+          v-model="queryParams.ipaddr"
+          placeholder="请输入登录地址"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="登录账号" prop="userName">
-        <el-input v-model="queryParams.userName" placeholder="请输入登录账号" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+        <el-input
+          v-model="queryParams.userName"
+          placeholder="请输入登录账号"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择登录状态" clearable style="width: 240px">
-          <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
+        <el-select
+          v-model="queryParams.status"
+          placeholder="请选择登录状态"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="dict in sys_common_status"
+            :key="dict.value"
+            :label="dict.label"
+            :value="dict.value"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="登录时间" style="width: 308px">
-        <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker
+          v-model="dateRange"
+          value-format="YYYY-MM-DD"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
-      <el-form-item label="所属公司" prop="deptNames">
-        <el-select v-model="queryParams.deptNames" multiple filterable collapse-tags collapse-tags-tooltip
-          placeholder="请选择所属公司" clearable style="width: 240px">
-          <el-option v-for="item in teamOption" :key="item.code" :label="item.info" :value="item.code" />
+      <el-form-item label="所属公司" prop="deptName">
+        <el-select
+          v-model="deptNames"
+          multiple
+          filterable
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="请选择所属公司"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="item in teamOption"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
+          />
         </el-select>
       </el-form-item>
       <el-form-item label="员工姓名" prop="employeeName">
-        <el-input v-model="queryParams.employeeName" placeholder="请输入员工姓名" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+        <el-input
+          v-model="queryParams.employeeName"
+          placeholder="请输入员工姓名"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
     </el-form>
 
+    <div class="text-center">
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+        >搜索
+      </el-button>
+      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+    </div>
+
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button type="warning" plain icon="Download" @click="handleExport"
-          v-hasPermi="['monitor:logininfor:export']">导出</el-button>
+        <el-button
+          type="warning"
+          plain
+          icon="Download"
+          @click="handleExport"
+          v-hasPermi="['monitor:logininfor:export']"
+          >导出</el-button
+        >
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
+      <right-toolbar
+        v-model:showSearch="showSearch"
+        @queryTable="getList"
+      ></right-toolbar>
     </el-row>
 
-    <el-table ref="multipleTableRef" v-loading="loading" :data="logininforList" @select="handleSelect"
-      @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
+    <el-table
+      ref="multipleTableRef"
+      v-loading="loading"
+      :data="logininforList"
+      @select="handleSelect"
+      @select-all="handleSelectAll"
+      :default-sort="defaultSort"
+      @sort-change="handleSortChange"
+    >
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="访问编号" align="center" prop="infoId" />
-      <el-table-column label="登录账号" align="center" prop="userName" show-overflow-tooltip sortable="custom"
-        :sort-orders="['descending', 'ascending']" />
-      <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
-      <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column
+        label="登录账号"
+        align="center"
+        prop="userName"
+        show-overflow-tooltip
+        sortable="custom"
+        :sort-orders="['descending', 'ascending']"
+      />
+      <el-table-column
+        label="员工姓名"
+        align="center"
+        prop="employeeName"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        label="所属公司"
+        align="center"
+        prop="deptName"
+        show-overflow-tooltip
+      />
       <el-table-column label="登录状态" align="center" prop="status">
         <template #default="{ row }">
           <dict-tag :options="sys_common_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="描述" align="center" prop="msg" />
-      <el-table-column label="访问时间" align="center" prop="accessTime" sortable="custom"
-        :sort-orders="['descending', 'ascending']" width="180">
+      <el-table-column
+        label="访问时间"
+        align="center"
+        prop="accessTime"
+        sortable="custom"
+        :sort-orders="['descending', 'ascending']"
+        width="180"
+      >
         <template #default="{ row }">
           <span>{{ parseTime(row.accessTime) }}</span>
         </template>
@@ -65,8 +156,13 @@
       <el-table-column label="登录IP" align="center" prop="ipaddr" />
     </el-table>
 
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
   </div>
 </template>
 
@@ -76,7 +172,7 @@ import { getTeamTreeOptions } from "@/api/team/team";
 
 const { proxy } = getCurrentInstance();
 const { sys_common_status } = proxy.useDict("sys_common_status");
-const teamOption = ref([])
+const teamOption = ref([]);
 const logininforList = ref([]);
 const loading = ref(true);
 const showSearch = ref(true);
@@ -86,6 +182,7 @@ const total = ref(0);
 const single = ref(true);
 const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
+const deptNames = ref([]);
 
 // 查询参数
 const queryParams = ref({
@@ -101,12 +198,10 @@ const queryParams = ref({
 /** 查询登录日志列表 */
 function getList() {
   loading.value = true;
-  if (queryParams.value.deptNames && queryParams.value.deptNames.length > 0) {
-    queryParams.value.deptName = String(queryParams.value.deptName)
-  } else {
-    delete queryParams.value.deptNames
+  if (deptNames.value && deptNames.value.length > 0) {
+    queryParams.value.deptName = deptNames.value.join(",");
   }
-  const reqForm = proxy.addDateRange(queryParams.value, dateRange.value)
+  const reqForm = proxy.addDateRange(queryParams.value, dateRange.value);
   list(reqForm).then((response) => {
     logininforList.value = response.rows;
     total.value = response.total;
@@ -127,7 +222,9 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => { loading.value = false; })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 /** 搜索按钮操作 */
 function handleQuery() {
@@ -139,6 +236,7 @@ function handleQuery() {
 function resetQuery() {
   dateRange.value = [];
   proxy.resetForm("queryRef");
+  deptNames.value = [];
   proxy.$refs["multipleTableRef"].sort(defaultSort.value.prop, defaultSort.value.order);
   handleQuery();
 }
@@ -152,11 +250,11 @@ function handleSelectAll(selection) {
   proxy.handleSelectedAll(selection, logininforList, ids, single, multiple, "infoId");
 }
 
-getTeamTreeFun()
+getTeamTreeFun();
 function getTeamTreeFun() {
-  getTeamTreeOptions().then(res => {
-    teamOption.value = res.data
-  })
+  getTeamTreeOptions().then((res) => {
+    teamOption.value = res.data;
+  });
 }
 
 // 监听表格数组的变化
@@ -190,11 +288,13 @@ function handleClean() {
       getList();
       proxy.$modal.msgSuccess("清空成功");
     })
-    .catch(() => { loading.value = false; })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 /** 导出按钮操作 */
 function handleExport() {
-  let req = JSON.parse(JSON.stringify(queryParams.value))
+  let req = JSON.parse(JSON.stringify(queryParams.value));
   if (ids.value.length != 0) req.infoIds = ids.value;
   proxy.downloadforjson(
     "system/logininfor/export",
