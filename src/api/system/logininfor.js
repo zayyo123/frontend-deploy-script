@@ -24,3 +24,11 @@ export function cleanLogininfor() {
     method: 'delete'
   })
 }
+
+// 所属公司下拉
+export function selectDeptName() {
+  return request({
+    url: '/system/logininfor/selectDeptName',
+    method: 'get'
+  })
+}

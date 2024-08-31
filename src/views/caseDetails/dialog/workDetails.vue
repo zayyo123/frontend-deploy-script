@@ -7,9 +7,7 @@
     :before-close="cancel"
   >
     <el-descriptions column="3">
-      <el-descriptions-item label="处置人员：">{{
-        form.odvName
-      }}</el-descriptions-item>
+      <el-descriptions-item label="处置人员：">{{ form.odvName }}</el-descriptions-item>
       <el-descriptions-item label="发起人：">{{ form.createBy }}</el-descriptions-item>
       <el-descriptions-item label="发起时间：">{{
         form.createTime
@@ -102,6 +100,9 @@ function getWorkDetails(id) {
   orderDetails(id).then((res) => {
     form.value = res.data;
     againData.value = res.data.followUpRecords || [];
+    againData.value = againData.value.sort((a, b) => {
+      return Date.parse(a.createdTime) - Date.parse(b.createdTime);
+    });
   });
 }
 function cancel() {
@@ -322,6 +323,11 @@ defineExpose({ openDialog });
       margin-bottom: 20px;
       .text {
         margin-top: 16px;
+      }
+      .flex {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
       }
       .file {
         margin-top: 10px;

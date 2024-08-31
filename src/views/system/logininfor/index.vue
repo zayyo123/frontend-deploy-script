@@ -50,7 +50,7 @@
           end-placeholder="结束日期"
         ></el-date-picker>
       </el-form-item>
-      <el-form-item label="所属公司" prop="deptName">
+      <el-form-item label="所属公司" prop="deptNames">
         <el-select
           v-model="deptNames"
           multiple
@@ -62,10 +62,10 @@
           style="width: 240px"
         >
           <el-option
-            v-for="item in teamOption"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
+            v-for="(item, index) in teamOption"
+            :key="index"
+            :label="item"
+            :value="item"
           />
         </el-select>
       </el-form-item>
@@ -167,7 +167,7 @@
 </template>
 
 <script setup name="Logininfor">
-import { list, delLogininfor, cleanLogininfor } from "@/api/system/logininfor";
+import { list, delLogininfor, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
 import { getTeamTreeOptions } from "@/api/team/team";
 
 const { proxy } = getCurrentInstance();
@@ -199,14 +199,17 @@ const queryParams = ref({
 function getList() {
   loading.value = true;
   if (deptNames.value && deptNames.value.length > 0) {
-    queryParams.value.deptName = deptNames.value.join(",");
+    queryParams.value.deptNames = deptNames.value;
   }
   const reqForm = proxy.addDateRange(queryParams.value, dateRange.value);
-  list(reqForm).then((response) => {
-    logininforList.value = response.rows;
-    total.value = response.total;
-    loading.value = false;
-  });
+  list(reqForm)
+    .then((response) => {
+      logininforList.value = response.rows;
+      total.value = response.total;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 
 /** 删除按钮操作 */
@@ -252,7 +255,7 @@ function handleSelectAll(selection) {
 
 getTeamTreeFun();
 function getTeamTreeFun() {
-  getTeamTreeOptions().then((res) => {
+  selectDeptName().then((res) => {
     teamOption.value = res.data;
   });
 }
