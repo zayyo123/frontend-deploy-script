@@ -107,15 +107,12 @@ function getList() {
   if (deptNames.value && deptNames.value.length > 0) {
     queryParams.value.deptNames = String(deptNames.value);
   }
-  const reqForm = proxy.addDateRangeNew(queryParams.value, dateRange.value);
-  list(reqForm)
-    .then((response) => {
-      logininforList.value = response.rows;
-      total.value = response.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
+  delete reqForm.infoIds
+  list(reqForm).then((response) => {
+    logininforList.value = response.rows;
+    total.value = response.total;
+  }).finally(() => loading.value = false);
 }
 
 /** 删除按钮操作 */
