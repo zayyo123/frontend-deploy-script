@@ -29,7 +29,7 @@ import './permission' // permission control
 
 import { useDict } from '@/utils/dict'
 import { orderEnum } from '@/utils/enum'
-import { parseTime, formatMultipleField, resetForm, addDateRange, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
+import { parseTime, formatMultipleField, resetForm, addDateRange,addDateRangeNew, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
 import { numFilter,formatAmountWithComma } from '@/utils/common'
 
 // 分页组件
@@ -68,6 +68,7 @@ app.config.globalProperties.parseTime = parseTime
 app.config.globalProperties.resetForm = resetForm
 app.config.globalProperties.handleTree = handleTree
 app.config.globalProperties.addDateRange = addDateRange
+app.config.globalProperties.addDateRangeNew = addDateRangeNew
 app.config.globalProperties.addFieldsRange = addFieldsRange
 app.config.globalProperties.newAddFieldsRange = newAddFieldsRange
 app.config.globalProperties.selectDictLabel = selectDictLabel
