@@ -145,6 +145,7 @@
           class="ml20"
           :selectedArr="selectedArr"
           :dataList="dataList"
+          :cusTableRef="proxy.$refs['multipleTableRef']"
           v-model:allQuery="allQuery"
         />
       </el-row>
