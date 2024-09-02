@@ -1,42 +1,23 @@
 <template>
-  <el-dialog
-    title="工单详情"
-    v-model="open"
-    width="750px"
-    append-to-body
-    :before-close="cancel"
-  >
+  <el-dialog title="工单详情" v-model="open" width="750px" append-to-body :before-close="cancel">
     <el-descriptions column="3">
       <el-descriptions-item label="处置人员：">{{ form.odvName }}</el-descriptions-item>
       <el-descriptions-item label="发起人：">{{ form.createBy }}</el-descriptions-item>
-      <el-descriptions-item label="发起时间：">{{
-        form.createTime
-      }}</el-descriptions-item>
-      <el-descriptions-item label="渠道来源："
-        >{{ form.channelSource }}
+      <el-descriptions-item label="发起时间：">{{ form.createTime }}</el-descriptions-item>
+      <el-descriptions-item label="渠道来源：">{{ form.channelSource }}
       </el-descriptions-item>
-      <el-descriptions-item label="问题类型：" :span="2">{{
-        form.questionType
-      }}</el-descriptions-item>
-      <el-descriptions-item label="工单内容：" :span="3">{{
-        form.questionContent
-      }}</el-descriptions-item>
-      <el-descriptions-item label="处理状态：" :span="3"
-        >{{ form.orderStatus }}
+      <el-descriptions-item label="问题类型：" :span="2">{{ form.questionType }}</el-descriptions-item>
+      <el-descriptions-item label="工单内容：" :span="3">
+        <span class="work-content">{{ form.questionContent }}</span>
       </el-descriptions-item>
+      <el-descriptions-item label="处理状态：" :span="3">{{ form.orderStatus }} </el-descriptions-item>
     </el-descriptions>
     <div class="steps-area work-details">
       <div class="follow-warp">
         <div>跟进内容：</div>
         <div class="mt10 item-warp" v-for="(item, i) in againData" :key="item.id">
-          <div
-            class="time"
-            v-if="
-              i == 0 ||
-              item.createdTime?.substring(0, 10) !=
-                againData[i - 1]?.createdTime?.substring(0, 10)
-            "
-          >
+          <div class="time"
+            v-if="i == 0 || item.createdTime?.substring(0, 10) != againData[i - 1]?.createdTime?.substring(0, 10)">
             <span class="spot"></span>
             <div class="time-text">{{ item.createdTime?.substring(0, 10) }}</div>
           </div>
@@ -53,23 +34,15 @@
               <div class="file" v-if="item?.workAnnexs?.length > 0">
                 <div class="file-span">附件:</div>
                 <div class="file-list">
-                  <div
-                    class="file-item"
-                    v-for="(v, index) in item.workAnnexs"
-                    :key="index"
-                  >
+                  <div class="file-item" v-for="(v, index) in item.workAnnexs" :key="index">
                     <div class="file-name">
-                      <el-icon class="mt3" color="#909399" :size="16"
-                        ><Tickets
-                      /></el-icon>
+                      <el-icon class="mt3" color="#909399" :size="16">
+                        <Tickets />
+                      </el-icon>
                       <span class="name-span">{{ v.fileName }}</span>
                     </div>
                     <div class="file-down">
-                      <el-button
-                        type="text"
-                        @click="handleDownload(v.fileName, v.fileUrl)"
-                        >点击下载</el-button
-                      >
+                      <el-button type="text" @click="handleDownload(v.fileName, v.fileUrl)">点击下载</el-button>
                     </div>
                   </div>
                 </div>
@@ -170,10 +143,10 @@ function downloadFile(data) {
             data.type == "pdf"
               ? "application/pdf"
               : data.type == "word"
-              ? "application/msword"
-              : data.type == "xlsx"
-              ? "application/vnd.ms-excel"
-              : "",
+                ? "application/msword"
+                : data.type == "xlsx"
+                  ? "application/vnd.ms-excel"
+                  : "",
         })
       );
       //word文档为msword,pdf文档为pdf
@@ -231,7 +204,11 @@ defineExpose({ openDialog });
 .steps-title {
   font-weight: bold;
 }
-
+.work-content{
+  width: 650px;
+  word-wrap: normal;
+  word-break: break-all;
+}
 .time-content {
   padding: 10px 20px;
   border: 1px solid #409eff;
@@ -255,6 +232,7 @@ defineExpose({ openDialog });
 .follow-warp {
   .item-warp {
     position: relative;
+
     &:after {
       content: "";
       display: block;
@@ -267,6 +245,7 @@ defineExpose({ openDialog });
       z-index: 1;
     }
   }
+
   .time {
     width: 100%;
     height: 42px;
@@ -274,6 +253,7 @@ defineExpose({ openDialog });
     justify-content: flex-start;
     position: relative;
     z-index: 2;
+
     .spot {
       width: 13px;
       height: 13px;
@@ -281,12 +261,14 @@ defineExpose({ openDialog });
       border: 2px solid #ffffff;
       border-radius: 50%;
     }
+
     .time-text {
       margin-left: 20px;
       line-height: 1;
       font-size: 14px;
     }
   }
+
   .content {
     width: 100%;
     height: auto;
@@ -294,6 +276,7 @@ defineExpose({ openDialog });
     justify-content: flex-start;
     position: relative;
     z-index: 2;
+
     .circle {
       display: flex;
       align-items: center;
@@ -303,6 +286,7 @@ defineExpose({ openDialog });
       border-radius: 50%;
       background-color: #ffffff;
       margin-left: 0.5px;
+
       span {
         display: inline-block;
         width: 9px;
@@ -311,6 +295,7 @@ defineExpose({ openDialog });
         border-radius: 50%;
       }
     }
+
     .content-card {
       line-height: 1;
       margin-left: 20px;
@@ -321,17 +306,21 @@ defineExpose({ openDialog });
       border-radius: 0px 0px 0px 0px;
       border: 1px solid var(--theme);
       margin-bottom: 20px;
+
       .text {
         margin-top: 16px;
       }
+
       .flex {
         width: 100%;
         display: flex;
         justify-content: space-between;
       }
+
       .file {
         margin-top: 10px;
         vertical-align: top;
+
         .file-span {
           width: 50px;
           display: inline-block;
@@ -340,25 +329,30 @@ defineExpose({ openDialog });
           vertical-align: top;
           margin-top: 5px;
         }
+
         .file-list {
           display: inline-block;
           height: 100%;
           width: 600px;
         }
+
         .file-item {
           display: inline-block;
+
           .file-name {
             display: inline-block;
             width: 500px;
             line-height: 20px;
             vertical-align: top;
             margin-top: 5px;
+
             .name-span {
               vertical-align: top;
               margin-left: 10px;
               word-break: break-all;
             }
           }
+
           .file-down {
             display: inline-block;
             width: 100px;
