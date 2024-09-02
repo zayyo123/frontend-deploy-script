@@ -201,7 +201,7 @@ function getList() {
   if (deptNames.value && deptNames.value.length > 0) {
     queryParams.value.deptNames = deptNames.value;
   }
-  const reqForm = proxy.addDateRange(queryParams.value, dateRange.value);
+  const reqForm = proxy.addDateRangeNew(queryParams.value, dateRange.value);
   list(reqForm)
     .then((response) => {
       logininforList.value = response.rows;

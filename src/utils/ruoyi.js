@@ -67,6 +67,20 @@ export function addDateRange(params, dateRange, propName) {
   }
   return search;
 }
+// 添加日期范围
+export function addDateRangeNew(params, dateRange, propName) {
+  let search = params;
+  search.params = typeof (search.params) === 'object' && search.params !== null && !Array.isArray(search.params) ? search.params : {};
+  dateRange = Array.isArray(dateRange) ? dateRange : [];
+  if (typeof (propName) === 'undefined') {
+    search['beginTime'] = dateRange[0];
+    search['endTime'] = dateRange[1];
+  } else {
+    search['begin' + propName] = dateRange[0];
+    search['end' + propName] = dateRange[1];
+  }
+  return search;
+}
 
 // 添加搜索字段范围
 export function addFieldsRange(params, filedsarr) {
