@@ -202,7 +202,7 @@
           <tr>
             <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
               历史记录类别：
-              {{  form.historicalCate&&form.historicalCate.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+              {{  form.historicalCate&&form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
             </td>
           </tr>
         </tbody>
@@ -400,7 +400,7 @@ function nextstep() {
             item.sort = index + 1;
           });
           if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+            reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
           }
           reqFrom = JSON.parse(JSON.stringify(reqFrom))
           reqFrom.aiDringDiary = true
@@ -435,7 +435,7 @@ function submit() {
   };
   loading.value = true;
   if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+    reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
   }
   reqFrom = JSON.parse(JSON.stringify(reqFrom))
   reqFrom.aiDringDiary = true
