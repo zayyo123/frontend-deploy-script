@@ -7,9 +7,7 @@
       <el-descriptions-item label="渠道来源：">{{ form.channelSource }}
       </el-descriptions-item>
       <el-descriptions-item label="问题类型：" :span="2">{{ form.questionType }}</el-descriptions-item>
-      <el-descriptions-item label="工单内容：" :span="3">
-        <span class="work-content">{{ form.questionContent }}</span>
-      </el-descriptions-item>
+      <el-descriptions-item label="工单内容：" :span="3">{{ form.questionContent }}</el-descriptions-item>
       <el-descriptions-item label="处理状态：" :span="3">{{ form.orderStatus }} </el-descriptions-item>
     </el-descriptions>
     <div class="steps-area work-details">

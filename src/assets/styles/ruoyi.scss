@@ -499,3 +499,20 @@
 .multiple-table .el-table__header-wrapper .el-checkbox {
     display: none;
 }
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+a,
+div,
+span,
+b,
+i,
+li,
+button {
+	word-wrap: normal;
+	word-break: break-all;
+}

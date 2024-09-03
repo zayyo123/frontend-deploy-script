@@ -22,7 +22,7 @@
           </div>
         </div>
         <div>
-          <el-form-item label="工单内容:"> <span class="work-content">{{ detailInfo.questionContent }}</span></el-form-item>
+          <el-form-item label="工单内容:">{{ detailInfo.questionContent }}</el-form-item>
         </div>
       </el-form>
 
@@ -382,11 +382,13 @@ const toBack = () => {
     font-size: 18px;
   }
 }
-.work-content{
+
+.work-content {
   width: 650px;
   word-wrap: normal;
   word-break: break-all;
 }
+
 .warp {
   padding: 10px 20px;
   border: 1px solid #dcdfe6;
