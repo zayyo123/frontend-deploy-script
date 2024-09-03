@@ -110,6 +110,7 @@ function getList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
   reqForm.deptNames = reqForm.deptNameList
   delete reqForm.infoIds
+  delete reqForm.deptNameList
   list(reqForm).then((response) => {
     logininforList.value = response.rows;
     total.value = response.total;

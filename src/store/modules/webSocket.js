@@ -51,7 +51,7 @@ const webSocket = {
       // })
     },
     webSocketInit({ dispatch, commit, state }) {
-      const WebSocketUrl = state.WebSocketUrl ? state.WebSocketUrl : import.meta.env.VITE_APP_WEBSOCKET_URL
+      const WebSocketUrl = 'wss://cy-assets.amcmj.com/message-api/pushMessage/'
       state.ws = new WebSocket(WebSocketUrl + getToken());
       state.ws.onopen = function (res) {
         console.log("Connection success...");
