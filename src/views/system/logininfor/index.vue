@@ -105,7 +105,7 @@ const queryParams = ref({
 function getList() {
   loading.value = true;
   if (deptNames.value && deptNames.value.length > 0) {
-    queryParams.value.deptNames = String(deptNames.value);
+    queryParams.value.deptNameList = String(deptNames.value);
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
   delete reqForm.infoIds
