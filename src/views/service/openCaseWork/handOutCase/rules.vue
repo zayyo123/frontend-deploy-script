@@ -21,12 +21,13 @@
                 <el-form-item label="分案规则" prop="strategyId">
                   <el-select v-model="form.strategyId" clearable filterable :reserve-keyword="false"
                     @change="rulesChange" style="width: 240px">
-                    <el-option v-for="item in strategyOption" :key="item.code" :value="item.code" :label="item.info">
-                    </el-option>
+                    <el-option v-for="item in strategyOption" :key="item.code" :value="item.code"
+                      :label="item.info"></el-option>
                   </el-select>
                   <div class="hint ml10">
-                    如没有符合的分案规则，可前往策略设置-<router-link class="text-primary" to="/system/tactic"><span>分案策略</span>
-                    </router-link>>进行设置
+                    如没有符合的分案规则，可前往策略设置-
+                    <router-link class="text-primary" to="/system/tactic">
+                      <span>分案策略</span> </router-link>进行设置
                   </div>
                 </el-form-item>
                 <div style="height: 24px">{{ ruleChinese }}</div>
@@ -50,8 +51,12 @@
             <tr>
               <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}</td>
+              <td>
+                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
+              </td>
+              <td>
+                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
+              </td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -65,12 +70,8 @@
             <tr>
               <td colspan="5">
                 <el-form-item label="分案模式">
-                  <el-checkbox v-model="form.jointDebt" :label="true">
-                    共债分案
-                  </el-checkbox>
-                  <el-checkbox v-model="form.intervalMonth" :label="true">
-                    隔月分案
-                  </el-checkbox>
+                  <el-checkbox v-model="form.jointDebt" :label="true">共债分案</el-checkbox>
+                  <el-checkbox v-model="form.intervalMonth" :label="true">隔月分案</el-checkbox>
                 </el-form-item>
                 <div class="description">
                   <div>
@@ -112,7 +113,7 @@
                     <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
+                <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
                   <el-checkbox-group v-model="form.historicalCate">
                     <el-checkbox :label="1">催收记录</el-checkbox>
                     <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
@@ -157,8 +158,12 @@
             <td :colspan="form.jointDebt ? 4 : 3">总金额</td>
           </tr>
           <tr>
-            <td colspan="3">{{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}</td>
-            <td :colspan="form.jointDebt ? 4 : 3">{{ numFilter(previewData.caseMoney || 0) }}</td>
+            <td colspan="3">
+              {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
+            </td>
+            <td :colspan="form.jointDebt ? 4 : 3">
+              {{ numFilter(previewData.caseMoney || 0) }}
+            </td>
           </tr>
         </tbody>
         <thead>
@@ -169,7 +174,8 @@
         <tbody class="text-center">
           <tr>
             <td colspan="3">
-              分案模式： <span v-if="form.jointDebt">共债分案</span>
+              分案模式：
+              <span v-if="form.jointDebt">共债分案</span>
               <span v-if="form.jointDebt && form.intervalMonth">、</span>
               <span v-if="form.intervalMonth">隔月分案</span>
             </td>
@@ -192,17 +198,28 @@
               是否携带催记：{{ form.bringDiary ? "是" : "否" }}
             </td>
             <td colspan="3" v-if="form.bringDiary">
-              是否携带历史记录：{{ {
-                A: "是，仅携带本机构历史记录",
-                B: "否，携带历史所有机构的历史记录"
-              }[form.aiDringDiary] || '--'
+              是否携带历史记录：{{
+                {
+                  A: "是，仅携带本机构历史记录",
+                  B: "否，携带历史所有机构的历史记录",
+                }[form.aiDringDiary] || "--"
               }}
             </td>
           </tr>
           <tr>
             <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
               历史记录类别：
-              {{  form.historicalCate&&form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+              {{
+                form.historicalCate &&
+                form.historicalCate
+                  ?.map(
+                    (item) =>
+                    ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
+                      item
+                    ] || "")
+                  )
+                  .join("、")
+              }}
             </td>
           </tr>
         </tbody>
@@ -230,7 +247,9 @@
             <td>{{ item.teamName }}</td>
             <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
             <!-- 共债案件户数 -->
-            <td v-if="form.jointDebt">{{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}</td>
+            <td v-if="form.jointDebt">
+              {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
+            </td>
             <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
             <td>{{ item.entrustingCaseBatchNum }}</td>
             <td>{{ item.returnCaseDate }}</td>
@@ -299,7 +318,7 @@ const data = reactive({
     strategyId: undefined,
     allocationMode: 1,
     bringDiary: false,
-    aiDringDiary: 'A',
+    aiDringDiary: "A",
     jointDebt: false,
     intervalMonth: false,
   },
@@ -369,15 +388,15 @@ function rulesChange(val) {
 
 //是否携带催记选择
 function bringDiaryChange(val) {
-  !val && (form.value.aiDringDiary = 'A');
+  !val && (form.value.aiDringDiary = "A");
 }
 
 //下载明细
 function downloadDetails() {
   let req = {
     key: previewData.value?.detailKey,
-    type: "规则分案"
-  }
+    type: "规则分案",
+  };
   proxy.downloadforjson(
     "/caseManage/case/manage/divisionDetails",
     req,
@@ -400,11 +419,15 @@ function nextstep() {
             item.sort = index + 1;
           });
           if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+            reqFrom.historyPower = reqFrom.historicalCate
+              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+              .join("");
+          } else {
+            reqFrom.historyPower = reqFrom.aiDringDiary;
           }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom))
-          reqFrom.aiDringDiary = true
-          reqFrom.bringDiary = false
+          reqFrom = JSON.parse(JSON.stringify(reqFrom));
+          reqFrom.aiDringDiary = true;
+          reqFrom.bringDiary = false;
           previewAllocationResults(reqFrom)
             .then((res) => {
               previewData.value = res.data;
@@ -435,11 +458,15 @@ function submit() {
   };
   loading.value = true;
   if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+    reqFrom.historyPower = reqFrom.historicalCate
+      ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+      .join("");
+  } else {
+    reqFrom.historyPower = reqFrom.aiDringDiary;
   }
-  reqFrom = JSON.parse(JSON.stringify(reqFrom))
-  reqFrom.aiDringDiary = true
-  reqFrom.bringDiary = false
+  reqFrom = JSON.parse(JSON.stringify(reqFrom));
+  reqFrom.aiDringDiary = true;
+  reqFrom.bringDiary = false;
   strategyAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;

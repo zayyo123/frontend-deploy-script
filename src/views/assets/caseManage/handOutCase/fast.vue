@@ -23,7 +23,9 @@
                 <p>
                   1、只分配资产未分配的委托案件池的案件，其中留案通过的案件、留案待资产管理端审核的案件不分配；
                 </p>
-                <p>2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；</p>
+                <p>
+                  2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；
+                </p>
                 <p>3、状态为停催的案件不分配；</p>
               </td>
             </tr>
@@ -45,8 +47,12 @@
             <tr>
               <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}</td>
+              <td>
+                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
+              </td>
+              <td>
+                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
+              </td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -67,7 +73,9 @@
                   </el-checkbox>
                 </el-form-item>
                 <div class="description">
-                  <div>共债分案：将所有未分配的共债案件单独列出来，统一进行分配;</div>
+                  <div>
+                    共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
+                  </div>
                   <div>
                     隔月分案：上个月至今分过的案件，本月不重复分给同一团队，且本月分过案件不可再分;
                   </div>
@@ -89,22 +97,41 @@
               <td colspan="5">
                 <el-form-item label="分配模式" prop="allocationMode">
                   <el-radio-group v-model="form.allocationMode" size="default">
-                    <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
+                    <el-radio
+                      v-for="item in modeList"
+                      :key="item.value"
+                      :label="item.value"
+                      >{{ item.label }}</el-radio
+                    >
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item label="是否携带记录" prop="bringDiary">
-                  <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+                  <el-radio-group
+                    v-model="form.bringDiary"
+                    size="default"
+                    @change="bringDiaryChange"
+                  >
                     <el-radio :label="true">携带</el-radio>
                     <el-radio :label="false">不携带</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
+                <el-form-item
+                  v-if="form.bringDiary"
+                  label="携带范围"
+                  prop="aiDringDiary"
+                >
                   <el-radio-group v-model="form.aiDringDiary" size="default">
                     <el-radio label="A">是，仅携带本机构历史记录</el-radio>
-                    <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
+                    <el-radio label="B"
+                      >否，携带历史所有机构的历史记录</el-radio
+                    >
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
+                <el-form-item
+                  v-if="form.bringDiary"
+                  label="历史记录类别"
+                  prop="historicalCate"
+                >
                   <el-checkbox-group v-model="form.historicalCate">
                     <el-checkbox :label="1">催收记录</el-checkbox>
                     <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
@@ -123,7 +150,11 @@
           <tbody class="text-center">
             <tr>
               <td colspan="5">
-                <optTeam ref="optteamRef" :type="form.allocationMode" :queryRes="queryRes" />
+                <optTeam
+                  ref="optteamRef"
+                  :type="form.allocationMode"
+                  :queryRes="queryRes"
+                />
               </td>
             </tr>
           </tbody>
@@ -132,7 +163,14 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button :loading="loading" v-show="stepActive === 0" type="primary" plain @click="nextstep">下一步</el-button>
+        <el-button
+          :loading="loading"
+          v-show="stepActive === 0"
+          type="primary"
+          plain
+          @click="nextstep"
+          >下一步</el-button
+        >
       </div>
     </div>
     <Fragment v-show="stepActive === 1">
@@ -185,20 +223,35 @@
               </td>
             </tr>
             <tr>
-              <td colspan="3">是否携带记录：{{ form.bringDiary ? "是" : "否" }}</td>
+              <td colspan="3">
+                是否携带记录：{{ form.bringDiary ? "是" : "否" }}
+              </td>
               <td colspan="3" v-if="form.bringDiary">
                 是否携带历史记录：{{
                   {
-                    'A': "是，仅携带本机构历史记录",
-                    'B': "否，携带历史所有机构的历史记录"
-                  }[form.aiDringDiary] || '--'
+                    A: "是，仅携带本机构历史记录",
+                    B: "否，携带历史所有机构的历史记录",
+                  }[form.aiDringDiary] || "--"
                 }}
               </td>
             </tr>
             <tr>
-              <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
+              <td
+                colspan="3"
+                v-if="form.historicalCate && form.historicalCate.length > 0"
+              >
                 历史记录类别：
-                {{  form.historicalCate&&form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+                {{
+                  form.historicalCate &&
+                  form.historicalCate
+                    .map(
+                      (item) =>
+                        ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
+                          item
+                        ] || "")
+                    )
+                    .join("、")
+                }}
               </td>
             </tr>
           </tbody>
@@ -238,11 +291,17 @@
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
           <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button :loading="loading" type="primary" plain @click="submit">提交分案</el-button>
+          <el-button :loading="loading" type="primary" plain @click="submit"
+            >提交分案</el-button
+          >
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
+        <divisionalLoad
+          ref="divisionalLoadRef"
+          :scheduleName="scheduleName"
+          :getData="getDivisionalLoadData"
+        />
       </div>
     </Fragment>
 
@@ -253,7 +312,9 @@
             <check />
           </el-icon>
         </div>
-        <h2>分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作!</h2>
+        <h2>
+          分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作!
+        </h2>
       </div>
       <div class="text-center mt30">
         <el-button @click="toBack">返回</el-button>
@@ -265,7 +326,10 @@
 <script setup name="Fast">
 import optTeam from "@/components/CaseOptTeam";
 
-import { getFastAllocationQuery, fastAllocation } from "@/api/assets/casemanage/fast.js";
+import {
+  getFastAllocationQuery,
+  fastAllocation,
+} from "@/api/assets/casemanage/fast.js";
 import { previewAllocationResults } from "@/api/assets/casemanage.js";
 
 import { numFilter } from "@/utils/common";
@@ -368,13 +432,20 @@ function nextstep() {
         item.sort = index + 1;
       });
       if (reqFrom.bringDiary) {
-        reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+        reqFrom.historyPower = reqFrom.historicalCate
+          ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+          .join("");
+      } else {
+        reqFrom.historyPower = reqFrom.aiDringDiary;
       }
-      reqFrom = JSON.parse(JSON.stringify(reqFrom))
-      reqFrom.aiDringDiary = true
-      reqFrom.bringDiary = false
+      reqFrom = JSON.parse(JSON.stringify(reqFrom));
+      reqFrom.aiDringDiary = true;
+      reqFrom.bringDiary = false;
       isShowDivisionalLoad.value = "block";
-      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "block");
+      sessionStorage.setItem(
+        `case-manage-fast-loading-${route.query.time}`,
+        "block"
+      );
       previewAllocationResults(reqFrom)
         .then((res) => {
           sessionStorage.setItem(
@@ -398,7 +469,8 @@ watch(
   isShowDivisionalLoad.value,
   () => {
     if (
-      sessionStorage.getItem(`case-manage-fast-loading-${route.query.time}`) == "block"
+      sessionStorage.getItem(`case-manage-fast-loading-${route.query.time}`) ==
+      "block"
     ) {
       stepActive.value = 1;
       proxy.$refs["divisionalLoadRef"]?.pollTime(
@@ -414,7 +486,11 @@ function downloadDetails() {
     key: previewData.value?.detailKey,
     type: "快速分案",
   };
-  proxy.downloadforjson("/caseManage/case/manage/divisionDetails", req, `案件明细.xlsx`);
+  proxy.downloadforjson(
+    "/caseManage/case/manage/divisionDetails",
+    req,
+    `案件明细.xlsx`
+  );
 }
 
 //上一步
@@ -433,11 +509,15 @@ function submit() {
   loading.value = true;
   let reqFrom = JSON.parse(JSON.stringify(form.value));
   if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+    reqFrom.historyPower = reqFrom.historicalCate
+      .map((i) => `${reqFrom.aiDringDiary}${i}`)
+      .join("");
+  } else {
+    reqFrom.historyPower = reqFrom.aiDringDiary;
   }
-  reqFrom = JSON.parse(JSON.stringify(reqFrom))
-  reqFrom.aiDringDiary = true
-  reqFrom.bringDiary = false
+  reqFrom = JSON.parse(JSON.stringify(reqFrom));
+  reqFrom.aiDringDiary = true;
+  reqFrom.bringDiary = false;
   fastAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
@@ -454,13 +534,19 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = "none";
-      sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "none");
+      sessionStorage.setItem(
+        `case-manage-fast-loading-${route.query.time}`,
+        "none"
+      );
     }
   } else {
     form.strategyId = undefined;
     proxy.$modal.msgWarning(data.remarks);
     stepActive.value = 0;
-    sessionStorage.setItem(`case-manage-fast-loading-${route.query.time}`, "none");
+    sessionStorage.setItem(
+      `case-manage-fast-loading-${route.query.time}`,
+      "none"
+    );
   }
 }
 //跳转案件审核

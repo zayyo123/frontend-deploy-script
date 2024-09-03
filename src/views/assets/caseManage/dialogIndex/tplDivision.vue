@@ -27,7 +27,7 @@
           <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
+      <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
         <el-checkbox-group v-model="form.historicalCate">
           <el-checkbox :label="1">催收记录</el-checkbox>
            <!-- <el-checkbox :label="2">调执记录</el-checkbox> --> 
@@ -224,6 +224,8 @@ function submit() {
       let reqFrom = JSON.parse(JSON.stringify(form.value));
       if (reqFrom.bringDiary) {
         reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+      }else{
+        reqFrom.historyPower = reqFrom.aiDringDiary
       }
       reqFrom = JSON.parse(JSON.stringify(reqFrom))
       reqFrom.aiDringDiary = true

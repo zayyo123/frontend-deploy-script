@@ -223,11 +223,15 @@ function submit() {
       loading.value = true;
       let reqFrom = JSON.parse(JSON.stringify(form.value));
       if (reqFrom.bringDiary) {
-        reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+        reqFrom.historyPower = reqFrom.historicalCate
+          ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+          .join("");
+      } else {
+        reqFrom.historyPower = reqFrom.aiDringDiary;
       }
-      reqFrom = JSON.parse(JSON.stringify(reqFrom))
-      reqFrom.aiDringDiary = true
-      reqFrom.bringDiary = false
+      reqFrom = JSON.parse(JSON.stringify(reqFrom));
+      reqFrom.aiDringDiary = true;
+      reqFrom.bringDiary = false;
       templateAllocation(reqFrom)
         .then((res) => {
           loading.value = false;

@@ -37,7 +37,9 @@
             </div>
             <div class="content-item">
               <div class="item-title">总金额</div>
-              <div class="item-content">{{ numFilter(queryRes.caseMoney || 0) }}</div>
+              <div class="item-content">
+                {{ numFilter(queryRes.caseMoney || 0) }}
+              </div>
             </div>
             <div class="content-item">
               <div class="item-title">不可分配案件量</div>
@@ -53,7 +55,9 @@
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件总金额</div>
-              <div class="item-content">{{ numFilter(queryRes.assignedMoney || 0) }}</div>
+              <div class="item-content">
+                {{ numFilter(queryRes.assignedMoney || 0) }}
+              </div>
             </div>
           </div>
         </div>
@@ -61,13 +65,17 @@
           <div class="title">分案模式</div>
           <div class="content">
             <el-form-item label="分案模式">
-              <el-checkbox v-model="form.jointDebt" :label="true"> 共债分案 </el-checkbox>
+              <el-checkbox v-model="form.jointDebt" :label="true">
+                共债分案
+              </el-checkbox>
               <el-checkbox v-model="form.intervalMonth" :label="true">
                 隔月分案
               </el-checkbox>
             </el-form-item>
             <div class="description">
-              <div>共债分案：将所有未分配的共债案件单独列出来，统一进行分配;</div>
+              <div>
+                共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
+              </div>
               <div>
                 隔月分案：上个月至今分过的案件，本月不重复分给同一机构，且本月分过案件不可再分;
               </div>
@@ -97,7 +105,7 @@
                 <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
               </el-radio-group>
             </el-form-item>
-            <el-form-item v-if="form.bringDiary && form.aiDringDiary == 'A'" label="历史记录类别" prop="historicalCate">
+            <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
               <el-checkbox-group v-model="form.historicalCate">
                 <el-checkbox :label="1">催收记录</el-checkbox>
                 <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
@@ -134,7 +142,9 @@
               </div>
             </div>
             <div class="content-item">
-              <div class="content-left-right-title" style="width: 100%">总金额</div>
+              <div class="content-left-right-title" style="width: 100%">
+                总金额
+              </div>
               <div class="content-left-right-content" style="width: 100%">
                 {{ numFilter(previewData.caseMoney || 0) }}
               </div>
@@ -157,21 +167,32 @@
         <div class="item rules-setting">
           <div class="title">分案规则设置</div>
           <div class="content-item-rules">
-            <div> 分案方式：规则分案 </div>
-            <div> 分配模式：{{ modeList[form.allocationMode - 1].label }} </div>
-            <div> 是否携带记录：{{ form.bringDiary ? "是" : "否" }} </div>
+            <div>分案方式：规则分案</div>
+            <div>分配模式：{{ modeList[form.allocationMode - 1].label }}</div>
+            <div>是否携带记录：{{ form.bringDiary ? "是" : "否" }}</div>
             <div>
               <span v-if="form.bringDiary">
-                是否携带智能催记：{{ {
-                  A: "是，仅携带本机构历史催记",
-                  B: "否，携带历史所有机构的历史催记"
-                }[form.aiDringDiary] || '--'
+                是否携带智能催记：{{
+                  {
+                    A: "是，仅携带本机构历史催记",
+                    B: "否，携带历史所有机构的历史催记",
+                  }[form.aiDringDiary] || "--"
                 }}
               </span>
             </div>
             <div v-if="form.historicalCate">
               历史记录类别：
-              {{  form.historicalCate&&form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] || '')).join('、') }}
+              {{
+                form.historicalCate &&
+                form.historicalCate
+                  ?.map(
+                    (item) =>
+                    ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
+                      item
+                    ] || "")
+                  )
+                  .join("、")
+              }}
             </div>
           </div>
         </div>
@@ -181,7 +202,9 @@
             <div class="content-title">
               <div class="content-title-item">机构名称</div>
               <div class="content-title-item">案件总量</div>
-              <div class="content-title-item" v-if="form.jointDebt">共债案件户数</div>
+              <div class="content-title-item" v-if="form.jointDebt">
+                共债案件户数
+              </div>
               <div class="content-title-item">案件总金额</div>
               <div class="content-title-item">委案批次号</div>
               <div class="content-title-item">退案时间</div>
@@ -196,7 +219,9 @@
                 <div class="value" v-if="form.jointDebt">
                   {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
                 </div>
-                <div class="value">{{ numFilter(item.totalCaseMoney || 0) }}</div>
+                <div class="value">
+                  {{ numFilter(item.totalCaseMoney || 0) }}
+                </div>
                 <div class="value">{{ item.entrustingCaseBatchNum }}</div>
                 <div class="value">{{ item.returnCaseDate }}</div>
                 <div class="value">{{ item.targetBackMoney }}%</div>
@@ -280,8 +305,12 @@ const data = reactive({
     intervalMonth: false,
   },
   rules: {
-    strategyId: [{ required: true, message: "请选择分案规则！", trigger: "change" }],
-    allocationMode: [{ required: true, message: "请选择分案模式", trigger: "change" }],
+    strategyId: [
+      { required: true, message: "请选择分案规则！", trigger: "change" },
+    ],
+    allocationMode: [
+      { required: true, message: "请选择分案模式", trigger: "change" },
+    ],
   },
 });
 const schedule = ref(0); // 进度值
@@ -373,7 +402,11 @@ function downloadDetails() {
     key: previewData.value?.detailKey,
     type: "规则分案",
   };
-  proxy.downloadforjson("/caseManage/case/manage/divisionDetails", req, `案件明细.xlsx`);
+  proxy.downloadforjson(
+    "/caseManage/case/manage/divisionDetails",
+    req,
+    `案件明细.xlsx`
+  );
 }
 
 //下一步
@@ -396,18 +429,25 @@ function nextstep() {
             "block"
           );
           if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+            reqFrom.historyPower = reqFrom.historicalCate
+              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+              .join("");
+          } else {
+            reqFrom.historyPower = reqFrom.aiDringDiary;
           }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom))
-          reqFrom.aiDringDiary = true
-          reqFrom.bringDiary = false
+          reqFrom = JSON.parse(JSON.stringify(reqFrom));
+          reqFrom.aiDringDiary = true;
+          reqFrom.bringDiary = false;
           previewAllocationResults(reqFrom)
             .then((res) => {
               sessionStorage.setItem(
                 `case-manage-rules-no-${route.query.time}`,
                 res.data.scheduleNo
               );
-              proxy.$refs["divisionalLoadRef"].pollTime(res.data.scheduleNo, "0");
+              proxy.$refs["divisionalLoadRef"].pollTime(
+                res.data.scheduleNo,
+                "0"
+              );
               loading.value = false;
               stepActive.value++;
             })
@@ -429,13 +469,19 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = "none";
-      sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "none");
+      sessionStorage.setItem(
+        `case-manage-rules-loading-${route.query.time}`,
+        "none"
+      );
     }
   } else {
     form.strategyId = undefined;
     proxy.$modal.msgWarning(data.remarks);
     stepActive.value = 0;
-    sessionStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "none");
+    sessionStorage.setItem(
+      `case-manage-rules-loading-${route.query.time}`,
+      "none"
+    );
   }
 }
 
@@ -443,7 +489,8 @@ watch(
   isShowDivisionalLoad.value,
   () => {
     if (
-      sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) == "block"
+      sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) ==
+      "block"
     ) {
       stepActive.value = 1;
       proxy.$refs["divisionalLoadRef"]?.pollTime(
@@ -473,11 +520,15 @@ function submit() {
   };
   loading.value = true;
   if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
+    reqFrom.historyPower = reqFrom.historicalCate
+      ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+      .join("");
+  } else {
+    reqFrom.historyPower = reqFrom.aiDringDiary;
   }
-  reqFrom = JSON.parse(JSON.stringify(reqFrom))
-  reqFrom.aiDringDiary = true
-  reqFrom.bringDiary = false
+  reqFrom = JSON.parse(JSON.stringify(reqFrom));
+  reqFrom.aiDringDiary = true;
+  reqFrom.bringDiary = false;
   strategyAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
@@ -605,7 +656,6 @@ const toBack = () => {
       border-right: 1px solid #e9e9e9;
     }
   }
-
 }
 
 .hint {
