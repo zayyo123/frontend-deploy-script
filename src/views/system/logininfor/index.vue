@@ -145,8 +145,14 @@ function resetQuery() {
   dateRange.value = [];
   proxy.resetForm("queryRef");
   deptNames.value = [];
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10,
+  }
   proxy.$refs["multipleTableRef"].sort(defaultSort.value.prop, defaultSort.value.order);
-  handleQuery();
+  nextTick(()=>{
+    handleQuery();
+  })
 }
 
 /** 多选框选中数据 */
