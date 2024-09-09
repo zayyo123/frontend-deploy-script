@@ -363,7 +363,7 @@ function setUnpass(data) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { id: row.id, code: props.code };
+  let req = { applyId : row.id, code: props.code };
   getProceIndex(req).then((res) => {
     gridData.value = res.rows;
   })
