@@ -88,7 +88,8 @@
               <el-table-column width="200" property="approveTime" label="处理时间" />
               <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)"
+                label="原因" />
             </el-table>
           </el-popover>
         </template>
@@ -138,13 +139,15 @@ import {
   getProce,
   stayCaseDetermine
 } from "@/api/assets/caseApprove/stay";
+import { getProceIndex } from "@/api/assets/caseApprove";
 
 import { checkPermi } from "@/utils/permission";
 
 const router = useRouter()
 const props = defineProps({
-  total: { type: Number, default: 0, },
-  query: { type: Object, default: {}, },
+  total: { type: Number, default: 0 },
+  query: { type: Object, default: {} },
+  code: { type: [String, Number] },
 });
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
@@ -305,14 +308,10 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { id: row.id };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id, code: props.code };
+  getProceIndex(req).then((res) => {
+    gridData.value = res.rows;
+  })
 }
 
 //审核操作

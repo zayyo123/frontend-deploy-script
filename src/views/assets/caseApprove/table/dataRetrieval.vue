@@ -254,8 +254,12 @@ import {
   getProce,
   getTickBoxInfo
 } from "@/api/assets/caseApprove/dataRetrieval";
+import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
+const props = defineProps({
+  code: { type: [String, Number] },
+});
 const router = useRouter()
 const { proxy } = getCurrentInstance();
 const rangFields = ["createTime", "approveTime"]; //范围字段
@@ -497,16 +501,10 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id, code: props.code };
+  getProceIndex(req).then((res) => {
+    gridData.value = res.rows;
+  })
 }
 
 //搜索

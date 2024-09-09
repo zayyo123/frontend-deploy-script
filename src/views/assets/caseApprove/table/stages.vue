@@ -145,6 +145,7 @@ import {
   getProce,
   stagingDetermine,
 } from "@/api/assets/caseApprove/stages";
+import { getProceIndex } from "@/api/assets/caseApprove";
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
@@ -152,6 +153,7 @@ const router = useRouter()
 const props = defineProps({
   total: { type: Number, default: 0, },
   query: { type: Object, default: {}, },
+  code: { type: [String, Number] },
 });
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
@@ -305,12 +307,10 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { id: row.id };
-  getProce(req).then((res) => {
+  let req = { id: row.id, code: props.code };
+  getProceIndex(req).then((res) => {
     gridData.value = res.rows;
-  }).catch(() => {
-    loading.value = false;
-  });
+  })
 }
 
 //审核操作

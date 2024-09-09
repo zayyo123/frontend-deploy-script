@@ -13,15 +13,15 @@
     </el-radio-group>
 
     <!-- 回款审批 -->
-    <paymentVue v-if="radioType === '0'" ref="paymentRef" />
+    <paymentVue :code="radioType" v-if="radioType === '0'" ref="paymentRef" />
     <!-- 委案审批 -->
-    <allocatedVue v-else-if="radioType === '6'" ref="allocatedRef" />
+    <allocatedVue :code="radioType" v-else-if="radioType === '6'" ref="allocatedRef" />
     <!-- 资料申请审批 -->
-    <dataRetrievalVue v-else-if="radioType === '7'" ref="dataRetrievalRef" />
+    <dataRetrievalVue :code="radioType" v-else-if="radioType === '7'" ref="dataRetrievalRef" />
     <!-- 结清证明审批 -->
-    <clearanceCertificateVue v-else-if="radioType === '8'" ref="clearanceCertificateRef" />
+    <clearanceCertificateVue :code="radioType" v-else-if="radioType === '8'" ref="clearanceCertificateRef" />
     <!-- 签章审批 -->
-    <signurateVue v-else-if="radioType === '9'" ref="signurateVueRef" />
+    <signurateVue :code="radioType" v-else-if="radioType === '9'" ref="signurateVueRef" />
     <div v-else-if="radioType">
       <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
         :inline="true" label-width="82px">
@@ -100,19 +100,23 @@
       </div>
 
       <!-- 减免审批 -->
-      <reductionVue v-if="radioType === '1'" :query="reqForm" ref="reductionRef" v-model:total="total" />
+      <reductionVue :code="radioType" v-if="radioType === '1'" :query="reqForm" ref="reductionRef"
+        v-model:total="total" />
 
       <!-- 分期审批 -->
-      <stagesVue v-else-if="radioType === '2'" :query="reqForm" ref="stagesRef" v-model:total="total" />
+      <stagesVue :code="radioType" v-else-if="radioType === '2'" :query="reqForm" ref="stagesRef"
+        v-model:total="total" />
 
       <!-- 留案审批 -->
-      <stayVue v-else-if="radioType === '3'" :query="reqForm" ref="stayRef" v-model:total="total" />
+      <stayVue :code="radioType" v-else-if="radioType === '3'" :query="reqForm" ref="stayRef" v-model:total="total" />
 
       <!-- 停催审批 -->
-      <stopUrgeVue v-else-if="radioType === '4'" :query="reqForm" ref="stopUrgeRef" v-model:total="total" />
+      <stopUrgeVue :code="radioType" v-else-if="radioType === '4'" :query="reqForm" ref="stopUrgeRef"
+        v-model:total="total" />
 
       <!-- 退案审批 -->
-      <backcaseVue v-else-if="radioType === '5'" :query="reqForm" ref="backcaseRef" v-model:total="total" />
+      <backcaseVue :code="radioType" v-else-if="radioType === '5'" :query="reqForm" ref="backcaseRef"
+        v-model:total="total" />
 
       <pagination v-show="total > 0 && (radioType !== '7' || radioType !== '8')" :total="total"
         v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />

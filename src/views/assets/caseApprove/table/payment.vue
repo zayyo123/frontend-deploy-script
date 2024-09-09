@@ -302,6 +302,7 @@ import {
   getProce,
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
+import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
@@ -310,7 +311,9 @@ import { getPackName } from "@/api/assets/asset/asset";
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter, blobToOriginalData } from "@/utils/common";
-import { nextTick, ref } from "vue";
+const props = defineProps({
+  code: { type: [String, Number] },
+});
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
@@ -515,16 +518,10 @@ function checkedTypeChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = {
-    id: row.id,
-  };
-  getProce(req)
-    .then((res) => {
-      gridData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  let req = { id: row.id, code: props.code };
+  getProceIndex(req).then((res) => {
+    gridData.value = res.rows;
+  })
 }
 
 //不通过取消

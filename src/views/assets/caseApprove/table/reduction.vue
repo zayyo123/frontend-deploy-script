@@ -178,14 +178,16 @@ import {
   reductionDetermine,
   selectStagingRecord,
 } from "@/api/assets/caseApprove/reduction";
+import { getProceIndex } from "@/api/assets/caseApprove";
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
 
 const router = useRouter()
 const props = defineProps({
-  total: { type: Number, default: 0, },
-  query: { type: Object, default: {}, },
+  total: { type: Number, default: 0 },
+  query: { type: Object, default: {} },
+  code: { type: [String, Number] },
 });
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
@@ -298,12 +300,10 @@ function resetIds() {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { id: row.id };
-  getProce(req).then((res) => {
+  let req = { id: row.id, code: props.code };
+  getProceIndex(req).then((res) => {
     gridData.value = res.rows;
-  }).catch(() => {
-    loading.value = false;
-  });
+  })
 }
 
 //表格行能否选择
