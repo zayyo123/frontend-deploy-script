@@ -179,12 +179,13 @@
                 <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
               </template>
               <el-table :data="gridData">
-                <el-table-column width="200" property="approveTime" label="处理时间" />
-                <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
-                <el-table-column property="approveStartInfo" label="处理状态" />
-                <el-table-column width="150" property="refuseReason" v-if="['未通过', '已退案关闭'].includes(row.examineState)"
-                  label="原因" />
-              </el-table>
+              <el-table-column width="200" property="approveTime" label="处理时间" />
+              <el-table-column property="userName" label="处理人" show-overflow-tooltip />
+              <el-table-column property="approveStart" label="处理状态"
+                :formatter="row => approveStateEnum[row.approveStart] || '--'" />
+              <el-table-column width="150" property="refuseReason" label="原因"
+                v-if="['未通过', '已退案关闭'].includes(row.examineState)" />
+            </el-table>
             </el-popover>
           </template>
         </el-table-column>
@@ -304,6 +305,7 @@ import {
 } from "@/api/assets/caseApprove/payment";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
+import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
