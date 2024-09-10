@@ -522,7 +522,7 @@ function checkedTypeChange(val) {
 function showPopover(row) {
   let req = { applyId : row.id, code: props.code };
   getProceIndex(req).then((res) => {
-    gridData.value = res.rows;
+    gridData.value = res.data;
   })
 }
 
