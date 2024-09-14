@@ -179,13 +179,13 @@
                 <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
               </template>
               <el-table :data="gridData">
-              <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="userName" label="处理人" show-overflow-tooltip />
-              <el-table-column property="approveStart" label="处理状态"
-                :formatter="row => approveStateEnum[row.approveStart] || '--'" />
-              <el-table-column width="150" property="refuseReason" label="原因"
-                v-if="['未通过', '已退案关闭'].includes(row.examineState)" />
-            </el-table>
+                <el-table-column width="200" property="approveTime" label="处理时间" />
+                <el-table-column property="userName" label="处理人" show-overflow-tooltip />
+                <el-table-column property="approveStart" label="处理状态"
+                  :formatter="row => approveStateEnum[row.approveStart] || '--'" />
+                <el-table-column width="150" property="refuseReason" label="原因"
+                  v-if="['未通过', '已退案关闭'].includes(row.examineState)" />
+              </el-table>
             </el-popover>
           </template>
         </el-table-column>
@@ -520,7 +520,7 @@ function checkedTypeChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { applyId : row.id, code: props.code };
+  let req = { applyId: row.id, code: props.code };
   getProceIndex(req).then((res) => {
     gridData.value = res.data;
   })
@@ -890,9 +890,7 @@ function checkalterReset() {
 //打开关联未归属
 function openDrawer(row) {
   //判断回款是否过期
-  let req = {
-    id: row.id,
-  };
+  let req = { id: row.id };
   loading.value = true;
   relevanceDetermine(req).then((res) => {
     if (res.data?.state == 0) {
@@ -922,7 +920,7 @@ function openDrawer(row) {
         params: row,
       });
     }
-  });
+  }).finally(()=>loading.value = false);
 }
 
 //表格选中
