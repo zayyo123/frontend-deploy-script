@@ -310,19 +310,15 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { applyId : row.id, code: props.code };
+  let req = { applyId: row.id, code: props.code };
   getProceIndex(req).then((res) => {
-   gridData.value = res.data;
+    gridData.value = res.data;
   })
 }
 
 //审核操作
 function handle(type, row) {
-  let req = {
-    queryParam: {
-      allQuery: false,
-    },
-  };
+  let req = { queryParam: { allQuery: false, } };
   if (row) {
     //操作栏
     req.ids = [row.id];
@@ -340,19 +336,17 @@ function handle(type, row) {
     title.value = "申请审核";
     loading.value = true;
     stayCaseDetermine(req).then((res) => {
-      loading.value = false;
       if (res.data.state == 0) {
         //通过
         Object.assign(form.value, req);
         open.value = true;
       } else {
-        loading.value = true;
         proxy.$refs['toolTipBoxDialogRef'].opendialog({
           tipMsg: '催员在申请留案时，资管业务人员审批未及时，退案后再审批，案件状态将变为留案状态，会造成案件无法重新分配的情况，请点击不通过进行处理',
           params: res.data?.dataList ?? []
         })
       }
-    });
+    }).finally(() => loading.value = false);
   } else {
     title.value = "审核不通过";
     Object.assign(form.value, req);
