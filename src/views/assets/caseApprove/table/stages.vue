@@ -331,15 +331,12 @@ function handle(type, row) {
     }
   }
   if (type) {
-    loading.value = true;
     stagingDetermine(req).then((res) => {
-      loading.value = false;
       if (res.data.state == 0) {
         //通过
         proxy.$modal
           .confirm("此操作将通过选中的申请, 是否继续?")
           .then(function () {
-            loading.value = true;
             return stagesPass(req);
           })
           .then(() => {
@@ -349,7 +346,6 @@ function handle(type, row) {
             loading.value = false;
           });
       } else {
-        loading.value = true;
         proxy.$refs['toolTipBoxDialogRef'].opendialog({
           tipMsg: '催员在申请分期时，资管业务人员审批未及时，退案后再审批，将会出现分期金额数据出现异常，请点击不通过进行处理',
           params: res.data?.dataList ?? []

@@ -8,7 +8,7 @@
       <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']">停催审批</el-radio-button>
       <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
       <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
-      <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
+      <el-radio-button label="8" name="8" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
       <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']">签章审批</el-radio-button>
     </el-radio-group>
 
@@ -17,9 +17,9 @@
     <!-- 委案审批 -->
     <allocatedVue :code="radioType" v-else-if="radioType === '6'" ref="allocatedRef" />
     <!-- 资料申请审批 -->
-    <dataRetrievalVue :code="radioType" v-else-if="radioType === '7'" ref="dataRetrievalRef" />
+    <dataRetrievalVue :code="radioType" v-else-if="radioType === '8'" ref="dataRetrievalRef" />
     <!-- 结清证明审批 -->
-    <clearanceCertificateVue :code="radioType" v-else-if="radioType === '8'" ref="clearanceCertificateRef" />
+    <clearanceCertificateVue :code="radioType" v-else-if="radioType === '7'" ref="clearanceCertificateRef" />
     <!-- 签章审批 -->
     <signurateVue :code="radioType" v-else-if="radioType === '9'" ref="signurateVueRef" />
     <div v-else-if="radioType">
@@ -221,9 +221,9 @@ function checkPower() {
   } else if (checkPermi(["assets:caseApprove:setApprove"])) {
     radioType.value = "6";
   } else if (checkPermi(["assets:caseApprove:dataApprove"])) {
-    radioType.value = "7";
-  } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
     radioType.value = "8";
+  } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
+    radioType.value = "7";
   } else if (checkPermi(["assets:caseApprove:signurate"])) {
     radioType.value = "9";
   } else {

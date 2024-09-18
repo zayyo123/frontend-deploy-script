@@ -299,25 +299,19 @@ function handle(type, row) {
 
   if (type) {
     //通过
-    loading.value = true;
     stopUrgingDetermine(req).then((res) => {
-      loading.value = false;
       if (res.data.state == 0) {
         //通过
         proxy.$modal
           .confirm("此操作将通过选中的申请, 是否继续?")
           .then(function () {
-            loading.value = true;
             return stopUrgePass(req);
           })
           .then(() => {
             proxy.$modal.msgSuccess("操作成功！");
             getList()
-          }).catch(() => {
-            loading.value = false;
-          });
+          })
       } else {
-        loading.value = true;
         proxy.$refs['toolTipBoxDialogRef'].opendialog({
           tipMsg: '催员在申请停催时，资管业务人员审批未及时，退案后再审批，案件状态将变为停催状态，会造成案件无法重新分配的情况，请点击不通过进行处理',
           params: res.data?.dataList ?? []
