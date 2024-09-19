@@ -481,16 +481,12 @@ function handle(type, row) {
   if (type) {
     reductionDetermine(req).then((res) => {
       if (res.data.state == 0) {
-        loading.value = false;
         proxy.$modal.confirm("此操作将通过选中的申请, 是否继续?").then(() => {
-          loading.value = true;
           return reductionPass(req);
         }).then(() => {
           getList()
           proxy.$modal.msgSuccess("操作成功！");
-        }).finally(() => {
-          loading.value = false;
-        });
+        })
       } else {
         const tipMsg = "催员在申请减免时，资管业务人员审批未及时，退案后再审批，将会出现减免金额数据出现异常，请点击不通过进行处理"
         proxy.$refs["toolTipBoxDialogRef"].opendialog({ tipMsg, params: res.data?.dataList ?? [] });

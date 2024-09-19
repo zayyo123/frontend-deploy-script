@@ -309,9 +309,9 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { applyId : row.id, code: props.code };
+  let req = { applyId: row.id, code: props.code };
   getProceIndex(req).then((res) => {
-   gridData.value = res.data;
+    gridData.value = res.data;
   })
 }
 
@@ -334,22 +334,15 @@ function handle(type, row) {
     stagingDetermine(req).then((res) => {
       if (res.data.state == 0) {
         //通过
-        proxy.$modal
-          .confirm("此操作将通过选中的申请, 是否继续?")
-          .then(function () {
-            return stagesPass(req);
-          })
-          .then(() => {
-            getList()
-            proxy.$modal.msgSuccess("操作成功！");
-          }).catch(() => {
-            loading.value = false;
-          });
-      } else {
-        proxy.$refs['toolTipBoxDialogRef'].opendialog({
-          tipMsg: '催员在申请分期时，资管业务人员审批未及时，退案后再审批，将会出现分期金额数据出现异常，请点击不通过进行处理',
-          params: res.data?.dataList ?? []
+        proxy.$modal.confirm("此操作将通过选中的申请, 是否继续?").then(() => {
+          return stagesPass(req);
+        }).then(() => {
+          getList()
+          proxy.$modal.msgSuccess("操作成功！");
         })
+      } else {
+        const tipMsg = '催员在申请分期时，资管业务人员审批未及时，退案后再审批，将会出现分期金额数据出现异常，请点击不通过进行处理'
+        proxy.$refs['toolTipBoxDialogRef'].opendialog({ tipMsg, params: res.data?.dataList ?? [] })
       }
     });
   } else {

@@ -503,9 +503,9 @@ function tabChange(val) {
 
 //气泡框展示
 function showPopover(row) {
-  let req = { applyId : row.id, code: props.code };
+  let req = { applyId: row.id, code: props.code };
   getProceIndex(req).then((res) => {
-   gridData.value = res.data;
+    gridData.value = res.data;
   })
 }
 
@@ -550,11 +550,7 @@ function resetQuery() {
 
 //审核操作
 function handle(type, row) {
-  let req = {
-    queryParam: {
-      allQuery: false,
-    },
-  };
+  let req = { queryParam: { allQuery: false, }, };
   if (row) {
     //操作栏
     req.ids = [row.id];

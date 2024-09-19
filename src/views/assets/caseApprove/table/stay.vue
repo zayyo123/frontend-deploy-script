@@ -334,19 +334,16 @@ function handle(type, row) {
   reset();
   if (type) {
     title.value = "申请审核";
-    loading.value = true;
     stayCaseDetermine(req).then((res) => {
       if (res.data.state == 0) {
         //通过
         Object.assign(form.value, req);
         open.value = true;
       } else {
-        proxy.$refs['toolTipBoxDialogRef'].opendialog({
-          tipMsg: '催员在申请留案时，资管业务人员审批未及时，退案后再审批，案件状态将变为留案状态，会造成案件无法重新分配的情况，请点击不通过进行处理',
-          params: res.data?.dataList ?? []
-        })
+        const tipMsg = '催员在申请留案时，资管业务人员审批未及时，退案后再审批，案件状态将变为留案状态，会造成案件无法重新分配的情况，请点击不通过进行处理'
+        proxy.$refs['toolTipBoxDialogRef'].opendialog({ tipMsg, params: res.data?.dataList ?? [] })
       }
-    }).finally(() => loading.value = false);
+    })
   } else {
     title.value = "审核不通过";
     Object.assign(form.value, req);

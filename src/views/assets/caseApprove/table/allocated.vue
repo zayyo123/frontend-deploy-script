@@ -400,7 +400,7 @@ function tabChange(val) {
 function showPopover(row) {
   let req = { applyId: row.id, code: props.code };
   getProceIndex(req).then((res) => {
-   gridData.value = res.data;
+    gridData.value = res.data;
   })
 }
 
@@ -502,19 +502,12 @@ function handle(type, row) {
     }
     if (type) {
       //通过
-      proxy.$modal
-        .confirm("此操作将通过选中的申请, 是否继续?")
-        .then(function () {
-          loading.value = true;
-          return allocatedPass(req);
-        })
-        .then(() => {
-          getList();
-          proxy.$modal.msgSuccess("操作成功！");
-        })
-        .catch(() => {
-          loading.value = false;
-        });
+      proxy.$modal.confirm("此操作将通过选中的申请, 是否继续?").then(() => {
+        return allocatedPass(req);
+      }).then(() => {
+        getList();
+        proxy.$modal.msgSuccess("操作成功！");
+      })
     } else {
       reset();
       Object.assign(form.value, req);
