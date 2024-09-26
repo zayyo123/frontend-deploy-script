@@ -54,10 +54,11 @@ function getList() {
 
 // 预览
 function handlePreview(row) {
-    getFileOnlinePreviewHost().then((res) => {
-        iframeSrc.value = `${res.data}onlinePreview?url=${encodeURIComponent(Base64.encode(row.fileUrl))}`;
-        open.value = true;
-    });
+    window.open(row.fileUrl)
+    // getFileOnlinePreviewHost().then((res) => {
+    //     iframeSrc.value = `${res.data}onlinePreview?url=${encodeURIComponent(Base64.encode(row.fileUrl))}`;
+    //     open.value = true;
+    // });
 }
 
 //下载文件

@@ -737,12 +737,12 @@ async function approveHandle(row) {
       form.value.ids = undefined;
       form.value.queryParam = JSON.parse(JSON.stringify(queryParams.value));
       form.value.queryParam.allQuery = allQuery.value;
-      if (req.queryParam.outsourcingTeamId) {
-        req.queryParam.outsourcingTeamId = req.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
-        req.queryParam.outsourcingTeamId = String(req.queryParam.outsourcingTeamId)
+      if (form.value.queryParam.outsourcingTeamId) {
+        form.value.queryParam.outsourcingTeamId = form.value.queryParam.outsourcingTeamId.map(item => item.split(':')[1])
+        form.value.queryParam.outsourcingTeamId = String(form.value.queryParam.outsourcingTeamId)
       }
-      if (req.queryParam.examineState) {
-        req.queryParam.examineState = String(req.queryParam.examineState)
+      if (form.value.queryParam.examineState) {
+        form.value.queryParam.examineState = String(form.value.queryParam.examineState)
       }
     }
   }

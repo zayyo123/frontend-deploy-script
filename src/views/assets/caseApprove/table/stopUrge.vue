@@ -279,7 +279,7 @@ function tabChange(val) {
 
 //审核操作
 function handle(type, row) {
-  let req = { queryParam: { allQuery: false, }, };
+  let req = { queryParam: { allQuery: false, } };
   if (row) {
     //操作栏
     req.ids = [row.id];
@@ -290,6 +290,7 @@ function handle(type, row) {
       req.queryParam = JSON.parse(JSON.stringify(props.query));
       req.queryParam.pageNum = undefined;
       req.queryParam.pageSize = undefined;
+      req.queryParam.allQuery = true;
     }
   }
 
@@ -373,16 +374,14 @@ function listCancel() {
 function notPass() {
   form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
   subloading.value = true;
-  stopUrgenotPass(form.value)
-    .then(() => {
-      subloading.value = false;
-      proxy.$modal.msgSuccess("操作成功！");
-      cancel();
-      getList()
-    })
-    .finally(() => {
-      subloading.value = false;
-    });
+  const reqForm = JSON.parse(JSON.stringify(form.value));
+  stopUrgenotPass(reqForm).then(() => {
+    proxy.$modal.msgSuccess("操作成功！");
+    cancel();
+    getList()
+  }).finally(() => {
+    subloading.value = false;
+  });
 }
 
 watch(caseList, (newval, preval) => {
