@@ -1,7 +1,7 @@
 <template>
   <div class="mt20">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }" label-width="96px">
+    <el-form :model="queryParams" ref="queryRef" inline class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }"
+      label-width="96px">
       <el-form-item label="委案日期" style="width: 336px">
         <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
@@ -75,7 +75,7 @@
       </div>
     </div>
 
-    <div class="mb8">
+    <div class="mb8 opt-area">
       <selectedAll :selectedArr="selectedArr" :dataList="caseList" v-model:allQuery="queryParams.allQuery" />
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
@@ -242,7 +242,8 @@ const router = useRouter();
 const route = useRoute();
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
-const showSearch = inject("showSearch");
+
+const showSearch = ref(false);
 const selectLoading = ref(false);
 const batchs = ref([]);
 const gridData = ref([]);
@@ -299,27 +300,24 @@ function getList() {
   loading.value = true;
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = JSON.parse(JSON.stringify(queryParams.value));
-  if (req.entrustingBatchNum && req.entrustingBatchNum.length > 0) {
-    req.entrustingBatchNum = String(req.entrustingBatchNum);
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+  if (reqForm.entrustingBatchNum && reqForm.entrustingBatchNum.length > 0) {
+    reqForm.entrustingBatchNum = String(reqForm.entrustingBatchNum);
   }
-  if (req.examineState && req.examineState.length > 0) {
-    req.examineState = String(req.examineState);
+  if (reqForm.examineState && reqForm.examineState.length > 0) {
+    reqForm.examineState = String(reqForm.examineState);
   }
-  if (req.outsourcingTeamId) {
-    req.outsourcingTeamId = req.outsourcingTeamId.map((item) => item.split(":")[1]);
-    req.outsourcingTeamId = String(req.outsourcingTeamId);
+  if (reqForm.outsourcingTeamId) {
+    reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map((item) => item.split(":")[1]);
+    reqForm.outsourcingTeamId = String(reqForm.outsourcingTeamId);
   }
-  const reqForm = proxy.addFieldsRange(req, rangFields);
-  allocatedList(reqForm)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      selectedArr.value = [];
-      loading.value = false;
-    });
+  allocatedList(reqForm).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => {
+    selectedArr.value = [];
+    loading.value = false;
+  });
 }
 getList();
 
@@ -580,7 +578,15 @@ function downFail(url) {
   window.open(url);
 }
 </script>
+<style lang="scss">
+.opt-area {
+  position: relative;
 
+  .top-right-btn {
+    top: 0;
+  }
+}
+</style>
 <style lang="scss" scoped>
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;

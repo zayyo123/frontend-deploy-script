@@ -1,5 +1,81 @@
 <template>
   <div>
+    <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
+      :inline="true" label-width="82px">
+      <el-form-item label="案件ID" prop="caseId">
+        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="姓名" prop="clientName">
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="证件号码" prop="clientIdcard">
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="批次号" prop="batchNum">
+        <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
+          @visible-change="BatchList" style="width: 240px">
+          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="资产包名称" prop="packageNameList">
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+          multiple collapse-tags collapse-tags-tooltip @visible-change="getPackList" @change="changePackageName"
+          style="width: 240px">
+          <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="申请人" prop="registrar">
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="处理时间" prop="approveTime">
+        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="申请时间" prop="createTime">
+        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="委案日期" prop="entrustingCaseDate">
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="退案日期" prop="returnCaseDate">
+        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="审批状态" prop="examineState">
+        <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
+          style="width: 240px">
+          <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="委案批次号" prop="entrustingBatchNums">
+        <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 240px">
+          <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="机构名称" prop="outsourcingTeamId">
+        <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
+          </el-option-group>
+        </el-select>
+      </el-form-item>
+    </el-form>
+
+    <div class="text-center">
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+    </div>
+
     <div class="handle-div mt20 mb8">
       <div class="left" v-if="activeTab == 2">
         <el-button v-if="checkPermi(['assets:caseApprove:stagePass'])" type="success" plain
@@ -115,6 +191,8 @@
         </template>
       </el-table-column>
     </el-table>
+    <pagination :total="total" v-show="total > 0" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 案件不通过信息 -->
     <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="setUnpass"
@@ -150,11 +228,14 @@ import { getProceIndex } from "@/api/assets/caseApprove";
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
+import { getTeamTree } from "@/api/team/team";
+
+import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
+import { getExamineStates } from "@/api/assets/caseApprove/allocated";
+import { getPackName } from "@/api/assets/asset/asset";
 import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
 const router = useRouter()
 const props = defineProps({
-  total: { type: Number, default: 0, },
-  query: { type: Object, default: {}, },
   code: { type: [String, Number] },
 });
 const emit = defineEmits();
@@ -162,24 +243,47 @@ const { proxy } = getCurrentInstance();
 const allQuery = ref(false);
 const gridData = ref([]);
 const single = ref(true);
-const showSearch = inject("showSearch");
+
+const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
+const total = ref(0)
 const ids = ref([]);
 const selectedArr = ref([]);
-const statistics = ref({
-  caseNum: 0,
-});
+const statistics = ref({ caseNum: 0, });
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  caseId: undefined,
+  clientName: undefined,
+  clientIdcard: undefined,
+  batchNum: undefined,
+  registrar: undefined,
+  approveTime: [],
+  createTime: [],
+  entrustingCaseDate: [],
+  returnCaseDate: [],
+  examineState: undefined,
+  voucherAppUpload: undefined,
+  packageNameList: undefined,
+})
+const batchs = ref([]);
+const ExamineOptions = ref([]);
+const entrusteNumOption = ref([]);
+const teamOption = ref([]);
+const backList = ref([]);
+const packageNameList = ref([]);
 const activeTab = ref("2");
-
+const queryForm = ref({})
 const caseList = ref([]);
 const loading = ref(false);
 const open = ref(false);
 const form = ref({});
 const subloading = ref(false);
+const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 
 //列显示/隐藏
 const columns = ref([
@@ -206,28 +310,80 @@ const columns = ref([
 ]);
 
 //获取列表
+getList()
 function getList() {
-  const reqForm = JSON.parse(JSON.stringify(props.query));
-  if (reqForm.allQuery === undefined) {
-    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+  if(reqForm.examineState){
+    reqForm.examineState = String(reqForm.examineState)
   }
+  reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
+  if (reqForm.outsourcingTeamId) {
+    reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map(item => item.split(':')[1])
+    reqForm.outsourcingTeamId = String(reqForm.outsourcingTeamId)
+  }
+  reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
+  queryForm.value = reqForm
   stagingList(reqForm).then((res) => {
     caseList.value = res.rows;
-    emit("update:total", res.total);
+    total.value = res.total
   }).finally(() => {
     selectedArr.value = [];
     ids.value = [];
     loading.value = false;
   });
 }
+//搜索
+function handleQuery() {
+  queryParams.value.pageNum = 1;
+  getList();
+}
+
+//重置
+function resetQuery() {
+  queryParams.value = {
+    pageNum: 1,
+    pageSize: 10
+  }
+  handleQuery();
+}
+
+//获取审核状态下拉
+function ExamineStates(val) {
+  if (!val) return;
+  getExamineStates().then((res) => {
+    ExamineOptions.value = res.data;
+  })
+}
+// 获取委案批次号
+getEntrustingCaseBatchNumsFunc()
+function getEntrustingCaseBatchNumsFunc() {
+  getEntrustingCaseBatchNums().then((res) => {
+    entrusteNumOption.value = res.data;
+  })
+}
+// 获取机构
+getTeamTree().then((res) => {
+  teamOption.value = res.data;
+})
+//获取资产包
+function getPackList() {
+  getPackName().then((res) => {
+    backList.value = res.data;
+  });
+}
+//获取批次号
+function BatchList(val) {
+  if (!val) return;
+  getBatchNums().then((res) => {
+    batchs.value = res.data;
+  })
+}
 // 导出
 function handleDownload() {
-  let reqForm = JSON.parse(JSON.stringify(props.query));
-  if (reqForm.allQuery === undefined) {
-    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
-  }
+  let reqForm = JSON.parse(JSON.stringify(queryForm.value));
+  reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
   delete reqForm.pageNum
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
@@ -325,9 +481,10 @@ function handle(type, row) {
     if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
       req.ids = ids.value;
     } else {
-      req.queryParam = JSON.parse(JSON.stringify(props.query));
+      req.queryParam = JSON.parse(JSON.stringify(queryForm.value));
       req.queryParam.pageNum = undefined;
       req.queryParam.pageSize = undefined;
+      req.queryParam.allQuery = true;
     }
   }
   if (type) {
@@ -447,7 +604,7 @@ watch([selectedArr, checkedType], (newval) => {
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
     if (type === "搜索结果全选") {
-      statistics.value.caseNum = props.total;
+      statistics.value.caseNum = total.value;
     } else if (type === "本页选中" || ids.value?.length > 0) {
       statistics.value.caseNum = ids.value?.length;
     } else {

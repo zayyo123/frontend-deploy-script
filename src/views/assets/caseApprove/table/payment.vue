@@ -339,7 +339,8 @@ const queryParams = ref({
 const packageNameList = ref([]);
 const gridData = ref([]);
 const single = ref(true);
-const showSearch = inject("showSearch");
+
+const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },

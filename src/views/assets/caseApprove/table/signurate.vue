@@ -131,7 +131,8 @@ import {
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
-const showSearch = inject("showSearch");
+
+const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
