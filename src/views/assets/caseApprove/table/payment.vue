@@ -773,16 +773,33 @@ function submit() {
   subloading.value = true;
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
-      repaymentNotPass(form.value)
-        .then((res) => {
-          subloading.value = false;
-          proxy.$modal.msgSuccess("操作成功！");
-          getList()
-          cancel();
-        })
-        .catch(() => {
-          subloading.value = false;
-        });
+      const reqForm = JSON.parse(JSON.stringify(form.value))
+      const queryParam = reqForm.queryParam
+      if (queryParam) {
+        queryParam.entrustingBatchNums = queryParam.entrustingBatchNums ? String(queryParam.entrustingBatchNums) : ''
+        queryParam.outsourcingTeamId = queryParam.outsourcingTeamId ? String(queryParam.outsourcingTeamId.map(item => item.split(':')[1])) : ''
+        if (queryParam.examineState) {
+          queryParam.examineState = String(queryParam.examineState)
+        }
+        for (const key in queryParam) {
+          if (Object.prototype.hasOwnProperty.call(queryParam, key) && Array.isArray(queryParam[key])) {
+            if (queryParam[key].length>0) {
+              queryParam[key] = String(queryParam[key])
+            }else{
+              delete  queryParam[key]
+            }
+          }
+        }
+        delete queryParam.pageNum
+        delete queryParam.pageSize
+      }
+
+      repaymentNotPass(reqForm).then((res) => {
+        subloading.value = false;
+        proxy.$modal.msgSuccess("操作成功！");
+        getList()
+        cancel();
+      }).finally(() => subloading.value = false);
     } else {
       subloading.value = false;
     }
@@ -921,7 +938,7 @@ function openDrawer(row) {
         params: row,
       });
     }
-  }).finally(()=>loading.value = false);
+  }).finally(() => loading.value = false);
 }
 
 //表格选中

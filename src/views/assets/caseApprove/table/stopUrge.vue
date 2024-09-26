@@ -492,7 +492,6 @@ function resetIds() {
 
 //重置取消审核表单
 function reset() {
-  proxy.resetForm("formRef");
   form.value = {
     reason: undefined,
   };
@@ -522,7 +521,6 @@ function showPopover(row) {
 
 //取消审核不通过
 function cancel() {
-  if (subloading.value) return false;
   reset();
   loading.value = false
   open.value = false;
@@ -540,6 +538,7 @@ function notPass() {
   const reqForm = JSON.parse(JSON.stringify(form.value));
   stopUrgenotPass(reqForm).then(() => {
     proxy.$modal.msgSuccess("操作成功！");
+    open.value = false
     cancel();
     getList()
   }).finally(() => {

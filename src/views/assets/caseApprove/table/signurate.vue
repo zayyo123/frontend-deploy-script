@@ -318,13 +318,14 @@ function pass() {
 
 //不通过
 function unpass() {
+  const classifyNames = queryParams.value.classifyNames
   let req = {
     ids: ids.value,
     allQuery: allQuery.value,
     queryParam: {
       batchNum: queryParams.value.batchNum,
       templateName: queryParams.value.templateName,
-      classifyNames: queryParams.value.classifyNames,
+      classifyNames: classifyNames ? classifyNames.split(',') : [],
       examineState: queryParams.value.examineState
     }
   };
@@ -442,5 +443,8 @@ watch([selectedArr, checkedType], (newval) => {
 
 .query-reset-btn {
   margin-left: 40px;
+}
+:deep(.el-table__header-wrapper .el-checkbox) {
+  display: none;
 }
 </style>
