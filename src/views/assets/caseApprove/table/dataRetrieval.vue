@@ -568,6 +568,7 @@ function handle(type, row) {
         ? String(queryParams.value.examineState)
         : undefined;
       req.queryParam = proxy.addFieldsRange(req.queryParam, rangFields);
+      req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
       req.queryParam.cnameArr = queryParams.value?.cnameArr?.length > 0 ? queryParams.value.cnameArr?.split(",") : undefined
     }
   }
@@ -578,6 +579,7 @@ function handle(type, row) {
     Object.assign(passForm.value, req);
   } else {
     reset();
+
     Object.assign(form.value, req);
     open.value = true;
   }
