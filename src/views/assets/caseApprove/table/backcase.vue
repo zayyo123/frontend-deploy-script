@@ -325,6 +325,7 @@ function getList() {
   if (reqForm.allQuery === undefined) {
     reqForm.allQuery = checkedType.value[0] === "搜索结果全选";
   }
+  reqForm.packageNameList = packageNameList.value.length > 0 ? String(packageNameList.value) : ''
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   queryForm.value = reqForm
   loading.value = true;
@@ -350,6 +351,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
+  packageNameList.value=[]
   handleQuery();
 }
 

@@ -365,6 +365,7 @@ function getList() {
     reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map(item => item.split(':')[1])
     reqForm.outsourcingTeamId = String(reqForm.outsourcingTeamId)
   }
+  reqForm.packageNameList = packageNameList.value.length > 0 ? String(packageNameList.value) : ''
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   queryForm.value = reqForm
   loading.value = true;
@@ -390,6 +391,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
+  packageNameList.value=[]
   handleQuery();
 }
 

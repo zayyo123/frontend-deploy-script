@@ -295,6 +295,36 @@ const columns = ref([
   { key: 16, label: `证件类型`, visible: true },
   { key: 17, label: `资产包名称`, visible: true },
 ]);
+//获取列表
+getList()
+function getList() {
+  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+  if (reqForm.allQuery === undefined) {
+    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
+  }
+  if (reqForm.examineState) {
+    reqForm.examineState = String(reqForm.examineState)
+  }
+  reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
+  if (reqForm.outsourcingTeamId) {
+    reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map(item => item.split(':')[1])
+    reqForm.outsourcingTeamId = String(reqForm.outsourcingTeamId)
+  }
+  reqForm.packageNameList = packageNameList.value.length > 0 ? String(packageNameList.value) : ''
+  reqForm.approveState =
+    activeTab.value == "全部" ? undefined : activeTab.value;
+  queryForm.value = reqForm
+  loading.value = true;
+  stopUrgeList(reqForm).then((res) => {
+    caseList.value = res.rows;
+    emit("update:total", res.total);
+    loading.value = false;
+  }).finally(() => {
+    selectedArr.value = [];
+    ids.value = [];
+    loading.value = false;
+  });
+}
 
 //全选类型
 function checkedTypeChange(val) {
@@ -329,6 +359,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
+  packageNameList.value=[]
   handleQuery();
 }
 
@@ -356,36 +387,6 @@ function handleSelectionChange(selection) {
 //表格行能否选择
 function checkSelectable() {
   return !allQuery.value;
-}
-
-//获取列表
-getList()
-function getList() {
-  const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-  if (reqForm.allQuery === undefined) {
-    reqForm.allQuery = checkedType.value[0] === "搜索结果全选"
-  }
-  if(reqForm.examineState){
-    reqForm.examineState = String(reqForm.examineState)
-  }
-  reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
-  if (reqForm.outsourcingTeamId) {
-    reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map(item => item.split(':')[1])
-    reqForm.outsourcingTeamId = String(reqForm.outsourcingTeamId)
-  }
-  reqForm.approveState =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  queryForm.value = reqForm
-  loading.value = true;
-  stopUrgeList(reqForm).then((res) => {
-    caseList.value = res.rows;
-    emit("update:total", res.total);
-    loading.value = false;
-  }).finally(() => {
-    selectedArr.value = [];
-    ids.value = [];
-    loading.value = false;
-  });
 }
 
 //获取审核状态下拉
