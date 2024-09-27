@@ -9,7 +9,7 @@
       <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
       <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
       <el-radio-button label="8" name="8" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
-      <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']">签章审批</el-radio-button>
+      <!-- <el-radio-button label="9" name="9" v-hasPermi="['assets:caseApprove:signurate']">签章审批</el-radio-button> -->
     </el-radio-group>
 
     <!-- 回款审批 -->
@@ -69,7 +69,8 @@ function checkPower() {
   } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
     radioType.value = "7";
   } else if (checkPermi(["assets:caseApprove:signurate"])) {
-    radioType.value = "9";
+    // radioType.value = "9";
+    radioType.value = undefined;
   } else {
     radioType.value = undefined;
   }
