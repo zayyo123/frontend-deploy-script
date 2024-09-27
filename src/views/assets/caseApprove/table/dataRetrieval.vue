@@ -568,7 +568,7 @@ function handle(type, row) {
         ? String(queryParams.value.examineState)
         : undefined;
       req.queryParam = proxy.addFieldsRange(req.queryParam, rangFields);
-      req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
+      req.queryParam.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
       req.queryParam.cnameArr = queryParams.value?.cnameArr?.length > 0 ? queryParams.value.cnameArr?.split(",") : undefined
     }
   }
