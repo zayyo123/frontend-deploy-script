@@ -91,6 +91,7 @@
 </template>
 
 <script setup name="PreservativeMeasures">
+import { checkPermi } from "@/utils/permission";
 import { getFreezeCaseList, getFreezeCaseCount } from "@/api/apealInsurance/save.js";
 import { getCaseSmallStageCount } from "@/api/apealInsurance/common";
 import { getPackName } from "@/api/assets/asset/asset";
