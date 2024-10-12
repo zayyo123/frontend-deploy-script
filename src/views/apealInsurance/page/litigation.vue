@@ -115,6 +115,7 @@
 </template>
 
 <script setup name="Litigation">
+import { checkPermi } from "@/utils/permission";
 import {
   getExecuteCaseList,
   getExecuteCaseCount,

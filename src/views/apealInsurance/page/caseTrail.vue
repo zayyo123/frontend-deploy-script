@@ -105,6 +105,7 @@
 </template>
 
 <script setup name="CaseTrial">
+import { checkPermi } from "@/utils/permission";
 import { getLawInfoList, getLawInfoCount } from "@/api/apealInsurance/caseTrail.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数

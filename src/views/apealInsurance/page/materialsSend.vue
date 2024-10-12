@@ -107,6 +107,7 @@
 </template>
 
 <script setup name="MaterialStatistics">
+import { checkPermi } from "@/utils/permission";
 import logisticsVue from "../dialog/logisicsInfo.vue";
 import { getMaterialList, getMaterialMoney } from "@/api/apealInsurance/materialsSend.js";
 import { exportMaterialData } from "@/api/apealInsurance/downFile.js";

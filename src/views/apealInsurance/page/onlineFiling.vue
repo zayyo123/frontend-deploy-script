@@ -111,6 +111,7 @@
 </template>
 
 <script setup name="OnlineFiling">
+import { checkPermi } from "@/utils/permission";
 import {
   getFilingCaseList,
   getFilingCaseCount,

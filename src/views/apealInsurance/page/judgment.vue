@@ -101,6 +101,7 @@
 </template>
 
 <script setup name="Judgment">
+import { checkPermi } from "@/utils/permission";
 import { getJudgeList, getJudgeCount } from "@/api/apealInsurance/judgment.js";
 import { getPackName } from "@/api/assets/asset/asset";
 //全局参数
