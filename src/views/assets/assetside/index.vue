@@ -266,7 +266,7 @@
     <el-dialog :title="title" v-model="open" width="600px" append-to-body >
       <el-form :model="form" :rules="rules" ref="asstesRef" label-position="right" label-width="150px">
         <el-form-item label="转让方名称" prop="name">
-          <el-select v-model="form.name" filterable :reserve-keyword="false" @focus="searchName()" placeholder="请输入转让方名称">
+          <el-select v-model="form.name" filterable style="width: 240px" :reserve-keyword="false" @focus="searchName()" placeholder="请输入转让方名称">
             <el-option
               v-for="item in options"
               :key="item.code"

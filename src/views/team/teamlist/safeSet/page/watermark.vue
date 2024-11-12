@@ -2,75 +2,39 @@
   <div>
     <div class="title mb20">
       <span>开启后，在系统页面显示水印。</span>
-      <el-switch
-        class="myswitch ml20"
-        v-model="state.settingStatus"
-        active-color="#2ECC71"
-        :active-value="1"
-        :inactive-value="0"
-        active-text="开"
-        inactive-text="关"
-        @change="change"
-      ></el-switch>
+      <el-switch class="myswitch ml20" v-model="state.settingStatus" active-color="#2ECC71" :active-value="1"
+        :inactive-value="0" active-text="开" inactive-text="关" @change="change"></el-switch>
     </div>
     <div v-if="state.settingStatus">
       <div class="mb20" style="color: #888888">水印样式</div>
       <div style="width: 600px">
         <el-form :inline="true" :model="form" :rules="rules" ref="formRef">
           <el-form-item prop="watermarkOne">
-            <el-select
-              v-model="form.watermarkOne"
-              :disabled="state.settingStatus === 0"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in selectList1"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              ></el-option>
+            <el-select style="width: 240px" v-model="form.watermarkOne" :disabled="state.settingStatus === 0"
+              placeholder="请选择">
+              <el-option v-for="item in selectList1" :key="item.value" :label="item.label"
+                :value="item.value"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item prop="watermarkTwo">
-            <el-select
-              v-model="form.watermarkTwo"
-              :disabled="state.settingStatus === 0"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in selectList2"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              ></el-option>
+            <el-select style="width: 240px" v-model="form.watermarkTwo" :disabled="state.settingStatus === 0"
+              placeholder="请选择">
+              <el-option v-for="item in selectList2" :key="item.value" :label="item.label"
+                :value="item.value"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item prop="watermarkThree">
-            <el-select
-              v-model="form.watermarkThree"
-              :disabled="state.settingStatus === 0"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in selectList3"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              ></el-option>
+            <el-select style="width: 240px" v-model="form.watermarkThree" :disabled="state.settingStatus === 0"
+              placeholder="请选择">
+              <el-option v-for="item in selectList3" :key="item.value" :label="item.label"
+                :value="item.value"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item prop="watermarkFour">
-            <el-select
-              v-model="form.watermarkFour"
-              :disabled="state.settingStatus === 0"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in selectList4"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              ></el-option>
+            <el-select style="width: 240px" v-model="form.watermarkFour" :disabled="state.settingStatus === 0"
+              placeholder="请选择">
+              <el-option v-for="item in selectList4" :key="item.value" :label="item.label"
+                :value="item.value"></el-option>
             </el-select>
           </el-form-item>
         </el-form>
@@ -78,13 +42,8 @@
           默认样式：{{ examples }}
         </div>
         <div>
-          <el-button
-            type="primary"
-            :loading="loading"
-            :disabled="state.settingStatus === 0"
-            @click="save"
-            >保存</el-button
-          >
+          <el-button type="primary" :loading="loading" :disabled="state.settingStatus === 0"
+            @click="save">保存</el-button>
         </div>
       </div>
     </div>
@@ -157,7 +116,7 @@ const form = computed(() => {
 //开关修改
 function change() {
   changeSafeStatus(state.value)
-    .then(() => {})
+    .then(() => { })
     .catch(() => {
       getTeamSafe();
     });
@@ -196,9 +155,8 @@ const examples = computed(() => {
   let res2 = exList[form.value.watermarkTwo];
   let res3 = exList[form.value.watermarkThree];
   let res4 = exList[form.value.watermarkFour];
-  return `${res1 || ""}${!res2 || res2 == "" ? "" : "-"}${res2 || ""}${
-    !res3 || res3 == "" ? "" : "-"
-  }${res3 || ""}${!res4 || res4 == "" ? "" : "-"}${res4 || ""}`;
+  return `${res1 || ""}${!res2 || res2 == "" ? "" : "-"}${res2 || ""}${!res3 || res3 == "" ? "" : "-"
+    }${res3 || ""}${!res4 || res4 == "" ? "" : "-"}${res4 || ""}`;
 });
 
 //保存

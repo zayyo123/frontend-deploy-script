@@ -1,49 +1,27 @@
 <template>
   <el-table v-loading="loading" :data="handoutList">
-    <el-table-column
-      label="序号"
-      type="index"
-      align="center"
-      width="50px"
-      :index="tableIndex"
-    ></el-table-column>
-    <el-table-column
-      label="策略名称"
-      prop="strategyName"
-      align="center"
-    ></el-table-column>
+    <el-table-column label="序号" type="index" align="center" width="50px" :index="tableIndex"></el-table-column>
+    <el-table-column label="策略名称" prop="strategyName" align="center"></el-table-column>
     <el-table-column label="更新时间" prop="updateTime" align="center"></el-table-column>
     <el-table-column label="状态" prop="state" align="center">
-        <template #default="{row}">
-        <el-switch
-          class="myswitch"
-          v-model="row.state"
-          active-color="#2ECC71"
-          active-value="0"
-          inactive-value="1"
-          active-text="开"
-          inactive-text="关"
-          @change="handleState(row)"
-          v-if="checkPermi(['tactics:handOutCase:status'])"
-        ></el-switch>
-        <span v-else>{{row.state == 0?'开启':'关闭'}}</span>
+      <template #default="{ row }">
+        <el-switch class="myswitch" v-model="row.state" active-color="#2ECC71" active-value="0" inactive-value="1"
+          active-text="开" inactive-text="关" @change="handleState(row)"
+          v-if="checkPermi(['tactics:handOutCase:status'])"></el-switch>
+        <span v-else>{{ row.state == 0 ? '开启' : '关闭' }}</span>
       </template>
     </el-table-column>
     <el-table-column label="操作">
-        <template #default="{row}">
-        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:edit']" @click="editTactic(row.id)">修改</el-button>
-        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']" @click="removeTactic(row)">删除</el-button>
+      <template #default="{ row }">
+        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:edit']"
+          @click="editTactic(row.id)">修改</el-button>
+        <el-button type="primary" link v-hasPermi="['tactics:handOutCase:delete']"
+          @click="removeTactic(row)">删除</el-button>
       </template>
     </el-table-column>
   </el-table>
   <!-- 添加或修改策略 -->
-  <el-dialog
-    :title="title"
-    v-model="open"
-    width="1000px"
-    append-to-body
-    :before-close="cancel"
-  >
+  <el-dialog :title="title" v-model="open" width="1000px" append-to-body :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef">
       <el-row :gutter="20">
         <el-col :span="12">
@@ -53,15 +31,8 @@
         </el-col>
         <el-col :span="12">
           <el-form-item label="状态" prop="state">
-            <el-switch
-              class="myswitch"
-              v-model="form.state"
-              active-color="#2ECC71"
-              active-value="0"
-              inactive-value="1"
-              active-text="开"
-              inactive-text="关"
-            ></el-switch>
+            <el-switch class="myswitch" v-model="form.state" active-color="#2ECC71" active-value="0" inactive-value="1"
+              active-text="开" inactive-text="关"></el-switch>
           </el-form-item>
         </el-col>
         <el-col :span="24">
@@ -75,21 +46,12 @@
         </el-col>
         <el-col :span="24">
           <el-table :data="form.dataRulesList" border style="width: 100%">
-            <el-table-column
-              type="index"
-              label="序号"
-              align="center"
-              width="60px"
-            ></el-table-column>
+            <el-table-column type="index" label="序号" align="center" width="60px"></el-table-column>
             <el-table-column label="链接关系" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.linkage`">
-                  <el-select
-                    v-model="row.linkage"
-                    clearable
-                    :disabled="$index === 0"
-                    placeholder="请选择"
-                  >
+                  <el-select style="width: 120px" v-model="row.linkage" clearable :disabled="$index === 0"
+                    placeholder="请选择">
                     <el-option v-if="$index === 0" label="空置" value="空置" />
                     <el-option label="并且" value="并且" />
                     <el-option label="或者" value="或者" />
@@ -100,7 +62,7 @@
             <el-table-column label="左括号" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.leftBrackets`">
-                  <el-select v-model="row.leftBrackets" clearable placeholder="请选择">
+                  <el-select v-model="row.leftBrackets" style="width: 120px" clearable placeholder="请选择">
                     <el-option label="空置" value="空置" />
                     <el-option label="(" value="(" />
                     <el-option label="((" value="((" />
@@ -111,14 +73,9 @@
             <el-table-column label="字段" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.field`">
-                  <el-select v-model="row.field" clearable placeholder="请选择">
-                    <el-option
-                      v-for="item in fileds"
-                      @click="operatorChange(item, $index)"
-                      :key="item.field"
-                      :label="item.info"
-                      :value="item.info"
-                    />
+                  <el-select v-model="row.field" style="width: 120px" clearable placeholder="请选择">
+                    <el-option v-for="item in fileds" @click="operatorChange(item, $index)" :key="item.field"
+                      :label="item.info" :value="item.info" />
                   </el-select>
                 </el-form-item>
               </template>
@@ -126,27 +83,11 @@
             <el-table-column label="操作符" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.operator`">
-                  <el-select v-model="row.operator" clearable placeholder="请选择">
-                    <el-option
-                      v-show="!row.operatorType || row.operatorType == 0"
-                      label="大于"
-                      value="大于"
-                    />
-                    <el-option
-                      v-show="!row.operatorType || row.operatorType == 0"
-                      label="大于等于"
-                      value="大于等于"
-                    />
-                    <el-option
-                      v-show="!row.operatorType || row.operatorType == 0"
-                      label="小于等于"
-                      value="小于等于"
-                    />
-                    <el-option
-                      v-show="!row.operatorType || row.operatorType == 0"
-                      label="小于"
-                      value="小于"
-                    />
+                  <el-select v-model="row.operator" style="width: 120px" clearable placeholder="请选择">
+                    <el-option v-show="!row.operatorType || row.operatorType == 0" label="大于" value="大于" />
+                    <el-option v-show="!row.operatorType || row.operatorType == 0" label="大于等于" value="大于等于" />
+                    <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于等于" value="小于等于" />
+                    <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于" value="小于" />
                     <el-option label="等于" value="等于" />
                   </el-select>
                 </el-form-item>
@@ -155,23 +96,9 @@
             <el-table-column label="期望值" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.expectedValue`">
-                  <el-input
-                    v-if="row.operatorType != 2"
-                    v-model="row.expectedValue"
-                    placeholder="请输入期望值"
-                  ></el-input>
-                  <el-select
-                    v-else
-                    v-model="row.expectedValue"
-                    clearable
-                    placeholder="请选择"
-                  >
-                    <el-option
-                      v-for="item in provinces"
-                      :key="item.proID"
-                      :label="item.name"
-                      :value="item.name"
-                    />
+                  <el-input v-if="row.operatorType != 2" v-model="row.expectedValue" placeholder="请输入期望值"></el-input>
+                  <el-select v-else v-model="row.expectedValue" style="width: 120px" clearable placeholder="请选择">
+                    <el-option v-for="item in provinces" :key="item.proID" :label="item.name" :value="item.name" />
                   </el-select>
                 </el-form-item>
               </template>
@@ -179,7 +106,7 @@
             <el-table-column label="右括号" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.rightBrackets`">
-                  <el-select v-model="row.rightBrackets" clearable placeholder="请选择">
+                  <el-select v-model="row.rightBrackets" style="width: 120px" clearable placeholder="请选择">
                     <el-option label="空置" value="空置" />
                     <el-option label=")" value=")" />
                     <el-option label="))" value="))" />
@@ -193,10 +120,8 @@
                   isPreview ? "关闭预览" : "打开预览"
                 }}</span>
               </template>
-                <template #default="{row,$index}">
-                <el-button type="primary" link @click="removeRuels($index, row)"
-                  >删除</el-button
-                >
+              <template #default="{ row, $index }">
+                <el-button type="primary" link @click="removeRuels($index, row)">删除</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -205,9 +130,7 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="subloading" @click="submitForm"
-          >确 定</el-button
-        >
+        <el-button type="primary" :loading="subloading" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -331,7 +254,7 @@ function removeTactic(row) {
       $getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 
 //删除规则
@@ -353,9 +276,9 @@ async function opendialog(tit) {
   await getFields().then((res) => {
     fileds.value = res.data;
   });
-  form.value.dataRulesList.forEach((item,index) =>{
+  form.value.dataRulesList.forEach((item, index) => {
     fileds.value.forEach((v) => {
-      if(item.field == v.info){
+      if (item.field == v.info) {
         item.operatorType = v.type
         if (v.type == 2) {
           provinces.value = v.arr;
@@ -489,6 +412,7 @@ defineExpose({
   justify-content: space-between;
   align-items: center;
 }
+
 .my-btn {
   color: var(--el-color-primary);
   cursor: pointer;

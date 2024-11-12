@@ -105,7 +105,7 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="还款渠道" prop="repaymentMode">
-          <el-select v-model="checkalter.form.repaymentMode" @change="repaymentModeChoose" placeholder="请选择">
+          <el-select v-model="checkalter.form.repaymentMode" style="width: 240px" @change="repaymentModeChoose" placeholder="请选择">
             <el-option v-for="item in repayOptions" :key="item.code" :label="item.info" :value="item.info"></el-option>
           </el-select>
         </el-form-item>

@@ -1,32 +1,17 @@
 <template>
-  <el-dialog
-    :title="title"
-    v-model="open"
-    width="700px"
-    :before-close="cancel"
-    append-to-body
-  >
+  <el-dialog :title="title" v-model="open" width="700px" :before-close="cancel" append-to-body>
     <el-form :model="form" class="mt10" label-width="120px" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label="选择字段" prop="fieldName">
-        <el-select v-model="form.fieldName" placeholder="请选择" clearable>
-          <el-option
-            v-for="item in optionalFieldList"
-            :key="item.code"
-            :label="item.info"
-            :value="item.info"
-          ></el-option>
+        <el-select v-model="form.fieldName" placeholder="请选择" style="width: 260px" clearable>
+          <el-option v-for="item in optionalFieldList" :key="item.code" :label="item.info"
+            :value="item.info"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="排序" prop="sortNum">
-        <el-input v-model="form.sortNum" placeholder="请输入排序" />
+        <el-input v-model="form.sortNum" style="width: 260px" placeholder="请输入排序" />
       </el-form-item>
       <el-form-item class="mar0" label="备注" prop="remark">
-        <el-input
-          v-model.trim="form.remark"
-          :rows="4"
-          type="textarea"
-          placeholder="请选择备注"
-        />
+        <el-input v-model.trim="form.remark" style="width: 260px" :rows="4" type="textarea" placeholder="请选择备注" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-radio-group v-model="form.status">

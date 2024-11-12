@@ -47,19 +47,19 @@
       <el-table-column label="权限字符" prop="roleKey" show-overflow-tooltip width="150" />
       <el-table-column label="显示顺序" prop="roleSort" width="100" />
       <el-table-column label="状态" align="center" width="100">
-        <template #default="{row}">
-          <el-switch v-model="row.status" active-value="0" inactive-value="1"
-            v-if="checkPermi(['system:role:status'])" @change="handleStatusChange(row)"></el-switch>
+        <template #default="{ row }">
+          <el-switch v-model="row.status" active-value="0" inactive-value="1" v-if="checkPermi(['system:role:status'])"
+            @change="handleStatusChange(row)"></el-switch>
           <span v-else>{{ row.status == 0 ? "开启" : "关闭" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime">
-        <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-        <template #default="{row}">
+        <template #default="{ row }">
           <el-tooltip content="修改" placement="top">
             <el-button v-if="row.roleId !== 1" type="primary" link icon="Edit" @click="edit(row)"
               v-hasPermi="['system:role:edit']"></el-button>
@@ -131,13 +131,13 @@
     <el-dialog :title="title" v-model="openDataScope" width="500px" append-to-body>
       <el-form :model="form" label-width="80px">
         <el-form-item label="角色名称">
-          <el-input v-model="form.roleName" :disabled="true" />
+          <el-input v-model="form.roleName" style="width: 260px" :disabled="true" />
         </el-form-item>
         <el-form-item label="权限字符">
-          <el-input v-model="form.roleKey" :disabled="true" />
+          <el-input v-model="form.roleKey" style="width: 260px" :disabled="true" />
         </el-form-item>
         <el-form-item label="权限范围">
-          <el-select v-model="form.dataScope" @change="dataScopeSelectChange">
+          <el-select v-model="form.dataScope" style="width: 260px" @change="dataScopeSelectChange">
             <el-option v-for="item in dataScopeOptions" :key="item.value" :label="item.label"
               :value="item.value"></el-option>
           </el-select>

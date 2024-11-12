@@ -54,14 +54,15 @@
       <el-form-item label="机构类别">
         <el-row style="width: 240px">
           <el-col :span="11">
-            <el-select v-model="queryParams.teamLevelType" placeholder="请选择" clearable @change="changeCategory">
+            <el-select v-model="queryParams.teamLevelType" style="width: 240px" placeholder="请选择" clearable
+              @change="changeCategory">
               <el-option v-for="(item, index) in categoryOptions" :key="index" :label="item.teamType"
                 :value="item.teamType"></el-option>
             </el-select>
           </el-col>
           <el-col :span="2"></el-col>
           <el-col :span="11">
-            <el-select v-model="queryParams.category" placeholder="请选择" clearable>
+            <el-select v-model="queryParams.category" style="width: 240px" placeholder="请选择" clearable>
               <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item"></el-option>
             </el-select>
           </el-col>

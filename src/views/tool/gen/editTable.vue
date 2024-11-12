@@ -6,27 +6,17 @@
       </el-tab-pane>
       <el-tab-pane label="字段信息" name="columnInfo">
         <el-table ref="dragTable" :data="columns" row-key="columnId" :max-height="tableHeight">
-          <el-table-column label="序号" type="index" min-width="5%"/>
-          <el-table-column
-            label="字段列名"
-            prop="columnName"
-            min-width="10%"
-            show-overflow-tooltip
-          />
+          <el-table-column label="序号" type="index" min-width="5%" />
+          <el-table-column label="字段列名" prop="columnName" min-width="10%" show-overflow-tooltip />
           <el-table-column label="字段描述" min-width="10%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-input v-model="row.columnComment"></el-input>
             </template>
           </el-table-column>
-          <el-table-column
-            label="物理类型"
-            prop="columnType"
-            min-width="10%"
-            show-overflow-tooltip
-          />
+          <el-table-column label="物理类型" prop="columnType" min-width="10%" show-overflow-tooltip />
           <el-table-column label="Java类型" min-width="11%">
-            <template #default="{row}">
-              <el-select v-model="row.javaType">
+            <template #default="{ row }">
+              <el-select v-model="row.javaType" style="width: 240px">
                 <el-option label="Long" value="Long" />
                 <el-option label="String" value="String" />
                 <el-option label="Integer" value="Integer" />
@@ -37,33 +27,33 @@
             </template>
           </el-table-column>
           <el-table-column label="java属性" min-width="10%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-input v-model="row.javaField"></el-input>
             </template>
           </el-table-column>
 
           <el-table-column label="插入" min-width="5%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-checkbox true-label="1" v-model="row.isInsert"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column label="编辑" min-width="5%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-checkbox true-label="1" v-model="row.isEdit"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column label="列表" min-width="5%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-checkbox true-label="1" v-model="row.isList"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column label="查询" min-width="5%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-checkbox true-label="1" v-model="row.isQuery"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column label="查询方式" min-width="10%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-select v-model="row.queryType">
                 <el-option label="=" value="EQ" />
                 <el-option label="!=" value="NE" />
@@ -77,12 +67,12 @@
             </template>
           </el-table-column>
           <el-table-column label="必填" min-width="5%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-checkbox true-label="1" v-model="row.isRequired"></el-checkbox>
             </template>
           </el-table-column>
           <el-table-column label="显示类型" min-width="12%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-select v-model="row.htmlType">
                 <el-option label="文本框" value="input" />
                 <el-option label="文本域" value="textarea" />
@@ -97,16 +87,13 @@
             </template>
           </el-table-column>
           <el-table-column label="字典类型" min-width="12%">
-              <template #default="{row}">
+            <template #default="{ row }">
               <el-select v-model="row.dictType" clearable filterable :reserve-keyword="false" placeholder="请选择">
-                <el-option
-                  v-for="dict in dictOptions"
-                  :key="dict.dictType"
-                  :label="dict.dictName"
+                <el-option v-for="dict in dictOptions" :key="dict.dictType" :label="dict.dictName"
                   :value="dict.dictType">
                   <span style="float: left">{{ dict.dictName }}</span>
                   <span style="float: right; color: #8492a6; font-size: 13px">{{ dict.dictType }}</span>
-              </el-option>
+                </el-option>
               </el-select>
             </template>
           </el-table-column>

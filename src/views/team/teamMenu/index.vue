@@ -1,11 +1,11 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch">
-      <el-form-item label="菜单名称" prop="menuName">
+      <el-form-item label="菜单名称" prop="menuName" style="width: 240px">
         <el-input v-model="queryParams.menuName" placeholder="请输入菜单名称" clearable @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="菜单状态" clearable>
+        <el-select v-model="queryParams.status" style="width: 240px" placeholder="菜单状态" clearable>
           <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
@@ -67,7 +67,7 @@
         <el-row>
           <el-col :span="24">
             <el-form-item label="上级菜单">
-              <tree-select v-model:value="form.parentCode" :options="menuOptions"
+              <tree-select v-model:value="form.parentCode" :options="menuOptions" style="width: 220px"
                 :objMap="{ value: 'menuCode', label: 'menuName', children: 'children' }" placeholder="选择上级菜单" />
             </el-form-item>
           </el-col>

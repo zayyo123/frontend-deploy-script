@@ -65,11 +65,9 @@
           <el-table-column label="审批角色">
             <template #default="{ row, $index }">
               <el-form-item :prop="`procedures.${$index}.roleId`" :rules="rules.roleId">
-                <el-select v-model="row.roleId" class="tupot-select" @change="roleChange(row.roleId, $index, true)"
-                  :disabled="$index === 0 &&
-                    row.approveCode != undefined &&
-                    !unpassCollect.includes(row.approveCode)
-                    ">
+                <el-select v-model="row.roleId" class="tupot-select" style="width: 140px"
+                  @change="roleChange(row.roleId, $index, true)"
+                  :disabled="$index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode)">
                   <template v-for="item in verifyroles" :key="item.code">
                     <el-option v-show="item.code != -1" :label="item.info" :value="item.code"></el-option>
                   </template>
@@ -82,7 +80,8 @@
               <el-form-item :prop="`procedures.${$index}.selectedUserList`" :rules="rules.selectedUserList">
                 <!-- userId 需要使用 数组的形式将值存起来 -->
                 <el-select multiple collapse-tags collapse-tags-tooltip v-model="row.selectedUserList"
-                  class="tupot-select" @visible-change="(val) => openapproval(val, row.roleId, $index, val)"
+                  style="width: 140px" class="tupot-select"
+                  @visible-change="(val) => openapproval(val, row.roleId, $index, val)"
                   @change="approvalChange(row.selectedUserList, $index)" :disabled="!row.roleId ||
                     ($index === 0 &&
                       row.approveCode != undefined &&

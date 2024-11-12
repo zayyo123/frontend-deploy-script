@@ -2,13 +2,13 @@
     <div>
         <el-form inline :model="queryParams" ref="queryRef">
             <el-form-item label="签章名称" prop="">
-                <el-input v-model="queryParams.signatureName" placeholder="请输入签章名称" />
+                <el-input v-model="queryParams.signatureName" style="width: 240px" placeholder="请输入签章名称" />
             </el-form-item>
             <el-form-item label="签章ID" prop="">
-                <el-input v-model="queryParams.signatureId" placeholder="请输入签章ID" />
+                <el-input v-model="queryParams.signatureId" style="width: 240px" placeholder="请输入签章ID" />
             </el-form-item>
             <el-form-item label="状态" prop="">
-                <el-select v-model="queryParams.stutas" placeholder="请选择状态">
+                <el-select v-model="queryParams.stutas" style="width: 240px" placeholder="请选择状态">
                     <el-option v-for="item in stutasOption" :key="item.value" :label="item.label" :value="item.value" />
                 </el-select>
             </el-form-item>
@@ -83,5 +83,3 @@ function handleDownload() {
 }
 
 </script>
-
-

@@ -2,62 +2,30 @@
   <div>
     <div class="title mb20">
       <span>开启后，在全局页面显示水印。</span>
-      <el-switch
-        class="myswitch ml20"
-        v-model="watermarkSwitch"
-        active-color="#2ECC71"
-        :active-value="0"
-        :inactive-value="1"
-        active-text="开"
-        inactive-text="关"
-        @change="waterMarkcChange"
-        v-if="checkPermi(['system:watermark:allStatus'])"
-      ></el-switch>
+      <el-switch class="myswitch ml20" v-model="watermarkSwitch" active-color="#2ECC71" :active-value="0"
+        :inactive-value="1" active-text="开" inactive-text="关" @change="waterMarkcChange"
+        v-if="checkPermi(['system:watermark:allStatus'])"></el-switch>
     </div>
     <div>
       <div class="mb20" style="color: #888888">水印样式</div>
       <div style="width: 600px">
         <el-form :inline="true" :model="form" :rules="rules" ref="formRef">
           <el-form-item prop="watermarkClass1">
-            <el-select
-              v-model="form.watermarkClass1"
-              :disabled="watermarkSwitch === 1"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in dropOptinos"
-                :key="item"
-                :label="item"
-                :value="item"
-              ></el-option>
+            <el-select style="width: 260px" v-model="form.watermarkClass1" :disabled="watermarkSwitch === 1"
+              placeholder="请选择">
+              <el-option v-for="item in dropOptinos" :key="item" :label="item" :value="item"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item prop="watermarkClass2">
-            <el-select
-              v-model="form.watermarkClass2"
-              :disabled="watermarkSwitch === 1"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in dropOptinos2"
-                :key="item"
-                :label="item"
-                :value="item"
-              ></el-option>
+            <el-select v-model="form.watermarkClass2" style="width: 260px" :disabled="watermarkSwitch === 1"
+              placeholder="请选择">
+              <el-option v-for="item in dropOptinos2" :key="item" :label="item" :value="item"></el-option>
             </el-select>
           </el-form-item>
           <el-form-item prop="watermarkClass3">
-            <el-select
-              v-model="form.watermarkClass3"
-              :disabled="watermarkSwitch === 1"
-              placeholder="请选择"
-            >
-              <el-option
-                v-for="item in dropOptinos3"
-                :key="item"
-                :label="item"
-                :value="item"
-              ></el-option>
+            <el-select v-model="form.watermarkClass3" style="width: 260px" :disabled="watermarkSwitch === 1"
+              placeholder="请选择">
+              <el-option v-for="item in dropOptinos3" :key="item" :label="item" :value="item"></el-option>
             </el-select>
           </el-form-item>
         </el-form>
@@ -65,14 +33,8 @@
           默认样式：{{ examples }}
         </div>
         <div>
-          <el-button
-            type="primary"
-            :loading="loading"
-            :disabled="watermarkSwitch === 1"
-            @click="save"
-            v-hasPermi="['system:watermark:save']"
-            >保存</el-button
-          >
+          <el-button type="primary" :loading="loading" :disabled="watermarkSwitch === 1" @click="save"
+            v-hasPermi="['system:watermark:save']">保存</el-button>
         </div>
       </div>
     </div>
@@ -170,7 +132,7 @@ getWatermarkInfo();
 //水印设置开关
 function waterMarkcChange() {
   updateWatermark({ watermarkSwitch: watermarkSwitch.value })
-    .then(() => {})
+    .then(() => { })
     .catch(() => {
       getWatermarkInfo();
     });

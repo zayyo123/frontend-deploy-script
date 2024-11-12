@@ -2,13 +2,15 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="岗位编码" prop="postCode">
-        <el-input v-model="queryParams.postCode" placeholder="请输入岗位编码" clearable @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.postCode" style="width: 260px" placeholder="请输入岗位编码" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="岗位名称" prop="postName">
-        <el-input v-model="queryParams.postName" placeholder="请输入岗位名称" clearable @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.postName" style="width: 260px" placeholder="请输入岗位名称" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="岗位状态" clearable>
+        <el-select v-model="queryParams.status" style="width: 260px" placeholder="岗位状态" clearable>
           <el-option v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
@@ -41,19 +43,18 @@
       <el-table-column label="岗位名称" align="center" prop="postName" />
       <el-table-column label="岗位排序" align="center" prop="postSort" />
       <el-table-column label="状态" align="center" prop="status">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_normal_disable" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建时间" align="center" prop="createTime" width="180">
-         <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.createTime) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-         <template #default="{row}">
-          <el-button type="primary" link icon="Edit" @click="edit(row)"
-            v-hasPermi="['system:post:edit']">修改</el-button>
+        <template #default="{ row }">
+          <el-button type="primary" link icon="Edit" @click="edit(row)" v-hasPermi="['system:post:edit']">修改</el-button>
           <el-button type="primary" link icon="Delete" @click="remove(row)"
             v-hasPermi="['system:post:remove']">删除</el-button>
         </template>

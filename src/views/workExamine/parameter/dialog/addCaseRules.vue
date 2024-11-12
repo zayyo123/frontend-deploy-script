@@ -1,52 +1,20 @@
 <template>
-  <el-dialog
-    :title="exType == 0 ? '新建分案规则' : '修改分案规则'"
-    v-model="open"
-    width="1000px"
-    :before-close="cancel"
-    append-to-body
-    :close-on-click-modal="false"
-  >
+  <el-dialog :title="exType == 0 ? '新建分案规则' : '修改分案规则'" v-model="open" width="1000px" :before-close="cancel"
+    append-to-body :close-on-click-modal="false">
     <el-form :model="form" class="mt10" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label-width="120px" label="分案规则名称" prop="ruleName">
-        <el-input
-          v-model="form.ruleName"
-          clearable
-          :disabled="exType == 1"
-          show-word-limit
-          maxlength="20"
-          style="width: 360px"
-          placeholder="请输入分案规则名称"
-        />
-        <el-button
-          type="primary"
-          style="position: absolute; right: 10px"
-          icon="Plus"
-          link
-          @click="add(row)"
-          >新增</el-button
-        >
+        <el-input v-model="form.ruleName" clearable :disabled="exType == 1" show-word-limit maxlength="20"
+          style="width: 360px" placeholder="请输入分案规则名称" />
+        <el-button type="primary" style="position: absolute; right: 10px" icon="Plus" link
+          @click="add(row)">新增</el-button>
       </el-form-item>
       <el-table :data="form.detailList" border width="100%" style="max-height: 600px">
         <el-table-column align="center">
           <template #default="{ row, $index }">
-            <el-form-item
-              :prop="`detailList.${$index}.fieldType`"
-              :rules="rules.fieldType"
-            >
-              <el-select
-                v-model="row.fieldType"
-                clearable
-                filterable
-                :reserve-keyword="false"
-                @change="clearRowData($index)"
-              >
-                <el-option
-                  v-for="item in fieldTypeList"
-                  :key="item.info"
-                  :value="item.info"
-                  :label="item.info"
-                >
+            <el-form-item :prop="`detailList.${$index}.fieldType`" :rules="rules.fieldType">
+              <el-select v-model="row.fieldType" clearable style="width: 120px" filterable :reserve-keyword="false"
+                @change="clearRowData($index)">
+                <el-option v-for="item in fieldTypeList" :key="item.info" :value="item.info" :label="item.info">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -55,19 +23,10 @@
         <el-table-column align="center">
           <template #default="{ row, $index }">
             <el-form-item :prop="`detailList.${$index}.field`" :rules="rules.field">
-              <el-select
-                v-model="row.field"
-                clearable
-                filterable
-                :reserve-keyword="false"
-                @change="completeExpectedValue(row.fieldType, 2, $index, 2)"
-              >
-                <el-option
-                  v-for="item in row.fieldType == '案件属性' ? fieldCaseList : fieldList"
-                  :key="item.info"
-                  :value="item.info"
-                  :label="item.info"
-                >
+              <el-select v-model="row.field" clearable filterable style="width: 120px" :reserve-keyword="false"
+                @change="completeExpectedValue(row.fieldType, 2, $index, 2)">
+                <el-option v-for="item in row.fieldType == '案件属性' ? fieldCaseList : fieldList" :key="item.info"
+                  :value="item.info" :label="item.info">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -76,19 +35,9 @@
         <el-table-column align="center">
           <template #default="{ row, $index }">
             <el-form-item :prop="`detailList.${$index}.operator`" :rules="rules.operator">
-              <el-select
-                v-model="row.operator"
-                clearable
-                filterable
-                :reserve-keyword="false"
-                @focus="computedOperatorList(row.field, $index)"
-              >
-                <el-option
-                  v-for="item in row.operatorList"
-                  :key="item"
-                  :value="item"
-                  :label="item"
-                >
+              <el-select v-model="row.operator" clearable filterable style="width: 120px" :reserve-keyword="false"
+                @focus="computedOperatorList(row.field, $index)">
+                <el-option v-for="item in row.operatorList" :key="item" :value="item" :label="item">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -96,77 +45,31 @@
         </el-table-column>
         <el-table-column align="center">
           <template #default="{ row, $index }">
-            <el-form-item
-              :prop="`detailList.${$index}.expectedValue`"
-              :rules="rules.expectedValue"
-            >
-              <el-select
-                v-if="row.type == 'select' && row.field !== '逾期天数'"
-                v-model="row.expectedValue"
-                clearable
-                filterable
-                placeholder="请选择"
-                :reserve-keyword="false"
-                @focus="completeExpectedValue(row.field, 2, $index, 4)"
-              >
-                <el-option
-                  v-for="item in row.expectedValueList"
-                  :key="item.info"
-                  :value="item.info"
-                  :label="item.info"
-                >
+            <el-form-item :prop="`detailList.${$index}.expectedValue`" :rules="rules.expectedValue">
+              <el-select v-if="row.type == 'select' && row.field !== '逾期天数'" style="width: 120px"
+                v-model="row.expectedValue" clearable filterable placeholder="请选择" :reserve-keyword="false"
+                @focus="completeExpectedValue(row.field, 2, $index, 4)">
+                <el-option v-for="item in row.expectedValueList" :key="item.info" :value="item.info" :label="item.info">
                 </el-option>
               </el-select>
-              <el-select
-                v-if="row.type == 'select' && row.field === '逾期天数'"
-                v-model="row.expectedValue"
-                clearable
-                filterable
-                placeholder="请选择"
-                :reserve-keyword="false"
-                @focus="completeExpectedValue(row.field, 2, $index, 4)"
-              >
-                <el-option
-                  v-for="item in row.expectedValueList"
-                  :key="item.code"
-                  :value="item.info"
-                  :label="item.code"
-                >
+              <el-select v-if="row.type == 'select' && row.field === '逾期天数'" style="width: 120px"
+                v-model="row.expectedValue" clearable filterable placeholder="请选择" :reserve-keyword="false"
+                @focus="completeExpectedValue(row.field, 2, $index, 4)">
+                <el-option v-for="item in row.expectedValueList" :key="item.code" :value="item.info" :label="item.code">
                 </el-option>
               </el-select>
-              <el-input
-                v-model="row.expectedValue"
-                v-else-if="row.type == 'input'"
-                clearable
-                show-word-limit
-                placeholder="请输入"
-                @blur="checkOverDays(row.field, $index)"
-              />
-              <el-date-picker
-                v-else-if="row.type == 'date'"
-                v-model="row.expectedValue"
-                type="date"
-                value-format="YYYY-MM-DD"
-                placeholder="yyyy-MM-dd"
-              />
+              <el-input v-model="row.expectedValue" v-else-if="row.type == 'input'" clearable show-word-limit
+                placeholder="请输入" @blur="checkOverDays(row.field, $index)" />
+              <el-date-picker v-else-if="row.type == 'date'" v-model="row.expectedValue" type="date"
+                value-format="YYYY-MM-DD" placeholder="yyyy-MM-dd" />
             </el-form-item>
           </template>
         </el-table-column>
         <el-table-column align="center">
           <template #default="{ row, $index }">
             <el-form-item :prop="`detailList.${$index}.linkage`" :rules="rules.linkage">
-              <el-select
-                v-model="row.linkage"
-                clearable
-                filterable
-                :reserve-keyword="false"
-              >
-                <el-option
-                  v-for="item in linkageList"
-                  :key="item"
-                  :value="item"
-                  :label="item"
-                >
+              <el-select v-model="row.linkage" clearable filterable style="width: 120px" :reserve-keyword="false">
+                <el-option v-for="item in linkageList" :key="item" :value="item" :label="item">
                 </el-option>
               </el-select>
             </el-form-item>
@@ -262,11 +165,11 @@ const clearList = ref(["field", "operator", "expectedValue", "linkage"]);
 const overdueDaysStatus = ref([
   {
     code: "C",
-    info:"D0"
+    info: "D0"
   },
   {
     code: "M1",
-    info:"D1-D30"
+    info: "D1-D30"
   },
   {
     code: "M2",
@@ -361,7 +264,7 @@ function getSelectData(selectStr, selectType, index) {
     if (2 === selectType) {
       let item = form.value.detailList?.[index];
       if (res.data?.[0]) {
-        item.expectedValueList = selectStr == "逾期阶段"? overdueDaysStatus.value : res.data[0];
+        item.expectedValueList = selectStr == "逾期阶段" ? overdueDaysStatus.value : res.data[0];
         item.type = "select";
       } else if (res.data?.[1]) {
         item.expectedValueList = [];
@@ -431,8 +334,8 @@ function computedOperatorList(fieldStr, index) {
   form.value.detailList[index].operatorList = writeList.includes(fieldStr)
     ? operatorArr.filter((item) => item == "等于")
     : fieldStr == "A卡等级"
-    ? ["等于", "不等于"]
-    : operatorArr;
+      ? ["等于", "不等于"]
+      : operatorArr;
 }
 
 //选中规则限制

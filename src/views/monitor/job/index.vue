@@ -1,38 +1,18 @@
 <template>
   <div class="app-container">
-    <el-form
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      v-show="showSearch"
-      label-width="68px"
-    >
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="任务名称" prop="jobName">
-        <el-input
-          v-model="queryParams.jobName"
-          placeholder="请输入任务名称"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.jobName" placeholder="请输入任务名称" style="width: 260px" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="任务组名" prop="jobGroup">
-        <el-select v-model="queryParams.jobGroup" placeholder="请选择任务组名" clearable>
-          <el-option
-            v-for="dict in sys_job_group"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+        <el-select v-model="queryParams.jobGroup" style="width: 260px" placeholder="请选择任务组名" clearable>
+          <el-option v-for="dict in sys_job_group" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="任务状态" prop="status">
-        <el-select v-model="queryParams.status" placeholder="请选择任务状态" clearable>
-          <el-option
-            v-for="dict in sys_job_status"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+        <el-select v-model="queryParams.status" style="width: 260px" placeholder="请选择任务状态" clearable>
+          <el-option v-for="dict in sys_job_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -43,156 +23,62 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="add"
-          :disabled="loading"
-          v-hasPermi="['monitor:job:add']"
-          >新增</el-button
-        >
+        <el-button type="primary" plain icon="Plus" @click="add" :disabled="loading"
+          v-hasPermi="['monitor:job:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single || loading"
-          @click="edit"
-          v-hasPermi="['monitor:job:edit']"
-          >修改</el-button
-        >
+        <el-button type="success" plain icon="Edit" :disabled="single || loading" @click="edit"
+          v-hasPermi="['monitor:job:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple || loading"
-          @click="remove"
-          v-hasPermi="['monitor:job:remove']"
-          >删除</el-button
-        >
+        <el-button type="danger" plain icon="Delete" :disabled="multiple || loading" @click="remove"
+          v-hasPermi="['monitor:job:remove']">删除</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="warning"
-          plain
-          icon="Download"
-          @click="handleExport"
-          :disabled="loading"
-          v-hasPermi="['monitor:job:export']"
-          >导出</el-button
-        >
+        <el-button type="warning" plain icon="Download" @click="handleExport" :disabled="loading"
+          v-hasPermi="['monitor:job:export']">导出</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="info"
-          plain
-          icon="Operation"
-          @click="handleJobLog"
-          :disabled="loading"
-          v-hasPermi="['monitor:job:query']"
-          >日志</el-button
-        >
+        <el-button type="info" plain icon="Operation" @click="handleJobLog" :disabled="loading"
+          v-hasPermi="['monitor:job:query']">日志</el-button>
       </el-col>
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        @queryTable="getList"
-      ></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table
-      v-loading="loading"
-      :data="jobList"
-      @selection-change="handleSelectionChange"
-    >
+    <el-table v-loading="loading" :data="jobList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="任务编号" width="100" align="center" prop="jobId" />
-      <el-table-column
-        label="任务名称"
-        align="center"
-        prop="jobName"
-        show-overflow-tooltip
-      />
+      <el-table-column label="任务名称" align="center" prop="jobName" show-overflow-tooltip />
       <el-table-column label="任务组名" align="center" prop="jobGroup">
-        <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_job_group" :value="row.jobGroup" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="调用目标字符串"
-        align="center"
-        prop="invokeTarget"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="cron执行表达式"
-        align="center"
-        prop="cronExpression"
-        show-overflow-tooltip
-      />
+      <el-table-column label="调用目标字符串" align="center" prop="invokeTarget" show-overflow-tooltip />
+      <el-table-column label="cron执行表达式" align="center" prop="cronExpression" show-overflow-tooltip />
       <el-table-column label="状态" align="center">
-        <template #default="{row}">
-          <el-switch
-            v-model="row.status"
-            active-value="0"
-            inactive-value="1"
-            @change="handleStatusChange(row)"
-          ></el-switch>
+        <template #default="{ row }">
+          <el-switch v-model="row.status" active-value="0" inactive-value="1"
+            @change="handleStatusChange(row)"></el-switch>
         </template>
       </el-table-column>
-      <el-table-column
-        label="操作"
-        align="center"
-        width="200"
-        class-name="small-padding fixed-width"
-      >
-      <template #default="{row}">
-          <el-button
-            type="primary"
-            link
-            icon="Edit"
-            @click="edit(row)"
-            v-hasPermi="['monitor:job:edit']"
-            >修改</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            icon="Delete"
-            @click="remove(row)"
-            v-hasPermi="['monitor:job:remove']"
-            >删除</el-button
-          >
+      <el-table-column label="操作" align="center" width="200" class-name="small-padding fixed-width">
+        <template #default="{ row }">
+          <el-button type="primary" link icon="Edit" @click="edit(row)" v-hasPermi="['monitor:job:edit']">修改</el-button>
+          <el-button type="primary" link icon="Delete" @click="remove(row)"
+            v-hasPermi="['monitor:job:remove']">删除</el-button>
           <el-dropdown @command="(command) => handleCommand(command, row)">
-            <span
-              class="el-dropdown-link"
-              v-hasPermi="['monitor:job:changeStatus', 'monitor:job:query']"
-            >
+            <span class="el-dropdown-link" v-hasPermi="['monitor:job:changeStatus', 'monitor:job:query']">
               <i class="el-icon-d-arrow-right el-icon--right"></i>更多
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item
-                  command="handleRun"
-                  icon="CaretRight"
-                  v-hasPermi="['monitor:job:changeStatus']"
-                  >执行一次</el-dropdown-item
-                >
-                <el-dropdown-item
-                  command="handleView"
-                  icon="View"
-                  v-hasPermi="['monitor:job:query']"
-                  >任务详细</el-dropdown-item
-                >
-                <el-dropdown-item
-                  command="handleJobLog"
-                  icon="Operation"
-                  v-hasPermi="['monitor:job:query']"
-                  >调度日志</el-dropdown-item
-                >
+                <el-dropdown-item command="handleRun" icon="CaretRight"
+                  v-hasPermi="['monitor:job:changeStatus']">执行一次</el-dropdown-item>
+                <el-dropdown-item command="handleView" icon="View"
+                  v-hasPermi="['monitor:job:query']">任务详细</el-dropdown-item>
+                <el-dropdown-item command="handleJobLog" icon="Operation"
+                  v-hasPermi="['monitor:job:query']">调度日志</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -200,13 +86,8 @@
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改定时任务对话框 -->
     <el-dialog :title="title" v-model="open" width="800px" append-to-body>
@@ -214,18 +95,14 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="任务名称" prop="jobName">
-              <el-input v-model="form.jobName" placeholder="请输入任务名称" />
+              <el-input v-model="form.jobName" style="width: 260px" placeholder="请输入任务名称" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="任务分组" prop="jobGroup">
-              <el-select v-model="form.jobGroup" placeholder="请选择">
-                <el-option
-                  v-for="dict in sys_job_group"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
+              <el-select v-model="form.jobGroup" style="width: 260px" placeholder="请选择">
+                <el-option v-for="dict in sys_job_group" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -281,12 +158,8 @@
           <el-col :span="12">
             <el-form-item label="状态">
               <el-radio-group v-model="form.status">
-                <el-radio
-                  v-for="dict in sys_job_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                  >{{ dict.label }}</el-radio
-                >
+                <el-radio v-for="dict in sys_job_status" :key="dict.value" :label="dict.value">{{ dict.label
+                  }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -446,7 +319,7 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 
 /** 提交按钮 */
@@ -510,10 +383,10 @@ function handleSelectionChange(selection) {
 }
 // 更多操作触发
 function handleCommand(command, row) {
-  const funObj= {
-    handleRun:handleRun,
-    handleView:handleView,
-    handleJobLog:handleJobLog,
+  const funObj = {
+    handleRun: handleRun,
+    handleView: handleView,
+    handleJobLog: handleJobLog,
   }
   return funObj[command](row)
 }
@@ -544,7 +417,7 @@ function handleRun(row) {
     .then(() => {
       proxy.$modal.msgSuccess("执行成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 /** 任务详细信息 */
 function handleView(row) {

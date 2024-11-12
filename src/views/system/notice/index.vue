@@ -1,36 +1,17 @@
 <template>
   <div class="app-container">
-    <el-form
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      v-show="showSearch"
-      label-width="68px"
-    >
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="公告标题" prop="noticeTitle">
-        <el-input
-          v-model="queryParams.noticeTitle"
-          placeholder="请输入公告标题"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input style="width: 260px" v-model="queryParams.noticeTitle" placeholder="请输入公告标题" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="操作人员" prop="createBy">
-        <el-input
-          v-model="queryParams.createBy"
-          placeholder="请输入操作人员"
-          clearable
-          @keyup.enter="handleQuery"
-        />
+        <el-input style="width: 260px" v-model="queryParams.createBy" placeholder="请输入操作人员" clearable
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="类型" prop="noticeType">
-        <el-select v-model="queryParams.noticeType" placeholder="公告类型" clearable>
-          <el-option
-            v-for="dict in sys_notice_type"
-            :key="dict.value"
-            :label="dict.label"
-            :value="dict.value"
-          />
+        <el-select v-model="queryParams.noticeType" style="width: 260px" placeholder="公告类型" clearable>
+          <el-option v-for="dict in sys_notice_type" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -41,101 +22,51 @@
 
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          icon="Plus"
-          @click="add"
-          v-hasPermi="['system:notice:add']"
-          >新增</el-button
-        >
+        <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['system:notice:add']">新增</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="success"
-          plain
-          icon="Edit"
-          :disabled="single"
-          @click="edit"
-          v-hasPermi="['system:notice:edit']"
-          >修改</el-button
-        >
+        <el-button type="success" plain icon="Edit" :disabled="single" @click="edit"
+          v-hasPermi="['system:notice:edit']">修改</el-button>
       </el-col>
       <el-col :span="1.5">
-        <el-button
-          type="danger"
-          plain
-          icon="Delete"
-          :disabled="multiple"
-          @click="remove"
-          v-hasPermi="['system:notice:remove']"
-          >删除</el-button
-        >
+        <el-button type="danger" plain icon="Delete" :disabled="multiple" @click="remove"
+          v-hasPermi="['system:notice:remove']">删除</el-button>
       </el-col>
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        @queryTable="getList"
-      ></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table
-      v-loading="loading"
-      :data="noticeList"
-      @selection-change="handleSelectionChange"
-    >
+    <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="序号" align="center" prop="noticeId" width="100" />
-      <el-table-column
-        label="公告标题"
-        align="center"
-        prop="noticeTitle"
-        show-overflow-tooltip
-      />
+      <el-table-column label="公告标题" align="center" prop="noticeTitle" show-overflow-tooltip />
       <el-table-column label="公告类型" align="center" prop="noticeType" width="100">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_notice_type" :value="row.noticeType" />
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" prop="status" width="100">
-         <template #default="{row}">
+        <template #default="{ row }">
           <dict-tag :options="sys_notice_status" :value="row.status" />
         </template>
       </el-table-column>
       <el-table-column label="创建者" align="center" prop="createBy" width="100" />
       <el-table-column label="创建时间" align="center" prop="createTime" width="100">
-         <template #default="{row}">
+        <template #default="{ row }">
           <span>{{ parseTime(row.createTime, "{y}-{m}-{d}") }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
-         <template #default="{row}">
-          <el-button
-            type="primary"
-            link
-            icon="Edit"
-            @click="edit(row)"
-            v-hasPermi="['system:notice:edit']"
-            >修改</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            icon="Delete"
-            @click="remove(row)"
-            v-hasPermi="['system:notice:remove']"
-            >删除</el-button
-          >
+        <template #default="{ row }">
+          <el-button type="primary" link icon="Edit" @click="edit(row)"
+            v-hasPermi="['system:notice:edit']">修改</el-button>
+          <el-button type="primary" link icon="Delete" @click="remove(row)"
+            v-hasPermi="['system:notice:remove']">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改公告对话框 -->
     <el-dialog :title="title" v-model="open" width="780px" append-to-body>
@@ -149,37 +80,23 @@
           <el-col :span="12">
             <el-form-item label="公告类型" prop="noticeType">
               <el-select v-model="form.noticeType" placeholder="请选择">
-                <el-option
-                  v-for="dict in sys_notice_type"
-                  :key="dict.value"
-                  :label="dict.label"
-                  :value="dict.value"
-                ></el-option>
+                <el-option v-for="dict in sys_notice_type" :key="dict.value" :label="dict.label"
+                  :value="dict.value"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="状态">
               <el-radio-group v-model="form.status">
-                <el-radio
-                  v-for="dict in sys_notice_status"
-                  :key="dict.value"
-                  :label="dict.value"
-                  >{{ dict.label }}</el-radio
-                >
+                <el-radio v-for="dict in sys_notice_status" :key="dict.value" :label="dict.value">{{ dict.label
+                  }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="内容">
-              <el-input
-                :rows="6"
-                type="textarea"
-                show-word-limit
-                maxlength="300"
-                placeholder="请输入内容"
-                v-model="form.noticeContent"
-              />
+              <el-input :rows="6" type="textarea" show-word-limit maxlength="300" placeholder="请输入内容"
+                v-model="form.noticeContent" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -274,7 +191,7 @@ function remove(row) {
       getList();
       proxy.$modal.msgSuccess("删除成功");
     })
-    .catch(() => {loading.value = false;})
+    .catch(() => { loading.value = false; })
 }
 
 /** 取消按钮 */

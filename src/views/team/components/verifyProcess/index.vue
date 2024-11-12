@@ -5,11 +5,7 @@
         {{ $index + 1 }}
       </template>
     </el-table-column>
-    <el-table-column
-      label="审批名称"
-      prop="approvalName"
-      align="center"
-    ></el-table-column>
+    <el-table-column label="审批名称" prop="approvalName" align="center"></el-table-column>
     <el-table-column label="更新时间" prop="modifyTime" align="center">
       <template #default="{ row }">
         {{ row.modifyTime || row.creationtime }}
@@ -17,8 +13,8 @@
     </el-table-column>
     <el-table-column label="创建人" prop="founder" align="center"></el-table-column>
     <el-table-column label="操作">
-      <template #default="{row}">
-        <el-button type="primary" link @click="openset(row)">{{          edit ? "修改" : "查看"        }}</el-button>
+      <template #default="{ row }">
+        <el-button type="primary" link @click="openset(row)">{{ edit ? "修改" : "查看" }}</el-button>
       </template>
     </el-table-column>
   </el-table>
@@ -29,11 +25,7 @@
         <div class="item-tit">发起人</div>
         <div class="item-content">所有人</div>
       </div>
-      <div
-        style="display: inline-block"
-        v-for="(item, index) in form.approvalSteps"
-        :key="index"
-      >
+      <div style="display: inline-block" v-for="(item, index) in form.approvalSteps" :key="index">
         <div class="item-line"></div>
         <div class="item">
           <div class="icon">{{ index + 2 }}</div>
@@ -44,14 +36,8 @@
     </div>
     <el-row v-if="edit" :gutter="10" class="mb10 mt10">
       <el-col :span="2">
-        <el-button
-          :disabled="form.approvalSteps.length > 5"
-          type="primary"
-          plain
-          icon="Plus"
-          @click="add"
-          >新增</el-button
-        >
+        <el-button :disabled="form.approvalSteps.length > 5" type="primary" plain icon="Plus"
+          @click="add">新增</el-button>
       </el-col>
     </el-row>
     <el-form :model="form" :rules="rules" ref="verifyRef">
@@ -63,84 +49,43 @@
         </el-table-column>
         <el-table-column label="审批角色">
           <template #default="{ row, $index }">
-            <el-form-item
-              :prop="`approvalSteps.${$index}.approvalId`"
-              :rules="rules.approvalId"
-            >
-              <el-select
-                v-model="row.approvalId"
-                @change="roleChange(row.approvalId, $index)"
-                :disabled="!edit || $index == form.approvalSteps.length - 1"
-              >
-                <el-option
-                  v-for="item in verifyroles"
-                  :key="item.id"
-                  :label="item.roleName"
-                  :value="item.id"
-                ></el-option>
+            <el-form-item :prop="`approvalSteps.${$index}.approvalId`" :rules="rules.approvalId">
+              <el-select style="width: 140px" v-model="row.approvalId" @change="roleChange(row.approvalId, $index)"
+                :disabled="!edit || $index == form.approvalSteps.length - 1">
+                <el-option v-for="item in verifyroles" :key="item.id" :label="item.roleName"
+                  :value="item.id"></el-option>
               </el-select>
             </el-form-item>
           </template>
         </el-table-column>
         <el-table-column label="审批人">
           <template #default="{ row, $index }">
-            <el-form-item
-              :prop="`approvalSteps.${$index}.approverId`"
-              :rules="rules.approverId"
-            >
-              <el-select
-                v-model="row.approverId"
-                @focus="roleChange(row.approvalId, $index)"
+            <el-form-item :prop="`approvalSteps.${$index}.approverId`" :rules="rules.approverId">
+              <el-select v-model="row.approverId" style="width: 140px" @focus="roleChange(row.approvalId, $index)"
                 @change="approvalChange(row.approverId, $index)"
-                :disabled="
-                  !edit || !row.approvalId || $index == form.approvalSteps.length - 1
-                "
-              >
-                <el-option
-                  v-for="item in row.verifymans"
-                  :key="item.id"
-                  :label="item.name"
-                  :value="item.id"
-                ></el-option>
+                :disabled="!edit || !row.approvalId || $index == form.approvalSteps.length - 1">
+                <el-option v-for="item in row.verifymans" :key="item.id" :label="item.name"
+                  :value="item.id"></el-option>
               </el-select>
             </el-form-item>
           </template>
         </el-table-column>
         <el-table-column v-if="edit" label="操作">
           <template #default="{ row, $index }">
-            <el-button
-              type="primary"
-              link
-              :disabled="$index == 0 || $index == form.approvalSteps.length - 1"
-              @click="moveUp($index)"
-              >上移</el-button
-            >
-            <el-button
-              type="primary"
-              link
-              :disabled="
-                $index == form.approvalSteps.length - 1 ||
-                $index == form.approvalSteps.length - 2
-              "
-              @click="moveDown($index)"
-              >下移</el-button
-            >
-            <el-button
-              type="primary"
-              link
-              @click="remove(row, $index)"
-              :disabled="$index == form.approvalSteps.length - 1"
-              >删除</el-button
-            >
+            <el-button type="primary" link :disabled="$index == 0 || $index == form.approvalSteps.length - 1"
+              @click="moveUp($index)">上移</el-button>
+            <el-button type="primary" link :disabled="$index == form.approvalSteps.length - 1 ||
+              $index == form.approvalSteps.length - 2
+              " @click="moveDown($index)">下移</el-button>
+            <el-button type="primary" link @click="remove(row, $index)"
+              :disabled="$index == form.approvalSteps.length - 1">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" v-if="edit" :loading="loading" @click="submit"
-          >确 定</el-button
-        >
+        <el-button type="primary" v-if="edit" :loading="loading" @click="submit">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -350,10 +295,12 @@ function cancel() {
   color: #3f3f3f;
   font-size: 14px;
 }
+
 .item-content {
   font-size: 12px;
   color: var(--theme);
 }
+
 .dispostWin .item-line {
   margin-bottom: 60px;
   display: inline-block;

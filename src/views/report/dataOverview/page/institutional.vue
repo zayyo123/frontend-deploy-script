@@ -5,54 +5,27 @@
       <span class="title-icon">机构维度</span>
     </div>
     <div class="explain ml20">注：数据每日凌晨更新</div>
-    <el-form
-      :model="queryParams"
-      class="form-content"
-      ref="queryRef"
-      :inline="true"
-      label-width="90px"
-    >
+    <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="90px">
       <el-form-item class="mar0" label="机构类别">
         <el-row style="width: 240px">
           <el-col :span="11">
-            <el-select
-              v-model="queryParams.teamLevelType"
-              placeholder="请选择"
-              @focus="getTeamOptions"
-              @change="changeCategory"
-              clearable
-            >
-              <el-option
-                v-for="(item, index) in teamOptions"
-                :key="index"
-                :label="item.teamType"
-                :value="item.teamType"
-              />
+            <el-select style="width: 260px" v-model="queryParams.teamLevelType" placeholder="请选择"
+              @focus="getTeamOptions" @change="changeCategory" clearable>
+              <el-option v-for="(item, index) in teamOptions" :key="index" :label="item.teamType"
+                :value="item.teamType" />
             </el-select>
           </el-col>
           <el-col :span="2"></el-col>
           <el-col :span="11">
-            <el-select v-model="queryParams.teamType" placeholder="请选择" clearable>
-              <el-option
-                v-for="(item, index) in lawyerOptions"
-                :key="index"
-                :label="item"
-                :value="item"
-              ></el-option>
+            <el-select v-model="queryParams.teamType" style="width: 260px" placeholder="请选择" clearable>
+              <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item"></el-option>
             </el-select>
           </el-col>
         </el-row>
       </el-form-item>
       <el-form-item class="mar0" label="日期" prop="createdTime">
-        <el-date-picker
-          v-model="queryParams.generationTime"
-          value-format="YYYY-MM-DD"
-          type="month"
-          :clearable="false"
-          :editable="false"
-          placeholder="选择年份"
-          style="width: 240px"
-        />
+        <el-date-picker v-model="queryParams.generationTime" value-format="YYYY-MM-DD" type="month" :clearable="false"
+          :editable="false" placeholder="选择年份" style="width: 240px" />
       </el-form-item>
       <el-form-item>
         <el-button icon="Refresh" @click="antiShake(resetQuery)"> 重置 </el-button>
@@ -62,12 +35,7 @@
       </el-form-item>
     </el-form>
 
-    <el-table
-      v-loading="loading"
-      ref="multipleTableRef"
-      :data="dataList"
-      @sort-change="handleSortChange"
-    >
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="handleSortChange">
       <el-table-column label="机构类别" align="center" key="teamType" prop="teamType">
         <template #default="{ row }">
           <span v-if="row.teamLevelType && row.teamType">
@@ -76,147 +44,75 @@
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="机构名称"
-        align="center"
-        :width="180"
-        key="teamName"
-        prop="teamName"
-      >
+      <el-table-column label="机构名称" align="center" :width="180" key="teamName" prop="teamName">
         <template #default="{ row }">
           {{ row.teamName ? row.teamName : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="日期"
-        align="center"
-        :width="180"
-        key="generationTimeString"
-        prop="generationTimeString"
-      >
+      <el-table-column label="日期" align="center" :width="180" key="generationTimeString" prop="generationTimeString">
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="委案金额"
-        align="center"
-        key="commissionAmount"
-        sortable="commissionAmount"
-        prop="commissionAmount"
-      >
+      <el-table-column label="委案金额" align="center" key="commissionAmount" sortable="commissionAmount"
+        prop="commissionAmount">
         <template #default="{ row }">
           {{ proxy.numFilter(row.commissionAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="委案户数"
-        sortable="commissionHouseholds"
-        prop="commissionHouseholds"
-        key="commissionHouseholds"
-        align="center"
-      >
+      <el-table-column label="委案户数" sortable="commissionHouseholds" prop="commissionHouseholds"
+        key="commissionHouseholds" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.commissionHouseholds || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前坐席数量"
-        sortable="seatsNumber"
-        prop="seatsNumber"
-        key="seatsNumber"
-        align="center"
-      >
+      <el-table-column label="目前坐席数量" sortable="seatsNumber" prop="seatsNumber" key="seatsNumber" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.seatsNumber || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前在案金额"
-        sortable="recordedAmount"
-        prop="recordedAmount"
-        key="recordedAmount"
-        align="center"
-      >
+      <el-table-column label="目前在案金额" sortable="recordedAmount" prop="recordedAmount" key="recordedAmount"
+        align="center">
         <template #default="{ row }">
           {{ proxy.numFilter(row.recordedAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="目前在案户数"
-        sortable="recordedNumber"
-        prop="recordedNumber"
-        key="recordedNumber"
-        align="center"
-      >
+      <el-table-column label="目前在案户数" sortable="recordedNumber" prop="recordedNumber" key="recordedNumber"
+        align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.recordedNumber || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="累计回收率"
-        sortable="recoveryRate"
-        prop="recoveryRate"
-        key="recoveryRate"
-        align="center"
-      >
+      <el-table-column label="累计回收率" sortable="recoveryRate" prop="recoveryRate" key="recoveryRate" align="center">
         <template #default="{ row }">
           {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="累计结佣金额"
-        sortable="settlementAmount"
-        prop="settlementAmount"
-        key="settlementAmount"
-        align="center"
-      >
+      <el-table-column label="累计结佣金额" sortable="settlementAmount" prop="settlementAmount" key="settlementAmount"
+        align="center">
         <template #default="{ row }">
           {{ proxy.numFilter(row.settlementAmount || "--") }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="本月催记量"
-        sortable="monthReminderQuantity"
-        prop="monthReminderQuantity"
-        key="monthReminderQuantity"
-        align="center"
-      >
+      <el-table-column label="本月催记量" sortable="monthReminderQuantity" prop="monthReminderQuantity"
+        key="monthReminderQuantity" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.monthReminderQuantity || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="人均案件量"
-        sortable="caseVolume"
-        prop="caseVolume"
-        key="caseVolume"
-        align="center"
-      >
+      <el-table-column label="人均案件量" sortable="caseVolume" prop="caseVolume" key="caseVolume" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseVolume || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="催记总量"
-        sortable="reminderTotal"
-        prop="reminderTotal"
-        key="reminderTotal"
-        align="center"
-      >
+      <el-table-column label="催记总量" sortable="reminderTotal" prop="reminderTotal" key="reminderTotal" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.reminderTotal || 0) }}
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      :autoScroll="false"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" :autoScroll="false" @pagination="getList" />
   </div>
 </template>
 
@@ -261,7 +157,7 @@ function getTeamOptions(val) {
     .then((res) => {
       teamOptions.value = res.data;
     })
-    .finally(() => {});
+    .finally(() => { });
 }
 getTeamOptions();
 
@@ -300,9 +196,8 @@ function resetQuery() {
 //获取当前时间
 function getNowDate() {
   let date = new Date();
-  return `${date.getFullYear()}-${
-    date.getMonth() + 1 > 10 ? date.getMonth() + 1 : "0" + (date.getMonth() + 1)
-  }-01`;
+  return `${date.getFullYear()}-${date.getMonth() + 1 > 10 ? date.getMonth() + 1 : "0" + (date.getMonth() + 1)
+    }-01`;
 }
 
 //搜索
