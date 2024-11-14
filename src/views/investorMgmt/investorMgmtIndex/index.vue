@@ -1,52 +1,46 @@
 <template>
   <div class="app-container">
-    <div class="app-content">
-      <div class="app-query">
-        <el-form :model="queryParams" ref="queryRef" :inline="true">
-          <el-form-item label="姓名" prop="createBy">
-            <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
-          </el-form-item>
-          <el-form-item label="资产包" prop="classifyLabel">
-            <el-select v-model="packageNameList" style="width: 240px" clearable filterable multiple collapse-tags
-              max-collapse-tags @change="changePackageName" placeholder="请选择资产包">
-              <el-option v-for="item in classifyList" :key="item.batchNum"
-                :label="`${item.packageName}(${item.batchNum})`" :value="item.batchNum" />
-            </el-select>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">查询</el-button>
-            <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
-          </el-form-item>
-        </el-form>
-        <div class="mb20">
-          <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
-            :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
-        </div>
-      </div>
-      <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
-        <el-table-column type="selection" width="55" align="center" />
-        <el-table-column label="序号" align="center" prop="userId" show-overflow-tooltip />
-        <el-table-column label="用户姓名" align="center" prop="nickName" show-overflow-tooltip />
-        <el-table-column label="工号" align="center" prop="employeeId" show-overflow-tooltip />
-        <el-table-column label="绑定资产包" width="450" align="center" prop="assetBatchNames" show-overflow-tooltip />
-        <el-table-column label="状态" align="center" prop="status">
-          <template #default="{ row }">
-            <el-switch v-model="row.status" :loading="loading" active-value="0" inactive-value="1"
-              @change="setStatus(row)" active-color="#13ce66" />
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" align="center" width="180px">
-          <template #default="{ row }">
-            <el-button type="primary" :loading="loading" v-if="checkPermi(['investorMgmt:investorMgmtIndex:edit'])" link
-              @click="addTemplate([row])">编辑</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div class="pagination-area">
-        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize" @pagination="getList" />
-      </div>
+    <el-form :model="queryParams" ref="queryRef" :inline="true">
+      <el-form-item label="姓名" prop="createBy">
+        <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
+      </el-form-item>
+      <el-form-item label="资产包" prop="classifyLabel">
+        <el-select v-model="packageNameList" style="width: 240px" clearable filterable multiple collapse-tags
+          max-collapse-tags @change="changePackageName" placeholder="请选择资产包">
+          <el-option v-for="item in classifyList" :key="item.batchNum" :label="`${item.packageName}(${item.batchNum})`"
+            :value="item.batchNum" />
+        </el-select>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">查询</el-button>
+        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      </el-form-item>
+    </el-form>
+    <div class="mb20">
+      <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
+        :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
     </div>
+    <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
+      <el-table-column type="selection" width="55" align="center" />
+      <el-table-column label="序号" align="center" prop="userId" show-overflow-tooltip />
+      <el-table-column label="用户姓名" align="center" prop="nickName" show-overflow-tooltip />
+      <el-table-column label="工号" align="center" prop="employeeId" show-overflow-tooltip />
+      <el-table-column label="绑定资产包" width="450" align="center" prop="assetBatchNames" show-overflow-tooltip />
+      <el-table-column label="状态" align="center" prop="status">
+        <template #default="{ row }">
+          <el-switch v-model="row.status" :loading="loading" active-value="0" inactive-value="1"
+            @change="setStatus(row)" active-color="#13ce66" />
+        </template>
+      </el-table-column>
+      <el-table-column label="操作" align="center" width="180px">
+        <template #default="{ row }">
+          <el-button type="primary" :loading="loading" v-if="checkPermi(['investorMgmt:investorMgmtIndex:edit'])" link
+            @click="addTemplate([row])">编辑</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
     <bindAnAssetPack ref="bindAnAssetPacRef" @parentgetList="getList" />
   </div>
 </template>

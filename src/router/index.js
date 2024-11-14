@@ -76,6 +76,12 @@ export const constantRoutes = [
         component: () => import('@/views/index'),
         name: 'Index',
         meta: { title: '首页', icon: 'dashboard', affix: true }
+      },
+      {
+        path: '/investorReport',
+        component: () => import('@/views/investorMgmt/investorReport'),
+        name: 'investorReport',
+        meta: { title: '投资报表', icon: 'dashboard', affix: true }
       }
     ]
   },
