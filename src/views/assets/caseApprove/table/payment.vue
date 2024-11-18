@@ -165,14 +165,16 @@
         v-if="columns[17].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[18].visible" />
+      <el-table-column label="还款阶段" align="center" key="repaymentType" prop="repaymentType"
+        v-if="columns[19].visible" />
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-          :formatter="approveStartChange" v-if="columns[19].visible" />
-        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[20].visible" />
+          :formatter="approveStartChange" v-if="columns[20].visible" />
+        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[21].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-          v-if="columns[21].visible" />
+          v-if="columns[22].visible" />
         <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-          v-if="columns[22].visible">
+          v-if="columns[23].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
@@ -459,10 +461,11 @@ const columns = ref([
   { key: 16, label: `申请人`, visible: true },
   { key: 17, label: `申请时间`, visible: true },
   { key: 18, label: `还款类型`, visible: true },
-  { key: 19, label: `处理状态`, visible: true },
-  { key: 20, label: `处理人`, visible: true },
-  { key: 21, label: `处理时间`, visible: true },
-  { key: 22, label: `审核状态`, visible: true },
+  { key: 19, label: `还款阶段`, visible: true },
+  { key: 20, label: `处理状态`, visible: true },
+  { key: 21, label: `处理人`, visible: true },
+  { key: 22, label: `处理时间`, visible: true },
+  { key: 23, label: `审核状态`, visible: true },
 ]);
 
 //获取列表
