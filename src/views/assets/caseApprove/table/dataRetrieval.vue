@@ -202,7 +202,7 @@
             <el-checkbox v-model="checkAll" style="width:400px" :indeterminate="isIndeterminate"
               @change="handleCheckAllChange">全选</el-checkbox>
           </div>
-          <div>
+          <div class="check-list">
             <el-checkbox-group v-model="passForm.checkList" @change="checkChange()">
               <el-checkbox style="width:250px" v-for="(item, index) in fileDataList" :key="index" :label="item.id">
                 <div class="pass-label">{{ item.firstName?.length >=
@@ -788,7 +788,10 @@ watch([selectedArr, checkedType], (newval) => {
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }
-
+.check-list {
+  max-height: 45vh;
+  overflow: auto;
+}
 .handle-div {
   display: flex;
 

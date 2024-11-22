@@ -62,13 +62,13 @@
       <div class="ml20 text-count">
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
-        <span class="text-danger ml10 mr10">{{
-          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
-        }}</span>
+        <span class="text-danger ml10 mr10">
+          {{ Number(statistics.entrustMoneyTotal).toFixed(2) || 0 }}
+        </span>
         <span>缴费金额：</span>
-        <span class="text-danger ml10">{{
-          Number(statistics.costAmtTotal).toFixed(2) || 0
-        }}</span>
+        <span class="text-danger ml10">
+          {{ Number(statistics.costAmtTotal).toFixed(2) || 0 }}
+        </span>
       </div>
     </el-row>
 
@@ -93,11 +93,6 @@
       <el-table-column label="服务内容" align="center" prop="content" />
       <el-table-column label="跟进人员" align="center" prop="updateBy" />
       <el-table-column label="最近一次跟进时间" align="center" prop="updateTime" :width="180" />
-      <el-table-column label="操作" align="center" :width="200">
-        <template #default>
-          <el-button type="text">查看详情</el-button>
-        </template>
-      </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
