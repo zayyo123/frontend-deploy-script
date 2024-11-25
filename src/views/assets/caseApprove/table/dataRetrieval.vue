@@ -205,9 +205,9 @@
           <div class="check-list">
             <el-checkbox-group v-model="passForm.checkList" @change="checkChange()">
               <el-checkbox style="width:250px" v-for="(item, index) in fileDataList" :key="index" :label="item.id">
-                <div class="pass-label">{{ item.firstName?.length >=
-                  20 ? `${item.firstName.substring(0, 10)}...${item.firstName.substring(item.firstName?.length - 6,
-                    item.firstName?.length)}` : item.firstName }}
+                <div class="pass-label">
+                  <Tooltip :content="item.firstName" :length="20" />
+                  <el-button class="ml10" type="text" v-if="item.fileUrl" :loading="loading" @click="handlePreview(item)">预览</el-button>
                 </div>
               </el-checkbox>
             </el-checkbox-group>
@@ -408,6 +408,10 @@ function toDetails(row) {
   router.push({ path })
 }
 
+// 预览
+function handlePreview(row) {
+  window.open(row.fileUrl)
+}
 
 //切换资产包
 function changePackageName() {
@@ -783,15 +787,23 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 </script>
-
+<style lang="scss">
+.check-list{
+  .el-checkbox-group{
+    min-height: 45vh;
+    overflow: auto;
+  }
+}
+</style>
 <style lang="scss" scoped>
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }
+
 .check-list {
-  max-height: 45vh;
-  overflow: auto;
+  width: 100%;
 }
+
 .handle-div {
   display: flex;
 
@@ -839,9 +851,7 @@ watch([selectedArr, checkedType], (newval) => {
 }
 
 .pass-label {
-  width: 240px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
 }
 </style>
