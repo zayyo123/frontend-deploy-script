@@ -20,7 +20,11 @@ const props = defineProps({
   },
 });
 const state = reactive({
-  source: props.pdfSrc,
+  source: {
+    url: props.pdfSrc,
+    cMapPacked: true,
+    cMapUrl: '@/utils/cmaps/',
+  },
   pageNum: 1,
   scale: 1.5, // 缩放比例
   numPages: props.total || 1, // 总页数
