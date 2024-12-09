@@ -23,7 +23,7 @@
 
 <script setup>
 import { priorityEnum } from "@/utils/enum";
-import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtindex";
+import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
 import SelectBox from '../components/selectBox';
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();

@@ -1,21 +1,21 @@
 <template>
-    <div>
+    <div class="mb20">
         <div class="title two-sided-layout">
             <h3>项目经营表 <span>注：数据每日23：00更新，每月底保存一份当月数据</span></h3>
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
-            <el-form-item label="日期" prop="">
-                <el-select style="width:240px" placeholder="请选择日期">
+            <el-form-item label="日期" prop="date">
+                <el-select v-model="queryParams.date" style="width:240px" placeholder="请选择日期">
                     <el-option />
                 </el-select>
             </el-form-item>
-            <el-form-item label="投资人" prop="">
-                <el-select style="width:240px" placeholder="请选择投资人">
+            <el-form-item label="投资人" prop="investorIds">
+                <el-select v-model="queryParams.investorIds" style="width:240px" placeholder="请选择投资人">
                     <el-option />
                 </el-select>
             </el-form-item>
-            <el-form-item label="资产包名称" prop="">
-                <el-select style="width:240px" placeholder="请选择资产包名称">
+            <el-form-item label="资产包名称" prop="packageNameList">
+                <el-select v-model="queryParams.packageNameList" style="width:240px" placeholder="请选择资产包名称">
                     <el-option />
                 </el-select>
             </el-form-item>

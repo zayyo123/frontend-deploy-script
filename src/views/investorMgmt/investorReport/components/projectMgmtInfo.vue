@@ -79,12 +79,37 @@ const dataList = ref([])
             margin: 5px 0;
         }
 
+        .red,
+        .green {
+            &::before {
+                position: absolute;
+                content: '';
+                left: -15px;
+                width: 0;
+                height: 0;
+                transform: translateY(-50%);
+                border: 5px solid transparent;
+            }
+        }
+
         .red {
+            position: relative;
             color: red;
+
+            &::before {
+                top: 25%;
+                border-bottom-color: red;
+            }
         }
 
         .green {
+            position: relative;
             color: green;
+
+            &::before {
+                top: 65%;
+                border-top-color: green;
+            }
         }
     }
 }

@@ -86,7 +86,16 @@
 </template>
 
 <script setup>
+import { selectBatchRecoveryApi } from '@/api/investorMgmt/investorReport';
 
+
+getList()
+function getList() {
+    selectBatchRecoveryApi().then(res => {
+        console.log(1111111, res);
+
+    })
+}
 </script>
 
 <style lang="scss" scoped>
@@ -163,5 +172,9 @@ table {
         }
     }
 
+    .td-top-item {
+        color: #fff;
+        background-color: #409eff;
+    }
 }
 </style>
