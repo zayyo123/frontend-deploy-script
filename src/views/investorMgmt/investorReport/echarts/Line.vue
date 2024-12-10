@@ -1,6 +1,6 @@
 <template>
     <div class="echart-container">
-        <div class="title">{{ title }}</div>
+        <div v-if="title" class="title">{{ title }}</div>
         <div :id="id" class="echart-main"></div>
     </div>
 </template>
@@ -9,9 +9,9 @@
 
 import * as echarts from 'echarts';
 const props = defineProps({
-    title: { type: String, default: '回款曲线' },
+    title: { type: String, default: '' },
     id: { type: String, default: 'line-main' },
-    dataList: { type: Array, default: [] },
+    dataInfo: { type: Object, default: {} },
     interval: { type: Number, default: 10 },
     intervalPercent: { type: Number, default: 0.8 },
     gridHeight: { type: Number, default: 500 },
@@ -20,7 +20,7 @@ const myChart = ref(null)
 onMounted(() => {
     var chartDom = document.getElementById(props.id);
     var myChart = echarts.init(chartDom);
-    const { xAxisData, serieData, legendData, maxValue } = getData()
+    const { xAxisData, serieData, legendData, maxValue } = props.dataInfo
     var option = {
         legend: {
             data: legendData
@@ -49,41 +49,6 @@ onMounted(() => {
 })
 
 
-function getData() {
-    const xAxisData = []
-    const serieData = []
-    const legendData = []
-    const serieObj = {}
-    let maxValue = 0
-    props.dataList?.forEach((v1, i) => {
-        xAxisData.push(v1.month)
-        v1.payoutCurve?.forEach(v2 => {
-            if (maxValue < v2.payoutMoney) {
-                maxValue = v2.payoutMoney
-            }
-            if (serieObj.hasOwnProperty(v2.batchNum)) {
-                serieObj[v2.batchNum].data.push(v2.payoutMoney)
-            } else {
-                serieObj[v2.batchNum] = {
-                    name: v2.batchNum,
-                    type: 'line',
-                    smooth: true,
-                    data: []
-                }
-                serieObj[v2.batchNum].data = [v2.payoutMoney]
-            }
-        })
-    })
-    for (const key in serieObj) {
-        if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
-            serieData.push(serieObj[key])
-            legendData.push(key)
-        }
-    }
-
-    return { xAxisData, serieData, legendData, maxValue }
-}
-
 window.onresize = function () {
     myChart.value && myChart.value.resize();
 };
@@ -91,7 +56,24 @@ window.onresize = function () {
 <style lang="scss" scoped>
 .echart-container {
     .echart-main {
-        height: 700px;
+        height: 500px;
+    }
+}
+.title {
+    position: relative;
+    font-size: 20px;
+    color: #333;
+    margin: 20px 20px 0;
+    &::before {
+        position: absolute;
+        content: '';
+        width: 12px;
+        height: 12px;
+        top: 50%;
+        left: -15px;
+        border-radius: 50%;
+        transform: translateY(-50%);
+        background-color: #666;
     }
 }
 </style>

@@ -17,3 +17,11 @@ export function getTemplateOption(query) {
         params: query
     })
 }
+//查询话术模板名称
+export function getInvestorConfigApi(query) {
+    return request({
+        url: '/caseManage/investmentReport/selectInvestorConfig',
+        method: 'get',
+        params: query
+    })
+}

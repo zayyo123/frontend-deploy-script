@@ -1,6 +1,6 @@
 <template>
     <div class="echart-container">
-        <div class="title">{{ title }}</div>
+        <div v-if="title" class="title">{{ title }}</div>
         <div :id="id" class="echart-main"></div>
     </div>
 </template>
@@ -9,17 +9,16 @@
 import * as echarts from 'echarts';
 import { formatAmountWithComma } from '@/utils/common.js';
 const props = defineProps({
-    title: { type: String, default: '年龄分布' },
+    title: { type: String, default: '' },
     id: { type: String, default: 'bar-main' },
-    dataList: { type: Array, default: [] },
+    dataInfo: { type: Object, default: {} },
     fileName: { type: String, default: 'principal' }
 })
 const myChart = ref(null)
 onMounted(() => {
     var chartDom = document.getElementById(props.id);
     myChart.value = echarts.init(chartDom);
-    const { xAxisData, seriesData1, seriesData2, maxValue, totalData } = getData()
-
+    const { xAxisData, seriesData, maxValue, legendData } = props.dataInfo
     const grid = {
         left: 100,
         right: 100,
@@ -34,7 +33,7 @@ onMounted(() => {
             }
         },
         legend: {
-            selectedMode: false
+            data: legendData,
         },
         grid,
         yAxis: [
@@ -49,55 +48,38 @@ onMounted(() => {
             type: 'category',
             data: xAxisData
         },
-        series: [
-            {
-                name: 'M',
-                type: 'bar',
-                itemStyle: { color: '#1890FF' },
-                stack: 'total', // 设置stack标识相同的柱子将会重叠
-                data: seriesData1
-            },
-            {
-                name: 'F',
-                type: 'bar',
-                itemStyle: { color: '#55C5F0' },
-                stack: 'total', // 同样设置stack标识，使其与第一个系列重叠
-                data: seriesData2,
-                label: {
-                    show: true,
-                    position: 'top',
-                    formatter: row => formatAmountWithComma(parseInt(totalData[row.dataIndex] * 100) / 100)
-                },
-            }
-        ]
+        series: seriesData
     };
 
     option && myChart.value.setOption(option);
 })
 
-function getData() {
-    const xAxisData = []
-    const seriesData1 = []
-    const seriesData2 = []
-    const totalData = []
-    let maxValue = 0
-    props.dataList.forEach(v => {
-        xAxisData.push(v.abscissa)
-        seriesData1.push(v[`${props.fileName}Man`])
-        seriesData2.push(v[`${props.fileName}Woman`])
-        const sum = v[`${props.fileName}Man`] + v[`${props.fileName}Woman`]
-        totalData.push(sum)
-        if (sum > maxValue) {
-            maxValue = sum
-        }
-    })
-
-    return { xAxisData, seriesData1, seriesData2, maxValue, totalData }
-}
 
 window.onresize = function () {
     myChart.value && myChart.value.resize();
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.echart-main {
+    height: 500px;
+}
+
+.title {
+    position: relative;
+    font-size: 20px;
+    color: #333;
+    margin: 20px 20px 0;
+    &::before {
+        position: absolute;
+        content: '';
+        width: 12px;
+        height: 12px;
+        top: 50%;
+        left: -15px;
+        border-radius: 50%;
+        transform: translateY(-50%);
+        background-color: #666;
+    }
+}
+</style>

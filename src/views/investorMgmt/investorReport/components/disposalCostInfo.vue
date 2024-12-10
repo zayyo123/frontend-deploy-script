@@ -1,35 +1,89 @@
 <template>
     <div>
-        <el-table v-loading="loading" :data="dataList">
-            <el-table-column align="center" prop="" label="日期" />
-            <el-table-column align="center" prop="" label="资产包名称" />
-            <el-table-column align="center" prop="" label="实际入账金额" />
-            <el-table-column align="center" prop="" label="处置费用结算金额(单位：元)" />
-            <el-table-column align="center" prop="" label="处置费点值%" />
-            <el-table-column align="center" prop="" label="官费(单位：元)" />
+        <el-table v-loading="loading" :data="dataList" max-height="350px">
+            <el-table-column align="center" prop="date" label="日期" />
+            <el-table-column align="center" prop="packageName" label="资产包名称" />
+            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额" />
+            <el-table-column align="center" prop="settlementAmount" label="处置费用结算金额(单位：元)" />
+            <el-table-column align="center" prop="settlementAmountRate" label="处置费点值%" />
+            <el-table-column align="center" prop="officialFees" label="官费(单位：元)" />
         </el-table>
-        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize" @pagination="getList" />
-        <Bar />
+        <div class="text-right mt10 mb10">
+            <el-button type="primary" v-loading="loading" @click="edit">修改</el-button>
+        </div>
+        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
+        <Bar :dataInfo="barInfo" :key="barInfo" title="处置费用表" id="disposalCostInfo-bar" />
     </div>
 </template>
 
 <script setup>
+import { selectDisposalCostsApi, updateDisposalCostsApi } from '@/api/investorMgmt/investorReport';
 import Bar from '../echarts/Bar';
-
+const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: {
-        type: Object, default: {
-            pageNum: 1,
-            pageSize: 10
+    queryParams: { type: Object, default: {} }
+})
+const rangFiles = ["date"];
+const dataList = ref([])
+const barInfo = ref({})
+const loading = ref(false)
+// 确定修改
+function edit() {
+    const reqForm = { disposalCostsDtoList: dataList.value, ...props.queryParams }
+    if (!reqForm.batchNums) {
+        proxy.$modal.msgWarning('请选择批次号！')
+        return false
+    }
+    loading.value = true
+    updateDisposalCostsApi(reqForm).then(res => {
+        proxy.$modal.msgSuccess('操作成功！')
+        getList()
+    }).finally(() => loading.value = false)
+}
+getList()
+function getList() {
+    const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
+    loading.value = true
+    selectDisposalCostsApi(reqForm).then(res => {
+        dataList.value = res.data.disposalCostsDtoList.rows
+        getDataBar(res.data.disposalCostsDtoList.rows)
+    }).finally(() => loading.value = false)
+}
+// 获取柱状图数据
+function getDataBar(dataList) {
+    const xAxisData = []
+    const seriesData = []
+    const legendData = ['处置费用结算金额', '官费']
+    const seriesObj = {
+        '处置费用结算金额': {
+            name: '处置费用结算金额',
+            type: 'bar',
+            itemStyle: { color: '#bcddff' },
+            data: []
+        },
+        '官费': {
+            name: '官费',
+            type: 'bar',
+            itemStyle: { color: '#72b7ff' },
+            data: []
+        },
+    }
+    let maxValue = 0
+    dataList.forEach(v => {
+        xAxisData.push(v.date)
+        seriesObj['处置费用结算金额'].data.push(v.settlementAmount || 0)
+        seriesObj['官费'].data.push(v.officialFees || 0)
+    })
+    for (const key in seriesObj) {
+        if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
+            seriesData.push(seriesObj[key])
         }
     }
-})
-const dataList = ref([])
-const total = ref(0)
-function getList() {
-
+    barInfo.value = { xAxisData, seriesData, maxValue, legendData }
 }
+defineExpose({ getList })
 </script>
+
 
 <style lang="scss" scoped></style>

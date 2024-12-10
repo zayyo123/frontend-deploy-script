@@ -224,7 +224,6 @@ onMounted(() => {
     }))
     proxy.$refs['ChinaMapRef'].createMap(data)
   })
-})
 
 </script>
 

@@ -5,18 +5,19 @@
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
-                <el-select v-model="queryParams.date" style="width:240px" placeholder="请选择日期">
-                    <el-option />
-                </el-select>
+                <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
+                    type="monthrange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
-            <el-form-item label="投资人" prop="investorIds">
-                <el-select v-model="queryParams.investorIds" style="width:240px" placeholder="请选择投资人">
-                    <el-option />
+            <el-form-item label="批次号" prop="batchNums">
+                <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
+                    filterable style="width: 240px">
+                    <el-option v-for="item in batchNumOption" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
-                <el-select v-model="queryParams.packageNameList" style="width:240px" placeholder="请选择资产包名称">
-                    <el-option />
+                <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
+                    placeholder="请输入或选择资产包名称" filterable style="width: 240px">
+                    <el-option v-for="item in backOption" :key="item" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
             <el-form-item>
@@ -25,18 +26,22 @@
                 <el-button :loading="loading" type="primary" @click="antiShake(handleDownload)">导出</el-button>
             </el-form-item>
         </el-form>
-        <DisposalReturnInfo />
+        <DisposalReturnInfo ref="DisposalReturnInfoRef" />
     </div>
 </template>
 
+
 <script setup>
 import DisposalReturnInfo from '../components/disposalReturnInfo';
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+    backOption: { type: Array, default: [] },
+    investorOption: { type: Array, default: [] },
+    batchNumOption: { type: Array, default: [] },
+})
+
 const loading = ref(false)
 const queryParams = ref({})
-function getList() {
-
-}
-
 // 导出
 function handleDownload() {
 
@@ -44,12 +49,12 @@ function handleDownload() {
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    getList()
+    proxy.$refs['DisposalReturnInfoRef'].getList()
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-    getList()
+    proxy.$refs['DisposalReturnInfoRef'].getList()
 }
 </script>
 

@@ -1,6 +1,6 @@
 <template>
     <div>
-        <table>
+        <table v-loading="loading">
             <tbody>
                 <tr>
                     <td class="table-title" :colspan="12">资产包收购情况</td>
@@ -8,19 +8,19 @@
                 <tr>
                     <td :colspan="3">
                         <span class="label">未偿本金（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.outstandingPrincipal }}</span>
                     </td>
                     <td :colspan="3">
                         <span class="label">债项数量</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.numberOfDebts }}</span>
                     </td>
                     <td :colspan="3">
                         <span class="label">借款人户数</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.numberOfBorrowers }}</span>
                     </td>
                     <td :colspan="3">
                         <span class="label">户均本金（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.principalPerHousehold }}</span>
                     </td>
                 </tr>
                 <tr>
@@ -29,36 +29,45 @@
                 <tr>
                     <td :colspan="4">
                         <span class="label">投资金额（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">
+                            <el-input style="width:80%;" v-model="form.recoveryData.theAmountInvested"
+                                placeholder="请输入投资金额" />
+                        </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">累计投资本金回收额（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">
+                            <el-input style="width:80%;" v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
+                                placeholder="请输入累计投资本金回收额" />
+                        </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">回收率（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.recovery }}</span>
                     </td>
                 </tr>
                 <tr>
                     <td :colspan="4">
                         <span class="label">本年已实现回收金额（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.amountOfRecovery }}</span>
                     </td>
                     <td :colspan="4">
                         <span class="label">本年回收目标（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">
+                            <el-input style="width:80%;" v-model="form.recoveryData.recyclingTargets"
+                                placeholder="请输入本年回收目标" />
+                        </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">本年回收目标达成率（单位：元）</span>
-                        <span class="value">2345</span>
+                        <span class="value">{{ form?.recoveryData?.recyclingTargetsRates }}</span>
                     </td>
                 </tr>
                 <tr>
                     <td :colspan="12" style="padding:0;">
                         <div class="two-sided-layout">
                             <div class="left">年月</div>
-                            <div class="right">
+                            <div class="right pr5">
                                 <div class="td-top-list">
                                     <div class="td-top-item" style="width:30%;">本月月初数据</div>
                                     <div class="td-top-item" style="flex:1;">本月回收情况</div>
@@ -78,27 +87,167 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="table-tr-list">
+                            <div class="table-tr" v-for="(v, i) in dataList || []" :key="i">
+                                <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
+                                <div class="table-td">{{ v.commissionedCasesBeginMonth }}</div>
+                                <div class="table-td">{{ v.commissionedHouseholdsBeginMonth }}</div>
+                                <div class="table-td">{{ v.remainingPrincipal }}</div>
+                                <div class="table-td">{{ v.commissionedCasesThisMonth }}</div>
+                                <div class="table-td">{{ v.commissionedHouseholdsThisMonth }}</div>
+                                <div class="table-td">{{ v.commissionedPrincipalProportion }}</div>
+                                <div class="table-td">{{ v.repaymentThisMonth }}</div>
+                                <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
+                                <div class="table-td">
+                                    <el-input style="width:80%;" :disabled="!v.thisMonth"
+                                        @change="(val) => handleChangeInput(val, v)" v-model="v.goalOfTheMonth"
+                                        placeholder="请输入本月目标" />
+                                </div>
+                                <div class="table-td">{{ setNumberToFixedThree(v.achievementRateOfThisMonthTarget) }}%
+                                </div>
+                            </div>
+                        </div>
                     </td>
                 </tr>
             </tbody>
         </table>
+        <div class="text-right mt10 mb10">
+            <el-button type="primary" v-loading="loading" @click="edit">修改</el-button>
+        </div>
+        <Line :dataInfo="dataInfo" id="batchRecoveryTable" :key="dataInfo" title="回收率对比" />
     </div>
 </template>
 
 <script setup>
+import Line from '../echarts/Line';
 import { selectBatchRecoveryApi } from '@/api/investorMgmt/investorReport';
+import { setNumberToFixedThree } from '@/utils/common';
+import { updateBatchRecoveryRateApi } from '@/api/investorMgmt/investorReport';
 
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+    queryParams: { type: Object, default: {} }
+})
+const rangFiles = ["date"];
+const form = ref({
+    recoveryData: {}
+})
+const dataList = ref([])
+const dataInfo = ref([])
+const loading = ref(false)
+
+// 确定修改
+function edit() {
+    const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
+    updateBatchRecoveryRateApi(reqForm).then(res => {
+        proxy.$modal.msgSuccess('操作成功！')
+        getList()
+    })
+}
+
+// 获取本月目标
+function handleChangeInput(val, row) {
+    form.value.recoveryData.goalOfTheMonth = val
+    form.value.recoveryData.id = row.id
+}
 
 getList()
 function getList() {
-    selectBatchRecoveryApi().then(res => {
-        console.log(1111111, res);
-
-    })
+    const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
+    loading.value = true
+    selectBatchRecoveryApi(reqForm).then(res => {
+        form.value = res.data
+        let timeForDataStatistics = '债转合计'
+        let commissionedCasesBeginMonth = 0
+        let commissionedHouseholdsBeginMonth = 0
+        let remainingPrincipal = 0
+        let commissionedCasesThisMonth = 0
+        let commissionedHouseholdsThisMonth = 0
+        let commissionedPrincipalProportion = 0
+        let repaymentThisMonth = 0
+        let commissionedPrincipalRecoveryThisMonth = 0
+        let goalOfTheMonth = 0
+        let achievementRateOfThisMonthTarget = 0
+        dataList.value = JSON.parse(JSON.stringify(res.data?.monthlyDataList))
+        res.data?.monthlyDataList.forEach(v => {
+            commissionedCasesBeginMonth += v.commissionedCasesBeginMonth || 0
+            commissionedHouseholdsBeginMonth += v.commissionedHouseholdsBeginMonth || 0
+            remainingPrincipal += v.remainingPrincipal || 0
+            commissionedCasesThisMonth += v.commissionedCasesThisMonth || 0
+            commissionedHouseholdsThisMonth += v.commissionedHouseholdsThisMonth || 0
+            commissionedPrincipalProportion += v.commissionedPrincipalProportion || 0
+            repaymentThisMonth += v.repaymentThisMonth || 0
+            commissionedPrincipalRecoveryThisMonth += v.commissionedPrincipalRecoveryThisMonth || 0
+            goalOfTheMonth += v.goalOfTheMonth || 0
+            achievementRateOfThisMonthTarget += v.achievementRateOfThisMonthTarget || 0
+        })
+        dataList.value[dataList.value.length] = {
+            timeForDataStatistics,
+            commissionedCasesBeginMonth,
+            commissionedHouseholdsBeginMonth,
+            remainingPrincipal,
+            commissionedCasesThisMonth,
+            commissionedHouseholdsThisMonth,
+            commissionedPrincipalProportion,
+            repaymentThisMonth,
+            commissionedPrincipalRecoveryThisMonth,
+            goalOfTheMonth,
+            thisMonth: false,
+            achievementRateOfThisMonthTarget,
+        }
+        getData(res.data?.monthlyDataList)
+    }).finally(() => loading.value = false)
 }
+
+function getData(dataList) {
+    const xAxisData = []
+    const serieData = []
+    const legendData = ['预计回款率', '实际回款率']
+    const serieObj = {
+        '预计回款率': {
+            name: '预计回款率',
+            type: 'line',
+            smooth: true,
+            data: []
+        },
+        '实际回款率': {
+            name: '实际回款率',
+            type: 'line',
+            smooth: true,
+            data: []
+        },
+    }
+    let maxValue = 0
+    dataList?.forEach((v) => {
+        xAxisData.push(v.timeForDataStatistics)
+        const num = v.commissionedPrincipalRecoveryThisMonth > v.estimatedRecoveryRates ? v.commissionedPrincipalRecoveryThisMonth : v.estimatedRecoveryRates
+        if (maxValue < num) {
+            maxValue = num
+        }
+        serieObj['预计回款率'].data.push((v.estimatedRecoveryRates || 0))
+        serieObj['实际回款率'].data.push(v.commissionedPrincipalRecoveryThisMonth || 0)
+    })
+    for (const key in serieObj) {
+        if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
+            serieData.push(serieObj[key])
+        }
+    }
+    dataInfo.value = { xAxisData, serieData, legendData, maxValue }
+}
+
+defineExpose({ getList })
 </script>
 
+
 <style lang="scss" scoped>
+.two-sided-layout {
+    border-bottom: 1px solid #f3f3f3;
+}
+
 table {
     width: 100%;
     border: 1px solid #e3e3e3;
@@ -176,5 +325,37 @@ table {
         color: #fff;
         background-color: #409eff;
     }
+}
+
+.table-tr-list {
+    max-height: 350px;
+    overflow: auto;
+}
+
+.table-tr {
+    display: flex;
+
+    &:last-of-type {
+        color: #fff;
+        background-color: #4d78cc;
+    }
+
+    .table-td {
+        display: flex;
+        padding: 15px 0;
+        align-items: center;
+        justify-content: center;
+        border-top: 1px solid #e3e3e3;
+
+        &:nth-of-type(n + 2) {
+            flex: 1;
+            border-left: 1px solid #e3e3e3;
+        }
+    }
+
+}
+
+.pr5 {
+    padding-right: 5px;
 }
 </style>
