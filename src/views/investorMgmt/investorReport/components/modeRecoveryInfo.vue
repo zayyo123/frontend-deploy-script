@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-table v-loading="loading" :data="dataList" max-height="350px">
+        <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)" />
             <el-table-column align="center" prop="collectionAndMediation" label="催收调解回款额(单位：元)" />
@@ -10,6 +10,7 @@
             <el-table-column align="center" prop="arbitrationProceeds" label="仲裁回款额(单位：元)" />
             <el-table-column align="center" prop="arbitrationProceedsRate" label="仲裁回款额占比%" />
         </el-table>
+        <div class="tip-msg">催收调解回款额占比＝催收调解回款/当月实际入账金额 诉讼回款额占比=诉讼回款额/当月实际入账金额 仲裁回款额占比=仲裁回款额/当月实际入账金额</div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <div class="two-sided-layout">
@@ -25,7 +26,8 @@ import Bar from '../echarts/Bar';
 import Pie from '../echarts/Pie';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} }
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
 })
 const barInfo = ref({})
 const pieInfo = ref({})
@@ -108,4 +110,11 @@ defineExpose({ getList })
 </script>
 
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.tip-msg {
+    margin-top: 10px;
+    color: #666;
+    font-size: 14px;
+    text-align: right;
+}
+</style>

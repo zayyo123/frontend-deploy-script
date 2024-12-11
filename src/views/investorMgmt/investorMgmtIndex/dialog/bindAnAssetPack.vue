@@ -9,7 +9,8 @@
         </el-select>
       </el-form-item>
       <el-form-item label="选择资产包" prop="packageNameList">
-        <SelectBox v-model:selectOptions="packageNameOptions" style="width:100%"></SelectBox>
+        <SelectBox ref="SelectBoxRef" v-model:selectOptions="packageNameOptions"
+          v-model:selectedArr="form.packageNameList" style="width:100%" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -31,8 +32,6 @@ const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {
-    userId: undefined,
-    entrustMoneyId: undefined,
     packageNameList: []
   },
   rules: {
@@ -40,7 +39,7 @@ const data = reactive({
       { required: true, message: '请选择人员', trigger: 'change' }
     ],
     packageNameList: [
-      { required: true, message: '请选择资产包', trigger: 'change' }
+      { required: true, message: '请选择资产包', trigger: 'blur' }
     ]
   }
 })
@@ -50,26 +49,47 @@ const personnel = ref([])
 const packageNameOptions = ref([])
 
 //打开弹窗
-function opendialog(row) {
+function opendialog(selectList) {
   reset()
-  personnel.value = row
-  form.value.userId = row.map(item => item.userId);
-  if (row.length === 1) {
-    const arr = row.map(item => item.assetBatchNums?.split(','));
-    if (arr.length > 0) {
-      arr[0]?.forEach((item) => {
-        form.value.packageNameList.push(item)
+  personnel.value = selectList
+  form.value.userId = selectList.map(item => item.userId);
+  getInvestorConfigList().then(() => {
+    if (selectList.length == 1) {
+      let packageNameListStr = ''
+      let assetRedemptionOrderStr = ''
+      selectList.forEach((v, i) => {
+        if (i == 0) {
+          packageNameListStr = v.assetBatchNums
+          assetRedemptionOrderStr = v.assetRedemptionOrder
+        } else {
+          packageNameListStr += `,${v.assetBatchNums}`
+          assetRedemptionOrderStr += `,${v.assetRedemptionOrder}`
+        }
+      })
+      const assetRedemptionOrderList = assetRedemptionOrderStr.split(',')
+      form.value.packageNameList = packageNameListStr.split(',')
+      packageNameListStr.split(',').forEach((v1, i1) => {
+        const packageNameInfo = packageNameOptions.value.find(v2 => v2.batchNum == v1)
+        if (packageNameInfo) {
+          packageNameInfo.radio = assetRedemptionOrderList[i1]
+        }
+      })
+      nextTick(() => {
+        proxy.$refs['SelectBoxRef'].setSelectedList(packageNameListStr.split(','))
       })
     }
-  }
-  open.value = true
-  getInvestorConfigList()
+    open.value = true
+  })
 }
 // 获取资产包
-function getInvestorConfigList(List) {
-  gitManageList().then((res) => {
-    packageNameOptions.value = res.rows.map(v => ({ ...v, radioOption: priorityEnum }))
+function getInvestorConfigList() {
+  return new Promise((resolve) => {
+    gitManageList().then((res) => {
+      packageNameOptions.value = res.rows.map(v => ({ ...v, radioOption: priorityEnum }))
+      resolve()
+    })
   })
+
 }
 
 //提交
@@ -79,14 +99,15 @@ function submit() {
   const filteredList1 = packageNameOptions.value.filter(item => form.value.packageNameList.includes(item.batchNum));
   // 拼接 packageName 和 batchNum，并用逗号分隔
   const result = filteredList1.map(item => `${item.packageName}(${item.batchNum})`).join(', ');
-
+  // 拼接 packageName 和 batchNum，并用逗号分隔
+  const assetRedemptionOrder = String(filteredList1.map(item => item.radio));
 
   const req = {
     userIds: form.value.userId,
     assetBatchNumsList: form.value.packageNameList,
     assetBatchNames: result,
+    assetRedemptionOrder
   }
-
 
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {

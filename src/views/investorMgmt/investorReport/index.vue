@@ -1,12 +1,20 @@
 <template>
     <div class="app-container">
-        <BatchRecovery :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <ProjectMgmt :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <InvestorEarn :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <DisposalReturn :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <ModeRecovery :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <AMCCost :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <DisposalCost :backOption="backOption" :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <BatchRecovery :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <ProjectMgmt :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <InvestorEarn :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <DisposalReturn :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <ModeRecovery :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <AMCCost :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <DisposalCost :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
+        <DownloadDialog ref="DownloadDialogRef" />
     </div>
 </template>
 
@@ -18,9 +26,11 @@ import DisposalReturn from './areaCom/disposalReturn';
 import InvestorEarn from './areaCom/investorEarn';
 import ModeRecovery from './areaCom/modeRecovery';
 import ProjectMgmt from './areaCom/projectMgmt';
+import DownloadDialog from './dialog/downloadDialog';
 import { getInvestorConfigApi } from '@/api/options';
 import { getPackName } from "@/api/assets/asset/asset";
 import { getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
+const { proxy } = getCurrentInstance()
 const backOption = ref([])
 const investorOption = ref([])
 const batchNumOption = ref([])
@@ -44,6 +54,10 @@ function getEntrustingCaseBatchNumFun() {
     getEntrustingCaseBatchNums().then((res) => {
         batchNumOption.value = res.data;
     });
+}
+
+function handleDownload(title, reportName) {
+    proxy.$refs['DownloadDialogRef'].openDialog({ title, reportName })
 }
 </script>
 

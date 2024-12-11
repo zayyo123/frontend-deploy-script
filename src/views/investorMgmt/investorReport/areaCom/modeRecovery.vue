@@ -5,25 +5,26 @@
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
-                <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD" type="monthrange"
-                    range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
+                    type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
-             <el-form-item label="批次号" prop="batchNums">
+            <el-form-item label="批次号" prop="batchNums">
                 <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
                     filterable style="width: 240px">
                     <el-option v-for="item in batchNumOption" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
-                <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags  placeholder="请输入或选择资产包名称" filterable
-                    style="width: 240px">
+                <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
+                    placeholder="请输入或选择资产包名称" filterable style="width: 240px">
                     <el-option v-for="item in backOption" :key="item" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary" @click="antiShake(handleDownload)">导出</el-button>
+                <el-button :loading="loading" type="primary"
+                    @click="antiShake(handleDownload('导出', '各处置方式回收数据'))">导出</el-button>
             </el-form-item>
         </el-form>
         <ModeRecoveryInfo ref="ModeRecoveryInfoRef" />
@@ -38,14 +39,11 @@ const props = defineProps({
     backOption: { type: Array, default: [] },
     investorOption: { type: Array, default: [] },
     batchNumOption: { type: Array, default: [] },
+    handleDownload: { type: Function, default: () => { } }
 })
 
 const loading = ref(false)
 const queryParams = ref({})
-// 导出
-function handleDownload() {
-
-}
 // 重置
 function resetQuery() {
     queryParams.value = {}

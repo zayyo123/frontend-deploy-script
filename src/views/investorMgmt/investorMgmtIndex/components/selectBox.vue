@@ -8,7 +8,7 @@
             </span>
         </template>
         <template #header>
-            <el-checkbox v-model="checkAllInfo.checkAll" :indeterminate="checkAllInfo.indeterminate"
+            <el-checkbox v-if="isAll" v-model="checkAllInfo.checkAll" :indeterminate="checkAllInfo.indeterminate"
                 @change="handleCheckAll">
                 全选<span class="all-tip">（注：默认优先级）</span>
             </el-checkbox>
@@ -28,9 +28,11 @@
 
 <script setup>
 const props = defineProps({
+    isAll: { type: Boolean, default: false },
     selectOptions: { type: Array, default: [] },
+    selectedArr: { type: Array, default: [] },
 })
-const emits = defineEmits(['update:selectOptions'])
+const emits = defineEmits(['update:selectOptions', 'update:selectedArr'])
 const selectedList = ref([])
 const checkAllInfo = ref({
     checkAll: false,
@@ -72,12 +74,19 @@ function handleRadio(row) {
     const arr = [...selectedList.value, row.batchNum]
     selectedList.value = [...new Set(arr)]
 }
-
+function setSelectedList(val) {
+    selectedList.value = val
+}
+watch(() => selectedList.value, (newVal) => {
+    emits('update:selectedArr', newVal)
+}, { deep: true, immediate: true })
+defineExpose({ setSelectedList })
 </script>
 
 <style lang="scss" scoped>
 .select-box {
     width: 100%;
+
     :deep(.el-select__wrapper) {
         max-height: 140px;
         overflow-y: auto;

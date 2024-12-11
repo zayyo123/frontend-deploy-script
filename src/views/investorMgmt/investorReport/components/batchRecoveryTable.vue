@@ -30,14 +30,17 @@
                     <td :colspan="4">
                         <span class="label">投资金额（单位：元）</span>
                         <span class="value">
-                            <el-input style="width:80%;" v-model="form.recoveryData.theAmountInvested"
-                                placeholder="请输入投资金额" />
+                            <span v-if="isDownload">{{ form.recoveryData.theAmountInvested }}</span>
+                            <el-input v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额"
+                                v-model="form.recoveryData.theAmountInvested" />
                         </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">累计投资本金回收额（单位：元）</span>
                         <span class="value">
-                            <el-input style="width:80%;" v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
+                            <span v-if="isDownload">{{ form.recoveryData.cumulativeReturnOnPrincipalInvested }}</span>
+                            <el-input v-if="!isDownload" style="width:80%;"
+                                v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
                                 placeholder="请输入累计投资本金回收额" />
                         </span>
                     </td>
@@ -54,7 +57,8 @@
                     <td :colspan="4">
                         <span class="label">本年回收目标（单位：元）</span>
                         <span class="value">
-                            <el-input style="width:80%;" v-model="form.recoveryData.recyclingTargets"
+                            <span v-if="isDownload">{{ form.recoveryData.recyclingTargets }}</span>
+                            <el-input v-if="!isDownload" style="width:80%;" v-model="form.recoveryData.recyclingTargets"
                                 placeholder="请输入本年回收目标" />
                         </span>
                     </td>
@@ -87,7 +91,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="table-tr-list">
+                        <div :class="`table-tr-list ${isDownload ? '' : 'roll'}`">
                             <div class="table-tr" v-for="(v, i) in dataList || []" :key="i">
                                 <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
                                 <div class="table-td">{{ v.commissionedCasesBeginMonth }}</div>
@@ -99,7 +103,8 @@
                                 <div class="table-td">{{ v.repaymentThisMonth }}</div>
                                 <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
                                 <div class="table-td">
-                                    <el-input style="width:80%;" :disabled="!v.thisMonth"
+                                    <span v-if="isDownload">{{ v.goalOfTheMonth }}</span>
+                                    <el-input v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth"
                                         @change="(val) => handleChangeInput(val, v)" v-model="v.goalOfTheMonth"
                                         placeholder="请输入本月目标" />
                                 </div>
@@ -112,7 +117,7 @@
             </tbody>
         </table>
         <div class="text-right mt10 mb10">
-            <el-button type="primary" v-loading="loading" @click="edit">修改</el-button>
+            <el-button v-if="!isDownload" type="primary" v-loading="loading" @click="edit">修改</el-button>
         </div>
         <Line :dataInfo="dataInfo" id="batchRecoveryTable" :key="dataInfo" title="回收率对比" />
     </div>
@@ -126,7 +131,8 @@ import { updateBatchRecoveryRateApi } from '@/api/investorMgmt/investorReport';
 
 const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} }
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const form = ref({
@@ -327,7 +333,7 @@ table {
     }
 }
 
-.table-tr-list {
+.roll {
     max-height: 350px;
     overflow: auto;
 }

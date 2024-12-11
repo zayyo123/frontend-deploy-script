@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-table v-loading="loading" :data="dataList" max-height="350px">
+        <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="packageName" label="资产包名称" />
             <el-table-column align="center" prop="theAmountCredited" label="实际入账金额" />
@@ -9,7 +9,7 @@
             <el-table-column align="center" prop="officialFees" label="官费(单位：元)" />
         </el-table>
         <div class="text-right mt10 mb10">
-            <el-button type="primary" v-loading="loading" @click="edit">修改</el-button>
+            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
@@ -22,7 +22,8 @@ import { selectDisposalCostsApi, updateDisposalCostsApi } from '@/api/investorMg
 import Bar from '../echarts/Bar';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} }
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const dataList = ref([])

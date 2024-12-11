@@ -1,12 +1,12 @@
 <template>
     <div>
-        <el-table v-loading="loading" :data="dataList" max-height="350px">
+        <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto">{{ row.theAmountRecovered }}</span>
-                        <el-input v-if="row.isFundsDto" style="width:80%;"
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountRecovered }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
                             v-model="row.theAmountRecovered" type="number" placeholder="请输入当月实际回收金额" />
                     </div>
@@ -15,8 +15,8 @@
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto">{{ row.theAmountCredited }}</span>
-                        <el-input v-if="row.isFundsDto" style="width:80%;"
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountCredited }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
                             type="number" placeholder="请输入当月实际入账金额" />
                     </div>
@@ -25,8 +25,8 @@
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto">{{ row.unaccountedAmount }}</span>
-                        <el-input v-if="row.isFundsDto" style="width:80%;"
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.unaccountedAmount }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
                             type="number" placeholder="请输入当月未入账金额" />
                     </div>
@@ -35,8 +35,8 @@
             <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto">{{ row.principalRecoveryRate }}</span>
-                        <el-input v-if="row.isFundsDto" style="width:80%;"
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.principalRecoveryRate }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'principalRecoveryRate')"
                             v-model="row.principalRecoveryRate" type="number" placeholder="请输入本金回收率%" />
                     </div>
@@ -44,7 +44,7 @@
             </el-table-column>
         </el-table>
         <div class="text-right mt10 mb10">
-            <el-button type="primary" v-loading="loading" @click="edit">修改</el-button>
+            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
@@ -57,7 +57,8 @@ import { selectDisposalRecoveredApi, updateDisposalRecoveredApi } from '@/api/in
 import Bar from '../echarts/Bar';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} }
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const dataList = ref([])
@@ -100,8 +101,6 @@ function getList() {
         const fundsDtoForm = { date: '过渡期', isFundsDto: true }
         const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
         dataList.value = [...res.data.fundsDtoList, fundsDtoForm, totalInfo]
-        console.log('dataList.value--------->', dataList.value);
-
         getDataBar(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
 }

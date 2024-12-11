@@ -15,7 +15,9 @@
                 </div>
             </div>
         </div>
-        <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []" max-height="350px">
+        <div class="cur-time">{{ getCurTime() }}</div>
+        <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
+            :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="serialNumber" width="100" label="序号" />
             <el-table-column align="center" prop="assetPackageName" label="资产包名称" />
             <el-table-column align="center" prop="timeOfDebtTransfer" width="160" label="债权转让时间" />
@@ -35,7 +37,8 @@ import { selectProjectManagementApi } from '@/api/investorMgmt/investorReport';
 import { setNumberToFixed, formatAmountWithComma } from '@/utils/common';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} }
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const loading = ref(false)
@@ -68,11 +71,23 @@ function getClass(val) {
     }
     return ''
 }
+
+function getCurTime() {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    return `${year}-${month}`
+}
 defineExpose({ getList })
 </script>
 
 
 <style lang="scss" scoped>
+.cur-time{
+    color: #666;
+    margin-bottom: 10px;
+}
+
 .money-list {
     display: flex;
     padding: 20px;

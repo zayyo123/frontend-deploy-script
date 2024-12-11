@@ -77,12 +77,12 @@ export const constantRoutes = [
         name: 'Index',
         meta: { title: '首页', icon: 'dashboard', affix: true }
       },
-      {
-        path: '/investorReport',
-        component: () => import('@/views/investorMgmt/investorReport'),
-        name: 'investorReport',
-        meta: { title: '投资报表', icon: 'dashboard', affix: true }
-      }
+      // {
+      //   path: '/investorReport',
+      //   component: () => import('@/views/investorMgmt/investorReport'),
+      //   name: 'investorReport',
+      //   meta: { title: '投资报表', icon: 'dashboard', affix: true }
+      // }
     ]
   },
   {
@@ -96,6 +96,19 @@ export const constantRoutes = [
         component: () => import('@/views/system/user/profile/index'),
         name: 'Profile',
         meta: { title: '个人中心', icon: 'user' }
+      }
+    ]
+  },
+  {
+    path: '/investorReport',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'reportPreview',
+        component: () => import('@/views/investorMgmt/investorReport/pages/reportPreview'),
+        name: 'ReportPreview',
+        meta: { title: '报表预览', icon: 'user' }
       }
     ]
   },

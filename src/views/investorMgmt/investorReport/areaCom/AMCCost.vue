@@ -6,7 +6,7 @@
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
-                    type="monthrange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                    type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
             <el-form-item label="批次号" prop="batchNums">
                 <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
@@ -23,7 +23,8 @@
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary" @click="antiShake(handleDownload)">导出</el-button>
+                <el-button :loading="loading" type="primary"
+                    @click="antiShake(handleDownload('导出', 'AMC相关费用'))">导出</el-button>
             </el-form-item>
         </el-form>
         <AMCCostInfo ref="AMCCostInfoRef" />
@@ -36,14 +37,11 @@ const props = defineProps({
     backOption: { type: Array, default: [] },
     investorOption: { type: Array, default: [] },
     batchNumOption: { type: Array, default: [] },
+    handleDownload: { type: Function, default: () => { } }
 })
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
 const queryParams = ref({})
-// 导出
-function handleDownload() {
-
-}
 // 重置
 function resetQuery() {
     queryParams.value = {}

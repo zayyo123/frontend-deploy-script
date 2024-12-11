@@ -2,12 +2,12 @@
     <div class="mb20">
         <div class="title two-sided-layout">
             <h3>批次回收率情况 <span>注：数据每日23：00更新，每月底保存一份当月数据</span></h3>
-            <el-button type="primary" :loading="loading" @click="handleAllDownload">全局导出</el-button>
+            <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
-                    type="monthrange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                    type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
             <el-form-item label="投资人" prop="investorIds">
                 <el-select v-model="queryParams.investorIds" clearable multiple collapse-tags placeholder="请输入或选择投资人"
@@ -25,7 +25,8 @@
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary" @click="antiShake(handleDownload)">导出</el-button>
+                <el-button :loading="loading" type="primary"
+                    @click="antiShake(handleDownload('导出', '批次回收率情况'))">导出</el-button>
             </el-form-item>
         </el-form>
         <BatchRecoveryTable :queryParams="queryParams" ref="BatchRecoveryTableRef" />
@@ -39,19 +40,11 @@ import BatchRecoveryTable from '../components/batchRecoveryTable'
 const props = defineProps({
     backOption: { type: Array, default: [] },
     investorOption: { type: Array, default: [] },
+    handleDownload: { type: Function, default: () => { } }
 })
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
 const queryParams = ref({})
-// 全局导出
-function handleAllDownload() {
-
-}
-
-// 导出
-function handleDownload() {
-
-}
 // 重置
 function resetQuery() {
     queryParams.value = {}
