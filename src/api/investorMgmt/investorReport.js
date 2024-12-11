@@ -74,35 +74,35 @@ export function selectRepaymentStageEnumsApi(params) {
     })
 }
 //更新投资人收益表
-export function updateInvestorReturnsApi(params) {
+export function updateInvestorReturnsApi(data) {
     return request({
         url: '/caseManage/investmentReport/updateInvestorReturns',
-        method: 'get',
-        params: params
+        method: 'post',
+        data: data
     })
 }
 //更新处置回款额过渡期数据
-export function updateDisposalRecoveredApi(params) {
+export function updateDisposalRecoveredApi(data) {
     return request({
         url: '/caseManage/investmentReport/updateDisposalOfRecoveredFunds',
-        method: 'get',
-        params: params
+        method: 'post',
+        data: data
     })
 }
 //更新AMC相关费用表
-export function updateAmcRelatedExpensesApi(params) {
+export function updateAmcRelatedExpensesApi(data) {
     return request({
         url: '/caseManage/investmentReport/updateAmcRelatedExpenses',
-        method: 'get',
-        params: params
+        method: 'post',
+        data: data
     })
 }
 //更新处置费用表
-export function updateDisposalCostsApi(params) {
+export function updateDisposalCostsApi(data) {
     return request({
         url: '/caseManage/investmentReport/updateDisposalCosts',
-        method: 'get',
-        params: params
+        method: 'post',
+        data: data
     })
 }
 //手动执行定时任务
