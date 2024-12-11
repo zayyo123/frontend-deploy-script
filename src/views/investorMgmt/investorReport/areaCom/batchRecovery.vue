@@ -12,7 +12,7 @@
             <el-form-item label="投资人" prop="investorIds">
                 <el-select v-model="queryParams.investorIds" clearable multiple collapse-tags placeholder="请输入或选择投资人"
                     filterable style="width: 240px">
-                    <el-option v-for="item in batchNumOption" :key="item.userId" :label="item.userName"
+                    <el-option v-for="item in investorOption" :key="item.userId" :label="item.userName"
                         :value="item.userId" />
                 </el-select>
             </el-form-item>

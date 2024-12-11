@@ -27,7 +27,7 @@ import InvestorEarn from './areaCom/investorEarn';
 import ModeRecovery from './areaCom/modeRecovery';
 import ProjectMgmt from './areaCom/projectMgmt';
 import DownloadDialog from './dialog/downloadDialog';
-import { getInvestorConfigApi } from '@/api/options';
+import { getInvestorConfigApi, getManageAndBatchApi } from '@/api/options';
 import { getPackName } from "@/api/assets/asset/asset";
 import { getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 const { proxy } = getCurrentInstance()
@@ -51,7 +51,7 @@ function getInvestorConfigFun() {
 //获取投资人
 getEntrustingCaseBatchNumFun()
 function getEntrustingCaseBatchNumFun() {
-    getEntrustingCaseBatchNums().then((res) => {
+    getManageAndBatchApi().then((res) => {
         batchNumOption.value = res.data;
     });
 }
