@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', 'AMC相关费用'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <AMCCostInfo ref="AMCCostInfoRef" />
+        <AMCCostInfo :queryParams="queryParams" ref="AMCCostInfoRef" />
     </div>
 </template>
 

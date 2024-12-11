@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', '处置费用'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <DisposalCostInfo ref="DisposalCostInfoRef" />
+        <DisposalCostInfo :queryParams="queryParams" ref="DisposalCostInfoRef" />
     </div>
 </template>
 

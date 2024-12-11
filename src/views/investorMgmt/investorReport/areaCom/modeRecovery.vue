@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', '各处置方式回收数据'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <ModeRecoveryInfo ref="ModeRecoveryInfoRef" />
+        <ModeRecoveryInfo :queryParams="queryParams" ref="ModeRecoveryInfoRef" />
     </div>
 </template>
 

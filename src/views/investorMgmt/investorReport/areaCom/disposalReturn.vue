@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', '处置回款额'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <DisposalReturnInfo ref="DisposalReturnInfoRef" />
+        <DisposalReturnInfo :queryParams="queryParams" ref="DisposalReturnInfoRef" />
     </div>
 </template>
 

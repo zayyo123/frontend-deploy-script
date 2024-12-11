@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', '项目经营表'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <ProjectMgmtInfo ref="ProjectMgmtInfoRef" />
+        <ProjectMgmtInfo :queryParams="queryParams" ref="ProjectMgmtInfoRef" />
     </div>
 </template>
 
