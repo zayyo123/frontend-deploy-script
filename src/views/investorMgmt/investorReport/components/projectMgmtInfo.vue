@@ -1,0 +1,150 @@
+<template>
+    <div>
+        <div class="money-list">
+            <div v-for="(v, i) in listInfo" :key="i" class="money-item two-sided-layout">
+                <div class="left" v-if="v.isLeft">2343</div>
+                <div class="right">
+                    <div class="top">{{ v.label }}</div>
+                    <div class="center">{{
+                        formatAmountWithComma(aggregateData[v.prop1]) }}</div>
+                    <div class="bottom">
+                        <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
+                            {{ setNumberToFixed(aggregateData[v.prop2]) }}%
+                        </span>同比上月
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cur-time">{{ getCurTime() }}</div>
+        <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
+            :max-height="`${isDownload ? 'auto' : '350px'}`">
+            <el-table-column align="center" prop="serialNumber" width="100" label="序号" />
+            <el-table-column align="center" prop="assetPackageName" label="资产包名称" />
+            <el-table-column align="center" prop="timeOfDebtTransfer" width="160" label="债权转让时间" />
+            <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数" />
+            <el-table-column align="center" prop="numberOfOutstandingDebtTransferAccounts" width="160"
+                label="未结清债权转让户数" />
+            <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数" />
+            <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数" />
+            <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）" />
+            <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）" />
+        </el-table>
+    </div>
+</template>
+
+<script setup>
+import { selectProjectManagementApi } from '@/api/investorMgmt/investorReport';
+import { setNumberToFixed, formatAmountWithComma } from '@/utils/common';
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
+})
+const rangFiles = ["date"];
+const loading = ref(false)
+const form = ref({})
+const aggregateData = ref({})
+const listInfo = ref([
+    { label: '本月总债权转让户数', prop1: 'totalNumberOfDebtTransfersThisMonth', prop2: 'numberOfDebtHouseholdsTransfersProportion', isLeft: true },
+    { label: '未结清债权转让户数', prop1: 'numberOfOutstandingDebtTransferAccounts', prop2: 'numberOfOutstandingDebtTransferProportion' },
+    { label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion' },
+    { label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion' },
+    { label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion' },
+    { label: '债权转让剩余本金', prop1: 'remainingPrincipalOfDebtTransfer', prop2: 'remainingPrincipalOfDebtTransferProportion' },
+])
+getList()
+function getList() {
+    const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
+    loading.value = true
+    selectProjectManagementApi(reqForm).then(res => {
+        form.value = res.data
+        aggregateData.value = res.data.aggregateData
+    }).finally(() => loading.value = false)
+}
+
+function getClass(val) {
+    if (val > 0) {
+        return 'red'
+    }
+    if (val < 0) {
+        return 'green'
+    }
+    return ''
+}
+
+function getCurTime() {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    return `${year}-${month}`
+}
+defineExpose({ getList })
+</script>
+
+
+<style lang="scss" scoped>
+.cur-time{
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.money-list {
+    display: flex;
+    padding: 20px;
+    border: 1px solid #f2f2f2;
+    margin-bottom: 20px;
+
+    .two-sided-layout {
+        border-right: 1px solid #f2f2f2;
+    }
+
+    .money-item {
+        flex: 1;
+        padding: 0 20px;
+
+        .top,
+        .bottom {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .center {
+            font-size: 24px;
+            margin: 5px 0;
+        }
+
+        .red,
+        .green {
+            &::before {
+                position: absolute;
+                content: '';
+                left: -15px;
+                width: 0;
+                height: 0;
+                transform: translateY(-50%);
+                border: 5px solid transparent;
+            }
+        }
+
+        .red {
+            position: relative;
+            color: red;
+
+            &::before {
+                top: 25%;
+                border-bottom-color: red;
+            }
+        }
+
+        .green {
+            position: relative;
+            color: green;
+
+            &::before {
+                top: 65%;
+                border-top-color: green;
+            }
+        }
+    }
+}
+</style>

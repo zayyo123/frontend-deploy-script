@@ -165,14 +165,16 @@
         v-if="columns[17].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[18].visible" />
+      <el-table-column label="还款阶段" align="center" key="repaymentType" prop="repaymentType"
+        v-if="columns[19].visible" />
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-          :formatter="approveStartChange" v-if="columns[19].visible" />
-        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[20].visible" />
+          :formatter="approveStartChange" v-if="columns[20].visible" />
+        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[21].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-          v-if="columns[21].visible" />
+          v-if="columns[22].visible" />
         <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-          v-if="columns[22].visible">
+          v-if="columns[23].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
@@ -249,6 +251,11 @@
             <el-option v-for="item in repayOptions" :key="item.code" :label="item.info" :value="item.info"></el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="还款阶段" prop="repaymentStage">
+          <el-select v-model="checkalter.form.repaymentStage" placeholder="请选择">
+            <el-option v-for="item in repaymentStageOption" :key="item.code" :label="item.info" :value="item.info" />
+          </el-select>
+        </el-form-item>
         <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
           <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
         </el-form-item>
@@ -303,6 +310,7 @@ import {
   getProce,
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
+import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
@@ -340,6 +348,7 @@ const packageNameList = ref([]);
 const gridData = ref([]);
 const single = ref(true);
 
+const repaymentStageOption = ref([]);
 const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -409,6 +418,7 @@ const checkalter = ref({
     repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
     transferorName: [{ required: true, message: "请输入转账人姓名！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入转账人账号！", trigger: "blur" }],
+    repaymentStage: [{ required: true, message: "请输入还款阶段！", trigger: "blur" }],
     ycAccountAgency: [
       { required: true, message: "请输入对方开户机构！", trigger: "blur" },
     ],
@@ -459,10 +469,11 @@ const columns = ref([
   { key: 16, label: `申请人`, visible: true },
   { key: 17, label: `申请时间`, visible: true },
   { key: 18, label: `还款类型`, visible: true },
-  { key: 19, label: `处理状态`, visible: true },
-  { key: 20, label: `处理人`, visible: true },
-  { key: 21, label: `处理时间`, visible: true },
-  { key: 22, label: `审核状态`, visible: true },
+  { key: 19, label: `还款阶段`, visible: true },
+  { key: 20, label: `处理状态`, visible: true },
+  { key: 21, label: `处理人`, visible: true },
+  { key: 22, label: `处理时间`, visible: true },
+  { key: 23, label: `审核状态`, visible: true },
 ]);
 
 //获取列表
@@ -583,6 +594,13 @@ function settleStateChange(val) {
   });
 }
 
+// 还款阶段
+getRepaymentStageEnumsFun()
+function getRepaymentStageEnumsFun() {
+  getRepaymentStageEnumsApi().then(res => {
+    repaymentStageOption.value = res.data
+  })
+}
 //导出
 async function download() {
   let req = {};

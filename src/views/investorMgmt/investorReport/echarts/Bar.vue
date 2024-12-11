@@ -1,0 +1,85 @@
+<template>
+    <div class="echart-container">
+        <div v-if="title" class="title">{{ title }}</div>
+        <div :id="id" class="echart-main"></div>
+    </div>
+</template>
+
+<script setup>
+import * as echarts from 'echarts';
+import { formatAmountWithComma } from '@/utils/common.js';
+const props = defineProps({
+    title: { type: String, default: '' },
+    id: { type: String, default: 'bar-main' },
+    dataInfo: { type: Object, default: {} },
+    fileName: { type: String, default: 'principal' }
+})
+const myChart = ref(null)
+onMounted(() => {
+    var chartDom = document.getElementById(props.id);
+    myChart.value = echarts.init(chartDom);
+    const { xAxisData, seriesData, maxValue, legendData } = props.dataInfo
+    const grid = {
+        left: 100,
+        right: 100,
+        top: 50,
+        bottom: 50
+    };
+    var option = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: {
+                type: 'shadow'
+            }
+        },
+        legend: {
+            data: legendData,
+        },
+        grid,
+        yAxis: [
+            {
+                type: 'value',
+                min: 0,
+                max: parseInt(maxValue / 0.9),
+                interval: parseInt((maxValue / 0.9) / 10),
+            },
+        ],
+        xAxis: {
+            type: 'category',
+            data: xAxisData
+        },
+        series: seriesData
+    };
+
+    option && myChart.value.setOption(option);
+})
+
+
+window.onresize = function () {
+    myChart.value && myChart.value.resize();
+};
+</script>
+
+<style lang="scss" scoped>
+.echart-main {
+    height: 500px;
+}
+
+.title {
+    position: relative;
+    font-size: 20px;
+    color: #333;
+    margin: 20px 20px 0;
+    &::before {
+        position: absolute;
+        content: '';
+        width: 12px;
+        height: 12px;
+        top: 50%;
+        left: -15px;
+        border-radius: 50%;
+        transform: translateY(-50%);
+        background-color: #666;
+    }
+}
+</style>

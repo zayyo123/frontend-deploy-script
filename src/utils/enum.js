@@ -28,3 +28,8 @@ export const callOutEnum = { callOutManual: '呼出', clickCallOut: '呼出', ou
 // 处理状态
 export const approveStateEnum = { "-2": "--", "-1": "待处理", 0: "已通过", 1: "未通过", 4: "撤销" }
 
+// 优先级
+export const priorityEnum = { 0: '优先级', 1: '劣后级1', 2: '劣后级2' }
+
+// 还款阶段
+export const repaymentStageEnum = { 0: '催收调解回款', 1: '诉讼回款', 2: '仲裁回款' }

@@ -17,3 +17,27 @@ export function getTemplateOption(query) {
         params: query
     })
 }
+//查询投资人信息
+export function getInvestorConfigApi(query) {
+    return request({
+        url: '/caseManage/investmentReport/selectInvestorConfig',
+        method: 'get',
+        params: query
+    })
+}
+//查询批次号和资产包信息
+export function getManageAndBatchApi(query) {
+    return request({
+        url: '/caseManage/investmentReport/selectManageAndBatch',
+        method: 'get',
+        params: query
+    })
+}
+//查询还款阶段枚举
+export function getRepaymentStageEnumsApi(query) {
+    return request({
+        url: '/caseManage/investmentReport/selectRepaymentStageEnums',
+        method: 'get',
+        params: query
+    })
+}

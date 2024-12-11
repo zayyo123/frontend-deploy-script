@@ -513,3 +513,8 @@
  	word-wrap: normal;
  	word-break: break-all;
  }
+ .two-sided-layout{
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+ }

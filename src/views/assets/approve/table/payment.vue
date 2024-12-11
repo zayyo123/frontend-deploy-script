@@ -109,6 +109,11 @@
             <el-option v-for="item in repayOptions" :key="item.code" :label="item.info" :value="item.info"></el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="还款阶段" prop="repaymentStage">
+          <el-select v-model="checkalter.form.repaymentStage" placeholder="请选择">
+            <el-option v-for="item in repaymentStageOption" :key="item.code" :label="item.info" :value="item.info" />
+          </el-select>
+        </el-form-item>
         <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
           <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
         </el-form-item>
@@ -146,6 +151,7 @@
 </template>
 
 <script setup>
+import { getRepaymentStageEnumsApi } from "@/api/options";
 import { ElLoading } from "element-plus";
 import billVue from "./paymentpart/bill.vue";
 import {
@@ -191,6 +197,7 @@ const statistics = ref({
 const settleState = ref("全部");
 const activeTab = ref("0");
 
+const repaymentStageOption = ref([]);
 const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
@@ -231,6 +238,7 @@ const checkalter = ref({
     repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
     transferorName: [{ required: true, message: "请输入转账人姓名！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入转账人账号！", trigger: "blur" }],
+    repaymentStage: [{ required: true, message: "请输入还款阶段！", trigger: "blur" }],
     ycAccountAgency: [
       { required: true, message: "请输入对方开户机构！", trigger: "blur" },
     ],
@@ -346,6 +354,13 @@ function approveStartChange(row) {
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
   router.push({ path })
+}
+// 还款阶段
+getRepaymentStageEnumsFun()
+function getRepaymentStageEnumsFun() {
+  getRepaymentStageEnumsApi().then(res => {
+    repaymentStageOption.value = res.data
+  })
 }
 //选择列表
 function handleSelectionChange(selection) {

@@ -1,0 +1,150 @@
+<template>
+    <div>
+        <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
+            <el-table-column align="center" prop="date" label="日期" />
+            <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountRecovered }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                            @change="val => handleChangeInput(val, 'theAmountRecovered')"
+                            v-model="row.theAmountRecovered" type="number" placeholder="请输入当月实际回收金额" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountCredited }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                            @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
+                            type="number" placeholder="请输入当月实际入账金额" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.unaccountedAmount }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                            @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
+                            type="number" placeholder="请输入当月未入账金额" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="!row.isFundsDto && isDownload">{{ row.principalRecoveryRate }}</span>
+                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                            @change="val => handleChangeInput(val, 'principalRecoveryRate')"
+                            v-model="row.principalRecoveryRate" type="number" placeholder="请输入本金回收率%" />
+                    </div>
+                </template>
+            </el-table-column>
+        </el-table>
+        <div class="text-right mt10 mb10">
+            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
+        </div>
+        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
+        <Bar title="" :dataInfo="barInfo" />
+    </div>
+</template>
+
+<script setup>
+import { selectDisposalRecoveredApi, updateDisposalRecoveredApi } from '@/api/investorMgmt/investorReport';
+import Bar from '../echarts/Bar';
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+    queryParams: { type: Object, default: {} },
+    isDownload: { type: Boolean, default: false }
+})
+const rangFiles = ["date"];
+const dataList = ref([])
+const loading = ref(false)
+const barInfo = ref({})
+const fundsDtoInfo = ref({}) // 过渡期数据
+
+// 确定修改
+function edit() {
+    const reqForm = { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), ...props.queryParams }
+    if (!reqForm.batchNums) {
+        proxy.$modal.msgWarning('请选择批次号！')
+        return false
+    }
+    updateDisposalRecoveredApi(reqForm).then(res => {
+        proxy.$modal.msgSuccess('操作成功！')
+        getList()
+    })
+}
+// 获取数据
+function handleChangeInput(val, filedName) {
+    fundsDtoInfo.value[filedName] = val
+}
+
+getList()
+function getList() {
+    const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
+    loading.value = true
+    selectDisposalRecoveredApi(reqForm).then(res => {
+        let theAmountRecovered = 0
+        let theAmountCredited = 0
+        let unaccountedAmount = 0
+        let principalRecoveryRate = 0
+        res.data.fundsDtoList.forEach((v) => {
+            theAmountRecovered += v.theAmountRecovered || 0
+            theAmountCredited += v.theAmountCredited || 0
+            unaccountedAmount += v.unaccountedAmount || 0
+            principalRecoveryRate += v.principalRecoveryRate || 0
+        })
+        const fundsDtoForm = { date: '过渡期', isFundsDto: true }
+        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
+        dataList.value = [...res.data.fundsDtoList, fundsDtoForm, totalInfo]
+        getDataBar(res.data.fundsDtoList)
+    }).finally(() => loading.value = false)
+}
+// 获取柱状图数据
+function getDataBar(dataList) {
+    const xAxisData = []
+    const seriesData = []
+    const legendData = ['当月实际回收', '当月实际入账', '当月未入账']
+    const seriesObj = {
+        '当月实际回收': {
+            name: '当月实际回收',
+            type: 'bar',
+            itemStyle: { color: '#bcddff' },
+            data: []
+        },
+        '当月实际入账': {
+            name: '当月实际入账',
+            type: 'bar',
+            itemStyle: { color: '#72b7ff' },
+            data: []
+        },
+        '当月未入账': {
+            name: '当月未入账',
+            type: 'bar',
+            itemStyle: { color: '#facd91' },
+            data: []
+        },
+    }
+    let maxValue = 0
+    dataList.forEach(v => {
+        xAxisData.push(v.date)
+        seriesObj['当月实际回收'].data.push(v.theAmountRecovered || 0)
+        seriesObj['当月实际入账'].data.push(v.theAmountCredited || 0)
+        seriesObj['当月未入账'].data.push(v.unaccountedAmount || 0)
+    })
+    for (const key in seriesObj) {
+        if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
+            seriesData.push(seriesObj[key])
+        }
+    }
+    barInfo.value = { xAxisData, seriesData, maxValue, legendData }
+}
+defineExpose({ getList })
+</script>
+
+
+<style lang="scss" scoped></style>
