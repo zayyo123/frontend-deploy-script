@@ -27,7 +27,7 @@
                     @click="antiShake(handleDownload('导出', '投资人收益表'))">导出</el-button>
             </el-form-item>
         </el-form>
-        <InvestorEarnInfo ref="InvestorEarnInfoRef" />
+        <InvestorEarnInfo :queryParams="queryParams" ref="InvestorEarnInfoRef" />
     </div>
 </template>
 
