@@ -26,6 +26,7 @@
 import { priorityEnum } from "@/utils/enum";
 import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
 import SelectBox from '../components/selectBox';
+import { getDictRedemptionOrderApi } from "@/api/options";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);
@@ -46,6 +47,7 @@ const data = reactive({
 const { form, rules } = toRefs(data);
 
 const personnel = ref([])
+const priorityOption = ref([])
 const packageNameOptions = ref([])
 
 //打开弹窗
@@ -59,8 +61,8 @@ function opendialog(selectList) {
       let assetRedemptionOrderStr = ''
       selectList.forEach((v, i) => {
         if (i == 0) {
-          packageNameListStr = v.assetBatchNums
-          assetRedemptionOrderStr = v.assetRedemptionOrder
+          packageNameListStr = v.assetBatchNums || ''
+          assetRedemptionOrderStr = v.assetRedemptionOrder || ''
         } else {
           packageNameListStr += `,${v.assetBatchNums}`
           assetRedemptionOrderStr += `,${v.assetRedemptionOrder}`
@@ -75,7 +77,7 @@ function opendialog(selectList) {
         }
       })
       nextTick(() => {
-        proxy.$refs['SelectBoxRef'].setSelectedList(packageNameListStr.split(','))
+        proxy.$refs['SelectBoxRef']?.setSelectedList(packageNameListStr.split(','))
       })
     }
     open.value = true
@@ -85,7 +87,7 @@ function opendialog(selectList) {
 function getInvestorConfigList() {
   return new Promise((resolve) => {
     gitManageList().then((res) => {
-      packageNameOptions.value = res.rows.map(v => ({ ...v, radioOption: priorityEnum }))
+      packageNameOptions.value = res.rows.map(v => ({ ...v, radioOption: priorityOption.value }))
       resolve()
     })
   })
@@ -126,6 +128,12 @@ function submit() {
         });
     }
   });
+}
+getDictRedemptionOrderFun()
+function getDictRedemptionOrderFun() {
+  getDictRedemptionOrderApi().then(res => {
+    priorityOption.value = res.data
+  })
 }
 
 //重置

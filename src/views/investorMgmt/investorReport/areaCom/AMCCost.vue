@@ -46,12 +46,16 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    proxy.$refs['AMCCostInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['AMCCostInfoRef'].getList()
+    })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-    proxy.$refs['AMCCostInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['AMCCostInfoRef'].getList()
+    })
 }
 </script>
 

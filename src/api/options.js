@@ -41,3 +41,11 @@ export function getRepaymentStageEnumsApi(query) {
         params: query
     })
 }
+//查询兑付顺序的数据字典
+export function getDictRedemptionOrderApi(query) {
+    return request({
+        url: '/caseManage/asset/manage/getDictRedemptionOrder',
+        method: 'get',
+        params: query
+    })
+}

@@ -48,12 +48,16 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    proxy.$refs['BatchRecoveryTableRef'].getList()
+    nextTick(()=>{
+        proxy.$refs['BatchRecoveryTableRef'].getList()
+    })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-    proxy.$refs['BatchRecoveryTableRef'].getList()
+   nextTick(()=>{
+     proxy.$refs['BatchRecoveryTableRef'].getList()
+   })
 }
 </script>
 

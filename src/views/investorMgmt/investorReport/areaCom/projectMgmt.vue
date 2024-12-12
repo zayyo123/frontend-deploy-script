@@ -49,12 +49,16 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    proxy.$refs['ProjectMgmtInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['ProjectMgmtInfoRef'].getList()
+    })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-    proxy.$refs['ProjectMgmtInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['ProjectMgmtInfoRef'].getList()
+    })
 }
 </script>
 

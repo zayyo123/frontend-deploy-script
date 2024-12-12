@@ -1,5 +1,5 @@
 <template>
-    <el-select class="select-box" v-model="selectedList" multiple clearable filterable @change="handleSelect"
+    <el-select class="select-box" :teleported="false" v-model="selectedList" multiple clearable filterable @change="handleSelect"
         placeholder="请选择">
         <template #label="{ label }">
             <span>
@@ -17,8 +17,8 @@
             <div class="select-info">
                 <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="30" />
                 <el-radio-group v-model="v.radio" @change="handleRadio(v)">
-                    <el-radio v-for="item in v.radioOption" :label="item" :key="item" :value="item">
-                        {{ item }}
+                    <el-radio v-for="item in v.radioOption" :label="item.info" :key="item.info" :value="item.info">
+                        {{ item.info }}
                     </el-radio>
                 </el-radio-group>
             </div>
@@ -71,8 +71,10 @@ function handleCheckAll() {
 
 function handleRadio(row) {
     row.disabled = true
-    const arr = [...selectedList.value, row.batchNum]
-    selectedList.value = [...new Set(arr)]
+    const arr = [...new Set([...selectedList.value, row.batchNum])]
+    console.log(11111,arr);
+    
+    selectedList.value = arr
 }
 function setSelectedList(val) {
     selectedList.value = val
@@ -105,5 +107,10 @@ defineExpose({ setSelectedList })
     .el-radio-group {
         width: 280px;
     }
+}
+</style>
+<style lang="scss">
+.select-box .el-select-dropdown__item {
+    height: auto;
 }
 </style>

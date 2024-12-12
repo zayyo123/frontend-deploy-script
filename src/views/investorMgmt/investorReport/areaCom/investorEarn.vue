@@ -11,7 +11,8 @@
             <el-form-item label="批次号" prop="batchNums">
                 <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
                     filterable style="width: 240px">
-                    <el-option v-for="item in investorOption" :key="item.code" :label="item.info" :value="item.code" />
+                    <el-option v-for="item in batchNumOption" :key="item.batchNum" :label="item.batchNum"
+                        :value="item.batchNum" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">

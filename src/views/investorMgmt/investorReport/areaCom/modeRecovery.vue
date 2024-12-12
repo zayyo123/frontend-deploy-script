@@ -48,12 +48,16 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    proxy.$refs['ModeRecoveryInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['ModeRecoveryInfoRef'].getList()
+    })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-    proxy.$refs['ModeRecoveryInfoRef'].getList()
+    nextTick(() => {
+        proxy.$refs['ModeRecoveryInfoRef'].getList()
+    })
 }
 </script>
 
