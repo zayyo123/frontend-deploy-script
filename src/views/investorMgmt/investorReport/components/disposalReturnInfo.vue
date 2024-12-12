@@ -32,16 +32,7 @@
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%">
-                <template #default="{ row }">
-                    <div>
-                        <span v-if="!row.isFundsDto && isDownload">{{ row.principalRecoveryRate }}</span>
-                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
-                            @change="val => handleChangeInput(val, 'principalRecoveryRate')"
-                            v-model="row.principalRecoveryRate" type="number" placeholder="请输入本金回收率%" />
-                    </div>
-                </template>
-            </el-table-column>
+            <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%" />
         </el-table>
         <div class="text-right mt10 mb10">
             <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>

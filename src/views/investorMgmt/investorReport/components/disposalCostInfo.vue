@@ -3,10 +3,42 @@
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="packageName" label="资产包名称" />
-            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额" />
-            <el-table-column align="center" prop="settlementAmount" label="处置费用结算金额(单位：元)" />
-            <el-table-column align="center" prop="settlementAmountRate" label="处置费点值%" />
-            <el-table-column align="center" prop="officialFees" label="官费(单位：元)" />
+            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="isDownload">{{ row.theAmountCredited }}</span>
+                        <el-input v-if="!isDownload" type="number" v-model="row.theAmountCredited"
+                            placeholder="请输入已收取管理费(单位：元)" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="settlementAmount" label="处置费用结算金额(单位：元)">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="isDownload">{{ row.settlementAmount }}</span>
+                        <el-input v-if="!isDownload" type="number" v-model="row.settlementAmount"
+                            placeholder="请输入已收取管理费(单位：元)" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="settlementAmountRate" label="处置费点值%">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="isDownload">{{ row.settlementAmountRate }}</span>
+                        <el-input v-if="!isDownload" type="number" v-model="row.settlementAmountRate"
+                            placeholder="请输入已收取管理费(单位：元)" />
+                    </div>
+                </template>
+            </el-table-column>
+            <el-table-column align="center" prop="officialFees" label="官费(单位：元)">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="isDownload">{{ row.officialFees }}</span>
+                        <el-input v-if="!isDownload" type="number" v-model="row.officialFees"
+                            placeholder="请输入已收取管理费(单位：元)" />
+                    </div>
+                </template>
+            </el-table-column>
         </el-table>
         <div class="text-right mt10 mb10">
             <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
