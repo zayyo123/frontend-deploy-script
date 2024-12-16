@@ -157,7 +157,7 @@
         v-if="columns[11].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[12].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[13].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
@@ -184,10 +184,10 @@
         <template #default="{ row }">
           <div v-if="row.examineState != '已退案关闭'">
             <el-button v-if="
-              row.approveStart === null && checkPermi(['assets:caseApprove:backPass'])
+              [null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:backPass'])
             " type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
             <el-button v-if="
-              row.approveStart === null &&
+              [null, 2].includes(row.approveStart) &&
               checkPermi(['assets:caseApprove:backNotpass'])
             " type="primary" :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
           </div>
@@ -234,7 +234,7 @@ import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { checkPermi } from "@/utils/permission";
-import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum ,handleStateEnum} from "@/utils/enum";
 
 const props = defineProps({
   code: { type: [String, Number] },
@@ -313,8 +313,8 @@ const columns = ref([
 getList()
 function getList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
- 
-  if(reqForm.examineState){
+
+  if (reqForm.examineState) {
     reqForm.examineState = String(reqForm.examineState)
   }
   reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
@@ -351,7 +351,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
-  packageNameList.value=[]
+  packageNameList.value = []
   handleQuery();
 }
 
@@ -382,13 +382,6 @@ function resetIds() {
   selectedArr.value = [];
 }
 
-//处理状态  0-通过，1-不通过 null-待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
-}
 
 //选择列表
 function handleSelectionChange(selection) {

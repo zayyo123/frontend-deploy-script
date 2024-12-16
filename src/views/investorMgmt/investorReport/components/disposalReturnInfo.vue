@@ -1,12 +1,14 @@
 <template>
     <div>
+        <div> {{getCurTime()}}</div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountRecovered }}</span>
-                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
+                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
                             v-model="row.theAmountRecovered" type="number" placeholder="请输入当月实际回收金额" />
                     </div>
@@ -16,7 +18,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountCredited }}</span>
-                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
+                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
                             type="number" placeholder="请输入当月实际入账金额" />
                     </div>
@@ -26,7 +29,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto && isDownload">{{ row.unaccountedAmount }}</span>
-                        <el-input v-if="row.isFundsDto && !isDownload" style="width:80%;"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
+                            v-if="row.isFundsDto && !isDownload" style="width:80%;" 
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
                             type="number" placeholder="请输入当月未入账金额" />
                     </div>
@@ -72,6 +76,16 @@ function edit() {
 // 获取数据
 function handleChangeInput(val, filedName) {
     fundsDtoInfo.value[filedName] = val
+}
+function inputRestrict(val, formObj, filedName, len = 2) {
+    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    const decimalsIndex = val.indexOf('.')
+    if (decimalsIndex > -1) {
+        const decimals = val.slice(decimalsIndex)
+        if (decimals.length > 3) {
+            formObj[filedName] = (+val).toFixed(len)
+        }
+    }
 }
 
 getList()
@@ -133,6 +147,12 @@ function getDataBar(dataList) {
         }
     }
     barInfo.value = { xAxisData, seriesData, maxValue, legendData }
+}
+function getCurTime() {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    return `${year}-${month}`
 }
 defineExpose({ getList })
 </script>

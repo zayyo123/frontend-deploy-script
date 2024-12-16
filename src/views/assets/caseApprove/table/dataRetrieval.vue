@@ -158,7 +158,7 @@
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
         v-if="columns[12].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[13].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
@@ -207,7 +207,8 @@
               <el-checkbox style="width:250px" v-for="(item, index) in fileDataList" :key="index" :label="item.id">
                 <div class="pass-label">
                   <Tooltip :content="item.firstName" :length="20" />
-                  <el-button class="ml10" type="text" v-if="item.fileUrl" :loading="loading" @click="handlePreview(item)">预览</el-button>
+                  <el-button class="ml10" type="text" v-if="item.fileUrl" :loading="loading"
+                    @click="handlePreview(item)">预览</el-button>
                 </div>
               </el-checkbox>
             </el-checkbox-group>
@@ -258,7 +259,7 @@ import {
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
-import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum,handleStateEnum } from "@/utils/enum";
 const props = defineProps({
   code: { type: [String, Number] },
 });
@@ -451,14 +452,6 @@ function getTeamOptions(val) {
 function setLink(text) {
   proxy.copyUrl(text);
   proxy.$modal.msgSuccess("复制成功！");
-}
-
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
 }
 
 //获取审核状态下拉
@@ -788,8 +781,8 @@ watch([selectedArr, checkedType], (newval) => {
 });
 </script>
 <style lang="scss">
-.check-list{
-  .el-checkbox-group{
+.check-list {
+  .el-checkbox-group {
     min-height: 45vh;
     overflow: auto;
   }

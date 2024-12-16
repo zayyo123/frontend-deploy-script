@@ -2,8 +2,12 @@
     <div>
         <div class="money-list">
             <div v-for="(v, i) in listInfo" :key="i" class="money-item two-sided-layout">
-                <div class="left" v-if="v.isLeft">2343</div>
-                <div class="right">
+                <div class="left" v-if="v.isLeft">
+                    <div class="circle-area">
+                        <svg-icon class="svg-icon" color="#fff" icon-class="user" @click.stop="click" />
+                    </div>
+                </div>
+                <div class="right" style="margin-right:15%;">
                     <div class="top">{{ v.label }}</div>
                     <div class="center">{{
                         formatAmountWithComma(aggregateData[v.prop1]) }}</div>
@@ -83,7 +87,7 @@ defineExpose({ getList })
 
 
 <style lang="scss" scoped>
-.cur-time{
+.cur-time {
     color: #666;
     margin-bottom: 10px;
 }
@@ -145,6 +149,16 @@ defineExpose({ getList })
                 border-top-color: green;
             }
         }
+    }
+}
+
+.circle-area {
+    padding: 15px;
+    border-radius: 50%;
+    background-color: #00b6f0;
+    .svg-icon{
+        width: 32px;
+        height: 32px;
     }
 }
 </style>

@@ -25,7 +25,7 @@
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
                 <el-button :loading="loading" type="primary"
-                    @click="antiShake(handleDownload('导出', '各处置方式回收数据'))">导出</el-button>
+                    @click="handleDownload('导出', '各处置方式回收数据')">导出</el-button>
             </el-form-item>
         </el-form>
         <ModeRecoveryInfo :queryParams="queryParams" ref="ModeRecoveryInfoRef" />

@@ -165,7 +165,7 @@
       <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
         v-if="columns[14].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[15].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
         v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[17].visible">
@@ -195,12 +195,12 @@
               查看凭证
             </el-button>
             <el-button type="primary" :disabled="loading || row.authority == 0"
-              v-if="row.approveStart === null && checkPermi(['assets:caseApprove:reductPass'])" link
+              v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductPass'])" link
               @click="handle(1, row)">
               通过
             </el-button>
             <el-button type="primary" :disabled="loading || row.authority == 0" v-if="
-              row.approveStart === null && checkPermi(['assets:caseApprove:reductNotpass'])" link
+              [null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductNotpass'])" link
               @click="handle(0, row)">
               不通过
             </el-button>
@@ -264,7 +264,7 @@ import { getTeamTree } from "@/api/team/team";
 
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
-import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
 const router = useRouter()
 const props = defineProps({
@@ -357,7 +357,7 @@ function getList() {
   if (reqForm.allQuery === undefined) {
     reqForm.allQuery = checkedType.value[0] === "搜索结果全选" ? true : false;
   }
-  if(reqForm.examineState){
+  if (reqForm.examineState) {
     reqForm.examineState = String(reqForm.examineState)
   }
   reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
@@ -391,7 +391,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
-  packageNameList.value=[]
+  packageNameList.value = []
   handleQuery();
 }
 
@@ -455,13 +455,6 @@ function checkedTypeChange(val) {
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
   router.push({ path })
-}
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
 }
 
 //选择列表

@@ -46,7 +46,7 @@
         v-if="columns[13].visible" />
       <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" v-if="columns[14].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[15].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[16].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" v-if="columns[17].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[18].visible">
@@ -169,6 +169,7 @@ import {
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
 
+import { handleStateEnum } from "@/utils/enum";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
 import { nextTick, ref } from "vue";
@@ -345,17 +346,6 @@ function toDetails(row) {
 function resetIds() {
   ids.value = [];
   selectedArr.value = []
-}
-
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  if (row.approveSort == 999) {
-    return "系统通过";
-  }
-  return ["已同意", "未同意"][row.approveStart];
 }
 
 //选择列表

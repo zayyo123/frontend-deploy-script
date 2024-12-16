@@ -71,7 +71,7 @@
         v-if="columns[11].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[12].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[13].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
@@ -91,10 +91,10 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backPass'])" type="primary"
-            :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:backNotpass'])" type="primary"
-            :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:backPass'])"
+            type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:backNotpass'])"
+            type="primary" :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -129,6 +129,7 @@ import {
   getProce,
   sendBackDetermine
 } from "@/api/assets/caseApprove/back";
+import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
 import { checkPermi } from "@/utils/permission";
 const router = useRouter()
@@ -215,14 +216,6 @@ function toDetails(row) {
 function resetIds() {
   ids.value = [];
   selectedArr.value = []
-}
-
-//处理状态  0-通过，1-不通过 null-待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return ["已同意", "未同意"][row.approveStart];
 }
 
 //选择列表

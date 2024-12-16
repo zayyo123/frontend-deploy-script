@@ -3,23 +3,26 @@
     <div class="handle-div mt20 mb8">
       <el-row v-if="activeTab == 2">
         <el-col :span="1.5">
-          <el-button v-if="checkPermi(['assets:caseApprove:stayPass'])" type="success" plain :disabled="single || loading" @click="handle(1)" >通过</el-button >
-          <el-button v-if="checkPermi(['assets:caseApprove:stayNotPass'])" type="warning" plain :disabled="single || loading" @click="handle(0)" >不通过</el-button >
+          <el-button v-if="checkPermi(['assets:caseApprove:stayPass'])" type="success" plain
+            :disabled="single || loading" @click="handle(1)">通过</el-button>
+          <el-button v-if="checkPermi(['assets:caseApprove:stayNotPass'])" type="warning" plain
+            :disabled="single || loading" @click="handle(0)">不通过</el-button>
         </el-col>
       </el-row>
     </div>
 
     <el-row>
-      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="caseList.length === 0" >
-        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label" :indeterminate="item.indeterminate" />
+      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="caseList.length === 0">
+        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+          :indeterminate="item.indeterminate" />
       </el-checkbox-group>
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum||0) }}</span>
+        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" ></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -29,63 +32,80 @@
       <el-tab-pane label="全部" name="全部"></el-tab-pane>
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange" >
+    <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible" >
-        <template #default="{row}">
+      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
+        <template #default="{ row }">
           <el-button @click="toDetails(row)" v-if="row.button == 0" type="text">{{ row.caseId }}</el-button>
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="170" v-if="columns[1].visible" />
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="100" v-if="columns[17].visible" />
-      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" v-if="columns[2].visible" />
-      <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip v-if="columns[3].visible" />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip v-if="columns[4].visible" />
+      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="170"
+        v-if="columns[1].visible" />
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="100"
+        v-if="columns[17].visible" />
+      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+        v-if="columns[2].visible" />
+      <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
+        v-if="columns[3].visible" />
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+        v-if="columns[4].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[16].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[5].visible" width="168" >
-        <template #default="{row}">
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[5].visible"
+        width="168">
+        <template #default="{ row }">
           <div> {{ row.clientIdcard }} </div>
           <div class="table-text-ellipsis"> {{ `【${row.clientCensusRegister || "--"}】` }} </div>
         </template>
       </el-table-column>
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"  v-if="columns[6].visible" />
-      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="180" prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+        v-if="columns[6].visible" />
+      <el-table-column label="委外批次号" align="center" key="entrustingCaseBatchNum" width="180"
+        prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160" v-if="columns[9].visible" />
-      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160" v-if="columns[10].visible" />
-      <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="100" v-if="columns[11].visible" />
-      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300"  v-if="columns[12].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" :formatter="approveStartChange" v-if="columns[13].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100" v-if="columns[14].visible" />
-      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible" >
-      <template #default="{row,$index}">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click" >
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
+        v-if="columns[9].visible" />
+      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
+        v-if="columns[10].visible" />
+      <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
+        v-if="columns[11].visible" />
+      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[12].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+      :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+        v-if="columns[14].visible" />
+      <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
+        <template #default="{ row, $index }">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
-              <el-table-column property="reviewer" label="处理人"  show-overflow-tooltip />
+              <el-table-column property="reviewer" label="处理人" show-overflow-tooltip />
               <el-table-column property="approveStartInfo" label="处理状态" />
-              <el-table-column width="150" property="refuseReason" v-if="row.examineState=='未通过'" label="原因" />
+              <el-table-column width="150" property="refuseReason" v-if="row.examineState == '未通过'" label="原因" />
             </el-table>
           </el-popover>
-         </template>
+        </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayPass']) " :disabled="loading || row.authority == 0" type="primary" link @click="handle(1, row)" >通过</el-button >
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stayNotPass'])" :disabled="loading || row.authority == 0" type="primary" link @click="handle(0, row)" >不通过</el-button >
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stayPass'])"
+            :disabled="loading || row.authority == 0" type="primary" link @click="handle(1, row)">通过</el-button>
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stayNotPass'])"
+            :disabled="loading || row.authority == 0" type="primary" link @click="handle(0, row)">不通过</el-button>
         </template>
       </el-table-column>
     </el-table>
 
-     <!-- 案件不通过信息 -->
-    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="setUnpass" @cancel="listCancel" />
+    <!-- 案件不通过信息 -->
+    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="setUnpass"
+      @cancel="listCancel" />
 
     <!-- 审核 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="cancel" :close-on-click-modal="false">
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="cancel"
+      :close-on-click-modal="false">
       <el-form :model="form" :rules="rules" ref="formRef">
         <el-form-item v-if="title == '申请审核'" label="选择留案时间" prop="stayCaseDate">
           <el-date-picker v-model="form.stayCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择留案时间" />
@@ -96,7 +116,7 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" :loading="subloading" @click="notPass" >确定审核</el-button >
+          <el-button type="primary" :loading="subloading" @click="notPass">确定审核</el-button>
           <el-button @click="cancel">取 消</el-button>
         </div>
       </template>
@@ -114,6 +134,7 @@ import {
 } from "@/api/assets/caseApprove/stay";
 
 import { checkPermi } from "@/utils/permission";
+import { handleStateEnum } from "@/utils/enum";
 
 const router = useRouter()
 const props = defineProps({
@@ -199,17 +220,10 @@ function checkedTypeChange(val) {
 }
 
 //不通过取消
-function listCancel(){
+function listCancel() {
   getList(queryParams.value)
 }
 
-//处理状态  0-通过，1-不通过 null-待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return ["已同意", "未同意"][row.approveStart];
-}
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
@@ -239,7 +253,7 @@ function checkSelectable() {
 
 
 //清除查询
-function resetIds(){
+function resetIds() {
   ids.value = [];
   selectedArr.value = []
 }
@@ -316,11 +330,11 @@ function handle(type, row) {
         //通过
         Object.assign(form.value, req);
         open.value = true;
-      }else{
+      } else {
         loading.value = true;
         proxy.$refs['toolTipBoxDialogRef'].opendialog({
           tipMsg: '催员在申请留案时，资管业务人员审批未及时，退案后再审批，案件状态将变为留案状态，会造成案件无法重新分配的情况，请点击不通过进行处理',
-          params:res.data?.dataList ?? []
+          params: res.data?.dataList ?? []
         })
       }
     });
@@ -341,14 +355,14 @@ function reset() {
 }
 
 //设置
-function setUnpass(data){
+function setUnpass(data) {
   checkedType.value = [];
   ids.value = data;
   proxy.$refs["multipleTableRef"].clearSelection();
   getList(queryParams.value);
-  caseList.value.forEach((item,index) =>{
-    if(ids.value.includes(item.id)){
-      proxy.$refs["multipleTableRef"].toggleRowSelection(item,true);
+  caseList.value.forEach((item, index) => {
+    if (ids.value.includes(item.id)) {
+      proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
     }
   });
   handle(0)
@@ -357,7 +371,7 @@ function setUnpass(data){
 
 //取消审核不通过
 function cancel() {
-  if(subloading.value) return false;
+  if (subloading.value) return false;
   reset();
   loading.value = false;
   open.value = false;
@@ -419,7 +433,7 @@ watch(caseList, (newval, preval) => {
       queryParams.value.allQuery = false;
       nextTick(() => {
         selectTable()
-          .then((res) => {})
+          .then((res) => { })
           .finally(() => {
             queryParams.value.allQuery = true;
           });
@@ -427,9 +441,9 @@ watch(caseList, (newval, preval) => {
     } else {
       // proxy.$refs["multipleTableRef"].toggleAllSelection();
       nextTick(() => {
-        caseList.value?.forEach((item,index) => {
-          if(ids.value?.includes(item.id)){
-            proxy.$refs["multipleTableRef"].toggleRowSelection(item,true);
+        caseList.value?.forEach((item, index) => {
+          if (ids.value?.includes(item.id)) {
+            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
           }
         });
       })
@@ -441,15 +455,15 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let type = newval[1][0];
     let select = newval[0];
-    let pageIds = select.map((item) => item.id).filter((item =>item));
+    let pageIds = select.map((item) => item.id).filter((item => item));
     //添加选择的数据
-    let caseTableIds = caseList.value.map(item =>item.id)
+    let caseTableIds = caseList.value.map(item => item.id)
     ids.value = ids.value.filter(item => !caseTableIds.includes(item));
-    ids.value =[...new Set([...ids.value,...pageIds])];
+    ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
     if (type === "搜索结果全选") {
       statistics.value.caseNum = props.total;
-    }else if (type === "本页选中" || ids.value?.length > 0) {
+    } else if (type === "本页选中" || ids.value?.length > 0) {
       statistics.value.caseNum = ids.value?.length;
     } else {
       statistics.value = {
@@ -471,6 +485,7 @@ defineExpose({
   display: flex;
   height: 32px;
 }
+
 .text-flex {
   display: inline-flex;
   align-items: center;
@@ -478,11 +493,13 @@ defineExpose({
   font-size: 14px;
   font-weight: 500;
 }
+
 .text-flex .text-danger {
   font-weight: 600;
   font-size: 16px;
   line-height: 20px;
 }
+
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }

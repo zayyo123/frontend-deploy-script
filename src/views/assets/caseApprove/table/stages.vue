@@ -159,7 +159,7 @@
         </template>
       </el-table-column>
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[15].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
         v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
@@ -183,9 +183,9 @@
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
           <div v-if="row.examineState != '已退案关闭'">
-            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stagePass'])
+            <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stagePass'])
             " type="primary" link :disabled="loading || row.authority == 0" @click="handle(1, row)">通过</el-button>
-            <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stageNotpass'])
+            <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stageNotpass'])
             " type="primary" link :disabled="loading || row.authority == 0" @click="handle(0, row)">不通过</el-button>
           </div>
         </template>
@@ -233,7 +233,7 @@ import { getTeamTree } from "@/api/team/team";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
-import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum,handleStateEnum } from "@/utils/enum";
 const router = useRouter()
 const props = defineProps({
   code: { type: [String, Number] },
@@ -313,7 +313,7 @@ const columns = ref([
 getList()
 function getList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-  if(reqForm.examineState){
+  if (reqForm.examineState) {
     reqForm.examineState = String(reqForm.examineState)
   }
   reqForm.entrustingBatchNums = reqForm.entrustingBatchNums ? String(reqForm.entrustingBatchNums) : ''
@@ -347,7 +347,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10
   }
-  packageNameList.value=[]
+  packageNameList.value = []
   handleQuery();
 }
 
@@ -413,14 +413,6 @@ function checkedTypeChange(val) {
   } else {
     allQuery.value = false;
   }
-}
-
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
 }
 
 //清除查询

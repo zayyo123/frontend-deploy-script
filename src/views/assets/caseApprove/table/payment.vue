@@ -169,7 +169,7 @@
         v-if="columns[19].visible" />
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-          :formatter="approveStartChange" v-if="columns[20].visible" />
+          :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[20].visible" />
         <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[21].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
           v-if="columns[22].visible" />
@@ -197,12 +197,14 @@
               <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
-              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:notpass'])" type="primary"
-                link @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
-              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:checkalter'])"
+              <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:notpass'])"
+                type="primary" link @click="approveHandle(row)"
+                :disabled="loading || row.authority == 0">不通过</el-button>
+              <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:checkalter'])"
                 type="primary" link :disabled="loading || row.authority == 0"
                 @click="openCheckalter(row)">修正</el-button>
-              <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:relationBelong'])"
+              <el-button
+                v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:relationBelong'])"
                 type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
               <el-button
                 v-if="row.repaymentType === '结清还款' && row.examineStateCode == '3' && !row.settleCertificateUrl && checkPermi(['assets:caseApprove:Prove'])"
@@ -313,7 +315,7 @@ import {
 import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
-import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum ,handleStateEnum} from "@/utils/enum";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
@@ -557,17 +559,6 @@ function resetIds() {
   selectedArr.value = [];
 }
 
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  if (row.approveSort == 999) {
-    return "系统通过";
-  }
-  return { 0: "已同意", 1: "未同意", 4: "已退案关闭" }[row.approveStart];
-}
-
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
@@ -801,10 +792,10 @@ function submit() {
         }
         for (const key in queryParam) {
           if (Object.prototype.hasOwnProperty.call(queryParam, key) && Array.isArray(queryParam[key])) {
-            if (queryParam[key].length>0) {
+            if (queryParam[key].length > 0) {
               queryParam[key] = String(queryParam[key])
-            }else{
-              delete  queryParam[key]
+            } else {
+              delete queryParam[key]
             }
           }
         }

@@ -154,7 +154,7 @@
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
         v-if="columns[12].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[13].visible" />
+      :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[15].visible">
@@ -174,9 +174,9 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataPass'])" type="primary"
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:dataPass'])" type="primary"
             :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
-          <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataNotPass'])" type="primary"
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:dataNotPass'])" type="primary"
             :disabled="loading || row.authority == 0" link @click="handle(0, row)">不通过</el-button>
         </template>
       </el-table-column>
@@ -249,6 +249,9 @@ import {
 } from "@/api/assets/caseApprove/dataRetrieval";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
+import { checkPermi } from "@/utils/permission";
+import { handleStateEnum } from "@/utils/enum";
+
 const router = useRouter()
 const { proxy } = getCurrentInstance();
 const rangFields = ["createTime", "approveTime"]; //范围字段
@@ -314,7 +317,6 @@ const open = ref(false);
 const form = ref({});
 const backList = ref([]);
 const subloading = ref(false);
-import { checkPermi } from "@/utils/permission";
 
 //列显示/隐藏
 const columns = ref([
@@ -389,13 +391,6 @@ function setLink(text) {
   proxy.$modal.msgSuccess("复制成功！");
 }
 
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return ["已同意", "未同意"][row.approveStart];
-}
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`

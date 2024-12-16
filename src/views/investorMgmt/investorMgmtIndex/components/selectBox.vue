@@ -1,5 +1,6 @@
 <template>
-    <el-select class="select-box" :teleported="false" v-model="selectedList" multiple clearable filterable @change="handleSelect"
+    <div>
+        <el-select class="select-box" :teleported="false" v-model="selectedList" multiple clearable filterable @change="handleSelect"
         placeholder="请选择">
         <template #label="{ label }">
             <span>
@@ -24,6 +25,8 @@
             </div>
         </el-option>
     </el-select>
+    </div>
+    
 </template>
 
 <script setup>
@@ -41,12 +44,13 @@ const checkAllInfo = ref({
 function handleSelect() {
     setTimeout(() => {
         const newArr = []
+        const arr =JSON.parse(JSON.stringify(selectedList.value))
         props.selectOptions.forEach(v => {
-            if (!selectedList.value.includes(v.batchNum)) {
+            if (!arr.includes(v.batchNum)) {
                 v.radio = null
                 v.disabled = null
             }
-            if (v.disabled && v.radio) {
+            if (v.disabled || v.radio) {
                 newArr.push(v.batchNum)
             }
         })
@@ -72,8 +76,6 @@ function handleCheckAll() {
 function handleRadio(row) {
     row.disabled = true
     const arr = [...new Set([...selectedList.value, row.batchNum])]
-    console.log(11111,arr);
-    
     selectedList.value = arr
 }
 function setSelectedList(val) {

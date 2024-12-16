@@ -1,5 +1,6 @@
 <template>
     <div>
+        <div class="cur-time">{{ getCurTime() }}</div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="packageName" label="资产包名称" />
             <el-table-column align="center" prop="redemptionOrder" label="兑付顺序" />
@@ -8,7 +9,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.theAmountInvested }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.theAmountInvested"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountInvested')"
+                            v-if="!isDownload" type="number" v-model="row.theAmountInvested"
                             placeholder="请输入投资金额(单位：元)" />
                     </div>
                 </template>
@@ -17,7 +19,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.theAmountRecovered }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.theAmountRecovered"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
+                            v-if="!isDownload" type="number" v-model="row.theAmountRecovered"
                             placeholder="请输入已回收金额(单位：元)" />
                     </div>
                 </template>
@@ -26,8 +29,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.realizedGains }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.realizedGains"
-                            placeholder="请输入已实现收益(单位：元)" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'realizedGains')" v-if="!isDownload"
+                            type="number" v-model="row.realizedGains" placeholder="请输入已实现收益(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -35,8 +38,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.managementFee }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.managementFee"
-                            placeholder="请输入已收取管理费(单位：元)" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
+                            type="number" v-model="row.managementFee" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -74,14 +77,25 @@ const total = ref(0)
 // 确定修改
 function edit() {
     const reqForm = { aggregateDataList: dataList.value, ...props.queryParams }
-    // if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
-    //     proxy.$modal.msgWarning('请选择一个资产包！')
-    //     return false
-    // }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
     updateInvestorReturnsApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
     })
+}
+function inputRestrict(val, formObj, filedName, len = 2) {
+    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    formObj[filedName] = val.replaceAll('-', '')
+    const decimalsIndex = val.indexOf('.')
+    if (decimalsIndex > -1) {
+        const decimals = val.slice(decimalsIndex)
+        if (decimals.length > 3) {
+            formObj[filedName] = (+val).toFixed(len)
+        }
+    }
 }
 getList()
 function getList() {
@@ -96,6 +110,7 @@ function getList() {
 
 function getDataProgress(dataList) {
     const seriesObj = {}
+    progressList.value = []
     dataList.forEach((v, i) => {
         if (Object.prototype.hasOwnProperty.call(seriesObj, v.investorName)) {
             seriesObj[v.investorName].theAmountInvested += v.theAmountInvested || 0
@@ -143,6 +158,12 @@ function getDataPie(dataList) {
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }
+}
+function getCurTime() {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    return `${year}-${month}`
 }
 defineExpose({ getList })
 </script>

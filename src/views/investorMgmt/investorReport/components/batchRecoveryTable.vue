@@ -31,17 +31,19 @@
                         <span class="label">投资金额（单位：元）</span>
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.theAmountInvested }}</span>
-                            <el-input v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额"
-                                v-model="form.recoveryData.theAmountInvested" />
+                            <el-input @input="val => inputRestrict(val, form.recoveryData, 'theAmountInvested')"
+                                v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额" type="number"
+                                v-model="form.recoveryData.theAmountInvested" clearable />
                         </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">累计投资本金回收额（单位：元）</span>
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.cumulativeReturnOnPrincipalInvested }}</span>
-                            <el-input v-if="!isDownload" style="width:80%;"
+                            <el-input clearable v-if="!isDownload" type="number" style="width:80%;"
+                                placeholder="请输入累计投资本金回收额"
                                 v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
-                                placeholder="请输入累计投资本金回收额" />
+                                @input="val => inputRestrict(val, form.recoveryData, 'cumulativeReturnOnPrincipalInvested')" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -58,7 +60,9 @@
                         <span class="label">本年回收目标（单位：元）</span>
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.recyclingTargets }}</span>
-                            <el-input v-if="!isDownload" style="width:80%;" v-model="form.recoveryData.recyclingTargets"
+                            <el-input clearable
+                                @input="val => inputRestrict(val, form.recoveryData, 'recyclingTargets')" type="number"
+                                v-if="!isDownload" style="width:80%;" v-model="form.recoveryData.recyclingTargets"
                                 placeholder="请输入本年回收目标" />
                         </span>
                     </td>
@@ -104,7 +108,8 @@
                                 <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
                                 <div class="table-td">
                                     <span v-if="isDownload">{{ v.goalOfTheMonth }}</span>
-                                    <el-input v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth"
+                                    <el-input clearable @input="val => inputRestrict(val, v, 'goalOfTheMonth')"
+                                        v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth" type="number"
                                         @change="(val) => handleChangeInput(val, v)" v-model="v.goalOfTheMonth"
                                         placeholder="请输入本月目标" />
                                 </div>
@@ -149,12 +154,23 @@ function edit() {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
-    updateBatchRecoveryRateApi(reqForm).then(res => {
+    reqForm.goalOfTheMonth = dataList.value.find(v => reqForm.id == v.id).goalOfTheMonth
+    updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
     })
 }
 
+function inputRestrict(val, formObj, filedName, len = 2) {
+    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    const decimalsIndex = val.indexOf('.')
+    if (decimalsIndex > -1) {
+        const decimals = val.slice(decimalsIndex)
+        if (decimals.length > 3) {
+            formObj[filedName] = (+val).toFixed(len)
+        }
+    }
+}
 // 获取本月目标
 function handleChangeInput(val, row) {
     form.value.recoveryData.goalOfTheMonth = val

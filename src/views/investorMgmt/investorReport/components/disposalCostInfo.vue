@@ -7,8 +7,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.theAmountCredited }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.theAmountCredited"
-                            placeholder="请输入已收取管理费(单位：元)" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')" v-if="!isDownload"
+                            type="number" v-model="row.theAmountCredited" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -16,8 +16,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.settlementAmount }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.settlementAmount"
-                            placeholder="请输入已收取管理费(单位：元)" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'settlementAmount')" v-if="!isDownload"
+                            type="number" v-model="row.settlementAmount" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -25,7 +25,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.settlementAmountRate }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.settlementAmountRate"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'settlementAmountRate')"
+                            v-if="!isDownload" type="number" v-model="row.settlementAmountRate"
                             placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
@@ -34,8 +35,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.officialFees }}</span>
-                        <el-input v-if="!isDownload" type="number" v-model="row.officialFees"
-                            placeholder="请输入已收取管理费(单位：元)" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'officialFees')" v-if="!isDownload"
+                            type="number" v-model="row.officialFees" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -73,6 +74,16 @@ function edit() {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
     }).finally(() => loading.value = false)
+}
+function inputRestrict(val, formObj, filedName, len = 2) {
+    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    const decimalsIndex = val.indexOf('.')
+    if (decimalsIndex > -1) {
+        const decimals = val.slice(decimalsIndex)
+        if (decimals.length > 3) {
+            formObj[filedName] = (+val).toFixed(len)
+        }
+    }
 }
 getList()
 function getList() {

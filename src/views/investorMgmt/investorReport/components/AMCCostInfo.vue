@@ -7,7 +7,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.managementFee }}</span>
-                        <el-input v-if="!isDownload" v-model="row.managementFee" style="width:80%;" type="number"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
+                            v-model="row.managementFee" style="width:80%;" type="number"
                             placeholder="请输入当月AMC管理费结算金额" />
                     </div>
                 </template>
@@ -16,7 +17,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.managementFeeRate }}</span>
-                        <el-input v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;" type="number"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate')"
+                            v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;" type="number"
                             placeholder="请输入管理费点值" />
                     </div>
                 </template>
@@ -26,8 +28,9 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.earningsFromFundsRate }}</span>
-                        <el-input v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;"
-                            type="number" placeholder="请输入资金收益点值" />
+                        <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate')"
+                            v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;" type="number"
+                            placeholder="请输入资金收益点值" />
                     </div>
                 </template>
             </el-table-column>
@@ -73,6 +76,16 @@ function getList() {
         dataList.value = res.rows
         total.value = res.total
     }).finally(() => loading.value = false)
+}
+function inputRestrict(val, formObj, filedName, len = 2) {
+    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    const decimalsIndex = val.indexOf('.')
+    if (decimalsIndex > -1) {
+        const decimals = val.slice(decimalsIndex)
+        if (decimals.length > 3) {
+            formObj[filedName] = (+val).toFixed(len)
+        }
+    }
 }
 defineExpose({ getList })
 </script>

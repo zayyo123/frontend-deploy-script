@@ -114,7 +114,7 @@
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[6].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[7].visible"
         width="200">
-        <template #default="{row}">
+        <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
             {{ `【${row.clientCensusRegister || "--"}】` }}
@@ -144,14 +144,14 @@
       </el-table-column>
 
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="approveStartChange" v-if="columns[18].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[18].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
         v-if="columns[19].visible" />
       <el-table-column label="审核状态" align="center" key="examineState" prop="examineState" v-if="columns[20].visible">
-        <template #default="{row,$index}">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">  
+        <template #default="{ row, $index }">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(row)" type="text">{{                row.examineState              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
@@ -164,9 +164,9 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stagePass'])
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stagePass'])
           " type="primary" link :disabled="loading || row.authority == 0" @click="handle(1, row)">通过</el-button>
-          <el-button v-if="row.approveStart === null && checkPermi(['assets:caseApprove:stageNotpass'])
+          <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stageNotpass'])
           " type="primary" link :disabled="loading || row.authority == 0" @click="handle(0, row)">不通过</el-button>
         </template>
       </el-table-column>
@@ -211,6 +211,7 @@ import { getBatchNums } from "@/api/assets/casemanage";
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
+import { handleStateEnum } from "@/utils/enum";
 const router = useRouter()
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
@@ -291,14 +292,6 @@ function checkedTypeChange(val) {
   } else {
     queryParams.value.allQuery = false;
   }
-}
-
-//处理状态 0-通过，1-不通过,null=待处理
-function approveStartChange(row) {
-  if (row.approveStart === null) {
-    return "待处理";
-  }
-  return ["已同意", "未同意"][row.approveStart];
 }
 
 //清除查询

@@ -23,7 +23,6 @@
 </template>
 
 <script setup>
-import { priorityEnum } from "@/utils/enum";
 import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
 import SelectBox from '../components/selectBox';
 import { getDictRedemptionOrderApi } from "@/api/options";
@@ -53,6 +52,7 @@ const packageNameOptions = ref([])
 //打开弹窗
 function opendialog(selectList) {
   reset()
+  open.value = true
   personnel.value = selectList
   form.value.userId = selectList.map(item => item.userId);
   getInvestorConfigList().then(() => {
@@ -69,18 +69,21 @@ function opendialog(selectList) {
         }
       })
       const assetRedemptionOrderList = assetRedemptionOrderStr.split(',')
-      form.value.packageNameList = packageNameListStr.split(',')
-      packageNameListStr.split(',').forEach((v1, i1) => {
+      const packageNameList = packageNameListStr.split(',')
+      form.value.packageNameList = packageNameList
+      packageNameList.forEach((v1, i1) => {
         const packageNameInfo = packageNameOptions.value.find(v2 => v2.batchNum == v1)
         if (packageNameInfo) {
           packageNameInfo.radio = assetRedemptionOrderList[i1]
         }
       })
-      nextTick(() => {
-        proxy.$refs['SelectBoxRef']?.setSelectedList(packageNameListStr.split(','))
+      packageNameOptions.value.forEach(v=>{
+        if (packageNameList.includes(v.batchNum)) {
+          v.disabled = true
+        }
       })
+      proxy.$refs['SelectBoxRef']?.setSelectedList(packageNameList)
     }
-    open.value = true
   })
 }
 // 获取资产包
