@@ -1,32 +1,32 @@
 <template>
     <div>
-        <el-select class="select-box" :teleported="false" v-model="selectedList" multiple clearable filterable @change="handleSelect"
-        placeholder="请选择">
-        <template #label="{ label }">
-            <span>
-                {{ `${label.packageName}(${label.batchNum})` }}
-                <el-tag type="info">{{ label.radio }}</el-tag>
-            </span>
-        </template>
-        <template #header>
-            <el-checkbox v-if="isAll" v-model="checkAllInfo.checkAll" :indeterminate="checkAllInfo.indeterminate"
-                @change="handleCheckAll">
-                全选<span class="all-tip">（注：默认优先级）</span>
-            </el-checkbox>
-        </template>
-        <el-option v-for="v in selectOptions" :key="v.batchNum" :label="v" :value="v.batchNum">
-            <div class="select-info">
-                <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="30" />
-                <el-radio-group v-model="v.radio" @change="handleRadio(v)">
-                    <el-radio v-for="item in v.radioOption" :label="item.info" :key="item.info" :value="item.info">
-                        {{ item.info }}
-                    </el-radio>
-                </el-radio-group>
-            </div>
-        </el-option>
-    </el-select>
+        <el-select class="select-box" :teleported="false" v-model="selectedList" multiple clearable filterable
+            @change="handleSelect" placeholder="请选择">
+            <template #label="{ label }">
+                <span>
+                    {{ `${label.packageName}(${label.batchNum})` }}
+                    <el-tag type="info">{{ label.radio }}</el-tag>
+                </span>
+            </template>
+            <template #header>
+                <el-checkbox v-if="isAll" v-model="checkAllInfo.checkAll" :indeterminate="checkAllInfo.indeterminate"
+                    @change="handleCheckAll">
+                    全选<span class="all-tip">（注：默认优先级）</span>
+                </el-checkbox>
+            </template>
+            <el-option v-for="v in selectOptions" :key="v.batchNum" :label="v" :value="v.batchNum">
+                <div class="select-info">
+                    <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="30" />
+                    <el-radio-group v-model="v.radio" @change="handleRadio(v)">
+                        <el-radio v-for="item in v.radioOption" :label="item.info" :key="item.info" :value="item.info">
+                            {{ item.info }}
+                        </el-radio>
+                    </el-radio-group>
+                </div>
+            </el-option>
+        </el-select>
     </div>
-    
+
 </template>
 
 <script setup>
@@ -44,7 +44,7 @@ const checkAllInfo = ref({
 function handleSelect() {
     setTimeout(() => {
         const newArr = []
-        const arr =JSON.parse(JSON.stringify(selectedList.value))
+        const arr = JSON.parse(JSON.stringify(selectedList.value))
         props.selectOptions.forEach(v => {
             if (!arr.includes(v.batchNum)) {
                 v.radio = null
@@ -90,11 +90,6 @@ defineExpose({ setSelectedList })
 <style lang="scss" scoped>
 .select-box {
     width: 100%;
-
-    :deep(.el-select__wrapper) {
-        max-height: 140px;
-        overflow-y: auto;
-    }
 }
 
 .all-tip {
@@ -114,5 +109,12 @@ defineExpose({ setSelectedList })
 <style lang="scss">
 .select-box .el-select-dropdown__item {
     height: auto;
+}
+
+.select-box {
+    .el-select__selection {
+        height: 140px;
+        overflow: auto;
+    }
 }
 </style>
