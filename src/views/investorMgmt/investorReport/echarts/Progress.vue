@@ -21,9 +21,7 @@ const props = defineProps({
 })
 
 function getPercentage() {
-    console.log('props.info', props.info);
-
-    return 90
+    return (props.info.theAmountRecovered / (props.info.theAmountInvested || 1)) * 100
 }
 </script>
 

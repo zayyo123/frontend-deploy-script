@@ -18,35 +18,33 @@ const myChart = ref(null)
 onMounted(() => {
     var chartDom = document.getElementById(props.id);
     myChart.value = echarts.init(chartDom);
-    const { xAxisData, seriesData, maxValue, legendData } = props.dataInfo
+    const { xAxisData = [], seriesData = [], maxValue = 999, legendData = [], minValue = 0 } = props.dataInfo
+
     const grid = {
         left: 100,
         right: 100,
         top: 50,
-        bottom: 50
+        bottom: 80
     };
     var option = {
-        tooltip: {
-            trigger: 'axis',
-            axisPointer: {
-                type: 'shadow'
-            }
-        },
+        tooltip: {},
         legend: {
             data: legendData,
         },
         grid,
-        yAxis: [
-            {
-                type: 'value',
-                min: 0,
-                max: parseInt(maxValue / 0.9),
-                interval: parseInt((maxValue / 0.9) / 10),
-            },
-        ],
+        yAxis: {
+            type: 'value',
+            min: minValue,
+            max: parseInt(maxValue / 0.9),
+            interval: parseInt(((maxValue - minValue) / 0.9) / 10),
+        },
         xAxis: {
             type: 'category',
-            data: xAxisData
+            data: xAxisData,
+            axisLabel: {
+                show: true, // 是否显示刻度标签，默认显示
+                rotate: -60, // 刻度标签旋转的角度，在类目轴的类目标签显示不下的时候可以通过旋转防止标签之间重叠；旋转的角度从-90度到90度
+            },
         },
         series: seriesData
     };
@@ -70,6 +68,7 @@ window.onresize = function () {
     font-size: 20px;
     color: #333;
     margin: 20px 20px 0;
+
     &::before {
         position: absolute;
         content: '';

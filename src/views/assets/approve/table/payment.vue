@@ -111,7 +111,7 @@
         </el-form-item>
         <el-form-item label="还款阶段" prop="repaymentStage">
           <el-select v-model="checkalter.form.repaymentStage" placeholder="请选择">
-            <el-option v-for="item in repaymentStageOption" :key="item.code" :label="item.info" :value="item.info" />
+            <el-option v-for="item in repaymentStageOption" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictLabel" />
           </el-select>
         </el-form-item>
         <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">

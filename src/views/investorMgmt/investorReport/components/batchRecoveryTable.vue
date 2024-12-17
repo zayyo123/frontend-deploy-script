@@ -48,7 +48,7 @@
                     </td>
                     <td :colspan="4">
                         <span class="label">回收率（单位：元）</span>
-                        <span class="value">{{ form?.recoveryData?.recovery }}</span>
+                        <span class="value">{{ (form?.recoveryData?.recovery||0)*100 }}%</span>
                     </td>
                 </tr>
                 <tr>
@@ -68,7 +68,7 @@
                     </td>
                     <td :colspan="4">
                         <span class="label">本年回收目标达成率（单位：元）</span>
-                        <span class="value">{{ form?.recoveryData?.recyclingTargetsRates }}</span>
+                        <span class="value">{{ (form?.recoveryData?.recyclingTargetsRates || 0) * 100 }}%</span>
                     </td>
                 </tr>
                 <tr>
@@ -107,7 +107,9 @@
                                 <div class="table-td">{{ v.repaymentThisMonth }}</div>
                                 <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
                                 <div class="table-td">
-                                    <span v-if="isDownload">{{ v.goalOfTheMonth }}</span>
+                                    <span v-if="isDownload">
+                                        {{ `${v.goalOfTheMonth ? (v.goalOfTheMonth * 100) + '%' : ''}` }}
+                                    </span>
                                     <el-input clearable @input="val => inputRestrict(val, v, 'goalOfTheMonth')"
                                         v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth" type="number"
                                         @change="(val) => handleChangeInput(val, v)" v-model="v.goalOfTheMonth"
@@ -124,7 +126,7 @@
         <div class="text-right mt10 mb10">
             <el-button v-if="!isDownload" type="primary" v-loading="loading" @click="edit">修改</el-button>
         </div>
-        <Line :dataInfo="dataInfo" id="batchRecoveryTable" :key="dataInfo" title="回收率对比" />
+        <Line :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo" title="回收率对比" />
     </div>
 </template>
 
@@ -250,14 +252,15 @@ function getData(dataList) {
         if (maxValue < num) {
             maxValue = num
         }
-        serieObj['预计回款率'].data.push((v.estimatedRecoveryRates || 0))
-        serieObj['实际回款率'].data.push(v.commissionedPrincipalRecoveryThisMonth || 0)
+        serieObj['预计回款率'].data.push(((v.estimatedRecoveryRates || 0) * 100).toFixed(2))
+        serieObj['实际回款率'].data.push(((v.commissionedPrincipalRecoveryThisMonth || 0) * 100).toFixed(2))
     })
     for (const key in serieObj) {
         if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
             serieData.push(serieObj[key])
         }
     }
+    maxValue = (maxValue * 100).toFixed(2)
     dataInfo.value = { xAxisData, serieData, legendData, maxValue }
 }
 

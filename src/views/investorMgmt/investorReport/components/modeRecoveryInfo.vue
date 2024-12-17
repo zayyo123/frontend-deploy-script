@@ -15,7 +15,8 @@
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <div class="two-sided-layout">
             <Bar style="width:50%;" title="各处置方式回款额" :dataInfo="barInfo" :key="barInfo" id="modeRecoveryInfo-bar" />
-            <Pie style="width:50%;" title="当前月处置方式回款额占比" :dataInfo="pieInfo" :key="pieInfo" id="modeRecoveryInfo-pie" />
+            <Pie style="width:50%;" title="当前月处置方式回款额占比" yAxisUnit="%" :dataInfo="pieInfo" :key="pieInfo"
+                id="modeRecoveryInfo-pie" />
         </div>
     </div>
 </template>
@@ -93,7 +94,7 @@ function getDataBar(dataList) {
         },
     }
     let maxValue = 0
-    dataList.forEach(v => {
+    dataList.forEach((v ,i)=> {
         xAxisData.push(v.date)
         seriesObj['催收调解回款额'].data.push(v.collectionAndMediation || 0)
         seriesObj['诉讼回款额'].data.push(v.lawsuitRecovered || 0)
@@ -104,6 +105,10 @@ function getDataBar(dataList) {
             seriesData.push(seriesObj[key])
         }
     }
+    console.log('dataList-->', dataList);
+    console.log('xAxisData-->', xAxisData);
+    console.log('seriesData-->', seriesData);
+
     barInfo.value = { xAxisData, seriesData, maxValue, legendData }
 }
 defineExpose({ getList })

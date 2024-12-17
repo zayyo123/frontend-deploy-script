@@ -1,12 +1,12 @@
 <template>
     <div>
-        <div> {{getCurTime()}}</div>
+        <div> {{ getCurTime() }}</div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountRecovered }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ row.theAmountRecovered }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
@@ -17,7 +17,7 @@
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto && isDownload">{{ row.theAmountCredited }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ row.theAmountCredited }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
@@ -28,22 +28,33 @@
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto && isDownload">{{ row.unaccountedAmount }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ row.unaccountedAmount }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
-                            v-if="row.isFundsDto && !isDownload" style="width:80%;" 
+                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
                             type="number" placeholder="请输入当月未入账金额" />
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%" />
+            <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%">
+                <template #default="{ row }">
+                    <div>
+                        <span v-if="!row.isFundsDto || isDownload">
+                            {{ (row.principalRecoveryRate * 100).toFixed(2) }}%
+                        </span>
+                        <span v-if="row.isFundsDto && !isDownload">
+                            {{ (((+row.theAmountRecovered || 0) / (+row.residualPrincipal || 1)) * 100).toFixed(2) }}%
+                        </span>
+                    </div>
+                </template>
+            </el-table-column>
         </el-table>
         <div class="text-right mt10 mb10">
             <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
-        <Bar title="" :dataInfo="barInfo" />
+        <Bar title="" :dataInfo="barInfo" :key="barInfo" />
     </div>
 </template>
 
@@ -63,11 +74,12 @@ const fundsDtoInfo = ref({}) // 过渡期数据
 
 // 确定修改
 function edit() {
-    const reqForm = { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), ...props.queryParams }
-    if (!reqForm.batchNums) {
-        proxy.$modal.msgWarning('请选择批次号！')
+    const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
+    reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
     updateDisposalRecoveredApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
@@ -102,15 +114,18 @@ function getList() {
             theAmountCredited += v.theAmountCredited || 0
             unaccountedAmount += v.unaccountedAmount || 0
             principalRecoveryRate += v.principalRecoveryRate || 0
+            if (v.date == '过渡期') {
+                v.isFundsDto = true
+            }
         })
-        const fundsDtoForm = { date: '过渡期', isFundsDto: true }
         const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
-        dataList.value = [...res.data.fundsDtoList, fundsDtoForm, totalInfo]
+        dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
 }
 // 获取柱状图数据
 function getDataBar(dataList) {
+    const newDataList = dataList.filter(v => v.date != '过渡期')
     const xAxisData = []
     const seriesData = []
     const legendData = ['当月实际回收', '当月实际入账', '当月未入账']
@@ -135,18 +150,24 @@ function getDataBar(dataList) {
         },
     }
     let maxValue = 0
-    dataList.forEach(v => {
+    let minValue = 0
+    newDataList.forEach(v => {
+        const theAmountRecovered = v.theAmountRecovered || 0
+        const theAmountCredited = v.theAmountCredited || 0
+        const unaccountedAmount = v.unaccountedAmount || 0
+        maxValue = Math.max(maxValue, theAmountRecovered, theAmountCredited, unaccountedAmount);
+        minValue = Math.min(minValue, theAmountRecovered, theAmountCredited, unaccountedAmount);
         xAxisData.push(v.date)
-        seriesObj['当月实际回收'].data.push(v.theAmountRecovered || 0)
-        seriesObj['当月实际入账'].data.push(v.theAmountCredited || 0)
-        seriesObj['当月未入账'].data.push(v.unaccountedAmount || 0)
+        seriesObj['当月实际回收'].data.push(theAmountRecovered)
+        seriesObj['当月实际入账'].data.push(theAmountCredited)
+        seriesObj['当月未入账'].data.push(unaccountedAmount)
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
             seriesData.push(seriesObj[key])
         }
     }
-    barInfo.value = { xAxisData, seriesData, maxValue, legendData }
+    barInfo.value = { xAxisData, seriesData, maxValue, legendData, minValue }
 }
 function getCurTime() {
     const date = new Date()

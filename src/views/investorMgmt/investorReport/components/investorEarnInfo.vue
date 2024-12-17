@@ -53,7 +53,8 @@
             <div class="progress-list" style="width:50%">
                 <Progress v-for="(v, i) in progressList" :key="i" :info="v" />
             </div>
-            <Pie style="width:50%" :dataInfo="pieInfo" :key="pieInfo" title="各投资人投资回收占比" id="investorEarnInfo-pie" />
+            <Pie style="width:50%" trigger yAxisUnit="%" :dataInfo="pieInfo" :key="pieInfo" title="各投资人投资回收占比"
+                id="investorEarnInfo-pie" />
         </div>
     </div>
 </template>
@@ -146,10 +147,12 @@ function getDataPie(dataList) {
     const legendData = []
     const seriesObj = {}
     dataList.forEach(v => {
+        const theAmountRecovered = v.theAmountRecovered || 0
+        const theAmountInvested = v.theAmountInvested || 1
         if (Object.prototype.hasOwnProperty.call(seriesObj, v.investorName)) {
-            seriesObj[v.investorName] += (v.theAmountRecovered || 0)
+            seriesObj[v.investorName] += (theAmountRecovered / theAmountInvested * 100)
         } else {
-            seriesObj[v.investorName] = (v.theAmountRecovered || 0)
+            seriesObj[v.investorName] = (theAmountRecovered / theAmountInvested * 100)
         }
     })
     for (const key in seriesObj) {

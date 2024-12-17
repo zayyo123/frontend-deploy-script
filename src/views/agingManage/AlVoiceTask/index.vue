@@ -136,7 +136,6 @@ function getList() {
             }
         }
     }
-    console.log(1111111111,reqForm);
     aiTaskList(reqForm).then(res => {
         dataList.value = res.rows
         total.value = res.total

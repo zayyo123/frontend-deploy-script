@@ -12,7 +12,9 @@ const props = defineProps({
     title: { type: String, default: '' },
     id: { type: String, default: 'pie-main' },
     dataInfo: { type: Object, default: {} },
-    fileName: { type: String, default: 'principal' }
+    trigger: { type: Boolean, default: false },
+    fileName: { type: String, default: 'principal' },
+    yAxisUnit: { type: String, default: '' },
 })
 const myChart = ref(null)
 onMounted(() => {
@@ -20,6 +22,10 @@ onMounted(() => {
     myChart.value = echarts.init(chartDom);
     const { seriesData } = props.dataInfo
     var option = {
+        tooltip: {
+            trigger: 'item',
+            formatter: (row) => `${row.data.name}：${row.data.value.toFixed(2)}${props.yAxisUnit}`
+        },
         legend: {
             top: '40',
         },
@@ -31,7 +37,7 @@ onMounted(() => {
                 label: {
                     alignTo: 'edge',
                     formatter: (row) => {
-                        return `${formatAmountWithComma(row.value)}%`
+                        return `${Number(formatAmountWithComma(row.value)).toFixed(2)}%`
                     },
                     edgeDistance: 2,
                 },
@@ -56,11 +62,13 @@ window.onresize = function () {
 .echart-main {
     height: 500px;
 }
+
 .title {
     position: relative;
     font-size: 20px;
     color: #333;
     margin: 20px 20px 0;
+
     &::before {
         position: absolute;
         content: '';

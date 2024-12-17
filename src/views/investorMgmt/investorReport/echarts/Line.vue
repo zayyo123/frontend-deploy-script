@@ -15,13 +15,21 @@ const props = defineProps({
     interval: { type: Number, default: 10 },
     intervalPercent: { type: Number, default: 0.8 },
     gridHeight: { type: Number, default: 500 },
+    yAxisUnit: { type: String, default: '' },
+    trigger: { type: Boolean, default: false }
 })
+
 const myChart = ref(null)
 onMounted(() => {
     var chartDom = document.getElementById(props.id);
     var myChart = echarts.init(chartDom);
     const { xAxisData, serieData, legendData, maxValue } = props.dataInfo
+    const interval = parseInt(((maxValue || 1) / props.intervalPercent) / props.interval)
+
     var option = {
+        tooltip: {
+            trigger: props.trigger ? 'axis' : ''
+        },
         legend: {
             data: legendData
         },
@@ -40,7 +48,10 @@ onMounted(() => {
             type: 'value',
             min: 0,
             max: parseInt(maxValue / props.intervalPercent),
-            interval: parseInt((maxValue / props.intervalPercent) / props.interval),
+            interval: interval < 3 ? 1 : interval,
+            axisLabel: {
+                formatter: (value) => `${value.toFixed(2)} ${props.yAxisUnit}`
+            }
         },
         series: serieData
     };
@@ -59,11 +70,13 @@ window.onresize = function () {
         height: 500px;
     }
 }
+
 .title {
     position: relative;
     font-size: 20px;
     color: #333;
     margin: 20px 20px 0;
+
     &::before {
         position: absolute;
         content: '';
