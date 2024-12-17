@@ -12,6 +12,7 @@ const props = defineProps({
     title: { type: String, default: '' },
     id: { type: String, default: 'bar-main' },
     dataInfo: { type: Object, default: {} },
+    intervalPercent: { type: Number, default: 0.8 },
     fileName: { type: String, default: 'principal' }
 })
 const myChart = ref(null)
@@ -19,7 +20,7 @@ onMounted(() => {
     var chartDom = document.getElementById(props.id);
     myChart.value = echarts.init(chartDom);
     const { xAxisData = [], seriesData = [], maxValue = 999, legendData = [], minValue = 0 } = props.dataInfo
-
+    const interval = parseInt(((maxValue - minValue) / props.intervalPercent) / 10)
     const grid = {
         left: 100,
         right: 100,
@@ -36,7 +37,7 @@ onMounted(() => {
             type: 'value',
             min: minValue,
             max: parseInt(maxValue / 0.9),
-            interval: parseInt(((maxValue - minValue) / 0.9) / 10),
+            interval: interval < 3 ? 1 : interval,
         },
         xAxis: {
             type: 'category',

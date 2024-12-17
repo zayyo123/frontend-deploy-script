@@ -9,13 +9,6 @@
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
                     type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
-            <el-form-item label="投资人" prop="investorIds">
-                <el-select v-model="queryParams.investorIds" clearable multiple collapse-tags placeholder="请输入或选择投资人"
-                    filterable style="width: 240px">
-                    <el-option v-for="item in investorOption" :key="item.userId" :label="item.userName"
-                        :value="item.userId" />
-                </el-select>
-            </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
                     placeholder="请输入或选择资产包名称" filterable style="width: 240px">

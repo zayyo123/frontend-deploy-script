@@ -8,7 +8,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.theAmountCredited }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')" v-if="!isDownload"
-                            type="number" v-model="row.theAmountCredited" placeholder="请输入已收取管理费(单位：元)" />
+                             v-model="row.theAmountCredited" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -17,7 +17,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.settlementAmount }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'settlementAmount')" v-if="!isDownload"
-                            type="number" v-model="row.settlementAmount" placeholder="请输入已收取管理费(单位：元)" />
+                             v-model="row.settlementAmount" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -26,7 +26,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.settlementAmountRate }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'settlementAmountRate')"
-                            v-if="!isDownload" type="number" v-model="row.settlementAmountRate"
+                            v-if="!isDownload"  v-model="row.settlementAmountRate"
                             placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
@@ -36,7 +36,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.officialFees }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'officialFees')" v-if="!isDownload"
-                            type="number" v-model="row.officialFees" placeholder="请输入已收取管理费(单位：元)" />
+                             v-model="row.officialFees" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -65,8 +65,8 @@ const loading = ref(false)
 // 确定修改
 function edit() {
     const reqForm = { disposalCostsDtoList: dataList.value, ...props.queryParams }
-    if (!reqForm.batchNums) {
-        proxy.$modal.msgWarning('请选择批次号！')
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
     loading.value = true
@@ -75,8 +75,9 @@ function edit() {
         getList()
     }).finally(() => loading.value = false)
 }
-function inputRestrict(val, formObj, filedName, len = 2) {
-    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
+    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
+    formObj[filedName] = val.replace(regTypeInfo[regType], '')
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)
@@ -116,8 +117,11 @@ function getDataBar(dataList) {
     let maxValue = 0
     dataList.forEach(v => {
         xAxisData.push(v.date)
-        seriesObj['处置费用结算金额'].data.push(v.settlementAmount || 0)
-        seriesObj['官费'].data.push(v.officialFees || 0)
+        const settlementAmount = v.settlementAmount||0
+        const officialFees = v.officialFees||0
+        maxValue = Math.max(maxValue,settlementAmount,officialFees)
+        seriesObj['处置费用结算金额'].data.push(settlementAmount)
+        seriesObj['官费'].data.push(officialFees)
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {

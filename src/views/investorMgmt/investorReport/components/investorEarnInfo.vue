@@ -10,8 +10,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.theAmountInvested }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountInvested')"
-                            v-if="!isDownload" type="number" v-model="row.theAmountInvested"
-                            placeholder="请输入投资金额(单位：元)" />
+                            v-if="!isDownload" v-model="row.theAmountInvested" placeholder="请输入投资金额(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -20,8 +19,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.theAmountRecovered }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
-                            v-if="!isDownload" type="number" v-model="row.theAmountRecovered"
-                            placeholder="请输入已回收金额(单位：元)" />
+                            v-if="!isDownload" v-model="row.theAmountRecovered" placeholder="请输入已回收金额(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -30,7 +28,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.realizedGains }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'realizedGains')" v-if="!isDownload"
-                            type="number" v-model="row.realizedGains" placeholder="请输入已实现收益(单位：元)" />
+                            v-model="row.realizedGains" placeholder="请输入已实现收益(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -39,7 +37,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.managementFee }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
-                            type="number" v-model="row.managementFee" placeholder="请输入已收取管理费(单位：元)" />
+                            v-model="row.managementFee" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -64,6 +62,7 @@ import { selectInvestorReturnsApi, updateInvestorReturnsApi } from '@/api/invest
 import Pie from '../echarts/Pie';
 import Line from '../echarts/Line';
 import Progress from '../echarts/Progress';
+import { colorArr } from '@/utils/color';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     queryParams: { type: Object, default: {} },
@@ -87,9 +86,9 @@ function edit() {
         getList()
     })
 }
-function inputRestrict(val, formObj, filedName, len = 2) {
-    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
-    formObj[filedName] = val.replaceAll('-', '')
+function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
+    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
+    formObj[filedName] = val.replace(regTypeInfo[regType], '')
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)
@@ -121,7 +120,7 @@ function getDataProgress(dataList) {
         } else {
             seriesObj[v.investorName] = {
                 name: v.investorName,
-                color: getRandomColor(),
+                color: colorArr[i % 20],
                 theAmountInvested: v.theAmountInvested || 0,
                 theAmountRecovered: v.theAmountRecovered || 0,
                 realizedGains: v.realizedGains || 0,
@@ -134,12 +133,6 @@ function getDataProgress(dataList) {
             progressList.value.push(seriesObj[key])
         }
     }
-}
-function getRandomColor() {
-    var r = Math.floor(Math.random() * 256);
-    var g = Math.floor(Math.random() * 256);
-    var b = Math.floor(Math.random() * 256);
-    return "rgb(" + r + "," + g + "," + b + ")";
 }
 function getDataPie(dataList) {
     const xAxisData = []
@@ -158,7 +151,7 @@ function getDataPie(dataList) {
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: (seriesObj[key] / (totalRecover||1)) * 100, name: key })
+            seriesData.push({ value: (seriesObj[key] / (totalRecover || 1)) * 100, name: key })
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }
@@ -173,4 +166,9 @@ defineExpose({ getList })
 </script>
 
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.progress-list {
+    max-height: 530px;
+    overflow: auto;
+}
+</style>

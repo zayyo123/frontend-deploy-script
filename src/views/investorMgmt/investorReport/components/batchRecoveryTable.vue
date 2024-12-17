@@ -32,7 +32,7 @@
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.theAmountInvested }}</span>
                             <el-input @input="val => inputRestrict(val, form.recoveryData, 'theAmountInvested')"
-                                v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额" type="number"
+                                v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额"
                                 v-model="form.recoveryData.theAmountInvested" clearable />
                         </span>
                     </td>
@@ -40,15 +40,14 @@
                         <span class="label">累计投资本金回收额（单位：元）</span>
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.cumulativeReturnOnPrincipalInvested }}</span>
-                            <el-input clearable v-if="!isDownload" type="number" style="width:80%;"
-                                placeholder="请输入累计投资本金回收额"
+                            <el-input clearable v-if="!isDownload" style="width:80%;" placeholder="请输入累计投资本金回收额"
                                 v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
                                 @input="val => inputRestrict(val, form.recoveryData, 'cumulativeReturnOnPrincipalInvested')" />
                         </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">回收率（单位：元）</span>
-                        <span class="value">{{ ((form?.recoveryData?.recovery || 0) * 100).toFixed(3) }}%</span>
+                        <span class="value">{{ (form?.recoveryData?.recovery || 0).toFixed(3) }}%</span>
                     </td>
                 </tr>
                 <tr>
@@ -61,7 +60,7 @@
                         <span class="value">
                             <span v-if="isDownload">{{ form.recoveryData.recyclingTargets }}</span>
                             <el-input clearable
-                                @input="val => inputRestrict(val, form.recoveryData, 'recyclingTargets')" type="number"
+                                @input="val => inputRestrict(val, form.recoveryData, 'recyclingTargets')"
                                 v-if="!isDownload" style="width:80%;" v-model="form.recoveryData.recyclingTargets"
                                 placeholder="请输入本年回收目标" />
                         </span>
@@ -69,7 +68,7 @@
                     <td :colspan="4">
                         <span class="label">本年回收目标达成率（单位：元）</span>
                         <span class="value">
-                            {{ ((form?.recoveryData?.recyclingTargetsRates || 0) * 100).toFixed(3) }}%
+                            {{ (form?.recoveryData?.recyclingTargetsRates || 0).toFixed(3) }}%
                         </span>
                     </td>
                 </tr>
@@ -109,11 +108,9 @@
                                 <div class="table-td">{{ v.repaymentThisMonth }}</div>
                                 <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
                                 <div class="table-td">
-                                    <span v-if="isDownload">
-                                        {{ `${v.goalOfTheMonth ? (v.goalOfTheMonth * 100) + '%' : ''}` }}
-                                    </span>
+                                    <span v-if="isDownload">                                        {{(v.goalOfTheMonth || 0) }}                                    </span>
                                     <el-input clearable @input="val => inputRestrict(val, v, 'goalOfTheMonth')"
-                                        v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth" type="number"
+                                        v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth"
                                         @change="(val) => handleChangeInput(val, v, 2, 1)" v-model="v.goalOfTheMonth"
                                         placeholder="请输入本月目标" />
                                 </div>
@@ -166,9 +163,9 @@ function edit() {
 }
 
 function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[a-zA-Z]/g, 1: /[a-zA-Z.]/g }
+    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
     formObj[filedName] = val.replace(regTypeInfo[regType], '')
-    formObj[filedName] = val.replace('-', '')
+
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)
@@ -252,19 +249,18 @@ function getData(dataList) {
     let maxValue = 0
     dataList?.forEach((v) => {
         xAxisData.push(v.timeForDataStatistics)
-        const num = v.commissionedPrincipalRecoveryThisMonth > v.estimatedRecoveryRates ? v.commissionedPrincipalRecoveryThisMonth : v.estimatedRecoveryRates
-        if (maxValue < num) {
-            maxValue = num
-        }
-        serieObj['预计回款率'].data.push(((v.estimatedRecoveryRates || 0) * 100).toFixed(2))
-        serieObj['实际回款率'].data.push(((v.commissionedPrincipalRecoveryThisMonth || 0) * 100).toFixed(2))
+        const commissionedPrincipalRecoveryThisMonth = v.commissionedPrincipalRecoveryThisMonth || 0
+        const estimatedRecoveryRates = v.estimatedRecoveryRates || 0
+        maxValue = Math.max(maxValue, commissionedPrincipalRecoveryThisMonth, estimatedRecoveryRates)
+        serieObj['预计回款率'].data.push((estimatedRecoveryRates || 0).toFixed(2))
+        serieObj['实际回款率'].data.push((commissionedPrincipalRecoveryThisMonth || 0).toFixed(2))
     })
     for (const key in serieObj) {
         if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
             serieData.push(serieObj[key])
         }
     }
-    maxValue = (maxValue * 100).toFixed(2)
+    maxValue = maxValue.toFixed(2)
     dataInfo.value = { xAxisData, serieData, legendData, maxValue }
 }
 

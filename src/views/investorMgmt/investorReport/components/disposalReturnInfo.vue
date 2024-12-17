@@ -6,44 +6,41 @@
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ row.theAmountRecovered }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ (row.theAmountRecovered || 0).toFixed(2) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
-                            v-model="row.theAmountRecovered" type="number" placeholder="请输入当月实际回收金额" />
+                            v-model="row.theAmountRecovered" placeholder="请输入当月实际回收金额" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ row.theAmountCredited }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ (row.theAmountCredited || 0).toFixed(2) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
-                            type="number" placeholder="请输入当月实际入账金额" />
+                            placeholder="请输入当月实际入账金额" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ row.unaccountedAmount }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ (row.unaccountedAmount || 0).toFixed(2) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
-                            type="number" placeholder="请输入当月未入账金额" />
+                            placeholder="请输入当月未入账金额" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="principalRecoveryRate" label="本金回收率%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">
-                            {{ (row.principalRecoveryRate * 100).toFixed(2) }}%
-                        </span>
-                        <span v-if="row.isFundsDto && !isDownload">
-                            {{ (((+row.theAmountRecovered || 0) / (+row.residualPrincipal || 1)) * 100).toFixed(2) }}%
+                        <span>
+                            {{ (row.principalRecoveryRate || 0).toFixed(2) }}%
                         </span>
                     </div>
                 </template>
@@ -89,8 +86,9 @@ function edit() {
 function handleChangeInput(val, filedName) {
     fundsDtoInfo.value[filedName] = val
 }
-function inputRestrict(val, formObj, filedName, len = 2) {
-    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
+    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
+    formObj[filedName] = val.replace(regTypeInfo[regType], '')
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)

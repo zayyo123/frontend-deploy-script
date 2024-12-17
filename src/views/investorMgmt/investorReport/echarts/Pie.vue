@@ -24,7 +24,7 @@ onMounted(() => {
     var option = {
         tooltip: {
             trigger: 'item',
-            formatter: (row) => `${row.data.name}：${row.data.value.toFixed(2)}${props.yAxisUnit}`
+            formatter: (row) => `${row.data.name}：${row.data.value}${props.yAxisUnit}`
         },
         legend: {
             top: '40',
@@ -36,9 +36,7 @@ onMounted(() => {
                 data: seriesData,
                 label: {
                     alignTo: 'edge',
-                    formatter: (row) => {
-                        return `${Number(formatAmountWithComma(row.value)).toFixed(2)}%`
-                    },
+                    formatter: (row) => `${row.data.value}${props.yAxisUnit}`,
                     edgeDistance: 2,
                 },
                 emphasis: {

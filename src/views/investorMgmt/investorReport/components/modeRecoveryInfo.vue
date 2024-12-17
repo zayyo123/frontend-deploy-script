@@ -4,11 +4,14 @@
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)" />
             <el-table-column align="center" prop="collectionAndMediation" label="催收调解回款额(单位：元)" />
-            <el-table-column align="center" prop="collectionAndMediationRate" label="催收调解回款额占比%" />
+            <el-table-column align="center" prop="collectionAndMediationRate" label="催收调解回款额占比%"
+                :formatter="row => formatPercent(row.collectionAndMediationRate)" />
             <el-table-column align="center" prop="lawsuitRecovered" label="诉讼回款额(单位：元)" />
-            <el-table-column align="center" prop="lawsuitRecoveredRate" label="诉讼回款额占比%" />
+            <el-table-column align="center" prop="lawsuitRecoveredRate" label="诉讼回款额占比%"
+                :formatter="row => formatPercent(row.lawsuitRecoveredRate)" />
             <el-table-column align="center" prop="arbitrationProceeds" label="仲裁回款额(单位：元)" />
-            <el-table-column align="center" prop="arbitrationProceedsRate" label="仲裁回款额占比%" />
+            <el-table-column align="center" prop="arbitrationProceedsRate" label="仲裁回款额占比%"
+                :formatter="row => formatPercent(row.arbitrationProceedsRate)" />
         </el-table>
         <div class="tip-msg">催收调解回款额占比＝催收调解回款/当月实际入账金额 诉讼回款额占比=诉讼回款额/当月实际入账金额 仲裁回款额占比=仲裁回款额/当月实际入账金额</div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -55,14 +58,19 @@ function getDataPie(dataList) {
         '诉讼回款额': 0,
         '仲裁回款额': 0,
     }
+    let totalNum = 0
     dataList.forEach(v => {
-        seriesObj['催收调解回款额'] = v.collectionAndMediation || 0
-        seriesObj['诉讼回款额'] = v.lawsuitRecovered || 0
-        seriesObj['仲裁回款额'] = v.lawsuitRecoveredRate || 0
+        const collectionAndMediationRate = v.collectionAndMediationRate || 0
+        const lawsuitRecoveredRate = v.lawsuitRecoveredRate || 0
+        const arbitrationProceedsRate = v.arbitrationProceedsRate || 0
+        totalNum += (collectionAndMediationRate + lawsuitRecoveredRate + arbitrationProceedsRate)
+        seriesObj['催收调解回款额'] = collectionAndMediationRate
+        seriesObj['诉讼回款额'] = lawsuitRecoveredRate
+        seriesObj['仲裁回款额'] = arbitrationProceedsRate
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: seriesObj[key], name: key })
+            seriesData.push({ value: (seriesObj[key]) .toFixed(2), name: key })
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }
@@ -94,22 +102,28 @@ function getDataBar(dataList) {
         },
     }
     let maxValue = 0
-    dataList.forEach((v ,i)=> {
+    let minValue = 0
+    dataList.forEach((v, i) => {
         xAxisData.push(v.date)
-        seriesObj['催收调解回款额'].data.push(v.collectionAndMediation || 0)
-        seriesObj['诉讼回款额'].data.push(v.lawsuitRecovered || 0)
-        seriesObj['仲裁回款额'].data.push(v.lawsuitRecoveredRate || 0)
+        const collectionAndMediation = v.collectionAndMediation || 0
+        const lawsuitRecovered = v.lawsuitRecovered || 0
+        const arbitrationProceeds = v.arbitrationProceeds || 0
+        maxValue = Math.max(maxValue, collectionAndMediation, lawsuitRecovered, arbitrationProceeds)
+        minValue = Math.min(maxValue, collectionAndMediation, lawsuitRecovered, arbitrationProceeds)
+        seriesObj['催收调解回款额'].data.push(collectionAndMediation)
+        seriesObj['诉讼回款额'].data.push(lawsuitRecovered)
+        seriesObj['仲裁回款额'].data.push(arbitrationProceeds)
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
             seriesData.push(seriesObj[key])
         }
     }
-    console.log('dataList-->', dataList);
-    console.log('xAxisData-->', xAxisData);
-    console.log('seriesData-->', seriesData);
-
     barInfo.value = { xAxisData, seriesData, maxValue, legendData }
+}
+
+function formatPercent(val) {
+    return `${(val || 0).toFixed(3)}%`
 }
 defineExpose({ getList })
 </script>

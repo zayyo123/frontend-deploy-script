@@ -8,8 +8,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.managementFee }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
-                            v-model="row.managementFee" style="width:80%;" type="number"
-                            placeholder="请输入当月AMC管理费结算金额" />
+                            v-model="row.managementFee" style="width:80%;" placeholder="请输入当月AMC管理费结算金额" />
                     </div>
                 </template>
             </el-table-column>
@@ -18,7 +17,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.managementFeeRate }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate')"
-                            v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;" type="number"
+                            v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;"
                             placeholder="请输入管理费点值" />
                     </div>
                 </template>
@@ -29,7 +28,7 @@
                     <div>
                         <span v-if="isDownload">{{ row.earningsFromFundsRate }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate')"
-                            v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;" type="number"
+                            v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;"
                             placeholder="请输入资金收益点值" />
                     </div>
                 </template>
@@ -39,8 +38,6 @@
         <div class="text-right mt10 mb10">
             <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
         </div>
-        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
     </div>
 </template>
 
@@ -57,11 +54,11 @@ const dataList = ref([])
 const total = ref(0)
 // 确定修改
 function edit() {
-    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value }
-    // if (!reqForm.batchNums) {
-    //     proxy.$modal.msgWarning('请选择批次号！')
-    //     return false
-    // }
+    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value ,...props.queryParams}
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
     loading.value = true
     updateAmcRelatedExpensesApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
@@ -78,7 +75,7 @@ function getList() {
     }).finally(() => loading.value = false)
 }
 function inputRestrict(val, formObj, filedName, len = 2) {
-    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+    formObj[filedName] = val.replace(/[^(0-9.)]/g, '')
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)
