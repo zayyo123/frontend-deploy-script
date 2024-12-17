@@ -48,7 +48,7 @@
                     </td>
                     <td :colspan="4">
                         <span class="label">回收率（单位：元）</span>
-                        <span class="value">{{ (form?.recoveryData?.recovery||0)*100 }}%</span>
+                        <span class="value">{{ ((form?.recoveryData?.recovery || 0) * 100).toFixed(3) }}%</span>
                     </td>
                 </tr>
                 <tr>
@@ -68,7 +68,9 @@
                     </td>
                     <td :colspan="4">
                         <span class="label">本年回收目标达成率（单位：元）</span>
-                        <span class="value">{{ (form?.recoveryData?.recyclingTargetsRates || 0) * 100 }}%</span>
+                        <span class="value">
+                            {{ ((form?.recoveryData?.recyclingTargetsRates || 0) * 100).toFixed(3) }}%
+                        </span>
                     </td>
                 </tr>
                 <tr>
@@ -112,7 +114,7 @@
                                     </span>
                                     <el-input clearable @input="val => inputRestrict(val, v, 'goalOfTheMonth')"
                                         v-if="!isDownload" style="width:80%;" :disabled="!v.thisMonth" type="number"
-                                        @change="(val) => handleChangeInput(val, v)" v-model="v.goalOfTheMonth"
+                                        @change="(val) => handleChangeInput(val, v, 2, 1)" v-model="v.goalOfTheMonth"
                                         placeholder="请输入本月目标" />
                                 </div>
                                 <div class="table-td">{{ setNumberToFixedThree(v.achievementRateOfThisMonthTarget) }}%
@@ -163,8 +165,10 @@ function edit() {
     })
 }
 
-function inputRestrict(val, formObj, filedName, len = 2) {
-    formObj[filedName] = val.replace(/[a-zA-Z]/g, '')
+function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
+    const regTypeInfo = { 0: /[a-zA-Z]/g, 1: /[a-zA-Z.]/g }
+    formObj[filedName] = val.replace(regTypeInfo[regType], '')
+    formObj[filedName] = val.replace('-', '')
     const decimalsIndex = val.indexOf('.')
     if (decimalsIndex > -1) {
         const decimals = val.slice(decimalsIndex)

@@ -146,18 +146,19 @@ function getDataPie(dataList) {
     const seriesData = []
     const legendData = []
     const seriesObj = {}
+    let totalRecover = 0
     dataList.forEach(v => {
         const theAmountRecovered = v.theAmountRecovered || 0
-        const theAmountInvested = v.theAmountInvested || 1
+        totalRecover += theAmountRecovered
         if (Object.prototype.hasOwnProperty.call(seriesObj, v.investorName)) {
-            seriesObj[v.investorName] += (theAmountRecovered / theAmountInvested * 100)
+            seriesObj[v.investorName] += (theAmountRecovered)
         } else {
-            seriesObj[v.investorName] = (theAmountRecovered / theAmountInvested * 100)
+            seriesObj[v.investorName] = (theAmountRecovered)
         }
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: seriesObj[key], name: key })
+            seriesData.push({ value: (seriesObj[key] / (totalRecover||1)) * 100, name: key })
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }
