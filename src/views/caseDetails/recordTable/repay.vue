@@ -11,7 +11,7 @@
     <el-table-column label="还款渠道" prop="repaymentMode" key="repaymentMode" align="center" />
     <el-table-column label="订单号" prop="orderNo" key="orderNo" align="center" />
     <el-table-column label="还款类型" prop="repaymentType" key="repaymentType" align="center" />
-    <el-table-column label="还款阶段" prop="repaymentType" key="repaymentType" align="center" />
+    <el-table-column label="还款阶段" prop="repaymentStage" key="repaymentStage" align="center" />
     <el-table-column label="审核状态" prop="examineState" key="examineState" align="center" />
     <el-table-column label="还款凭证" prop="repaymentProof" key="repaymentProof" align="center">
       <template #default="{ row }">
