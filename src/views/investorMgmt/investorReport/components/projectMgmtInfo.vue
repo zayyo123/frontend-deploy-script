@@ -13,7 +13,7 @@
                         formatAmountWithComma(aggregateData[v.prop1]) }}</div>
                     <div class="bottom">
                         <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
-                            {{ setNumberToFixed(aggregateData[v.prop2]) }}%
+                            {{ (+(aggregateData[v.prop2] || 0)).toFixed(2) }}%
                         </span>同比上月
                     </div>
                 </div>
@@ -30,8 +30,10 @@
                 label="未结清债权转让户数" />
             <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数" />
             <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数" />
-            <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）" />
-            <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）" />
+            <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）"
+                :formatter="row => setNumberToFixed(row.remainingPrincipalOfDebtTransfer || 0)" />
+            <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）"
+                :formatter="row => setNumberToFixed(row.totalAmountOfDebtTransfer || 0)" />
         </el-table>
     </div>
 </template>
@@ -156,7 +158,8 @@ defineExpose({ getList })
     padding: 15px;
     border-radius: 50%;
     background-color: #00b6f0;
-    .svg-icon{
+
+    .svg-icon {
         width: 32px;
         height: 32px;
     }

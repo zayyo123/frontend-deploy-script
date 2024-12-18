@@ -6,7 +6,7 @@
             <el-table-column align="center" prop="managementFee" label="当月AMC管理费结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.managementFee }}</span>
+                        <span v-if="isDownload">{{ setNumberToFixed(row.managementFee||0) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
                             v-model="row.managementFee" style="width:80%;" placeholder="请输入当月AMC管理费结算金额" />
                     </div>
@@ -16,7 +16,7 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.managementFeeRate }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate')"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate',3)"
                             v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;"
                             placeholder="请输入管理费点值" />
                     </div>
@@ -24,14 +24,14 @@
             </el-table-column>
             <el-table-column align="center" prop="earningsFromFunds" label="当月AMC资金收益结算金额(单位：元)">
                 <template #default="{ row }">
-                    <div>{{ (row.earningsFromFunds||0).toFixed(2) }} </div>
+                    <div>{{ setNumberToFixed(row.earningsFromFunds||0) }} </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="earningsFromFundsRate" label="资金收益点值%">
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.earningsFromFundsRate }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate')"
+                        <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate',3)"
                             v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;"
                             placeholder="请输入资金收益点值" />
                     </div>
@@ -46,6 +46,7 @@
 </template>
 
 <script setup>
+import { setNumberToFixed } from '@/utils/common';
 import { selectAmcRelatedExpensesApi, updateAmcRelatedExpensesApi } from '@/api/investorMgmt/investorReport';
 const { proxy } = getCurrentInstance()
 const props = defineProps({

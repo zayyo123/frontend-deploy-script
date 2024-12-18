@@ -46,7 +46,7 @@ onMounted(() => {
                         shadowColor: 'rgba(0, 0, 0, 0.5)'
                     }
                 }
-            }
+            },
         ]
     };
     option && myChart.value.setOption(option);

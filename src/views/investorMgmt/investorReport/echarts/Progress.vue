@@ -4,9 +4,9 @@
             <div class="left">
                 <span class="circle" :style="{ backgroundColor: info.color }"></span>
                 已回收金额
-                <i>{{ info.theAmountRecovered }}元</i>
+                <i>{{ setNumberToFixed(info.theAmountRecovered || 0) }}元</i>
             </div>
-            <div class="right">投资金额<b>{{ info.theAmountInvested }}元</b></div>
+            <div class="right">投资金额<b>{{ setNumberToFixed(info.theAmountInvested) || 0 }}元</b></div>
         </div>
         <div class="progress-area">
             <el-progress :text-inside="true" :stroke-width="24" :color="info.color" :percentage="getPercentage()" />
@@ -16,6 +16,7 @@
 </template>
 
 <script setup>
+import { setNumberToFixed } from '@/utils/common';
 const props = defineProps({
     info: { type: Object, default: {} }
 })

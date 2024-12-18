@@ -16,7 +16,7 @@
             </template>
             <el-option v-for="v in selectOptions" :key="v.batchNum" :label="v" :value="v.batchNum">
                 <div class="select-info">
-                    <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="30" />
+                    <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="20" />
                     <el-radio-group v-model="v.radio" @change="handleRadio(v)">
                         <el-radio v-for="item in v.radioOption" :label="item.info" :key="item.info" :value="item.info">
                             {{ item.info }}
@@ -115,6 +115,12 @@ defineExpose({ setSelectedList })
     .el-select__selection {
         max-height: 140px;
         overflow: auto;
+    }
+    .el-popper{
+        width: 100%;
+        .el-select-dropdown{
+            width: 100%;
+        }
     }
 }
 </style>

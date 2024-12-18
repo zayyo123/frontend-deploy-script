@@ -8,7 +8,7 @@
             <el-table-column align="center" prop="theAmountInvested" label="投资金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.theAmountInvested }}</span>
+                        <span v-if="isDownload">{{ setNumberToFixed(row.theAmountInvested || 0) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountInvested')"
                             v-if="!isDownload" v-model="row.theAmountInvested" placeholder="请输入投资金额(单位：元)" />
                     </div>
@@ -17,7 +17,7 @@
             <el-table-column align="center" label="已回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.theAmountRecovered }}</span>
+                        <span v-if="isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
                             v-if="!isDownload" v-model="row.theAmountRecovered" placeholder="请输入已回收金额(单位：元)" />
                     </div>
@@ -26,7 +26,7 @@
             <el-table-column align="center" label="已实现收益(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.realizedGains }}</span>
+                        <span v-if="isDownload">{{ setNumberToFixed(row.realizedGains || 0) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'realizedGains')" v-if="!isDownload"
                             v-model="row.realizedGains" placeholder="请输入已实现收益(单位：元)" />
                     </div>
@@ -35,7 +35,7 @@
             <el-table-column align="center" label="已收取管理费(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.managementFee }}</span>
+                        <span v-if="isDownload">{{ setNumberToFixed(row.managementFee || 0) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
                             v-model="row.managementFee" placeholder="请输入已收取管理费(单位：元)" />
                     </div>
@@ -63,6 +63,7 @@ import Pie from '../echarts/Pie';
 import Line from '../echarts/Line';
 import Progress from '../echarts/Progress';
 import { colorArr } from '@/utils/color';
+import { setNumberToFixed } from '@/utils/common';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     queryParams: { type: Object, default: {} },
@@ -120,7 +121,7 @@ function getDataProgress(dataList) {
         } else {
             seriesObj[v.investorName] = {
                 name: v.investorName,
-                color: colorArr[i % 20],
+                color: colorArr[i % colorArr.length],
                 theAmountInvested: v.theAmountInvested || 0,
                 theAmountRecovered: v.theAmountRecovered || 0,
                 realizedGains: v.realizedGains || 0,
@@ -140,20 +141,24 @@ function getDataPie(dataList) {
     const legendData = []
     const seriesObj = {}
     let totalRecover = 0
-    dataList.forEach(v => {
+    dataList.forEach((v, i) => {
         const theAmountRecovered = v.theAmountRecovered || 0
         totalRecover += theAmountRecovered
         if (Object.prototype.hasOwnProperty.call(seriesObj, v.investorName)) {
-            seriesObj[v.investorName] += (theAmountRecovered)
+            seriesObj[v.investorName].num += (theAmountRecovered)
         } else {
-            seriesObj[v.investorName] = (theAmountRecovered)
+            seriesObj[v.investorName] = {
+                num: (theAmountRecovered),
+                itemStyleColor: colorArr[i % colorArr.length]
+            }
         }
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: ((seriesObj[key] / (totalRecover || 1)) * 100).toFixed(2), name: key })
+            seriesData.push({ value: ((seriesObj[key].num / (totalRecover || 1)) * 100).toFixed(2), name: key, itemStyle: { color: seriesObj[key].itemStyleColor } })
         }
     }
+
     pieInfo.value = { xAxisData, seriesData, legendData }
 }
 function getCurTime() {

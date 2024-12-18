@@ -6,7 +6,8 @@
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ (row.theAmountRecovered || 0).toFixed(2) }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0)
+                            }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
@@ -17,7 +18,8 @@
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ (row.theAmountCredited || 0).toFixed(2) }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountCredited || 0)
+                            }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
@@ -28,7 +30,8 @@
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ (row.unaccountedAmount || 0).toFixed(2) }}</span>
+                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.unaccountedAmount || 0)
+                            }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
@@ -40,7 +43,7 @@
                 <template #default="{ row }">
                     <div>
                         <span>
-                            {{ (row.principalRecoveryRate || 0).toFixed(2) }}%
+                            {{ (row.principalRecoveryRate || 0).toFixed(3) }}%
                         </span>
                     </div>
                 </template>
@@ -58,6 +61,7 @@
 <script setup>
 import { selectDisposalRecoveredApi, updateDisposalRecoveredApi } from '@/api/investorMgmt/investorReport';
 import Bar from '../echarts/Bar';
+import { setNumberToFixed } from '@/utils/common';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     queryParams: { type: Object, default: {} },

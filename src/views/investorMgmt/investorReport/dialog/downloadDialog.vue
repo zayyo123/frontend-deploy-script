@@ -15,7 +15,7 @@
             <el-form-item v-if="!reportNameList" prop="reportList" label="报表名称">
                 <el-select v-model="form.reportNameList" placeholder="请选择报表名称" filterable clearable collapse-tags
                     collapse-tags-tooltip multiple>
-                    <el-option v-for="item in reportOption" :key="item" :label="item" :value="item" />
+                    <el-option v-for="item in reportOption" :key="item" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
         </el-form>

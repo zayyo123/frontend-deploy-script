@@ -1,15 +1,19 @@
 <template>
     <div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
-            <el-table-column align="center" prop="date" label="日期" />
-            <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)" />
-            <el-table-column align="center" prop="collectionAndMediation" label="催收调解回款额(单位：元)" />
+            <el-table-column align="center" prop="date" width="140" label="日期" />
+            <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)"
+                :formatter="row => setNumberToFixed(row.theAmountCredited || 0)" />
+            <el-table-column align="center" prop="collectionAndMediation" label="催收调解回款额(单位：元)"
+                :formatter="row => setNumberToFixed(row.collectionAndMediation || 0)" />
             <el-table-column align="center" prop="collectionAndMediationRate" label="催收调解回款额占比%"
                 :formatter="row => formatPercent(row.collectionAndMediationRate)" />
-            <el-table-column align="center" prop="lawsuitRecovered" label="诉讼回款额(单位：元)" />
+            <el-table-column align="center" prop="lawsuitRecovered" label="诉讼回款额(单位：元)"
+                :formatter="row => setNumberToFixed(row.lawsuitRecovered || 0)" />
             <el-table-column align="center" prop="lawsuitRecoveredRate" label="诉讼回款额占比%"
                 :formatter="row => formatPercent(row.lawsuitRecoveredRate)" />
-            <el-table-column align="center" prop="arbitrationProceeds" label="仲裁回款额(单位：元)" />
+            <el-table-column align="center" prop="arbitrationProceeds" label="仲裁回款额(单位：元)"
+                :formatter="row => setNumberToFixed(row.arbitrationProceeds || 0)" />
             <el-table-column align="center" prop="arbitrationProceedsRate" label="仲裁回款额占比%"
                 :formatter="row => formatPercent(row.arbitrationProceedsRate)" />
         </el-table>
@@ -28,6 +32,7 @@
 import { selectVariousDisposalApi } from '@/api/investorMgmt/investorReport';
 import Bar from '../echarts/Bar';
 import Pie from '../echarts/Pie';
+import { setNumberToFixed } from '@/utils/common';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
     queryParams: { type: Object, default: {} },
@@ -70,7 +75,7 @@ function getDataPie(dataList) {
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: (seriesObj[key]) .toFixed(2), name: key })
+            seriesData.push({ value: (seriesObj[key]).toFixed(2), name: key })
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }
