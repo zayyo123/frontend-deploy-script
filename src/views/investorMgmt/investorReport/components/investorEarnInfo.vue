@@ -151,7 +151,7 @@ function getDataPie(dataList) {
     })
     for (const key in seriesObj) {
         if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-            seriesData.push({ value: (seriesObj[key] / (totalRecover || 1)) * 100, name: key })
+            seriesData.push({ value: ((seriesObj[key] / (totalRecover || 1)) * 100).toFixed(2), name: key })
         }
     }
     pieInfo.value = { xAxisData, seriesData, legendData }

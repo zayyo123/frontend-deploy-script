@@ -165,7 +165,7 @@
         v-if="columns[17].visible" />
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[18].visible" />
-      <el-table-column label="还款阶段" align="center" key="repaymentType" prop="repaymentType"
+      <el-table-column label="还款阶段" align="center" key="repaymentStage" prop="repaymentStage"
         v-if="columns[19].visible" />
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"

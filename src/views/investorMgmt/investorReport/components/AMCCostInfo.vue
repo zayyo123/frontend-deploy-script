@@ -22,7 +22,11 @@
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" prop="earningsFromFunds" label="当月AMC资金收益结算金额(单位：元)" />
+            <el-table-column align="center" prop="earningsFromFunds" label="当月AMC资金收益结算金额(单位：元)">
+                <template #default="{ row }">
+                    <div>{{ (row.earningsFromFunds||0).toFixed(2) }} </div>
+                </template>
+            </el-table-column>
             <el-table-column align="center" prop="earningsFromFundsRate" label="资金收益点值%">
                 <template #default="{ row }">
                     <div>
@@ -54,7 +58,7 @@ const dataList = ref([])
 const total = ref(0)
 // 确定修改
 function edit() {
-    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value ,...props.queryParams}
+    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value, ...props.queryParams }
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false

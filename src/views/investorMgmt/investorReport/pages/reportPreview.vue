@@ -1,7 +1,8 @@
 <template>
     <div>
         <div class="header" ref="headerRef">
-            <el-button type="primary" @click="ExportSavePdf('报表信息', +new Date())">导出PDF文件</el-button>
+            <el-button @click="toBack()">返回</el-button>
+            <el-button type="primary" @click="ExportSavePdf(downloadFileName, +new Date())">导出PDF文件</el-button>
         </div>
         <div class="pl20 pr20" id="pdfCentent">
             <div v-if="queryParams.reportNameList.includes('批次回收率情况')">
@@ -59,9 +60,12 @@ import InvestorEarnInfo from '../components/investorEarnInfo';
 import ModeRecoveryInfo from '../components/modeRecoveryInfo';
 import ProjectMgmtInfo from '../components/projectMgmtInfo';
 const { proxy } = getCurrentInstance()
+const route = useRoute()
 const queryParams = ref({ reportNameList: [] })
+const downloadFileName = ref('')
 onMounted(() => {
     queryParams.value = JSON.parse(sessionStorage.getItem('reportPreview'))
+    downloadFileName.value = queryParams.value.downloadFileName
     window.addEventListener("scroll", roll);
 });
 onUnmounted(() => {
@@ -69,11 +73,15 @@ onUnmounted(() => {
 });
 
 function roll() {
-    if (document.documentElement.scrollTop >= 60) {
+    if (document.documentElement.scrollTop >= 66) {
         proxy.$refs["headerRef"].classList.add("fixed-shadow");
     } else {
         proxy.$refs["headerRef"].classList.remove("fixed-shadow");
     }
+}
+
+function toBack() {
+    proxy.$tab.closeOpenPage({ path: route.query.path });
 }
 </script>
 

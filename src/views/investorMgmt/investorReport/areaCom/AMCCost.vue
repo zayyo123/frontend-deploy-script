@@ -18,14 +18,14 @@
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
                     placeholder="请输入或选择资产包名称" filterable style="width: 240px">
-                    <el-option v-for="item in backOption" :key="item" :label="item" :value="item" />
+                    <el-option v-for="item in batchNumOption" :key="item.packageName" :label="item.packageName"
+                        :value="item.packageName" />
                 </el-select>
             </el-form-item>
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary"
-                    @click="handleDownload('导出', 'AMC相关费用')">导出</el-button>
+                <el-button :loading="loading" type="primary" @click="handleDownload('导出', 'AMC相关费用')">导出</el-button>
             </el-form-item>
         </el-form>
         <AMCCostInfo :queryParams="queryParams" ref="AMCCostInfoRef" />

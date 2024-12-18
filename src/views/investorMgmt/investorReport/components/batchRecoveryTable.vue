@@ -122,10 +122,10 @@
                 </tr>
             </tbody>
         </table>
-        <div class="text-right mt10 mb10">
+        <div class="text-right mt10">
             <el-button v-if="!isDownload" type="primary" v-loading="loading" @click="edit">修改</el-button>
         </div>
-        <Line :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo" title="回收率对比" />
+        <Line class="mt10" :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo" title="回收率对比" />
     </div>
 </template>
 

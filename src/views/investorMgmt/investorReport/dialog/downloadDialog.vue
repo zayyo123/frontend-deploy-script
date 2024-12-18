@@ -8,13 +8,14 @@
             <el-form-item prop="packageNameList" label="资产包名称">
                 <el-select v-model="form.packageNameList" clearable multiple collapse-tags placeholder="请输入或选择资产包名称"
                     filterable>
-                    <el-option v-for="item in backOption" :key="item" :label="item" :value="item" />
+                    <el-option v-for="item in backOption" :key="item.packageName" :label="item.packageName"
+                        :value="item.packageName" />
                 </el-select>
             </el-form-item>
             <el-form-item v-if="!reportNameList" prop="reportList" label="报表名称">
                 <el-select v-model="form.reportNameList" placeholder="请选择报表名称" filterable clearable collapse-tags
                     collapse-tags-tooltip multiple>
-                    <el-option v-for="(v, i) in reportOption" :key="i" :label="v.code" :value="v.code" />
+                    <el-option v-for="item in reportOption" :key="item" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
         </el-form>
@@ -26,7 +27,7 @@
 </template>
 
 <script setup>
-import { getPackName } from "@/api/assets/asset/asset";
+import { getManageAndBatchApi } from '@/api/options';
 const { proxy } = getCurrentInstance()
 const route = useRoute()
 const router = useRouter()
@@ -50,6 +51,8 @@ function submit() {
         proxy.$modal.msgWarning('请选择报表名称！')
         return false
     }
+    const downloadFileName = title.value == '全局导出' ? '投资报表' : reportNameList.value[0]
+    reqForm.downloadFileName = `${downloadFileName}-${getCurTime()}`
     sessionStorage.setItem('reportPreview', JSON.stringify(reqForm))
     router.push({ path: '/investorReport/reportPreview', query: { path: route.path } })
     open.value = false
@@ -61,15 +64,22 @@ function openDialog(data) {
 }
 function cancel() {
     open.value = false
+    form.value = {}
 }
 
 //获取资产包
 function getPackList() {
-    getPackName().then((res) => {
+    getManageAndBatchApi().then((res) => {
         backOption.value = res.data;
     });
 }
 getPackList();
+function getCurTime() {
+    const date = new Date()
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    return `${year}-${month}`
+}
 defineExpose({ openDialog })
 </script>
 

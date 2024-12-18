@@ -113,7 +113,7 @@ defineExpose({ setSelectedList })
 
 .select-box {
     .el-select__selection {
-        height: 140px;
+        max-height: 140px;
         overflow: auto;
     }
 }

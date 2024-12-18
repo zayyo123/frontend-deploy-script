@@ -9,16 +9,24 @@
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
                     type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
+            <el-form-item label="投资人" prop="investorIds">
+                <el-select v-model="queryParams.investorIds" clearable multiple collapse-tags placeholder="请输入或选择投资人"
+                    filterable style="width: 240px">
+                    <el-option v-for="item in investorOption" :key="item.userId" :label="item.userName"
+                        :value="item.userId" />
+                </el-select>
+            </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
                     placeholder="请输入或选择资产包名称" filterable style="width: 240px">
-                    <el-option v-for="item in backOption" :key="item" :label="item" :value="item" />
+                    <el-option v-for="item in batchNumOption" :key="item.packageName" :label="item.packageName"
+                        :value="item.packageName" />
                 </el-select>
             </el-form-item>
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary"                    @click="handleDownload('导出', '批次回收率情况')">导出</el-button>
+                <el-button :loading="loading" type="primary" @click="handleDownload('导出', '批次回收率情况')">导出</el-button>
             </el-form-item>
         </el-form>
         <BatchRecoveryTable :queryParams="queryParams" ref="BatchRecoveryTableRef" />
@@ -32,6 +40,7 @@ import BatchRecoveryTable from '../components/batchRecoveryTable'
 const props = defineProps({
     backOption: { type: Array, default: [] },
     investorOption: { type: Array, default: [] },
+    batchNumOption: { type: Array, default: [] },
     handleDownload: { type: Function, default: () => { } }
 })
 const { proxy } = getCurrentInstance()
@@ -40,16 +49,16 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-    nextTick(()=>{
+    nextTick(() => {
         proxy.$refs['BatchRecoveryTableRef'].getList()
     })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-   nextTick(()=>{
-     proxy.$refs['BatchRecoveryTableRef'].getList()
-   })
+    nextTick(() => {
+        proxy.$refs['BatchRecoveryTableRef'].getList()
+    })
 }
 </script>
 

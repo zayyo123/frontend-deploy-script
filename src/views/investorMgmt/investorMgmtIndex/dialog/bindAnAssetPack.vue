@@ -55,6 +55,7 @@ function opendialog(selectList) {
   open.value = true
   personnel.value = selectList
   form.value.userId = selectList.map(item => item.userId);
+  proxy.$refs['SelectBoxRef']?.setSelectedList([])
   getInvestorConfigList().then(() => {
     if (selectList.length == 1) {
       let packageNameListStr = ''
@@ -77,13 +78,13 @@ function opendialog(selectList) {
           packageNameInfo.radio = assetRedemptionOrderList[i1]
         }
       })
-      packageNameOptions.value.forEach(v=>{
+      packageNameOptions.value.forEach(v => {
         if (packageNameList.includes(v.batchNum)) {
           v.disabled = true
         }
       })
       proxy.$refs['SelectBoxRef']?.setSelectedList(packageNameList)
-    }
+    } 
   })
 }
 // 获取资产包
