@@ -77,6 +77,7 @@ function getEntrustingCaseBatchNumFun() {
         reqForm.investId = String(queryParams.value.investorIds)
     }
     selectLoading.value = true
+    packageNameOption.value = []
     getBatchByInvestIdsApi(reqForm).then((res) => {
         packageNameOption.value = res.data;
     }).finally(() => selectLoading.value = false);
