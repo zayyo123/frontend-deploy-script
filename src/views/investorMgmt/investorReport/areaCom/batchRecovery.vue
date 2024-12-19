@@ -10,16 +10,17 @@
                     type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
             <el-form-item label="投资人" prop="investorIds">
-                <el-select v-model="queryParams.investorIds" clearable multiple collapse-tags placeholder="请输入或选择投资人"
-                    filterable style="width: 240px">
+                <el-select v-model="queryParams.investorIds" v-loading="selectLoading" @change="handleChangeInvestor"
+                    clearable multiple collapse-tags placeholder="请输入或选择投资人" filterable style="width: 240px">
                     <el-option v-for="item in investorOption" :key="item.userId" :label="item.userName"
                         :value="item.userId" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
-                    placeholder="请输入或选择资产包名称" filterable style="width: 240px">
-                    <el-option v-for="item in batchNumOption" :key="item.packageName" :label="item.packageName"
+                    v-loading="selectLoading" @focus="getEntrustingCaseBatchNumFun()" placeholder="请输入或选择资产包名称"
+                    filterable style="width: 240px">
+                    <el-option v-for="item in packageNameOption" :key="item.packageName" :label="item.packageName"
                         :value="item.packageName" />
                 </el-select>
             </el-form-item>
@@ -36,6 +37,7 @@
 
 <script setup>
 import BatchRecoveryTable from '../components/batchRecoveryTable'
+import { getBatchByInvestIdsApi } from '@/api/options';
 
 const props = defineProps({
     backOption: { type: Array, default: [] },
@@ -45,7 +47,9 @@ const props = defineProps({
 })
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
+const selectLoading = ref(false)
 const queryParams = ref({})
+const packageNameOption = ref([])
 // 重置
 function resetQuery() {
     queryParams.value = {}
@@ -59,6 +63,23 @@ function handleQuery() {
     nextTick(() => {
         proxy.$refs['BatchRecoveryTableRef'].getList()
     })
+}
+
+// 选择投资人
+function handleChangeInvestor() {
+    queryParams.value.packageNameList = undefined
+}
+
+function getEntrustingCaseBatchNumFun() {
+    const reqForm = {}
+    if (queryParams.value.investorIds && queryParams.value.investorIds.length > 0) {
+        reqForm.investorIds = String(queryParams.value.investorIds)
+        reqForm.investId = String(queryParams.value.investorIds)
+    }
+    selectLoading.value = true
+    getBatchByInvestIdsApi(reqForm).then((res) => {
+        packageNameOption.value = res.data;
+    }).finally(() => selectLoading.value = false);
 }
 </script>
 

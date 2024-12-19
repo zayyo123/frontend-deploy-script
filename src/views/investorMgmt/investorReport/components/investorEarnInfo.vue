@@ -49,7 +49,7 @@
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <div class="two-sided-layout">
             <div class="progress-list" style="width:50%">
-                <Progress v-for="(v, i) in progressList" :key="i" :info="v" />
+                <Progress class="mt20" v-for="(v, i) in progressList" :key="i" :info="v" />
             </div>
             <Pie style="width:50%" trigger yAxisUnit="%" :dataInfo="pieInfo" :key="pieInfo" title="各投资人投资回收占比"
                 id="investorEarnInfo-pie" />

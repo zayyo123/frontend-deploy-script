@@ -33,6 +33,14 @@ export function getManageAndBatchApi(query) {
         params: query
     })
 }
+//传递投资人ID获取资产包信息
+export function getBatchByInvestIdsApi(query) {
+    return request({
+        url: '/caseManage/investmentReport/selectBatchByInvestIds',
+        method: 'get',
+        params: query
+    })
+}
 //查询还款阶段枚举
 export function getRepaymentStageEnumsApi(query) {
     return request({
