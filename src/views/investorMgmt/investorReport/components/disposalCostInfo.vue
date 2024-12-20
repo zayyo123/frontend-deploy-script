@@ -3,7 +3,7 @@
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="packageName" label="资产包名称" />
-            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额">
+            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
