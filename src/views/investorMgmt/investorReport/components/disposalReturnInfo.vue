@@ -11,7 +11,7 @@
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')"
-                            v-model="row.theAmountRecovered" placeholder="请输入当月实际回收金额" />
+                            v-model="row.theAmountRecovered" placeholder="请输入当月实际回收金额(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -23,7 +23,7 @@
                         <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
-                            placeholder="请输入当月实际入账金额" />
+                            placeholder="请输入当月实际入账金额(单位：元)" />
                     </div>
                 </template>
             </el-table-column>
@@ -35,7 +35,7 @@
                         <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
                             v-if="row.isFundsDto && !isDownload" style="width:80%;"
                             @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
-                            placeholder="请输入当月未入账金额" />
+                            placeholder="请输入当月未入账金额(单位：元)" />
                     </div>
                 </template>
             </el-table-column>

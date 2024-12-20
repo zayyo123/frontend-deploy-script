@@ -77,11 +77,8 @@ const loading = ref(false)
 const total = ref(0)
 // 确定修改
 function edit() {
-    const reqForm = { aggregateDataList: dataList.value, ...props.queryParams }
-    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
-        proxy.$modal.msgWarning('请选择一个资产包！')
-        return false
-    }
+    const reqForm = { aggregateDataList: dataList.value, }
+
     updateInvestorReturnsApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
