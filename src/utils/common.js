@@ -261,8 +261,8 @@ export function formatAmountWithComma(amount) {
   let amountStr = typeof amount === 'string' ? amount : amount.toString();
 
   // 验证金额格式是否正确
-  if (!/^\d+(\.\d{0,3})?$/.test(amountStr)) {
-    // console.error("错误: 金额格式无效。请提供有效的号码.");
+  if (!/^\d+(\.\d{0,3})?$|^(-\d+)(\.\d{0,3})?/.test(amountStr)) {
+    console.error("错误: 金额格式无效。请提供有效的号码.");
     return '--';
   }
 
