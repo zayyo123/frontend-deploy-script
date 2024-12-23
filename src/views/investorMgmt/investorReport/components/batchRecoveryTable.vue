@@ -117,6 +117,24 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="table-tr">
+                            <div class="table-td total-conversion-info" style="width: 100px;">{{ totalConversionInfo.timeForDataStatistics }}
+                            </div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedCasesBeginMonth }}</div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
+                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.remainingPrincipal || 0) }}
+                            </div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedCasesThisMonth }}</div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedPrincipalProportion }}</div>
+                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.repaymentThisMonth || 0) }}
+                            </div>
+                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedPrincipalRecoveryThisMonth }}</div>
+                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.goalOfTheMonth || 0) }} </div>
+                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.achievementRateOfThisMonthTarget ||
+                                0).toFixed(3) }}%
+                            </div>
+                        </div>
                     </td>
                 </tr>
             </tbody>
@@ -148,7 +166,7 @@ const form = ref({
 const dataList = ref([])
 const dataInfo = ref([])
 const loading = ref(false)
-
+const totalConversionInfo = ref({})
 // 确定修改
 function edit() {
     const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams }
@@ -211,7 +229,7 @@ function getList() {
             goalOfTheMonth += v.goalOfTheMonth || 0
             achievementRateOfThisMonthTarget += v.achievementRateOfThisMonthTarget || 0
         })
-        dataList.value[dataList.value.length] = {
+        totalConversionInfo.value = {
             timeForDataStatistics,
             commissionedCasesBeginMonth,
             commissionedHouseholdsBeginMonth,
@@ -363,7 +381,7 @@ table {
 .table-tr {
     display: flex;
 
-    &:last-of-type {
+    .total-conversion-info {
         color: #fff;
         background-color: #4d78cc;
     }
