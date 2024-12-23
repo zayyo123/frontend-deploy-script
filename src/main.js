@@ -54,6 +54,7 @@ import exportTip from "@/components/exportTip/index.vue";
 import divisionalLoad from "@/components/divisionalLoad";
 // 本页选中组件
 import SelectedAll from "@/components/SelectedAll";
+import InputNum from '@/components/InputNum'
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -95,6 +96,7 @@ app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
 app.component('SelectedAll', SelectedAll)
+app.component('InputNum', InputNum)
 
 app.use(router)
 app.use(store)

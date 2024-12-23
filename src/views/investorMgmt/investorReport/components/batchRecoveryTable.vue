@@ -20,8 +20,8 @@
                     </td>
                     <td :colspan="3">
                         <span class="label">户均本金（单位：元）</span>
-                        <span class="value">{{ setNumberToFixed(form?.recoveryData?.principalPerHousehold || 0)
-                            }}</span>
+                        <span class="value">
+                            {{ setNumberToFixed(form?.recoveryData?.principalPerHousehold || 0) }}</span>
                     </td>
                 </tr>
                 <tr>
@@ -31,11 +31,10 @@
                     <td :colspan="4">
                         <span class="label">投资金额（单位：元）</span>
                         <span class="value">
-                            <span v-if="isDownload">{{ setNumberToFixed(form.recoveryData.theAmountInvested || 0)
-                                }}</span>
-                            <el-input @input="val => inputRestrict(val, form.recoveryData, 'theAmountInvested')"
-                                v-if="!isDownload" style="width:80%;" placeholder="请输入投资金额"
-                                v-model="form.recoveryData.theAmountInvested" clearable />
+                            <span v-if="isDownload">
+                                {{ setNumberToFixed(form.recoveryData.theAmountInvested || 0) }}</span>
+                            <InputNum v-if="!isDownload" v-model="form.recoveryData.theAmountInvested" clearable
+                                placeholder="请输入投资金额（单位：元）" style="width:80%;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -43,9 +42,8 @@
                         <span class="value">
                             <span v-if="isDownload">{{
                                 setNumberToFixed(form.recoveryData.cumulativeReturnOnPrincipalInvested || 0) }}</span>
-                            <el-input clearable v-if="!isDownload" style="width:80%;" placeholder="请输入累计投资本金回收额"
-                                v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
-                                @input="val => inputRestrict(val, form.recoveryData, 'cumulativeReturnOnPrincipalInvested')" />
+                            <InputNum v-if="!isDownload" v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
+                                clearable placeholder="请输入累计投资本金回收额（单位：元）" style="width:80%;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -61,12 +59,10 @@
                     <td :colspan="4">
                         <span class="label">本年回收目标（单位：元）</span>
                         <span class="value">
-                            <span v-if="isDownload">{{ setNumberToFixed(form.recoveryData.recyclingTargets || 0)
-                                }}</span>
-                            <el-input clearable
-                                @input="val => inputRestrict(val, form.recoveryData, 'recyclingTargets')"
-                                v-if="!isDownload" style="width:80%;" v-model="form.recoveryData.recyclingTargets"
-                                placeholder="请输入本年回收目标" />
+                            <span v-if="isDownload">
+                                {{ setNumberToFixed(form.recoveryData.recyclingTargets || 0) }}</span>
+                            <InputNum v-if="!isDownload" v-model="form.recoveryData.recyclingTargets" clearable
+                                placeholder="请输入本年回收目标（单位：元）" style="width:80%;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -113,12 +109,11 @@
                                 <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
                                 <div class="table-td">
                                     <span v-if="isDownload || v.isAll"> {{ (v.goalOfTheMonth || 0) }} </span>
-                                    <el-input clearable @input="val => inputRestrict(val, v, 'goalOfTheMonth')" v-else
-                                        style="width:80%;" :disabled="!v.thisMonth"
-                                        @change="(val) => handleChangeInput(val, v, 2, 1)" v-model="v.goalOfTheMonth"
-                                        placeholder="请输入本月目标" />
+                                    <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）"
+                                        :disabled="!v.thisMonth" v-else style="width:80%;"
+                                        @change="(val) => handleChangeInput(val, v)" />
                                 </div>
-                                <div class="table-td">{{ (v.achievementRateOfThisMonthTarget||0).toFixed(3) }}%
+                                <div class="table-td">{{ (v.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                                 </div>
                             </div>
                         </div>

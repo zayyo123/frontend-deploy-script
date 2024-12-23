@@ -7,9 +7,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
-                        <el-input style="width:90%" clearable v-if="!isDownload"
-                            @input="val => inputRestrict(val, row, 'theAmountCredited')" v-model="row.theAmountCredited"
-                            placeholder="请输入实际入账金额(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.theAmountCredited" clearable
+                            placeholder="请输入实际入账金额(单位：元)" style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
@@ -17,9 +16,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.settlementAmount || 0) }}</span>
-                        <el-input style="width:90%" clearable v-if="!isDownload"
-                            @input="val => inputRestrict(val, row, 'settlementAmount')" v-model="row.settlementAmount"
-                            placeholder="请输入处置费用结算金额(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.settlementAmount" clearable
+                            placeholder="请输入处置费用结算金额(单位：元)" style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
@@ -27,9 +25,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ row.settlementAmountRate }}</span>
-                        <el-input style="width:90%" clearable v-if="!isDownload"
-                            @input="val => inputRestrict(val, row, 'settlementAmountRate', 3)"
-                            v-model="row.settlementAmountRate" placeholder="请输入处置费点值(%)" />&nbsp;%
+                        <InputNum v-if="!isDownload" v-model="row.settlementAmountRate" clearable
+                            placeholder="请输入处置费点值(%)" style="width:90%;" decimals="3" />&nbsp;%
                     </div>
                 </template>
             </el-table-column>
@@ -37,8 +34,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.officialFees || 0) }}</span>
-                        <el-input style="width:90%" clearable @input="val => inputRestrict(val, row, 'officialFees')"
-                            v-if="!isDownload" v-model="row.officialFees" placeholder="请输入官费((单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.officialFees" clearable placeholder="请输入官费(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>

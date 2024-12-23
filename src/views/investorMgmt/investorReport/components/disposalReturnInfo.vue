@@ -8,10 +8,9 @@
                     <div>
                         <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0)
                             }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
-                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
-                            @change="val => handleChangeInput(val, 'theAmountRecovered')"
-                            v-model="row.theAmountRecovered" placeholder="请输入当月实际回收金额(单位：元)" />
+                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.theAmountRecovered" clearable
+                            placeholder="请输入当月实际回收金额(单位：元)" style="width:90%;"
+                            @change="val => handleChangeInput(val, 'theAmountRecovered')" />
                     </div>
                 </template>
             </el-table-column>
@@ -20,22 +19,20 @@
                     <div>
                         <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountCredited || 0)
                             }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountCredited')"
-                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
-                            @change="val => handleChangeInput(val, 'theAmountCredited')" v-model="row.theAmountCredited"
-                            placeholder="请输入当月实际入账金额(单位：元)" />
+                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.theAmountCredited" clearable
+                            placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
+                            @change="val => handleChangeInput(val, 'theAmountCredited')" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.unaccountedAmount || 0)
-                            }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'unaccountedAmount')"
-                            v-if="row.isFundsDto && !isDownload" style="width:80%;"
-                            @change="val => handleChangeInput(val, 'unaccountedAmount')" v-model="row.unaccountedAmount"
-                            placeholder="请输入当月未入账金额(单位：元)" />
+                        <span v-if="!row.isFundsDto || isDownload">
+                            {{ setNumberToFixed(row.unaccountedAmount || 0) }}</span>
+                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.officialFees" clearable
+                            placeholder="请输入当月未入账金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>

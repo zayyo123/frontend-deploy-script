@@ -9,8 +9,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.theAmountInvested || 0) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountInvested')"
-                            v-if="!isDownload" v-model="row.theAmountInvested" placeholder="请输入投资金额(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.theAmountInvested" clearable
+                            placeholder="请输入投资金额(单位：元)" style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
@@ -18,8 +18,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'theAmountRecovered')"
-                            v-if="!isDownload" v-model="row.theAmountRecovered" placeholder="请输入已回收金额(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.theAmountRecovered" clearable
+                            placeholder="请输入已回收金额(单位：元)" style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
@@ -27,8 +27,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.realizedGains || 0) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'realizedGains')" v-if="!isDownload"
-                            v-model="row.realizedGains" placeholder="请输入已实现收益(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
@@ -36,8 +36,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="isDownload">{{ setNumberToFixed(row.managementFee || 0) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
-                            v-model="row.managementFee" placeholder="请输入已收取管理费(单位：元)" />
+                        <InputNum v-if="!isDownload" v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
