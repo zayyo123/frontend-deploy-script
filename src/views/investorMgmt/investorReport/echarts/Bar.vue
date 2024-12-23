@@ -7,7 +7,7 @@
 
 <script setup>
 import * as echarts from 'echarts';
-import { formatAmountWithComma } from '@/utils/common.js';
+import { setNumberToFixed } from '@/utils/common.js';
 const props = defineProps({
     title: { type: String, default: '' },
     id: { type: String, default: 'bar-main' },
@@ -38,6 +38,9 @@ onMounted(() => {
             min: minValue,
             max: parseInt(maxValue / 0.9),
             interval: interval < 3 ? 1 : interval,
+            axisLabel: {
+                formatter: (val) => setNumberToFixed(val)
+            },
         },
         xAxis: {
             type: 'category',
