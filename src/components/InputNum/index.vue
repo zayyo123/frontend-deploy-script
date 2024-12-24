@@ -34,6 +34,9 @@ function handleInput(val) {
         emits('update:modelValue', newVal)
     })
 }
+watch(() => props.modelValue, () => {
+    inputVal.value = props.modelValue
+}, { immediate: true, deep: true })
 </script>
 
 <style lang="scss" scoped></style>

@@ -19,7 +19,7 @@
     <vUrge v-if="recordtype == 2" />
 
     <!-- 回款记录 -->
-    <vRepay v-if="recordtype == 3" />
+    <vPayment v-if="recordtype == 3" />
 
     <!-- 短信记录 -->
     <vNoteLog v-if="recordtype == 4" />
@@ -60,7 +60,7 @@
 
 <script setup>
 import vUrge from "./recordTable/urge";
-import vRepay from "./recordTable/repay";
+import vPayment from "./recordTable/payment";
 import vNoteLog from "./recordTable/noteLog";
 import vAssist from "./recordTable/assist";
 import vReduction from "./recordTable/reduction";

@@ -106,7 +106,8 @@
                                 <div class="table-td">{{ v.commissionedHouseholdsThisMonth }}</div>
                                 <div class="table-td">{{ v.commissionedPrincipalProportion }}</div>
                                 <div class="table-td">{{ setNumberToFixed(v.repaymentThisMonth || 0) }}</div>
-                                <div class="table-td">{{ v.commissionedPrincipalRecoveryThisMonth }}</div>
+                                <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
+                                </div>
                                 <div class="table-td">
                                     <span v-if="isDownload || v.isAll"> {{ (v.goalOfTheMonth || 0) }} </span>
                                     <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）"
@@ -118,21 +119,32 @@
                             </div>
                         </div>
                         <div class="table-tr">
-                            <div class="table-td total-conversion-info" style="width: 100px;">{{ totalConversionInfo.timeForDataStatistics }}
+                            <div class="table-td total-conversion-info" style="width: 100px;">{{
+                                totalConversionInfo.timeForDataStatistics }}
                             </div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedCasesBeginMonth }}</div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
-                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.remainingPrincipal || 0) }}
+                            <div class="table-td total-conversion-info">{{
+                                totalConversionInfo.commissionedCasesBeginMonth }}</div>
+                            <div class="table-td total-conversion-info">{{
+                                totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
+                            <div class="table-td total-conversion-info">{{
+                                setNumberToFixed(totalConversionInfo.remainingPrincipal || 0) }}
                             </div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedCasesThisMonth }}</div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedPrincipalProportion }}</div>
-                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.repaymentThisMonth || 0) }}
+                            <div class="table-td total-conversion-info">{{
+                                totalConversionInfo.commissionedCasesThisMonth }}</div>
+                            <div class="table-td total-conversion-info">{{
+                                totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
+                            <div class="table-td total-conversion-info">{{
+                                totalConversionInfo.commissionedPrincipalProportion }}</div>
+                            <div class="table-td total-conversion-info">{{
+                                setNumberToFixed(totalConversionInfo.repaymentThisMonth || 0) }}
                             </div>
-                            <div class="table-td total-conversion-info">{{ totalConversionInfo.commissionedPrincipalRecoveryThisMonth }}</div>
-                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.goalOfTheMonth || 0) }} </div>
-                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.achievementRateOfThisMonthTarget ||
-                                0).toFixed(3) }}%
+                            <div class="table-td total-conversion-info">{{
+                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
+                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.goalOfTheMonth || 0) }}
+                            </div>
+                            <div class="table-td total-conversion-info">{{
+                                (totalConversionInfo.achievementRateOfThisMonthTarget ||
+                                    0).toFixed(3) }}%
                             </div>
                         </div>
                     </td>
