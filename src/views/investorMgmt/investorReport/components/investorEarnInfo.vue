@@ -76,7 +76,7 @@ const progressList = ref([])
 const loading = ref(false)
 const isEdit = ref(false)
 // 确定修改
-function edit() {
+function submit() {
     const reqForm = { aggregateDataList: dataList.value, }
 
     updateInvestorReturnsApi(reqForm).then(res => {

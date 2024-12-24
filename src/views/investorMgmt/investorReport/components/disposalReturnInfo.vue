@@ -74,7 +74,7 @@ const barInfo = ref({})
 const fundsDtoInfo = ref({}) // 过渡期数据
 
 // 确定修改
-function edit() {
+function submit() {
     const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
