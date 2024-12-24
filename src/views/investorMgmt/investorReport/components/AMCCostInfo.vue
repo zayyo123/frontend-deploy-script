@@ -6,8 +6,8 @@
             <el-table-column align="center" prop="managementFee" label="当月AMC管理费结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.managementFee || 0) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="!isDownload"
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.managementFee || 0) }}</span>
+                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFee')" v-if="isEdit"
                             v-model="row.managementFee" style="width:80%;" placeholder="请输入当月AMC管理费结算金额(单位：元)" />
                     </div>
                 </template>
@@ -15,9 +15,9 @@
             <el-table-column align="center" prop="managementFeeRate" label="管理费点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.managementFeeRate }}</span>
+                        <span v-if="!isEdit">{{ (row.managementFeeRate || 0).toFixed(3) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate', 3)"
-                            v-if="!isDownload" v-model="row.managementFeeRate" style="width:80%;"
+                            v-if="isEdit" v-model="row.managementFeeRate" style="width:80%;"
                             placeholder="请输入管理费点值(%)" />&nbsp;%
                     </div>
                 </template>
@@ -30,17 +30,19 @@
             <el-table-column align="center" prop="earningsFromFundsRate" label="资金收益点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.earningsFromFundsRate }}</span>
+                        <span v-if="!isEdit">{{ (row.earningsFromFundsRate || 0).toFixed(3) }}</span>
                         <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate', 3)"
-                            v-if="!isDownload" v-model="row.earningsFromFundsRate" style="width:80%;"
+                            v-if="isEdit" v-model="row.earningsFromFundsRate" style="width:80%;"
                             placeholder="请输入资金收益点值（%）" />&nbsp;%
                     </div>
                 </template>
             </el-table-column>
         </el-table>
         <div class="tip-msg">AMC资金收益结算金额：（投资金额-已回收金额）*资金收益点值</div>
-        <div class="text-right mt10 mb10">
-            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
+        <div class="text-right mt10 mb10" v-if="!isDownload">
+            <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
     </div>
 </template>
@@ -57,8 +59,10 @@ const rangFiles = ["date"];
 const loading = ref(false)
 const dataList = ref([])
 const total = ref(0)
+// 是否编辑
+const isEdit = ref(false)
 // 确定修改
-function edit() {
+function submit() {
     const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value, }
     loading.value = true
     updateAmcRelatedExpensesApi(reqForm).then(res => {

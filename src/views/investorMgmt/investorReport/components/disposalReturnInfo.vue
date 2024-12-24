@@ -6,9 +6,9 @@
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0)
-                            }}</span>
-                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.theAmountRecovered" clearable
+                        <span v-if="!row.isFundsDto || !isEdit">
+                            {{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
+                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountRecovered" clearable
                             placeholder="请输入当月实际回收金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')" />
                     </div>
@@ -17,9 +17,9 @@
             <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">{{ setNumberToFixed(row.theAmountCredited || 0)
-                            }}</span>
-                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.theAmountCredited" clearable
+                        <span v-if="!row.isFundsDto || !isEdit">
+                            {{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
+                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
                             placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" />
                     </div>
@@ -28,9 +28,9 @@
             <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!row.isFundsDto || isDownload">
+                        <span v-if="!row.isFundsDto || !isEdit">
                             {{ setNumberToFixed(row.unaccountedAmount || 0) }}</span>
-                        <InputNum v-if="row.isFundsDto && !isDownload" v-model="row.officialFees" clearable
+                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.officialFees" clearable
                             placeholder="请输入当月未入账金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
                             style="width:90%;" />
                     </div>
@@ -46,8 +46,10 @@
                 </template>
             </el-table-column>
         </el-table>
-        <div class="text-right mt10 mb10">
-            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
+        <div class="text-right mt10 mb10" v-if="!isDownload">
+            <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
@@ -67,6 +69,7 @@ const props = defineProps({
 const rangFiles = ["date"];
 const dataList = ref([])
 const loading = ref(false)
+const isEdit = ref(false)
 const barInfo = ref({})
 const fundsDtoInfo = ref({}) // 过渡期数据
 

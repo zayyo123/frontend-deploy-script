@@ -6,42 +6,44 @@
             <el-table-column align="center" prop="theAmountCredited" label="实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.theAmountCredited" clearable
-                            placeholder="请输入实际入账金额(单位：元)" style="width:90%;" />
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
+                        <InputNum v-else v-model="row.theAmountCredited" clearable placeholder="请输入实际入账金额(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="settlementAmount" label="处置费用结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.settlementAmount || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.settlementAmount" clearable
-                            placeholder="请输入处置费用结算金额(单位：元)" style="width:90%;" />
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.settlementAmount || 0) }}</span>
+                        <InputNum v-else v-model="row.settlementAmount" clearable placeholder="请输入处置费用结算金额(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="settlementAmountRate" label="处置费点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ row.settlementAmountRate }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.settlementAmountRate" clearable
-                            placeholder="请输入处置费点值(%)" style="width:90%;" decimals="3" />&nbsp;%
+                        <span v-if="!isEdit">{{ (row.settlementAmountRate || 0).toFixed(3) }}</span>
+                        <InputNum v-else v-model="row.settlementAmountRate" clearable placeholder="请输入处置费点值(%)"
+                            style="width:90%;" decimals="3" />&nbsp;%
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="officialFees" label="官费(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.officialFees || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.officialFees" clearable placeholder="请输入官费(单位：元)"
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.officialFees || 0) }}</span>
+                        <InputNum v-else v-model="row.officialFees" clearable placeholder="请输入官费(单位：元)"
                             style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
         </el-table>
-        <div class="text-right mt10 mb10">
-            <el-button type="primary" v-if="!isDownload" v-loading="loading" @click="edit">修改</el-button>
+        <div class="text-right mt10 mb10" v-if="!isDownload">
+            <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
@@ -61,9 +63,10 @@ const props = defineProps({
 const rangFiles = ["date"];
 const dataList = ref([])
 const barInfo = ref({})
+const isEdit = ref(false)
 const loading = ref(false)
 // 确定修改
-function edit() {
+function submit() {
     const reqForm = { disposalCostsDtoList: dataList.value, }
     loading.value = true
     updateDisposalCostsApi(reqForm).then(res => {

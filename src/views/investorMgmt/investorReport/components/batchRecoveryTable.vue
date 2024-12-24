@@ -31,19 +31,19 @@
                     <td :colspan="4">
                         <span class="label">投资金额（单位：元）</span>
                         <span class="value">
-                            <span v-if="isDownload">
+                            <span v-if="!isEdit">
                                 {{ setNumberToFixed(form.recoveryData.theAmountInvested || 0) }}</span>
-                            <InputNum v-if="!isDownload" v-model="form.recoveryData.theAmountInvested" clearable
+                            <InputNum v-else v-model="form.recoveryData.theAmountInvested" clearable
                                 placeholder="请输入投资金额（单位：元）" style="width:80%;" />
                         </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">累计投资本金回收额（单位：元）</span>
                         <span class="value">
-                            <span v-if="isDownload">{{
+                            <span v-if="!isEdit">{{
                                 setNumberToFixed(form.recoveryData.cumulativeReturnOnPrincipalInvested || 0) }}</span>
-                            <InputNum v-if="!isDownload" v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
-                                clearable placeholder="请输入累计投资本金回收额（单位：元）" style="width:80%;" />
+                            <InputNum v-else v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested" clearable
+                                placeholder="请输入累计投资本金回收额（单位：元）" style="width:80%;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -59,9 +59,9 @@
                     <td :colspan="4">
                         <span class="label">本年回收目标（单位：元）</span>
                         <span class="value">
-                            <span v-if="isDownload">
+                            <span v-if="!isEdit">
                                 {{ setNumberToFixed(form.recoveryData.recyclingTargets || 0) }}</span>
-                            <InputNum v-if="!isDownload" v-model="form.recoveryData.recyclingTargets" clearable
+                            <InputNum v-else v-model="form.recoveryData.recyclingTargets" clearable
                                 placeholder="请输入本年回收目标（单位：元）" style="width:80%;" />
                         </span>
                     </td>
@@ -109,10 +109,9 @@
                                 <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
                                 </div>
                                 <div class="table-td">
-                                    <span v-if="isDownload || v.isAll"> {{ (v.goalOfTheMonth || 0) }} </span>
-                                    <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）"
-                                        :disabled="!v.thisMonth" v-else style="width:80%;"
-                                        @change="(val) => handleChangeInput(val, v)" />
+                                    <span v-if="!isEdit"> {{ setNumberToFixed(v.goalOfTheMonth || 0) }} </span>
+                                    <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）" v-else
+                                        style="width:80%;" @change="(val) => handleChangeInput(val, v)" />
                                 </div>
                                 <div class="table-td">{{ (v.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                                 </div>
@@ -140,7 +139,7 @@
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
-                            <div class="table-td total-conversion-info">{{ (totalConversionInfo.goalOfTheMonth || 0) }}
+                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 (totalConversionInfo.achievementRateOfThisMonthTarget ||
@@ -151,8 +150,10 @@
                 </tr>
             </tbody>
         </table>
-        <div class="text-right mt10">
-            <el-button v-if="!isDownload" type="primary" v-loading="loading" @click="edit">修改</el-button>
+        <div class="text-right mt10 mb10" v-if="!isDownload">
+            <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <Line class="mt10" :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo"
             title="回收率对比" />
@@ -175,12 +176,13 @@ const rangFiles = ["date"];
 const form = ref({
     recoveryData: {}
 })
+const isEdit = ref(false)
 const dataList = ref([])
 const dataInfo = ref([])
 const loading = ref(false)
 const totalConversionInfo = ref({})
 // 确定修改
-function edit() {
+function submit() {
     const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams }
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
@@ -253,7 +255,6 @@ function getList() {
             commissionedPrincipalRecoveryThisMonth,
             goalOfTheMonth,
             thisMonth: false,
-            isAll: true,
             achievementRateOfThisMonthTarget,
         }
         getData(res.data?.monthlyDataList)

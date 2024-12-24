@@ -8,26 +8,26 @@
             <el-table-column align="center" prop="theAmountInvested" label="投资金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.theAmountInvested || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.theAmountInvested" clearable
-                            placeholder="请输入投资金额(单位：元)" style="width:90%;" />
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountInvested || 0) }}</span>
+                        <InputNum v-else v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" label="已回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.theAmountRecovered" clearable
-                            placeholder="请输入已回收金额(单位：元)" style="width:90%;" />
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
+                        <InputNum v-else v-model="row.theAmountRecovered" clearable placeholder="请输入已回收金额(单位：元)"
+                            style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" label="已实现收益(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.realizedGains || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.realizedGains || 0) }}</span>
+                        <InputNum v-else v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
                             style="width:90%;" />
                     </div>
                 </template>
@@ -35,18 +35,18 @@
             <el-table-column align="center" label="已收取管理费(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="isDownload">{{ setNumberToFixed(row.managementFee || 0) }}</span>
-                        <InputNum v-if="!isDownload" v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)"
+                        <span v-if="!isEdit">{{ setNumberToFixed(row.managementFee || 0) }}</span>
+                        <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)"
                             style="width:90%;" />
                     </div>
                 </template>
             </el-table-column>
         </el-table>
-        <div class="text-right mt10 mb10">
-            <el-button v-if="!isDownload" type="primary" v-loading="loading" @click="edit">修改</el-button>
+        <div class="text-right mt10 mb10" v-if="!isDownload">
+            <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
-        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <div class="two-sided-layout">
             <div class="progress-list" style="width:50%">
                 <Progress class="mt20" v-for="(v, i) in progressList" :key="i" :info="v" />
@@ -74,7 +74,7 @@ const dataList = ref([])
 const pieInfo = ref({})
 const progressList = ref([])
 const loading = ref(false)
-const total = ref(0)
+const isEdit = ref(false)
 // 确定修改
 function edit() {
     const reqForm = { aggregateDataList: dataList.value, }
