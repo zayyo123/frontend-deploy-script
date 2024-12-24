@@ -59,22 +59,22 @@
 </template>
 
 <script setup>
-import vUrge from "./recordtable/urge";
-import vRepay from "./recordtable/repay";
-import vNoteLog from "./recordtable/noteLog";
-import vAssist from "./recordtable/assist";
-import vReduction from "./recordtable/reduction";
-import vLawsuit from "./recordtable/lawsuit";
-import vNote from "./recordtable/note";
-import vComplaint from "./recordtable/complaint";
-import vOutside from "./recordtable/outside";
-import vCallLog from "./recordtable/callLog";
-import vMediation from "./recordtable/mediation";
-import vElectric from "./recordtable/electric";
-import vAssure from "./recordtable/assure";
-import vCharge from "./recordtable/charge";
-import vLogistics from "./recordtable/logistics";
-import vWorkRecord from "./recordtable/workRecord";
+import vUrge from "./recordTable/urge";
+import vRepay from "./recordTable/repay";
+import vNoteLog from "./recordTable/noteLog";
+import vAssist from "./recordTable/assist";
+import vReduction from "./recordTable/reduction";
+import vLawsuit from "./recordTable/lawsuit";
+import vNote from "./recordTable/note";
+import vComplaint from "./recordTable/complaint";
+import vOutside from "./recordTable/outside";
+import vCallLog from "./recordTable/callLog";
+import vMediation from "./recordTable/mediation";
+import vElectric from "./recordTable/electric";
+import vAssure from "./recordTable/assure";
+import vCharge from "./recordTable/charge";
+import vLogistics from "./recordTable/logistics";
+import vWorkRecord from "./recordTable/workRecord";
 const tabList = ref({
   "催收记录": [
     { label: '催收记录', prop: '2' },
