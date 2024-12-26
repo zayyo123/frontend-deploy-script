@@ -8,7 +8,9 @@
             <el-table-column align="center" prop="theAmountInvested" label="投资金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountInvested || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.theAmountInvested != null ? setNumberToFixed(row.theAmountInvested || 0) : '' }}
+                        </span>
                         <InputNum v-else v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
                             style="width:90%;" />
                     </div>
@@ -17,7 +19,9 @@
             <el-table-column align="center" label="已回收金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
+                        </span>
                         <InputNum v-else v-model="row.theAmountRecovered" clearable placeholder="请输入已回收金额(单位：元)"
                             style="width:90%;" />
                     </div>
@@ -26,7 +30,8 @@
             <el-table-column align="center" label="已实现收益(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.realizedGains || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.realizedGains != null ? setNumberToFixed(row.realizedGains || 0) : '' }} </span>
                         <InputNum v-else v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
                             style="width:90%;" />
                     </div>
@@ -35,7 +40,9 @@
             <el-table-column align="center" label="已收取管理费(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.managementFee || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.managementFee ? setNumberToFixed(row.managementFee || 0) : '' }}
+                        </span>
                         <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)"
                             style="width:90%;" />
                     </div>

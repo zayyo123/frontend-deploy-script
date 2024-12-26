@@ -15,10 +15,13 @@
             <el-table-column align="center" prop="managementFeeRate" label="管理费点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ (row.managementFeeRate || 0).toFixed(3) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate', 3)"
-                            v-if="isEdit" v-model="row.managementFeeRate" style="width:80%;"
-                            placeholder="请输入管理费点值(%)" />&nbsp;%
+                        <span v-if="!isEdit">
+                            {{ row.managementFeeRate != null ? `${(row.managementFeeRate || 0).toFixed(3)}%` : '' }}
+                        </span>
+                        <span v-if="isEdit">
+                            <el-input clearable @input="val => inputRestrict(val, row, 'managementFeeRate', 3)"
+                                v-model="row.managementFeeRate" style="width:80%;" placeholder="请输入管理费点值(%)" />&nbsp;%
+                        </span>
                     </div>
                 </template>
             </el-table-column>
@@ -30,10 +33,15 @@
             <el-table-column align="center" prop="earningsFromFundsRate" label="资金收益点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ (row.earningsFromFundsRate || 0).toFixed(3) }}</span>
-                        <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate', 3)"
-                            v-if="isEdit" v-model="row.earningsFromFundsRate" style="width:80%;"
-                            placeholder="请输入资金收益点值（%）" />&nbsp;%
+                        <span v-if="!isEdit">
+                            {{ row.earningsFromFundsRate != null ? `${(row.earningsFromFundsRate || 0).toFixed(3)}%` :
+                                '' }}
+                        </span>
+                        <span v-if="isEdit">
+                            <el-input clearable @input="val => inputRestrict(val, row, 'earningsFromFundsRate', 3)"
+                                v-model="row.earningsFromFundsRate" style="width:80%;"
+                                placeholder="请输入资金收益点值（%）" />&nbsp;%
+                        </span>
                     </div>
                 </template>
             </el-table-column>

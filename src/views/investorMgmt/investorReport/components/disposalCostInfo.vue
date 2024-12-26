@@ -15,7 +15,9 @@
             <el-table-column align="center" prop="settlementAmount" label="处置费用结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.settlementAmount || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.settlementAmount != null ? setNumberToFixed(row.settlementAmount || 0) : '' }}
+                        </span>
                         <InputNum v-else v-model="row.settlementAmount" clearable placeholder="请输入处置费用结算金额(单位：元)"
                             style="width:90%;" />
                     </div>
@@ -24,16 +26,23 @@
             <el-table-column align="center" prop="settlementAmountRate" label="处置费点值%">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ (row.settlementAmountRate || 0).toFixed(3) }}</span>
-                        <InputNum v-else v-model="row.settlementAmountRate" clearable placeholder="请输入处置费点值(%)"
-                            style="width:90%;" decimals="3" />&nbsp;%
+                        <span v-if="!isEdit">
+                            {{ row.settlementAmountRate != null ? `${(row.settlementAmountRate || 0).toFixed(3)}%` : ''
+                            }}
+                        </span>
+                        <span v-else>
+                            <InputNum v-model="row.settlementAmountRate" clearable placeholder="请输入处置费点值(%)"
+                                style="width:90%;" decimals="3" />&nbsp;%
+                        </span>
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" prop="officialFees" label="官费(单位：元)">
                 <template #default="{ row }">
                     <div>
-                        <span v-if="!isEdit">{{ setNumberToFixed(row.officialFees || 0) }}</span>
+                        <span v-if="!isEdit">
+                            {{ row.officialFees != null ? setNumberToFixed(row.officialFees || 0) : '' }}
+                        </span>
                         <InputNum v-else v-model="row.officialFees" clearable placeholder="请输入官费(单位：元)"
                             style="width:90%;" />
                     </div>

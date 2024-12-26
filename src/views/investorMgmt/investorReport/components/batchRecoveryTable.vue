@@ -54,7 +54,9 @@
                 <tr>
                     <td :colspan="4">
                         <span class="label">本年已实现回收金额（单位：元）</span>
-                        <span class="value">{{ setNumberToFixed(form?.recoveryData?.amountOfRecovery || 0) }}</span>
+                        <span class="value">
+                            <span>{{ setNumberToFixed(form?.recoveryData?.amountOfRecovery || 0) }}</span>
+                        </span>
                     </td>
                     <td :colspan="4">
                         <span class="label">本年回收目标（单位：元）</span>
@@ -109,9 +111,11 @@
                                 <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
                                 </div>
                                 <div class="table-td">
-                                    <span v-if="!isEdit"> {{ setNumberToFixed(v.goalOfTheMonth || 0) }} </span>
+                                    <span v-if="!isEdit">
+                                        {{ v.goalOfTheMonth != null ? setNumberToFixed(v.goalOfTheMonth || 0) : '' }}
+                                    </span>
                                     <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）" v-else
-                                        style="width:80%;" @change="(val) => handleChangeInput(val, v)" />
+                                        style="width:80%;" />
                                 </div>
                                 <div class="table-td">{{ (v.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                                 </div>
@@ -139,7 +143,8 @@
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
-                            <div class="table-td total-conversion-info">{{ setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
+                            <div class="table-td total-conversion-info">{{
+                                setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 (totalConversionInfo.achievementRateOfThisMonthTarget ||
@@ -183,12 +188,13 @@ const loading = ref(false)
 const totalConversionInfo = ref({})
 // 确定修改
 function submit() {
-    const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams }
+    const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams, goalOfTheMonthList: dataList.value }
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
-    reqForm.goalOfTheMonth = dataList.value.find(v => reqForm.id == v.id).goalOfTheMonth
+    console.log('reqForm---------->',reqForm);
+    
     updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
@@ -206,11 +212,6 @@ function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
             formObj[filedName] = (+val).toFixed(len)
         }
     }
-}
-// 获取本月目标
-function handleChangeInput(val, row) {
-    form.value.recoveryData.goalOfTheMonth = val
-    form.value.recoveryData.id = row.id
 }
 
 getList()

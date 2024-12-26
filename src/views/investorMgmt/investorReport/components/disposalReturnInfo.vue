@@ -7,7 +7,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ setNumberToFixed(row.theAmountRecovered || 0) }}</span>
+                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
+                        </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountRecovered" clearable
                             placeholder="请输入当月实际回收金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')" />
@@ -18,7 +19,8 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
+                            {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
+                        </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
                             placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" />
@@ -29,8 +31,9 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ setNumberToFixed(row.unaccountedAmount || 0) }}</span>
-                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.officialFees" clearable
+                            {{ row.unaccountedAmount != null ? setNumberToFixed(row.unaccountedAmount || 0) : '' }}
+                        </span>
+                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.unaccountedAmount" clearable
                             placeholder="请输入当月未入账金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
                             style="width:90%;" />
                     </div>
