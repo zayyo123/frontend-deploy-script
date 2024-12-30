@@ -59,7 +59,7 @@
 
         <el-table v-loading="loading" :data="userList" ref="multipleTableRef" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="30" align="right" />
-          <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" v-if="columns[0].visible" />
+          <el-table-column label="员工工号" align="center" key="employeeNo" prop="employeeNo" v-if="columns[0].visible" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[1].visible" />
           <el-table-column label="登录账号" align="center" key="userName" prop="userName" v-if="columns[2].visible" />
           <el-table-column label="员工姓名" align="center" key="nickName" prop="nickName" v-if="columns[3].visible"
@@ -130,11 +130,14 @@
                 :objMap="{ value: 'id', label: 'label', children: 'children' }" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="手机号码" prop="phonenumber">
               <el-input style="width:240px" v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="员工工号" prop="employeeNo">
+              <el-input style="width:240px" v-model="form.employeeNo" placeholder="请输入手机号码" maxlength="8" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -142,8 +145,6 @@
               <el-input style="width:240px" v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item v-if="form.userId == undefined" label="登录账号" prop="userName">
               <el-input style="width:240px" v-model="form.userName" placeholder="请输入登录账号" maxlength="30" />
@@ -157,8 +158,6 @@
                 oninput="value=value.replace(/[^\x00-\xff]/g, '')" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="用户性别">
               <el-select v-model="form.sex" style="width:240px" placeholder="请选择">
@@ -175,8 +174,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="岗位">
               <el-select v-model="form.postIds" style="width:240px" multiple placeholder="请选择">
@@ -194,8 +191,6 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="24">
             <el-form-item label="工作状态">
               <el-radio-group v-model="form.workStatus">
@@ -204,8 +199,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
               <el-input v-model="form.remark" type="textarea" show-word-limit maxlength="300"
@@ -439,6 +432,10 @@ const data = reactive({
         trigger: "blur",
       },
     ],
+    employeeNo: [
+      { required: true, message: '请输入员工工号', trigger: 'blur' },
+      { pattern: /^[^(0-9A-z)]$/, message: "请输入字母、数字", trigger: "blur", },
+    ]
   },
 });
 

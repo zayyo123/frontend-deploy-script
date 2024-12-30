@@ -7,10 +7,6 @@
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
           style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="UID" prop="uid">
-        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
-      </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -121,27 +117,27 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" width="100px" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
-        v-if="columns[2].visible" />
+        v-if="columns[1].visible" />
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
-        v-if="columns[3].visible" />
+        v-if="columns[2].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
-        :formatter="settlementStatusFor" v-if="columns[4].visible" />
+        :formatter="settlementStatusFor" v-if="columns[3].visible" />
       <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr"
-        v-if="columns[5].visible" />
+        v-if="columns[4].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="130px"
-        v-if="columns[6].visible" />
-      <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
+        v-if="columns[5].visible" />
+      <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[6].visible"
         show-overflow-tooltip />
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
-        v-if="columns[8].visible" />
+        v-if="columns[7].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
-        v-if="columns[9].visible" />
+        v-if="columns[8].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        v-if="columns[10].visible" width="160px" />
+        v-if="columns[9].visible" width="160px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" :width="150" show-overflow-tooltip />
+        v-if="columns[10].visible" :width="150" show-overflow-tooltip />
+      <el-table-column label="员工工号" align="center" key="employeeNo" prop="employeeNo" v-if="columns[11].visible" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
@@ -322,39 +318,12 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 50,
-    name: undefined,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    ycContractNo: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
     clientOverdueStart: [],
     entrustingCaseDate: [],
     returnCaseDate: [],
     allocatedTime: [],
     clearDate: [],
-    outsourcingTeamId: undefined,
-    nofdays1: undefined,
-    contractNo: undefined,
-    nofdays2: undefined,
-    labelAsset: undefined,
-    area: undefined,
-    clientOverdueDays1: undefined,
-    clientOverdueDays2: undefined,
     allQuery: false, // 是否搜索结果全选
-    orderBy: undefined, // 排序字段 （ 1:债权总金额、3：实际逾期天数、4：剩余应还债权金额、5：剩余债权本金）
-    sortOrder: undefined, // 排序（1-正序；2-倒序）
-    packageName: undefined
   },
 });
 const rangfiles = [
@@ -406,17 +375,17 @@ const activeTab = ref("全部");
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "案件ID", visible: true },
-  { key: 1, label: "UID", visible: true },
-  { key: 2, label: "借据号", visible: true },
-  { key: 3, label: "分配状态", visible: true },
-  { key: 4, label: "结清状态", visible: true },
-  { key: 5, label: "是否分配到处置人员", visible: true },
-  { key: 6, label: "转让方", visible: true },
-  { key: 7, label: "产品类型", visible: true },
-  { key: 8, label: "批次号", visible: true },
-  { key: 9, label: "资产包名称", visible: true },
-  { key: 10, label: "委案批次号", visible: true },
-  { key: 11, label: "机构名称", visible: true },
+  { key: 1, label: "借据号", visible: true },
+  { key: 2, label: "分配状态", visible: true },
+  { key: 3, label: "结清状态", visible: true },
+  { key: 4, label: "是否分配到处置人员", visible: true },
+  { key: 5, label: "转让方", visible: true },
+  { key: 6, label: "产品类型", visible: true },
+  { key: 7, label: "批次号", visible: true },
+  { key: 8, label: "资产包名称", visible: true },
+  { key: 9, label: "委案批次号", visible: true },
+  { key: 10, label: "机构名称", visible: true },
+  { key: 11, label: "员工工号", visible: true },
   { key: 12, label: "姓名", visible: true },
   { key: 13, label: "证件类型", visible: true },
   { key: 14, label: "证件号码【户籍地】", visible: true },
@@ -565,31 +534,11 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    ycContractNo: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
     clientOverdueStart: [],
     entrustingCaseDate: [],
     returnCaseDate: [],
     allocatedTime: [],
     clearDate: [],
-    contractNo: undefined,
-    nofdays1: undefined,
-    nofdays2: undefined,
-    label: undefined,
-    area: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   caseIds.value = [];

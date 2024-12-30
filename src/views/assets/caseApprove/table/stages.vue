@@ -149,6 +149,8 @@
         v-if="columns[10].visible" />
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="160"
         v-if="columns[11].visible" />
+      <el-table-column label="分期方式" align="center" key="stageWay" prop="stageWay" width="160" v-if="columns[11].visible"
+        :formatter="row => stageWayEnum[row.stageWay]" />
       <el-table-column label="分期期数" align="center" key="stagingNum" prop="stagingNum" v-if="columns[12].visible" />
       <el-table-column label="每期还款时间" align="center" key="repaymentDate" prop="repaymentDate" width="110"
         v-if="columns[13].visible" />
@@ -233,7 +235,8 @@ import { getTeamTree } from "@/api/team/team";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
-import { approveStatusEnum, approveStateEnum,handleStateEnum } from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
+import { stageWayEnum } from "../../../../utils/enum";
 const router = useRouter()
 const props = defineProps({
   code: { type: [String, Number] },
