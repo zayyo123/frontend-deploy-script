@@ -67,6 +67,7 @@
 
 <script setup>
 import { getBatchNum, insertRateSetting, } from "@/api/finance/rateSetting";
+const props = defineProps({ getList: { type: Function } })
 const { proxy } = getCurrentInstance()
 const loading = ref(false);
 const open = ref(false);

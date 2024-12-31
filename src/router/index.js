@@ -545,12 +545,12 @@ export const constantRoutes = [
     hidden: true,
     children: [
       {
-        path: 'record/:batchNum',
+        path: 'record',
         component: () => import('@/views/finance/settlementSetting/page/record'),
         name: 'record',
         meta: { title: '费率操作记录', activeMenu: '/record/recordList' }
       }, {
-        path: 'settlementDayRecord/:teamId',
+        path: 'settlementDayRecord',
         component: () => import('@/views/finance/settlementSetting/page/settlementDayRecord'),
         name: 'settlementDayRecord',
         meta: { title: '结佣日操作记录', activeMenu: '/record/settlementDayRecord' }

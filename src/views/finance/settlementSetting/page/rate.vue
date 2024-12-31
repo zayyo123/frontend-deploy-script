@@ -76,9 +76,8 @@
           <el-table-column label="操作记录" align="center">
             <template #default="{ row }">
               <div>
-                <el-button type="text"
-                  :disabled="!checkPermi(['finance:settlementSetting:rate:optRecord']) || (!checkPermi(['finance:settlementSetting:rate:optRecord']) && row.rateButton == 1)"
-                  :loading="loading" @click="queryRord(row.batchNum)">
+                <el-button type="text" v-if="checkPermi(['finance:settlementSetting:rate:optRecord'])"
+                  :disabled="row.rateButton == 1" :loading="loading" @click="queryRord(row.batchNum)">
                   查看
                 </el-button>
               </div>
@@ -98,7 +97,7 @@
       </el-col>
     </el-row>
 
-    <PeriodSetting ref="PeriodSettingRef" />
+    <PeriodSetting ref="PeriodSettingRef" :getList="getList" />
   </div>
 </template>
 
@@ -113,6 +112,7 @@ import { checkPermi } from "@/utils/permission";
 import { transferorQuery } from "@/api/analyse/business.js";
 import PeriodSetting from "../dialog/periodSetting.vue";
 
+const route = useRoute();
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 
@@ -122,18 +122,12 @@ const gridData = ref([]);
 
 const batchNumList = ref([]);
 
-const data = reactive({
-  queryParams: {
-    batchNumList: undefined,
-    pageNum: 1,
-    pageSize: 10,
-  },
+const queryParams = ref({
+  batchNumList: undefined,
+  pageNum: 1,
+  pageSize: 10,
 });
 const total = ref(0);
-const open = ref(false);
-
-const { queryParams } = toRefs(data);
-
 const loading = ref(false);
 const rateList = ref([]);
 
@@ -167,7 +161,8 @@ function handleSelectionChange(selection) {
 
 // 查看操作记录
 function queryRord(batchNum) {
-  router.push({ path: "/finance/settlement-setting/record/" + batchNum });
+  const query = { batchNum, path: route.path }
+  router.push({ path: "/finance/settlement-setting/record", query });
 }
 
 //获取下拉树
@@ -246,9 +241,12 @@ getTreeselect();
 }
 
 .el-tree-node__label {
-  white-space: nowrap; /* 确保文本在一行内显示 */
-  overflow: hidden; /* 隐藏溢出的内容 */
-  text-overflow: ellipsis; /* 使用省略号表示文本溢出 */
+  white-space: nowrap;
+  /* 确保文本在一行内显示 */
+  overflow: hidden;
+  /* 隐藏溢出的内容 */
+  text-overflow: ellipsis;
+  /* 使用省略号表示文本溢出 */
 }
 
 .payment-period {
