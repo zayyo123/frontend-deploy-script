@@ -5,15 +5,17 @@
       <el-table-column prop="beforeChange" label="变更前账单" align="center" />
       <el-table-column prop="afterChange" label="变更后账单" align="center" />
       <el-table-column prop="createBy" label="变更人" align="center" />
-      <el-table-column prop="remarks" label="备注" align="center" />
+      <el-table-column prop="remarks" label="备注" align="center">
+        <template #default="{ row }">
+          <Tooltip :content="row.remarks" :length="25" />
+        </template>
+      </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 <script setup>
-import { reactive, ref, toRefs } from "vue";
-import { useRoute } from "vue-router";
 import { getSettlementRecord } from "@/api/finance/rateSetting";
 const route = useRoute();
 const queryParams = ref({

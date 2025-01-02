@@ -35,16 +35,15 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <SettlementDaySetting ref="SettlementDaySettingRef" :getList="getList" />
+    <RewardPunishSetting ref="RewardPunishSettingRef" :getList="getList" />
   </div>
 </template>
 
 <script setup>
 import { updateAwardSetting, getAwardSetting, } from "@/api/finance/rateSetting";
 
-import { organizationList } from "@/api/analyse/business.js";
 import { checkPermi } from "@/utils/permission";
-import SettlementDaySetting from "../dialog/settlementDaySetting.vue";
+import RewardPunishSetting from "../dialog/rewardPunishSetting.vue";
 
 const { proxy } = getCurrentInstance();
 
@@ -78,18 +77,6 @@ function handleStateChange(row) {
 }
 
 
-//获取下拉树
-function getTreeselect() {
-  organizationList().then((res) => {
-    res.data.forEach((item) => {
-      item.creates.forEach((el) => {
-        el = { ...el, label: el.cname, value: el.id };
-        allocationTeamOptions.value.push(el);
-      });
-    });
-  });
-}
-
 //弹窗
 function edit(rewardName, id) {
   let title = id ? "编辑" : "奖罚设置"
@@ -98,11 +85,9 @@ function edit(rewardName, id) {
     title = "超额奖励设置";
     isExcess = true;
   }
-  proxy.$refs['SettlementDaySettingRef'].openDialog({ title, isExcess })
+  proxy.$refs['RewardPunishSettingRef'].openDialog({ title, isExcess, id })
 }
 
-
-getTreeselect();
 </script>
 
 <style lang="scss" scoped>

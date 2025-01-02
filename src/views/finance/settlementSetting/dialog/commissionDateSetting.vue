@@ -62,7 +62,7 @@ function openDialog(data) {
     open.value = true;
     form.value.teamIdList = data.teamIdList || []
     if (data.id) {
-        getTeamByIdFun(id)
+        getTeamByIdFun(data.id)
     }
 }
 function getTeamByIdFun(id) {

@@ -59,33 +59,10 @@
             </el-table-column>
             <el-table-column label="结佣日/每月" prop="settlementDay" key="settlementDay" align="center" />
             <el-table-column label="操作记录" prop="caseTotalMoney" key="caseTotalMoney" align="center">
-              <template #default="{ row, $index }">
-                <el-popover placement="bottom" :width="700" :ref="`popover-${$index}`" trigger="click">
-                  <template #reference>
-                    <el-button type="text" :loading="subloading" :disabled="row.rateButton == 1"
-                      v-if="checkPermi(['finance:settlementSetting:commissionDate:optRecord',])"
-                      @click="showPopover(row)">查看</el-button>
-                  </template>
-                  <el-table :data="gridData">
-                    <el-table-column prop="createTime" label="变更时间" align="center" width="200" />
-                    <el-table-column prop="beforeChange" label="变更前账单日" align="center">
-                      <template #default="{ row }">
-                        {{ row?.beforeChange ? `${row?.beforeChange}日` : '--' }}
-                      </template>
-                    </el-table-column>
-                    <el-table-column prop="afterChange" label="变更后账单日" align="center">
-                      <template #default="{ row }">
-                        {{ row?.afterChange ? `${row?.afterChange}日` : '--' }}
-                      </template>
-                    </el-table-column>
-                    <el-table-column prop="createBy" label="变更人" align="center" />
-                    <el-table-column prop="remarks" label="备注" align="center">
-                      <template #default="{ row }">
-                        <Tooltip :content="row?.remarks" :length="10" />
-                      </template>
-                    </el-table-column>
-                  </el-table>
-                </el-popover>
+              <template #default="{ row }">
+                <el-button type="text" :loading="subloading" :disabled="row.rateButton == 1"
+                  v-if="checkPermi(['finance:settlementSetting:commissionDate:optRecord',])"
+                  @click="showPopover(row)">查看</el-button>
               </template>
             </el-table-column>
             <el-table-column label="操作">
@@ -118,7 +95,6 @@ const { proxy } = getCurrentInstance();
 const teamIdList = ref([]);
 const assetsOptions = ref([]);
 
-const settingForm = ref();
 // 选中的结佣机构
 const commissionList = ref([]);
 const queryParams = ref({
@@ -130,7 +106,6 @@ const total = ref(0);
 
 const loading = ref(false);
 const assetsList = ref([]);
-const gridData = ref([]);
 
 //获取产品列表
 function getList() {

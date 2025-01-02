@@ -1,6 +1,6 @@
 <template>
     <el-dialog :title="title" width="600px" v-model="open" :before-close="cancel">
-        <el-form :model="form" :rules="rules" ref="settingRef" label-position="right" label-width="120px">
+        <el-form :model="form" :key="open" :rules="rules" ref="settingRef" label-position="right" label-width="120px">
             <el-form-item label="奖罚名称" prop="rewardName">
                 <el-input :disabled="isExcess" v-model="form.rewardName" placeholder="请输入" />
             </el-form-item>
@@ -47,11 +47,14 @@
 
 <script setup>
 import { insertAwardSetting, updateAwardSetting, getAwardSettingById, } from "@/api/finance/rateSetting";
+import { organizationList } from "@/api/analyse/business.js";
 const props = defineProps({ getList: { type: Function } })
+const { proxy } = getCurrentInstance();
 const isExcess = ref(false)
 const loading = ref(false)
 const open = ref(false)
 const title = ref('奖罚设置')
+const allocationTeamOptions = ref([])
 const data = reactive({
     form: {},
     rules: {
@@ -107,11 +110,12 @@ function openDialog(data) {
     isExcess.value = data.isExcess
     title.value = data.title
     open.value = true;
+    getTreeselect()
     if (data.id) {
         getAwardSettingByIdFun(data.id)
     }
 }
-function getAwardSettingByIdFun() {
+function getAwardSettingByIdFun(id) {
     getAwardSettingById({ id }).then((res) => {
         const allocationTeam = res.data.allocationTeam?.includes(",")
             ? res.data.allocationTeam.split(",").map(Number)
@@ -135,6 +139,18 @@ function cancel() {
     loading.value = false;
     reset();
 }
+//获取下拉树
+function getTreeselect() {
+  organizationList().then((res) => {
+    res.data.forEach((item) => {
+      item.creates.forEach((el) => {
+        el = { ...el, label: el.cname, value: el.id };
+        allocationTeamOptions.value.push(el);
+      });
+    });
+  });
+}
+
 // 分配机构
 function handleAllocationTeam(value) {
     const index = value.indexOf("all");
