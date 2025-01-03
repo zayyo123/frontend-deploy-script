@@ -1,62 +1,30 @@
 <template>
-  <el-dialog
-    title="添加"
-    v-model="open"
-    width="800px"
-    :before-close="cancel"
-    append-to-body
-  >
-    <div class="mb10" style="text-align: right">
-      <el-button
-        type="primary"
-        @click="addRisk"
-        :disabled="!selectedArr || selectedArr?.length == 0"
-        :loading="addloading"
-      >
-        添加
-      </el-button>
-    </div>
-    <el-table
-      ref="multipleTableRef"
-      :data="tableData"
-      style="width: 100%"
-      v-loading="loading"
-      @selection-change="handleSelectionChange"
-    >
+  <el-dialog title="添加" v-model="open" width="800px" :before-close="cancel" append-to-body>
+    <el-table ref="multipleTableRef" :data="dataList" style="width: 100%" v-loading="loading"
+      @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" />
       <el-table-column label="id" prop="id" width="120" />
       <el-table-column prop="rewardName" label="奖罚名称" width="120" />
       <el-table-column label="属性" key="positiveNegative" align="center">
-        <template #default="{row}">
-          <span v-if="row.positiveNegative && row.floatingRate">{{
-            `${row.positiveNegative == 1 ? "+" : "-"}${
-              row.floatingRate
-            }`
-          }}</span>
+        <template #default="{ row }">
+          <span v-if="row.positiveNegative && row.floatingRate">
+            {{ `${row.positiveNegative == 1 ? "+" : "-"}${row.floatingRate}` }}</span>
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column
-        prop="remarks"
-        width="320"
-        label="备注"
-        class-name="remarks"
-      >
-        <template #default="{row}">
-        <Tooltip :content="row.remarks" :length="50"/>
+      <el-table-column prop="remarks" width="320" label="备注" class-name="remarks">
+        <template #default="{ row }">
+          <Tooltip :content="row.remarks" :length="50" />
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getTable"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getTable" />
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="cancel"> 确定 </el-button>
+        <el-button type="primary" @click="addRisk" :loading="loading" :disabled="selectedArr?.length == 0">
+          确定添加
+        </el-button>
       </div>
     </template>
   </el-dialog>
@@ -64,16 +32,14 @@
 
 <script setup>
 import { getAwardData, addTeamRisk } from "@/api/finance/settlementCenter";
-import { nextTick } from "vue";
 const { proxy } = getCurrentInstance();
-const emits = defineEmits(["getRiskList","getTotalList"]);
+const emits = defineEmits(["getRiskList", "getTotalList"]);
 //弹窗属性
 const open = ref(false);
 const loading = ref(false);
-const addloading = ref(false);
 const total = ref(0);
 //表格数据
-const tableData = ref([]);
+const dataList = ref([]);
 const selectedArr = ref([]);
 const awardIdList = ref([]);
 const queryParams = ref({
@@ -106,50 +72,38 @@ function getTable() {
     ids: awardIdList.value.length == 0 ? "" : awardIdList.value.toString(),
   };
   loading.value = true;
-  getAwardData(req)
-    .then((res) => {
-      tableData.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
+  getAwardData(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally((err) => loading.value = false);
 }
 
 //添加规则
 function addRisk() {
   let newAwaIdList = [...awardIdList.value, ...ids.value];
   const req = JSON.parse(JSON.stringify(selectedArr.value));
-  req.forEach((item, index) => {
+  req.forEach((item) => {
     item.detailsId = subDetailsId.value;
     item.awardId = item.id;
   });
-  addloading.value = true;
-  addTeamRisk(req)
-    .then((res) => {
-      addloading.value = false;
-      proxy.$modal.msgSuccess("添加成功！");
-      awardIdList.value = newAwaIdList;
-      getTable();
-    })
-    .catch((err) => {
-      addloading.value = false;
-    });
+  loading.value = true;
+  addTeamRisk(req).then(() => {
+    proxy.$modal.msgSuccess("添加成功！");
+    awardIdList.value = newAwaIdList;
+    getTable();
+    cancel()
+  }).finally((err) => loading.value = false);
 }
 
 //取消
 function cancel() {
-  tableData.value = selectedArr.value = awardIdList.value = [];
+  dataList.value = selectedArr.value = awardIdList.value = [];
   emits("getRiskList");
   emits("getTotalList");
   open.value = false;
 }
 
-defineExpose({
-  opendialog,
-});
+defineExpose({ opendialog, });
 </script>
 
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>
