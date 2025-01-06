@@ -193,7 +193,8 @@ function getTreeselect() {
 
 //弹窗
 function handleSetting(title, batchNum) {
-  const data = { title, batchNum, batchNumList: batchNum ? [batchNum] : batchNumList.value }
+  const batchNumList = batchNum ? [batchNum] : JSON.parse(JSON.stringify(batchNumList.value))
+  const data = { title, batchNum, batchNumList }
   proxy.$refs['PeriodSettingRef'].openDialog(data)
 }
 

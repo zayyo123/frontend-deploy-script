@@ -8,8 +8,9 @@
       <el-table-column label="奖罚名称" prop="rewardName" key="rewardName" align="center" />
       <el-table-column label="属性" prop="positiveNegative" key="positiveNegative" align="center">
         <template #default="{ row }">
-          <div> {{ row.positiveNegative == 2 ? "-" : "+" }} {{ row.rewardName == "超额奖励" ? row.floatingRate + "%" :
-            row.floatingRate }} </div>
+          <div> {{ row.positiveNegative == 2 ? "-" : "+" }}
+            {{ row.rewardName == "超额奖励" ? row.floatingRate + "%" : row.floatingRate }}
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="状态" prop="state" key="state" align="center">
@@ -47,8 +48,6 @@ import RewardPunishSetting from "../dialog/rewardPunishSetting.vue";
 
 const { proxy } = getCurrentInstance();
 
-const allocationTeamOptions = ref([]);
-
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
@@ -80,7 +79,7 @@ function handleStateChange(row) {
 //弹窗
 function edit(rewardName, id) {
   let title = id ? "编辑" : "奖罚设置"
-  const isExcess = false
+  let isExcess = false
   if (rewardName == "超额奖励") {
     title = "超额奖励设置";
     isExcess = true;

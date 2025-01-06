@@ -165,8 +165,8 @@ function submitForm() {
                 return false;
             }
             loading.value = true;
-            const req = JSON.parse(JSON.stringify(form.value));
-            insertRateSetting(req).then((res) => {
+            const reqForm = JSON.parse(JSON.stringify(form.value));
+            insertRateSetting(reqForm).then((res) => {
                 proxy.$modal.msgSuccess("设置成功！");
             }).finally(() => {
                 props.getList && props.getList();
@@ -177,10 +177,10 @@ function submitForm() {
 }
 
 function openDialog(data) {
+    reset()
     title.value = data.title;
     open.value = true
     form.value.batchNumList = data.batchNumList
-    reset()
     if (data.batchNum) {
         getBatchNumFun(data.batchNum)
     }
