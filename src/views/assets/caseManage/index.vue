@@ -73,17 +73,11 @@
         </el-select>
       </el-form-item>
       <el-form-item label="实际逾期天数">
-        <el-row style="width: 320px">
-          <el-col :span="11">
-            <el-input v-model="queryParams.clientOverdueDays1" clearable />
-          </el-col>
-          <el-col :span="2" class="text-center">
-            <span>-</span>
-          </el-col>
-          <el-col :span="11">
-            <el-input v-model="queryParams.clientOverdueDays2" clearable />
-          </el-col>
-        </el-row>
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.clientOverdueDays1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.clientOverdueDays2" clearable />
+        </div>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
         <el-select v-model="entrustingList" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案批次号"
@@ -103,20 +97,17 @@
         <el-input style="width: 320px" v-model="queryParams.contractNo" clearable placeholder="请输入借据号" />
       </el-form-item>
       <el-form-item label="机构类别">
-        <el-row style="width: 320px">
-          <el-col :span="11">
-            <el-select v-model="queryParams.teamLevelType" placeholder="请选择" clearable @change="changeCategory">
-              <el-option v-for="(item, index) in categoryOptions" :key="index" :label="item.teamType"
-                :value="item.teamType"></el-option>
-            </el-select>
-          </el-col>
-          <el-col :span="2"></el-col>
-          <el-col :span="11">
-            <el-select v-model="queryParams.category" placeholder="请选择" clearable>
-              <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item"></el-option>
-            </el-select>
-          </el-col>
-        </el-row>
+        <div class="range-area" style="width: 320px">
+          <el-select v-model="queryParams.teamLevelType" style="width:48%" placeholder="请选择" clearable
+            @change="changeCategory">
+            <el-option v-for="(item, index) in categoryOptions" :key="index" :label="item.teamType"
+              :value="item.teamType" />
+          </el-select>
+          <span></span>
+          <el-select v-model="queryParams.category" style="width:48%" placeholder="请选择" clearable>
+            <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item" />
+          </el-select>
+        </div>
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
         <el-date-picker style="width: 320px" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"
@@ -181,21 +172,21 @@
 
       <div class="text-flex ml20">
         <span>债权总金额：</span>
-        <span class="text-danger mr10">{{
-          proxy.numFilter(statistics.totalClientMoney || 0)
-        }}</span>
+        <span class="text-danger mr10">
+          {{ proxy.numFilter(statistics.totalClientMoney || 0) }}
+        </span>
         <span>剩余债权总额：</span>
-        <span class="text-danger mr10">{{
-          proxy.numFilter(statistics.totalRemainingClaims || 0)
-        }}</span>
+        <span class="text-danger mr10">
+          {{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}
+        </span>
         <span>剩余债权本金：</span>
-        <span class="text-danger mr10">{{
-          proxy.numFilter(statistics.residualDebtPrincipal || 0)
-        }}</span>
+        <span class="text-danger mr10">
+          {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}
+        </span>
         <span>案件数量：</span>
-        <span class="text-danger">{{
-          proxy.formatAmountWithComma(statistics.caseNum || 0)
-        }}</span>
+        <span class="text-danger">
+          {{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}
+        </span>
       </div>
       <div class="top-right-btn">
         <el-radio-group v-model="settleState" @change="settleStateChange">

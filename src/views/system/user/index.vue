@@ -81,20 +81,14 @@
               <span v-else>{{ row.status == 0 ? "开启" : "关闭" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[8].visible" width="150">
+          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[8].visible" width="160">
             <template #default="{ row }">
               <span>{{ parseTime(row.createTime) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="工作状态" align="center" key="status" v-if="columns[9].visible">
             <template #default="{ row }">
-              {{
-                row.workStatus != null
-                  ? row.workStatus == "1"
-                    ? "离职"
-                    : "在职"
-                  : "暂无数据"
-              }}
+              {{ workStateEnum[row.workStatus] || "暂无数据" }}
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
@@ -137,7 +131,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="员工工号" prop="employeeNo">
-              <el-input style="width:240px" v-model="form.employeeNo" placeholder="请输入手机号码" maxlength="8" />
+              <el-input style="width:240px" v-model="form.employeeNo" placeholder="请输入员工工号" maxlength="8" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -194,8 +188,7 @@
           <el-col :span="24">
             <el-form-item label="工作状态">
               <el-radio-group v-model="form.workStatus">
-                <el-radio :label="0">在职</el-radio>
-                <el-radio :label="1">离职</el-radio>
+                <el-radio v-for="(v, i) in workStateEnum" :key="i" :label="+i">{{ v }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
@@ -287,6 +280,7 @@ import {
   updateUser,
   addUser,
 } from "@/api/system/user";
+import { workStateEnum } from "@/utils/enum";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -434,7 +428,7 @@ const data = reactive({
     ],
     employeeNo: [
       { required: true, message: '请输入员工工号', trigger: 'blur' },
-      { pattern: /^[^(0-9A-z)]$/, message: "请输入字母、数字", trigger: "blur", },
+      { pattern: /^[0-9A-z]+$/, message: "请输入字母、数字", trigger: "blur", },
     ]
   },
 });

@@ -36,3 +36,6 @@ export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同�
 
 // 分期方式
 export const stageWayEnum = { 0: '等额分期', 1: '其他分期方式', }
+
+// 工作状态
+export const workStateEnum = { 0: '在职', 1: '离职', }

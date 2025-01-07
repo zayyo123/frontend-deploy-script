@@ -123,13 +123,11 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180"
-        v-if="columns[1].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
-        v-if="columns[2].visible" />
+        v-if="columns[1].visible" />
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
-        v-if="columns[3].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[4].visible"
+        v-if="columns[2].visible" />
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[3].visible"
         width="200">
         <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
@@ -139,41 +137,41 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[5].visible" />
+        v-if="columns[4].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
-        prop="entrustingCaseBatchNum" v-if="columns[6].visible" />
-      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[7].visible" />
+        prop="entrustingCaseBatchNum" v-if="columns[5].visible" />
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[6].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="180"
-        v-if="columns[8].visible" />
+        v-if="columns[7].visible" />
       <el-table-column label="委案日期" align="center" key="entrustingCaseDate" width="180" prop="entrustingCaseDate"
-        v-if="columns[9].visible" />
+        v-if="columns[8].visible" />
       <el-table-column label="退案日期" align="center" key="returnCaseDate" width="100" prop="returnCaseDate"
-        v-if="columns[10].visible" />
+        v-if="columns[9].visible" />
       <el-table-column label="减免申请原因" align="center" key="reason" prop="reason" :width="300"
-        v-if="columns[11].visible" />
+        v-if="columns[10].visible" />
       <el-table-column label="债权总金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
-        v-if="columns[12].visible">
+        v-if="columns[11].visible">
         <template #default="{ row }">
           {{ numFilter(row.remainingDue || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction"
-        width="120px" v-if="columns[13].visible">
+        width="120px" v-if="columns[12].visible">
         <template #default="{ row }">
           {{ numFilter(row.amountAfterDeduction || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
-        v-if="columns[14].visible" />
+        v-if="columns[13].visible" />
       <el-table-column label="减免方案" align="center" key="reliefScheme" prop="reliefScheme" width="120px"
-        v-if="columns[15].visible" />
+        v-if="columns[14].visible" />
       <el-table-column label="减免时效" align="center" key="derateAging" prop="derateAging" width="120px"
-        v-if="columns[16].visible" />
+        v-if="columns[15].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[16].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-        v-if="columns[18].visible" />
-      <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[19].visible">
+        v-if="columns[17].visible" />
+      <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[18].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -341,25 +339,24 @@ const { queryParams } = toRefs(data);
 //列显示/隐藏
 const columns = ref([
   { "key": 0, "label": "案件ID", "visible": true },
-  { "key": 1, "label": "批次号", "visible": true },
-  { "key": 2, "label": "资产包名称", "visible": true },
-  { "key": 3, "label": "借款人", "visible": true },
-  { "key": 4, "label": "证件号码【户籍地】", "visible": true },
-  { "key": 5, "label": "机构名称", "visible": true },
-  { "key": 6, "label": "委案批次号", "visible": true },
-  { "key": 7, "label": "申请人", "visible": true },
-  { "key": 8, "label": "申请时间", "visible": true },
-  { "key": 9, "label": "委案日期", "visible": true },
-  { "key": 10, "label": "退案日期", "visible": true },
-  { "key": 11, "label": "减免申请原因", "visible": true },
-  { "key": 12, "label": "债权总金额", "visible": true },
-  { "key": 13, "label": "减免后应还金额", "visible": true },
-  { "key": 14, "label": "减免后还款日", "visible": true },
-  { "key": 15, "label": "减免方案", "visible": true },
-  { "key": 16, "label": "减免时效", "visible": true },
-  { "key": 17, "label": "处理状态", "visible": true },
-  { "key": 18, "label": "处理时间", "visible": true },
-  { "key": 19, "label": "审核状态", "visible": true }
+  { "key": 1, "label": "资产包名称", "visible": true },
+  { "key": 2, "label": "借款人", "visible": true },
+  { "key": 3, "label": "证件号码【户籍地】", "visible": true },
+  { "key": 4, "label": "机构名称", "visible": true },
+  { "key": 5, "label": "委案批次号", "visible": true },
+  { "key": 6, "label": "申请人", "visible": true },
+  { "key": 7, "label": "申请时间", "visible": true },
+  { "key": 8, "label": "委案日期", "visible": true },
+  { "key": 9, "label": "退案日期", "visible": true },
+  { "key": 10, "label": "减免申请原因", "visible": true },
+  { "key": 11, "label": "债权总金额", "visible": true },
+  { "key": 12, "label": "减免后应还金额", "visible": true },
+  { "key": 13, "label": "减免后还款日", "visible": true },
+  { "key": 14, "label": "减免方案", "visible": true },
+  { "key": 15, "label": "减免时效", "visible": true },
+  { "key": 16, "label": "处理状态", "visible": true },
+  { "key": 17, "label": "处理时间", "visible": true },
+  { "key": 18, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表
