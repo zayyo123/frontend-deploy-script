@@ -63,7 +63,7 @@ function opendialog(data) {
     questionOptions.value = res[1].data
     complaintOptions.value = res[2].data
     open.value = true;
-    form.value.caseId = data.caseId;
+    form.value = data;
   })
 }
 

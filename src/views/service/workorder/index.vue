@@ -77,7 +77,7 @@
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[5].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[6].visible" />
-      <el-table-column label="员工工号" align="center" key="employeeNo" prop="employeeNo" v-if="columns[7].visible" />
+      <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" v-if="columns[7].visible" />
       <el-table-column label="处置人员" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
       <el-table-column label="发起时间" align="center" key="createTime" prop="createTime" v-if="columns[9].visible" />
       <el-table-column label="最后处理时间" align="center" key="processingTime" prop="processingTime"

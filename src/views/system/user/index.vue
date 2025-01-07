@@ -59,7 +59,7 @@
 
         <el-table v-loading="loading" :data="userList" ref="multipleTableRef" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="30" align="right" />
-          <el-table-column label="员工工号" align="center" key="employeeNo" prop="employeeNo" v-if="columns[0].visible" />
+          <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" v-if="columns[0].visible" />
           <el-table-column label="用户编号" align="center" key="userId" prop="userId" v-if="columns[1].visible" />
           <el-table-column label="登录账号" align="center" key="userName" prop="userName" v-if="columns[2].visible" />
           <el-table-column label="员工姓名" align="center" key="nickName" prop="nickName" v-if="columns[3].visible"
@@ -130,8 +130,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="员工工号" prop="employeeNo">
-              <el-input style="width:240px" v-model="form.employeeNo" placeholder="请输入员工工号" maxlength="8" />
+            <el-form-item label="员工工号" prop="employeeId">
+              <el-input style="width:240px" v-model="form.employeeId" placeholder="请输入员工工号" maxlength="8" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -426,7 +426,7 @@ const data = reactive({
         trigger: "blur",
       },
     ],
-    employeeNo: [
+    employeeId: [
       { required: true, message: '请输入员工工号', trigger: 'blur' },
       { pattern: /^[0-9A-z]+$/, message: "请输入字母、数字", trigger: "blur", },
     ]

@@ -134,7 +134,7 @@
         v-if="columns[9].visible" width="160px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[10].visible" :width="150" show-overflow-tooltip />
-      <el-table-column label="员工工号" align="center" key="employeeNo" prop="employeeNo" width="120"
+      <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" width="120"
         v-if="columns[11].visible" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" width="120"
         v-if="columns[12].visible" />
@@ -507,10 +507,15 @@ function settlementStatusFor(row) {
 
 //发起工单
 function handleLaunchWork(row) {
-  if (!row) {
-    return false
+  let data = { queryParams: JSON.parse(JSON.stringify(queryParams.value)) }
+  if (!queryParams.value.allQuery) {
+    data = { workIds: selectedArr.value.map(v => v.caseId), allQuery: false }
   }
-  const data = { ...row }
+  if (row) {
+    data = { workIds: [row.caseId], allQuery: false }
+  }
+  data.pageNum
+  data.pageSize
   proxy.$refs["workorderRef"].opendialog(data);
 }
 

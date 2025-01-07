@@ -1,8 +1,8 @@
 <template>
     <el-dialog title="通过" append-to-body width="500px" v-model="open" :before-close="cancel">
         <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
-            <el-form-item label="减免时效" prop="derateAging">
-                <el-date-picker v-model="queryParams.derateAging" style="width: 240px" value-format="YYYY-MM-DD"
+            <el-form-item label="减免时效" prop="reliefValidity">
+                <el-date-picker v-model="queryParams.reliefValidity" style="width: 240px" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
         </el-form>
@@ -26,7 +26,7 @@ const loading = ref(false)
 const data = reactive({
     form: {},
     rules: {
-        derateAging: [{ required: true, message: '请选择减免时效！', trigger: 'blur' }]
+        reliefValidity: [{ required: true, message: '请选择减免时效！', trigger: 'blur' }]
     }
 })
 const { form, rules } = toRefs(data)

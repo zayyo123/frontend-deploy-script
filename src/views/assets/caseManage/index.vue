@@ -272,7 +272,7 @@
       </el-table-column>
       <el-table-column label="机构名称" min-width="120" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[11].visible" show-overflow-tooltip />
-      <el-table-column label="员工工号" min-width="120" align="center" key="employeeNo" prop="employeeNo"
+      <el-table-column label="员工工号" min-width="120" align="center" key="employeeId" prop="employeeId"
         v-if="columns[12].visible" show-overflow-tooltip width="120" />
       <el-table-column label="姓名" min-width="120" align="center" key="clientName" prop="clientName"
         v-if="columns[13].visible" />
@@ -439,7 +439,7 @@ import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
 import handleDialog from "./dialogIndex/handleDialog.vue";
 import labelCaseVue from "./dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
-import workorder from "./dialogIndex/workorder.vue";
+import workorder from "@/views/service/openCaseWork/dialogIndex/workorder.vue";
 import history from "./dialogIndex/history.vue";
 import exportDialog from "./dialogIndex/exportDialog.vue";
 import tplDivision from "./dialogIndex/tplDivision.vue";
@@ -1025,7 +1025,8 @@ function handlesCommand(command) {
 
 //发起工单
 function launchWork(row) {
-  proxy.$refs["workorderRef"].opendialog(row.caseId);
+  const data = { workIds: [row.caseId], allQuery: false }
+  proxy.$refs["workorderRef"].opendialog(data);
 }
 
 //案件分配历史

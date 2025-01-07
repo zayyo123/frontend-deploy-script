@@ -147,9 +147,9 @@
         v-if="columns[8].visible" />
       <el-table-column label="退案日期" align="center" key="returnCaseDate" width="100" prop="returnCaseDate"
         v-if="columns[9].visible" />
-      <el-table-column label="减免申请原因" align="center" key="reason" prop="reason" :width="300"
+      <el-table-column label="申请原因" align="center" key="resaon" prop="resaon" show-overflow-tooltip :width="140"
         v-if="columns[10].visible" />
-      <el-table-column label="债权总金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
+      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
         v-if="columns[11].visible">
         <template #default="{ row }">
           {{ numFilter(row.remainingDue || 0) }}
@@ -163,15 +163,11 @@
       </el-table-column>
       <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
         v-if="columns[13].visible" />
-      <el-table-column label="减免方案" align="center" key="reliefScheme" prop="reliefScheme" width="120px"
-        v-if="columns[14].visible" />
-      <el-table-column label="减免时效" align="center" key="derateAging" prop="derateAging" width="120px"
-        v-if="columns[15].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[16].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[14].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-        v-if="columns[17].visible" />
-      <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[18].visible">
+        v-if="columns[15].visible" />
+      <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[16].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -202,11 +198,11 @@
               @click="handle(1, row)">
               通过
             </el-button>
-            <el-button type="primary" :disabled="loading || row.authority == 0"
+            <!-- <el-button type="primary" :disabled="loading || row.authority == 0"
               v-if="[0].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductPass'])" link
               @click="handleCancellation(row)">
               作废
-            </el-button>
+            </el-button> -->
             <el-button type="primary" :disabled="loading || row.authority == 0" v-if="
               [null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductNotpass'])" link
               @click="handle(0, row)">
@@ -307,7 +303,7 @@ const tabList = ref([
   { label: '已同意', value: '0' },
   { label: '未同意', value: '1' },
   { label: '已退案关闭', value: '4' },
-  { label: '已作废', value: '5' },
+  // { label: '已作废', value: '5' },
   { label: '全部', value: '全部' },
 ])
 const caseList = ref([]);
@@ -348,15 +344,13 @@ const columns = ref([
   { "key": 7, "label": "申请时间", "visible": true },
   { "key": 8, "label": "委案日期", "visible": true },
   { "key": 9, "label": "退案日期", "visible": true },
-  { "key": 10, "label": "减免申请原因", "visible": true },
-  { "key": 11, "label": "债权总金额", "visible": true },
+  { "key": 10, "label": "申请原因", "visible": true },
+  { "key": 11, "label": "剩余应还债权金额", "visible": true },
   { "key": 12, "label": "减免后应还金额", "visible": true },
   { "key": 13, "label": "减免后还款日", "visible": true },
-  { "key": 14, "label": "减免方案", "visible": true },
-  { "key": 15, "label": "减免时效", "visible": true },
-  { "key": 16, "label": "处理状态", "visible": true },
-  { "key": 17, "label": "处理时间", "visible": true },
-  { "key": 18, "label": "审核状态", "visible": true }
+  { "key": 14, "label": "处理状态", "visible": true },
+  { "key": 15, "label": "处理时间", "visible": true },
+  { "key": 16, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表
