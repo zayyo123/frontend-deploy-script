@@ -96,7 +96,6 @@ const infoBaseList = ref([
   { code: "clientIdType", info: "证件类型" },
   { code: "registeredAddress", info: "户籍地址" },
   { code: "clientBirthday", info: "出生日期" },
-  { code: "uid", info: "UID" },
   { code: "clientSex", info: "性别" },
   { code: "maritalStatus", info: "婚姻状况" },
   { code: "education", info: "学历" },

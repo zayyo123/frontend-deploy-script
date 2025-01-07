@@ -34,10 +34,6 @@
               oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
               style="width: 240px" @keyup.enter="handleQuery" />
           </el-form-item>
-          <el-form-item label="UID" prop="uid">
-            <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-              @keyup.enter="handleQuery" />
-          </el-form-item>
           <el-form-item label="姓名" prop="clientName">
             <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
               @keyup.enter="handleQuery" />
@@ -50,19 +46,12 @@
             <el-input v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable style="width: 240px"
               @keyup.enter="handleQuery" />
           </el-form-item>
-
-          <el-form-item label="委案金额" style="width: 358px">
-            <el-row>
-              <el-col :span="11">
-                <el-input v-model="queryParams.clientMoney1" clearable />
-              </el-col>
-              <el-col :span="2" class="text-center">
-                <span>-</span>
-              </el-col>
-              <el-col :span="11">
-                <el-input v-model="queryParams.clientMoney2" clearable />
-              </el-col>
-            </el-row>
+          <el-form-item label="委案金额">
+            <div class="range-area" style="width: 240px">
+              <el-input v-model="queryParams.clientMoney1" clearable />
+              <span>-</span>
+              <el-input v-model="queryParams.clientMoney2" clearable />
+            </div>
           </el-form-item>
           <el-form-item label="户籍地" prop="clientCensusRegister">
             <el-cascader :options="areas" filterable ref="clientCensusRegisterRef" v-model="clientCensusRegisterList"
@@ -72,8 +61,8 @@
           <el-form-item label="状态" prop="allocateCaseState">
             <el-select v-model="queryParams.allocateCaseState" placeholder="请输入或选择状态" clearable filterable
               :reserve-keyword="false" style="width: 240px">
-              <el-option label="未分配" value="未分配"></el-option>
-              <el-option label="已分配" value="已分配"></el-option>
+              <el-option label="未分配" value="未分配" />
+              <el-option label="已分配" value="已分配" />
             </el-select>
           </el-form-item>
           <el-form-item label="借据号" prop="contractNo">
@@ -167,22 +156,17 @@
               </el-icon>
             </template>
           </el-table-column>
-          <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" />
-          <el-table-column label="结清状态" align="center" key="settleState" prop="settleState" v-if="columns[2].visible" />
+          <el-table-column label="结清状态" align="center" key="settleState" prop="settleState" v-if="columns[1].visible" />
           <el-table-column label="分配案件池状态" align="center" width="120px" key="allocateCaseState" prop="allocateCaseState"
-            v-if="columns[3].visible" />
-          <el-table-column label="批次号" align="center" key="batchNo" prop="batchNo" width="170px"
-            v-if="columns[4].visible" />
+            v-if="columns[2].visible" />
           <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="170px"
-            v-if="columns[5].visible" />
-          <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[6].visible" />
-          <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
-            v-if="columns[7].visible" />
-          <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[8].visible" />
+            v-if="columns[3].visible" />
+          <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[4].visible" />
+          <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[5].visible" />
           <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType"
-            v-if="columns[9].visible" />
+            v-if="columns[6].visible" />
           <el-table-column label="证件号码【户籍地】" align="center" key="clientIdNum" prop="clientIdNum"
-            v-if="columns[10].visible" width="168">
+            v-if="columns[7].visible" width="168">
             <template #default="{ row }">
               <div>
                 {{ row.clientIdNum }}
@@ -193,30 +177,29 @@
             </template>
           </el-table-column>
           <el-table-column label="手机号码" align="center" key="clientPhone" prop="clientPhone" width="120px"
-            v-if="columns[11].visible" />
+            v-if="columns[8].visible" />
           <el-table-column label="债权总金额" align="center" key="entrustMoney" prop="entrustMoney" width="130px"
-            sortable="entrustMoney" v-if="columns[12].visible">
+            sortable="entrustMoney" v-if="columns[9].visible">
             <template #default="{ row }">
               {{ numFilter(row.entrustMoney || 0) }}
             </template>
           </el-table-column>
-
           <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="160px"
-            sortable="remainingDue" v-if="columns[13].visible">
+            sortable="remainingDue" v-if="columns[10].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.remainingDue || 0) }}
             </template>
           </el-table-column>
           <el-table-column label="剩余债权本金" align="center" key="syYhPrincipal" prop="syYhPrincipal" width="130px"
-            sortable="syYhPrincipal" v-if="columns[14].visible">
+            sortable="syYhPrincipal" v-if="columns[11].visible">
             <template #default="{ row }">
               {{ proxy.numFilter(row.syYhPrincipal || 0) }}
             </template>
           </el-table-column>
           <el-table-column label="逾期日期（末次）" align="center" key="overdueStart" prop="overdueStart" width="160px"
-            sortable="overdueStart" v-if="columns[15].visible" />
+            sortable="overdueStart" v-if="columns[12].visible" />
           <el-table-column label="实际逾期天数" align="center" key="overdueDays" prop="overdueDays" sortable="overdueDays"
-            width="160px" v-if="columns[16].visible" />
+            width="160px" v-if="columns[13].visible" />
         </el-table>
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
           v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -245,23 +228,6 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 50,
-    caseId: undefined,
-    clientName: undefined,
-    clientPhone: undefined,
-    clientIdNum: undefined,
-    batchNo: undefined,
-    entrustingPartyId: undefined,
-    productId: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
-    clientCensusRegister: undefined,
-    allocateCaseState: undefined,
-    allQuery: false,
-    sortOrder: undefined,
-    orderBy: undefined,
-    contractNo: undefined,
-    packageNameList: undefined,
-    uid: undefined
   },
 });
 const { queryParams } = toRefs(data);
@@ -275,23 +241,20 @@ const loading = ref(false);
 const total = ref(0);
 const caseList = ref([]);
 const columns = ref([
-  { key: 0, label: `案件ID`, visible: true },
-  { key: 1, label: `UID`, visible: true },
-  { key: 2, label: `结清状态`, visible: true },
-  { key: 3, label: `分配案件池状态`, visible: true },
-  { key: 4, label: `批次号`, visible: true },
-  { key: 5, label: `资产包名称`, visible: true },
-  { key: 6, label: `产品类型`, visible: true },
-  { key: 7, label: `转让方`, visible: true },
-  { key: 8, label: `姓名`, visible: true },
-  { key: 9, label: `证件号码【户籍地】`, visible: true },
-  { key: 10, label: `证件类型`, visible: true },
-  { key: 11, label: `手机号码`, visible: true },
-  { key: 12, label: `债权总金额`, visible: true },
-  { key: 13, label: `剩余应还债权金额`, visible: true },
-  { key: 14, label: `剩余债权本金`, visible: true },
-  { key: 15, label: `逾期日期（末次）`, visible: true },
-  { key: 16, label: `实际逾期天数`, visible: true },
+  { "key": 0, "label": "案件ID", "visible": true },
+  { "key": 1, "label": "结清状态", "visible": true },
+  { "key": 2, "label": "分配案件池状态", "visible": true },
+  { "key": 3, "label": "资产包名称", "visible": true },
+  { "key": 4, "label": "产品类型", "visible": true },
+  { "key": 5, "label": "姓名", "visible": true },
+  { "key": 6, "label": "证件类型", "visible": true },
+  { "key": 7, "label": "证件号码【户籍地】", "visible": true },
+  { "key": 8, "label": "手机号码", "visible": true },
+  { "key": 9, "label": "债权总金额", "visible": true },
+  { "key": 10, "label": "剩余应还债权金额", "visible": true },
+  { "key": 11, "label": "剩余债权本金", "visible": true },
+  { "key": 12, "label": "逾期日期（末次）", "visible": true },
+  { "key": 13, "label": "实际逾期天数", "visible": true }
 ]);
 
 const checkedType = ref([]);
@@ -319,16 +282,11 @@ function getList() {
   queryParams.value.settleState =
     activeTab.value == "全部" ? undefined : activeTab.value;
   loading.value = true;
-  getlibrarylist(queryParams.value)
-    .then((res) => {
-      loading.value = false;
-      caseList.value = res.rows;
-      total.value = res.total;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  getlibrarylist(queryParams.value).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+    getStaticForQuery();
+  }).finally(() => loading.value = false);
 }
 getList();
 
@@ -587,21 +545,10 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    caseId: undefined,
     entrustingPartyId,
     productId,
     batchNo,
     ownerId,
-    clientName: undefined,
-    clientPhone: undefined,
-    clientIdNum: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
-    clientCensusRegister: undefined,
-    lastTimeSubmitted: undefined,
-    contractNo: undefined,
-    allocateCaseState: undefined,
-    uid: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   caseIds.value = [];
@@ -614,7 +561,6 @@ function resetQuery() {
 
 //分配到案件池
 function toCaseManage() {
-  //assignToCaseManage
   let req = {
     caseIds: undefined,
     queryParams: undefined,

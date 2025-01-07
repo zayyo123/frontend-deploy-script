@@ -400,15 +400,7 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
     entrustingCaseDate: [],
-    entrustingBatchNum: undefined,
-    cname: undefined,
-    totalAmount1: undefined,
-    totalAmount2: undefined,
-    caseQuantity1: undefined,
-    caseQuantity2: undefined,
-    packageNameList: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];

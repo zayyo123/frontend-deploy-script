@@ -7,10 +7,6 @@
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
           style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="UID" prop="uid">
-        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
-      </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -59,9 +55,8 @@
         <el-select v-model="queryParams.labelAsset" placeholder="请输入或选择标签" clearable filterable :reserve-keyword="false"
           @visible-change="LabelList" style="width: 240px">
           <el-option v-for="item in tags" :key="item.code" :label="item.info" :value="item.code">
-            <caseLabel :code="item.code" style="display: inline-flex" />{{
-              item.info
-            }}
+            <caseLabel :code="item.code" style="display: inline-flex" />
+            {{ item.info }}
           </el-option>
         </el-select>
       </el-form-item>
@@ -77,43 +72,41 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="实际逾期天数" style="width: 360px">
-        <el-row>
-          <el-col :span="11">
-            <el-input v-model="queryParams.clientOverdueDays1" clearable />
-          </el-col>
-          <el-col :span="2" class="text-center">
-            <span>-</span>
-          </el-col>
-          <el-col :span="11">
-            <el-input v-model="queryParams.clientOverdueDays2" clearable />
-          </el-col>
-        </el-row>
+      <el-form-item label="实际逾期天数">
+        <div class="range-area" style="width: 240px">
+          <el-input v-model="queryParams.clientOverdueDays1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.clientOverdueDays2" clearable />
+        </div>
       </el-form-item>
-      <el-form-item label="委案日期" style="width: 360px">
-        <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      <el-form-item label="委案日期">
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
-      <el-form-item label="结清日期" style="width: 360px">
-        <el-date-picker v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      <el-form-item label="结清日期">
+        <el-date-picker v-model="queryParams.clearDate" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
-      <el-form-item label="借据号" style="width: 360px">
-        <el-input v-model="queryParams.contractNo" clearable placeholder="请输入借据号" />
+      <el-form-item label="借据号">
+        <el-input v-model="queryParams.contractNo" clearable style="width: 240px" placeholder="请输入借据号" />
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button v-loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button v-loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-    <el-row class="h32">
+    <div>
+      <el-button v-loading="loading" type="primary" @click="handleLaunchWork()">批量发起工单</el-button>
+    </div>
+    <div class="operation-revealing-area">
+      <SelectedAll v-model:allQuery="queryParams.allQuery" v-model:selectedArr="selectedArr" :dataList="dataList" />
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :types="[1, 2, 3]" />
-    </el-row>
-    <el-table v-loading="loading" ref="multipleTableRef" class="mt20" :data="caseList" @sort-change="sortChange"
+    </div>
+    <el-table v-loading="loading" ref="multipleTableRef" class="mt10" :data="dataList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[0].visible"
-        :width="getWidth('caseId', caseList)">
+        :width="getWidth('caseId', dataList)">
         <template #default="{ row }">
           <div class="df-center">
             <span class="primary-btn" @click="toDetails(row)">{{ row.caseId }}</span>
@@ -121,44 +114,42 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[1].visible" width="100px" />
-      <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
-        v-if="columns[2].visible" />
+      <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="160"
+        v-if="columns[1].visible" />
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
-        v-if="columns[3].visible" />
+        v-if="columns[2].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
-        :formatter="settlementStatusFor" v-if="columns[4].visible" />
-      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr"
-        v-if="columns[5].visible" />
-      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="130px"
-        v-if="columns[6].visible" />
-      <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[7].visible"
-        show-overflow-tooltip />
+        :formatter="settlementStatusFor" v-if="columns[3].visible" />
+      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr" width="160"
+        v-if="columns[4].visible" />
+      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140"
+        v-if="columns[5].visible" show-overflow-tooltip="" />
+      <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[6].visible"
+        width="140" show-overflow-tooltip />
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
-        v-if="columns[8].visible" />
+        v-if="columns[7].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
-        v-if="columns[9].visible" />
+        v-if="columns[8].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        v-if="columns[10].visible" width="160px" />
+        v-if="columns[9].visible" width="160px" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" :width="150" show-overflow-tooltip />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible" />
+        v-if="columns[10].visible" :width="150" show-overflow-tooltip />
+      <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" width="120"
+        v-if="columns[11].visible" />
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" width="120"
+        v-if="columns[12].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[14].visible" width="180">
         <template #default="{ row }">
-          <div>
-            {{ row.clientIdcard }}
-          </div>
-          <div class="text-ellipsis">
-            {{ `【${row.clientCensusRegister || "--"}】` }}
-          </div>
+          <div> {{ row.clientIdcard }} </div>
+          <div class="text-ellipsis"> {{ `【${row.clientCensusRegister || "--"}】` }} </div>
         </template>
       </el-table-column>
       <el-table-column label="手机号码" align="center" key="clientPhone" prop="clientPhone" width="120"
         v-if="columns[15].visible" />
       <el-table-column label="债权总金额" align="center" key="clientMoney" prop="clientMoney" sortable="clientMoney"
-        width="180px" v-if="columns[16].visible">
+        width="140" v-if="columns[16].visible">
         <template #header>
           <span>债权总金额</span>
           <el-tooltip effect="light" placement="bottom-start">
@@ -166,11 +157,7 @@
               <svg-icon class="hint-item" icon-class="question" />
             </div>
             <template #content>
-              <div class="info-tip">
-                <p>
-                  注：最初导入系统的债权总额，包含本金、利息及其他应付款项的总和
-                </p>
-              </div>
+              <div class="info-tip"> 注：最初导入系统的债权总额，包含本金、利息及其他应付款项的总和 </div>
             </template>
           </el-tooltip>
         </template>
@@ -187,11 +174,7 @@
               <svg-icon class="hint-item" icon-class="question" />
             </div>
             <template #content>
-              <div class="info-tip">
-                <p>
-                  注：最初导入系统的案件本金
-                </p>
-              </div>
+              <div class="info-tip"> 注：最初导入系统的案件本金 </div>
             </template>
           </el-tooltip>
         </template>
@@ -210,11 +193,7 @@
               <svg-icon class="hint-item" icon-class="question" />
             </div>
             <template #content>
-              <div class="info-tip">
-                <p>
-                  注：尚未收回的贷款本金和利息以及其他应付款项的总和
-                </p>
-              </div>
+              <div class="info-tip"> 注：尚未收回的贷款本金和利息以及其他应付款项的总和</div>
             </template>
           </el-tooltip>
         </template>
@@ -231,11 +210,7 @@
               <svg-icon class="hint-item" icon-class="question" />
             </div>
             <template #content>
-              <div class="info-tip">
-                <p>
-                  注：尚未收回的贷款本金余额
-                </p>
-              </div>
+              <div class="info-tip"> 注：尚未收回的贷款本金余额 </div>
             </template>
           </el-tooltip>
         </template>
@@ -257,7 +232,7 @@
       <el-table-column label="操作" width="100" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link v-if="checkPermi(['openCase:manage:startworkorder'])"
-            @click="launchWork(row)">发起工单</el-button>
+            @click="handleLaunchWork(row)">发起工单</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -265,49 +240,20 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 案件操作 -->
-    <handleDialog :checkedType="checkedType[0]" :caseIds="caseIds" :selected="selectedArr"
-      :query="propData(queryParams)" ref="handleDialogRef" @querylist="getList" />
-
-    <!-- 标签案件 -->
-    <labelCaseVue ref="labelCaseRef" @getList="getList" />
-
     <!-- 发起工单 -->
     <workorder ref="workorderRef" @getList="getList" />
-
-    <!-- 案件分配历史 -->
-    <history ref="historyRef" />
-
-    <!-- 导出案件 -->
-    <exportDialog :query="propData(queryParams)" :caseIds="caseIds" :checkedType="checkedType[0]"
-      ref="exportdialogRef" />
-
-    <!-- 模板分案 -->
-    <tplDivision ref="tpldivisionRef" @querylist="getList" />
   </div>
 </template>
 
 <script setup name="CaseManage">
-import handleDialog from "./dialogIndex/handleDialog.vue";
-import labelCaseVue from "./dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "./dialogIndex/workorder.vue";
-import history from "./dialogIndex/history.vue";
-import exportDialog from "./dialogIndex/exportDialog.vue";
-import tplDivision from "./dialogIndex/tplDivision.vue";
-
 import {
   caseManageList,
-  getSettleState,
-  getCaseState,
   getAllocatedState,
-  getFollowUpState,
-  getUrgeState,
   getBatchNums,
   getOwners,
-  getCensusRegisters,
   getLabels,
-  getCaseCount,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -318,44 +264,15 @@ const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 50,
-    name: undefined,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    ycContractNo: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
-    outsourcingTeamId: undefined,
-    nofdays1: undefined,
-    contractNo: undefined,
-    nofdays2: undefined,
-    labelAsset: undefined,
-    area: undefined,
-    clientOverdueDays1: undefined,
-    clientOverdueDays2: undefined,
-    allQuery: false, // 是否搜索结果全选
-    orderBy: undefined, // 排序字段 （ 1:债权总金额、3：实际逾期天数、4：剩余应还债权金额、5：剩余债权本金）
-    sortOrder: undefined, // 排序（1-正序；2-倒序）
-    packageName: undefined
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 50,
+  clientOverdueStart: [],
+  entrustingCaseDate: [],
+  returnCaseDate: [],
+  allocatedTime: [],
+  clearDate: [],
+  allQuery: false, // 是否搜索结果全选
 });
 const rangfiles = [
   "clientOverdueStart",
@@ -365,40 +282,20 @@ const rangfiles = [
   "clearDate"
 ];
 
-const { queryParams } = toRefs(data);
-
 const allocation = ref([]);
 const batchs = ref([]);
 const entrusts = ref([]);
-const follows = ref([]);
 const teamOptions = ref([]);
-const backs = ref([]);
-const areas = ref([]);
 const tags = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
 
 const showSearch = ref(false);
 
-const caseList = ref([]);
+const dataList = ref([]);
 const multipleTableRef = ref();
-const checkedType = ref([]);
-const checkStatus = ref([
-  { label: "本页选中", is_settle: "1", indeterminate: false },
-  { label: "搜索结果全选", is_settle: "2", indeterminate: false },
-]);
 const caseIds = ref([]); //列表选中id集合
-const single = ref(true); //是否可操作
 const selectedArr = ref([]); //列表选中集合
-
-const timer = ref(null); //计时器
-
-const statistics = ref({
-  totalClientMoney: 0,
-  caseNum: 0,
-  totalRemainingClaims: 0,
-  residualDebtPrincipal: 0,
-});
 
 const settleState = ref("0");
 const activeTab = ref("全部");
@@ -406,17 +303,17 @@ const activeTab = ref("全部");
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "案件ID", visible: true },
-  { key: 1, label: "UID", visible: true },
-  { key: 2, label: "借据号", visible: true },
-  { key: 3, label: "分配状态", visible: true },
-  { key: 4, label: "结清状态", visible: true },
-  { key: 5, label: "是否分配到处置人员", visible: true },
-  { key: 6, label: "转让方", visible: true },
-  { key: 7, label: "产品类型", visible: true },
-  { key: 8, label: "批次号", visible: true },
-  { key: 9, label: "资产包名称", visible: true },
-  { key: 10, label: "委案批次号", visible: true },
-  { key: 11, label: "机构名称", visible: true },
+  { key: 1, label: "借据号", visible: true },
+  { key: 2, label: "分配状态", visible: true },
+  { key: 3, label: "结清状态", visible: true },
+  { key: 4, label: "是否分配到处置人员", visible: true },
+  { key: 5, label: "转让方", visible: true },
+  { key: 6, label: "产品类型", visible: true },
+  { key: 7, label: "批次号", visible: true },
+  { key: 8, label: "资产包名称", visible: true },
+  { key: 9, label: "委案批次号", visible: true },
+  { key: 10, label: "机构名称", visible: true },
+  { key: 11, label: "员工工号", visible: true },
   { key: 12, label: "姓名", visible: true },
   { key: 13, label: "证件类型", visible: true },
   { key: 14, label: "证件号码【户籍地】", visible: true },
@@ -455,16 +352,10 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  caseManageList(form)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  caseManageList(form).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
 provide("getList", Function, true);
 getList();
@@ -516,13 +407,10 @@ function OwnerList() {
 //获取机构名称
 function getTeamOptions(val) {
   if (!val) return;
-  getTeamTree()
-    .then((res) => {
-      teamOptions.value = res.data;
-    })
-    .finally(() => { });
+  getTeamTree().then((res) => {
+    teamOptions.value = res.data;
+  })
 }
-
 
 // 排序
 function sortChange({ prop, order }) {
@@ -530,14 +418,6 @@ function sortChange({ prop, order }) {
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
   getList();
-}
-
-
-//户籍地
-function CensusRegisters() {
-  getCensusRegisters().then((res) => {
-    areas.value = res.data;
-  });
 }
 
 //标签
@@ -565,32 +445,11 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    ycContractNo: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
     clientOverdueStart: [],
     entrustingCaseDate: [],
     returnCaseDate: [],
     allocatedTime: [],
     clearDate: [],
-    contractNo: undefined,
-    nofdays1: undefined,
-    nofdays2: undefined,
-    label: undefined,
-    area: undefined,
-    allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   caseIds.value = [];
   selectedArr.value = [];
@@ -598,138 +457,13 @@ function resetQuery() {
   getList();
 }
 
-function getStaticForQuery() {
-  if (timer.value != null) {
-    clearTimeout(timer.value);
-    timer.value = null;
-  }
-  timer.value = setTimeout(() => {
-    let form = JSON.parse(JSON.stringify(queryParams.value));
-    if (Array.isArray(form.batchNum)) {
-      form.batchNum = String(form.batchNum);
-    }
-    delete form.pageNum;
-    delete form.pageSize;
-    let req = {};
-    if (checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined) {
-      req = form;
-      req.caseIds = caseIds.value.toString();
-    }
-    console.log(checkedType.value[0]);
-    getCaseCount(
-      (checkedType.value[0] == "本页选中" || checkedType.value[0] == undefined)
-        ? req
-        : proxy.addFieldsRange(form, rangfiles)
-    )
-      .then((res) => {
-        statistics.value = res.data;
-      })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
-      });
-  }, 500);
-}
-
-watch(caseList, (newval, preval) => {
-  if (newval.length > 0) {
-    //处理禁用表格复选框时无法选中的情况
-    if (queryParams.value.allQuery) {
-      queryParams.value.allQuery = false;
-      nextTick(() => {
-        selectTable()
-          .then((res) => { })
-          .finally(() => {
-            queryParams.value.allQuery = true;
-          });
-      });
-    } else {
-      // multipleTableRef.value.toggleAllSelection();
-      nextTick(() => {
-        caseList.value?.forEach((item, index) => {
-          if (caseIds.value?.includes(item.caseId)) {
-            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-          }
-        });
-      })
-    }
-  }
-});
-
-watch([selectedArr, checkedType], (newval) => {
-  nextTick(() => {
-    let select = newval[0];
-    let type = newval[1][0];
-    let pageIds = select.map((item) => item.caseId).filter((item => item));
-    //添加选择的数据
-    let caseTableIds = caseList.value.map(item => item.caseId)
-    caseIds.value = caseIds.value.filter(item => !caseTableIds.includes(item));
-    caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
-    single.value = !(caseIds.value?.length > 0);
-    if (type === "本页选中" || caseIds.value?.length > 0) {
-      getStaticForQuery();
-    } else if (type === "搜索结果全选") {
-      getStaticForQuery();
-    } else {
-      statistics.value = {
-        statistics: 0,
-        caseNum: 0,
-        totalRemainingClaims: 0,
-        residualDebtPrincipal: 0,
-      };
-    }
-  });
-});
-
-//表格选中
-function selectTable() {
-  return new Promise((reslove, reject) => {
-    try {
-      caseList.value.map((item, index) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
-      reslove(true);
-    } catch (error) {
-      reject(error);
-    }
-  });
-}
-
-//全选类型
-function checkedTypeChange(val) {
-  checkedType.value.length > 1 && checkedType.value.shift(); //单选
-  if (checkedType.value.length === 0) {
-    //全不选
-    multipleTableRef.value.clearSelection();
-    checkStatus.value[0].indeterminate = false;
-  } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
-  }
-  if (checkedType.value[0] == "搜索结果全选") {
-    checkStatus.value[0].indeterminate = false;
-    queryParams.value.allQuery = true;
-  } else {
-    queryParams.value.allQuery = false;
-  }
-}
-
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
-  if (checkedType.value[0] != "搜索结果全选") {
-    if (selectedArr.value.length == caseList.value?.length) {
-      checkedType.value[0] = "本页选中";
-    } else {
-      checkedType.value = [];
-    }
-  }
 }
 
 //表格行能否选择
-function checkSelectable(row, index) {
+function checkSelectable() {
   return !queryParams.value.allQuery;
 }
 
@@ -766,99 +500,25 @@ function getTextWidth(str) {
   return width;
 }
 
-//快速分案
-function toFast() {
-  let obj = {};
-  if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
-    obj = caseIds.value;
-  } else {
-    obj = proxy.addFieldsRange(queryParams.value, rangfiles);
-    if (Array.isArray(obj.batchNum)) {
-      obj.batchNum = String(obj.batchNum);
-    }
-  }
-  let time = new Date().getTime();
-  let objStorage = {
-    checkedType: checkedType.value[0] ? checkedType.value[0] : undefined,
-    query: obj,
-    totalRemainingClaims: statistics.value.totalRemainingClaims,
-  };
-  localStorage.setItem(`${time}`, JSON.stringify(objStorage));
-  router.push({ path: `/assets/caseManage-outcase/fast/${time}` });
-}
-
-//规则分案
-function toRules() {
-  let obj = {};
-  if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
-    obj = caseIds.value;
-  } else {
-    obj = proxy.addFieldsRange(queryParams.value, rangfiles);
-    if (Array.isArray(obj.batchNum)) {
-      obj.batchNum = String(obj.batchNum);
-    }
-  }
-  let time = new Date().getTime();
-  let objStorage = {
-    checkedType: checkedType.value[0],
-    query: obj,
-  };
-  localStorage.setItem(`${time}`, JSON.stringify(objStorage));
-  router.push({ path: `/assets/caseManage-outcase/rules/${time}` });
-}
-
-//导出操作
-function handleExport(i) {
-  if (i !== "2") {
-    proxy.$refs["exportdialogRef"].opendialog(i);
-  } else {
-    //导出分案历史
-    let form = {};
-    if (caseIds.value.length === 0) {
-      proxy.$modal.msgWarning("请选择案件后再进行操作～");
-      return false;
-    } else if (
-      checkedType.value[0] === "本页选中" ||
-      checkedType.value.length === 0
-    ) {
-      form = {
-        caseIds: caseIds.value,
-      };
-    } else if (checkedType.value[0] === "搜索结果全选") {
-      form = proxy.addFieldsRange(queryParams.value, rangfiles);
-      if (Array.isArray(form.batchNum)) {
-        form.batchNum = String(form.batchNum);
-      }
-      form.pageNum = undefined;
-      form.pageSize = undefined;
-    }
-    proxy.download(
-      "caseManage/case/download/exportAllocationHistory",
-      form,
-      `tpl_分案历史.xlsx`
-    );
-  }
-}
-
-
 //结清状态
 function settlementStatusFor(row) {
   return ['未结清', '已结清'][row.settlementStatus]
 }
 
 //发起工单
-function launchWork(row) {
-  proxy.$refs["workorderRef"].opendialog(row.caseId);
+function handleLaunchWork(row) {
+  let data = { queryParams: JSON.parse(JSON.stringify(queryParams.value)) }
+  if (!queryParams.value.allQuery) {
+    data = { workIds: selectedArr.value.map(v => v.caseId), allQuery: false }
+  }
+  if (row) {
+    data = { workIds: [row.caseId], allQuery: false }
+  }
+  data.pageNum
+  data.pageSize
+  proxy.$refs["workorderRef"].opendialog(data);
 }
 
-//子组件查询参数处理
-function propData(query) {
-  let form = proxy.addFieldsRange(query, rangfiles);
-  if (Array.isArray(form.batchNum)) {
-    form.batchNum = String(form.batchNum);
-  }
-  return form;
-}
 </script>
 
 <style lang="scss" scoped>

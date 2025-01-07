@@ -6,10 +6,6 @@
         <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="UID" prop="uid">
-        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
-      </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -70,25 +66,22 @@
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column label="UID" align="center" key="uid" prop="uid" v-if="columns[2].visible" />
-      <el-table-column label="问题类型" align="center" key="questionType" prop="questionType" v-if="columns[3].visible" />
-      <el-table-column label="工单发起人" align="center" key="createBy" prop="createBy" v-if="columns[4].visible" />
-      <el-table-column label="来电号码" align="center" key="callNumber" prop="callNumber" v-if="columns[5].visible" />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[6].visible" />
+      <el-table-column label="问题类型" align="center" key="questionType" prop="questionType" v-if="columns[2].visible" />
+      <el-table-column label="工单发起人" align="center" key="createBy" prop="createBy" v-if="columns[3].visible" />
+      <el-table-column label="来电号码" align="center" key="callNumber" prop="callNumber" v-if="columns[4].visible" />
+      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[5].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[7].visible" />
+        v-if="columns[6].visible" />
+      <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" v-if="columns[7].visible" />
       <el-table-column label="处置人员" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
       <el-table-column label="发起时间" align="center" key="createTime" prop="createTime" v-if="columns[9].visible" />
       <el-table-column label="最后处理时间" align="center" key="processingTime" prop="processingTime"
         v-if="columns[10].visible" />
       <el-table-column label="状态" align="center" key="orderStatus" prop="orderStatus" v-if="columns[11].visible">
         <template #default="{ row }">
-          <el-button type="primary" v-if="checkPermi(['service:myWorkorder:status'])" link @click="toDetail(row.id)">{{
-            orderStatusChange(row.orderStatusCode)
-          }}</el-button>
-          <span v-else>{{
-            orderStatusChange(row.orderStatusCode)
-          }}</span>
+          <el-button type="primary" v-if="checkPermi(['service:myWorkorder:status'])" link @click="toDetail(row.id)">
+            {{ orderStatusChange(row.orderStatusCode) }}</el-button>
+          <span v-else>{{ orderStatusChange(row.orderStatusCode) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="240px">
@@ -144,12 +137,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    outsourcingTeamId: undefined,
     createTime: [],
-    questionType: undefined,
   },
   form: {},
   rules: {},
@@ -169,12 +157,12 @@ const activeTab = ref(null);
 const columns = ref([
   { key: 0, label: `ID`, visible: true },
   { key: 1, label: `案件ID`, visible: true },
-  { key: 2, label: `UID`, visible: true },
-  { key: 3, label: `问题类型`, visible: true },
-  { key: 4, label: `工单发起人`, visible: true },
-  { key: 5, label: `来电号码`, visible: true },
-  { key: 6, label: `姓名`, visible: true },
-  { key: 7, label: `机构名称`, visible: true },
+  { key: 2, label: `问题类型`, visible: true },
+  { key: 3, label: `工单发起人`, visible: true },
+  { key: 4, label: `来电号码`, visible: true },
+  { key: 5, label: `姓名`, visible: true },
+  { key: 6, label: `机构名称`, visible: true },
+  { key: 7, label: `员工工号`, visible: true },
   { key: 8, label: `处置人员`, visible: true },
   { key: 9, label: `发起时间`, visible: true },
   { key: 10, label: `处理时间`, visible: true },
@@ -269,12 +257,7 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    outsourcingTeamId: undefined,
     createTime: [],
-    questionType: undefined,
   };
   getList();
 }
