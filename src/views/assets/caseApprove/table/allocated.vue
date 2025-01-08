@@ -94,22 +94,14 @@
       <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
       <el-table-column label="分案模式" align="center" key="allocationWay" prop="allocationWay"
         :formatter="allocationWayFor" v-if="columns[1].visible" />
-      <el-table-column label="委案批次号" align="center" key="entrustingBatchNum" prop="entrustingBatchNum" width="180"
-        v-if="columns[2].visible">
-        <template #default="{ row }">
-          <el-button type="text" v-loading="loading" @click="toEntrustingBatchNum(row)">
-            {{ row.entrustingBatchNum }}
-          </el-button>
-        </template>
-      </el-table-column>
       <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="130"
-        sortable="caseQuantity" v-if="columns[3].visible">
+        sortable="caseQuantity" v-if="columns[2].visible">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
-        v-if="columns[4].visible">
+        v-if="columns[3].visible">
         <template #default="{ row }">
           <span>{{
             row.totalJointDebNum == null
@@ -119,32 +111,32 @@
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"
-        sortable="totalAmount" v-if="columns[5].visible">
+        sortable="totalAmount" v-if="columns[4].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalAmount || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
         row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'
-        " v-if="columns[6].visible" />
+        " v-if="columns[5].visible" />
       <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110" :formatter="(row) =>
         row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'
-        " v-if="columns[7].visible" />
-      <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[8].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[9].visible" />
-      <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
+        " v-if="columns[6].visible" />
+      <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[7].visible" />
+      <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[8].visible" />
+      <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[9].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
-        v-if="columns[11].visible" />
+        v-if="columns[10].visible" />
       <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
-        v-if="columns[12].visible" />
+        v-if="columns[11].visible" />
       <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="100"
-        v-if="columns[13].visible" />
+        v-if="columns[12].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
-        v-if="columns[14].visible" />
+        v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
+        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[16].visible">
+        v-if="columns[15].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -164,7 +156,7 @@
         </template>
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
-        v-if="columns[17].visible">
+        v-if="columns[16].visible">
         <template #default="{ row }">
           <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark" content="点击下载失败数据及原因"
             placement="top-start">
@@ -277,22 +269,21 @@ const subloading = ref(false);
 const columns = ref([
   { key: 0, label: `ID`, visible: true },
   { key: 1, label: `分案模式`, visible: true },
-  { key: 2, label: `委案批次号`, visible: true },
-  { key: 3, label: `分配案件量`, visible: true },
-  { key: 4, label: `共债案件户数`, visible: true },
-  { key: 5, label: `委托总金额`, visible: true },
-  { key: 6, label: `回款目标`, visible: true },
-  { key: 7, label: `回款目标金额`, visible: true },
-  { key: 8, label: `机构类别`, visible: true },
-  { key: 9, label: `机构名称`, visible: true },
-  { key: 10, label: `操作人`, visible: true },
-  { key: 11, label: `申请时间`, visible: true },
-  { key: 12, label: `退案时间`, visible: true },
-  { key: 13, label: `委案时间`, visible: true },
-  { key: 14, label: `处理时间`, visible: true },
-  { key: 15, label: `处理状态`, visible: true },
-  { key: 16, label: `审核状态`, visible: true },
-  { key: 17, label: `分案结果`, visible: true },
+  { key: 2, label: `分配案件量`, visible: true },
+  { key: 3, label: `共债案件户数`, visible: true },
+  { key: 4, label: `委托总金额`, visible: true },
+  { key: 5, label: `回款目标`, visible: true },
+  { key: 6, label: `回款目标金额`, visible: true },
+  { key: 7, label: `机构类别`, visible: true },
+  { key: 8, label: `机构名称`, visible: true },
+  { key: 9, label: `操作人`, visible: true },
+  { key: 10, label: `申请时间`, visible: true },
+  { key: 11, label: `退案时间`, visible: true },
+  { key: 12, label: `委案时间`, visible: true },
+  { key: 13, label: `处理时间`, visible: true },
+  { key: 14, label: `处理状态`, visible: true },
+  { key: 15, label: `审核状态`, visible: true },
+  { key: 16, label: `分案结果`, visible: true },
 ]);
 
 //获取列表数据
