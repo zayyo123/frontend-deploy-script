@@ -96,7 +96,8 @@
       <el-button v-loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div>
-      <el-button v-loading="loading" type="primary" @click="handleLaunchWork()">批量发起工单</el-button>
+      <el-button v-loading="loading" :disabled="!selectedArr.length" type="primary"
+        @click="handleLaunchWork()">批量发起工单</el-button>
     </div>
     <div class="operation-revealing-area">
       <SelectedAll v-model:allQuery="queryParams.allQuery" v-model:selectedArr="selectedArr" :dataList="dataList" />
@@ -267,11 +268,6 @@ const total = ref(0);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 50,
-  clientOverdueStart: [],
-  entrustingCaseDate: [],
-  returnCaseDate: [],
-  allocatedTime: [],
-  clearDate: [],
   allQuery: false, // 是否搜索结果全选
 });
 const rangfiles = [
@@ -445,11 +441,6 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
   };
   caseIds.value = [];
   selectedArr.value = [];
@@ -507,15 +498,27 @@ function settlementStatusFor(row) {
 
 //发起工单
 function handleLaunchWork(row) {
-  let data = { queryParams: JSON.parse(JSON.stringify(queryParams.value)) }
+  const reqForm = proxy.addFieldsRange(queryParams.value, rangfiles)
+  for (const key in reqForm) {
+    if (Object.prototype.hasOwnProperty.call(reqForm, key)) {
+      if (Array.isArray(reqForm[key]) && reqForm[key].length) {
+        reqForm[key] = String(reqForm[key]);
+      } else {
+        delete reqForm[key]
+      }
+    }
+  }
+  let data = { queryParams: reqForm }
+  delete data.queryParams.pageNum
+  delete data.queryParams.pageSize
   if (!queryParams.value.allQuery) {
-    data = { workIds: selectedArr.value.map(v => v.caseId), allQuery: false }
+    data = {
+      workIds: selectedArr.value.map(v => String(v.caseId)), queryParams: { allQuery: false }
+    }
   }
   if (row) {
-    data = { workIds: [row.caseId], allQuery: false }
+    data = { workIds: [String(row.caseId)], queryParams: { allQuery: false } }
   }
-  data.pageNum
-  data.pageSize
   proxy.$refs["workorderRef"].opendialog(data);
 }
 

@@ -72,7 +72,12 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      addworkorder(form.value).then(() => {
+      const reqForm = { workOrder: form.value }
+      if (form.value.queryParams) {
+        reqForm.queryParams = form.value.queryParams
+      }
+      delete form.value.queryParams
+      addworkorder(reqForm).then(() => {
         emit("getList");
         proxy.$modal.msgSuccess("工单已发起～");
         cancel();
