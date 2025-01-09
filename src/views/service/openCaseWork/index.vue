@@ -500,8 +500,8 @@ function settlementStatusFor(row) {
 function handleLaunchWork(row) {
   const reqForm = proxy.addFieldsRange(queryParams.value, rangfiles)
   for (const key in reqForm) {
-    if (Object.prototype.hasOwnProperty.call(reqForm, key)) {
-      if (Array.isArray(reqForm[key]) && reqForm[key].length) {
+    if (Object.prototype.hasOwnProperty.call(reqForm, key) && Array.isArray(reqForm[key])) {
+      if (reqForm[key].length) {
         reqForm[key] = String(reqForm[key]);
       } else {
         delete reqForm[key]
