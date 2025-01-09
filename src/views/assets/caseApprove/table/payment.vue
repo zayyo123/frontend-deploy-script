@@ -885,17 +885,7 @@ function checkalterCancel() {
 //重置核销表单
 function checkalterReset() {
   proxy.resetForm("checkalterformRef");
-  checkalter.value.form = {
-    repaymentType: undefined,
-    repaymentMode: undefined,
-    transferorName: undefined,
-    accountNumber: undefined,
-    alipayAccoun: undefined,
-    orderNo: undefined,
-    repaymentMoney: undefined,
-    repaymentDate: undefined,
-    ycAccountAgency: undefined,
-  };
+  checkalter.value.form = {};
 }
 
 //打开关联未归属
