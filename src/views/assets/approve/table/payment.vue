@@ -575,28 +575,6 @@ function getMustFields() {
   });
 }
 
-//修正
-function openCheckalter(row) {
-  checkalterReset(); //重置表单
-
-  //获取回款记录信息
-  getRepaymentInfo(row.id).then((res) => {
-    let { data } = res;
-    for (const key in checkalter.value.form) {
-      if (data[key]) {
-        checkalter.value.form[key] = data[key];
-      }
-    }
-    checkalter.value.form.id = data.id;
-    checkalter.value.open = true;
-    //获取还款渠道下拉
-    getRepaymentOptions().then((res) => {
-      repayOptions.value = res.data;
-      getMustFields();
-    });
-  });
-}
-
 //还款渠道选择
 function repaymentModeChoose() {
   if (repayOptions.value.length === 0) {

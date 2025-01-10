@@ -57,7 +57,7 @@ export function getRegisterPayment(id) {
     return request({
         url: '/caseManage/setup/repayment/getRegisterPayment',
         method: 'get',
-        params: {id: id}
+        params: { id: id }
     })
 }
 
@@ -66,7 +66,7 @@ export function getRepaymentInfo(id) {
     return request({
         url: '/caseManage/approve/repayment/getInfo',
         method: 'get',
-        params: {id: id}
+        params: { id: id }
     })
 }
 
@@ -76,7 +76,7 @@ export function relevanceNotBelong(data) {
         url: '/caseManage/approve/repayment/relevanceNotBelong',
         method: 'post',
         data: data,
-        timeout:3*60*1000
+        timeout: 3 * 60 * 1000
     })
 }
 
@@ -103,6 +103,6 @@ export function disassociate(id) {
     return request({
         url: '/caseManage/approve/disassociate',
         method: 'post',
-        data: {id: id}
+        data: { id: id }
     })
 }

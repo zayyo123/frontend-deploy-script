@@ -791,7 +791,6 @@ function getMustFields() {
 //修正
 function openCheckalter(row) {
   checkalterReset(); //重置表单
-
   //获取回款记录信息
   getRepaymentInfo(row.id).then((res) => {
     let { data } = res;
