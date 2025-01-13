@@ -47,7 +47,7 @@
           </div>
           <div>
             <el-form-item label="产品类型" prop="name">
-              <el-select v-model="prdform.name" filterable :reserve-keyword="false" placeholder="请输入产品方名称"  @focus="searchName()">
+              <el-select v-model="prdform.name" filterable  style="width: 240px" :reserve-keyword="false" placeholder="请输入产品方名称"  @focus="searchName()">
             <el-option
               v-for="item in options"
               :key="item.code"
