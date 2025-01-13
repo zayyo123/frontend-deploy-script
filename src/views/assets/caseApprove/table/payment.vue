@@ -146,24 +146,26 @@
         v-if="columns[8].visible" />
       <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" width="180px"
         v-if="columns[9].visible" />
-      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[10].visible" />
+      <el-table-column label="委案批次号" align="center" width="160" key="entrustingCaseBatchNum"
+        prop="entrustingCaseBatchNum" v-if="columns[10].visible" />
+      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[11].visible" />
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[11].visible" />
-      <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[12].visible" />
+        v-if="columns[12].visible" />
+      <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[13].visible" />
       <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
-        v-if="columns[13].visible" />
-      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[14].visible" />
-      <el-table-column label="还款阶段" align="center" key="repaymentStage" prop="repaymentStage"
+      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
+      <el-table-column label="还款阶段" align="center" key="repaymentStage" prop="repaymentStage"
+        v-if="columns[16].visible" />
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-          :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[16].visible" />
-        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[17].visible" />
+          :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible" />
+        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[18].visible" />
         <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-          v-if="columns[18].visible" />
+          v-if="columns[19].visible" />
         <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-          v-if="columns[19].visible">
+          v-if="columns[20].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
@@ -450,16 +452,17 @@ const columns = ref([
   { "key": 7, "label": "转账人姓名", "visible": true },
   { "key": 8, "label": "转账人账号", "visible": true },
   { "key": 9, "label": "交易流水号", "visible": true },
-  { "key": 10, "label": "证件类型", "visible": true },
-  { "key": 11, "label": "机构名称", "visible": true },
-  { "key": 12, "label": "申请人", "visible": true },
-  { "key": 13, "label": "申请时间", "visible": true },
-  { "key": 14, "label": "还款类型", "visible": true },
-  { "key": 15, "label": "还款阶段", "visible": true },
-  { "key": 16, "label": "处理状态", "visible": true },
-  { "key": 17, "label": "处理人", "visible": true },
-  { "key": 18, "label": "处理时间", "visible": true },
-  { "key": 19, "label": "审核状态", "visible": true }
+  { "key": 10, "label": "委案批次号", "visible": true },
+  { "key": 11, "label": "证件类型", "visible": true },
+  { "key": 12, "label": "机构名称", "visible": true },
+  { "key": 13, "label": "申请人", "visible": true },
+  { "key": 14, "label": "申请时间", "visible": true },
+  { "key": 15, "label": "还款类型", "visible": true },
+  { "key": 16, "label": "还款阶段", "visible": true },
+  { "key": 17, "label": "处理状态", "visible": true },
+  { "key": 18, "label": "处理人", "visible": true },
+  { "key": 19, "label": "处理时间", "visible": true },
+  { "key": 20, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表
