@@ -1,7 +1,7 @@
 <template>
   <div class="login">
     <div class="login-icon">
-      <!-- <img src="../assets/images/login-icon.png" /> -->
+      <img src="../assets/images/login-icon.png" />
     </div>
     <div class="df-center">
       <div class="login-img">
