@@ -121,6 +121,7 @@ function getList() {
             principalRecoveryRate += v.principalRecoveryRate || 0
             if (v.date == '过渡期') {
                 v.isFundsDto = true
+                fundsDtoInfo.value = v
             }
         })
         const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
