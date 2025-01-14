@@ -679,12 +679,26 @@ export const constantRoutes = [
 
     ]
   },
+  {
+    path: '/risk',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'detectionSum/:id(\\d+)',
+        // path: 'detectionSum',
+        component: () => import('@/views/risk/numberDetection/routerPage/detectionSum.vue'),
+        name: 'DetectionSum',
+        meta: { title: '检测结果' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior (to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {
