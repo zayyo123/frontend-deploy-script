@@ -345,7 +345,12 @@ function handleClickTab() {
 /** 查询菜单下拉树结构 */
 async function getTreeselect() {
   menuOptions.value = [];
-  await selectTeamMenuTemplateCs().then((response) => {
+  const reqApi = {
+    0: selectTeamMenuTemplateCs,
+    1: selectTeamMenuTemplateTs,
+    2: selectTeamMenuTemplateTj,
+  }
+  await reqApi[route.meta.query]().then((response) => {
     const menu = { menuId: '0', menuCode: '0', menuName: "主类目", children: [] };
     menu.children = proxy.handleTree(response.data, "menuCode", 'parentCode');
     menuOptions.value.push(menu);
