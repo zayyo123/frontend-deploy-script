@@ -1,5 +1,9 @@
 <template>
   <div class="app-container">
+    <el-radio-group class="mb20" v-model="activeRadio" @change="resetQuery">
+      <el-radio-button label="通话录音" value="通话录音" />
+      <el-radio-button label="上传录音" value="上传录音" />
+    </el-radio-group>
     <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
       :inline="true" label-width="68px">
       <el-form-item label="主叫号码" prop="callFrom">
@@ -49,12 +53,14 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
-    <el-row class="mb8">
+    <div class="mb8">
       <el-button v-if="checkPermi(['seat:calllog:createtask']) && activeTab == 'y'" plain :disabled="single"
         type="primary" @click="addDownTask">创建下载录音任务</el-button>
       <el-button v-hasPermi="['seat:calllog:export']" plain :disabled="single" type="info"
         @click="downloadRecord">导出记录</el-button>
-    </el-row>
+      <el-button v-hasPermi="['seat:calllog:recordQc']" plain :disabled="single" type="warning"
+        @click="handleRecordQc()">录音质检</el-button>
+    </div>
 
     <el-row class="hint">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
@@ -92,26 +98,29 @@
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" align="right" width="30px" />
-      <el-table-column label="案件ID" key="id" prop="id" align="left" v-if="columns[0].visible">
+      <el-table-column label="案件ID" key="id" prop="id" align="left" v-if="columns[0].visible" :width="120">
         <template #default="{ row }">
           <router-link v-if="row.caseId" class="text-primary" :to="`/risk/calllog-details/caseDetails/${row.caseId}`">{{
             row.caseId }}</router-link>
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column label="呼叫时间" align="center" key="callTime" prop="callTime" v-if="columns[1].visible"
+      <el-table-column label="呼叫时间" align="center" key="callTime" prop="callTime" width="160" v-if="columns[1].visible"
         show-overflow-tooltip />
       <el-table-column label="通话时长（s）" align="center" key="agentDuration" prop="agentDuration" :width="120"
         v-if="columns[2].visible" />
-      <el-table-column label="主叫号码" align="center" key="callFrom" prop="callFrom" v-if="columns[3].visible" />
-      <el-table-column label="被叫号码" align="center" key="callTo" prop="callTo" v-if="columns[4].visible" />
-      <el-table-column label="借款人" align="center" key="borrower" prop="borrower" v-if="columns[5].visible" />
-      <el-table-column label="外显号码" align="center" key="number" prop="number" v-if="columns[6].visible" />
-      <el-table-column label="呼叫类型" align="center" key="callroter" prop="callroter" :formatter="callroterChange"
-        v-if="columns[7].visible" />
-      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" v-if="columns[8].visible" />
-      <el-table-column label="催收员" align="center" key="odvName" prop="odvName" v-if="columns[9].visible" />
-      <el-table-column label="操作" width="350">
+      <el-table-column label="主叫号码" align="center" key="callFrom" prop="callFrom" :width="120"
+        v-if="columns[3].visible" />
+      <el-table-column label="被叫号码" align="center" key="callTo" prop="callTo" :width="120" v-if="columns[4].visible" />
+      <el-table-column label="借款人" align="center" key="borrower" prop="borrower" :width="120"
+        v-if="columns[5].visible" />
+      <el-table-column label="外显号码" align="center" key="number" prop="number" :width="120" v-if="columns[6].visible" />
+      <el-table-column label="呼叫类型" align="center" key="callroter" prop="callroter" :width="120"
+        :formatter="callroterChange" v-if="columns[7].visible" />
+      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" :min-width="140" show-overflow-tooltip
+        v-if="columns[8].visible" />
+      <el-table-column label="催收员" align="center" key="odvName" prop="odvName" :width="120" v-if="columns[9].visible" />
+      <el-table-column label="操作" width="400" fixed="right">
         <template #default="scope">
           <div class="play-button" :key="`audioRef${queryParams.pageNum * queryParams.pageSize + scope.$index}`">
             <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
@@ -121,6 +130,8 @@
           <div class="download-button">
             <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
               @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
+            <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
+              @click="handleTextPlay(scope.row)">文本播放</el-button>
           </div>
         </template>
       </el-table-column>
@@ -140,6 +151,8 @@ import {
   createDownloadTask,
 } from "@/api/seat/calllog";
 import { checkPermi } from "@/utils/permission";
+const router = useRouter()
+const route = useRoute()
 const { proxy } = getCurrentInstance();
 const callroterOptions = ref([]); //呼叫类型下拉
 const selectLoading = ref(false);
@@ -154,20 +167,11 @@ const loading = ref(false);
 const total = ref(0);
 const dataList = ref([]);
 const multipleTableRef = ref();
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    callFrom: undefined,
-    callTo: undefined,
-    teamName: undefined,
-    odvName: undefined,
-    callroter: undefined,
-    callTime: [],
-    agentDuration1: undefined,
-    agentDuration2: undefined,
-    allQuery: false, //是否搜索结果全选
-  },
+const activeRadio = ref('通话录音')
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  allQuery: false, //是否搜索结果全选
 });
 
 getAnswerStatus().then((res) => {
@@ -177,7 +181,6 @@ getAnswerStatus().then((res) => {
   getList();
 });
 
-const { queryParams } = toRefs(data);
 const handledForm = ref({}); //处理后的搜索条件
 const rangFields = ["callTime"];
 const columns = ref([
@@ -202,20 +205,26 @@ const checkStatus = ref([
 //获取列表数据
 function getList() {
   loading.value = true;
+  queryParams.value.activeRadio = activeRadio.value
   handledForm.value = proxy.addFieldsRange(queryParams.value, rangFields);
   handledForm.value.answer = activeTab.value == "全部" ? undefined : activeTab.value;
   handledForm.value.callroter =
     handledForm.value.callroter == "全部" ? undefined : handledForm.value.callroter;
-  calllogs(handledForm.value)
-    .then((res) => {
-      console.log(1111, res.rows);
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  calllogs(handledForm.value).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
+
+// 录音质检
+function handleRecordQc() {
+  const title = '提交优先质检'
+  const content = `该操作将会对所选录音进行优先质检，确认进行操作吗?`
+  proxy.$modal.confirm(content, title).then(() => {
+
+  })
+}
+
 
 //获取呼叫类型下拉
 function getCallroterOptions(val) {
@@ -290,18 +299,18 @@ function addDownTask() {
 
 //导出记录
 function downloadRecord() {
-  let form = {};
-  if (queryParams.value.allQuery) {
-    form = handledForm.value;
-  } else {
-    form.ids = ids.value;
-    form.allQuery = false;
+  let form = handledForm.value;
+  if (!queryParams.value.allQuery) {
+    form = { ids: ids.value, allQuery: false }
   }
-  proxy.downloadforjson(
-    "caseManage/call/record/export",
-    { ...form },
-    `通话记录_${new Date().getTime()}.xlsx`
-  );
+  const apiPath = "caseManage/call/record/export"
+  proxy.downloadforjson(apiPath, { ...form }, `通话记录_${new Date().getTime()}.xlsx`);
+}
+
+function handleTextPlay(row) {
+  const query = { ...row, path: route.path }
+  const path = `/risk/calllog-details/textPlay`
+  router.push({ path, query })
 }
 
 //tab选择
@@ -458,13 +467,13 @@ function downVideo(url) {
 
 .play-button {
   display: inline-block;
-  width: 80%;
+  width: 70%;
   vertical-align: middle;
 }
 
 .download-button {
   display: inline-block;
-  width: 20%;
+  width: 30%;
   vertical-align: middle;
   margin-top: 5px;
 }

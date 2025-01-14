@@ -585,8 +585,13 @@ export const constantRoutes = [
         component: () => import('@/views/caseDetails/index'),
         name: 'riskCalllog',
         meta: { title: '案件详情', activeMenu: '/risk/calllog' }
-      }
-
+      },
+      {
+        path: 'textPlay',
+        component: () => import('@/views/risk/callLog/page/textPlay'),
+        name: 'TextPlay',
+        meta: { title: '文本播放', activeMenu: '/risk/textPlay' }
+      },
     ]
   },
   {
