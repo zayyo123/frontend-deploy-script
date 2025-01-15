@@ -31,9 +31,9 @@
         >
           <el-option
             v-for="item in statusList"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
+            :key="item.dictValue"
+            :label="item.dictLabel"
+            :value="item.dictValue"
           />
         </el-select>
       </el-form-item>
@@ -75,18 +75,22 @@
       v-loading="thLoading"
     >
       <tr>
+        <th class="tb-th">
+          实时检测结果
+        </th>
         <th
           class="tb-th"
-          v-for="(item, key, index) in thData"
+          v-for="(item, index) in thData"
           :key="index"
-        >{{ key }}</th>
+        >{{ item.info }}</th>
       </tr>
       <tr>
+        <td class="tb-td"></td>
         <td
           class="tb-td"
           v-for="(item, index) in thData"
           :key="index"
-        >{{ item }}
+        >{{ item.count }}
         </td>
       </tr>
     </table>
@@ -136,7 +140,8 @@
 </template>
 
 <script setup name="DetectionSum">
-import { selectListDetails, selectCount } from "@/api/risk/numberDetection"
+import { selectListDetails, selectCount } from "@/api/risk/numberDetection";
+import { getTemplateType } from "@/api/system/dict/type";
 const { proxy } = getCurrentInstance();
 
 const route = useRoute();
@@ -157,38 +162,53 @@ const queryParams = ref({
   pageSize: 10
 });
 
-const thData = ref({
-  '实时检测结果': 0,
-  '正常': 0,
-  '空号': 0,
-  '通话中': 0,
-  '不在网（空号）': 0,
-  '关机': 0,
-  '在网但不可用': 0,
-  '停机': 0,
-  '未知': 0,
-  '服务器异常': 0,
-  '不存在的号码': 0
-})
-
-const statusList = ref([
-  { code: 1, info: "正常" },
-  { code: 2, info: "空号" },
-  { code: 3, info: "通话中" },
-  { code: 4, info: "不在网（空号）" },
-  { code: 5, info: "关机" },
-  { code: 7, info: "在网但不可用" },
-  { code: 13, info: "停机" },
-  { code: 10, info: "未知" },
-  { code: 9, info: "服务器异常" },
-  { code: 12, info: "不存在的号码" },
+const thData = ref([
+  { count: 0, info: "正常" },
+  { count: 0, info: "空号" },
+  { count: 0, info: "通话中" },
+  { count: 0, info: "不在网（空号）" },
+  { count: 0, info: "关机" },
+  { count: 0, info: "在网但不可用" },
+  { count: 0, info: "停机" },
+  { count: 0, info: "未知" },
+  { count: 0, info: "服务器异常" },
+  { count: 0, info: "不存在的号码" },
 ])
+
+const statusList = ref([])
 
 const detectionList = ref([
   { code: 0, info: "检测中" },
   { code: 1, info: "检测完成" },
   { code: 2, info: "检测失败" },
 ])
+
+function getSeletData () {
+  getTemplateType("detection_type").then((res) => {
+    statusList.value = res.data;
+    if (statusList.value.length > 0) {
+      changeStatistics()
+    }
+  })
+}
+getSeletData();
+
+// 处理统计字段文字
+function changeStatistics () {
+  const filterArr = [
+    { count: 0, info: "正常" },
+    { count: 0, info: "空号" },
+    { count: 0, info: "通话中" },
+    { count: 0, info: "不在网（空号）" },
+    { count: 0, info: "关机" },
+    { count: 0, info: "在网但不可用" },
+    { count: 0, info: "停机" },
+    { count: 0, info: "未知" },
+    { count: 0, info: "服务器异常" },
+    { count: 0, info: "不存在的号码" },
+  ]
+  thData.value = filterArr.filter(item1 => statusList.value.some(item2 => item2.dictLabel.includes(item1.info)))
+}
 
 function getList () {
   queryParams.value.status = statusData.value.length > 0 ? statusData.value.join(",") : undefined;
@@ -215,10 +235,10 @@ function getCountList () {
   selectCount(req)
     .then((res) => {
       if (res.data.length > 0) {
-        for (let key in thData.value) {
-          for (let i = 0; i < res.data.length; ++i) {
-            if (key.includes(res.data[i].status)) {
-              thData.value[key] = res.data[i].count;
+        for (let i = 0; i < thData.value.length; ++i) {
+          for (let j = 0; j < res.data.length; ++j) {
+            if (thData.value[i].info.includes(res.data[j].status)) {
+              thData.value[i].count = res.data[j].count;
             }
           }
         }
@@ -234,6 +254,7 @@ function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
   getCountList();
+  getSeletData();
 }
 
 function resetQuery () {
@@ -246,6 +267,7 @@ function resetQuery () {
   detectionData.value = [];
   getList();
   getCountList();
+  getSeletData();
 }
 
 const forMatterStatus = (row) => {

@@ -26,12 +26,10 @@
       </el-form-item>
     </el-form>
 
-    <div class="mt20">
-      <!-- <el-button
-        type="primary"
-        v-if="checkPermi(['risk:numberDetection:index:number'])"
-        @click="changeImport"
-      >号码检测</el-button> -->
+    <div
+      class="mt20"
+      v-if="checkPermi(['risk:numberDetection:index:number'])"
+    >
       <el-button
         type="primary"
         @click="changeImport"
@@ -87,7 +85,7 @@
         fixed="right"
       >
         <template #default="{ row }">
-          <!-- <el-button
+          <el-button
             v-if="checkPermi(['risk:numberDetection:index:sum']) && row.detectionStatus == 1"
             type="text"
             @click="router.push(`/risk/detectionSum/${row.id}`)"
@@ -99,20 +97,6 @@
           >结果导出</el-button>
           <el-button
             v-if="checkPermi(['risk:numberDetection:index:remove'])"
-            type="text"
-            @click="removeData(row)"
-          >删除</el-button> -->
-          <el-button
-            type="text"
-            @click="router.push(`/risk/detectionSum/${row.id}`)"
-          >检测结果</el-button>
-          <el-button
-            type="text"
-            @click="watchSumFile(row)"
-          >
-            结果导出
-          </el-button>
-          <el-button
             type="text"
             @click="removeData(row)"
           >删除</el-button>
