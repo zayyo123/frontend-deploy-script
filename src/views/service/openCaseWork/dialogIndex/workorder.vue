@@ -93,7 +93,18 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      addworkorder(form.value)
+       let data = {
+         queryParams:{
+           caseId:form.value.caseId,
+         },
+         workOder:{
+           channelSource:form.value.channelSource,
+           questionContent:form.value.questionContent,
+           questionType:form.value.questionType,
+           callNumber:form.value.callNumber
+         }
+       }
+      addworkorder(data)
         .then(() => {
           emit("getList");
           proxy.$modal.msgSuccess("工单已发起～");
