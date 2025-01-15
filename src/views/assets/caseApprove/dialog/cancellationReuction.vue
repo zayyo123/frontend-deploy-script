@@ -1,8 +1,9 @@
 <template>
-    <el-dialog title="不通过" append-to-body width="500px" v-model="open" @before-close="cancel">
-        <el-form :model="form" label-width="100px" ref="formRef">
-            <el-form-item label="审核原因" prop="reason">
-                <el-input placeholder="请输入审核原因" v-model="form.reason" type="textarea" rows="5" maxlength="300" />
+    <el-dialog title="作废减免" append-to-body width="500px" v-model="open" :before-close="cancel">
+        <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
+            <el-form-item label="请填写作废原因" prop="cancellationReason">
+                <el-input placeholder="请输入请填写作废原因" v-model="form.cancellationReason" show-word-limit type="textarea"
+                    rows="5" maxlength="300" />
             </el-form-item>
         </el-form>
         <template>
@@ -18,11 +19,12 @@
 const { proxy } = getCurrentInstance()
 const open = ref(false)
 const data = reactive({
-    form: {
-        reason: undefined
+    form: {},
+    rules: {
+        cancellationReason: [{ required: true, message: '请输入作废原因！', trigger: 'blur' }]
     }
 })
-const { form } = toRefs(data)
+const { form, rules } = toRefs(data)
 function submit() {
 
 }
@@ -36,9 +38,7 @@ function openDialog(data) {
 function cancel() {
     open.value = false
     proxy.resetForm('formRef')
-    form.value = {
-        reason: undefined
-    }
+    form.value = {}
 }
 
 defineExpose({ openDialog })

@@ -1,11 +1,5 @@
 <template>
-  <el-dialog
-    title="发起工单"
-    v-model="open"
-    width="600px"
-    :before-close="cancel"
-    append-to-body
-  >
+  <el-dialog title="发起工单" v-model="open" width="600px" :before-close="cancel" append-to-body>
     <el-form :model="form" :rules="rules" ref="formRef" label-width="78px">
       <el-form-item label="渠道来源" prop="channelSource">
         <el-select v-model="form.channelSource" style="width: 240px">
@@ -19,25 +13,16 @@
       </el-form-item>
       <el-form-item v-if="form.questionType == '投诉'" label="投诉至" prop="complaintLevel">
         <el-select v-model="form.complaintLevel" style="width: 240px">
-          <el-option v-for="item in complaintOptions" :key="item.code" :label="item.info" :value="item.code"></el-option>
+          <el-option v-for="item in complaintOptions" :key="item.code" :label="item.info"
+            :value="item.code"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="来电号码" prop="callNumber">
-        <el-input
-          v-model="form.callNumber"
-          placeholder="请输入"
-          style="width: 240px"
-          maxlength="11"
-        ></el-input>
+        <el-input v-model="form.callNumber" placeholder="请输入" style="width: 240px" maxlength="11"></el-input>
       </el-form-item>
       <el-form-item label="问题内容" prop="questionContent">
-        <el-input
-          type="textarea"
-          v-model="form.questionContent"
-          show-word-limit
-          maxlength="300"
-          placeholder="请输入"
-        ></el-input>
+        <el-input type="textarea" v-model="form.questionContent" show-word-limit maxlength="300"
+          placeholder="请输入"></el-input>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -51,18 +36,12 @@
 
 <script setup>
 import { addworkorder, getChannelSourceStates, getQuestionTypeStates, getComplaintLevelStates } from "@/api/assets/casemanage.js";
-const { proxy } = getCurrentInstance(); 
+const { proxy } = getCurrentInstance();
 const emit = defineEmits(["getList"]);
 const open = ref(false);
 const loading = ref(false);
 const data = reactive({
-  form: {
-    channelSource: undefined,
-    questionType: undefined,
-    complaintLevel: undefined,
-    callNumber: undefined,
-    questionContent: undefined,
-  },
+  form: {},
   rules: {
     channelSource: [{ required: true, message: "请选择渠道来源！", trigger: "change" }],
     questionType: [{ required: true, message: "请选择问题类型！", trigger: "change" }],
@@ -78,13 +57,13 @@ const questionOptions = ref([]); //问题类型下拉
 const complaintOptions = ref([]); //投诉等级下拉
 
 //打开弹窗
-function opendialog(caseId) {
+function opendialog(data) {
   Promise.all([getChannelSourceStates(), getQuestionTypeStates(), getComplaintLevelStates()]).then(res => {
     channelOptions.value = res[0].data
     questionOptions.value = res[1].data
     complaintOptions.value = res[2].data
     open.value = true;
-    form.value.caseId = caseId;
+    form.value = data;
   })
 }
 
@@ -93,26 +72,11 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-       let data = {
-         queryParams:{
-           caseId:form.value.caseId,
-         },
-         workOder:{
-           channelSource:form.value.channelSource,
-           questionContent:form.value.questionContent,
-           questionType:form.value.questionType,
-           callNumber:form.value.callNumber
-         }
-       }
-      addworkorder(data)
-        .then(() => {
-          emit("getList");
-          proxy.$modal.msgSuccess("工单已发起～");
-          cancel();
-        })
-        .finally(() => {
-          loading.value = false;
-        });
+      addworkorder(form.value).then(() => {
+        emit("getList");
+        proxy.$modal.msgSuccess("工单已发起～");
+        cancel();
+      }).finally(() => loading.value = false);
     }
   });
 }
@@ -120,17 +84,11 @@ function submit() {
 //取消
 function cancel() {
   proxy.$refs["formRef"].resetFields();
-  form.value = {
-    questionType: undefined,
-    callNumber: undefined,
-    questionContent: undefined,
-  };
+  form.value = {};
   open.value = false;
 }
 
-defineExpose({
-  opendialog,
-});
+defineExpose({ opendialog, });
 </script>
 
 <style scoped></style>

@@ -545,12 +545,12 @@ export const constantRoutes = [
     hidden: true,
     children: [
       {
-        path: 'record/:batchNum',
+        path: 'record',
         component: () => import('@/views/finance/settlementSetting/page/record'),
         name: 'record',
         meta: { title: '费率操作记录', activeMenu: '/record/recordList' }
       }, {
-        path: 'settlementDayRecord/:teamId',
+        path: 'settlementDayRecord',
         component: () => import('@/views/finance/settlementSetting/page/settlementDayRecord'),
         name: 'settlementDayRecord',
         meta: { title: '结佣日操作记录', activeMenu: '/record/settlementDayRecord' }
@@ -679,12 +679,26 @@ export const constantRoutes = [
 
     ]
   },
+  {
+    path: '/risk',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'detectionSum/:id(\\d+)',
+        // path: 'detectionSum',
+        component: () => import('@/views/risk/numberDetection/routerPage/detectionSum.vue'),
+        name: 'DetectionSum',
+        meta: { title: '检测结果' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior (to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {

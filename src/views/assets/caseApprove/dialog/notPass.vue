@@ -21,10 +21,7 @@ const props = defineProps({ getList: { type: Function } })
 const open = ref(false)
 const loading = ref(false)
 const data = reactive({
-    form: {
-        ids: undefined,
-        reason: undefined,
-    }
+    form: {}
 })
 const { form } = toRefs(data)
 
@@ -51,10 +48,7 @@ function opendialog(data) {
 function cancel() {
     proxy.resetForm('formRef')
     open.value = false
-    form.value = {
-        ids: undefined,
-        reason: undefined,
-    }
+    form.value = {}
 }
 
 defineExpose({ opendialog })

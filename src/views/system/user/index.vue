@@ -81,20 +81,14 @@
               <span v-else>{{ row.status == 0 ? "开启" : "关闭" }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[8].visible" width="150">
+          <el-table-column label="创建时间" align="center" prop="createTime" v-if="columns[8].visible" width="160">
             <template #default="{ row }">
               <span>{{ parseTime(row.createTime) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="工作状态" align="center" key="status" v-if="columns[9].visible">
             <template #default="{ row }">
-              {{
-                row.workStatus != null
-                  ? row.workStatus == "1"
-                    ? "离职"
-                    : "在职"
-                  : "暂无数据"
-              }}
+              {{ workStateEnum[row.workStatus] || "暂无数据" }}
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
@@ -130,11 +124,14 @@
                 :objMap="{ value: 'id', label: 'label', children: 'children' }" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="手机号码" prop="phonenumber">
               <el-input style="width:240px" v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="员工工号" prop="employeeId">
+              <el-input style="width:240px" v-model="form.employeeId" placeholder="请输入员工工号" maxlength="8" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -142,8 +139,6 @@
               <el-input style="width:240px" v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item v-if="form.userId == undefined" label="登录账号" prop="userName">
               <el-input style="width:240px" v-model="form.userName" placeholder="请输入登录账号" maxlength="30" />
@@ -157,8 +152,6 @@
                 oninput="value=value.replace(/[^\x00-\xff]/g, '')" />
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="用户性别">
               <el-select v-model="form.sex" style="width:240px" placeholder="请选择">
@@ -175,8 +168,6 @@
               </el-radio-group>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="12">
             <el-form-item label="岗位">
               <el-select v-model="form.postIds" style="width:240px" multiple placeholder="请选择">
@@ -194,18 +185,13 @@
               </el-select>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="24">
             <el-form-item label="工作状态">
               <el-radio-group v-model="form.workStatus">
-                <el-radio :label="0">在职</el-radio>
-                <el-radio :label="1">离职</el-radio>
+                <el-radio v-for="(v, i) in workStateEnum" :key="i" :label="+i">{{ v }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
-        </el-row>
-        <el-row>
           <el-col :span="24">
             <el-form-item label="备注">
               <el-input v-model="form.remark" type="textarea" show-word-limit maxlength="300"
@@ -294,6 +280,7 @@ import {
   updateUser,
   addUser,
 } from "@/api/system/user";
+import { workStateEnum } from "@/utils/enum";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -439,6 +426,10 @@ const data = reactive({
         trigger: "blur",
       },
     ],
+    employeeId: [
+      { required: true, message: '请输入员工工号', trigger: 'blur' },
+      { pattern: /^[0-9A-z]+$/, message: "请输入字母、数字", trigger: "blur", },
+    ]
   },
 });
 
