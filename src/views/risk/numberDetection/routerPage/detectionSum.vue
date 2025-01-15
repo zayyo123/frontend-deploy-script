@@ -80,15 +80,15 @@
         </th>
         <th
           class="tb-th"
-          v-for="(item, index) in thData"
+          v-for="(item, index) in statusList"
           :key="index"
-        >{{ item.info }}</th>
+        >{{ item.dictLabel }}</th>
       </tr>
       <tr>
         <td class="tb-td"></td>
         <td
           class="tb-td"
-          v-for="(item, index) in thData"
+          v-for="(item, index) in statusList"
           :key="index"
         >{{ item.count }}
         </td>
@@ -162,19 +162,6 @@ const queryParams = ref({
   pageSize: 10
 });
 
-const thData = ref([
-  { count: 0, info: "正常" },
-  { count: 0, info: "空号" },
-  { count: 0, info: "通话中" },
-  { count: 0, info: "不在网（空号）" },
-  { count: 0, info: "关机" },
-  { count: 0, info: "在网但不可用" },
-  { count: 0, info: "停机" },
-  { count: 0, info: "未知" },
-  { count: 0, info: "服务器异常" },
-  { count: 0, info: "不存在的号码" },
-])
-
 const statusList = ref([])
 
 const detectionList = ref([
@@ -185,30 +172,13 @@ const detectionList = ref([
 
 function getSeletData () {
   getTemplateType("detection_type").then((res) => {
-    statusList.value = res.data;
-    if (statusList.value.length > 0) {
-      changeStatistics()
-    }
+    statusList.value = res.data.map((item) => {
+      item.count = 0;
+      return item;
+    });
   })
 }
 getSeletData();
-
-// 处理统计字段文字
-function changeStatistics () {
-  const filterArr = [
-    { count: 0, info: "正常" },
-    { count: 0, info: "空号" },
-    { count: 0, info: "通话中" },
-    { count: 0, info: "不在网（空号）" },
-    { count: 0, info: "关机" },
-    { count: 0, info: "在网但不可用" },
-    { count: 0, info: "停机" },
-    { count: 0, info: "未知" },
-    { count: 0, info: "服务器异常" },
-    { count: 0, info: "不存在的号码" },
-  ]
-  thData.value = filterArr.filter(item1 => statusList.value.some(item2 => item2.dictLabel.includes(item1.info)))
-}
 
 function getList () {
   queryParams.value.status = statusData.value.length > 0 ? statusData.value.join(",") : undefined;
@@ -235,10 +205,10 @@ function getCountList () {
   selectCount(req)
     .then((res) => {
       if (res.data.length > 0) {
-        for (let i = 0; i < thData.value.length; ++i) {
+        for (let i = 0; i < statusList.value.length; ++i) {
           for (let j = 0; j < res.data.length; ++j) {
-            if (thData.value[i].info.includes(res.data[j].status)) {
-              thData.value[i].count = res.data[j].count;
+            if (statusList.value[i].dictLabel.includes(res.data[j].status)) {
+              statusList.value[i].count = res.data[j].count;
             }
           }
         }
