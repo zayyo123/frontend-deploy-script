@@ -12,9 +12,10 @@
       >
         <el-input
           style="width: 300px;"
-          @input="(value) => value.replace(/[^\d]/g, '')"
           v-model="queryParams.mobile"
+          @input="(value) => (queryParams.mobile = value.replace(/[^\d]/g, ''))"
           placeholder="请输入检测号码"
+          @keyup.enter="antiShake(handleQuery)"
         />
       </el-form-item>
       <el-form-item
