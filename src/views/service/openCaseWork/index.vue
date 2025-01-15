@@ -1,94 +1,96 @@
 <template>
   <div class="app-container">
     <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
-      :inline="true" label-width="120px">
+             :inline="true" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+                  oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+                  style="width: 240px" @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+                  @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="手机号码" prop="clientPhoneNum">
         <el-input v-model="queryParams.clientPhoneNum" placeholder="请输入手机号码" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+                  @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdNum">
         <el-input v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+                  @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="合同号" prop="ycContractNo">
         <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+                  @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="案件状态" prop="caseStateStr">
         <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择分配状态" clearable filterable
-          :reserve-keyword="false" style="width: 240px">
-          <el-option label="未分配" value="未分配" />
-          <el-option label="已分配" value="已分配" />
-          <el-option label="退案" value="退案" />
-          <el-option label="留案" value="留案" />
-          <el-option label="停催" value="停催" />
+                   :reserve-keyword="false" style="width: 240px">
+          <el-option label="未分配" value="未分配"/>
+          <el-option label="已分配" value="已分配"/>
+          <el-option label="退案" value="退案"/>
+          <el-option label="留案" value="留案"/>
+          <el-option label="停催" value="停催"/>
         </el-select>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable multiple filterable
-          :reserve-keyword="false" collapse-tags @visible-change="BatchList" style="width: 240px">
-          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
+                   :reserve-keyword="false" collapse-tags @visible-change="BatchList" style="width: 240px">
+          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info"/>
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
-        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
-          <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable
+                   :reserve-keyword="false"
+                   multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          <el-option v-for="item in backList" :key="item" :label="item" :value="item"/>
         </el-select>
       </el-form-item>
       <el-form-item label="转让方" prop="entrustingPartyId">
         <el-select v-model="queryParams.entrustingPartyId" placeholder="请输入或选择转让方" clearable filterable
-          :reserve-keyword="false" @focus="OwnerList" style="width: 240px">
-          <el-option v-for="item in entrusts" :key="item.code" :label="item.info" :value="item.code" />
+                   :reserve-keyword="false" @focus="OwnerList" style="width: 240px">
+          <el-option v-for="item in entrusts" :key="item.code" :label="item.info" :value="item.code"/>
         </el-select>
       </el-form-item>
       <el-form-item label="标签" prop="labelAsset">
-        <el-select v-model="queryParams.labelAsset" placeholder="请输入或选择标签" clearable filterable :reserve-keyword="false"
-          @visible-change="LabelList" style="width: 240px">
+        <el-select v-model="queryParams.labelAsset" placeholder="请输入或选择标签" clearable filterable
+                   :reserve-keyword="false"
+                   @visible-change="LabelList" style="width: 240px">
           <el-option v-for="item in tags" :key="item.code" :label="item.info" :value="item.code">
-            <caseLabel :code="item.code" style="display: inline-flex" />
+            <caseLabel :code="item.code" style="display: inline-flex"/>
             {{ item.info }}
           </el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="地区" prop="area">
         <el-input v-model="queryParams.area" placeholder="请输入地区" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+                  @keyup.enter="handleQuery"/>
       </el-form-item>
       <el-form-item label="机构名称:" prop="name">
         <el-select v-model="queryParams.name" placeholder="请选择机构名称" @focus="getTeamOptions" clearable filterable
-          :reserve-keyword="false" style="width: 240px">
+                   :reserve-keyword="false" style="width: 240px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
-            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
+            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id"/>
           </el-option-group>
         </el-select>
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 240px">
-          <el-input v-model="queryParams.clientOverdueDays1" clearable />
+          <el-input v-model="queryParams.clientOverdueDays1" clearable/>
           <span>-</span>
-          <el-input v-model="queryParams.clientOverdueDays2" clearable />
+          <el-input v-model="queryParams.clientOverdueDays2" clearable/>
         </div>
       </el-form-item>
       <el-form-item label="委案日期">
         <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                        type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"/>
       </el-form-item>
       <el-form-item label="结清日期">
         <el-date-picker v-model="queryParams.clearDate" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                        range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"/>
       </el-form-item>
       <el-form-item label="借据号">
-        <el-input v-model="queryParams.contractNo" clearable style="width: 240px" placeholder="请输入借据号" />
+        <el-input v-model="queryParams.contractNo" clearable style="width: 240px" placeholder="请输入借据号"/>
       </el-form-item>
     </el-form>
     <div class="text-center">
@@ -99,65 +101,66 @@
       <el-button v-loading="loading" type="primary" @click="handleLaunchWork()">批量发起工单</el-button>
     </div>
     <div class="operation-revealing-area">
-      <SelectedAll v-model:allQuery="queryParams.allQuery" v-model:selectedArr="selectedArr" :dataList="dataList" />
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :types="[1, 2, 3]" />
+      <SelectedAll v-model:allQuery="queryParams.allQuery" v-model:selectedArr="selectedArr" :dataList="dataList"/>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :types="[1, 2, 3]"/>
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" class="mt10" :data="dataList" @sort-change="sortChange"
-      @selection-change="handleSelectionChange">
-      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+              @selection-change="handleSelectionChange">
+      <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right"/>
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[0].visible"
-        :width="getWidth('caseId', dataList)">
+                       :width="getWidth('caseId', dataList)">
         <template #default="{ row }">
           <div class="df-center">
             <span class="primary-btn" @click="toDetails(row)">{{ row.caseId }}</span>
-            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset" />
+            <caseLabel class="ml5" v-if="row.labelAsset" :code="row.labelAsset"/>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="160"
-        v-if="columns[1].visible" />
+                       v-if="columns[1].visible"/>
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
-        v-if="columns[2].visible" />
+                       v-if="columns[2].visible"/>
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
-        :formatter="settlementStatusFor" v-if="columns[3].visible" />
+                       :formatter="settlementStatusFor" v-if="columns[3].visible"/>
       <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr" width="160"
-        v-if="columns[4].visible" />
+                       v-if="columns[4].visible"/>
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140"
-        v-if="columns[5].visible" show-overflow-tooltip="" />
+                       v-if="columns[5].visible" show-overflow-tooltip=""/>
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" v-if="columns[6].visible"
-        width="140" show-overflow-tooltip />
+                       width="140" show-overflow-tooltip/>
       <el-table-column label="批次号" align="center" key="batchNum" prop="batchNum" width="180px"
-        v-if="columns[7].visible" />
+                       v-if="columns[7].visible"/>
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180px"
-        v-if="columns[8].visible" />
+                       v-if="columns[8].visible"/>
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        v-if="columns[9].visible" width="160px" />
+                       v-if="columns[9].visible" width="160px"/>
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
-        v-if="columns[10].visible" :width="150" show-overflow-tooltip />
+                       v-if="columns[10].visible" :width="150" show-overflow-tooltip/>
       <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" width="120"
-        v-if="columns[11].visible" />
+                       v-if="columns[11].visible"/>
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" width="120"
-        v-if="columns[12].visible" />
-      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
+                       v-if="columns[12].visible"/>
+      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType"
+                       v-if="columns[13].visible"/>
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard"
-        v-if="columns[14].visible" width="180">
+                       v-if="columns[14].visible" width="180">
         <template #default="{ row }">
-          <div> {{ row.clientIdcard }} </div>
-          <div class="text-ellipsis"> {{ `【${row.clientCensusRegister || "--"}】` }} </div>
+          <div> {{ row.clientIdcard }}</div>
+          <div class="text-ellipsis"> {{ `【${row.clientCensusRegister || "--"}】` }}</div>
         </template>
       </el-table-column>
       <el-table-column label="手机号码" align="center" key="clientPhone" prop="clientPhone" width="120"
-        v-if="columns[15].visible" />
+                       v-if="columns[15].visible"/>
       <el-table-column label="债权总金额" align="center" key="clientMoney" prop="clientMoney" sortable="clientMoney"
-        width="140" v-if="columns[16].visible">
+                       width="140" v-if="columns[16].visible">
         <template #header>
           <span>债权总金额</span>
           <el-tooltip effect="light" placement="bottom-start">
             <div class="table-title-question">
-              <svg-icon class="hint-item" icon-class="question" />
+              <svg-icon class="hint-item" icon-class="question"/>
             </div>
             <template #content>
-              <div class="info-tip"> 注：最初导入系统的债权总额，包含本金、利息及其他应付款项的总和 </div>
+              <div class="info-tip"> 注：最初导入系统的债权总额，包含本金、利息及其他应付款项的总和</div>
             </template>
           </el-tooltip>
         </template>
@@ -166,15 +169,15 @@
         </template>
       </el-table-column>
       <el-table-column label="债权本金" align="center" key="clientResidualPrincipal" prop="clientResidualPrincipal"
-        sortable="clientResidualPrincipal" width="180px" v-if="columns[17].visible">
+                       sortable="clientResidualPrincipal" width="180px" v-if="columns[17].visible">
         <template #header>
           <span>债权本金</span>
           <el-tooltip effect="light" placement="bottom-start">
             <div class="table-title-question">
-              <svg-icon class="hint-item" icon-class="question" />
+              <svg-icon class="hint-item" icon-class="question"/>
             </div>
             <template #content>
-              <div class="info-tip"> 注：最初导入系统的案件本金 </div>
+              <div class="info-tip"> 注：最初导入系统的案件本金</div>
             </template>
           </el-tooltip>
         </template>
@@ -183,14 +186,15 @@
         </template>
       </el-table-column>
       <el-table-column label="实际逾期天数" align="center" key="clientOverdueDays" prop="clientOverdueDays"
-        sortable="clientOverdueDays" width="140px" v-if="columns[18].visible" />
-      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" sortable="remainingDue"
-        width="190px" v-if="columns[19].visible">
+                       sortable="clientOverdueDays" width="140px" v-if="columns[18].visible"/>
+      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue"
+                       sortable="remainingDue"
+                       width="190px" v-if="columns[19].visible">
         <template #header>
           <span>剩余应还债权金额</span>
           <el-tooltip effect="light" placement="bottom-start">
             <div class="table-title-question">
-              <svg-icon class="hint-item" icon-class="question" />
+              <svg-icon class="hint-item" icon-class="question"/>
             </div>
             <template #content>
               <div class="info-tip"> 注：尚未收回的贷款本金和利息以及其他应付款项的总和</div>
@@ -202,15 +206,15 @@
         </template>
       </el-table-column>
       <el-table-column label="剩余债权本金" align="center" key="syYhPrincipal" sortable="syYhPrincipal" width="180px"
-        prop="syYhPrincipal" v-if="columns[20].visible">
+                       prop="syYhPrincipal" v-if="columns[20].visible">
         <template #header>
           <span>剩余债权本金</span>
           <el-tooltip effect="light" placement="bottom-start">
             <div class="table-title-question">
-              <svg-icon class="hint-item" icon-class="question" />
+              <svg-icon class="hint-item" icon-class="question"/>
             </div>
             <template #content>
-              <div class="info-tip"> 注：尚未收回的贷款本金余额 </div>
+              <div class="info-tip"> 注：尚未收回的贷款本金余额</div>
             </template>
           </el-tooltip>
         </template>
@@ -218,30 +222,32 @@
           {{ numFilter(row.syYhPrincipal || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="账期" align="center" key="accountPeriod" prop="accountPeriod" v-if="columns[21].visible" />
+      <el-table-column label="账期" align="center" key="accountPeriod" prop="accountPeriod" v-if="columns[21].visible"/>
       <el-table-column label="跟进状态" align="center" key="followUpState" prop="followUpState"
-        v-if="columns[22].visible" />
+                       v-if="columns[22].visible"/>
       <el-table-column label="结清时间" align="center" key="clearDate" prop="clearDate" :width="180"
-        v-if="columns[23].visible" />
+                       v-if="columns[23].visible"/>
       <el-table-column label="委案天数" align="center" key="commissionedDays" :width="100" prop="commissionedDays"
-        sortable="commissionedDays" v-if="columns[24].visible" />
+                       sortable="commissionedDays" v-if="columns[24].visible"/>
       <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate"
-        v-if="columns[25].visible" width="100" />
-      <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" v-if="columns[26].visible"
-        width="100" />
+                       v-if="columns[25].visible" width="100"/>
+      <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate"
+                       v-if="columns[26].visible"
+                       width="100"/>
       <el-table-column label="操作" width="100" fixed="right">
         <template #default="{ row }">
           <el-button type="primary" link v-if="checkPermi(['openCase:manage:startworkorder'])"
-            @click="handleLaunchWork(row)">发起工单</el-button>
+                     @click="handleLaunchWork(row)">发起工单
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+                v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 发起工单 -->
-    <workorder ref="workorderRef" @getList="getList" />
+    <workorder ref="workorderRef" @getList="getList"/>
   </div>
 </template>
 
@@ -255,13 +261,13 @@ import {
   getOwners,
   getLabels,
 } from "@/api/assets/casemanage.js";
-import { getTeamTree } from "@/api/team/team";
-import { getPackName } from "@/api/assets/asset/asset";
-import { checkPermi } from "@/utils/permission";
-import { numFilter } from "@/utils/common";
+import {getTeamTree} from "@/api/team/team";
+import {getPackName} from "@/api/assets/asset/asset";
+import {checkPermi} from "@/utils/permission";
+import {numFilter} from "@/utils/common";
 
 const router = useRouter();
-const { proxy } = getCurrentInstance();
+const {proxy} = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
 const queryParams = ref({
@@ -302,33 +308,33 @@ const activeTab = ref("全部");
 
 // 列显隐信息
 const columns = ref([
-  { key: 0, label: "案件ID", visible: true },
-  { key: 1, label: "借据号", visible: true },
-  { key: 2, label: "分配状态", visible: true },
-  { key: 3, label: "结清状态", visible: true },
-  { key: 4, label: "是否分配到处置人员", visible: true },
-  { key: 5, label: "转让方", visible: true },
-  { key: 6, label: "产品类型", visible: true },
-  { key: 7, label: "批次号", visible: true },
-  { key: 8, label: "资产包名称", visible: true },
-  { key: 9, label: "委案批次号", visible: true },
-  { key: 10, label: "机构名称", visible: true },
-  { key: 11, label: "员工工号", visible: true },
-  { key: 12, label: "姓名", visible: true },
-  { key: 13, label: "证件类型", visible: true },
-  { key: 14, label: "证件号码【户籍地】", visible: true },
-  { key: 15, label: "手机号码", visible: true },
-  { key: 16, label: "债权总金额", visible: true },
-  { key: 17, label: "债权本金", visible: true },
-  { key: 18, label: "实际逾期天数", visible: true },
-  { key: 19, label: "剩余应还债权金额", visible: true },
-  { key: 20, label: "剩余债权本金", visible: true },
-  { key: 21, label: "账期", visible: true },
-  { key: 22, label: "跟进状态", visible: true },
-  { key: 23, label: "结清时间", visible: true },
-  { key: 24, label: "委案天数", visible: true },
-  { key: 25, label: "委案日期", visible: true },
-  { key: 26, label: "退案日期", visible: true },
+  {key: 0, label: "案件ID", visible: true},
+  {key: 1, label: "借据号", visible: true},
+  {key: 2, label: "分配状态", visible: true},
+  {key: 3, label: "结清状态", visible: true},
+  {key: 4, label: "是否分配到处置人员", visible: true},
+  {key: 5, label: "转让方", visible: true},
+  {key: 6, label: "产品类型", visible: true},
+  {key: 7, label: "批次号", visible: true},
+  {key: 8, label: "资产包名称", visible: true},
+  {key: 9, label: "委案批次号", visible: true},
+  {key: 10, label: "机构名称", visible: true},
+  {key: 11, label: "员工工号", visible: true},
+  {key: 12, label: "姓名", visible: true},
+  {key: 13, label: "证件类型", visible: true},
+  {key: 14, label: "证件号码【户籍地】", visible: true},
+  {key: 15, label: "手机号码", visible: true},
+  {key: 16, label: "债权总金额", visible: true},
+  {key: 17, label: "债权本金", visible: true},
+  {key: 18, label: "实际逾期天数", visible: true},
+  {key: 19, label: "剩余应还债权金额", visible: true},
+  {key: 20, label: "剩余债权本金", visible: true},
+  {key: 21, label: "账期", visible: true},
+  {key: 22, label: "跟进状态", visible: true},
+  {key: 23, label: "结清时间", visible: true},
+  {key: 24, label: "委案天数", visible: true},
+  {key: 25, label: "委案日期", visible: true},
+  {key: 26, label: "退案日期", visible: true},
 ]);
 const orderByObj = ref({
   clientMoney: '1',
@@ -338,15 +344,16 @@ const orderByObj = ref({
   clientOverdueDays: '3',
   commissionedDays: '6'
 })
+
 //获取列表数据
 function getList() {
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   }
   queryParams.value.allocatedStateStr =
-    activeTab.value == "全部" ? undefined : activeTab.value;
+      activeTab.value == "全部" ? undefined : activeTab.value;
   queryParams.value.settleState =
-    settleState.value == "全部" ? undefined : settleState.value;
+      settleState.value == "全部" ? undefined : settleState.value;
   loading.value = true;
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   if (Array.isArray(form.batchNum)) {
@@ -357,6 +364,7 @@ function getList() {
     total.value = res.total;
   }).finally(() => loading.value = false);
 }
+
 provide("getList", Function, true);
 getList();
 
@@ -370,18 +378,22 @@ function AllocatedStateStr(val) {
     })
   });
 }
+
 AllocatedStateStr();
+
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  router.push({ path })
+  router.push({path})
 }
+
 //获取资产包
 function getPackList() {
   getPackName().then(res => {
     backList.value = res.data
   })
 }
+
 getPackList();
 
 //切换资产包
@@ -404,6 +416,7 @@ function OwnerList() {
     entrusts.value = res.data;
   });
 }
+
 //获取机构名称
 function getTeamOptions(val) {
   if (!val) return;
@@ -413,7 +426,7 @@ function getTeamOptions(val) {
 }
 
 // 排序
-function sortChange({ prop, order }) {
+function sortChange({prop, order}) {
   let orderBy = orderByObj.value[prop];
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
@@ -476,6 +489,7 @@ function getWidth(key, list) {
   let max_width = getMaxLength(arr);
   return max_width + 80 + "px";
 }
+
 //获取最长的内容
 function getMaxLength(arr) {
   return arr.reduce((acc, item) => {
@@ -488,6 +502,7 @@ function getMaxLength(arr) {
     return acc;
   }, 0);
 }
+
 // 计算内容所占宽度
 function getTextWidth(str) {
   let width = 0;
@@ -507,12 +522,12 @@ function settlementStatusFor(row) {
 
 //发起工单
 function handleLaunchWork(row) {
-  let data = { queryParams: JSON.parse(JSON.stringify(queryParams.value)) }
+  let data = {allQuery: true, queryParams: JSON.parse(JSON.stringify(queryParams.value))}
   if (!queryParams.value.allQuery) {
-    data = { workIds: selectedArr.value.map(v => v.caseId), allQuery: false }
+    data = {workIds: selectedArr.value.map(v => v.caseId), allQuery: false}
   }
   if (row) {
-    data = { workIds: [row.caseId], allQuery: false }
+    data = {workIds: [row.caseId], allQuery: false}
   }
   data.pageNum
   data.pageSize

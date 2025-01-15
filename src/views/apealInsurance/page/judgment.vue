@@ -66,11 +66,11 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">{{
-          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics.entrustMoneyTotal || 0)
         }}</span>
         <span>判决金额：</span>
         <span class="text-danger ml10">{{
-          Number(statistics?.residualPrincipalTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics?.judgeSumTotal || 0)
         }}</span>
       </div>
     </el-row>
@@ -83,7 +83,11 @@
         </template>
       </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName" />
-      <el-table-column label="标的额" align="center" prop="remainingDue" />
+      <el-table-column label="标的额" align="center" prop="remainingDue" width="160">
+        <template #default="{row}">
+          <span>{{proxy.formatAmountWithComma(row.remainingDue || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="168" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="判决状态" align="center" prop="caseStatus" />
@@ -148,7 +152,7 @@ const { queryParams } = toRefs(data);
 const statistics = ref({
   number: 0,
   entrustMoneyTotal: 0,
-  residualPrincipalTotal: 0,
+  judgeSumTotal: 0,
 });
 const backList = ref([]);
 const loading = ref(false);
@@ -187,7 +191,7 @@ function getMoney() {
       statistics.value = {
         number: 0,
         entrustMoneyTotal: 0,
-        residualPrincipalTotal: 0,
+        judgeSumTotal: 0,
       };
     });
 }
@@ -364,7 +368,7 @@ watch([selectedArr, checkedType], (newval) => {
       statistics.value = {
         number: 0,
         entrustMoneyTotal: 0,
-        residualPrincipalTotal: 0,
+        judgeSumTotal: 0,
       };
     }
   });

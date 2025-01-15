@@ -109,10 +109,6 @@
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane v-for="v in tabList " :key="v" :label="v.label" :name="v.value" />
-      <el-tab-pane label="已同意" name="0" />
-      <el-tab-pane label="未同意" name="1" />
-      <el-tab-pane label="已退案关闭" name="4" />
-      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">

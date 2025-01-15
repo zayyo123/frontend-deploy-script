@@ -14,7 +14,7 @@
       <el-form-item v-if="form.questionType == '投诉'" label="投诉至" prop="complaintLevel">
         <el-select v-model="form.complaintLevel" style="width: 240px">
           <el-option v-for="item in complaintOptions" :key="item.code" :label="item.info"
-            :value="item.code"></el-option>
+                     :value="item.code"></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="来电号码" prop="callNumber">
@@ -22,7 +22,7 @@
       </el-form-item>
       <el-form-item label="问题内容" prop="questionContent">
         <el-input type="textarea" v-model="form.questionContent" show-word-limit maxlength="300"
-          placeholder="请输入"></el-input>
+                  placeholder="请输入"></el-input>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -35,22 +35,28 @@
 </template>
 
 <script setup>
-import { addworkorder, getChannelSourceStates, getQuestionTypeStates, getComplaintLevelStates } from "@/api/assets/casemanage.js";
-const { proxy } = getCurrentInstance();
+import {
+  addworkorder,
+  getChannelSourceStates,
+  getQuestionTypeStates,
+  getComplaintLevelStates
+} from "@/api/assets/casemanage.js";
+
+const {proxy} = getCurrentInstance();
 const emit = defineEmits(["getList"]);
 const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {},
   rules: {
-    channelSource: [{ required: true, message: "请选择渠道来源！", trigger: "change" }],
-    questionType: [{ required: true, message: "请选择问题类型！", trigger: "change" }],
-    complaintLevel: [{ required: true, message: "请选择投诉等级！", trigger: "change" }],
-    questionContent: [{ required: true, message: "请填写问题内容！", trigger: "blur" }],
+    channelSource: [{required: true, message: "请选择渠道来源！", trigger: "change"}],
+    questionType: [{required: true, message: "请选择问题类型！", trigger: "change"}],
+    complaintLevel: [{required: true, message: "请选择投诉等级！", trigger: "change"}],
+    questionContent: [{required: true, message: "请填写问题内容！", trigger: "blur"}],
   },
 });
 
-const { form, rules } = toRefs(data);
+const {form, rules} = toRefs(data);
 
 const channelOptions = ref([]); //渠道来源下拉
 const questionOptions = ref([]); //问题类型下拉
@@ -72,7 +78,40 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      addworkorder(form.value).then(() => {
+      console.log(form.value)
+      let data = {}
+      if(form.value.allQuery){
+        data = {
+          queryParams: {
+            ...form.value.queryParams
+          },
+          workOrder: {
+            callNumber: form.value.callNumber,
+            channelSource: form.value.channelSource,
+            questionContent: form.value.questionContent,
+            questionType: form.value.questionType,
+          }
+        }
+        delete data.queryParams.pageNum
+        delete data.queryParams.pageSize
+      }else {
+        data= {
+          queryParams: {
+            allQuery: form.value.allQuery,
+            caseId: form.value.caseId || ''
+          },
+          workOrder: {
+            callNumber: form.value.callNumber,
+            channelSource: form.value.channelSource,
+            questionContent: form.value.questionContent,
+            questionType: form.value.questionType,
+            workIds: form.value.workIds,
+          }
+        }
+      }
+
+
+      addworkorder(data).then(() => {
         emit("getList");
         proxy.$modal.msgSuccess("工单已发起～");
         cancel();
@@ -88,7 +127,7 @@ function cancel() {
   open.value = false;
 }
 
-defineExpose({ opendialog, });
+defineExpose({opendialog,});
 </script>
 
 <style scoped></style>

@@ -68,12 +68,12 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>初始债权总额：</span>
         <span class="text-danger ml10 mr10">{{
-          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics.entrustMoneyTotal || 0)
         }}</span>
         <span>初始债权本金</span>
         <span class="text-danger ml10">{{
-          Number(statistics.residualPrincipalTotal).toFixed(2) || 0
-        }}</span>
+            proxy.formatAmountWithComma(statistics.residualPrincipalTotal || 0)
+          }}</span>
       </div>
     </el-row>
 
@@ -93,7 +93,11 @@
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" :width="180" />
       <el-table-column label="立案号" align="center" prop="filingNumber" />
       <el-table-column label="立案时间" align="center" prop="filingTime" :width="180" />
-      <el-table-column label="标的额" align="center" prop="remainingDue" :width="160" />
+      <el-table-column label="标的额" align="center" prop="remainingDue" :width="160">
+        <template #default="{row}">
+          <span>{{ proxy.formatAmountWithComma(row.remainingDue || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="是否诉保" align="center">
         <template #default="{ row }">
           <span>{{ ["否", "是"][row.isFreeze] }}</span>

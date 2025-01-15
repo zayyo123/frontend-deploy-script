@@ -63,11 +63,11 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">
-          {{ Number(statistics.entrustMoneyTotal).toFixed(2) || 0 }}
+          {{ proxy.formatAmountWithComma(statistics.entrustMoneyTotal || 0)  }}
         </span>
         <span>缴费金额：</span>
         <span class="text-danger ml10">
-          {{ Number(statistics.costAmtTotal).toFixed(2) || 0 }}
+          {{ proxy.formatAmountWithComma(statistics.costAmtTotal)}}
         </span>
       </div>
     </el-row>
@@ -80,7 +80,11 @@
         </template>
       </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName" />
-      <el-table-column label="标的额" align="center" prop="remainingDue" />
+      <el-table-column label="标的额" align="center" prop="remainingDue" width="160">
+        <template #default="{row}">
+          <span>{{proxy.formatAmountWithComma(row.remainingDue || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="身份证号码" align="center" prop="clientIdcard" :width="180" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="开庭律所" align="center" prop="trialLawyer" />
