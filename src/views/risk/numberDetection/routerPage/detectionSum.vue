@@ -12,6 +12,7 @@
       >
         <el-input
           style="width: 300px;"
+          @input="(value) => value.replace(/[^\d]/g, '')"
           v-model="queryParams.mobile"
           placeholder="请输入检测号码"
         />
