@@ -35,6 +35,11 @@
             <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）"
                 :formatter="row => setNumberToFixed(row.totalAmountOfDebtTransfer || 0)" />
         </el-table>
+      <div class="text-right mt10 mb10" v-if="!isDownload">
+        <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+        <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+          {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
+      </div>
     </div>
 </template>
 
@@ -48,8 +53,10 @@ const props = defineProps({
 })
 const rangFiles = ["date"];
 const loading = ref(false)
+const isEdit = ref(false)
 const form = ref({})
 const aggregateData = ref({})
+const fundsDtoInfo = ref({})  // 过渡期数据
 const listInfo = ref([
     { label: '本月总债权转让户数', prop1: 'totalNumberOfDebtTransfersThisMonth', prop2: 'numberOfDebtHouseholdsTransfersProportion', isLeft: true },
     { label: '未结清债权转让户数', prop1: 'numberOfOutstandingDebtTransferAccounts', prop2: 'numberOfOutstandingDebtTransferProportion' },
@@ -65,6 +72,22 @@ function getList() {
     selectProjectManagementApi(reqForm).then(res => {
         form.value = res.data
         aggregateData.value = res.data.aggregateData
+      let theAmountRecovered = 0
+      let theAmountCredited = 0
+      let unaccountedAmount = 0
+      let principalRecoveryRate = 0
+      res.data?.monthlyDataList?.rows.forEach((v) => {
+        theAmountRecovered += v.theAmountRecovered || 0
+        theAmountCredited += v.theAmountCredited || 0
+        unaccountedAmount += v.unaccountedAmount || 0
+        principalRecoveryRate += v.principalRecoveryRate || 0
+        if (v.date == '过渡期') {
+          v.isFundsDto = true
+          fundsDtoInfo.value = v
+        }
+      })
+      const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
+      form.value.monthlyDataList.rows = [...res.data?.monthlyDataList?.rows, totalInfo]
     }).finally(() => loading.value = false)
 }
 
@@ -83,6 +106,22 @@ function getCurTime() {
     const year = date.getFullYear()
     const month = String(date.getMonth() + 1).padStart(2, '0')
     return `${year}-${month}`
+}
+function handleChangeInput(val, filedName) {
+  fundsDtoInfo.value[filedName] = val
+}
+// 确定修改
+function submit() {
+  const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
+  if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+    proxy.$modal.msgWarning('请选择一个资产包！')
+    return false
+  }
+  reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
+  updateDisposalRecoveredApi(reqForm).then(res => {
+    proxy.$modal.msgSuccess('操作成功！')
+    getList()
+  })
 }
 defineExpose({ getList })
 </script>
