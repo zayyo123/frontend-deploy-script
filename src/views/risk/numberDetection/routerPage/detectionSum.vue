@@ -241,20 +241,13 @@ function resetQuery () {
 }
 
 const forMatterStatus = (row) => {
-  let list = {
-    1: "正常",
-    2: "空号",
-    3: "通话中",
-    4: "不在网（空号）",
-    5: "关机",
-    7: "在网但不可用",
-    13: "停机",
-    10: "未知",
-    9: "服务器异常",
-    12: "不存在的号码",
-  }
-
-  return list[row.status] || '--'
+  let str = ''
+  statusList.value.map((item) => {
+    if (item.dictValue == row.status) {
+      str = item.dictLabel
+    }
+  })
+  return str || '--'
 }
 </script>
 
