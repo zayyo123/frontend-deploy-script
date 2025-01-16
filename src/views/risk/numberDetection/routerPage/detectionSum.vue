@@ -178,7 +178,14 @@ function getSeletData () {
       item.count = 0;
       return item;
     });
+    // statusList.value = res.data.map((item) => {
+    //   item.count = 0;
+    //   return item;
+    // });
   })
+    .finally(() => {
+      getCountList();
+    })
 }
 getSeletData();
 
@@ -220,12 +227,10 @@ function getCountList () {
       thLoading.value = false;
     })
 }
-getCountList();
 
 function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
-  getCountList();
   getSeletData();
 }
 
@@ -238,7 +243,6 @@ function resetQuery () {
   statusData.value = [];
   detectionData.value = [];
   getList();
-  getCountList();
   getSeletData();
 }
 
