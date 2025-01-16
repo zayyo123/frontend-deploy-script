@@ -105,11 +105,9 @@ function getList() {
     let collectionAndMediation = 0
     let lawsuitRecovered = 0
     let arbitrationProceeds = 0
-    let principalRecoveryRate = 0
     res.data.methodsDtoList.forEach((v) => {
       theAmountCredited += v.theAmountCredited || 0
       collectionAndMediation += v.collectionAndMediation || 0
-      principalRecoveryRate += v.principalRecoveryRate || 0
       lawsuitRecovered += v.lawsuitRecovered || 0
       arbitrationProceeds += v.arbitrationProceeds || 0
       if (v.date == '过渡期') {
@@ -119,12 +117,10 @@ function getList() {
     })
     const totalInfo = {
       date: '合计',
-      theAmountRecovered,
       theAmountCredited,
       lawsuitRecovered,
       arbitrationProceeds,
       collectionAndMediation,
-      principalRecoveryRate,
     }
     dataList.value = [...res.data.methodsDtoList, totalInfo]
     getDataBar(res.data.monthList)
@@ -142,7 +138,7 @@ function submit() {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
+  // reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
   updateDisposalRecoveredApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()

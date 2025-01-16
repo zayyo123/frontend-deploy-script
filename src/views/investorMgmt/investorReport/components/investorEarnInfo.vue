@@ -29,12 +29,12 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="已实现收益(单位：元)">
+      <el-table-column align="center" label="已实现收益(单位：元)" prop="theAmountRecovered">
         <template #default="{ row }">
           <div>
                         <span v-if="!isEdit">
-                            {{ row.realizedGains != null ? setNumberToFixed(row.realizedGains || 0) : '' }} </span>
-            <InputNum v-else v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
+                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }} </span>
+            <InputNum v-else v-model="row.theAmountRecovered" clearable placeholder="请输入已实现收益(单位：元)"
                       style="width:90%;"/>
           </div>
         </template>

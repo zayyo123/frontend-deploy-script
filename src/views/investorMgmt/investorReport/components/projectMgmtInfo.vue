@@ -1,55 +1,84 @@
 <template>
-    <div>
-        <div class="money-list">
-            <div v-for="(v, i) in listInfo" :key="i" class="money-item two-sided-layout">
-                <div class="left" v-if="v.isLeft">
-                    <div class="circle-area">
-                        <svg-icon class="svg-icon" color="#fff" icon-class="user" @click.stop="click" />
-                    </div>
-                </div>
-                <div class="right" style="margin-right:15%;">
-                    <div class="top">{{ v.label }}</div>
-                    <div class="center">{{
-                        formatAmountWithComma(aggregateData[v.prop1]) }}</div>
-                    <div class="bottom">
-                        <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
-                            {{ (+(aggregateData[v.prop2] || 0)).toFixed(2) }}%
-                        </span>同比上月
-                    </div>
-                </div>
-            </div>
+  <div>
+    <div class="money-list">
+      <div v-for="(v, i) in listInfo" :key="i" class="money-item two-sided-layout">
+        <div class="left" v-if="v.isLeft">
+          <div class="circle-area">
+            <svg-icon class="svg-icon" color="#fff" icon-class="user" @click.stop="click"/>
+          </div>
         </div>
-        <div class="cur-time">{{ getCurTime() }}</div>
-        <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
-            :max-height="`${isDownload ? 'auto' : '350px'}`">
-            <el-table-column align="center" prop="serialNumber" width="100" label="序号" />
-            <el-table-column align="center" prop="assetPackageName" label="资产包名称" />
-            <el-table-column align="center" prop="timeOfDebtTransfer" width="160" label="债权转让时间" />
-            <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数" />
-            <el-table-column align="center" prop="numberOfOutstandingDebtTransferAccounts" width="160"
-                label="未结清债权转让户数" />
-            <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数" />
-            <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数" />
-            <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）"
-                :formatter="row => setNumberToFixed(row.remainingPrincipalOfDebtTransfer || 0)" />
-            <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）"
-                :formatter="row => setNumberToFixed(row.totalAmountOfDebtTransfer || 0)" />
-        </el-table>
-      <div class="text-right mt10 mb10" v-if="!isDownload">
-        <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-        <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
-          {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
+        <div class="right" style="margin-right:15%;">
+          <div class="top">{{ v.label }}</div>
+          <div class="center">{{
+              aggregateData[v.prop1]
+            }}
+          </div>
+          <div class="bottom">
+                        <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
+                            {{ aggregateData[v.prop2] || 0 }}
+                        </span>同比上月
+          </div>
+        </div>
       </div>
     </div>
+    <div class="cur-time">{{ getCurTime() }}</div>
+    <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
+              :max-height="`${isDownload ? 'auto' : '350px'}`">
+      <el-table-column align="center" prop="serialNumber" width="100" label="序号"/>
+      <el-table-column align="center" prop="assetPackageName" label="资产包名称"/>
+      <el-table-column align="center" prop="timeOfDebtTransfer" width="160" label="债权转让时间"/>
+      <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数"/>
+      <el-table-column align="center" prop="numberOfOutstandingDebtTransferAccounts" width="160"
+                       label="未结清债权转让户数"/>
+      <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数"/>
+      <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数"/>
+      <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）">
+        <template #default="{ row }">
+          <div>
+            <span v-if="!row.isFundsDto || !isEdit">
+              {{
+                row.remainingPrincipalOfDebtTransfer != null ? setNumberToFixed(row.remainingPrincipalOfDebtTransfer || 0) : ''
+              }}
+            </span>
+            <InputNum v-if="row.isFundsDto && isEdit" v-model="row.remainingPrincipalOfDebtTransfer" clearable
+                      placeholder="请输入债权转让剩余本金（单位：元）"
+                      @change="val => handleChangeInput(val, 'remainingPrincipalOfDebtTransfer')" style="width:90%;"/>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）"
+                      >
+        <template #default="{ row }">
+          <div>
+            <span v-if="!row.isFundsDto || !isEdit">
+              {{
+                row.totalAmountOfDebtTransfer != null ? setNumberToFixed(row.totalAmountOfDebtTransfer || 0) : ''
+              }}
+            </span>
+            <InputNum v-if="row.isFundsDto && isEdit" v-model="row.totalAmountOfDebtTransfer" clearable
+                      placeholder="请输入债权转让总额（单位：元）"
+                      @change="val => handleChangeInput(val, 'totalAmountOfDebtTransfer')" style="width:90%;"/>
+          </div>
+        </template>
+      </el-table-column>
+    </el-table>
+    <div class="text-right mt10 mb10" v-if="!isDownload">
+      <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
+      <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+        {{ `${isEdit ? '取消' : '修改'}` }}
+      </el-button>
+    </div>
+  </div>
 </template>
 
 <script setup>
-import { selectProjectManagementApi } from '@/api/investorMgmt/investorReport';
-import { setNumberToFixed, formatAmountWithComma } from '@/utils/common';
-const { proxy } = getCurrentInstance()
+import {selectProjectManagementApi} from '@/api/investorMgmt/investorReport';
+import {setNumberToFixed, formatAmountWithComma} from '@/utils/common';
+
+const {proxy} = getCurrentInstance()
 const props = defineProps({
-    queryParams: { type: Object, default: {} },
-    isDownload: { type: Boolean, default: false }
+  queryParams: {type: Object, default: {}},
+  isDownload: {type: Boolean, default: false}
 })
 const rangFiles = ["date"];
 const loading = ref(false)
@@ -58,149 +87,161 @@ const form = ref({})
 const aggregateData = ref({})
 const fundsDtoInfo = ref({})  // 过渡期数据
 const listInfo = ref([
-    { label: '本月总债权转让户数', prop1: 'totalNumberOfDebtTransfersThisMonth', prop2: 'numberOfDebtHouseholdsTransfersProportion', isLeft: true },
-    { label: '未结清债权转让户数', prop1: 'numberOfOutstandingDebtTransferAccounts', prop2: 'numberOfOutstandingDebtTransferProportion' },
-    { label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion' },
-    { label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion' },
-    { label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion' },
-    { label: '债权转让剩余本金', prop1: 'remainingPrincipalOfDebtTransfer', prop2: 'remainingPrincipalOfDebtTransferProportion' },
+  {
+    label: '本月总债权转让户数',
+    prop1: 'totalNumberOfDebtTransfersThisMonth',
+    prop2: 'numberOfDebtHouseholdsTransfersProportion',
+    isLeft: true
+  },
+  {
+    label: '未结清债权转让户数',
+    prop1: 'numberOfOutstandingDebtTransferAccounts',
+    prop2: 'numberOfOutstandingDebtTransferProportion'
+  },
+  {label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion'},
+  {label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion'},
+  {label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion'},
+  {
+    label: '债权转让剩余本金',
+    prop1: 'remainingPrincipalOfDebtTransfer',
+    prop2: 'remainingPrincipalOfDebtTransferProportion'
+  },
 ])
 getList()
+
 function getList() {
-    const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
-    loading.value = true
-    selectProjectManagementApi(reqForm).then(res => {
-        form.value = res.data
-        aggregateData.value = res.data.aggregateData
-      let theAmountRecovered = 0
-      let theAmountCredited = 0
-      let unaccountedAmount = 0
-      let principalRecoveryRate = 0
-      res.data?.monthlyDataList?.rows.forEach((v) => {
-        theAmountRecovered += v.theAmountRecovered || 0
-        theAmountCredited += v.theAmountCredited || 0
-        unaccountedAmount += v.unaccountedAmount || 0
-        principalRecoveryRate += v.principalRecoveryRate || 0
-        if (v.date == '过渡期') {
-          v.isFundsDto = true
-          fundsDtoInfo.value = v
-        }
-      })
-      const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
-      form.value.monthlyDataList.rows = [...res.data?.monthlyDataList?.rows, totalInfo]
-    }).finally(() => loading.value = false)
+  const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
+  loading.value = true
+  selectProjectManagementApi(reqForm).then(res => {
+    form.value = res.data
+    aggregateData.value = res.data.aggregateData
+    let remainingPrincipalOfDebtTransfer = 0
+    let totalAmountOfDebtTransfer = 0
+    res.data?.monthlyDataList?.rows.forEach((v) => {
+      remainingPrincipalOfDebtTransfer += v.remainingPrincipalOfDebtTransfer || 0
+      totalAmountOfDebtTransfer += v.totalAmountOfDebtTransfer || 0
+      if (v.serialNumber == '过渡期') {
+        v.isFundsDto = true
+        fundsDtoInfo.value = v
+      }
+    })
+    const totalInfo = {serialNumber: '合计', remainingPrincipalOfDebtTransfer, totalAmountOfDebtTransfer,}
+    form.value.monthlyDataList.rows = [...res.data?.monthlyDataList?.rows, totalInfo]
+  }).finally(() => loading.value = false)
 }
 
 function getClass(val) {
-    if (val > 0) {
-        return 'red'
-    }
-    if (val < 0) {
-        return 'green'
-    }
-    return ''
+  if (val == null) return ''
+  if (val.indexOf('-')>-1) {
+    return 'green'
+  }else{
+    return 'red'
+  }
 }
 
 function getCurTime() {
-    const date = new Date()
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    return `${year}-${month}`
+  const date = new Date()
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  return `${year}-${month}`
 }
+
 function handleChangeInput(val, filedName) {
   fundsDtoInfo.value[filedName] = val
 }
+
 // 确定修改
 function submit() {
-  const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
+  const reqForm = {fundsDto: {...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期'}, ...props.queryParams}
   if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
+  reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.remainingPrincipalOfDebtTransfer || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
   updateDisposalRecoveredApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
   })
 }
-defineExpose({ getList })
+
+defineExpose({getList})
 </script>
 
 
 <style lang="scss" scoped>
 .cur-time {
-    color: #666;
-    margin-bottom: 10px;
+  color: #666;
+  margin-bottom: 10px;
 }
 
 .money-list {
-    display: flex;
-    padding: 20px;
-    border: 1px solid #f2f2f2;
-    margin-bottom: 20px;
+  display: flex;
+  padding: 20px;
+  border: 1px solid #f2f2f2;
+  margin-bottom: 20px;
 
-    .two-sided-layout {
-        border-right: 1px solid #f2f2f2;
+  .two-sided-layout {
+    border-right: 1px solid #f2f2f2;
+  }
+
+  .money-item {
+    flex: 1;
+    padding: 0 20px;
+
+    .top,
+    .bottom {
+      font-size: 12px;
+      color: #999;
     }
 
-    .money-item {
-        flex: 1;
-        padding: 0 20px;
-
-        .top,
-        .bottom {
-            font-size: 12px;
-            color: #999;
-        }
-
-        .center {
-            font-size: 24px;
-            margin: 5px 0;
-        }
-
-        .red,
-        .green {
-            &::before {
-                position: absolute;
-                content: '';
-                left: -15px;
-                width: 0;
-                height: 0;
-                transform: translateY(-50%);
-                border: 5px solid transparent;
-            }
-        }
-
-        .red {
-            position: relative;
-            color: red;
-
-            &::before {
-                top: 25%;
-                border-bottom-color: red;
-            }
-        }
-
-        .green {
-            position: relative;
-            color: green;
-
-            &::before {
-                top: 65%;
-                border-top-color: green;
-            }
-        }
+    .center {
+      font-size: 24px;
+      margin: 5px 0;
     }
+
+    .red,
+    .green {
+      &::before {
+        position: absolute;
+        content: '';
+        left: -15px;
+        width: 0;
+        height: 0;
+        transform: translateY(-50%);
+        border: 5px solid transparent;
+      }
+    }
+
+    .red {
+      position: relative;
+      color: red;
+
+      &::before {
+        top: 25%;
+        border-bottom-color: red;
+      }
+    }
+
+    .green {
+      position: relative;
+      color: green;
+
+      &::before {
+        top: 65%;
+        border-top-color: green;
+      }
+    }
+  }
 }
 
 .circle-area {
-    padding: 15px;
-    border-radius: 50%;
-    background-color: #00b6f0;
+  padding: 15px;
+  border-radius: 50%;
+  background-color: #00b6f0;
 
-    .svg-icon {
-        width: 32px;
-        height: 32px;
-    }
+  .svg-icon {
+    width: 32px;
+    height: 32px;
+  }
 }
 </style>

@@ -54,8 +54,6 @@
             <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
-        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <Bar title="" :dataInfo="barInfo" :key="barInfo" />
     </div>
 </template>
@@ -113,18 +111,17 @@ function getList() {
         let theAmountRecovered = 0
         let theAmountCredited = 0
         let unaccountedAmount = 0
-        let principalRecoveryRate = 0
         res.data.fundsDtoList.forEach((v) => {
-            theAmountRecovered += v.theAmountRecovered || 0
+
+          theAmountRecovered += v.theAmountRecovered || 0
             theAmountCredited += v.theAmountCredited || 0
             unaccountedAmount += v.unaccountedAmount || 0
-            principalRecoveryRate += v.principalRecoveryRate || 0
             if (v.date == '过渡期') {
                 v.isFundsDto = true
                 fundsDtoInfo.value = v
             }
         })
-        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
+        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, }
         dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
