@@ -1,6 +1,6 @@
 <template>
     <div>
-        <div> {{ getCurTime() }}</div>
+        <!-- <div> {{ getCurTime() }}</div> -->
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
