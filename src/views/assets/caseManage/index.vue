@@ -250,11 +250,11 @@
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[1].visible" />
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
-        v-if="columns[2].visible" />
-      <el-table-column label="结清状态" width="120" align="center" key="settlementStatus" prop="settlementStatus"
-        :formatter="settlementStatusFor" v-if="columns[3].visible" />
-      <el-table-column label="是否分配到处置人员" min-width="140" align="center" key="caseStateStr" prop="caseStateStr"
-        v-if="columns[4].visible" />
+        v-if="columns[3].visible" />
+      <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus" width="120"
+        :formatter="settlementStatusFor" v-if="columns[4].visible" />
+      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr" width="160px"
+        v-if="columns[5].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140px"
         show-overflow-tooltip v-if="columns[5].visible" />
       <el-table-column label="产品类型" min-width="140" align="center" key="productName" prop="productName"
@@ -571,16 +571,11 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  caseManageList(form)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  caseManageList(form).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+    getStaticForQuery();
+  }).finally(() => loading.value = false);
 }
 
 // 跳转详情
@@ -753,6 +748,9 @@ function getStaticForQuery() {
       });
   }, 500);
 }
+watch(() => queryParams.value.pageSize, () => {
+  selectedArr.value = []
+})
 
 watch(caseList, (newval, preval) => {
   if (newval.length > 0) {
