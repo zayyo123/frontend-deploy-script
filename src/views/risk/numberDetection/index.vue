@@ -87,12 +87,12 @@
       >
         <template #default="{ row }">
           <el-button
-            v-if="checkPermi(['risk:numberDetection:index:sum']) && row.status == 2"
+            v-if="checkPermi(['risk:numberDetection:index:sum']) && row.status!= 3"
             type="text"
             @click="router.push(`/risk/detectionSum/${row.id}`)"
           >检测结果</el-button>
           <el-button
-            v-if="checkPermi(['risk:numberDetection:index:export']) && row.status == 2"
+            v-if="checkPermi(['risk:numberDetection:index:export']) && row.status != 3"
             type="text"
             @click="watchSumFile(row)"
           >结果导出</el-button>

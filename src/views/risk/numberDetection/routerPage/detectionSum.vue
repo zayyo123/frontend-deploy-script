@@ -116,8 +116,8 @@
       />
       <el-table-column
         label="检测结果"
-        prop="status"
-        key="status"
+        prop="strStatus"
+        key="strStatus"
         :formatter="forMatterStatus"
         align="center"
       />
@@ -178,7 +178,14 @@ function getSeletData () {
       item.count = 0;
       return item;
     });
+    // statusList.value = res.data.map((item) => {
+    //   item.count = 0;
+    //   return item;
+    // });
   })
+    .finally(() => {
+      getCountList();
+    })
 }
 getSeletData();
 
@@ -209,7 +216,7 @@ function getCountList () {
       if (res.data.length > 0) {
         for (let i = 0; i < statusList.value.length; ++i) {
           for (let j = 0; j < res.data.length; ++j) {
-            if (statusList.value[i].dictLabel.includes(res.data[j].status)) {
+            if (statusList.value[i].dictValue == res.data[j].status) {
               statusList.value[i].count = res.data[j].count;
             }
           }
@@ -220,12 +227,10 @@ function getCountList () {
       thLoading.value = false;
     })
 }
-getCountList();
 
 function handleQuery () {
   queryParams.value.pageNum = 1;
   getList();
-  getCountList();
   getSeletData();
 }
 
@@ -238,15 +243,18 @@ function resetQuery () {
   statusData.value = [];
   detectionData.value = [];
   getList();
-  getCountList();
   getSeletData();
 }
 
 const forMatterStatus = (row) => {
   let str = ''
   statusList.value.map((item) => {
-    if (item.dictValue == row.status) {
-      str = item.dictLabel
+    if (row.status == 999999) {
+      str = row.strStatus
+    } else {
+      if (item.dictValue == row.status) {
+        str = item.dictLabel
+      }
     }
   })
   return str || '--'
