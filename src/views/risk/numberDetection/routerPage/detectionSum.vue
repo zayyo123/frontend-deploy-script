@@ -209,7 +209,7 @@ function getCountList () {
       if (res.data.length > 0) {
         for (let i = 0; i < statusList.value.length; ++i) {
           for (let j = 0; j < res.data.length; ++j) {
-            if (statusList.value[i].dictLabel.includes(res.data[j].status)) {
+            if (statusList.value[i].dictValue == res.data[j].status) {
               statusList.value[i].count = res.data[j].count;
             }
           }
