@@ -119,7 +119,7 @@ function getList() {
     res.data?.monthlyDataList?.rows.forEach((v) => {
       remainingPrincipalOfDebtTransfer += v.remainingPrincipalOfDebtTransfer || 0
       totalAmountOfDebtTransfer += v.totalAmountOfDebtTransfer || 0
-      if (v.serialNumber == '过渡期') {
+      if (v.timeOfDebtTransfer == '过渡期') {
         v.isFundsDto = true
         fundsDtoInfo.value = v
       }
