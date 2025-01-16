@@ -116,8 +116,8 @@
       />
       <el-table-column
         label="检测结果"
-        prop="status"
-        key="status"
+        prop="strStatus"
+        key="strStatus"
         :formatter="forMatterStatus"
         align="center"
       />
@@ -245,7 +245,7 @@ function resetQuery () {
 const forMatterStatus = (row) => {
   let str = ''
   statusList.value.map((item) => {
-    if (item.dictValue == row.status) {
+    if (item.dictValue == row.strStatus) {
       str = item.dictLabel
     }
   })
