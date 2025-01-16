@@ -193,8 +193,6 @@ function submit() {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
-    console.log('reqForm---------->',reqForm);
-    
     updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()

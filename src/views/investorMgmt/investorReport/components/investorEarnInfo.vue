@@ -16,23 +16,23 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="已回收金额(单位：元)" prop="theAmountInvested">
+      <el-table-column align="center" label="已回收金额(单位：元)" prop="theAmountRecovered">
         <template #default="{ row }">
           <div>
             <span v-if="!isEdit">
-              {{ row.theAmountInvested != null ? setNumberToFixed(row.theAmountInvested || 0) : '' }}
+              {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
             </span>
-            <InputNum v-if="isEdit" v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
-              @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;" />
+            <InputNum v-if="isEdit" v-model="row.theAmountRecovered" clearable placeholder="请输入投资金额(单位：元)"
+              @change="val => handleChangeInput(val, 'theAmountRecovered')" style="width:90%;" />
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="已实现收益(单位：元)" prop="theAmountRecovered">
+      <el-table-column align="center" label="已实现收益(单位：元)" prop="realizedGains">
         <template #default="{ row }">
           <div>
             <span v-if="!isEdit">
-              {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }} </span>
-            <InputNum v-else v-model="row.theAmountRecovered" clearable placeholder="请输入已实现收益(单位：元)"
+              {{ row.realizedGains != null ? setNumberToFixed(row.realizedGains || 0) : '' }} </span>
+            <InputNum v-else v-model="row.realizedGains" clearable placeholder="请输入已实现收益(单位：元)"
               style="width:90%;" />
           </div>
         </template>
