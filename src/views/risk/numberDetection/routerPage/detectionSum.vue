@@ -118,7 +118,6 @@
         label="检测结果"
         prop="strStatus"
         key="strStatus"
-        :formatter="forMatterStatus"
         align="center"
       />
       <el-table-column
@@ -242,15 +241,17 @@ function resetQuery () {
   getSeletData();
 }
 
-const forMatterStatus = (row) => {
-  let str = ''
-  statusList.value.map((item) => {
-    if (item.dictValue == row.strStatus) {
-      str = item.dictLabel
-    }
-  })
-  return str || '--'
-}
+// const forMatterStatus = (row) => {
+//   let str = ''
+//   statusList.value.map((item) => {
+//     if (row.strStatus || row.status) {
+//       if (item.dictValue == row.strStatus || item.dictValue == row.status) {
+//         str = item.dictLabel
+//       }
+//     }
+//   })
+//   return str || '--'
+// }
 </script>
 
 <style lang="scss" scoped>
