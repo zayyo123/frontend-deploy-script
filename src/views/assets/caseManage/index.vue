@@ -250,11 +250,11 @@
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[1].visible" />
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
-        v-if="columns[3].visible" />
+        v-if="columns[2].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus" width="120"
-        :formatter="settlementStatusFor" v-if="columns[4].visible" />
+        :formatter="settlementStatusFor" v-if="columns[3].visible" />
       <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr" width="160px"
-        v-if="columns[5].visible" />
+        v-if="columns[4].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140px"
         show-overflow-tooltip v-if="columns[5].visible" />
       <el-table-column label="产品类型" min-width="140" align="center" key="productName" prop="productName"
