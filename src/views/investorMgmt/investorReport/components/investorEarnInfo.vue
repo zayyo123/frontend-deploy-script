@@ -2,51 +2,48 @@
   <div>
     <div class="cur-time">{{ getCurTime() }}</div>
     <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
-      <el-table-column align="center" prop="packageName" label="资产包名称"/>
-      <el-table-column align="center" prop="redemptionOrder" label="兑付顺序"/>
-      <el-table-column align="center" prop="investorName" label="投资方名称"/>
+      <el-table-column align="center" prop="packageName" label="资产包名称" />
+      <el-table-column align="center" prop="redemptionOrder" label="兑付顺序" />
+      <el-table-column align="center" prop="investorName" label="投资方名称" />
       <el-table-column align="center" prop="theAmountInvested" label="投资金额(单位：元)">
         <template #default="{ row }">
           <div>
-            <span v-if="!row.isFundsDto || !isEdit">
+            <span v-if="!isEdit">
               {{ row.theAmountInvested != null ? setNumberToFixed(row.theAmountInvested || 0) : '' }}
             </span>
-            <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountInvested" clearable
-                      placeholder="请输入投资金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;"/>
+            <InputNum v-if="isEdit" v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
+              @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" label="已回收金额(单位：元)" prop="theAmountInvested">
         <template #default="{ row }">
           <div>
-            <span v-if="!row.isFundsDto || !isEdit">
+            <span v-if="!isEdit">
               {{ row.theAmountInvested != null ? setNumberToFixed(row.theAmountInvested || 0) : '' }}
             </span>
-            <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountInvested" clearable
-                      placeholder="请输入投资金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;"/>
+            <InputNum v-if="isEdit" v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
+              @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" label="已实现收益(单位：元)" prop="theAmountRecovered">
         <template #default="{ row }">
           <div>
-                        <span v-if="!isEdit">
-                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }} </span>
+            <span v-if="!isEdit">
+              {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }} </span>
             <InputNum v-else v-model="row.theAmountRecovered" clearable placeholder="请输入已实现收益(单位：元)"
-                      style="width:90%;"/>
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" label="已收取管理费(单位：元)">
         <template #default="{ row }">
           <div>
-                        <span v-if="!isEdit">
-                            {{ row.managementFee ? setNumberToFixed(row.managementFee || 0) : '' }}
-                        </span>
-            <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)"
-                      style="width:90%;"/>
+            <span v-if="!isEdit">
+              {{ row.managementFee ? setNumberToFixed(row.managementFee || 0) : '' }}
+            </span>
+            <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)" style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -59,26 +56,26 @@
     </div>
     <div class="two-sided-layout">
       <div class="progress-list" style="width:50%">
-        <Progress class="mt20" v-for="(v, i) in progressList" :key="i" :info="v"/>
+        <Progress class="mt20" v-for="(v, i) in progressList" :key="i" :info="v" />
       </div>
       <Pie style="width:50%" trigger yAxisUnit="%" :dataInfo="pieInfo" :key="pieInfo" title="各投资人投资回收占比"
-           id="investorEarnInfo-pie"/>
+        id="investorEarnInfo-pie" />
     </div>
   </div>
 </template>
 
 <script setup>
-import {selectInvestorReturnsApi, updateInvestorReturnsApi} from '@/api/investorMgmt/investorReport';
+import { selectInvestorReturnsApi, updateInvestorReturnsApi } from '@/api/investorMgmt/investorReport';
 import Pie from '../echarts/Pie';
 import Line from '../echarts/Line';
 import Progress from '../echarts/Progress';
-import {colorArr} from '@/utils/color';
-import {setNumberToFixed} from '@/utils/common';
+import { colorArr } from '@/utils/color';
+import { setNumberToFixed } from '@/utils/common';
 
-const {proxy} = getCurrentInstance()
+const { proxy } = getCurrentInstance()
 const props = defineProps({
-  queryParams: {type: Object, default: {}},
-  isDownload: {type: Boolean, default: false}
+  queryParams: { type: Object, default: {} },
+  isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const dataList = ref([])
@@ -89,7 +86,7 @@ const isEdit = ref(false)
 
 // 确定修改
 function submit() {
-  const reqForm = {aggregateDataList: dataList.value,}
+  const reqForm = { aggregateDataList: dataList.value, }
 
   updateInvestorReturnsApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
@@ -98,7 +95,7 @@ function submit() {
 }
 
 function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-  const regTypeInfo = {0: /[^(0-9.)]/g, 1: /[^0-9]/g}
+  const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
   formObj[filedName] = val.replace(regTypeInfo[regType], '')
   const decimalsIndex = val.indexOf('.')
   if (decimalsIndex > -1) {
@@ -171,12 +168,12 @@ function getDataPie(dataList) {
       seriesData.push({
         value: ((seriesObj[key].num / (totalRecover || 1)) * 100).toFixed(2),
         name: key,
-        itemStyle: {color: seriesObj[key].itemStyleColor}
+        itemStyle: { color: seriesObj[key].itemStyleColor }
       })
     }
   }
 
-  pieInfo.value = {xAxisData, seriesData, legendData}
+  pieInfo.value = { xAxisData, seriesData, legendData }
 }
 
 function getCurTime() {
@@ -186,7 +183,7 @@ function getCurTime() {
   return `${year}-${month}`
 }
 
-defineExpose({getList})
+defineExpose({ getList })
 </script>
 
 

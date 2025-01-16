@@ -89,14 +89,6 @@ export function updateDisposalRecoveredApi(data) {
         data: data
     })
 }
-//更新处置回款额过渡期数据
-export function updateDisposalRecoveredApi(data) {
-    return request({
-        url: '/caseManage/investmentReport/updateDisposalOfRecoveredFunds',
-        method: 'post',
-        data: data
-    })
-}
 //更新项目经营表数据
 export function updateProjectManagementApi(data) {
     return request({
