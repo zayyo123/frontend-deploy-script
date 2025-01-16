@@ -263,7 +263,7 @@
         v-if="columns[3].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus"
         :formatter="settlementStatusFor" v-if="columns[4].visible" />
-      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr"
+      <el-table-column label="是否分配到处置人员" align="center" key="caseStateStr" prop="caseStateStr" width="160px"
         v-if="columns[5].visible" />
       <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName" width="140px"
         show-overflow-tooltip v-if="columns[6].visible" />
@@ -475,42 +475,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 50,
-    name: undefined,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    ycContractNo: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
-    outsourcingTeamId: undefined,
-    nofdays1: undefined,
-    contractNo: undefined,
-    nofdays2: undefined,
-    labelAsset: undefined,
-    area: undefined,
-    entrustingBatchNums: undefined,
-    clientOverdueDays1: undefined,
-    clientOverdueDays2: undefined,
     allQuery: false, // 是否搜索结果全选
-    orderBy: undefined, // 排序字段 （ 1:债权总金额、3：实际逾期天数、4：剩余应还债权总额、5：剩余债权本金）
-    sortOrder: undefined, // 排序（1-正序；2-倒序）
-    packageName: undefined,
-    uid: undefined,
-    teamLevelType: undefined,
-    category: undefined,
   },
 });
 const rangfiles = [
@@ -606,16 +571,11 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  caseManageList(form)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  caseManageList(form).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+    getStaticForQuery();
+  }).finally(() => loading.value = false);
 }
 
 // 跳转详情
@@ -747,34 +707,6 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    caseId: undefined,
-    clientName: undefined,
-    allocatedStateStr: undefined,
-    clientPhone: undefined,
-    clientIdcard: undefined,
-    entrustingBatchNums: undefined,
-    batchNum: undefined,
-    entrustingPartyId: undefined,
-    ycContractNo: undefined,
-    followUpState: undefined,
-    urgeState: undefined,
-    clientCensusRegister: undefined,
-    odvName: undefined,
-    clientMoney1: undefined,
-    clientMoney2: undefined,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
-    contractNo: undefined,
-    nofdays1: undefined,
-    nofdays2: undefined,
-    label: undefined,
-    area: undefined,
-    uid: undefined,
-    teamLevelType: undefined,
-    category: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   caseIds.value = [];
@@ -816,6 +748,9 @@ function getStaticForQuery() {
       });
   }, 500);
 }
+watch(() => queryParams.value.pageSize, () => {
+  selectedArr.value = []
+})
 
 watch(caseList, (newval, preval) => {
   if (newval.length > 0) {
