@@ -71,7 +71,7 @@
 </template>
 
 <script setup>
-import { selectProjectManagementApi } from '@/api/investorMgmt/investorReport';
+import { selectProjectManagementApi, updateProjectManagementApi } from '@/api/investorMgmt/investorReport';
 import { setNumberToFixed, formatAmountWithComma } from '@/utils/common';
 
 const { proxy } = getCurrentInstance()
@@ -156,7 +156,7 @@ function submit() {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  updateDisposalRecoveredApi(reqForm).then(res => {
+  updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
   })

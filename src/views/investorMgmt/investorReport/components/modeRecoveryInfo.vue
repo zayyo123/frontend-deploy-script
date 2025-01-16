@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
-      <el-table-column align="center" prop="date" width="140" label="日期"/>
+      <el-table-column align="center" prop="date" width="140" label="日期" />
       <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
         <template #default="{ row }">
           <div>
@@ -9,8 +9,8 @@
               {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
-                      placeholder="请输入当月实际入账金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'theAmountCredited')" style="width:90%;"/>
+              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'theAmountCredited')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -21,13 +21,13 @@
               {{ row.collectionAndMediation != null ? setNumberToFixed(row.collectionAndMediation || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.collectionAndMediation" clearable
-                      placeholder="请输入当月实际入账金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'collectionAndMediation')" style="width:90%;"/>
+              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'collectionAndMediation')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" prop="collectionAndMediationRate" label="催收调解回款额占比%"
-                       :formatter="row => formatPercent(row.collectionAndMediationRate)"/>
+        :formatter="row => formatPercent(row.collectionAndMediationRate)" />
       <el-table-column align="center" prop="lawsuitRecovered" label="诉讼回款额(单位：元)">
         <template #default="{ row }">
           <div>
@@ -35,13 +35,13 @@
               {{ row.lawsuitRecovered != null ? setNumberToFixed(row.lawsuitRecovered || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.lawsuitRecovered" clearable
-                      placeholder="请输入当月实际入账金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'lawsuitRecovered')" style="width:90%;"/>
+              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'lawsuitRecovered')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" prop="lawsuitRecoveredRate" label="诉讼回款额占比%"
-                       :formatter="row => formatPercent(row.lawsuitRecoveredRate)"/>
+        :formatter="row => formatPercent(row.lawsuitRecoveredRate)" />
       <el-table-column align="center" prop="arbitrationProceeds" label="仲裁回款额(单位：元)">
         <template #default="{ row }">
           <div>
@@ -49,13 +49,13 @@
               {{ row.arbitrationProceeds != null ? setNumberToFixed(row.arbitrationProceeds || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.arbitrationProceeds" clearable
-                      placeholder="请输入当月实际入账金额(单位：元)"
-                      @change="val => handleChangeInput(val, 'arbitrationProceeds')" style="width:90%;"/>
+              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'arbitrationProceeds')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
       <el-table-column align="center" prop="arbitrationProceedsRate" label="仲裁回款额占比%"
-                       :formatter="row => formatPercent(row.arbitrationProceedsRate)"/>
+        :formatter="row => formatPercent(row.arbitrationProceedsRate)" />
     </el-table>
     <div class="text-right mt10 mb10" v-if="!isDownload">
       <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
@@ -69,23 +69,23 @@
     <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
     <div class="two-sided-layout">
-      <Bar style="width:50%;" title="各处置方式回款额" :dataInfo="barInfo" :key="barInfo" id="modeRecoveryInfo-bar"/>
+      <Bar style="width:50%;" title="各处置方式回款额" :dataInfo="barInfo" :key="barInfo" id="modeRecoveryInfo-bar" />
       <Pie style="width:50%;" title="当前月处置方式回款额占比" yAxisUnit="%" :dataInfo="pieInfo" :key="pieInfo"
-           id="modeRecoveryInfo-pie"/>
+        id="modeRecoveryInfo-pie" />
     </div>
   </div>
 </template>
 
 <script setup>
-import {selectVariousDisposalApi} from '@/api/investorMgmt/investorReport';
+import { selectVariousDisposalApi, updateVariousDisposalMethodsApi } from '@/api/investorMgmt/investorReport';
 import Bar from '../echarts/Bar';
 import Pie from '../echarts/Pie';
-import {setNumberToFixed} from '@/utils/common';
+import { setNumberToFixed } from '@/utils/common';
 
-const {proxy} = getCurrentInstance()
+const { proxy } = getCurrentInstance()
 const props = defineProps({
-  queryParams: {type: Object, default: {}},
-  isDownload: {type: Boolean, default: false}
+  queryParams: { type: Object, default: {} },
+  isDownload: { type: Boolean, default: false }
 })
 const barInfo = ref({})
 const pieInfo = ref({})
@@ -133,12 +133,12 @@ function handleChangeInput(val, filedName) {
 }
 
 function submit() {
-  const reqForm = {fundsDto: {...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期'}, ...props.queryParams}
+  const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
   if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  updateDisposalRecoveredApi(reqForm).then(res => {
+  updateVariousDisposalMethodsApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
   })
@@ -165,10 +165,10 @@ function getDataPie(dataList) {
   })
   for (const key in seriesObj) {
     if (Object.prototype.hasOwnProperty.call(seriesObj, key)) {
-      seriesData.push({value: (seriesObj[key]).toFixed(2), name: key})
+      seriesData.push({ value: (seriesObj[key]).toFixed(2), name: key })
     }
   }
-  pieInfo.value = {xAxisData, seriesData, legendData}
+  pieInfo.value = { xAxisData, seriesData, legendData }
 }
 
 // 获取柱状图数据
@@ -180,19 +180,19 @@ function getDataBar(dataList) {
     '催收调解回款额': {
       name: '催收调解回款额',
       type: 'bar',
-      itemStyle: {color: '#bcddff'},
+      itemStyle: { color: '#bcddff' },
       data: []
     },
     '诉讼回款额': {
       name: '诉讼回款额',
       type: 'bar',
-      itemStyle: {color: '#72b7ff'},
+      itemStyle: { color: '#72b7ff' },
       data: []
     },
     '仲裁回款额': {
       name: '仲裁回款额',
       type: 'bar',
-      itemStyle: {color: '#facd91'},
+      itemStyle: { color: '#facd91' },
       data: []
     },
   }
@@ -214,14 +214,14 @@ function getDataBar(dataList) {
       seriesData.push(seriesObj[key])
     }
   }
-  barInfo.value = {xAxisData, seriesData, maxValue, legendData}
+  barInfo.value = { xAxisData, seriesData, maxValue, legendData }
 }
 
 function formatPercent(val) {
   return `${(val || 0).toFixed(3)}%`
 }
 
-defineExpose({getList})
+defineExpose({ getList })
 </script>
 
 
