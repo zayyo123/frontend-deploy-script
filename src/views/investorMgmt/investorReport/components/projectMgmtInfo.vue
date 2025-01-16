@@ -4,50 +4,49 @@
       <div v-for="(v, i) in listInfo" :key="i" class="money-item two-sided-layout">
         <div class="left" v-if="v.isLeft">
           <div class="circle-area">
-            <svg-icon class="svg-icon" color="#fff" icon-class="user" @click.stop="click"/>
+            <svg-icon class="svg-icon" color="#fff" icon-class="user" @click.stop="click" />
           </div>
         </div>
         <div class="right" style="margin-right:15%;">
           <div class="top">{{ v.label }}</div>
           <div class="center">{{
-              aggregateData[v.prop1]
-            }}
+            aggregateData[v.prop1]
+          }}
           </div>
           <div class="bottom">
-                        <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
-                            {{ aggregateData[v.prop2] || 0 }}
-                        </span>同比上月
+            <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
+              {{ aggregateData[v.prop2] || 0 }}
+            </span>同比上月
           </div>
         </div>
       </div>
     </div>
     <div class="cur-time">{{ getCurTime() }}</div>
     <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
-              :max-height="`${isDownload ? 'auto' : '350px'}`">
-      <el-table-column align="center" prop="serialNumber" width="100" label="序号"/>
-      <el-table-column align="center" prop="assetPackageName" label="资产包名称"/>
-      <el-table-column align="center" prop="timeOfDebtTransfer" width="160" label="债权转让时间"/>
-      <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数"/>
-      <el-table-column align="center" prop="numberOfOutstandingDebtTransferAccounts" width="160"
-                       label="未结清债权转让户数"/>
-      <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数"/>
-      <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数"/>
+      :max-height="`${isDownload ? 'auto' : '350px'}`">
+      <el-table-column align="center" prop="serialNumber" width="100" label="序号" />
+      <el-table-column align="center" prop="assetPackageName" label="资产包名称" />
+      <el-table-column align="center" prop="timeOfDebtTransfer" width="140" label="债权转让时间" />
+      <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数" />
+      <el-table-column align="center" prop="numberOfOutstandingDebtTransferAccounts" width="160" label="未结清债权转让户数" />
+      <el-table-column align="center" prop="totalNumberOfDebtTransfers" width="120" label="总债权转让笔数" />
+      <el-table-column align="center" prop="numberOfOutstandingDebtTransfers" label="未结清债权转让笔数" />
       <el-table-column align="center" prop="remainingPrincipalOfDebtTransfer" label="债权转让剩余本金（单位：元）">
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
               {{
-                row.remainingPrincipalOfDebtTransfer != null ? setNumberToFixed(row.remainingPrincipalOfDebtTransfer || 0) : ''
+                row.remainingPrincipalOfDebtTransfer != null ? setNumberToFixed(row.remainingPrincipalOfDebtTransfer || 0)
+                  : ''
               }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.remainingPrincipalOfDebtTransfer" clearable
-                      placeholder="请输入债权转让剩余本金（单位：元）"
-                      @change="val => handleChangeInput(val, 'remainingPrincipalOfDebtTransfer')" style="width:90%;"/>
+              placeholder="请输入债权转让剩余本金（单位：元）"
+              @change="val => handleChangeInput(val, 'remainingPrincipalOfDebtTransfer')" style="width:90%;" />
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）"
-                      >
+      <el-table-column align="center" prop="totalAmountOfDebtTransfer" label="债权转让总额（单位：元）">
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
@@ -56,8 +55,8 @@
               }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.totalAmountOfDebtTransfer" clearable
-                      placeholder="请输入债权转让总额（单位：元）"
-                      @change="val => handleChangeInput(val, 'totalAmountOfDebtTransfer')" style="width:90%;"/>
+              placeholder="请输入债权转让总额（单位：元）" @change="val => handleChangeInput(val, 'totalAmountOfDebtTransfer')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -72,13 +71,13 @@
 </template>
 
 <script setup>
-import {selectProjectManagementApi} from '@/api/investorMgmt/investorReport';
-import {setNumberToFixed, formatAmountWithComma} from '@/utils/common';
+import { selectProjectManagementApi } from '@/api/investorMgmt/investorReport';
+import { setNumberToFixed, formatAmountWithComma } from '@/utils/common';
 
-const {proxy} = getCurrentInstance()
+const { proxy } = getCurrentInstance()
 const props = defineProps({
-  queryParams: {type: Object, default: {}},
-  isDownload: {type: Boolean, default: false}
+  queryParams: { type: Object, default: {} },
+  isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
 const loading = ref(false)
@@ -98,9 +97,9 @@ const listInfo = ref([
     prop1: 'numberOfOutstandingDebtTransferAccounts',
     prop2: 'numberOfOutstandingDebtTransferProportion'
   },
-  {label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion'},
-  {label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion'},
-  {label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion'},
+  { label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion' },
+  { label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion' },
+  { label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion' },
   {
     label: '债权转让剩余本金',
     prop1: 'remainingPrincipalOfDebtTransfer',
@@ -125,16 +124,16 @@ function getList() {
         fundsDtoInfo.value = v
       }
     })
-    const totalInfo = {serialNumber: '合计', remainingPrincipalOfDebtTransfer, totalAmountOfDebtTransfer,}
-    form.value.monthlyDataList.rows = [...res.data?.monthlyDataList?.rows, totalInfo]
+    const totalInfo = { serialNumber: '合计', remainingPrincipalOfDebtTransfer, totalAmountOfDebtTransfer, }
+    form.value.monthlyDataList.rows = [...res.data?.monthlyDataList?.rows,]
   }).finally(() => loading.value = false)
 }
 
 function getClass(val) {
   if (val == null) return ''
-  if (val.indexOf('-')>-1) {
+  if (val.indexOf('-') > -1) {
     return 'green'
-  }else{
+  } else {
     return 'red'
   }
 }
@@ -152,19 +151,18 @@ function handleChangeInput(val, filedName) {
 
 // 确定修改
 function submit() {
-  const reqForm = {fundsDto: {...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期'}, ...props.queryParams}
+  const reqForm = { fundsDto: { ...JSON.parse(JSON.stringify(fundsDtoInfo.value)), date: '过渡期' }, ...props.queryParams }
   if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.remainingPrincipalOfDebtTransfer || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
   updateDisposalRecoveredApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
   })
 }
 
-defineExpose({getList})
+defineExpose({ getList })
 </script>
 
 

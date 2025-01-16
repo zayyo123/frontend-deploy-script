@@ -92,7 +92,7 @@ const pieInfo = ref({})
 const rangFiles = ["date"];
 const dataList = ref([])
 const loading = ref(false)
-const aggregateData = ref({})
+const isEdit = ref(false)
 const fundsDtoInfo = ref({})  // 过渡期数据
 getList()
 
@@ -138,7 +138,6 @@ function submit() {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  // reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
   updateDisposalRecoveredApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()

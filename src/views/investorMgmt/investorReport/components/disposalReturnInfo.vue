@@ -113,7 +113,7 @@ function getList() {
         let unaccountedAmount = 0
         res.data.fundsDtoList.forEach((v) => {
 
-          theAmountRecovered += v.theAmountRecovered || 0
+            theAmountRecovered += v.theAmountRecovered || 0
             theAmountCredited += v.theAmountCredited || 0
             unaccountedAmount += v.unaccountedAmount || 0
             if (v.date == '过渡期') {
