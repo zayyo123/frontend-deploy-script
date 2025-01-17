@@ -132,23 +132,27 @@ function getDataBar(dataList) {
     const xAxisData = []
     const seriesData = []
     const legendData = ['当月实际回收', '当月实际入账', '当月未入账']
+    const label = { show: true, position: 'top' }
     const seriesObj = {
         '当月实际回收': {
             name: '当月实际回收',
             type: 'bar',
             itemStyle: { color: '#bcddff' },
+            label,
             data: []
         },
         '当月实际入账': {
             name: '当月实际入账',
             type: 'bar',
             itemStyle: { color: '#72b7ff' },
+            label,
             data: []
         },
         '当月未入账': {
             name: '当月未入账',
             type: 'bar',
             itemStyle: { color: '#facd91' },
+            label,
             data: []
         },
     }

@@ -113,16 +113,19 @@ function getDataBar(dataList) {
     const xAxisData = []
     const seriesData = []
     const legendData = ['处置费用结算金额', '官费']
+    const label = { show: true, position: 'top' }
     const seriesObj = {
         '处置费用结算金额': {
             name: '处置费用结算金额',
             type: 'bar',
+            label,
             itemStyle: { color: '#bcddff' },
             data: []
         },
         '官费': {
             name: '官费',
             type: 'bar',
+            label,
             itemStyle: { color: '#72b7ff' },
             data: []
         },
