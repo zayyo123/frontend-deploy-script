@@ -35,9 +35,7 @@ export default {
   },
   // 警告消息
   msgWarning(content) {
-    if (document.getElementsByClassName('el-message').length === 0) {
-      mymessage.warning(content)
-    }
+    mymessage.warning(content)
   },
   // 弹出提示
   alert(content) {

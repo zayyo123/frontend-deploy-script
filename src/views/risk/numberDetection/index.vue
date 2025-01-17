@@ -97,7 +97,7 @@
             @click="watchSumFile(row)"
           >结果导出</el-button>
           <el-button
-            v-if="checkPermi(['risk:numberDetection:index:remove'])"
+            v-if="checkPermi(['risk:numberDetection:index:remove']) && row.status != 1"
             type="text"
             @click="removeData(row)"
           >删除</el-button>

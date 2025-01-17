@@ -39,12 +39,9 @@
           :file-list="fileList"
           :auto-upload="true"
         >
-          <el-icon class="el-icon--upload">
-            <Box color="#409EFF" />
-          </el-icon>
+          <el-icon class="el-icon--upload"><upload-filled /></el-icon>
           <div class="el-upload__text">
-            <div>点击或将文件拖拽到这里上传</div>
-            <div>文件大小支持10M 支持扩展名：.xlsx</div>
+            将文件拖到此处，或<em>点击上传</em>
           </div>
           <template #tip>
             <div>
@@ -121,6 +118,9 @@ const successSend = () => {
           proxy.$modal.msgSuccess("提交成功！");
           emits("getList");
         })
+        .catch((error) => {
+          proxy.$modal.msgWarning(error.message);
+        })
         .finally(() => {
           loading.value = false;
         })
@@ -168,4 +168,7 @@ defineExpose({ openDialog })
 </script>
 
 <style lang="scss" scoped>
+.upload-demo {
+  width: 300px;
+}
 </style>
