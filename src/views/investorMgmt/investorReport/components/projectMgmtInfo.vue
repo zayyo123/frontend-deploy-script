@@ -192,7 +192,7 @@ function submit() {
   }
   reqForm.projectManagementDto = {
     aggregateData: aggregateData.value,
-    monthlyData: form.value.monthlyDataList,
+    monthlyData: form.value.monthlyDataList.rows,
   }
   updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
