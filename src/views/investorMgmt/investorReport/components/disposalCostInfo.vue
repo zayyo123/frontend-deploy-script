@@ -86,6 +86,7 @@ function submit() {
     updateDisposalCostsApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     }).finally(() => loading.value = false)
 }
 function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {

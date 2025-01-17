@@ -239,6 +239,7 @@ function submit() {
     updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     })
 }
 

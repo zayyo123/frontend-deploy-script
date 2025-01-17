@@ -95,6 +95,7 @@ function submit() {
   updateInvestorReturnsApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
+    isEdit.value = false
   }).finally(() => loading.value = false)
 }
 
