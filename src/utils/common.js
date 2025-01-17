@@ -48,7 +48,10 @@ export function bankNumFilter(num) {
 
 //js强制保留小数点后两位小数
 export function setNumberToFixed(num) {
-  if (!num) return "0.00";
+  if (num == 0) {
+    return '0.00'
+  }
+  if (!num) return "--";
   let value = Math.round(parseFloat(num) * 100) / 100;
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {
@@ -64,7 +67,10 @@ export function setNumberToFixed(num) {
 }
 
 export function setNumberToFixedThree(num) {
-  if (!num) return "0.000";
+  if (num == 0) {
+    return '0.000'
+  }
+  if (!num) return "--";
   let value = Math.round(parseFloat(num) * 1000) / 1000;
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {

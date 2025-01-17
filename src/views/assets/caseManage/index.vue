@@ -469,11 +469,6 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 50,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
     allQuery: false, // 是否搜索结果全选
   },
 });

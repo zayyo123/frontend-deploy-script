@@ -89,6 +89,22 @@ export function updateDisposalRecoveredApi(data) {
         data: data
     })
 }
+//更新项目经营表数据
+export function updateProjectManagementApi(data) {
+    return request({
+        url: '/caseManage/investmentReport/updateProjectManagement',
+        method: 'post',
+        data: data
+    })
+}
+//更新处置方式回收数据
+export function updateVariousDisposalMethodsApi(data) {
+    return request({
+        url: '/caseManage/investmentReport/updateVariousDisposalMethods',
+        method: 'post',
+        data: data
+    })
+}
 //更新AMC相关费用表
 export function updateAmcRelatedExpensesApi(data) {
     return request({

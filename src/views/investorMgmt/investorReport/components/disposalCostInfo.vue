@@ -76,7 +76,12 @@ const isEdit = ref(false)
 const loading = ref(false)
 // 确定修改
 function submit() {
-    const reqForm = { disposalCostsDtoList: dataList.value, }
+    const reqForm = { disposalCostsDtoList: dataList.value, ...props.queryParams }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
+
     loading.value = true
     updateDisposalCostsApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
