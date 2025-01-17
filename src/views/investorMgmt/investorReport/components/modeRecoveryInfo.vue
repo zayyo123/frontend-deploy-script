@@ -176,22 +176,27 @@ function getDataBar(dataList) {
   const xAxisData = []
   const seriesData = []
   const legendData = ['催收调解回款额', '诉讼回款额', '仲裁回款额']
+
+  const label = { show: true, position: 'top' }
   const seriesObj = {
     '催收调解回款额': {
       name: '催收调解回款额',
       type: 'bar',
+      label,
       itemStyle: { color: '#bcddff' },
       data: []
     },
     '诉讼回款额': {
       name: '诉讼回款额',
       type: 'bar',
+      label,
       itemStyle: { color: '#72b7ff' },
       data: []
     },
     '仲裁回款额': {
       name: '仲裁回款额',
       type: 'bar',
+      label,
       itemStyle: { color: '#facd91' },
       data: []
     },
