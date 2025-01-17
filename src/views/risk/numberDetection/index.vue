@@ -15,7 +15,7 @@
           style="width: 300px;"
           v-model="queryParams.batchName"
           placeholder="请输入批次名称"
-          @keyup.enter="antiShake(handleQuery)"
+          @keypress.enter.prevent="antiShake(handleQuery)"
         />
       </el-form-item>
       <el-form-item>
