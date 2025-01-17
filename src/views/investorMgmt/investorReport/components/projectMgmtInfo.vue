@@ -190,8 +190,10 @@ function submit() {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
-  reqForm.aggregateData = aggregateData.value
-  reqForm.monthlyData = form.value.monthlyDataList
+  reqForm.projectManagementDto = {
+    aggregateData: aggregateData.value,
+    monthlyData: form.value.monthlyDataList,
+  }
   updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
