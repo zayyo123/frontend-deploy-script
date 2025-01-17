@@ -77,7 +77,7 @@
       v-loading="thLoading"
     >
       <tr>
-        <th class="tb-th">
+        <th class="tb-th" rowspan="2">
           实时检测结果
         </th>
         <th
@@ -87,7 +87,6 @@
         >{{ item.dictLabel }}</th>
       </tr>
       <tr>
-        <td class="tb-td"></td>
         <td
           class="tb-td"
           v-for="(item, index) in statusList"
@@ -268,6 +267,7 @@ const forMatterStatus = (row) => {
   padding: 10px;
   font-size: 13px;
   border-left: 3px solid #fff;
+  width: 100px;
 }
 
 .tb-td {
@@ -275,6 +275,7 @@ const forMatterStatus = (row) => {
   padding: 10px;
   border-left: 3px solid rgb(221.7, 222.6, 224.4);
   border-bottom: 3px solid rgb(221.7, 222.6, 224.4);
+  width: 100px;
 
   &:first-child {
     border-left: 0px;
