@@ -197,6 +197,7 @@ function submit() {
   updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
+    isEdit.value = false
   })
 }
 
