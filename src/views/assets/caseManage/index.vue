@@ -469,11 +469,6 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 50,
-    clientOverdueStart: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-    allocatedTime: [],
-    clearDate: [],
     allQuery: false, // 是否搜索结果全选
   },
 });
@@ -571,16 +566,11 @@ function getList() {
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
   }
-  caseManageList(form)
-    .then((res) => {
-      caseList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-      getStaticForQuery();
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  caseManageList(form).then((res) => {
+    caseList.value = res.rows;
+    total.value = res.total;
+    getStaticForQuery();
+  }).finally(() => loading.value = false);
 }
 
 // 跳转详情
@@ -753,6 +743,9 @@ function getStaticForQuery() {
       });
   }, 500);
 }
+watch(() => queryParams.value.pageSize, () => {
+  selectedArr.value = []
+})
 
 watch(caseList, (newval, preval) => {
   if (newval.length > 0) {
