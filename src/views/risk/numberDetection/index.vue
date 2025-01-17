@@ -75,6 +75,12 @@
         align="center"
       />
       <el-table-column
+        label="导入人员"
+        prop="createBy"
+        key="createBy"
+        align="center"
+      />
+      <el-table-column
         label="导入时间"
         prop="importTime"
         key="importTime"
