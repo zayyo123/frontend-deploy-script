@@ -86,12 +86,16 @@ const isEdit = ref(false)
 
 // 确定修改
 function submit() {
-  const reqForm = { aggregateDataList: dataList.value, }
-
+  const reqForm = { aggregateDataList: dataList.value, ...props.queryParams }
+  if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+    proxy.$modal.msgWarning('请选择一个资产包！')
+    return false
+  }
+  loading.value = true
   updateInvestorReturnsApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
-  })
+  }).finally(() => loading.value = false)
 }
 
 function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
