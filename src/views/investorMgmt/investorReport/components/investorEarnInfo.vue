@@ -13,7 +13,7 @@
               {{ setNumberToFixed(row.theAmountInvested) }}
             </span>
             <InputNum v-if="isEdit" v-model="row.theAmountInvested" clearable placeholder="请输入投资金额(单位：元)"
-              @change="val => handleChangeInput(val, 'theAmountInvested')" style="width:90%;" />
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -24,7 +24,7 @@
               {{ setNumberToFixed(row.theAmountRecovered) }}
             </span>
             <InputNum v-if="isEdit" v-model="row.theAmountRecovered" clearable placeholder="请输入投资金额(单位：元)"
-              @change="val => handleChangeInput(val, 'theAmountRecovered')" style="width:90%;" />
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
