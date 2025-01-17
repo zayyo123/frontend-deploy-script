@@ -131,12 +131,12 @@
 
 .wcc-el-steps .el-step__head.is-process,
 .wcc-el-steps .el-step__head.is-finish {
-  color: #ffffff;
   border-color: var(--theme);
 }
 
 .wcc-el-steps .el-step__head.is-process .el-step__icon,
 .wcc-el-steps .el-step__head.is-finish .el-step__icon {
+  color: #ffffff;
   background-color: var(--theme);
 }
 
