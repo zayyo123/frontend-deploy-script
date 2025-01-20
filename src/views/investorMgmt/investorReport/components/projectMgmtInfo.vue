@@ -31,10 +31,11 @@
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
-              {{ setNumberToFixed(row.totalNumberOfDebtTransferAccounts) }}
+              {{ row.totalNumberOfDebtTransferAccounts || '--' }}
             </span>
-            <InputNum v-else v-model="row.totalNumberOfDebtTransferAccounts" clearable placeholder="请输入债权转让剩余本金（单位：元）"
-              @change="val => handleChangeInput(val, 'totalNumberOfDebtTransferAccounts')" style="width:90%;" />
+            <InputNum v-else v-model="row.totalNumberOfDebtTransferAccounts" clearable placeholder="请输入总债权转让户数"
+              @change="val => handleChangeInput(val, 'totalNumberOfDebtTransferAccounts')" :decimals="0"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -42,10 +43,10 @@
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
-              {{ setNumberToFixed(row.numberOfOutstandingDebtTransferAccounts) }}
+              {{ row.numberOfOutstandingDebtTransferAccounts || '--' }}
             </span>
-            <InputNum v-else v-model="row.numberOfOutstandingDebtTransferAccounts" clearable
-              placeholder="请输入债权转让剩余本金（单位：元）"
+            <InputNum v-else v-model="row.numberOfOutstandingDebtTransferAccounts" :decimals="0" clearable
+              placeholder="请输入未结清债权转让户数"
               @change="val => handleChangeInput(val, 'numberOfOutstandingDebtTransferAccounts')" style="width:90%;" />
           </div>
         </template>
@@ -54,9 +55,9 @@
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
-              {{ setNumberToFixed(row.totalNumberOfDebtTransfers) }}
+              {{ row.totalNumberOfDebtTransfers || '--' }}
             </span>
-            <InputNum v-else v-model="row.totalNumberOfDebtTransfers" clearable placeholder="请输入债权转让剩余本金（单位：元）"
+            <InputNum v-else v-model="row.totalNumberOfDebtTransfers" :decimals="0" clearable placeholder="请输入总债权转让笔数"
               @change="val => handleChangeInput(val, 'totalNumberOfDebtTransfers')" style="width:90%;" />
           </div>
         </template>
@@ -65,9 +66,9 @@
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
-              {{ setNumberToFixed(row.numberOfOutstandingDebtTransfers) }}
+              {{ row.numberOfOutstandingDebtTransfers || '--' }}
             </span>
-            <InputNum v-else v-model="row.numberOfOutstandingDebtTransfers" clearable placeholder="请输入债权转让剩余本金（单位：元）"
+            <InputNum v-else v-model="row.numberOfOutstandingDebtTransfers" :decimals="0" clearable placeholder="请输入未结清债权转让笔数"
               @change="val => handleChangeInput(val, 'numberOfOutstandingDebtTransfers')" style="width:90%;" />
           </div>
         </template>
@@ -164,10 +165,10 @@ function getList() {
 }
 
 function updateCancel(type) {
-    isEdit.value = !isEdit.value
-    if (type == '取消') {
-        getList()
-    }
+  isEdit.value = !isEdit.value
+  if (type == '取消') {
+    getList()
+  }
 }
 function getClass(val) {
   if (val == null) return ''
