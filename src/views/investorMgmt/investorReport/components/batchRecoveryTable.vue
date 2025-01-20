@@ -297,7 +297,7 @@ function getList() {
             commissionedPrincipalRecoveryThisMonth,
             goalOfTheMonth,
             thisMonth: false,
-            achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1),
+            achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1)*100,
         }
         getData(res.data?.monthlyDataList)
     }).finally(() => loading.value = false)
