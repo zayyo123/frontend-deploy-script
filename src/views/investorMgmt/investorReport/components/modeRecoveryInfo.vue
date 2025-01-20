@@ -2,14 +2,14 @@
   <div>
     <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
       <el-table-column align="center" prop="date" width="140" label="日期" />
-      <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
+      <el-table-column align="center" prop="theAmountCredited" label="当月实际结算金额(单位：元)">
         <template #default="{ row }">
           <div>
             <span v-if="!row.isFundsDto || !isEdit">
               {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
-              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'theAmountCredited')"
+              placeholder="请输入当月实际结算金额(单位：元)" @change="val => handleChangeInput(val, 'theAmountCredited')"
               style="width:90%;" />
           </div>
         </template>
@@ -122,7 +122,7 @@ function getList() {
       arbitrationProceeds,
       collectionAndMediation,
     }
-    dataList.value = [...res.data.methodsDtoList, totalInfo]
+    dataList.value = [...res.data.methodsDtoList]
     getDataBar(res.data.monthList)
     getDataPie(res.data.methodsDtoList)
   }).finally(() => loading.value = false)
