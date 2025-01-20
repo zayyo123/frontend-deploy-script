@@ -51,7 +51,7 @@
         </el-table>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <Bar title="" :dataInfo="barInfo" :key="barInfo" />
@@ -92,18 +92,13 @@ function submit() {
 function handleChangeInput(val, filedName) {
     fundsDtoInfo.value[filedName] = val
 }
-function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
-    formObj[filedName] = val.replace(regTypeInfo[regType], '')
-    const decimalsIndex = val.indexOf('.')
-    if (decimalsIndex > -1) {
-        const decimals = val.slice(decimalsIndex)
-        if (decimals.length > 3) {
-            formObj[filedName] = (+val).toFixed(len)
-        }
+
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
     }
 }
-
 getList()
 function getList() {
     const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
