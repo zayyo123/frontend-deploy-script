@@ -95,7 +95,7 @@
         <template #default="{ $index }">
           {{ $index % 2 === 0 ? "执行中" : "已执行" }}
         </template></el-table-column>
-      <el-table-column label="结案标的额" align="center" prop="concludeCaseAmount" :width="140" />
+      <el-table-column label="结案标的额" align="center" prop="concludeCaseAmount" :formatter="row=>setNumberToFixed(row.concludeCaseAmount)" :width="140" />
       <el-table-column label="案件涉及" align="center" prop="involvedWith" />
       <el-table-column label="被执行人下落不明" align="center" :width="160">
         <template #default="{ row }">
@@ -119,6 +119,7 @@
 </template>
 
 <script setup name="Litigation">
+import { setNumberToFixed } from '@/utils/common';
 import { checkPermi } from "@/utils/permission";
 import {
   getExecuteCaseList,

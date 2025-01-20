@@ -93,7 +93,7 @@
       <el-table-column label="判决状态" align="center" prop="caseStatus" />
       <el-table-column label="判决结果" align="center" prop="disposeStage" />
       <el-table-column label="判决时间" align="center" prop="judgeTime" :width="180" />
-      <el-table-column label="判决金额" align="center" prop="judgeSum" />
+      <el-table-column label="判决金额" align="center" prop="judgeSum" :formatter="row=>setNumberToFixed(row.judgeSum)"  />
       <el-table-column label="法院" align="center" prop="trialCourt" :width="160" />
       <el-table-column label="判决描述" align="center" prop="judgeContent" />
       <el-table-column label="跟进人员" align="center" prop="updateBy" />
@@ -105,6 +105,7 @@
 </template>
 
 <script setup name="Judgment">
+import { setNumberToFixed } from '@/utils/common';
 import { checkPermi } from "@/utils/permission";
 import { getJudgeList, getJudgeCount } from "@/api/apealInsurance/judgment.js";
 import { getPackName } from "@/api/assets/asset/asset";
