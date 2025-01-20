@@ -172,24 +172,24 @@
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.remainingPrincipal || 0) }}
+                                setNumberToFixed(totalConversionInfo.remainingPrincipal ) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedCasesThisMonth }}</div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
                             <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedPrincipalProportion }}</div>
+                                setNumberToFixed(totalConversionInfo.commissionedPrincipalProportion) }}</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.repaymentThisMonth || 0) }}
+                                setNumberToFixed(totalConversionInfo.repaymentThisMonth ) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
-                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
+                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth ||0).toFixed(3) }}%</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
+                                setNumberToFixed(totalConversionInfo.goalOfTheMonth ) }}
                             </div>
                             <div class="table-td total-conversion-info">
-                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
+                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget ||0).toFixed(3) }}%
                             </div>
                         </div>
                     </td>
