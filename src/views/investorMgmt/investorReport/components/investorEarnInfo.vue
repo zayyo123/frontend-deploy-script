@@ -41,7 +41,7 @@
         <template #default="{ row }">
           <div>
             <span v-if="!isEdit">
-              {{ row.managementFee ? setNumberToFixed(row.managementFee || 0) : '' }}
+              {{ setNumberToFixed(row.managementFee || 0)}}
             </span>
             <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)" style="width:90%;" />
           </div>

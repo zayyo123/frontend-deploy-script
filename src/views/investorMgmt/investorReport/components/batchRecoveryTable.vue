@@ -119,8 +119,8 @@
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ setNumberToFixed(v.remainingPrincipal) }}
                                     </div>
-                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入剩余本金（单位：元）"
-                                        v-else style="width:80%;" />
+                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入本月初委案户数" v-else
+                                        style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
@@ -138,7 +138,7 @@
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ setNumberToFixed(v.commissionedPrincipalProportion) }}
+                                        {{ (v.commissionedPrincipalProportion || 0).toFixed(3) }}%
                                     </div>
                                     <InputNum v-model="v.commissionedPrincipalProportion" clearable
                                         placeholder="请输入委案本金比例" v-else style="width:80%;" />
@@ -172,24 +172,25 @@
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.remainingPrincipal ) }}
+                                setNumberToFixed(totalConversionInfo.remainingPrincipal) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedCasesThisMonth }}</div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.commissionedPrincipalProportion) }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.repaymentThisMonth ) }}
+                            <div class="table-td total-conversion-info">
+                                {{ (totalConversionInfo.commissionedPrincipalProportion || 0).toFixed(3) }}%
                             </div>
                             <div class="table-td total-conversion-info">{{
-                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth ||0).toFixed(3) }}%</div>
+                                setNumberToFixed(totalConversionInfo.repaymentThisMonth) }}
+                            </div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.goalOfTheMonth ) }}
+                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
+                            <div class="table-td total-conversion-info">{{
+                                setNumberToFixed(totalConversionInfo.goalOfTheMonth) }}
                             </div>
                             <div class="table-td total-conversion-info">
-                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget ||0).toFixed(3) }}%
+                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                             </div>
                         </div>
                     </td>
@@ -266,8 +267,10 @@ function getList() {
         let commissionedPrincipalRecoveryThisMonth = 0
         let goalOfTheMonth = 0
         let achievementRateOfThisMonthTarget = 0
+        let fundsDtoInfo = {}
         res.data?.monthlyDataList.forEach(v => {
             if (v.timeForDataStatistics == '过渡期') {
+                fundsDtoInfo = v
                 v.isFundsDto = true
             }
             commissionedCasesBeginMonth += v.commissionedCasesBeginMonth || 0
@@ -284,9 +287,9 @@ function getList() {
         dataList.value = JSON.parse(JSON.stringify(res.data?.monthlyDataList))
         totalConversionInfo.value = {
             timeForDataStatistics,
-            commissionedCasesBeginMonth,
-            commissionedHouseholdsBeginMonth,
-            remainingPrincipal,
+            commissionedCasesBeginMonth: fundsDtoInfo.commissionedCasesBeginMonth,
+            commissionedHouseholdsBeginMonth: fundsDtoInfo.commissionedHouseholdsBeginMonth,
+            remainingPrincipal: fundsDtoInfo.remainingPrincipal,
             commissionedCasesThisMonth,
             commissionedHouseholdsThisMonth,
             commissionedPrincipalProportion,
@@ -294,7 +297,7 @@ function getList() {
             commissionedPrincipalRecoveryThisMonth,
             goalOfTheMonth,
             thisMonth: false,
-            achievementRateOfThisMonthTarget,
+            achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1),
         }
         getData(res.data?.monthlyDataList)
     }).finally(() => loading.value = false)
