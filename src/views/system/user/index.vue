@@ -139,13 +139,13 @@
               <el-input style="width:240px" v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="登录账号" prop="userName">
+          <el-col :span="12" v-if="form.userId == undefined">
+            <el-form-item label="登录账号" prop="userName">
               <el-input style="width:240px" v-model="form.userName" placeholder="请输入登录账号" maxlength="30" />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户密码" prop="password">
+          <el-col :span="12" v-if="form.userId == undefined">
+            <el-form-item label="用户密码" prop="password">
               <el-input style="width:240px" v-model="form.password" placeholder="请输入密码，长度8-20位，同时包含数字、大小写字母及符号（除空格）"
                 type="password" maxlength="20" show-password oncut="return false" onpaste="return false"
                 oncopy="return false" onkeyup="value=value.replace(/[^\x00-\xff]/g, '')"
