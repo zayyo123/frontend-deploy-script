@@ -59,7 +59,7 @@
     </el-table>
     <div class="text-right mt10 mb10" v-if="!isDownload">
       <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-      <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+      <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
         {{ `${isEdit ? '取消' : '修改'}` }}
       </el-button>
     </div>
@@ -145,6 +145,12 @@ function submit() {
   })
 }
 
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
+    }
+}
 function getDataPie(dataList) {
   const xAxisData = []
   const seriesData = []

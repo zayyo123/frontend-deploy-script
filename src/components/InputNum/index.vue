@@ -8,7 +8,7 @@ const emits = defineEmits(['update:modelValue'])
 const props = defineProps({
     placeholder: { type: String, default: '请输入' },
     decimals: { type: [String, Number], default: 2 },
-    maxlength: { type: [String, Number], default: 11 },
+    maxlength: { type: [String, Number], default: 20 },
     modelValue: { type: [String, Number], default: null },
     change: { type: Function, default: () => { } },
     disabled: { type: Boolean, default: false },

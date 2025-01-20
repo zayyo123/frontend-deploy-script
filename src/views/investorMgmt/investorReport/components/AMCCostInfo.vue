@@ -49,7 +49,7 @@
         <div class="tip-msg">AMC资金收益结算金额：（投资金额-已回收金额）*资金收益点值</div>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
     </div>
@@ -83,6 +83,13 @@ function submit() {
         getList()
         isEdit.value = false
     }).finally(() => loading.value = false)
+}
+
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
+    }
 }
 getList()
 function getList() {

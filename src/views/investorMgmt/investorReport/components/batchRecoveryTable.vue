@@ -105,49 +105,49 @@
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ v.commissionedCasesBeginMonth }}
                                     </div>
-                                    <InputNum v-model="v.commissionedCasesBeginMonth" clearable
-                                        placeholder="请输入本月目标（单位：元）" v-else style="width:80%;" />
+                                    <InputNum v-model="v.commissionedCasesBeginMonth" :decimals="0" clearable
+                                        placeholder="请输入本月初委案笔数" v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ v.commissionedHouseholdsBeginMonth }}
                                     </div>
-                                    <InputNum v-model="v.commissionedHouseholdsBeginMonth" clearable
-                                        placeholder="请输入本月目标（单位：元）" v-else style="width:80%;" />
+                                    <InputNum v-model="v.commissionedHouseholdsBeginMonth" :decimals="0" clearable
+                                        placeholder="请输入本月初委案户数" v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ setNumberToFixed(v.remainingPrincipal) }}
                                     </div>
-                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入本月目标（单位：元）"
+                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入剩余本金（单位：元）"
                                         v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ v.commissionedCasesThisMonth }}
                                     </div>
-                                    <InputNum v-model="v.commissionedCasesThisMonth" clearable
-                                        placeholder="请输入本月目标（单位：元）" v-else style="width:80%;" />
+                                    <InputNum v-model="v.commissionedCasesThisMonth" :decimals="0" clearable
+                                        placeholder="请输入本月委案笔数" v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ v.commissionedHouseholdsThisMonth }}
                                     </div>
-                                    <InputNum v-model="v.commissionedHouseholdsThisMonth" clearable
-                                        placeholder="请输入本月目标（单位：元）" v-else style="width:80%;" />
+                                    <InputNum v-model="v.commissionedHouseholdsThisMonth" :decimals="0" clearable
+                                        placeholder="请输入本月委案户数" v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ v.commissionedPrincipalProportion }}
+                                        {{ setNumberToFixed(v.commissionedPrincipalProportion) }}
                                     </div>
                                     <InputNum v-model="v.commissionedPrincipalProportion" clearable
-                                        placeholder="请输入本月目标（单位：元）" v-else style="width:80%;" />
+                                        placeholder="请输入委案本金比例" v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ setNumberToFixed(v.repaymentThisMonth) }}
                                     </div>
-                                    <InputNum v-model="v.repaymentThisMonth" clearable placeholder="请输入本月目标（单位：元）"
+                                    <InputNum v-model="v.repaymentThisMonth" clearable placeholder="请输入本月回款额（单位：元）"
                                         v-else style="width:80%;" />
                                 </div>
                                 <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
@@ -188,9 +188,8 @@
                             <div class="table-td total-conversion-info">{{
                                 setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
                             </div>
-                            <div class="table-td total-conversion-info">{{
-                                (totalConversionInfo.achievementRateOfThisMonthTarget ||
-                                    0).toFixed(3) }}%
+                            <div class="table-td total-conversion-info">
+                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                             </div>
                         </div>
                     </td>
@@ -199,7 +198,7 @@
         </table>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <Line class="mt10" :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo"
@@ -243,16 +242,10 @@ function submit() {
     })
 }
 
-function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
-    formObj[filedName] = val.replace(regTypeInfo[regType], '')
-
-    const decimalsIndex = val.indexOf('.')
-    if (decimalsIndex > -1) {
-        const decimals = val.slice(decimalsIndex)
-        if (decimals.length > 3) {
-            formObj[filedName] = (+val).toFixed(len)
-        }
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
     }
 }
 
