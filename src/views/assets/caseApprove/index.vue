@@ -67,7 +67,7 @@ function checkPower() {
   } else if (checkPermi(["assets:caseApprove:dataApprove"])) {
     radioType.value = "8";
   } else if (checkPermi(["assets:caseApprove:clearanceCertificate"])) {
-    radioType.value = "7";
+    radioType.value = undefined;
   } else if (checkPermi(["assets:caseApprove:signurate"])) {
     // radioType.value = "9";
     radioType.value = undefined;
