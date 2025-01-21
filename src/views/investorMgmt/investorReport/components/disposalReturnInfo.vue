@@ -119,7 +119,7 @@ function getList() {
                 fundsDtoInfo.value = v
             }
         })
-        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate}
+        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate }
         dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
@@ -130,7 +130,7 @@ function getDataBar(dataList) {
     const xAxisData = []
     const seriesData = []
     const legendData = ['当月实际回收', '当月实际入账', '当月未入账']
-    const label = { show: true, position: 'top' }
+    const label = { show: true, position: [-10, -35] }
     const seriesObj = {
         '当月实际回收': {
             name: '当月实际回收',
@@ -143,14 +143,14 @@ function getDataBar(dataList) {
             name: '当月实际入账',
             type: 'bar',
             itemStyle: { color: '#72b7ff' },
-            label,
+            label: { ...label, position: [-10, -20] },
             data: []
         },
         '当月未入账': {
             name: '当月未入账',
             type: 'bar',
             itemStyle: { color: '#facd91' },
-            label,
+            label: { ...label, position: [-10, -5] },
             data: []
         },
     }
