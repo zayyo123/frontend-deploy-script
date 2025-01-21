@@ -9,10 +9,8 @@
         </div>
         <div class="right" style="margin-right:15%;">
           <div class="top">{{ v.label }}</div>
-          <div class="center">{{
-            aggregateData[v.prop1]
-          }}
-          </div>
+          <div class="center">
+            {{ v.isMoney ? formatAmountWithComma(aggregateData[v.prop1]) : aggregateData[v.prop1] }}</div>
           <div class="bottom">
             <span :class="`${getClass(aggregateData[v.prop2])} mr10`">
               {{ aggregateData[v.prop2] || 0 }}
@@ -68,8 +66,9 @@
             <span v-if="!row.isFundsDto || !isEdit">
               {{ row.numberOfOutstandingDebtTransfers || '--' }}
             </span>
-            <InputNum v-else v-model="row.numberOfOutstandingDebtTransfers" :decimals="0" clearable placeholder="请输入未结清债权转让笔数"
-              @change="val => handleChangeInput(val, 'numberOfOutstandingDebtTransfers')" style="width:90%;" />
+            <InputNum v-else v-model="row.numberOfOutstandingDebtTransfers" :decimals="0" clearable
+              placeholder="请输入未结清债权转让笔数" @change="val => handleChangeInput(val, 'numberOfOutstandingDebtTransfers')"
+              style="width:90%;" />
           </div>
         </template>
       </el-table-column>
@@ -134,11 +133,11 @@ const listInfo = ref([
   },
   { label: '总债权转让笔数', prop1: 'totalNumberOfDebtTransfers', prop2: 'totalNumberOfDebtTransfersProportion' },
   { label: '未结清债权转让笔数', prop1: 'numberOfOutstandingTransfers', prop2: 'numberOfOutstandingTransfersProportion' },
-  { label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion' },
+  { label: '债权转让总额', prop1: 'totalAmountOfDebtTransfer', prop2: 'totalAmountOfDebtTransferProportion', isMoney: true },
   {
     label: '债权转让剩余本金',
     prop1: 'remainingPrincipalOfDebtTransfer',
-    prop2: 'remainingPrincipalOfDebtTransferProportion'
+    prop2: 'remainingPrincipalOfDebtTransferProportion', isMoney: true
   },
 ])
 getList()
