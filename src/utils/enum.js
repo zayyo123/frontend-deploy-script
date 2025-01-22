@@ -39,3 +39,6 @@ export const stageWayEnum = { 0: '等额分期', 1: '其他分期方式', }
 
 // 工作状态
 export const workStateEnum = { 0: '在职', 1: '离职', }
+
+// 是否
+export const isNoEnum = { 0: '否', 1: '是' }

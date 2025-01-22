@@ -1,7 +1,7 @@
 <template>
     <el-dialog :title="title" :before-close="cancel" append-to-body width="900px" v-model="open">
         <el-form :model="form" :rules="rules" ref="formRef" label-position="right" label-width="150px">
-            <el-form-item label="回款目标" prop="paymentTarget">
+            <!-- <el-form-item label="回款目标" prop="paymentTarget">
                 <el-input type="number" v-model="form.paymentTarget" placeholder="请输入" style="width: 320px" />
                 &nbsp;&nbsp;元
             </el-form-item>
@@ -9,7 +9,7 @@
                 <el-date-picker class="payment-period" v-model="form.cycle" value-format="YYYY-MM-DD" type="daterange"
                     range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px"
                     format="YYYY/MM/DD" @change="changeData"></el-date-picker>
-            </el-form-item>
+            </el-form-item> -->
             <el-form-item label="账期费率设置" prop="rateSettingPojos">
                 <el-table v-loading="loading" :data="form.rateSettingPojos" style="max-height: 35vh; overflow: auto">
                     <el-table-column label="账期区间" prop="ownerShortName" key="ownerShortName" align="center"

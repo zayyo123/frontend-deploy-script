@@ -13,16 +13,6 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="变更后回款目标" prop="paymentTarget" key="paymentTarget" align="center">
-        <template #default="{ row }">
-          <div>{{ formatAmountWithComma(row.paymentTarget) }}元</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="变更后回款周期" prop="createBy" key="createBy" align="center">
-        <template #default="{ row }">
-          <div>{{ `${row.cycleStart} / ${row.cycleEnd}` }}</div>
-        </template>
-      </el-table-column>
       <el-table-column label="备注" prop="remarks" width="180" key="remarks" align="center">
         <template #default="{ row }">
           <Tooltip :content="row.remarks" :length="25" />

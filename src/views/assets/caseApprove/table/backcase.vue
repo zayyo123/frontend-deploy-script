@@ -124,17 +124,13 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="资产批次号" align="center" key="batchNum" prop="batchNum" min-width="170"
-        v-if="columns[1].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" min-width="90"
-        v-if="columns[17].visible" />
-      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
-        v-if="columns[2].visible" />
+        v-if="columns[1].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
-        v-if="columns[3].visible" />
+        v-if="columns[2].visible" />
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
-        v-if="columns[4].visible" />
-      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[16].visible" />
+        v-if="columns[3].visible" />
+      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[4].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[5].visible"
         width="168">
         <template #default="{ row }">
@@ -146,7 +142,7 @@
       </el-table-column>
       <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[6].visible" />
-      <el-table-column label=" 委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
+      <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
         width="180" v-if="columns[7].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
@@ -234,7 +230,7 @@ import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { checkPermi } from "@/utils/permission";
-import { approveStatusEnum, approveStateEnum ,handleStateEnum} from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
 const props = defineProps({
   code: { type: [String, Number] },
@@ -289,24 +285,22 @@ const subloading = ref(false);
 const batchs = ref([])
 //列显示/隐藏
 const columns = ref([
-  { key: 0, label: `案件ID`, visible: true },
-  { key: 1, label: `资产批次号`, visible: true },
-  { key: 2, label: `转让方`, visible: true },
-  { key: 3, label: `产品类型`, visible: true },
-  { key: 4, label: `借款人`, visible: true },
-  { key: 5, label: `证件号码【户籍地】`, visible: true },
-  { key: 6, label: `机构名称`, visible: true },
-  { key: 7, label: ` 委案批次号`, visible: true },
-  { key: 8, label: `申请人`, visible: true },
-  { key: 9, label: `申请时间`, visible: true },
-  { key: 10, label: `委案日期`, visible: true },
-  { key: 11, label: `退案日期`, visible: true },
-  { key: 12, label: `申请原因`, visible: true },
-  { key: 13, label: `处理状态`, visible: true },
-  { key: 14, label: `处理时间`, visible: true },
-  { key: 15, label: `审核状态`, visible: true },
-  { key: 16, label: `证件类型`, visible: true },
-  { key: 17, label: `资产包名称`, visible: true },
+    { "key": 0, "label": "案件ID", "visible": true },
+    { "key": 1, "label": "资产包名称", "visible": true },
+    { "key": 2, "label": "产品类型", "visible": true },
+    { "key": 3, "label": "借款人", "visible": true },
+    { "key": 4, "label": "证件类型", "visible": true },
+    { "key": 5, "label": "证件号码【户籍地】", "visible": true },
+    { "key": 6, "label": "机构名称", "visible": true },
+    { "key": 7, "label": "委案批次号", "visible": true },
+    { "key": 8, "label": "申请人", "visible": true },
+    { "key": 9, "label": "申请时间", "visible": true },
+    { "key": 10, "label": "委案日期", "visible": true },
+    { "key": 11, "label": "退案日期", "visible": true },
+    { "key": 12, "label": "申请原因", "visible": true },
+    { "key": 13, "label": "处理状态", "visible": true },
+    { "key": 14, "label": "处理时间", "visible": true },
+    { "key": 15, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表
