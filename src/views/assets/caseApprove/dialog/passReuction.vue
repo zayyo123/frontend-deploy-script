@@ -31,16 +31,16 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function submit() {
-    proxy.$refs['formRef'].validate((valid) => {
-        if (valid) {
+    // proxy.$refs['formRef'].validate((valid) => {
+        // if (valid) {
             loading.value = true
             reductionPass(form.value).then((res) => {
                 cancel()
                 props.getList && props.getList()
                 proxy.$modal.msgSuccess('操作成功！')
             }).finally(() => loading.value = false);
-        }
-    })
+        // }
+    // })
 }
 
 // 打开
