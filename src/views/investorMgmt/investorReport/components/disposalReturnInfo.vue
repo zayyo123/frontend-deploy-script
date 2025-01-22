@@ -3,15 +3,15 @@
         <!-- <div> {{ getCurTime() }}</div> -->
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
-            <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
+            <el-table-column align="center" prop="theAmountRecovered" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
+                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
                         </span>
-                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
+                        <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountRecovered" clearable
                             placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
-                            @change="val => handleChangeInput(val, 'theAmountCredited')" />
+                            @change="val => handleChangeInput(val, 'theAmountRecovered')" />
                     </div>
                 </template>
             </el-table-column>
