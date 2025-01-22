@@ -244,7 +244,7 @@
       </div>
     </el-dialog>
     <CancellationReuction ref="cancellationReuctionRef" />
-    <PassReuction ref="PassReuctionRef" />
+    <PassReuction ref="PassReuctionRef" :getList="getList" />
   </div>
 </template>
 
