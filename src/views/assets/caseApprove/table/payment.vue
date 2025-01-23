@@ -122,49 +122,49 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange"
       @sort-change="sortChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="资产包名称" align="center" width="140" key="packageName" prop="packageName"
+      <el-table-column label="资产包名称"  align="center" width="160" key="packageName" prop="packageName"
         v-if="columns[0].visible" />
-      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[1].visible">
+      <el-table-column label="案件ID" width="120" align="center" key="id" prop="id" v-if="columns[1].visible">
         <template #default="{ row }">
           <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" v-if="columns[2].visible" />
-      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="175px"
+      <el-table-column label="借款人" width="100" align="center" key="clientName" prop="clientName" v-if="columns[2].visible" />
+      <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard" 
         v-if="columns[3].visible" />
-      <el-table-column label="还款金额" align="center" key="repaymentMoney" prop="repaymentMoney" width="100"
+      <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney" 
         sortable="repaymentMoney" v-if="columns[4].visible">
         <template #default="{ row }"> {{ numFilter(row.repaymentMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[5].visible" />
-      <el-table-column label="交易时间" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
-        width="110" v-if="columns[6].visible" />
-      <el-table-column label="转账人姓名" align="center" key="transferorName" prop="transferorName" width="120"
+      <el-table-column label="还款渠道" width="120" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[5].visible" />
+      <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
+         v-if="columns[6].visible" />
+      <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName" 
         v-if="columns[7].visible" />
-      <el-table-column label="转账人账号" align="center" key="accountNumber" prop="accountNumber" width="100"
+      <el-table-column label="转账人账号" width="120" align="center" key="accountNumber" prop="accountNumber" 
         v-if="columns[8].visible" />
-      <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" width="180px"
+      <el-table-column label="交易流水号" width="180" align="center" key="orderNo" prop="orderNo" 
         v-if="columns[9].visible" />
-      <el-table-column label="委案批次号" align="center" width="160" key="entrustingCaseBatchNum"
+      <el-table-column label="委案批次号" width="180" align="center"  key="entrustingCaseBatchNum"
         prop="entrustingCaseBatchNum" v-if="columns[10].visible" />
-      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[11].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column label="证件类型" width="120" align="center" key="clientIdType" prop="clientIdType" v-if="columns[11].visible" />
+      <el-table-column label="机构名称" width="160" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[12].visible" />
-      <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[13].visible" />
-      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
+      <el-table-column label="申请人" width="160" align="center" key="registrar" prop="registrar" v-if="columns[13].visible" />
+      <el-table-column label="申请时间"  align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
-      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
+      <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
-      <el-table-column label="还款阶段" align="center" key="repaymentStage" prop="repaymentStage"
+      <el-table-column label="还款阶段" width="120" align="center" key="repaymentStage" prop="repaymentStage"
         v-if="columns[16].visible" />
       <template v-if="activeTab != -1">
-        <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+        <el-table-column label="处理状态" width="120" align="center" key="approveStart" prop="approveStart"
           :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible" />
-        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[18].visible" />
-        <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
+        <el-table-column label="处理人" width="120" align="center" key="reviewer" prop="reviewer" v-if="columns[18].visible" />
+        <el-table-column label="处理时间" width="160" align="center" key="approveTime" prop="approveTime" 
           v-if="columns[19].visible" />
-        <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
+        <el-table-column label="审核状态" width="120" align="center" key="examineState" prop="examineState"
           v-if="columns[20].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
@@ -182,7 +182,7 @@
             </el-popover>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="280px" fixed="right">
+        <el-table-column label="操作"  width="280px" fixed="right">
           <template #default="{ row }">
             <div v-if="row.examineState != '已退案关闭'">
               <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
@@ -270,7 +270,7 @@
         </el-form-item>
         <el-form-item label="转账是否为本人" prop="myself">
           <el-radio-group v-model="checkalter.form.myself">
-            <el-radio v-for="(v, i) in isNoEnum" :key="i" :label="i">{{ v }}</el-radio>
+            <el-radio v-for="(v, i) in isNoEnum" :key="+i" :label="+i">{{ v }}</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item v-if="checkalter.form.myself == 0" label="实际转账人姓名" prop="transferorName">
