@@ -268,12 +268,12 @@
         <el-form-item v-if="mustfield.indexOf('交易时间') > -1" label="交易时间" prop="repaymentDate">
           <el-date-picker v-model="checkalter.form.repaymentDate" type="date" placeholder="请选择交易时间" />
         </el-form-item>
-        <el-form-item label="转账是否为本人" prop="isMySelf">
-          <el-radio-group v-model="checkalter.form.isMySelf">
+        <el-form-item label="转账是否为本人" prop="myself">
+          <el-radio-group v-model="checkalter.form.myself">
             <el-radio v-for="(v, i) in isNoEnum" :key="i" :label="i">{{ v }}</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item v-if="checkalter.form.isMySelf == 0" label="实际转账人姓名" prop="transferorName">
+        <el-form-item v-if="checkalter.form.myself == 0" label="实际转账人姓名" prop="transferorName">
           <el-input v-model="checkalter.form.transferorName" placeholder="请输入实际转账人姓名" maxlength="20" />
         </el-form-item>
         <el-form-item v-if="checkalter.form.isInstalments" label="请填写分期期数" prop="repaymentInstalments">
@@ -401,7 +401,7 @@ const checkalter = ref({
   open: false,
   form: {},
   rules: {
-    isMySelf: [{ required: true, message: "请选择转账是否为本人！", trigger: "blur" }],
+    myself: [{ required: true, message: "请选择转账是否为本人！", trigger: "blur" }],
     repaymentType: [{ required: true, message: "请选择还款类型！", trigger: "blur" }],
     repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
     transferorName: [{ required: true, message: "请输入实际转账人姓名", trigger: "blur" }],
