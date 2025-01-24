@@ -107,7 +107,7 @@ const { proxy } = getCurrentInstance();
 
 const loginForm = ref({
   username: "",
-  password: "",
+  password: "", // zws@123123*
   rememberMe: false,
   phonenumber: undefined,
   smsUid: undefined,

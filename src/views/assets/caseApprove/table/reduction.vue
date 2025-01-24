@@ -177,7 +177,7 @@
               <el-table-column align="center" width="120" property="approveStart" label="处理状态"
                 :formatter="row => approveStateEnum[row.approveStart] || '--'" />
               <el-table-column align="center" min-width="150" property="refuseReason" label="原因"
-                v-if="['未通过', '已退案关闭'].includes(row.examineState)" />
+                v-if="['未通过', '已退案关闭'].includes(row.state)" />
             </el-table>
           </el-popover>
         </template>
