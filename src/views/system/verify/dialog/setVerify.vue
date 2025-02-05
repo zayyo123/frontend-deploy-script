@@ -182,27 +182,19 @@ function roleChange(roleId, index, isRoleChange) {
     }
     selectLoading.value = true;
     const reqForm = { roleId: roleId.split(',') || undefined }
+    form.value.procedures[index].verifymans = [];
     userOptions(reqForm).then((res) => {
         verifymans.value = res.data;
         form.value.procedures[index].verifymans = res.data;
-        let list = [];
-        form.value.procedures.map((item) => {
-            item.selectedUserList.forEach((item) => {
-                list.push(item);
-            });
-        });
         form.value.procedures.forEach((item, i) => {
             if (i != index) {
                 verifymans.value.forEach((verifyman) => {
                     if (item.selectedUserList.includes(verifyman.code)) {
-                        console.log(verifyman);
                         verifyman.disabled = true;
                     }
                 });
             }
         });
-    }).catch(() => {
-        form.value.procedures[index].verifymans = [];
     }).finally(() => selectLoading.value = false);
 }
 
