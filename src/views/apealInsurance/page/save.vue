@@ -60,7 +60,7 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>保全金额：</span>
         <span class="text-danger ml10 mr10">{{
-          Number(statistics?.actualFreezeAmountTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics?.actualFreezeAmountTotal || 0)
         }}</span>
       </div>
     </el-row>
@@ -76,8 +76,16 @@
       <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="168" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="诉保状态" align="center" prop="saveStage" />
-      <el-table-column label="申请保全金额" align="center" prop="freezeAmount" width="140" />
-      <el-table-column label="实际保全金额" align="center" prop="actualFreezeAmount" width="140" />
+      <el-table-column label="申请保全金额" align="center" prop="freezeAmount" width="140">
+        <template #default="{row}">
+          <span>{{proxy.formatAmountWithComma(row.freezeAmount || 0)}}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="实际保全金额" align="center" prop="actualFreezeAmount" width="140">
+        <template #default="{row}">
+          <span>{{proxy.formatAmountWithComma(row.actualFreezeAmount || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="保全标的物" align="center" prop="freezeAssets" width="140" />
       <el-table-column label="保全法院" align="center" prop="court" />
       <el-table-column label="保全期限开始时间" align="center" prop="startFreeze" :width="180" />

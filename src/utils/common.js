@@ -48,7 +48,10 @@ export function bankNumFilter(num) {
 
 //js强制保留小数点后两位小数
 export function setNumberToFixed(num) {
-  if (!num) return "0.00";
+  if (num == 0) {
+    return '0.00'
+  }
+  if (!num) return "--";
   let value = Math.round(parseFloat(num) * 100) / 100;
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {
@@ -64,7 +67,10 @@ export function setNumberToFixed(num) {
 }
 
 export function setNumberToFixedThree(num) {
-  if (!num) return "0.000";
+  if (num == 0) {
+    return '0.000'
+  }
+  if (!num) return "--";
   let value = Math.round(parseFloat(num) * 1000) / 1000;
   let xsd = value.toString().split(".");
   if (xsd.length == 1) {
@@ -261,32 +267,26 @@ export function formatAmountWithComma(amount) {
   let amountStr = typeof amount === 'string' ? amount : amount.toString();
 
   // 验证金额格式是否正确
-  if (!/^\d+(\.\d{0,3})?$|^(-\d+)(\.\d{0,3})?/.test(amountStr)) {
+  if (!/^\d+(\.\d+)?$|^(-\d+)(\.\d+)?/.test(amountStr)) {
     console.error("错误: 金额格式无效。请提供有效的号码.");
     return '--';
   }
 
   // 判断是否含有小数位
-  const hasDecimal = /\.\d{2,3}$/.test(amountStr);
-
-  // 将整数部分按每三位添加逗号
-  amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const hasDecimal = /\.\d+$/.test(amountStr);
 
   // 处理小数部分
   if (hasDecimal) {
     const decimalIndex = amountStr.indexOf('.');
-    const integerPart = amountStr.slice(0, decimalIndex);
+    let integerPart = amountStr.slice(0, decimalIndex);
     let decimalPart = amountStr.slice(decimalIndex);
-
-    // 如果小数部分不足三位，则补足三位
-    /*if (decimalPart.length === 2) {
-      decimalPart += '00';
-    } else if (decimalPart.length === 3) {
-      decimalPart += '0';
-    }*/
-
+    integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    if (decimalPart.length < 2) {
+      decimalPart += '0'
+    }
     return integerPart + decimalPart;
   }
-
-  return amountStr;
+  // 将整数部分按每三位添加逗号
+  amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${amountStr}.00`;
 }

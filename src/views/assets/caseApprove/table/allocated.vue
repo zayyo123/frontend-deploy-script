@@ -111,11 +111,7 @@
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
         <template #default="{ row }">
-          <span>{{
-            row.totalJointDebNum == null
-              ? "--"
-              : proxy.formatAmountWithComma(row.totalJointDebNum)
-          }}</span>
+          <span>{{ row.totalJointDebNum == null ? "--" : proxy.formatAmountWithComma(row.totalJointDebNum) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"
@@ -124,12 +120,12 @@
           {{ proxy.numFilter(row.totalAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90" :formatter="(row) =>
-        row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'
-        " v-if="columns[6].visible" />
-      <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110" :formatter="(row) =>
-        row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'
-        " v-if="columns[7].visible" />
+      <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90"
+        :formatter="(row) => row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'"
+        v-if="columns[6].visible" />
+      <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110"
+        :formatter="(row) => row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'"
+        v-if="columns[7].visible" />
       <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[9].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
@@ -148,9 +144,7 @@
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button @click="showPopover(row)" type="text">{{
-                row.examineState
-              }}</el-button>
+              <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column width="200" property="approveTime" label="处理时间" />
@@ -181,21 +175,13 @@
         <template #default="{ row }">
           <div v-if="row.examineState != '已退案关闭'">
             <el-button :loading="loading" type="primary" @click="handle(1, row)" link
-              :disabled="loading || row.authority == 0" v-if="
-                row.approveStart == null &&
-                checkPermi(['assets:caseApprove:allocatPass']) &&
-                row.allocationUpshot !== 1
-              ">通过</el-button>
+              :disabled="loading || row.authority == 0"
+              v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
             <el-button :loading="loading" type="primary" @click="handle(0, row)" link
-              :disabled="loading || row.authority == 0" v-if="
-                row.approveStart == null &&
-                checkPermi(['assets:caseApprove:allocatNotPass']) &&
-                row.allocationUpshot !== 1
-              ">不通过</el-button>
-            <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link v-if="
-              row.allocationUpshot != 1 &&
-              checkPermi(['assets:caseApprove:downloadDetails'])
-            ">下载明细</el-button>
+              :disabled="loading || row.authority == 0"
+              v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
+            <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
+              v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
           </div>
         </template>
       </el-table-column>
@@ -275,24 +261,24 @@ const subloading = ref(false);
 
 //列显示/隐藏
 const columns = ref([
-  { key: 0, label: `ID`, visible: true },
-  { key: 1, label: `分案模式`, visible: true },
-  { key: 2, label: `委案批次号`, visible: true },
-  { key: 3, label: `分配案件量`, visible: true },
-  { key: 4, label: `共债案件户数`, visible: true },
-  { key: 5, label: `委托总金额`, visible: true },
-  { key: 6, label: `回款目标`, visible: true },
-  { key: 7, label: `回款目标金额`, visible: true },
-  { key: 8, label: `机构类别`, visible: true },
-  { key: 9, label: `机构名称`, visible: true },
-  { key: 10, label: `操作人`, visible: true },
-  { key: 11, label: `申请时间`, visible: true },
-  { key: 12, label: `退案时间`, visible: true },
-  { key: 13, label: `委案时间`, visible: true },
-  { key: 14, label: `处理时间`, visible: true },
-  { key: 15, label: `处理状态`, visible: true },
-  { key: 16, label: `审核状态`, visible: true },
-  { key: 17, label: `分案结果`, visible: true },
+  { "key": 0, "label": "ID", "visible": true },
+  { "key": 1, "label": "分案模式", "visible": true },
+  { "key": 2, "label": "委案批次号", "visible": true },
+  { "key": 3, "label": "分配案件量", "visible": true },
+  { "key": 4, "label": "共债案件户数", "visible": true },
+  { "key": 5, "label": "委托总金额", "visible": true },
+  { "key": 6, "label": "回款目标", "visible": true },
+  { "key": 7, "label": "回款目标金额", "visible": true },
+  { "key": 8, "label": "机构类别", "visible": true },
+  { "key": 9, "label": "机构名称", "visible": true },
+  { "key": 10, "label": "操作人", "visible": true },
+  { "key": 11, "label": "申请时间", "visible": true },
+  { "key": 12, "label": "退案时间", "visible": true },
+  { "key": 13, "label": "委案时间", "visible": true },
+  { "key": 14, "label": "处理时间", "visible": true },
+  { "key": 15, "label": "处理状态", "visible": true },
+  { "key": 16, "label": "审核状态", "visible": true },
+  { "key": 17, "label": "分案结果", "visible": true }
 ]);
 
 //获取列表数据
@@ -433,18 +419,17 @@ function downloadDetails(row) {
   const downloadIds = row ? [row.id] : selectedArr.value.map((item) => item.id);
   let req = { ids: downloadIds };
   if (queryParams.value.allQuery) {
-    req = { queryParam: { allQuery: false } };
-    req.queryParam = JSON.parse(
+    req = { allQuery: false };
+    req = JSON.parse(
       JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields))
     );
-    if (
-      req.queryParam.entrustingBatchNum &&
-      req.queryParam.entrustingBatchNum.length > 0
-    ) {
-      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
-    }
-    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
-      req.queryParam.examineState = String(req.queryParam.examineState);
+    req.entrustingBatchNum = req.entrustingBatchNum.length > 0 ? req.entrustingBatchNum.join(",") : undefined;
+    req.examineState = req.examineState.length > 0 ? req.examineState.join(",") : undefined;
+    if (req.outsourcingTeamId) {
+      req.outsourcingTeamId = req.outsourcingTeamId.map(
+        (item) => item.split(":")[1]
+      );
+      req.outsourcingTeamId = String(req.outsourcingTeamId);
     }
   }
   const date = new Date();

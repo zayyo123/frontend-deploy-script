@@ -7,10 +7,6 @@
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
           style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="UID" prop="uid">
-        <el-input v-model="queryParams.uid" placeholder="请输入UID" clearable style="width: 240px"
-          @input="value => queryParams.uid = value.replace(/[^a-zA-Z0-9]/g, '')" @keyup.enter="handleQuery" />
-      </el-form-item>
       <el-form-item label="借款人" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -126,55 +122,50 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange"
       @sort-change="sortChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="资产包名称" align="center" width="140" key="packageName" prop="packageName"
+      <el-table-column label="资产包名称"  align="center" width="160" key="packageName" prop="packageName"
         v-if="columns[0].visible" />
-      <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[1].visible">
+      <el-table-column label="案件ID" width="120" align="center" key="id" prop="id" v-if="columns[1].visible">
         <template #default="{ row }">
           <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="UID" align="center" width="140" key="uid" prop="uid" v-if="columns[2].visible" />
-      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" v-if="columns[3].visible" />
-      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="175px"
-        v-if="columns[4].visible" />
-      <el-table-column label="还款金额" align="center" key="repaymentMoney" prop="repaymentMoney" width="100"
-        sortable="repaymentMoney" v-if="columns[5].visible">
+      <el-table-column label="借款人" width="100" align="center" key="clientName" prop="clientName" v-if="columns[2].visible" />
+      <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard" 
+        v-if="columns[3].visible" />
+      <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney" 
+        sortable="repaymentMoney" v-if="columns[4].visible">
         <template #default="{ row }"> {{ numFilter(row.repaymentMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[6].visible" />
-      <el-table-column label="交易时间" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
-        width="110" v-if="columns[7].visible" />
-      <el-table-column label="转账人姓名" align="center" key="transferorName" prop="transferorName" width="120"
+      <el-table-column label="还款渠道" width="120" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[5].visible" />
+      <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
+         v-if="columns[6].visible" />
+      <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName" 
+        v-if="columns[7].visible" />
+      <el-table-column label="转账人账号" width="120" align="center" key="accountNumber" prop="accountNumber" 
         v-if="columns[8].visible" />
-      <el-table-column label="转账人账号" align="center" key="accountNumber" prop="accountNumber" width="100"
+      <el-table-column label="交易流水号" width="180" align="center" key="orderNo" prop="orderNo" 
         v-if="columns[9].visible" />
-      <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" width="180px"
-        v-if="columns[10].visible" />
-      <el-table-column label="资产批次号" align="center" key="batchNum" prop="batchNum" width="180"
-        v-if="columns[11].visible" />
-      <el-table-column label="转让方" align="center" key="entrustingPartyName" prop="entrustingPartyName"
+      <el-table-column label="委案批次号" width="180" align="center"  key="entrustingCaseBatchNum"
+        prop="entrustingCaseBatchNum" v-if="columns[10].visible" />
+      <el-table-column label="证件类型" width="120" align="center" key="clientIdType" prop="clientIdType" v-if="columns[11].visible" />
+      <el-table-column label="机构名称" width="160" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[12].visible" />
-      <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[13].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column label="申请人" width="160" align="center" key="registrar" prop="registrar" v-if="columns[13].visible" />
+      <el-table-column label="申请时间"  align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
-      <el-table-column label="委案批次号" align="center" width="160" key="entrustingCaseBatchNum"
-        prop="entrustingCaseBatchNum" v-if="columns[15].visible" />
-      <el-table-column label="申请人" align="center" key="registrar" prop="registrar" v-if="columns[16].visible" />
-      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
-        v-if="columns[17].visible" />
-      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType"
-        v-if="columns[18].visible" />
-      <el-table-column label="还款阶段" align="center" key="repaymentStage" prop="repaymentStage"
-        v-if="columns[19].visible" />
+      <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
+        v-if="columns[15].visible" />
+      <el-table-column label="还款阶段" width="120" align="center" key="repaymentStage" prop="repaymentStage"
+        v-if="columns[16].visible" />
       <template v-if="activeTab != -1">
-        <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-          :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[20].visible" />
-        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" v-if="columns[21].visible" />
-        <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-          v-if="columns[22].visible" />
-        <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-          v-if="columns[23].visible">
+        <el-table-column label="处理状态" width="120" align="center" key="approveStart" prop="approveStart"
+          :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible" />
+        <el-table-column label="处理人" width="120" align="center" key="reviewer" prop="reviewer" v-if="columns[18].visible" />
+        <el-table-column label="处理时间" width="160" align="center" key="approveTime" prop="approveTime" 
+          v-if="columns[19].visible" />
+        <el-table-column label="审核状态" width="120" align="center" key="examineState" prop="examineState"
+          v-if="columns[20].visible">
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
@@ -191,7 +182,7 @@
             </el-popover>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="280px" fixed="right">
+        <el-table-column label="操作"  width="280px" fixed="right">
           <template #default="{ row }">
             <div v-if="row.examineState != '已退案关闭'">
               <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
@@ -255,12 +246,13 @@
         </el-form-item>
         <el-form-item label="还款阶段" prop="repaymentStage">
           <el-select v-model="checkalter.form.repaymentStage" placeholder="请选择">
-            <el-option v-for="item in repaymentStageOption" :key="item.dictLabel" :label="item.dictLabel" :value="item.dictLabel" />
+            <el-option v-for="item in repaymentStageOption" :key="item.dictLabel" :label="item.dictLabel"
+              :value="item.dictLabel" />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
+        <!-- <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
           <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
-        </el-form-item>
+        </el-form-item> -->
         <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
           <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
         </el-form-item>
@@ -275,6 +267,18 @@
         </el-form-item>
         <el-form-item v-if="mustfield.indexOf('交易时间') > -1" label="交易时间" prop="repaymentDate">
           <el-date-picker v-model="checkalter.form.repaymentDate" type="date" placeholder="请选择交易时间" />
+        </el-form-item>
+        <el-form-item label="转账是否为本人" prop="myself">
+          <el-radio-group v-model="checkalter.form.myself">
+            <el-radio v-for="(v, i) in isNoEnum" :key="+i" :label="+i">{{ v }}</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item v-if="checkalter.form.myself == 0" label="实际转账人姓名" prop="transferorName">
+          <el-input v-model="checkalter.form.transferorName" placeholder="请输入实际转账人姓名" maxlength="20" />
+        </el-form-item>
+        <el-form-item v-if="checkalter.form.isInstalments" label="请填写分期期数" prop="repaymentInstalments">
+          <el-input style="width:90%;" v-model="checkalter.form.repaymentInstalments" placeholder="请填写分期期数"
+            maxlength="20" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -315,7 +319,7 @@ import {
 import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
-import { approveStatusEnum, approveStateEnum ,handleStateEnum} from "@/utils/enum";
+import { approveStatusEnum, approveStateEnum, handleStateEnum, isNoEnum } from "@/utils/enum";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
@@ -332,19 +336,10 @@ const { proxy } = getCurrentInstance();
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  caseId: undefined,
-  uid: undefined,
-  clientName: undefined,
-  clientIdcard: undefined,
-  batchNum: undefined,
-  registrar: undefined,
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],
   returnCaseDate: [],
-  examineState: undefined,
-  voucherAppUpload: undefined,
-  packageNameList: undefined,
 });
 const packageNameList = ref([]);
 const gridData = ref([]);
@@ -404,21 +399,12 @@ const { form, rules } = toRefs(data);
  */
 const checkalter = ref({
   open: false,
-  form: {
-    repaymentType: undefined,
-    repaymentMode: undefined,
-    transferorName: undefined,
-    accountNumber: undefined,
-    alipayAccoun: undefined,
-    orderNo: undefined,
-    repaymentMoney: undefined,
-    repaymentDate: undefined,
-    ycAccountAgency: undefined,
-  },
+  form: {},
   rules: {
+    myself: [{ required: true, message: "请选择转账是否为本人！", trigger: "blur" }],
     repaymentType: [{ required: true, message: "请选择还款类型！", trigger: "blur" }],
     repaymentMode: [{ required: true, message: "请选择还款渠道！", trigger: "change" }],
-    transferorName: [{ required: true, message: "请输入转账人姓名！", trigger: "blur" }],
+    transferorName: [{ required: true, message: "请输入实际转账人姓名", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入转账人账号！", trigger: "blur" }],
     repaymentStage: [{ required: true, message: "请输入还款阶段！", trigger: "blur" }],
     ycAccountAgency: [
@@ -427,6 +413,10 @@ const checkalter = ref({
     alipayAccoun: [{ required: true, message: "请输入支付宝账号！", trigger: "blur" }],
     orderNo: [
       { required: true, message: "请输入交易流水！", trigger: "blur" },
+    ],
+    repaymentInstalments: [
+      { required: true, message: "请填写分期期数！", trigger: "blur" },
+      { pattern: /^[0-9]+$/, message: "请输入数字", trigger: "blur", },
     ],
     repaymentMoney: [
       { required: true, message: "请输入贷方发生额/元(收入)！", trigger: "blur" },
@@ -452,30 +442,27 @@ const subFields = {
 
 //列显示/隐藏
 const columns = ref([
-  { key: 0, label: `资产包名称`, visible: true },
-  { key: 1, label: `案件ID`, visible: true },
-  { key: 2, label: `UID`, visible: true },
-  { key: 3, label: `借款人`, visible: true },
-  { key: 4, label: `证件号码`, visible: true },
-  { key: 5, label: `还款金额`, visible: true },
-  { key: 6, label: `还款渠道`, visible: true },
-  { key: 7, label: `交易时间`, visible: true },
-  { key: 8, label: `转账人姓名`, visible: true },
-  { key: 9, label: `转账人账号`, visible: true },
-  { key: 10, label: `交易流水号`, visible: true },
-  { key: 11, label: `资产批次号`, visible: true },
-  { key: 12, label: `转让方`, visible: true },
-  { key: 13, label: `证件类型`, visible: true },
-  { key: 14, label: `机构名称`, visible: true },
-  { key: 15, label: `委案批次号`, visible: true },
-  { key: 16, label: `申请人`, visible: true },
-  { key: 17, label: `申请时间`, visible: true },
-  { key: 18, label: `还款类型`, visible: true },
-  { key: 19, label: `还款阶段`, visible: true },
-  { key: 20, label: `处理状态`, visible: true },
-  { key: 21, label: `处理人`, visible: true },
-  { key: 22, label: `处理时间`, visible: true },
-  { key: 23, label: `审核状态`, visible: true },
+  { "key": 0, "label": "资产包名称", "visible": true },
+  { "key": 1, "label": "案件ID", "visible": true },
+  { "key": 2, "label": "借款人", "visible": true },
+  { "key": 3, "label": "证件号码", "visible": true },
+  { "key": 4, "label": "还款金额", "visible": true },
+  { "key": 5, "label": "还款渠道", "visible": true },
+  { "key": 6, "label": "交易时间", "visible": true },
+  { "key": 7, "label": "转账人姓名", "visible": true },
+  { "key": 8, "label": "转账人账号", "visible": true },
+  { "key": 9, "label": "交易流水号", "visible": true },
+  { "key": 10, "label": "委案批次号", "visible": true },
+  { "key": 11, "label": "证件类型", "visible": true },
+  { "key": 12, "label": "机构名称", "visible": true },
+  { "key": 13, "label": "申请人", "visible": true },
+  { "key": 14, "label": "申请时间", "visible": true },
+  { "key": 15, "label": "还款类型", "visible": true },
+  { "key": 16, "label": "还款阶段", "visible": true },
+  { "key": 17, "label": "处理状态", "visible": true },
+  { "key": 18, "label": "处理人", "visible": true },
+  { "key": 19, "label": "处理时间", "visible": true },
+  { "key": 20, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表
@@ -834,7 +821,6 @@ function getMustFields() {
 //修正
 function openCheckalter(row) {
   checkalterReset(); //重置表单
-
   //获取回款记录信息
   getRepaymentInfo(row.id).then((res) => {
     let { data } = res;
@@ -843,7 +829,7 @@ function openCheckalter(row) {
         checkalter.value.form[key] = data[key];
       }
     }
-    checkalter.value.form.id = data.id;
+    checkalter.value.form = data;
     checkalter.value.open = true;
     //获取还款渠道下拉
     getRepaymentOptions().then((res) => {
@@ -901,17 +887,7 @@ function checkalterCancel() {
 //重置核销表单
 function checkalterReset() {
   proxy.resetForm("checkalterformRef");
-  checkalter.value.form = {
-    repaymentType: undefined,
-    repaymentMode: undefined,
-    transferorName: undefined,
-    accountNumber: undefined,
-    alipayAccoun: undefined,
-    orderNo: undefined,
-    repaymentMoney: undefined,
-    repaymentDate: undefined,
-    ycAccountAgency: undefined,
-  };
+  checkalter.value.form = {};
 }
 
 //打开关联未归属
@@ -1010,15 +986,7 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    uid: undefined,
     entrustingCaseDate: [],
-    entrustingBatchNum: undefined,
-    cname: undefined,
-    totalAmount1: undefined,
-    totalAmount2: undefined,
-    caseQuantity1: undefined,
-    caseQuantity2: undefined,
-    packageNameList: undefined,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];

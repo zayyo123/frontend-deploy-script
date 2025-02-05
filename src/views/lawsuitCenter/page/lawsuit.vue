@@ -99,7 +99,7 @@
             <span>数量：</span>
             <span class="text-danger">{{ statistics.number || 0 }}</span>
             <span class="mr10 ml10">{{ textList[route.name] }}：</span>
-            <span class="text-danger mr10">{{ statistics.costAmtTotal || 0 }}</span>
+            <span class="text-danger mr10">{{ proxy.formatAmountWithComma(statistics.costAmtTotal || 0) }}</span>
           </el-row>
         </el-row>
         <el-table
@@ -143,7 +143,12 @@
             key="costType"
             align="center"
           />
-          <el-table-column label="收费金额" prop="costAmt" key="costAmt" align="center" />
+          <el-table-column label="收费金额" prop="costAmt" key="costAmt" align="center">
+            <template #default="{ row }">
+              <span>{{ proxy.formatAmountWithComma( row.costAmt || 0) }}</span>
+            </template>
+
+          </el-table-column>
           <el-table-column
             label="收费日期"
             prop="costDate"

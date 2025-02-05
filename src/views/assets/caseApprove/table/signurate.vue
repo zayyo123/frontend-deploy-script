@@ -53,12 +53,11 @@
 
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" :selectable="checkSelectable" align="center" />
-      <el-table-column label="批次号" align="center" prop="batchNum" :width="180" v-if="columns[0].visible" />
-      <el-table-column label="模板类型" align="center" prop="modelType" :width="150" v-if="columns[1].visible" />
-      <el-table-column label="模板名称" align="center" prop="modelName" :width="180" v-if="columns[2].visible" />
-      <el-table-column label="处理人" align="center" prop="reviewer" :width="120" v-if="columns[3].visible" />
-      <el-table-column label="处理时间" align="center" prop="approveTime" :width="180" v-if="columns[4].visible" />
-      <el-table-column label="审核状态" align="center" prop="examineState" :width="120" v-if="columns[5].visible">
+      <el-table-column label="模板类型" align="center" prop="modelType" :width="150" v-if="columns[0].visible" />
+      <el-table-column label="模板名称" align="center" prop="modelName" :width="180" v-if="columns[1].visible" />
+      <el-table-column label="处理人" align="center" prop="reviewer" :width="120" v-if="columns[2].visible" />
+      <el-table-column label="处理时间" align="center" prop="approveTime" :width="180" v-if="columns[3].visible" />
+      <el-table-column label="审核状态" align="center" prop="examineState" :width="120" v-if="columns[4].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="600" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -80,23 +79,23 @@
         </template>
       </el-table-column>
       <el-table-column label="签章状态" align="center" key="status" prop="status" :width="120" :formatter="statusFor"
-        v-if="columns[6].visible" />
+        v-if="columns[5].visible" />
       <el-table-column label="签章文件" align="center" key="quantity" prop="quantity" :width="100"
-        v-if="columns[7].visible">
+        v-if="columns[6].visible">
         <template #default="{ row }">
           <router-link class="text-primary" :to="`/signature/SigDocsList/${row.letterId}`">{{ row.quantity
             }}</router-link>
         </template>
       </el-table-column>
-      <el-table-column label="备注" align="center" key="remarks" prop="remarks" width="200px" v-if="columns[8].visible">
+      <el-table-column label="备注" align="center" key="remarks" prop="remarks" width="200px" v-if="columns[7].visible">
         <template #default="{ row }">
           <Tooltip :content="row.remarks" :length="10" />
         </template>
       </el-table-column>
       <el-table-column label="创建人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
-        v-if="columns[9].visible" />
+        v-if="columns[8].visible" />
       <el-table-column label="创建时间" align="center" width="250" key="createTime" prop="createTime" show-overflow-tooltip
-        v-if="columns[10].visible" />
+        v-if="columns[9].visible" />
       <el-table-column fixed="right" align="center" width="250" label="操作">
         <template #default="{ row }">
           <div v-if="row.examineState != '已退案关闭'">
@@ -141,17 +140,16 @@ const checkStatus = ref([
 const allQuery = ref(false);
 // 列表显隐
 const columns = ref([
-  { key: 0, label: `批次号`, visible: true, width: 50 },
-  { key: 1, label: `模版类型`, visible: true, width: 50 },
-  { key: 2, label: `模版名称`, visible: true, width: 50 },
-  { key: 3, label: `处理人`, visible: true, width: 50 },
-  { key: 4, label: `处理时间`, visible: true, width: 50 },
-  { key: 5, label: `审核状态`, visible: true, width: 50 },
-  { key: 6, label: `签章状态`, visible: true, width: 50 },
-  { key: 7, label: `签章文件`, visible: true, width: 50 },
-  { key: 8, label: `备注`, visible: true, width: 50 },
-  { key: 9, label: `创建人`, visible: true, width: 50 },
-  { key: 10, label: `创建时间`, visible: true, width: 50 },
+  { "key": 0, "label": "模板类型", "visible": true },
+  { "key": 1, "label": "模板名称", "visible": true },
+  { "key": 2, "label": "处理人", "visible": true },
+  { "key": 3, "label": "处理时间", "visible": true },
+  { "key": 4, "label": "审核状态", "visible": true },
+  { "key": 5, "label": "签章状态", "visible": true },
+  { "key": 6, "label": "签章文件", "visible": true },
+  { "key": 7, "label": "备注", "visible": true },
+  { "key": 8, "label": "创建人", "visible": true },
+  { "key": 9, "label": "创建时间", "visible": true }
 ]);
 const statusList = ref(["待审核", "审核中", "已通过", "未通过"]);
 //勾选信息
@@ -444,6 +442,7 @@ watch([selectedArr, checkedType], (newval) => {
 .query-reset-btn {
   margin-left: 40px;
 }
+
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
 }

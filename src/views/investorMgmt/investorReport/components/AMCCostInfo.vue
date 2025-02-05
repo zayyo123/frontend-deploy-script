@@ -49,7 +49,7 @@
         <div class="tip-msg">AMC资金收益结算金额：（投资金额-已回收金额）*资金收益点值</div>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
     </div>
@@ -71,12 +71,25 @@ const total = ref(0)
 const isEdit = ref(false)
 // 确定修改
 function submit() {
-    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value, }
+    const reqForm = { relatedExpensesDtoList: dataList.value, relatedExpensesDtoList: dataList.value, ...props.queryParams }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
+
     loading.value = true
     updateAmcRelatedExpensesApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     }).finally(() => loading.value = false)
+}
+
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
+    }
 }
 getList()
 function getList() {

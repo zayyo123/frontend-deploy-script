@@ -63,11 +63,11 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">
-          {{ Number(statistics.entrustMoneyTotal).toFixed(2) || 0 }}
+          {{ proxy.formatAmountWithComma(statistics.entrustMoneyTotal || 0)  }}
         </span>
         <span>缴费金额：</span>
         <span class="text-danger ml10">
-          {{ Number(statistics.costAmtTotal).toFixed(2) || 0 }}
+          {{ proxy.formatAmountWithComma(statistics.costAmtTotal)}}
         </span>
       </div>
     </el-row>
@@ -80,14 +80,18 @@
         </template>
       </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName" />
-      <el-table-column label="标的额" align="center" prop="remainingDue" />
+      <el-table-column label="标的额" align="center" prop="remainingDue" width="160">
+        <template #default="{row}">
+          <span>{{setNumberToFixed(row.remainingDue || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="身份证号码" align="center" prop="clientIdcard" :width="180" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" />
       <el-table-column label="开庭律所" align="center" prop="trialLawyer" />
       <el-table-column label="承办律师" align="center" prop="undertakingLawyer" />
       <el-table-column label="开庭次数" align="center" prop="trialSum" />
       <el-table-column label="开庭时间" align="center" prop="trialTime" :width="180" />
-      <el-table-column label="缴费金额" align="center" prop="costAmt" />
+      <el-table-column label="缴费金额" align="center" prop="costAmt" :formatter="row=>setNumberToFixed(row.costAmt)" />
       <el-table-column label="开庭法院" align="center" prop="trialCourt" />
       <el-table-column label="开庭方式" align="center" prop="trialMethod" />
       <el-table-column label="服务内容" align="center" prop="content" />
@@ -100,6 +104,7 @@
 </template>
 
 <script setup name="CaseTrial">
+import { setNumberToFixed } from '@/utils/common';
 import { checkPermi } from "@/utils/permission";
 import { getLawInfoList, getLawInfoCount } from "@/api/apealInsurance/caseTrail.js";
 import { getPackName } from "@/api/assets/asset/asset";

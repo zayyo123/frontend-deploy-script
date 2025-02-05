@@ -67,11 +67,11 @@
         <span>案件数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
         <span>标的额：</span>
         <span class="text-danger ml10 mr10">{{
-          Number(statistics.entrustMoneyTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics.entrustMoneyTotal || 0)
         }}</span>
         <span>执行金额：</span>
         <span class="text-danger ml10">{{
-          Number(statistics?.residualPrincipalTotal).toFixed(2) || 0
+            proxy.formatAmountWithComma(statistics?.residualPrincipalTotal || 0)
         }}</span>
       </div>
     </el-row>
@@ -84,14 +84,18 @@
         </template>
       </el-table-column>
       <el-table-column label="被告" align="center" prop="clientName" />
-      <el-table-column label="标的额" align="center" prop="remainingDue" />
+      <el-table-column label="标的额" align="center" prop="remainingDue" width="160">
+        <template #default="{row}">
+          <span>{{proxy.formatAmountWithComma(row.remainingDue || 0)}}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="身份证号码" align="center" key="clientIdcard" prop="clientIdcard" width="168" />
       <el-table-column label="户籍地" align="center" prop="clientCensusRegister" :width="180" />
       <el-table-column label="执行状态" align="center" prop="actionState">
         <template #default="{ $index }">
           {{ $index % 2 === 0 ? "执行中" : "已执行" }}
         </template></el-table-column>
-      <el-table-column label="结案标的额" align="center" prop="concludeCaseAmount" :width="140" />
+      <el-table-column label="结案标的额" align="center" prop="concludeCaseAmount" :formatter="row=>setNumberToFixed(row.concludeCaseAmount)" :width="140" />
       <el-table-column label="案件涉及" align="center" prop="involvedWith" />
       <el-table-column label="被执行人下落不明" align="center" :width="160">
         <template #default="{ row }">
@@ -115,6 +119,7 @@
 </template>
 
 <script setup name="Litigation">
+import { setNumberToFixed } from '@/utils/common';
 import { checkPermi } from "@/utils/permission";
 import {
   getExecuteCaseList,

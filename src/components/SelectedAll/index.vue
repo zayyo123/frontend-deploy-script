@@ -103,6 +103,7 @@ watch(() => props.dataList, () => {
       })
       newArr.length > 0 && handleCheckedData(newArr, true)
     } else {
+      emit("update:allQuery", checkType.value[0] == 1)
       handleCheckedData(props.dataList, checkType.value.length > 0)
     }
   })

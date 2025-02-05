@@ -66,7 +66,7 @@
           <div class="ml20 text-count">
             <span>案件数量：</span><span class="text-danger mr10">{{ statistics.size || 0 }}</span>
             <span>标的额：</span>
-            <span class="text-danger ml10 mr10">{{ Number(statistics.money).toFixed(2) || 0 }}</span>
+            <span class="text-danger ml10 mr10">{{ proxy.formatAmountWithComma(statistics.money || 0) }}</span>
           </div>
         </el-row>
 
@@ -79,7 +79,11 @@
             </template>
           </el-table-column>
           <el-table-column label="被告" align="center" prop="clientName" />
-          <el-table-column label="标的额" align="center" prop="remainingDue" />
+          <el-table-column label="标的额" align="center" prop="remainingDue">
+            <template #default="{row}">
+              <span>{{proxy.formatAmountWithComma(row.ramainingDue || 0)}}</span>
+            </template>
+          </el-table-column>
           <el-table-column label="身份证号码" align="center" key="clientIdCard" prop="clientIdCard" width="168" />
           <el-table-column label="户籍地" align="center" prop="clientCensusRegister" :width="180" />
           <el-table-column label="寄送状态" align="center" prop="sentStatus">

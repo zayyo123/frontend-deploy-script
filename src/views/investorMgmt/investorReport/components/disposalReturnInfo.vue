@@ -1,40 +1,40 @@
 <template>
     <div>
-        <div> {{ getCurTime() }}</div>
+        <!-- <div> {{ getCurTime() }}</div> -->
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
-            <el-table-column align="center" prop="theAmountRecovered" label="当月实际回收金额(单位：元)">
+            <el-table-column align="center" prop="theAmountRecovered" label="当月实际入账金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
                             {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountRecovered" clearable
-                            placeholder="请输入当月实际回收金额(单位：元)" style="width:90%;"
+                            placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountRecovered')" />
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" prop="theAmountCredited" label="当月实际入账金额(单位：元)">
+            <el-table-column align="center" prop="theAmountCredited" label="当月实际结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
                             {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
-                            placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
+                            placeholder="请输入当月实际结算金额(单位：元)" style="width:90%;"
                             @change="val => handleChangeInput(val, 'theAmountCredited')" />
                     </div>
                 </template>
             </el-table-column>
-            <el-table-column align="center" prop="unaccountedAmount" label="当月未入账金额(单位：元)">
+            <el-table-column align="center" prop="unaccountedAmount" label="当月未归属金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
                             {{ row.unaccountedAmount != null ? setNumberToFixed(row.unaccountedAmount || 0) : '' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.unaccountedAmount" clearable
-                            placeholder="请输入当月未入账金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
+                            placeholder="请输入当月未归属金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
                             style="width:90%;" />
                     </div>
                 </template>
@@ -51,11 +51,9 @@
         </el-table>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
-        <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-            v-model:limit="queryParams.pageSize" @pagination="getList" /> -->
         <Bar title="" :dataInfo="barInfo" :key="barInfo" />
     </div>
 </template>
@@ -87,24 +85,20 @@ function submit() {
     updateDisposalRecoveredApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     })
 }
 // 获取数据
 function handleChangeInput(val, filedName) {
     fundsDtoInfo.value[filedName] = val
 }
-function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
-    formObj[filedName] = val.replace(regTypeInfo[regType], '')
-    const decimalsIndex = val.indexOf('.')
-    if (decimalsIndex > -1) {
-        const decimals = val.slice(decimalsIndex)
-        if (decimals.length > 3) {
-            formObj[filedName] = (+val).toFixed(len)
-        }
+
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
     }
 }
-
 getList()
 function getList() {
     const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
@@ -115,6 +109,7 @@ function getList() {
         let unaccountedAmount = 0
         let principalRecoveryRate = 0
         res.data.fundsDtoList.forEach((v) => {
+
             theAmountRecovered += v.theAmountRecovered || 0
             theAmountCredited += v.theAmountCredited || 0
             unaccountedAmount += v.unaccountedAmount || 0
@@ -124,7 +119,7 @@ function getList() {
                 fundsDtoInfo.value = v
             }
         })
-        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate, }
+        const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate }
         dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
@@ -135,23 +130,27 @@ function getDataBar(dataList) {
     const xAxisData = []
     const seriesData = []
     const legendData = ['当月实际回收', '当月实际入账', '当月未入账']
+    const label = { show: true, position: ['45%', -35] }
     const seriesObj = {
         '当月实际回收': {
             name: '当月实际回收',
             type: 'bar',
             itemStyle: { color: '#bcddff' },
+            label,
             data: []
         },
         '当月实际入账': {
             name: '当月实际入账',
             type: 'bar',
             itemStyle: { color: '#72b7ff' },
+            label: { ...label, position: ['45%', -20] },
             data: []
         },
         '当月未入账': {
             name: '当月未入账',
             type: 'bar',
             itemStyle: { color: '#facd91' },
+            label: { ...label, position: ['45%', -5] },
             data: []
         },
     }

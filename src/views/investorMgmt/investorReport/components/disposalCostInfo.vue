@@ -3,11 +3,11 @@
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
             <el-table-column align="center" prop="packageName" label="资产包名称" />
-            <el-table-column align="center" prop="theAmountCredited" label="实际入账金额(单位：元)">
+            <el-table-column align="center" prop="theAmountCredited" label="实际结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>
                         <span v-if="!isEdit">{{ setNumberToFixed(row.theAmountCredited || 0) }}</span>
-                        <InputNum v-else v-model="row.theAmountCredited" clearable placeholder="请输入实际入账金额(单位：元)"
+                        <InputNum v-else v-model="row.theAmountCredited" clearable placeholder="请输入实际结算金额(单位：元)"
                             style="width:90%;" />
                     </div>
                 </template>
@@ -51,7 +51,7 @@
         </el-table>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <!-- <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -76,22 +76,24 @@ const isEdit = ref(false)
 const loading = ref(false)
 // 确定修改
 function submit() {
-    const reqForm = { disposalCostsDtoList: dataList.value, }
+    const reqForm = { disposalCostsDtoList: dataList.value, ...props.queryParams }
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+        proxy.$modal.msgWarning('请选择一个资产包！')
+        return false
+    }
+
     loading.value = true
     updateDisposalCostsApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     }).finally(() => loading.value = false)
 }
-function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
-    formObj[filedName] = val.replace(regTypeInfo[regType], '')
-    const decimalsIndex = val.indexOf('.')
-    if (decimalsIndex > -1) {
-        const decimals = val.slice(decimalsIndex)
-        if (decimals.length > 3) {
-            formObj[filedName] = (+val).toFixed(len)
-        }
+
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
     }
 }
 getList()
@@ -108,16 +110,19 @@ function getDataBar(dataList) {
     const xAxisData = []
     const seriesData = []
     const legendData = ['处置费用结算金额', '官费']
+    const label = { show: true, position: 'top' }
     const seriesObj = {
         '处置费用结算金额': {
             name: '处置费用结算金额',
             type: 'bar',
+            label,
             itemStyle: { color: '#bcddff' },
             data: []
         },
         '官费': {
             name: '官费',
             type: 'bar',
+            label,
             itemStyle: { color: '#72b7ff' },
             data: []
         },

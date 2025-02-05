@@ -34,7 +34,7 @@
                             <span v-if="!isEdit">
                                 {{ setNumberToFixed(form.recoveryData.theAmountInvested || 0) }}</span>
                             <InputNum v-else v-model="form.recoveryData.theAmountInvested" clearable
-                                placeholder="请输入投资金额（单位：元）" style="width:80%;" />
+                                placeholder="请输入投资金额（单位：元）" style="width:120px;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -43,7 +43,7 @@
                             <span v-if="!isEdit">{{
                                 setNumberToFixed(form.recoveryData.cumulativeReturnOnPrincipalInvested || 0) }}</span>
                             <InputNum v-else v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested" clearable
-                                placeholder="请输入累计投资本金回收额（单位：元）" style="width:80%;" />
+                                placeholder="请输入累计投资本金回收额（单位：元）" style="width:120px;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -64,7 +64,7 @@
                             <span v-if="!isEdit">
                                 {{ setNumberToFixed(form.recoveryData.recyclingTargets || 0) }}</span>
                             <InputNum v-else v-model="form.recoveryData.recyclingTargets" clearable
-                                placeholder="请输入本年回收目标（单位：元）" style="width:80%;" />
+                                placeholder="请输入本年回收目标（单位：元）" style="width:120px;" />
                         </span>
                     </td>
                     <td :colspan="4">
@@ -101,19 +101,61 @@
                         <div :class="`table-tr-list ${isDownload ? '' : 'roll'}`">
                             <div class="table-tr" v-for="(v, i) in dataList || []" :key="i">
                                 <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
-                                <div class="table-td">{{ v.commissionedCasesBeginMonth }}</div>
-                                <div class="table-td">{{ v.commissionedHouseholdsBeginMonth }}</div>
-                                <div class="table-td">{{ setNumberToFixed(v.remainingPrincipal || 0) }}</div>
-                                <div class="table-td">{{ v.commissionedCasesThisMonth }}</div>
-                                <div class="table-td">{{ v.commissionedHouseholdsThisMonth }}</div>
-                                <div class="table-td">{{ v.commissionedPrincipalProportion }}</div>
-                                <div class="table-td">{{ setNumberToFixed(v.repaymentThisMonth || 0) }}</div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ v.commissionedCasesBeginMonth }}
+                                    </div>
+                                    <InputNum v-model="v.commissionedCasesBeginMonth" :decimals="0" clearable
+                                        placeholder="请输入本月初委案笔数" v-else style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ v.commissionedHouseholdsBeginMonth }}
+                                    </div>
+                                    <InputNum v-model="v.commissionedHouseholdsBeginMonth" :decimals="0" clearable
+                                        placeholder="请输入本月初委案户数" v-else style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ setNumberToFixed(v.remainingPrincipal) }}
+                                    </div>
+                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入本月初委案户数" v-else
+                                        style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ v.commissionedCasesThisMonth }}
+                                    </div>
+                                    <InputNum v-model="v.commissionedCasesThisMonth" :decimals="0" clearable
+                                        placeholder="请输入本月委案笔数" v-else style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ v.commissionedHouseholdsThisMonth }}
+                                    </div>
+                                    <InputNum v-model="v.commissionedHouseholdsThisMonth" :decimals="0" clearable
+                                        placeholder="请输入本月委案户数" v-else style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ (v.commissionedPrincipalProportion || 0).toFixed(3) }}%
+                                    </div>
+                                    <InputNum v-model="v.commissionedPrincipalProportion" clearable
+                                        placeholder="请输入委案本金比例" v-else style="width:80%;" />
+                                </div>
+                                <div class="table-td">
+                                    <div v-if="!v.isFundsDto || !isEdit">
+                                        {{ setNumberToFixed(v.repaymentThisMonth) }}
+                                    </div>
+                                    <InputNum v-model="v.repaymentThisMonth" clearable placeholder="请输入本月回款额（单位：元）"
+                                        v-else style="width:80%;" />
+                                </div>
                                 <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
                                 </div>
                                 <div class="table-td">
-                                    <span v-if="!isEdit">
-                                        {{ v.goalOfTheMonth != null ? setNumberToFixed(v.goalOfTheMonth || 0) : '' }}
-                                    </span>
+                                    <div v-if="!isEdit">
+                                        {{ v.goalOfTheMonth != null ? setNumberToFixed(v.goalOfTheMonth) : '' }}
+                                    </div>
                                     <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）" v-else
                                         style="width:80%;" />
                                 </div>
@@ -130,25 +172,25 @@
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.remainingPrincipal || 0) }}
+                                setNumberToFixed(totalConversionInfo.remainingPrincipal) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedCasesThisMonth }}</div>
                             <div class="table-td total-conversion-info">{{
                                 totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
+                            <div class="table-td total-conversion-info">
+                                {{ (totalConversionInfo.commissionedPrincipalProportion || 0).toFixed(3) }}%
+                            </div>
                             <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedPrincipalProportion }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.repaymentThisMonth || 0) }}
+                                setNumberToFixed(totalConversionInfo.repaymentThisMonth) }}
                             </div>
                             <div class="table-td total-conversion-info">{{
                                 (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
                             <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.goalOfTheMonth || 0) }}
+                                setNumberToFixed(totalConversionInfo.goalOfTheMonth) }}
                             </div>
-                            <div class="table-td total-conversion-info">{{
-                                (totalConversionInfo.achievementRateOfThisMonthTarget ||
-                                    0).toFixed(3) }}%
+                            <div class="table-td total-conversion-info">
+                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
                             </div>
                         </div>
                     </td>
@@ -157,7 +199,7 @@
         </table>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
-            <el-button type="primary" v-loading="loading" @click="isEdit = !isEdit">
+            <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
         <Line class="mt10" :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo"
@@ -193,24 +235,18 @@ function submit() {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
-    console.log('reqForm---------->',reqForm);
-    
+
     updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
+        isEdit.value = false
     })
 }
 
-function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
-    const regTypeInfo = { 0: /[^(0-9.)]/g, 1: /[^0-9]/g }
-    formObj[filedName] = val.replace(regTypeInfo[regType], '')
-
-    const decimalsIndex = val.indexOf('.')
-    if (decimalsIndex > -1) {
-        const decimals = val.slice(decimalsIndex)
-        if (decimals.length > 3) {
-            formObj[filedName] = (+val).toFixed(len)
-        }
+function updateCancel(type) {
+    isEdit.value = !isEdit.value
+    if (type == '取消') {
+        getList()
     }
 }
 
@@ -231,8 +267,12 @@ function getList() {
         let commissionedPrincipalRecoveryThisMonth = 0
         let goalOfTheMonth = 0
         let achievementRateOfThisMonthTarget = 0
-        dataList.value = JSON.parse(JSON.stringify(res.data?.monthlyDataList))
+        let fundsDtoInfo = {}
         res.data?.monthlyDataList.forEach(v => {
+            if (v.timeForDataStatistics == '过渡期') {
+                fundsDtoInfo = v
+                v.isFundsDto = true
+            }
             commissionedCasesBeginMonth += v.commissionedCasesBeginMonth || 0
             commissionedHouseholdsBeginMonth += v.commissionedHouseholdsBeginMonth || 0
             remainingPrincipal += v.remainingPrincipal || 0
@@ -244,11 +284,12 @@ function getList() {
             goalOfTheMonth += v.goalOfTheMonth || 0
             achievementRateOfThisMonthTarget += v.achievementRateOfThisMonthTarget || 0
         })
+        dataList.value = JSON.parse(JSON.stringify(res.data?.monthlyDataList))
         totalConversionInfo.value = {
             timeForDataStatistics,
-            commissionedCasesBeginMonth,
-            commissionedHouseholdsBeginMonth,
-            remainingPrincipal,
+            commissionedCasesBeginMonth: fundsDtoInfo.commissionedCasesBeginMonth,
+            commissionedHouseholdsBeginMonth: fundsDtoInfo.commissionedHouseholdsBeginMonth,
+            remainingPrincipal: fundsDtoInfo.remainingPrincipal,
             commissionedCasesThisMonth,
             commissionedHouseholdsThisMonth,
             commissionedPrincipalProportion,
@@ -256,7 +297,7 @@ function getList() {
             commissionedPrincipalRecoveryThisMonth,
             goalOfTheMonth,
             thisMonth: false,
-            achievementRateOfThisMonthTarget,
+            achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1)*100,
         }
         getData(res.data?.monthlyDataList)
     }).finally(() => loading.value = false)
@@ -321,7 +362,6 @@ table {
 
     tr {
         td {
-
             border-right: 1px solid #f3f3f3;
             border-bottom: 1px solid #f3f3f3;
 
@@ -401,6 +441,7 @@ table {
     }
 
     .table-td {
+        height: 44px;
         display: flex;
         padding: 15px 0;
         align-items: center;

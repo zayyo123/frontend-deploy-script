@@ -36,5 +36,15 @@ export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同�
 
 // 导入类型
 export const importTypeEnum = { 1: '导入资料' }
+
 // 导入状态
 export const importStateEnum = { 0: "导入中", 1: "导入成功", 2: "导入失败", 3: "部分成功", 4: "导入错误", }
+
+// 分期方式
+export const stageWayEnum = { 0: '等额分期', 1: '其他分期方式', }
+
+// 工作状态
+export const workStateEnum = { 0: '在职', 1: '离职', }
+
+// 是否
+export const isNoEnum = { 0: '否', 1: '是' }

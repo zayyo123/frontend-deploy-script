@@ -131,12 +131,12 @@
 
 .wcc-el-steps .el-step__head.is-process,
 .wcc-el-steps .el-step__head.is-finish {
-  color: #ffffff;
   border-color: var(--theme);
 }
 
 .wcc-el-steps .el-step__head.is-process .el-step__icon,
 .wcc-el-steps .el-step__head.is-finish .el-step__icon {
+  color: #ffffff;
   background-color: var(--theme);
 }
 
@@ -211,4 +211,7 @@
 .mytabs.el-tabs--left .el-tabs__item.is-left{
   text-align: left;
   transition: all 0.3s ;
+}
+.el-textarea__inner{
+  padding-bottom: 20px;
 }
