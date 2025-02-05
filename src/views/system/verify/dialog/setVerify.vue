@@ -181,7 +181,7 @@ function roleChange(roleId, index, isRoleChange) {
         form.value.procedures[index].infoList = [];
     }
     selectLoading.value = true;
-    const reqForm = { roleId: String(roleId) || undefined }
+    const reqForm = { roleId: roleId.split(',') || undefined }
     userOptions(reqForm).then((res) => {
         verifymans.value = res.data;
         form.value.procedures[index].verifymans = res.data;
