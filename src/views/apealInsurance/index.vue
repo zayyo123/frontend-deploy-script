@@ -198,8 +198,7 @@ const exportFile = (value) => {
 };
 </script>
 
-<style lang="scss" scoped></style>
-<style>
+<style lang="scss" scoped>
 .el-table__header-wrapper .el-checkbox {
   display: none;
 }
