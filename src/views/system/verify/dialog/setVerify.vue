@@ -125,7 +125,7 @@ function submit() {
                 delete item.verifymans;
                 delete item.userName;
                 verifyroles.value.forEach((roleItem) => {
-                    if (roleItem.code == item.roleIds) item.roleName = roleItem.info;
+                    if (item.roleIds && item.roleIds.includes(roleItem.code)) item.roleName = roleItem.info;
                 });
                 item.userInfos = item.infoList;
                 delete item.infoList;
