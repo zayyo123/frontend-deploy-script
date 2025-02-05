@@ -29,9 +29,9 @@
                 </el-table-column>
                 <el-table-column label="审批角色">
                     <template #default="{ row, $index }">
-                        <el-form-item :prop="`procedures.${$index}.roleId`" :rules="rules.roleId">
-                            <el-select v-model="row.roleId" class="tupot-select" style="width: 90%" collapse-tags
-                                collapse-tags-tooltip @change="roleChange(row.roleId, $index, true)" multiple
+                        <el-form-item :prop="`procedures.${$index}.roleIds`" :rules="rules.roleIds">
+                            <el-select v-model="row.roleIds" class="tupot-select" style="width: 90%" collapse-tags
+                                collapse-tags-tooltip @change="roleChange(row.roleIds, $index, true)" multiple
                                 :disabled="$index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode)">
                                 <el-option v-for="item in verifyroles" :key="item.code" v-show="item.code != -1"
                                     :label="item.info" :value="item.code" />
@@ -45,9 +45,9 @@
                             <!-- userId 需要使用 数组的形式将值存起来 -->
                             <el-select multiple collapse-tags collapse-tags-tooltip v-model="row.selectedUserList"
                                 style="width: 90%" class="tupot-select"
-                                @visible-change="(val) => openapproval(val, row.roleId, $index, val)"
+                                @visible-change="(val) => openapproval(val, row.roleIds, $index, val)"
                                 @change="approvalChange(row.selectedUserList, $index)"
-                                :disabled="!row.roleId || ($index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode))"
+                                :disabled="!row.roleIds || ($index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode))"
                                 :loading="selectLoading">
                                 <el-option v-for="item in row.verifymans" :key="item.code" :label="item.info"
                                     :value="item.code" :disabled="item.disabled" />
@@ -89,7 +89,7 @@ const data = reactive({
         procedures: [],
     },
     rules: {
-        roleId: [{ required: true, message: "请选择审批角色", trigger: "blur" }],
+        roleIds: [{ required: true, message: "请选择审批角色", trigger: "blur" }],
         userId: [{ required: true, message: "请选择审批人", trigger: "blur" }],
         selectedUserList: [{ required: true, message: "请选择审批人", trigger: "blur" }],
     },
@@ -125,7 +125,7 @@ function submit() {
                 delete item.verifymans;
                 delete item.userName;
                 verifyroles.value.forEach((roleItem) => {
-                    if (roleItem.code == item.roleId) item.roleName = roleItem.info;
+                    if (roleItem.code == item.roleIds) item.roleName = roleItem.info;
                 });
                 item.userInfos = item.infoList;
                 delete item.infoList;
@@ -151,7 +151,7 @@ function openDialog(row) {
             form.value.procedures = res[2].rows;
             form.value.procedures.map((item) => {
                 item.verifymans = res[1].data;
-                item.roleId = [String(item.roleId)];
+                item.roleIds = item.roleIds;
                 item.userId = String(item.userId);
                 item.selectedUserList = [];
                 item.cacheList = [];
@@ -173,7 +173,7 @@ function openDialog(row) {
     );
 }
 //选择角色
-function roleChange(roleId, index, isRoleChange) {
+function roleChange(roleIds, index, isRoleChange) {
     if (isRoleChange) {
         form.value.procedures[index].userId = undefined;
         form.value.procedures[index].selectedUserList = [];
@@ -181,7 +181,7 @@ function roleChange(roleId, index, isRoleChange) {
         form.value.procedures[index].infoList = [];
     }
     selectLoading.value = true;
-    const reqForm = { roleId: roleId || undefined }
+    const reqForm = { roleIds }
     form.value.procedures[index].verifymans = [];
     userOptions(reqForm).then((res) => {
         verifymans.value = res.data;
@@ -208,7 +208,7 @@ function remove(row, index) {
 
 //新增审批流程
 function add() {
-    const obj = { roleId: [], userId: "" };
+    const obj = { roleIds: [], userId: "" };
     form.value.procedures.push(obj);
 }
 //上移
@@ -226,9 +226,9 @@ function moveDown(index) {
 }
 
 //显示审批人下拉
-function openapproval(val, roleId, index) {
+function openapproval(val, roleIds, index) {
     if (!val) return;
-    roleChange(roleId, index);
+    roleChange(roleIds, index);
 }
 
 function approvalChange(selectedUserList, index) {
