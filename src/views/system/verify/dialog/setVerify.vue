@@ -125,7 +125,7 @@ function submit() {
                 delete item.verifymans;
                 delete item.userName;
                 verifyroles.value.forEach((roleItem) => {
-                    if (roleItem.code == item.roleIds) item.roleName = roleItem.info;
+                    if (roleItem.code == item.roleId) item.roleName = roleItem.info;
                 });
                 item.userInfos = item.infoList;
                 delete item.infoList;
@@ -187,7 +187,7 @@ function roleChange(roleIds, index, isRoleChange) {
         form.value.procedures.forEach((item, i) => {
             if (i != index) {
                 verifymans.value.forEach((verifyman) => {
-                    if (item.selectedUserList.includes(verifyman.code)) {
+                    if (item.selectedUserList.includes(+verifyman.code)) {
                         verifyman.disabled = true;
                     }
                 });
@@ -233,7 +233,7 @@ function approvalChange(selectedUserList, index) {
     form.value.procedures[index].infoList = [];
     for (let i = 0; i < verifymans.value.length; i++) {
         const item = verifymans.value[i];
-        if (selectedUserList.includes(item.code)) {
+        if (selectedUserList.includes(+item.code)) {
             form.value.procedures[index].infoList.push({
                 userId: item.code,
                 userName: item.info,
@@ -252,7 +252,7 @@ function approvalChange(selectedUserList, index) {
     form.value.procedures.forEach((item, i) => {
         if (i != index) {
             verifymans.value.forEach((verifyman) => {
-                if (item.selectedUserList.includes(verifyman.code)) {
+                if (item.selectedUserList.includes(+verifyman.code)) {
                     console.log(verifyman);
                     verifyman.disabled = true;
                 }
