@@ -11,11 +11,11 @@ export function listUser(query) {
 }
 
 //查询用户下拉
-export function userOptions(query) {
+export function userOptions(data) {
   return request({
     url: '/caseManage/system/user/optionSelect',
-    method: 'get',
-    params: query
+    method: 'post',
+    data
   })
 }
 
