@@ -1012,7 +1012,7 @@ function handlesCommand(command) {
 
 //发起工单
 function launchWork(row) {
-  const data = { workIds: [row.caseId], allQuery: false }
+  const data = { workIds: [row.caseId], allQuery: false,queryParams:{allQuery: false} }
   proxy.$refs["workorderRef"].opendialog(data);
 }
 
