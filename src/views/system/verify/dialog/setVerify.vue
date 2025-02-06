@@ -34,7 +34,7 @@
                                 collapse-tags-tooltip @change="roleChange(row.roleIds, $index, true)" multiple
                                 :disabled="$index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode)">
                                 <el-option v-for="item in verifyroles" :key="item.code" v-show="item.code != -1"
-                                    :label="item.info" :value="item.code" />
+                                    :label="item.info" :value="+item.code" />
                             </el-select>
                         </el-form-item>
                     </template>
@@ -50,7 +50,7 @@
                                 :disabled="!row.roleIds || ($index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode))"
                                 :loading="selectLoading">
                                 <el-option v-for="item in row.verifymans" :key="item.code" :label="item.info"
-                                    :value="item.code" :disabled="item.disabled" />
+                                    :value="+item.code" :disabled="item.disabled" />
                             </el-select>
                         </el-form-item>
                     </template>
@@ -125,7 +125,7 @@ function submit() {
                 delete item.verifymans;
                 delete item.userName;
                 verifyroles.value.forEach((roleItem) => {
-                    if (item.roleIds && item.roleIds.includes(roleItem.code)) item.roleName = roleItem.info;
+                    if (roleItem.code == item.roleIds) item.roleName = roleItem.info;
                 });
                 item.userInfos = item.infoList;
                 delete item.infoList;
@@ -151,14 +151,12 @@ function openDialog(row) {
             form.value.procedures = res[2].rows;
             form.value.procedures.map((item) => {
                 item.verifymans = res[1].data;
-                item.roleIds = item.roleIds;
-                item.userId = String(item.userId);
                 item.selectedUserList = [];
                 item.cacheList = [];
                 item.userName = "";
                 item.userInfos?.forEach((user, index) => {
-                    item.selectedUserList.push(String(user.userId));
-                    item.cacheList.push(String(user.userId));
+                    item.selectedUserList.push(user.userId);
+                    item.cacheList.push(user.userId);
                     if (index <= 3) {
                         item.userName += user.userName + " ";
                     }
@@ -243,7 +241,6 @@ function approvalChange(selectedUserList, index) {
             form.value.procedures[index].userName = "";
             form.value.procedures[index].infoList?.forEach((user, i) => {
                 if (i < 4) {
-                    console.log(index);
                     form.value.procedures[index].userName += user.userName + " ";
                 }
             });
