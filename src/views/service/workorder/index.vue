@@ -64,28 +64,28 @@
     <el-table v-loading="loading" ref="multipleTableRef" class="multiple-table" :data="dataList"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="selectable" width="30px" align="right" />
-      <el-table-column label="ID" align="center" key="id" prop="id" v-if="columns[0].visible" />
-      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" v-if="columns[1].visible">
+      <el-table-column label="ID" align="center" width="100" key="id" prop="id" v-if="columns[0].visible" />
+      <el-table-column  label="案件ID"  width="100" align="center" key="caseId" prop="caseId" v-if="columns[1].visible">
         <template #default="{ row }">
           <router-link class="text-primary" :to="`/service/workorder-detail/caseDetails/${row.caseId}`">{{ row.caseId }}
           </router-link>
         </template>
       </el-table-column>
-      <el-table-column label="问题类型" align="center" key="questionType" prop="questionType" v-if="columns[2].visible" />
-      <el-table-column label="工单发起人" align="center" key="createBy" prop="createBy" v-if="columns[3].visible" />
-      <el-table-column label="来电号码" align="center" key="callNumber" prop="callNumber" v-if="columns[4].visible" />
-      <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[5].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column  label="问题类型"  min-width="140" align="center" key="questionType" prop="questionType" v-if="columns[2].visible" />
+      <el-table-column  label="工单发起人"  min-width="120" align="center" key="createBy" prop="createBy" v-if="columns[3].visible" />
+      <el-table-column  label="来电号码"  width="120" align="center" key="callNumber"  prop="callNumber" v-if="columns[4].visible" />
+      <el-table-column  label="姓名"  width="120" align="center" key="clientName" prop="clientName" v-if="columns[5].visible" />
+      <el-table-column  label="机构名称"  min-width="180" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[6].visible" />
-      <el-table-column label="员工工号" align="center" key="employeeId" prop="employeeId" v-if="columns[7].visible" />
-      <el-table-column label="处置人员" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
-      <el-table-column label="发起时间" align="center" key="createTime" prop="createTime" v-if="columns[9].visible" />
-      <el-table-column label="最后处理时间" align="center" key="processingTime" prop="processingTime"
+      <el-table-column  label="员工工号"  width="120" align="center" key="employeeId" prop="employeeId" v-if="columns[7].visible" />
+      <el-table-column  label="处置人员"  width="160" align="center" key="odvName" prop="odvName" v-if="columns[8].visible" />
+      <el-table-column  label="发起时间"  width="160" align="center" key="createTime" prop="createTime" v-if="columns[9].visible" />
+      <el-table-column  label="最后处理时间"  width="160" align="center" key="processingTime"  prop="processingTime"
         v-if="columns[10].visible" />
-      <el-table-column label="状态" align="center" key="orderStatus" prop="orderStatus" v-if="columns[11].visible">
+      <el-table-column  label="状态"  width="120" align="center" key="orderStatus" prop="orderStatus" v-if="columns[11].visible">
         <template #default="{ row }">
-          <el-button type="primary" v-if="checkPermi(['service:workorder:status'])" link @click="toDetail(row.id)">{{
-            orderStatusChange(row.orderStatusCode) }}
+          <el-button type="primary" v-if="checkPermi(['service:workorder:status'])" link @click="toDetail(row.id)">
+            {{            orderStatusChange(row.orderStatusCode) }}
           </el-button>
           <span v-else>{{ orderStatusChange(row.orderStatusCode) }}</span>
         </template>
