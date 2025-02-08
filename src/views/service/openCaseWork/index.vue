@@ -523,11 +523,17 @@ function handleLaunchWork(row) {
   delete data.queryParams.pageSize
   if (!queryParams.value.allQuery) {
     data = {
-      workIds: selectedArr.value.map(v => String(v.caseId)), queryParams: { allQuery: false }
+      allQuery: false,
+      queryParams: { allQuery: false },
+      workIds: selectedArr.value.map(v => String(v.caseId)), 
     }
   }
   if (row) {
-    data = { workIds: [String(row.caseId)], queryParams: { allQuery: false } }
+    data = { 
+      allQuery: false,
+      workIds: [String(row.caseId)],
+       queryParams: { allQuery: false } 
+      }
   }
   proxy.$refs["workorderRef"].opendialog(data);
 }
