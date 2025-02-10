@@ -124,7 +124,7 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" min-width="90"
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" min-width="160"
         v-if="columns[1].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[2].visible" />
@@ -140,21 +140,21 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" width="160"
         v-if="columns[6].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
         width="180" v-if="columns[7].visible" />
-      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" width="120" v-if="columns[8].visible" />
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[9].visible" />
-      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="100"
+      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[10].visible" />
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[11].visible" />
-      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[12].visible" />
+      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="160" v-if="columns[12].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
         :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
         v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
         v-if="columns[15].visible">
