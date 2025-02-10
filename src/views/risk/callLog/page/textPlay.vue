@@ -2,31 +2,36 @@
     <div class="app-container">
         <el-row :getter="24">
             <el-col :span="7" :xs="24" :class="`pr20 ${agent.length && customer.length ? 'recheck' : ''}`">
-                <el-form label-width="90px" ref="formRef" :model="form">
+                <el-form label-width="100px" ref="formRef" :model="form">
                     <el-form-item prop="seatIds" label="坐席标签">
                         <el-select v-model="form.seatIds" style="width:100%;" multiple collapse-tags
                             collapse-tags-tooltip clearable filterable placeholder="请选择坐席标签">
-                            <el-option v-for="item in seatOption" :key="item.id" :value="item.id"
-                                :label="item.modleName" />
+                            <el-option v-for="item in []" :key="item.id" :value="item.id" :label="item.modleName" />
                         </el-select>
                     </el-form-item>
                     <el-form-item prop="customerIds" label="客户标签">
                         <el-select v-model="form.customerIds" style="width:100%;" multiple collapse-tags clearable
                             filterable collapse-tags-tooltip placeholder="请选择客户标签">
-                            <el-option v-for="item in clientOption" :key="item.id" :value="item.id"
-                                :label="item.modleName" />
+                            <el-option v-for="item in []" :key="item.id" :value="item.id" :label="item.modleName" />
                         </el-select>
                     </el-form-item>
-                    <el-form-item prop="retestResult" label="复检结果">
+                    <!-- <el-form-item prop="retestResult" label="复检结果">
                         <el-select v-model="form.retestResult" style="width:100%;" clearable filterable
                             placeholder="请选择复检结果">
                             <el-option label="正常" value="0" />
                             <el-option label="风险" value="1" />
                         </el-select>
+                    </el-form-item> -->
+                    <el-form-item prop="channelType" label="左侧通道模型">
+                        <el-radio-group v-model="form.channelType">
+                            <el-radio :label="0">客户</el-radio>
+                            <el-radio :label="1">坐席</el-radio>
+                        </el-radio-group>
                     </el-form-item>
                 </el-form>
-                <div class="text-right">
-                    <el-button type="primary">导出文件</el-button>
+                <div class="tip-msg">注：系统默认左侧通道为客户，如需修改，请重新设置后提交复检。 </div>
+                <div class="text-right mt20">
+                    <!-- <el-button type="primary">导出文件</el-button> -->
                     <el-button type="primary">提交复检</el-button>
                 </div>
                 <div class="remark-list">
@@ -58,20 +63,15 @@
                 <wavesurfer ref="wavesurferRef" :wavesurfer-options="wavesurferOptions" show-hover
                     v-model:currentAudioTime="currentAudioTime" />
                 <div class="recording-txt mt20">
-                    <template v-for="(item, index) in textDataList" :key="index">
-                        <div class="df mb20" v-if="item.channelId == 0">
-                            <div class="head-portrait client">客</div>
+                    <template v-for="(item, index) in textDataList || []" :key="index">
+                        <div :class="`${item.channelId == 0 ? 'df' : 'df-ai-fe'} mb20`"
+                            :style="`flex-direction: ${form.channelType == 1 && 'row-reverse'};`">
+                            <div class="head-portrait client" v-if="item.channelId == 0">客</div>
                             <div class="text-box mt10 ml10">
                                 <div class="time text-right mb5">{{ getChatTime(item.beginTime) }}</div>
                                 <div class="text">{{ item.text }}</div>
                             </div>
-                        </div>
-                        <div class="df-ai-fe mb20" v-if="item.channelId == 1">
-                            <div class="text-box mt10 mr10">
-                                <div class="time mb5">{{ getChatTime(item.beginTime) }}</div>
-                                <div class="text seat-text">{{ item.text }}</div>
-                            </div>
-                            <div class="head-portrait seat">坐</div>
+                            <div class="head-portrait seat" v-if="item.channelId == 1">坐</div>
                         </div>
                     </template>
                 </div>
@@ -82,10 +82,10 @@
 
 <script setup>
 import wavesurfer from "@/components/Wavesurfer";
-import { detailsData, textDataList, seatOption, clientOption } from "./data";
+import { detailsData, textDataList, seatOption, clientOption } from "@/views/risk/callLog/page/data.js";
 const { proxy } = getCurrentInstance();
 const route = useRoute()
-const form = ref({})
+const form = ref({ channelType: 0 })
 const agent = ref([{ modelName: "涉嫌冒充公检法", modelLabel: "" }])
 const customer = ref([{ "modelName": "表示要投诉（有投诉风险）", "modelLabel": "" }])
 const wavesurferOptions = ref({
@@ -142,6 +142,11 @@ function getChatTime(time) {
         z-index: 1;
         pointer-events: none;
     }
+}
+
+.tip-msg {
+    color: #666;
+    font-size: 14px;
 }
 
 .call-info {
@@ -238,7 +243,8 @@ function getChatTime(time) {
     // flex-direction: column;
     justify-content: flex-end;
 }
-.df-jc-sb{
+
+.df-jc-sb {
     display: flex;
     align-items: center;
     justify-content: space-between;

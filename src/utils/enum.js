@@ -48,3 +48,6 @@ export const workStateEnum = { 0: '在职', 1: '离职', }
 
 // 是否
 export const isNoEnum = { 0: '否', 1: '是' }
+
+// 禁用/启用
+export const switchStatusEnum = { 0: '启用', 1: '禁用' }

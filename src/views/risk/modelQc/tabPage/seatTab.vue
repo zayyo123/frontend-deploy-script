@@ -35,7 +35,7 @@
                     </template>
                 </el-table-column>
                 <el-table-column v-if="columns[5].visible" align="center" prop="status" sortable
-                    :formatter="row => ({ 0: '启用', 1: '禁用' }[row.status])" width="100" label="状态" />
+                    :formatter="row => switchStatusEnum[row.status]" width="100" label="状态" />
                 <el-table-column fixed="right" width="140" label="操作">
                     <template #default="{ row }">
                         <div>
@@ -54,6 +54,7 @@
 
 <script setup>
 import updateInfo from '../dialog/updateInfo';
+import {switchStatusEnum} from '@/utils/enum.js'
 const { proxy } = getCurrentInstance()
 const data = reactive({
     queryParams: {
