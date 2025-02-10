@@ -114,9 +114,9 @@
       </el-table-column>
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[1].visible" />
-      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="170px"
+      <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="170"
         v-if="columns[2].visible" />
-      <el-table-column label="匹配结果（数量）" align="center" key="matchingResults" prop="matchingResults" :width="120"
+      <el-table-column label="匹配结果（数量）" align="center" key="matchingResults" prop="matchingResults" :width="100"
         v-if="columns[3].visible">
         <template #default="{ row }">
           <span v-if="row.matchingResults">
@@ -124,7 +124,8 @@
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column label="能否下载（数量）" align="center" key="canDownload" prop="canDownload" v-if="columns[4].visible">
+      <el-table-column label="能否下载（数量）" align="center" key="canDownload" prop="canDownload" width="100"
+        v-if="columns[4].visible">
         <template #default="{ row, $index }">
           <el-popover placement="top" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -146,18 +147,19 @@
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[5].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
-        width="90" show-overflow-tooltip v-if="columns[6].visible" />
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
-        show-overflow-tooltip v-if="columns[7].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+        width="180" show-overflow-tooltip v-if="columns[6].visible" />
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="180"
+        v-if="columns[7].visible" />
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" width="160" prop="outsourcingTeamName"
         v-if="columns[8].visible" />
-      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[9].visible" />
-      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[10].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" width="120"
+        v-if="columns[9].visible" />
+      <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="160" v-if="columns[10].visible" />
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[11].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
         :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[12].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
         v-if="columns[13].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
         v-if="columns[14].visible">
@@ -330,21 +332,21 @@ import { checkPermi } from "@/utils/permission";
 
 //列显示/隐藏
 const columns = ref([
-    { "key": 0, "label": "案件ID", "visible": true },
-    { "key": 1, "label": "借款人", "visible": true },
-    { "key": 2, "label": "证件号码", "visible": true },
-    { "key": 3, "label": "匹配结果（数量）", "visible": true },
-    { "key": 4, "label": "能否下载（数量）", "visible": true },
-    { "key": 5, "label": "产品类型", "visible": true },
-    { "key": 6, "label": "委案批次号", "visible": true },
-    { "key": 7, "label": "资产包名称", "visible": true },
-    { "key": 8, "label": "机构名称", "visible": true },
-    { "key": 9, "label": "申请人", "visible": true },
-    { "key": 10, "label": "申请原因", "visible": true },
-    { "key": 11, "label": "申请时间", "visible": true },
-    { "key": 12, "label": "处理状态", "visible": true },
-    { "key": 13, "label": "处理时间", "visible": true },
-    { "key": 14, "label": "审核状态", "visible": true }
+  { "key": 0, "label": "案件ID", "visible": true },
+  { "key": 1, "label": "借款人", "visible": true },
+  { "key": 2, "label": "证件号码", "visible": true },
+  { "key": 3, "label": "匹配结果（数量）", "visible": true },
+  { "key": 4, "label": "能否下载（数量）", "visible": true },
+  { "key": 5, "label": "产品类型", "visible": true },
+  { "key": 6, "label": "委案批次号", "visible": true },
+  { "key": 7, "label": "资产包名称", "visible": true },
+  { "key": 8, "label": "机构名称", "visible": true },
+  { "key": 9, "label": "申请人", "visible": true },
+  { "key": 10, "label": "申请原因", "visible": true },
+  { "key": 11, "label": "申请时间", "visible": true },
+  { "key": 12, "label": "处理状态", "visible": true },
+  { "key": 13, "label": "处理时间", "visible": true },
+  { "key": 14, "label": "审核状态", "visible": true }
 ]);
 //审核通过
 const openPass = ref(false);
