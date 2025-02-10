@@ -70,7 +70,7 @@ function opendialog(selectList) {
         }
       })
       const assetRedemptionOrderList = assetRedemptionOrderStr.split(',')
-      const packageNameList = packageNameListStr.split(',')
+      let packageNameList = packageNameListStr.split(',')
       form.value.packageNameList = packageNameList
       packageNameList.forEach((v1, i1) => {
         const packageNameInfo = packageNameOptions.value.find(v2 => v2.batchNum == v1)
@@ -78,13 +78,15 @@ function opendialog(selectList) {
           packageNameInfo.radio = assetRedemptionOrderList[i1]
         }
       })
+      const newPackageNameList = []
       packageNameOptions.value.forEach(v => {
         if (packageNameList.includes(v.batchNum)) {
           v.disabled = true
+          newPackageNameList.push(v.batchNum)
         }
       })
-      proxy.$refs['SelectBoxRef']?.setSelectedList(packageNameList)
-    } 
+      proxy.$refs['SelectBoxRef']?.setSelectedList(newPackageNameList)
+    }
   })
 }
 // 获取资产包
