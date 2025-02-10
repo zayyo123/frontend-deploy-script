@@ -119,15 +119,15 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="100"
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="160"
         v-if="columns[1].visible" />
       <el-table-column label="产品类型" align="center" key="productName" prop="productName" show-overflow-tooltip
         v-if="columns[2].visible" />
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[3].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[4].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[5].visible"
-        width="200">
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard"
+        v-if="columns[5].visible" width="200">
         <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
@@ -135,7 +135,8 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" v-if="columns[6].visible" />
+      <el-table-column label="机构名称" align="center" key="teamName" prop="teamName" width="160"
+        v-if="columns[6].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" width="170"
         prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
@@ -156,7 +157,7 @@
           {{ numFilter(row.repaymentMonthly || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
         :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[16].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
         v-if="columns[17].visible" />

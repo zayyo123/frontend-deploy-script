@@ -119,12 +119,12 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="90"
+      <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="160"
         v-if="columns[1].visible" />
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[2].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" prop="clientIdcard" v-if="columns[3].visible"
-        width="200">
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard"
+        v-if="columns[3].visible" width="200">
         <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
@@ -132,7 +132,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" width="160"
         v-if="columns[4].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
         prop="entrustingCaseBatchNum" v-if="columns[5].visible" />
@@ -159,7 +159,7 @@
       </el-table-column>
       <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
         v-if="columns[13].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
         :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[14].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
         v-if="columns[15].visible" />

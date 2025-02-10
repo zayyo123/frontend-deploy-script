@@ -126,18 +126,18 @@
       <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110"
         :formatter="(row) => row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'"
         v-if="columns[7].visible" />
-      <el-table-column label="机构类别" align="center" key="category" prop="category" v-if="columns[8].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[9].visible" />
+      <el-table-column label="机构类别" align="center" key="category" prop="category" width="140" v-if="columns[8].visible" />
+      <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="160" v-if="columns[9].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="100"
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[11].visible" />
       <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[12].visible" />
-      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="100"
+      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[13].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="100"
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
         v-if="columns[14].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
         :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
         v-if="columns[16].visible">
