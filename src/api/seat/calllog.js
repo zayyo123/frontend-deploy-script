@@ -33,3 +33,43 @@ export function createDownloadTask(data) {
     data: data
   })
 }
+//删除通话记录
+export function deleteCallRecordApi(data) {
+  return request({
+    url: '/caseManage/call/record/deleteCallRecord',
+    method: 'post',
+    data: data
+  })
+}
+//恢复通话记录
+export function recoverCallRecordApi(data) {
+  return request({
+    url: '/caseManage/call/record/recoverCallRecord',
+    method: 'post',
+    data: data
+  })
+}
+//更新录音记录表
+export function updateCallReCordApi(data) {
+  return request({
+    url: '/caseManage/call/record/updateCallReCord',
+    method: 'put',
+    data: data
+  })
+}
+//清理过期通话记录
+export function clearCallRecordsApi(data) {
+  return request({
+    url: '/caseManage/call/record/cleanupExpiredCallRecords',
+    method: 'post',
+    data: data
+  })
+}
+//根据id获取通话记录
+export function selectCallRecordByIdApi(params) {
+  return request({
+    url: '/caseManage/call/record/selectUpdateRecordList',
+    method: 'get',
+    params: params
+  })
+}

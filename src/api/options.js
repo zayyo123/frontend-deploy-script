@@ -57,3 +57,11 @@ export function getDictRedemptionOrderApi(query) {
         params: query
     })
 }
+//质检状态列表
+export function getQualityStatusApi(query) {
+    return request({
+        url: '/caseManage/call/record/getQualityStatusList',
+        method: 'get',
+        params: query
+    })
+}

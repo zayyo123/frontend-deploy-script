@@ -51,3 +51,9 @@ export const isNoEnum = { 0: '否', 1: '是' }
 
 // 禁用/启用
 export const switchStatusEnum = { 0: '启用', 1: '禁用' }
+
+// 质检状态
+export const qualityStatusEnum = { 0: "未质检", 1: "已质检", 2: "已复检", }
+
+// 质检状态
+export const callTypeEnum = { 0: "沟通", 1: "客服", }

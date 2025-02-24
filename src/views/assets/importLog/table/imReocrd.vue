@@ -81,7 +81,7 @@
 </template>
 
 <script setup>
-import { getImportState, imUrgeList } from "@/api/assets/importLog";
+import { getImportState, selectCallFileLog } from "@/api/assets/importLog";
 import { getBatchNums } from "@/api/assets/casemanage";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
@@ -109,7 +109,7 @@ const columns = ref([
 function getList() {
   loading.value = true;
   const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
-  imUrgeList(reqForm).then((res) => {
+  selectCallFileLog(reqForm).then((res) => {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => loading.value = false);
@@ -135,7 +135,9 @@ function downSourceFile(url) {
     proxy.$modal.msgWarning("源文件不存在，请联系管理员～");
     return false;
   }
-  window.open(url);
+  const urlList = JSON.parse(url)
+  urlList.forEach(item => window.open(item));
+
 }
 
 //下载失败文件
@@ -144,7 +146,8 @@ function downFailFile(url) {
     proxy.$modal.msgWarning("失败文件不存在，请联系管理员～");
     return false;
   }
-  window.open(url);
+  const urlList = JSON.parse(url)
+  urlList.forEach(item => window.open(item));
 }
 
 //获取状态下拉
