@@ -172,8 +172,8 @@ const selectedArr = ref([]); //表格选中数据
 const ids = ref([]);
 const answerOptions = ref([
     { code: 'all', info: '全部' },
-    { code: '0', info: '客服' },
-    { code: '1', info: '沟通' },
+    { code: '0', info: '沟通' },
+    { code: '1', info: '客服' },
     { code: 'recycle', info: '回收站' },
 ]); //tab数据
 const activeTab = ref('all');
