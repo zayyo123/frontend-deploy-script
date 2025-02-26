@@ -69,3 +69,11 @@ export function getAllState(query) {
         params: query
     })
 }
+// 导入录音
+export function selectCallFileLog(query) {
+    return request({
+        url: '/caseManage/asset/importLog/selectCallFileLog',
+        method: 'get',
+        params: query
+    })
+}

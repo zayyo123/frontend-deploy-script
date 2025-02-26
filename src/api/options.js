@@ -57,3 +57,35 @@ export function getDictRedemptionOrderApi(query) {
         params: query
     })
 }
+//质检状态列表
+export function getQualityStatusApi(query) {
+    return request({
+        url: '/caseManage/call/record/getQualityStatusList',
+        method: 'get',
+        params: query
+    })
+}
+//坐席模型名称下拉
+export function getAgentOptionApi(data) {
+    return request({
+        url: '/quality/model/agentOption',
+        method: 'post',
+        data: data
+    })
+}
+//客户模型名称下拉
+export function getCustomerOptionApi(data) {
+    return request({
+        url: '/quality/model/customerOption',
+        method: 'post',
+        data: data
+    })
+}
+//录音导入批次列表
+export function getInfoBatchBumOptionApi(query) {
+    return request({
+        url: '/caseManage/call/record/selectInfoByBatchBum',
+        method: 'get',
+        params: query
+    })
+}

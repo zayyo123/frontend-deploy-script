@@ -34,6 +34,12 @@ export const repaymentStageEnum = { 0: '催收调解回款', 1: '诉讼回款', 
 // 处理状态
 export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过' }
 
+// 导入类型
+export const importTypeEnum = { 1: '导入资料' }
+
+// 导入状态
+export const importStateEnum = { 0: "导入中", 1: "导入成功", 2: "导入失败", 3: "部分成功", 4: "导入错误", }
+
 // 分期方式
 export const stageWayEnum = { 0: '等额分期', 1: '其他分期方式', }
 
@@ -42,3 +48,12 @@ export const workStateEnum = { 0: '在职', 1: '离职', }
 
 // 是否
 export const isNoEnum = { 0: '否', 1: '是' }
+
+// 禁用/启用
+export const switchStatusEnum = { 0: '启用', 1: '禁用' }
+
+// 质检状态
+export const qualityStatusEnum = { 0: "未质检", 1: "已质检", 2: "已复检", }
+
+// 质检状态
+export const callTypeEnum = { 0: "沟通", 1: "客服", }
