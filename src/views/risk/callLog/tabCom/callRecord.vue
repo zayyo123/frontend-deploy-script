@@ -42,13 +42,13 @@
         </div>
 
         <div class="mb8">
-            <el-button v-if="checkPermi(['seat:calllog:createtask']) && activeTab == 'y'" plain :disabled="single"
+            <el-button v-if="checkPermi(['callLog:callRecord:createtask']) && activeTab == 'y'" plain :disabled="single"
                 type="primary" @click="addDownTask">创建下载录音任务</el-button>
-            <el-button v-hasPermi="['seat:calllog:export']" plain :disabled="single" type="info"
+            <el-button v-hasPermi="['callLog:callRecord:export']" plain :disabled="single" type="info"
                 @click="downloadRecord">导出记录</el-button>
-            <span v-if="checkPermi(['seat:calllog:recordQc'])" class="ml20 mr20">
+            <span v-if="checkPermi(['callLog:callRecord:recordQc'])" class="ml20 mr20">
                 <el-button plain :disabled="single" type="warning" @click="handleRecordQc()">录音质检 </el-button>
-                <el-tooltip trigger="click" effect="dark" content="所选录音按优先顺序进行质检" placement="top">
+                <el-tooltip effect="dark" content="所选录音按优先顺序进行质检" placement="top">
                     <el-icon class="icon-question" color="#f59a24">
                         <QuestionFilled />
                     </el-icon>
@@ -122,13 +122,13 @@
             <el-table-column label="操作" width="400" fixed="right">
                 <template #default="scope">
                     <div class="play-button" :key="`audioRef${+new Date() + scope.$index}`">
-                        <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
+                        <musicPlayer v-if="checkPermi(['callLog:callRecord:play']) && scope.row.recordUrl"
                             :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
                             :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
-                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
+                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:download']" link
                         @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
-                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['seat:calllog:down']" link
+                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:textPlay']" link
                         @click="handleTextPlay(scope.row)">文本播放</el-button>
                 </template>
             </el-table-column>
@@ -139,13 +139,9 @@
 </template>
 
 <script setup name="Calllog">
-import musicPlayer from "@/components/MusicPlay/musicPlayer";
-import {
-    calllogs,
-    getAnswerStatus,
-    createDownloadTask,
-} from "@/api/seat/calllog";
 import { checkPermi } from "@/utils/permission";
+import musicPlayer from "@/components/MusicPlay/musicPlayer";
+import { calllogs, getAnswerStatus, createDownloadTask, qualityOrderApi } from "@/api/seat/calllog";
 const router = useRouter()
 const route = useRoute()
 const { proxy } = getCurrentInstance();
@@ -212,6 +208,14 @@ function handleRecordQc() {
     const title = '提交优先质检'
     const content = `该操作将会对所选录音进行优先质检，确认进行操作吗?`
     proxy.$modal.confirm(content, title).then(() => {
+        let reqForm = JSON.parse(JSON.stringify(handledForm.value));
+        if (!queryParams.value.allQuery) {
+            reqForm.ids = ids.value;
+            reqForm.allQuery = false;
+        }
+        qualityOrderApi(reqForm).then((res) => {
+            proxy.$modal.confirm(res.msg, "操作成功")
+        });
 
     })
 }
@@ -272,7 +276,7 @@ function downloadRecord() {
 }
 
 function handleTextPlay(row) {
-    const query = { ...row, path: route.path }
+    const query = { callRecordId: row.id, path: route.path }
     const path = `/risk/calllog-details/textPlay`
     router.push({ path, query })
 }

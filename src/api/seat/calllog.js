@@ -73,3 +73,11 @@ export function selectCallRecordByIdApi(params) {
     params: params
   })
 }
+//根据id获取通话记录
+export function qualityOrderApi(data) {
+  return request({
+    url: '/caseManage/call/record/qualityOrder',
+    method: 'post',
+    data: data
+  })
+}

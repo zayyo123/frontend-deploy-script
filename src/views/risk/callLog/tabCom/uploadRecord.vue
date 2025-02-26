@@ -17,9 +17,11 @@
                 <el-input v-model="queryParams.contractNo" placeholder="请输入合同号" clearable style="width: 240px"
                     @keyup.enter="handleQuery" />
             </el-form-item>
-            <el-form-item label="上传批次" prop="importBatchNum">
-                <el-input v-model="queryParams.importBatchNum" placeholder="请输入上传批次" clearable style="width: 240px"
-                    @keyup.enter="handleQuery" />
+            <el-form-item label="上传批次">
+                <el-select @keyup.enter="handleQuery" multiple v-model="importBatchNums" placeholder="请选择上传批次" clearable
+                    style="width: 240px">
+                    <el-option v-for="v in infoBatchOption" :label="v" :value="v" :key="v" />
+                </el-select>
             </el-form-item>
             <el-form-item label="上传时间" prop="createTime">
                 <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange"
@@ -46,23 +48,23 @@
 
         <div class="mb8">
             <div v-if="activeTab != 'recycle'">
-                <el-button v-hasPermi="['seat:calllog:createtask']" type="primary"
+                <el-button v-hasPermi="['callLog:uploadRecord:upload']" type="primary"
                     @click="handleOpenDialog('UploadRecordInfoRef')">上传录音</el-button>
-                <span v-if="checkPermi(['seat:calllog:recordQc'])" class="ml20 mr20">
+                <span v-if="checkPermi(['callLog:uploadRecord:recordQc'])" class="ml20 mr20">
                     <el-button plain :disabled="single" type="warning" @click="handleRecordQc()">录音质检 </el-button>
-                    <el-tooltip trigger="click" effect="dark" content="所选录音按优先顺序进行质检，只能做Mp3和wav的双通道质检。" placement="top">
+                    <el-tooltip effect="dark" content="所选录音按优先顺序进行质检，只能做Mp3和wav的双通道质检。" placement="top">
                         <el-icon class="icon-question" color="#f59a24">
                             <QuestionFilled />
                         </el-icon>
                     </el-tooltip>
                 </span>
-                <el-button v-hasPermi="['seat:calllog:export']" plain :disabled="single" type="info"
+                <el-button v-hasPermi="['callLog:uploadRecord:remove']" plain :disabled="single" type="info"
                     @click="remove()">删除</el-button>
-                <el-button v-hasPermi="['seat:calllog:export']" plain :disabled="single" type="success"
+                <el-button v-hasPermi="['callLog:uploadRecord:download']" plain :disabled="single" type="success"
                     @click="downloadRecord()">下载</el-button>
             </div>
-            <el-button v-if="activeTab == 'recycle'" type="primary" v-hasPermi="['seat:calllog:down']"
-                @click="recoverReocrd()">恢复</el-button>
+            <el-button @click="recoverReocrd()" v-if="activeTab == 'recycle'" type="primary"
+                v-hasPermi="['callLog:uploadRecord:recover']">恢复</el-button>
         </div>
 
         <el-row class="hint">
@@ -130,21 +132,22 @@
             <el-table-column width="450" label="操作" fixed="right">
                 <template #default="scope">
                     <div class="play-button" :key="`audioRef${+new Date() + scope.$index}`">
-                        <musicPlayer v-if="checkPermi(['seat:calllog:play']) && scope.row.recordUrl"
+                        <musicPlayer v-if="checkPermi(['callLog:uploadRecord:play']) && scope.row.recordUrl"
                             :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
                             :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
                     <span v-if="activeTab != 'recycle'">
-                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['seat:calllog:down']"
-                            @click="handleTextPlay(scope.row)">文本播放</el-button>
-                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['seat:calllog:down']"
+                        <el-button v-show="scope.row.recordUrl" type="text" @click="handleTextPlay(scope.row)"
+                            v-hasPermi="['callLog:uploadRecord:textPlay']">文本播放</el-button>
+                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['callLog:uploadRecord:edit']"
                             @click="handleOpenDialog('UpdateRecordInfoRef', scope.row)">修改</el-button>
-                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['seat:calllog:down']"
+                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['callLog:uploadRecord:remove']"
                             @click="remove(scope.row)">删除</el-button>
-                        <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['seat:calllog:down']"
+                        <el-button v-show="scope.row.recordUrl" type="text"
+                            v-hasPermi="['callLog:uploadRecord:download']"
                             @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
                     </span>
-                    <el-button v-if="activeTab == 'recycle'" type="text" v-hasPermi="['seat:calllog:down']"
+                    <el-button v-if="activeTab == 'recycle'" type="text" v-hasPermi="['callLog:uploadRecord:recover']"
                         @click="recoverReocrd(scope.row)">恢复</el-button>
                 </template>
             </el-table-column>
@@ -160,16 +163,17 @@
 import UploadRecordInfo from '../dialog/uploadRecordInfo';
 import UpdateRecordInfo from '../dialog/updateRecordInfo';
 import musicPlayer from "@/components/MusicPlay/musicPlayer";
-import { calllogs, deleteCallRecordApi, recoverCallRecordApi } from "@/api/seat/calllog";
+import { calllogs, deleteCallRecordApi, recoverCallRecordApi, qualityOrderApi } from "@/api/seat/calllog";
 import { checkPermi } from "@/utils/permission";
 import { callTypeEnum } from "@/utils/enum";
-import { getQualityStatusApi } from "@/api/options";
+import { getQualityStatusApi, getInfoBatchBumOptionApi } from "@/api/options";
 const router = useRouter()
 const route = useRoute()
 const { proxy } = getCurrentInstance();
 const single = ref(true); //能否操作
 const selectedArr = ref([]); //表格选中数据
 const ids = ref([]);
+const infoBatchOption = ref([]);
 const answerOptions = ref([
     { code: 'all', info: '全部' },
     { code: '0', info: '沟通' },
@@ -189,9 +193,9 @@ const queryParams = ref({
     callType: 1,
     allQuery: false, //是否搜索结果全选
 });
-
+const importBatchNums = ref([])
 const handledForm = ref({}); //处理后的搜索条件
-const rangFields = ["callTime"];
+const rangFields = ["callTime", 'createTime'];
 const columns = ref([
     { "key": 0, "label": "案件ID", "visible": true },
     { "key": 1, "label": "债务人姓名", "visible": true },
@@ -215,13 +219,17 @@ const checkStatus = ref([
 //获取列表数据
 getList()
 function getList() {
-    loading.value = true;
+    if (importBatchNums.value.length) {
+        queryParams.value.importBatchNum = String(importBatchNums.value)
+    } else {
+        delete queryParams.value.importBatchNum
+    }
     handledForm.value = proxy.addFieldsRange(queryParams.value, rangFields);
     if (activeTab.value != "all" && activeTab.value != "recycle") {
         handledForm.value.recordingType = activeTab.value
     }
-
     handledForm.value.recycle = activeTab.value == "recycle"
+    loading.value = true;
     calllogs(handledForm.value).then((res) => {
         dataList.value = res.rows;
         total.value = res.total;
@@ -232,7 +240,17 @@ function getList() {
 function handleRecordQc() {
     const title = '提交优先质检'
     const content = `该操作将会对所选录音进行优先质检，确认进行操作吗?`
-    proxy.$modal.confirm(content, title)
+    proxy.$modal.confirm(content, title).then(() => {
+        let reqForm = JSON.parse(JSON.stringify(handledForm.value));
+        if (!queryParams.value.allQuery) {
+            reqForm.ids = ids.value;
+            reqForm.allQuery = false;
+        }
+        qualityOrderApi(reqForm).then((res) => {
+            proxy.$modal.confirm(res.msg, "操作成功")
+        });
+
+    })
 }
 
 // 恢复录音
@@ -269,8 +287,9 @@ function resetQuery() {
         callType: 1,
         allQuery: false, //是否搜索结果全选
     };
-    selectedArr.value = [];
     ids.value = [];
+    selectedArr.value = [];
+    importBatchNums.value = [];
     getList();
 }
 function handleOpenDialog(refName, row) {
@@ -301,14 +320,14 @@ function remove(row) {
     })
 }
 
-//导出录音
+//下载录音
 function downloadRecord() {
-    let form = handledForm.value;
+    let reqForm = handledForm.value;
     if (!queryParams.value.allQuery) {
-        form = { ids: ids.value, allQuery: false }
+        reqForm = { ids: ids.value, allQuery: false }
     }
-    const apiPath = "caseManage/call/record/export"
-    proxy.downloadforjson(apiPath, { ...form }, `上传录音记录_${new Date().getTime()}.xlsx`);
+    const apiPath = "caseManage/call/record/fileDownList"
+    proxy.downloadforjson(apiPath, reqForm, `上传录音_${new Date().getTime()}.zip`);
 }
 getQualityStatusFun()
 function getQualityStatusFun() {
@@ -318,9 +337,15 @@ function getQualityStatusFun() {
 }
 
 function handleTextPlay(row) {
-    const query = { ...row, path: route.path }
+    const query = { callRecordId: row.id, path: route.path }
     const path = `/risk/calllog-details/textPlay`
     router.push({ path, query })
+}
+getInfoBatchBumOptionFun()
+function getInfoBatchBumOptionFun() {
+    getInfoBatchBumOptionApi().then(res => {
+        infoBatchOption.value = res.data
+    })
 }
 
 //tab选择

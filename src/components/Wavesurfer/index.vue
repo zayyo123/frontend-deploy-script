@@ -16,8 +16,8 @@
       </div>
       <div class="play-wrap">
         <div class="play-btn" @click="playPause">
-          <svg-icon v-if="!isPlaying" icon-class="play" />
-          <svg-icon v-else icon-class="pause" />
+          <svg-icon className="icon-play" color="#409eff" v-if="!isPlaying" icon-class="play" />
+          <svg-icon className="icon-play" color="#409eff" v-else icon-class="pause" />
         </div>
         <div class="play-progress">
           <el-slider v-model="currentTime" :disabled="!audioLoaded && audioError" :min="0" :max="duration" :step="0.1"
@@ -371,6 +371,10 @@ defineExpose({ initWaveSurfer, seekTo });
 
 #waveform ::part(region) {
   font-family: fantasy;
+}
+
+.icon-play {
+  font-size: 20px;
 }
 
 .audio-wrap {

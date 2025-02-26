@@ -65,3 +65,27 @@ export function getQualityStatusApi(query) {
         params: query
     })
 }
+//坐席模型名称下拉
+export function getAgentOptionApi(data) {
+    return request({
+        url: '/quality/model/agentOption',
+        method: 'post',
+        data: data
+    })
+}
+//客户模型名称下拉
+export function getCustomerOptionApi(data) {
+    return request({
+        url: '/quality/model/customerOption',
+        method: 'post',
+        data: data
+    })
+}
+//录音导入批次列表
+export function getInfoBatchBumOptionApi(query) {
+    return request({
+        url: '/caseManage/call/record/selectInfoByBatchBum',
+        method: 'get',
+        params: query
+    })
+}
