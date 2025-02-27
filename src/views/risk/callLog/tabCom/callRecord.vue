@@ -159,6 +159,7 @@ const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
     callType: 0,
+    recycle: false, //是否搜索结果全选
     allQuery: false, //是否搜索结果全选
 });
 
@@ -235,6 +236,7 @@ function resetQuery() {
         pageNum: 1,
         pageSize: 10,
         callType: 0,
+        recycle: false,
         allQuery: false, //是否搜索结果全选
     };
     selectedArr.value = [];
