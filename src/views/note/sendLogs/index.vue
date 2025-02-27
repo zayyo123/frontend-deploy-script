@@ -3,11 +3,7 @@
     <el-tabs v-model="activeTab" class="demo-tabs" @tab-click="handleClick">
       <el-tab-pane label="资产端" name="0" v-if="checkPermi(['note:sendLogs:zcPage'])">
       </el-tab-pane>
-      <el-tab-pane
-        label="催收端"
-        name="1"
-        v-if="checkPermi(['note:sendLogs:colllectPage'])"
-      >
+      <el-tab-pane label="催收端" name="1" v-if="checkPermi(['note:sendLogs:colllectPage'])">
         <template #label>
           <div style="display: flex; align-items: center">
             催收端
