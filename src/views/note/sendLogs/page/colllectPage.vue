@@ -1,10 +1,10 @@
 <template>
   <div>
-    <el-form :model="queryParams" ref="queryRef" :inline="true"  label-width="82px">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="82px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="name">
         <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable style="width: 240px"
@@ -27,8 +27,8 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="发送人" prop="createdBy" style="width: 320px">
-        <el-input v-model="queryParams.createdBy" @input="inputCreatedBy" placeholder="请输入发送人" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.createdBy" @input="inputCreatedBy" placeholder="请输入发送人" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="是否回复" prop="sendNum">
         <el-select v-model="queryParams.sendNum" placeholder="请选择是否回复" clearable filterable :reserve-keyword="false"
@@ -54,18 +54,11 @@
         <el-radio-button name="1" label="1">发送失败 {{ getStatusNum('1') }}</el-radio-button>
         <el-radio-button name="0" label="0">发送中 {{ getStatusNum('0') }}</el-radio-button>
       </el-radio-group>
-       <el-button
-        style="float:right"
-        icon="Download"
-        v-if="checkPermi([`note:sendLogs:csPage:export`])"
-        :disabled="dataList?.length == 0"
-        @click="exportData"
-        >导出</el-button
-        >
+      <el-button style="float:right" icon="Download" v-if="checkPermi([`note:sendLogs:csPage:export`])"
+        :disabled="dataList?.length == 0" @click="exportData">导出</el-button>
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" class="mt20">
-      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="100"
-        show-overflow-tooltip />
+      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="100" show-overflow-tooltip />
       <el-table-column label="机构名称" align="center" key="departments" prop="departments" :width="120" />
       <el-table-column label="发送人" align="center" key="createdBy" prop="createdBy" :width="120" />
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="100" />
@@ -73,20 +66,19 @@
         show-overflow-tooltip />
       <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="130"
         show-overflow-tooltip />
-      <el-table-column label="短信内容" align="left" key="smsContent" prop="smsContent">
-       <template #default="{row}">
-        <Tooltip :content="row.smsContent" :length="45" />
+      <el-table-column label="短信内容" align="left" min-width="180" key="smsContent" prop="smsContent">
+        <template #default="{ row }">
+          <Tooltip :content="row.smsContent" :length="45" />
         </template>
       </el-table-column>
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
         :width="100" show-overflow-tooltip />
-      <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160"
-        show-overflow-tooltip />
+      <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
       <el-table-column label="回复内容" align="center" key="replyContent" :width="130" prop="replyContent">
-       <template #default="{row,$index}">
+        <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-             <el-button @click="showPopover(row)" :disabled="!row.sendNum || row.sendNum == 0" type="text">
+              <el-button @click="showPopover(row)" :disabled="!row.sendNum || row.sendNum == 0" type="text">
                 {{ row.sendNum || 0 }}
               </el-button>
             </template>
@@ -98,15 +90,15 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-      @pagination="getList" />
-      <!-- 成功弹窗 -->
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <!-- 成功弹窗 -->
     <exportTip ref="exportTipRef" />
   </div>
 </template>
 <script setup name="SendLogs">
 import { checkPermi } from "@/utils/permission";
-import { selectSendRecords, selectRecordNumber, getProce ,exportCsPage} from "@/api/note/sendLogs";
+import { selectSendRecords, selectRecordNumber, getProce, exportCsPage } from "@/api/note/sendLogs";
 //全局配置
 const { proxy } = getCurrentInstance();
 //查询参数
@@ -123,12 +115,12 @@ const data = reactive({
     phoneNumber: undefined,
     sendStatus: undefined,
     sendTime: undefined,
-    recvtime:undefined,
-    createdBy:undefined,
-    sendNum:undefined,
+    recvtime: undefined,
+    createdBy: undefined,
+    sendNum: undefined,
   },
-  rules:{
-    createdBy:[
+  rules: {
+    createdBy: [
       {
         required: false,
         pattern: /^\S*$/,
@@ -159,7 +151,7 @@ const activeStatus = ref('all')
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
-  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   reqForm.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
   selectSendRecords(reqForm)
     .then((res) => {
@@ -179,11 +171,11 @@ function getContactsList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   delete reqForm.pageNum
   delete reqForm.pageSize
-  reqForm.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   selectRecordNumber(reqForm).then((res) => {
     statusList.value = res.data;
     const sum = res.data.reduce((s, item) => s += item.numbers, 0)
-     statusList.value.unshift({ numbers: sum, sendStatus: "all" })
+    statusList.value.unshift({ numbers: sum, sendStatus: "all" })
   });
 }
 getContactsList()
@@ -213,9 +205,9 @@ function resetQuery() {
     phoneNumber: undefined,
     sendStatus: undefined,
     sendTime: undefined,
-    recvtime:undefined,
-    createdBy:undefined,
-    sendNum:undefined,
+    recvtime: undefined,
+    createdBy: undefined,
+    sendNum: undefined,
   };
   getList();
   getContactsList()
@@ -237,8 +229,8 @@ function sendStatusFor(row) {
   return ['发送中', "发送失败", "发送成功"][row.sendStatus]
 }
 
-function inputCreatedBy(value){
-  queryParams.value.createdBy = value?.replace(/[^\a-\z\A-\Z0-9\u4E00-\u9FA5]/g,'');
+function inputCreatedBy(value) {
+  queryParams.value.createdBy = value?.replace(/[^\a-\z\A-\Z0-9\u4E00-\u9FA5]/g, '');
 }
 
 
@@ -247,15 +239,15 @@ function getStatusNum(status) {
   return statusList.value.find(item => item.sendStatus == status)?.numbers || 0
 }
 //导出记录
-function exportData(){
+function exportData() {
   proxy.$modal.loading("正在导出数据，请稍候...");
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
-  req.sendNum = queryParams.value.sendNum == "all"?undefined:queryParams.value.sendNum;
+  req.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   req.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
-  exportCsPage(req).then((res) =>{
+  exportCsPage(req).then((res) => {
     proxy.$modal.closeLoading();
     proxy.$refs['exportTipRef'].opendialog(res.data);
-  }).catch((error) =>{
+  }).catch((error) => {
     proxy.$modal.closeLoading();
   })
 }
