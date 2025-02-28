@@ -64,11 +64,16 @@
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="100" />
       <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="100"
         show-overflow-tooltip />
-      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="130"
+      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="110"
         show-overflow-tooltip />
-      <el-table-column label="短信内容" align="left" min-width="180" key="smsContent" prop="smsContent">
+      <el-table-column label="短信内容" align="left" min-width="220" key="smsContent" prop="smsContent">
         <template #default="{ row }">
-          <Tooltip :content="row.smsContent" :length="45" />
+          <Tooltip :content="row.smsContent" :length="40" />
+        </template>
+      </el-table-column>
+      <el-table-column label="短信响应说明" align="center" key="respdesc" prop="respdesc" :min-width="180">
+        <template #default="{ row }">
+          <Tooltip :content="row.respdesc" :length="40" />
         </template>
       </el-table-column>
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
