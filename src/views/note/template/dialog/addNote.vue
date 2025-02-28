@@ -23,7 +23,7 @@
       <el-form-item class="mar0" label="资产包名称" prop="assetBatchNums">
         <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产包名称" clearable multiple
           collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false">
-          <el-option v-for="item in assetBatchOption" :key="item.info" :label="item.packageName"
+          <el-option v-for="item in assetBatchOption" :key="item.batchNum" :label="item.packageName"
             :value="item.batchNum" />
         </el-select>
       </el-form-item>

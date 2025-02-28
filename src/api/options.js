@@ -89,10 +89,10 @@ export function getInfoBatchBumOptionApi(query) {
         params: query
     })
 }
-//查询兑付顺序的数据字典
+//批次号列表
 export function selectBatchNumOptionApi(query) {
     return request({
-        url: '/caseManage/selectBatchNum',
+        url: '/caseManage/caseManage/selectBatchNum',
         method: 'get',
         params: query
     })
