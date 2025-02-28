@@ -57,7 +57,6 @@ export function getDictRedemptionOrderApi(query) {
         params: query
     })
 }
-<<<<<<< HEAD
 //质检状态列表
 export function getQualityStatusApi(query) {
     return request({
@@ -86,12 +85,14 @@ export function getCustomerOptionApi(data) {
 export function getInfoBatchBumOptionApi(query) {
     return request({
         url: '/caseManage/call/record/selectInfoByBatchBum',
-=======
+        method: 'get',
+        params: query
+    })
+}
 //查询兑付顺序的数据字典
 export function selectBatchNumOptionApi(query) {
     return request({
         url: '/caseManage/selectBatchNum',
->>>>>>> dev-v0227
         method: 'get',
         params: query
     })
