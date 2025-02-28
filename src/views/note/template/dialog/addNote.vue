@@ -20,10 +20,11 @@
           <el-option v-for="item in autographList" :key="item.info" :label="item.code" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item class="mar0" label="资产批次号" prop="assetBatchNums">
-        <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产批次号" clearable multiple
+      <el-form-item class="mar0" label="资产包名称" prop="assetBatchNums">
+        <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产包名称" clearable multiple
           collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false">
-          <el-option v-for="item in assetBatchOption" :key="item.info" :label="item.info" :value="item.info" />
+          <el-option v-for="item in assetBatchOption" :key="item.info" :label="item.packageName"
+            :value="item.batchNum" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="每天允许最多发送次数" prop="allowMaxNum">
@@ -82,7 +83,7 @@ import {
   addTemplate,
   updateTemplate,
 } from "@/api/note/template";
-import { getBatchNums } from '@/api/assets/casemanage';
+import { selectBatchNumOptionApi } from "@/api/options";
 //全局配置
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["getList"]);
@@ -105,7 +106,7 @@ const data = reactive({
     smsType: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
     autographName: [{ required: true, message: "请选择签名名称！", trigger: "change" }],
     smsChannel: [{ required: true, message: "请选择短信通道！", trigger: "blur" }],
-    assetBatchNums: [{ required: true, message: "请选择请选择资产批次号！", trigger: "blur" }],
+    assetBatchNums: [{ required: true, message: "请选择请选择资产包名称！", trigger: "blur" }],
     templateContent: [{ required: true, message: "请输入模板内容！", trigger: "blur" }],
     allowMaxNum: [
       { required: true, message: "请输入每天允许最多发送次数！", trigger: "blur" },
@@ -145,10 +146,10 @@ function reset() {
     status: 0,
   };
 }
-//获取资产批次号
-getBatchNumsFun()
-function getBatchNumsFun(params) {
-  getBatchNums().then((res) => {
+//获取资产包名称
+selectBatchNumOptionFun()
+function selectBatchNumOptionFun() {
+  selectBatchNumOptionApi().then((res) => {
     assetBatchOption.value = res.data;
   });
 }
