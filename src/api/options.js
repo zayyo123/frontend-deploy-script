@@ -89,3 +89,11 @@ export function getInfoBatchBumOptionApi(query) {
         params: query
     })
 }
+//批次号列表
+export function selectBatchNumOptionApi(query) {
+    return request({
+        url: '/caseManage/caseManage/selectBatchNum',
+        method: 'get',
+        params: query
+    })
+}
