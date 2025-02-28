@@ -33,10 +33,10 @@
             <Tooltip :content="row.label" :length="30" />
           </template>
         </el-table-column>
-        <el-table-column v-if="columns[3].visible" align="center" width="200" sortable="createTime" prop="createTime"
+        <el-table-column v-if="columns[3].visible" align="center" width="200" prop="updateTime" sortable="updateTime"
           label="更新人/时间">
           <template #default="{ row }">
-            <div>{{ `${row.createBy || ''}${row.createBy ? '/' : ''}${row.createTime || ''}` }}</div>
+            <div>{{ `${row.updateBy || ''}${row.updateBy ? '/' : ''}${row.updateTime || ''}` }}</div>
           </template>
         </el-table-column>
         <el-table-column v-if="columns[4].visible" align="center" prop="status" sortable="status" width="120"
