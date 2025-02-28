@@ -8,7 +8,7 @@
         <el-input v-model="queryParams.label" style="width:240px" placeholder="请输入标签" />
       </el-form-item>
       <el-form-item prop="status" label="状态">
-        <el-select v-model="form.status" style="width:240px" placeholder="请选择状态">
+        <el-select v-model="queryParams.status" style="width:240px" placeholder="请选择状态">
           <el-option v-for="(v, i) in switchStatusEnum" :key="+i" :label="+i" :name="+i" :value="+i">
             {{ v }}
           </el-option>
@@ -30,7 +30,7 @@
           sortable="modelName" />
         <el-table-column label="标签" v-if="columns[2].visible" align="center" prop="label" sortable="label">
           <template #default="{ row }">
-            <Tooltip :content="row.label" :length="30" />
+            <Tooltip :content="row.label" :length="30" :width="600" />
           </template>
         </el-table-column>
         <el-table-column v-if="columns[3].visible" align="center" width="200" prop="updateTime" sortable="updateTime"
