@@ -68,7 +68,7 @@
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="120" />
       <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="120"
         show-overflow-tooltip />
-      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="120"
+      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="110"
         show-overflow-tooltip />
       <el-table-column label="短信内容" align="left" min-width="220" key="smsContent" prop="smsContent">
         <template #default="{ row }">
@@ -83,7 +83,7 @@
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
         :width="100" show-overflow-tooltip />
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
-      <el-table-column label="回复内容" align="center" :width="120" key="replyContent" prop="replyContent">
+      <el-table-column label="回复内容" align="center" :width="130" key="replyContent" prop="replyContent">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
