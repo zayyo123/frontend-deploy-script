@@ -7,6 +7,13 @@
             <el-form-item prop="label" label="标签">
                 <el-input v-model="queryParams.label" style="width:240px" placeholder="请输入标签" />
             </el-form-item>
+            <el-form-item prop="status" label="状态">
+                <el-select v-model="form.status" style="width:240px" placeholder="请选择状态">
+                    <el-option v-for="(v, i) in switchStatusEnum" :key="+i" :label="+i" :name="+i" :value="+i">
+                        {{ v }}
+                    </el-option>
+                </el-select>
+            </el-form-item>
             <!-- <el-form-item prop="" label="邮箱">
                 <el-input v-model="queryParams.aa" style="width:240px" placeholder="请输入邮箱" />
             </el-form-item> -->
@@ -25,11 +32,15 @@
                     sortable="id" />
                 <el-table-column label="模型名称" v-if="columns[1].visible" align="center" width="180" prop="modelName"
                     sortable="modelName" />
-                <el-table-column label="标签" v-if="columns[2].visible" align="center" prop="label" sortable="label" />
-                <el-table-column v-if="columns[3].visible" align="center" width="200" prop="createTime"
-                    sortable="createTime" label="更新人/时间">
+                <el-table-column label="标签" v-if="columns[2].visible" align="center" prop="label" sortable="label">
                     <template #default="{ row }">
-                        <div>{{ `${row.createBy || ''}${row.createBy ? '/' : ''}${row.createTime || ''}` }}</div>
+                        <Tooltip :content="row.label" :length="30" />
+                    </template>
+                </el-table-column>
+                <el-table-column v-if="columns[3].visible" align="center" width="200" prop="updateTime"
+                    sortable="updateTime" label="更新人/时间">
+                    <template #default="{ row }">
+                        <div>{{ `${row.updateBy || ''}${row.updateBy ? '/' : ''}${row.updateTime || ''}` }}</div>
                     </template>
                 </el-table-column>
                 <el-table-column v-if="columns[4].visible" align="center" prop="status" sortable="status" width="120"
@@ -61,7 +72,7 @@
 import { checkPermi } from "@/utils/permission";
 import { switchStatusEnum } from '@/utils/enum';
 import updateInfo from '../dialog/updateInfo';
-import { selectTaskListApi, editTaskApi } from '@/api/qcService/modelQc';
+import { selectTaskListApi, editTaskApi, removeTaskApi } from '@/api/qcService/modelQc';
 const { proxy } = getCurrentInstance()
 const queryParams = ref({
     type: 0,
