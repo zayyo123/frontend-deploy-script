@@ -109,7 +109,7 @@ function handleQuery() {
 function update(row) {
   const title = row ? '编辑模型库' : '添加模型库'
   const newRow = row ? JSON.parse(JSON.stringify(row)) : null
-  proxy.$refs['updateInfoRef'].openDialog({ title, row: newRow })
+  proxy.$refs['updateInfoRef'].openDialog({ title, row: newRow, type: 0 })
 }
 
 
