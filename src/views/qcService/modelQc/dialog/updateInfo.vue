@@ -68,6 +68,7 @@ function sumbit() {
 function openDialog(data) {
     open.value = true
     form.value = data.row ? data.row : { status: 0 }
+    form.value.type = data.type
     title.value = data.title
 
 }
