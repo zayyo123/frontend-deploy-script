@@ -68,17 +68,21 @@
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="120" />
       <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="120"
         show-overflow-tooltip />
-      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="180"
+      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="120"
         show-overflow-tooltip />
-      <el-table-column label="短信内容" align="left" min-width="180" key="smsContent" prop="smsContent">
+      <el-table-column label="短信内容" align="left" min-width="220" key="smsContent" prop="smsContent">
         <template #default="{ row }">
           <Tooltip :content="row.smsContent" :length="40" />
         </template>
       </el-table-column>
-      <el-table-column label="描述信息" align="center" key="respdec" prop="respdec" :width="140" show-overflow-tooltip />
+      <el-table-column label="短信响应说明" align="center" key="respdesc" prop="respdesc" :min-width="180">
+        <template #default="{ row }">
+          <Tooltip :content="row.respdesc" :length="40" />
+        </template>
+      </el-table-column>
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
         :width="100" show-overflow-tooltip />
-      <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="180" show-overflow-tooltip />
+      <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
       <el-table-column label="回复内容" align="center" :width="120" key="replyContent" prop="replyContent">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
