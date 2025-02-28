@@ -57,3 +57,11 @@ export function getDictRedemptionOrderApi(query) {
         params: query
     })
 }
+//查询兑付顺序的数据字典
+export function selectBatchNumOptionApi(query) {
+    return request({
+        url: '/caseManage/selectBatchNum',
+        method: 'get',
+        params: query
+    })
+}
