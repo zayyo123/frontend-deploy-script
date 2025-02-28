@@ -1,62 +1,30 @@
 <template>
-  <el-dialog
-    :title="exType == 0 ? '添加模板' : '编辑模板'"
-    v-model="open"
-    width="800px"
-    :before-close="cancel"
-    append-to-body
-  >
+  <el-dialog :title="exType == 0 ? '添加模板' : '编辑模板'" v-model="open" width="800px" :before-close="cancel" append-to-body>
     <el-form :model="form" class="mt10" label-width="180px" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label="模板类型" prop="smsType">
-        <el-select
-          v-model="form.smsType"
-          placeholder="请选择模板类型"
-          :disabled="exType == 0 ? false : true"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          style="width: 360px"
-        >
-          <el-option label="轻催模板" :value="0"/>
-          <el-option label="重催模板" :value="1"/>
-          <!-- <el-option label="通知模板" :value="2" /> -->
+        <el-select v-model="form.smsType" style="width:90%;" placeholder="请选择模板类型"
+          :disabled="exType == 0 ? false : true" clearable filterable :reserve-keyword="false">
+          <el-option label="轻催模板" :value="0" />
+          <el-option label="重催模板" :value="1" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="签名名称" prop="autographName">
-        <el-select
-          v-model="form.autographId"
-          placeholder="请选择签名名称"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          style="width: 360px"
-          @focus="getSignature"
-          @change="changeSignature"
-        >
-          <el-option
-            v-for="item in signatureList"
-            :key="item.id"
-            :label="item.autographName"
-            :value="item.id"
-          />
+        <el-select v-model="form.autographId" style="width:90%;" placeholder="请选择签名名称" clearable filterable
+          :reserve-keyword="false" @focus="getSignature" @change="changeSignature">
+          <el-option v-for="item in signatureList" :key="item.id" :label="item.autographName" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="短信通道" prop="smsChannel">
-        <el-select
-          v-model="form.smsChannel"
-          placeholder="请选择短信通道"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          style="width: 360px"
-          @focus="getAutograph"
-        >
-          <el-option
-            v-for="item in autographList"
-            :key="item.info"
-            :label="item.code"
-            :value="item.info"
-          />
+        <el-select v-model="form.smsChannel" style="width:90%;" placeholder="请选择短信通道" clearable filterable
+          :reserve-keyword="false" @focus="getAutograph">
+          <el-option v-for="item in autographList" :key="item.info" :label="item.code" :value="item.info" />
+        </el-select>
+      </el-form-item>
+      <el-form-item class="mar0" label="资产包名称" prop="assetBatchNums">
+        <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产包名称" clearable multiple
+          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false">
+          <el-option v-for="item in assetBatchOption" :key="item.info" :label="item.packageName"
+            :value="item.batchNum" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="每天允许最多发送次数" prop="allowMaxNum">
@@ -77,36 +45,24 @@
             </div>
           </template>
         </el-tooltip>
-        <el-input v-model="form.allowMaxNum" style="width: 360px;margin-left:10px" show-word-limit  placeholder="请输入" /><span class="ml20">次</span>
+        <el-input v-model="form.allowMaxNum" style="width: 80%;margin-left:10px" show-word-limit
+          placeholder="请输入" /><span class="ml20">次</span>
       </el-form-item>
       <el-form-item class="mar0" label="模板内容" prop="templateContent">
         <el-col :span="16">
-          <el-input
-            v-model="form.templateContent"
-            type="textarea"
-            id="templateContent"
-            :rows="8"
-            maxlength="1000"
-            show-word-limit
-            :value="form.templateContent"
-            placeholder="请输入模板内容"
-          />
+          <el-input v-model="form.templateContent" type="textarea" id="templateContent" :rows="8" maxlength="1000"
+            show-word-limit :value="form.templateContent" placeholder="请输入模板内容" />
         </el-col>
         <el-col :span="8" style="height: 100%">
           <div class="template-box">
-            <div
-              class="template-item"
-              title=""
-              v-for="(item, index) in templateList"
-              :key="index"
-              @click="writeContent(item.code)"
-            >
+            <div class="template-item" title="" v-for="(item, index) in templateList" :key="index"
+              @click="writeContent(item.code)">
               {{ item.code }}
             </div>
           </div>
         </el-col>
       </el-form-item>
-       <el-form-item label="状态" prop="status">
+      <el-form-item label="状态" prop="status">
         <el-switch class="myswitch" v-model="form.status" :active-value="0" :inactive-value="1" active-text="启用"
           inactive-text="禁用"></el-switch>
       </el-form-item>
@@ -127,6 +83,7 @@ import {
   addTemplate,
   updateTemplate,
 } from "@/api/note/template";
+import { selectBatchNumOptionApi } from "@/api/options";
 //全局配置
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["getList"]);
@@ -134,6 +91,7 @@ const emit = defineEmits(["getList"]);
 const templateList = ref([]);
 const signatureList = ref([]);
 const autographList = ref([]);
+const assetBatchOption = ref([])
 //表单属性
 const open = ref(false);
 const loading = ref(false);
@@ -142,18 +100,13 @@ const reqId = ref(undefined);
 //表单参数
 const data = reactive({
   form: {
-    autographId: undefined,
-    autographName: undefined,
-    templateContent: undefined,
-    smsChannel: undefined,
-    smsType:undefined,
-    allowMaxNum:undefined,
-    status:0,
+    status: 0,
   },
   rules: {
     smsType: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
     autographName: [{ required: true, message: "请选择签名名称！", trigger: "change" }],
     smsChannel: [{ required: true, message: "请选择短信通道！", trigger: "blur" }],
+    assetBatchNums: [{ required: true, message: "请选择请选择资产包名称！", trigger: "blur" }],
     templateContent: [{ required: true, message: "请输入模板内容！", trigger: "blur" }],
     allowMaxNum: [
       { required: true, message: "请输入每天允许最多发送次数！", trigger: "blur" },
@@ -174,6 +127,9 @@ async function opendialog(type, row) {
   reqId.value = type == 1 ? row.id : undefined;
   form.value.templateContent = type == 1 ? row.templateContent : undefined;
   form.value.smsChannel = type == 1 ? row.smsChannel : undefined;
+  if (row.assetBatchNums) {
+    form.value.assetBatchNums = row.assetBatchNums.split(',')
+  }
   if (type == 1) {
     form.value.autographId = row.autographId;
     form.value.autographName = row.autographName;
@@ -187,15 +143,16 @@ async function opendialog(type, row) {
 function reset() {
   proxy.resetForm("formRef");
   form.value = {
-    autographId: undefined,
-    autographName: undefined,
-    templateContent: undefined,
-    smsChannel: undefined,
-    smsType:undefined,
-    status:0,
+    status: 0,
   };
 }
-
+//获取资产包名称
+selectBatchNumOptionFun()
+function selectBatchNumOptionFun() {
+  selectBatchNumOptionApi().then((res) => {
+    assetBatchOption.value = res.data;
+  });
+}
 //改变签名名称
 function changeSignature() {
   autographList.value.forEach((item, index) => {
@@ -218,10 +175,10 @@ function writeContent(text) {
     let oldTxt = element.value; // 获取输入框的文本内容
     let result =
       oldTxt.substring(0, startPos) + text + oldTxt.substring(endPos); // 将文本插入
-      document.getElementById("templateContent").value = result;
+    document.getElementById("templateContent").value = result;
     // form.value.templateContent = result; // 将拼接好的文本设置为输入框的值
     element.focus();
-    element.selectionStart  = startPos + text.length  // 设置光标开始的位置
+    element.selectionStart = startPos + text.length  // 设置光标开始的位置
     element.selectionEnd = startPos + text.length // 设置光标结束的位置
     form.value.templateContent = result
   }
@@ -263,22 +220,19 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      let req = JSON.parse(JSON.stringify(form.value));
+      let reqForm = JSON.parse(JSON.stringify(form.value));
       if (exType.value == 1) {
-        req.id = reqId.value;
+        reqForm.id = reqId.value;
       }
-      typeInfo.value[exType.value](req)
-        .then((res) => {
-          loading.value = false;
-          proxy.$modal.msgSuccess("操作成功");
-          cancel();
-          emit("getList");
-        })
-        .catch(() => {
-          loading.value = false;
-        });
-    } else {
-      loading.value = false;
+      if (reqForm.assetBatchNums) {
+        reqForm.assetBatchNums = String(reqForm.assetBatchNums)
+      }
+      typeInfo.value[exType.value](reqForm).then((res) => {
+        loading.value = false;
+        proxy.$modal.msgSuccess("操作成功");
+        cancel();
+        emit("getList");
+      }).finally(() => loading.value = false);
     }
   });
 }
@@ -295,6 +249,7 @@ defineExpose({
   width: 140px;
   overflow-y: auto;
   padding: 5px;
+
   .template-item {
     width: 100%;
     height: 35px;
@@ -308,10 +263,12 @@ defineExpose({
     cursor: pointer;
   }
 }
-:deep(.myswitch.el-switch .el-switch__core){
-    width: 60px !important;
+
+:deep(.myswitch.el-switch .el-switch__core) {
+  width: 60px !important;
 }
-:deep(.el-switch .el-switch__label){
+
+:deep(.el-switch .el-switch__label) {
   width: 60px !important;
 }
 </style>

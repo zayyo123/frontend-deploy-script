@@ -1,122 +1,47 @@
 <template>
   <div class="template-manage">
     <div class="operation-area mb20">
-      <el-button
-        v-hasPermi="['note:template:addNote']"
-        type="primary"
-        plain
-        @click="addNoteTemplate(0)"
-        >添加短信模板</el-button
-      >
+      <el-button v-hasPermi="['note:template:addNote']" type="primary" plain
+        @click="addNoteTemplate(0)">添加短信模板</el-button>
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
-      <el-table-column
-        label="短信签名"
-        align="center"
-        key="autographName"
-        prop="autographName"
-        :width="120"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="模板内容"
-        align="left"
-        key="templateContent"
-        prop="templateContent"
-        :width="700"
-      >
+      <el-table-column label="模板ID" align="center" key="id" prop="id" :width="100" show-overflow-tooltip />
+      <el-table-column label="短信签名" align="center" key="autographName" prop="autographName" :width="120"
+        show-overflow-tooltip />
+      <el-table-column label="模板内容" align="left" key="templateContent" prop="templateContent" :width="700">
         <template #default="{ row }">
           <div v-html="setContent(row.templateContent)"></div>
         </template>
       </el-table-column>
-      <el-table-column
-        label="通道字段"
-        align="center"
-        width="100px"
-        key="smsChannel"
-        prop="smsChannel"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="模板类型"
-        align="center"
-        width="100px"
-        key="smsType"
-        prop="smsType"
-        :formatter="smsTypeFor"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="状态"
-        align="center"
-        width="150px"
-        key="status"
-        prop="status"
-      >
-      <template #default="{row}">
-          <el-switch
-            class="myswitch"
-            v-model="row.status"
-            active-color="#2ECC71"
-            :active-value="0"
-            :inactive-value="1"
-            active-text="启用"
-            inactive-text="禁用"
-            v-if="checkPermi(['note:template:status'])"
-            @change="stateChange(row)"
-          ></el-switch>
+      <el-table-column label="通道字段" align="center" width="100px" key="smsChannel" prop="smsChannel"
+        show-overflow-tooltip />
+      <el-table-column label="模板类型" align="center" width="100px" key="smsType" prop="smsType" :formatter="smsTypeFor"
+        show-overflow-tooltip />
+      <el-table-column label="状态" align="center" width="150px" key="status" prop="status">
+        <template #default="{ row }">
+          <el-switch class="myswitch" v-model="row.status" active-color="#2ECC71" :active-value="0" :inactive-value="1"
+            active-text="启用" inactive-text="禁用" v-if="checkPermi(['note:template:status'])"
+            @change="stateChange(row)"></el-switch>
           <span class="ml10">{{ row.status == 0 ? "启用" : "禁用" }}</span>
         </template>
       </el-table-column>
-      <el-table-column
-        label="每天允许最多发送次数"
-        align="center"
-        width="180px"
-        key="allowMaxNum"
-        prop="allowMaxNum"
-      ></el-table-column>
-      <el-table-column
-        label="添加人"
-        align="center"
-        width="100px"
-        key="createdBy"
-        prop="createdBy"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="添加时间"
-        align="center"
-        key="createdTime"
-        prop="createdTime"
-        show-overflow-tooltip
-        :width="180"
-      />
+      <el-table-column label="每天允许最多发送次数" align="center" width="180px" key="allowMaxNum"
+        prop="allowMaxNum"></el-table-column>
+      <el-table-column label="添加人" align="center" width="100px" key="createdBy" prop="createdBy"
+        show-overflow-tooltip />
+      <el-table-column label="添加时间" align="center" key="createdTime" prop="createdTime" show-overflow-tooltip
+        :width="180" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
-          <el-button
-            type="primary"
-            link
-            v-hasPermi="['note:template:del']"
-            @click="removeNoteTemplate(row)"
-            >删除</el-button
-          >
-          <el-button
-            type="primary"
-            link
-            v-hasPermi="['note:template:edit']"
-            @click="addNoteTemplate(1, row)"
-            >编辑</el-button
-          >
+          <el-button type="primary" link v-hasPermi="['note:template:del']"
+            @click="removeNoteTemplate(row)">删除</el-button>
+          <el-button type="primary" link v-hasPermi="['note:template:edit']"
+            @click="addNoteTemplate(1, row)">编辑</el-button>
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
     <!-- 短信模板 -->
     <addNoteDialog @getList="getList" ref="addNoteDialogRef" />
   </div>
@@ -189,7 +114,7 @@ function getTabList() {
     .then((res) => {
       keyWordList.value = res.data;
     })
-    .catch(() => {});
+    .catch(() => { });
 }
 getTabList();
 //模板字体变红
@@ -244,12 +169,15 @@ function examineFor(row) {
   position: relative;
   top: 3px;
 }
+
 :deep(.myswitch.el-switch .el-switch__core) {
   width: 60px !important;
 }
+
 :deep(.el-switch .el-switch__label) {
   width: 60px !important;
 }
+
 .clock-icon {
   background-color: var(--theme) !important;
   border-radius: 50%;

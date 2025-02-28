@@ -2,209 +2,83 @@
   <div>
     <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="82px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input
-          v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          placeholder="请输入案件ID"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="name">
-        <el-input
-          v-model="queryParams.name"
-          placeholder="请输入姓名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.name" placeholder="请输入姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="手机号码" prop="phoneNumber">
-        <el-input
-          v-model="queryParams.phoneNumber"
-          placeholder="请输入手机号码"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.phoneNumber" placeholder="请输入手机号码" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称" prop="departments">
-        <el-input
-          v-model="queryParams.departments"
-          placeholder="请输入机构名称"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.departments" placeholder="请输入机构名称" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="发起时间" style="width: 320px">
-        <el-date-picker
-          v-model="queryParams.sendTime"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="queryParams.sendTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="关系" prop="relationship">
-        <el-input
-          v-model="queryParams.relationship"
-          placeholder="请输入关系"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.relationship" placeholder="请输入关系" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="发送人" prop="createdBy" style="width: 320px">
-        <el-input
-          v-model="queryParams.createdBy"
-          @input="inputCreatedBy"
-          placeholder="请输入发送人"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.createdBy" @input="inputCreatedBy" placeholder="请输入发送人" clearable
+          style="width: 240px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="是否回复" prop="sendNum">
-        <el-select
-          v-model="queryParams.sendNum"
-          placeholder="请选择是否回复"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          style="width: 240px"
-        >
+        <el-select v-model="queryParams.sendNum" placeholder="请选择是否回复" clearable filterable :reserve-keyword="false"
+          style="width: 240px">
           <el-option label="是" :value="1" />
           <el-option label="否" :value="0" />
           <el-option label="全部" value="all" />
         </el-select>
       </el-form-item>
       <el-form-item label="回复时间" style="width: 320px">
-        <el-date-picker
-          v-model="queryParams.recvtime"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        ></el-date-picker>
+        <el-date-picker v-model="queryParams.recvtime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >搜索</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div style="margin-top: 20px">
       <el-radio-group v-model="activeStatus" @change="antiShake(handleQuery)">
-        <el-radio-button name="all" label="all"
-          >全部 {{ getStatusNum("all") }}</el-radio-button
-        >
-        <el-radio-button name="2" label="2"
-          >发送成功 {{ getStatusNum("2") }}</el-radio-button
-        >
-        <el-radio-button name="1" label="1"
-          >发送失败 {{ getStatusNum("1") }}</el-radio-button
-        >
-        <el-radio-button name="0" label="0"
-          >发送中 {{ getStatusNum("0") }}</el-radio-button
-        >
+        <el-radio-button name="all" label="all">全部 {{ getStatusNum("all") }}</el-radio-button>
+        <el-radio-button name="2" label="2">发送成功 {{ getStatusNum("2") }}</el-radio-button>
+        <el-radio-button name="1" label="1">发送失败 {{ getStatusNum("1") }}</el-radio-button>
+        <el-radio-button name="0" label="0">发送中 {{ getStatusNum("0") }}</el-radio-button>
       </el-radio-group>
-      <el-button
-        style="float: right"
-        icon="Download"
-        v-if="checkPermi([`note:sendLogs:csPage:export`])"
-        :disabled="dataList?.length == 0"
-        @click="exportData"
-        >导出</el-button
-      >
+      <el-button style="float: right" icon="Download" v-if="checkPermi([`note:sendLogs:csPage:export`])"
+        :disabled="dataList?.length == 0" @click="exportData">导出</el-button>
     </div>
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" class="mt20">
-      <el-table-column
-        label="案件ID"
-        align="center"
-        key="caseId"
-        prop="caseId"
-        :width="100"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="机构名称"
-        align="center"
-        key="departments"
-        prop="departments"
-        :width="120"
-      />
-      <el-table-column
-        label="发送人"
-        align="center"
-        key="createdBy"
-        prop="createdBy"
-        :width="120"
-      />
+      <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="100" show-overflow-tooltip />
+      <el-table-column label="机构名称" align="center" key="departments" prop="departments" :width="120" />
+      <el-table-column label="发送人" align="center" key="createdBy" prop="createdBy" :width="120" />
       <el-table-column label="姓名" align="center" key="name" prop="name" :width="100" />
-      <el-table-column
-        label="关系"
-        align="center"
-        key="relationship"
-        prop="relationship"
-        :width="100"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="手机号码"
-        align="center"
-        key="phoneNumber"
-        prop="phoneNumber"
-        :width="130"
-        show-overflow-tooltip
-      />
-      <el-table-column label="短信内容" align="left" key="smsContent" prop="smsContent">
+      <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="100"
+        show-overflow-tooltip />
+      <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="130"
+        show-overflow-tooltip />
+      <el-table-column label="短信内容" align="left" min-width="180" key="smsContent" prop="smsContent">
         <template #default="{ row }">
           <Tooltip :content="row.smsContent" :length="45" />
         </template>
       </el-table-column>
-      <el-table-column
-        label="发送状态"
-        align="center"
-        key="sendStatus"
-        prop="sendStatus"
-        :formatter="sendStatusFor"
-        :width="100"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="发送时间"
-        align="center"
-        key="sendTime"
-        prop="sendTime"
-        :width="160"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="回复内容"
-        align="center"
-        key="replyContent"
-        :width="130"
-        prop="replyContent"
-      >
+      <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
+        :width="100" show-overflow-tooltip />
+      <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
+      <el-table-column label="回复内容" align="center" key="replyContent" :width="130" prop="replyContent">
         <template #default="{ row, $index }">
-          <el-popover
-            placement="bottom"
-            :width="550"
-            :ref="`popover-${$index}`"
-            trigger="click"
-          >
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
-              <el-button
-                @click="showPopover(row)"
-                :disabled="!row.sendNum || row.sendNum == 0"
-                type="text"
-              >
+              <el-button @click="showPopover(row)" :disabled="!row.sendNum || row.sendNum == 0" type="text">
                 {{ row.sendNum || 0 }}
               </el-button>
             </template>
@@ -216,13 +90,8 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
     <!-- 成功弹窗 -->
     <exportTip ref="exportTipRef" />
   </div>
