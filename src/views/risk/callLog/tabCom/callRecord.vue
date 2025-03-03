@@ -35,6 +35,11 @@
                     <el-input v-model="queryParams.agentDuration2" clearable />
                 </div>
             </el-form-item>
+            <el-form-item label="质检状态" prop="qualityStatus">
+                <el-select v-model="queryParams.qualityStatus" placeholder="请选择质检状态" clearable style="width: 240px">
+                    <el-option v-for="(v, i) in qcStatusOptions" :label="v.info" :value="v.code" :key="i" />
+                </el-select>
+            </el-form-item>
         </el-form>
         <div class="text-center">
             <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -126,10 +131,10 @@
                             :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
                             :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
-                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:download']" link
-                        @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
-                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:textPlay']" link
-                        @click="handleTextPlay(scope.row)">文本播放</el-button>
+                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:download']"
+                        link @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
+                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:textPlay']"
+                        link @click="handleTextPlay(scope.row)">文本播放</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -140,6 +145,7 @@
 
 <script setup name="Calllog">
 import { checkPermi } from "@/utils/permission";
+import { getQualityStatusApi } from "@/api/options";
 import musicPlayer from "@/components/MusicPlay/musicPlayer";
 import { calllogs, getAnswerStatus, createDownloadTask, qualityOrderApi } from "@/api/seat/calllog";
 const router = useRouter()
@@ -148,7 +154,8 @@ const { proxy } = getCurrentInstance();
 const single = ref(true); //能否操作
 const selectedArr = ref([]); //表格选中数据
 const ids = ref([]);
-const answerOptions = ref([]); //tab数据
+const answerOptions = ref([]);
+const qcStatusOptions = ref([]);
 const activeTab = ref(undefined);
 const showSearch = ref(false);
 const loading = ref(false);
@@ -243,7 +250,12 @@ function resetQuery() {
     ids.value = [];
     getList();
 }
-
+getQualityStatusFun()
+function getQualityStatusFun() {
+    getQualityStatusApi().then((res) => {
+        qcStatusOptions.value = res.data
+    })
+}
 //当有录音播放的时候停止其他录音
 function stopCheck(count) {
     dataList.value.forEach((item, index) => {
