@@ -71,7 +71,7 @@ const headers = ref({ Authorization: getToken() });
 
 // 上传前校检格式和大小
 function handleBeforeUpload(file, fileList) {
-  const index = file.name.indexOf('.')
+  const index = file.name.lastIndexOf('.')
   const fileType = file.name.slice(index + 1, file.name.length)
   if (!props.fileType.includes(fileType)) {
     proxy.$modal.msgWarning(`文件上传格式不对，请上传${props.fileType.join('、')}文件格式`)
@@ -85,10 +85,12 @@ function handleBeforeUpload(file, fileList) {
 
 //文件列表变化
 function handleUploadChange(file, fileList) {
-  const index = file.name.indexOf('.')
+  const index = file.name.lastIndexOf('.')
   const fileType = file.name.slice(index + 1, file.name.length)
   const newFileList = fileList.filter(item => item.uid != file.uid)
   if (!props.fileType.includes(fileType)) {
+    console.log('fileType----->',fileType)
+    console.log('props.fileType----->',props.fileType)
     emit('update:fileList', newFileList)
     proxy.$modal.msgWarning(`文件上传格式不对，请上传${props.fileType.join('、')}文件格式`)
     return false
