@@ -7,7 +7,7 @@
       <el-radio-button label="3" v-hasPermi="['assets:importLog:exportNote']">导入催记</el-radio-button>
       <el-radio-button label="4" v-hasPermi="['assets:importLog:exportBatch']">导入批量操作</el-radio-button>
       <el-radio-button label="5" v-hasPermi="['assets:importLog:exportData']">导入资料</el-radio-button>
-      <el-radio-button label="6" v-hasPermi="['assets:importLog:recordData']">导入录音</el-radio-button>
+      <el-radio-button label="6" v-hasPermi="['assets:importLog:recordRecord']">导入录音</el-radio-button>
     </el-radio-group>
     <!-- 导入案件列表 -->
     <imCase v-if="radioType === '0'" />
