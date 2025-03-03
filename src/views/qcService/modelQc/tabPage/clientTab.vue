@@ -27,13 +27,17 @@
       <el-table :data="dataList" v-loading="loading" @sort-change="handleSortChange">
         <el-table-column label="模型ID" v-if="columns[0].visible" align="center" width="120" prop="id" sortable="id" />
         <el-table-column label="模型名称" v-if="columns[1].visible" align="center" width="180" prop="modelName"
-          sortable="modelName" />
+          sortable="modelName">
+          <template #default="{ row }">
+            <Tooltip :content="row.modelName" :length="10" :width="600" />
+          </template>
+        </el-table-column>
         <el-table-column label="标签" v-if="columns[2].visible" align="center" prop="label" sortable="label">
           <template #default="{ row }">
             <Tooltip :content="row.label" :length="30" :width="600" />
           </template>
         </el-table-column>
-        <el-table-column v-if="columns[3].visible" align="center" width="200" prop="updateTime" sortable="updateTime"
+        <el-table-column v-if="columns[3].visible" align="center" width="240" prop="updateTime" sortable="updateTime"
           label="更新人/时间">
           <template #default="{ row }">
             <div>{{ `${row.updateBy || ''}${row.updateBy ? '/' : ''}${row.updateTime || ''}` }}</div>
@@ -130,13 +134,13 @@ function update(row) {
 
 
 function handleChangeSwtich(row) {
-    const content = `是否确认${row.status == 1 ? '禁用' : '启用'}该模型，是否确认?`
-    proxy.$modal.confirm(content).then(() => {
-        editTaskApi(row).then(() => {
-            proxy.$modal.msgSuccess('操作成功!')
-            getList()
-        })
-    }).catch(() => getList())
+  const content = `是否确认${row.status == 1 ? '禁用' : '启用'}该模型，是否确认?`
+  proxy.$modal.confirm(content).then(() => {
+    editTaskApi(row).then(() => {
+      proxy.$modal.msgSuccess('操作成功!')
+      getList()
+    })
+  }).catch(() => getList())
 }
 
 function remove(row) {
