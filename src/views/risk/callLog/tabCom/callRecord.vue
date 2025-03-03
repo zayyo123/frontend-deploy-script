@@ -133,8 +133,9 @@
                     </div>
                     <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:download']"
                         link @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
-                    <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:textPlay']"
-                        link @click="handleTextPlay(scope.row)">文本播放</el-button>
+                    <el-button v-if="scope.row.qualityStatus != 0 && scope.row.recordUrl" type="primary"
+                        v-hasPermi="['callLog:callRecord:textPlay']" link
+                        @click="handleTextPlay(scope.row)">文本播放</el-button>
                 </template>
             </el-table-column>
         </el-table>
