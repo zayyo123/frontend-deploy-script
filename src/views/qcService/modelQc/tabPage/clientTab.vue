@@ -129,6 +129,16 @@ function update(row) {
 }
 
 
+function handleChangeSwtich(row) {
+    const content = `是否确认${row.status == 1 ? '禁用' : '启用'}该模型，是否确认?`
+    proxy.$modal.confirm(content).then(() => {
+        editTaskApi(row).then(() => {
+            proxy.$modal.msgSuccess('操作成功!')
+            getList()
+        })
+    }).catch(() => getList())
+}
+
 function remove(row) {
   const content = `是否确认删除该模型，模型删除后不可恢复，是否确认?`
   proxy.$modal.confirm(content).then(() => {
