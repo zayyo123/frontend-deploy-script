@@ -57,6 +57,14 @@ export function updateCallReCordApi(data) {
     data: data
   })
 }
+//上传录音文件
+export function uploadFileListApi(data) {
+  return request({
+    url: '/caseManage/call/uploadFileList',
+    method: 'put',
+    data: data
+  })
+}
 //清理过期通话记录
 export function clearCallRecordsApi(data) {
   return request({
