@@ -6,14 +6,14 @@
           start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="导入状态" prop="importStart">
-        <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable :reserve-keyword="false"
+        <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable multiple collapse-tags collapse-tags-tooltip 
           @focus="getstatesArr" style="width: 240px">
           <el-option v-for="item in statesArr" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="导入批次" prop="importBatchNum">
-        <el-select v-model="queryParams.importBatchNum" placeholder="请输入或选择" clearable filterable
-          :reserve-keyword="false" @focus="getBatchNumList" style="width: 240px">
+        <el-select v-model="queryParams.importBatchNum" placeholder="请输入或选择" clearable filterable multiple collapse-tags collapse-tags-tooltip
+           @focus="getBatchNumList" style="width: 240px"> 
           <el-option v-for="item in batchNums" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
@@ -67,10 +67,10 @@
         v-if="columns[7].visible" />
       <el-table-column label="描述及原因" width="180px">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['assets:importLog:exportNote:source']" link
+          <el-button type="primary" v-hasPermi="['assets:recordRecord:source']" link
             @click="downSourceFile(row.sourceFileUrl)">源文件下载</el-button>
           <el-button v-if="row.importStart == 2 || row.importStart == 3" type="primary" link
-            v-hasPermi="['assets:importLog:exportNote:fail']" @click="downFailFile(row.failFileUrl)">失败下载</el-button>
+            v-hasPermi="['assets:recordRecord:fail']" @click="downFailFile(row.failFileUrl)">失败下载</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -109,6 +109,12 @@ const columns = ref([
 function getList() {
   loading.value = true;
   const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
+  if(reqForm.importStart){
+      reqForm.importStart=String(reqForm.importStart)
+  }
+  if(reqForm.importBatchNum){
+      reqForm.importBatchNum=String(reqForm.importBatchNum)
+  }
   selectCallFileLog(reqForm).then((res) => {
     dataList.value = res.rows;
     total.value = res.total;
