@@ -72,16 +72,13 @@
             @click="antiShake(handleQuery)"
             >搜索</el-button
           >
-          <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
+          <el-button
+            :loading="loading"
+            icon="Refresh"
+            @click="antiShake(resetQuery)"
             >重置</el-button
           >
         </div>
-        <!-- <div class="operation-area">
-      <el-button :loading="loading" type="primary" @click="handleDownload"
-        >导出数据</el-button
-      >
-    </div> -->
-
         <el-row class="mb8">
           <el-checkbox-group
             v-model="checkedType"
@@ -99,7 +96,9 @@
             <span>数量：</span>
             <span class="text-danger">{{ statistics.number || 0 }}</span>
             <span class="mr10 ml10">{{ textList[route.name] }}：</span>
-            <span class="text-danger mr10">{{ statistics.costAmtTotal || 0 }}</span>
+            <span class="text-danger mr10">{{
+              proxy.formatAmountWithComma(statistics.costAmtTotal) || 0
+            }}</span>
           </el-row>
         </el-row>
         <el-table
@@ -114,9 +113,16 @@
             width="30px"
             align="right"
           />
-          <el-table-column label="案件ID" prop="caseId" key="caseId" :width="80">
+          <el-table-column
+            label="案件ID"
+            prop="caseId"
+            key="caseId"
+            :width="80"
+          >
             <template #default="{ row }">
-              <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+              <el-button type="text" @click="toDetails(row)">{{
+                row.caseId
+              }}</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -137,7 +143,16 @@
             key="costType"
             align="center"
           />
-          <el-table-column label="收费金额" prop="costAmt" key="costAmt" align="center" />
+          <el-table-column
+            label="收费金额"
+            prop="costAmt"
+            key="costAmt"
+            align="center"
+          >
+            <template #default="{ row }">
+              <span>{{ proxy.formatAmountWithComma(row.costAmt) }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
             label="收费日期"
             prop="costDate"
@@ -352,7 +367,9 @@ function handleSelectionChange(selection) {
 
   if (selectedArr.value.length) {
     //选择了案件时
-    checkedType.value = queryParams.value.condition ? ["搜索结果全选"] : ["本页选中"];
+    checkedType.value = queryParams.value.condition
+      ? ["搜索结果全选"]
+      : ["本页选中"];
     checkStatus.value.map((item) => {
       //全选/半选样式变化
       if (item.label === checkedType.value[0]) {
