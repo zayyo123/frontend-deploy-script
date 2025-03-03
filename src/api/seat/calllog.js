@@ -61,7 +61,7 @@ export function updateCallReCordApi(data) {
 export function uploadFileListApi(data) {
   return request({
     url: '/caseManage/call/uploadFileList',
-    method: 'put',
+    method: 'post',
     data: data
   })
 }

@@ -9,7 +9,7 @@
       </el-form-item>
       <el-form-item prop="status" label="状态">
         <el-select v-model="queryParams.status" style="width:240px" placeholder="请选择状态">
-          <el-option v-for="(v, i) in switchStatusEnum" :key="+i" :label="+i" :name="+i" :value="+i">
+          <el-option v-for="(v, i) in switchStatusEnum" :key="i" :label="v" :name="i" :value="i">
             {{ v }}
           </el-option>
         </el-select>
@@ -128,6 +128,16 @@ function update(row) {
   proxy.$refs['updateInfoRef'].openDialog({ title, row: newRow, type: 1 })
 }
 
+
+function handleChangeSwtich(row) {
+    const content = `是否确认${row.status == 1 ? '禁用' : '启用'}该模型，是否确认?`
+    proxy.$modal.confirm(content).then(() => {
+        editTaskApi(row).then(() => {
+            proxy.$modal.msgSuccess('操作成功!')
+            getList()
+        })
+    }).catch(() => getList())
+}
 
 function remove(row) {
   const content = `是否确认删除该模型，模型删除后不可恢复，是否确认?`
