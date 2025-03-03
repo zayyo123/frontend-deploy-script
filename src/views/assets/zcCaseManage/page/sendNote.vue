@@ -102,29 +102,27 @@ const stepActive = ref(0);
 const loading = ref(false);
 const total = ref(0);
 const noteTotal = ref(0);
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
 });
-const { queryParams } = toRefs(data);
 const extype = ref(0);
 const subLoading = ref(false)
 
 //查询表格模板
 function getList() {
-  loading.value = false;
-  selectAvailableTemplate(queryParams.value)
-    .then((res) => {
-      radioActive.value = 0;
-      loading.value = false;
-      templateList.value = res.rows;
-      total.value = res.total;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  loading.value = true;
+  const sendForm = JSON.parse(localStorage.getItem(`/send-note`));
+  let reqForm = { caseIds: String(sendForm.caseIds), allQuery: false }
+  if (sendForm.queryParams?.allQuery) {
+    reqForm = sendForm.queryParams
+  }
+  reqForm = { ...reqForm, ...queryParams.value }
+  selectAvailableTemplate(reqForm).then((res) => {
+    radioActive.value = 0;
+    templateList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
 getList();
 
@@ -170,10 +168,7 @@ function getPreviewAgingFun() {
     stepActive.value = 1;
     queryParams.value.pageNum = 1;
     queryParams.value.pageSize = 10;
-  })
-    .catch(() => {
-      loading.value = false;
-    });
+  }).finally(() => subLoading.value = false);
 }
 
 //案件池进入
@@ -187,16 +182,12 @@ function preview() {
   };
   req.queryParams.pageNum = 1;
   getPreview(req).then((res) => {
-    loading.value = false;
     noteList.value = res.rows;
     noteTotal.value = res.total;
     stepActive.value = 1;
     queryParams.value.pageNum = 1;
     queryParams.value.pageSize = 10;
   })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 
@@ -210,15 +201,10 @@ function getPagePreview() {
   };
   req.queryParams.pageNum = queryParams.value.pageNum;
   req.queryParams.pageSize = queryParams.value.pageSize;
-  getPreview(req)
-    .then((res) => {
-      loading.value = false;
-      noteList.value = res.rows;
-      total.value = res.noteTotal;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  getPreview(req).then((res) => {
+    noteList.value = res.rows;
+    total.value = res.noteTotal;
+  })
 }
 provide("getPagePreview", Function, true);
 
@@ -237,15 +223,9 @@ function submit() {
     timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value],
   };
-  getSendNote(req)
-    .then((res) => {
-      subLoading.value = false;
-      openResult(res.data)
-    })
-    .catch(() => {
-      loading.value = false;
-      subLoading.value = false;
-    });
+  getSendNote(req).then((res) => {
+    openResult(res.data)
+  }).finally(() => subLoading.value = false);
 }
 function submitAging() {
   subLoading.value = true;
@@ -255,15 +235,10 @@ function submitAging() {
     timeManageParam: sendData.value.queryParams,
     templateSms: templateList.value[radioActive.value],
   };
-  getSendNoteAging(req)
-    .then((res) => {
-      subLoading.value = false;
-      openResult(res.data)
-    })
-    .catch(() => {
-      loading.value = false;
-      subLoading.value = false;
-    });
+  getSendNoteAging(req).then((res) => {
+    subLoading.value = false;
+    openResult(res.data)
+  }).finally(() => subLoading.value = false);
 }
 
 //详情进入
@@ -275,16 +250,12 @@ function previewDetails() {
     id: templateList.value[radioActive.value].id,
   };
   getPreviewDetails(req).then((res) => {
-    loading.value = false;
     noteList.value = res.rows;
     noteTotal.value = res.total;
     stepActive.value = 1;
     queryParams.value.pageNum = 1;
     queryParams.value.pageSize = 10;
   })
-    .catch(() => {
-      loading.value = false;
-    });
 }
 
 //提交
@@ -295,15 +266,9 @@ function submitDetails() {
     contactsId: sendData.value.contactsId,
     id: templateList.value[radioActive.value].id,
   };
-  getSendNoteDetails(req)
-    .then((res) => {
-      subLoading.value = false;
-      openResult(res.data)
-    })
-    .catch(() => {
-      subLoading.value = false;
-      loading.value = false;
-    });
+  getSendNoteDetails(req).then((res) => {
+    openResult(res.data)
+  }).finally(() => subLoading.value = false);
 }
 
 //打开短信结果
