@@ -69,16 +69,13 @@
             @click="antiShake(handleQuery)"
             >搜索</el-button
           >
-          <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)"
+          <el-button
+            :loading="loading"
+            icon="Refresh"
+            @click="antiShake(resetQuery)"
             >重置</el-button
           >
         </div>
-        <!-- <div class="operation-area">
-      <el-button :loading="loading" type="primary" @click="handleDownload"
-        >导出数据</el-button
-      >
-    </div> -->
-
         <el-row class="mb8">
           <el-checkbox-group
             v-model="checkedType"
@@ -96,9 +93,13 @@
             <span>案件数量：</span
             ><span class="text-danger">{{ statistics.number || 0 }}</span>
             <span class="ml10">标的额：</span>
-            <span class="text-danger mr5">{{ statistics.remainingDueTotal || 0 }}</span>
+            <span class="text-danger mr5">{{
+              proxy.formatAmountWithComma(statistics.remainingDueTotal) || 0
+            }}</span>
             <span class="ml10">还款金额：</span>
-            <span class="text-danger">{{ statistics.refundAmountTotal || 0 }}</span>
+            <span class="text-danger">{{
+              proxy.formatAmountWithComma(statistics.refundAmountTotal) || 0
+            }}</span>
           </el-row>
         </el-row>
         <el-table
@@ -121,7 +122,9 @@
             :width="80"
           >
             <template #default="{ row }">
-              <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+              <el-button type="text" @click="toDetails(row)">{{
+                row.caseId
+              }}</el-button>
             </template>
           </el-table-column>
           <el-table-column
@@ -159,7 +162,11 @@
             prop="refundAmount"
             key="refundAmount"
             align="center"
-          />
+          >
+            <template #default="{ row }">
+              <span>{{ proxy.formatAmountWithComma(row.refundAmount) }}</span>
+            </template>
+          </el-table-column>
           <el-table-column
             label="领款时间"
             prop="refundTime"
@@ -362,7 +369,9 @@ function handleSelectionChange(selection) {
 
   if (selectedArr.value.length) {
     //选择了案件时
-    checkedType.value = queryParams.value.condition ? ["搜索结果全选"] : ["本页选中"];
+    checkedType.value = queryParams.value.condition
+      ? ["搜索结果全选"]
+      : ["本页选中"];
     checkStatus.value.map((item) => {
       //全选/半选样式变化
       if (item.label === checkedType.value[0]) {
