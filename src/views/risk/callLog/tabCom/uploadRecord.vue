@@ -137,7 +137,8 @@
                             :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
                     <span v-if="activeTab != 'recycle'">
-                        <el-button v-show="scope.row.recordUrl" type="text" @click="handleTextPlay(scope.row)"
+                        <el-button v-if="scope.row.qualityStatus != 0 && scope.row.recordUrl" type="text"
+                            @click="handleTextPlay(scope.row)"
                             v-hasPermi="['callLog:uploadRecord:textPlay']">文本播放</el-button>
                         <el-button v-show="scope.row.recordUrl" type="text" v-hasPermi="['callLog:uploadRecord:edit']"
                             @click="handleOpenDialog('UpdateRecordInfoRef', scope.row)">修改</el-button>

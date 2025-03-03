@@ -1,5 +1,5 @@
 <template>
-    <el-dialog title="修改录音" v-model="open" append-to-body width="750px" :before-close="cancel">
+    <el-dialog title="上传录音" v-model="open" append-to-body width="750px" :before-close="cancel">
         <div class="uploadRecordInfo">
             <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
                 <el-form-item label="录音类型" prop="recordingType">
