@@ -126,14 +126,15 @@
                 v-if="columns[9].visible" />
             <el-table-column label="操作" width="400" fixed="right">
                 <template #default="scope">
-                    <div class="play-button" :key="`audioRef${+new Date() + scope.$index}`">
+                    <div class="play-button"
+                        :key="`audioRef${queryParams.pageNum + queryParams.pageSize + scope.$index}`">
                         <musicPlayer v-if="checkPermi(['callLog:callRecord:play']) && scope.row.recordUrl"
                             :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
                             :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
                     <el-button v-show="scope.row.recordUrl" type="primary" v-hasPermi="['callLog:callRecord:download']"
                         link @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
-                    <el-button v-if="[1,2].includes(scope.row.qualityStatus)" type="primary"
+                    <el-button v-if="[1, 2].includes(scope.row.qualityStatus)" type="primary"
                         v-hasPermi="['callLog:callRecord:textPlay']" link
                         @click="handleTextPlay(scope.row)">文本播放</el-button>
                 </template>
