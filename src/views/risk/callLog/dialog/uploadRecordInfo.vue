@@ -41,7 +41,7 @@
 
 <script setup>
 import FileUpload from "@/components/FileUpload"
-import { updateCallReCordApi } from '@/api/seat/calllog'
+import { uploadFileListApi } from '@/api/seat/calllog'
 import { callTypeEnum } from '@/utils/enum'
 
 const { proxy } = getCurrentInstance()
@@ -70,7 +70,7 @@ function sumbit() {
             if (valid) {
                 const reqForm = JSON.parse(JSON.stringify(form.value))
                 loading.value = true
-                updateCallReCordApi(reqForm).then(() => {
+                uploadFileListApi(reqForm).then(() => {
                     cancel()
                     proxy.$modal.msgSuccess("操作成功！")
                     props.getList && props.getList()
