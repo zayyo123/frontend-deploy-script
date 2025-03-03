@@ -9,7 +9,7 @@
       </el-form-item>
       <el-form-item prop="status" label="状态">
         <el-select v-model="queryParams.status" style="width:240px" placeholder="请选择状态">
-          <el-option v-for="(v, i) in switchStatusEnum" :key="+i" :label="+i" :name="+i" :value="+i">
+          <el-option v-for="(v, i) in switchStatusEnum" :key="i" :label="v" :name="i" :value="i">
             {{ v }}
           </el-option>
         </el-select>
