@@ -51,7 +51,7 @@
                 type="primary" @click="addDownTask">创建下载录音任务</el-button>
             <el-button v-hasPermi="['callLog:callRecord:export']" plain :disabled="single" type="info"
                 @click="downloadRecord">导出记录</el-button>
-            <span v-if="checkPermi(['callLog:callRecord:recordQc'])" class="ml20 mr20">
+            <span v-if="checkPermi(['callLog:callRecord:recordQc']) && activeTab == 'y'" class="ml20 mr20">
                 <el-button plain :disabled="single" type="warning" @click="handleRecordQc()">录音质检 </el-button>
                 <el-tooltip effect="dark" content="所选录音按优先顺序进行质检" placement="top">
                     <el-icon class="icon-question" color="#f59a24">
