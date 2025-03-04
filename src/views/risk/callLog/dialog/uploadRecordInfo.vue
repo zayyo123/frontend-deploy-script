@@ -64,11 +64,13 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function sumbit() {
-    form.value.uploadParam = fileList.value?.map(v => v.response.data)
+    form.value.uploadParam = fileList.value?.map(v => v.response.data[0])
     nextTick(() => {
         proxy.$refs['formRef'].validate((valid) => {
             if (valid) {
                 const reqForm = JSON.parse(JSON.stringify(form.value))
+                reqForm.file = reqForm.uploadParam.map(v => v.url)
+                reqForm.whetherSearch = false
                 loading.value = true
                 uploadFileListApi(reqForm).then(() => {
                     cancel()
