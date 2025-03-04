@@ -33,6 +33,11 @@
 </template>
 
 <script setup>
+import { addEmailWarnStrategyApi, editEmailWarnStrategyApi } from '@/api/qcService/warnStrategy';
+const props = defineProps({
+    getList: { type: Function, default: () => { } }
+})
+const { proxy } = getCurrentInstance()
 const open = ref(false)
 const loading = ref(false)
 const title = ref('添加')
@@ -49,7 +54,17 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function submit() {
-
+    proxy.$refs['formRef'].validate(valid => {
+        if (valid) {
+            const reqForm = JSON.parse(JSON.stringify(form.value))
+            const reqApi = reqForm.id ? editEmailWarnStrategyApi : addEmailWarnStrategyApi
+            reqApi(reqForm).then(() => {
+                cancel()
+                props.getList && props.getList()
+                proxy.$modal.msgSuccess('操作成功！')
+            })
+        }
+    })
 }
 
 function openDialog(data) {

@@ -1,17 +1,21 @@
 <template>
     <div class="app-container">
         <el-form inline label-width="100px" :class="{ 'form-h50': !showSearch }" ref="queryRef">
-            <el-form-item prop="" label="机构名称">
-                <el-select v-model="queryParams.aa" style="width:240px" placeholder="请选择机构名称">
-                    <el-option />
+            <el-form-item prop="cname" label="机构名称">
+                <el-select v-model="queryParams.cname" placeholder="请选择机构名称" clearable multiple collapse-tags
+                    collapse-tags-tooltip filterable :reserve-keyword="false" style="width: 240px">
+                    <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+                        <el-option v-for="item in group.children" :key="item.id" :label="item.label"
+                            :value="item.label" />
+                    </el-option-group>
                 </el-select>
             </el-form-item>
-            <el-form-item prop="" label="机构ID">
-                <el-input v-model="queryParams.aa" style="width:240px" placeholder="请输入机构ID" />
+            <el-form-item prop="id" label="机构ID">
+                <el-input v-model="queryParams.id" style="width:240px" placeholder="请输入机构ID" />
             </el-form-item>
-            <el-form-item prop="" label="状态">
-                <el-select v-model="queryParams.aa" style="width:240px" placeholder="请选择状态">
-                    <el-option />
+            <el-form-item prop="status" label="状态">
+                <el-select v-model="queryParams.status" style="width:240px;" placeholder="请选择状态">
+                    <el-option v-for="(v, i) in switchStatusEnum" :key="v" :value="i" :label="v" />
                 </el-select>
             </el-form-item>
         </el-form>
@@ -20,8 +24,7 @@
             <el-button :loading="loading" type="primary" @click="antiShake(handleQuery)">搜索</el-button>
         </div>
         <div class="operation-revealing-area mb20">
-            <el-button :loading="loading" :disabled="selectedArr == 0" type="danger"
-                @click="handleSet()">质检设置</el-button>
+            <el-button :loading="loading" type="danger" @click="handleSet()">质检设置</el-button>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
         </div>
         <div class="table-box">
@@ -31,7 +34,8 @@
                 <el-table-column v-if="columns[1].visible" align="center" prop="companyName" sortable label="机构名称" />
                 <el-table-column v-if="columns[2].visible" align="center" prop="remarks" sortable label="备注" />
                 <el-table-column v-if="columns[3].visible" align="center" prop="createBy" sortable label="质检员" />
-                <el-table-column v-if="columns[4].visible" align="center" prop="status" sortable label="状态" />
+                <el-table-column v-if="columns[4].visible" align="center" prop="status"
+                    :formatter="row => switchStatusEnum[row.status]" sortable label="状态" />
                 <el-table-column v-if="columns[5].visible" align="center" prop="dataName" sortable label="更新人" />
                 <el-table-column v-if="columns[6].visible" align="center" prop="dataTime" sortable label="更新时间" />
                 <el-table-column fixed="right" width="140px" label="操作">
@@ -54,10 +58,13 @@
 <script setup>
 import setInfo from './dialog/setInfo';
 import updateInfo from './dialog/updateInfo';
+import { getTeamTree } from "@/api/team/team";
+import { switchStatusEnum } from '@/utils/enum';
 const { proxy } = getCurrentInstance()
 const data = reactive({
     queryParams: { pageNum: 1, pageSize: 10 }
 })
+const teamOption = ref([]);
 const total = ref(10)
 const dataList = ref([
     { "id": 480, "companyNum": "1072", "companyNums": null, "companyName": "预测试外呼621", "status": 0, "dataName": "admin", "dataTime": "2024-06-21 10:59:59", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
@@ -105,6 +112,14 @@ function handleQuery() {
 function handleSelectionChange(selection) {
     selectedArr.value = selection
 }
+// 获取机构
+getTeamTreeFun()
+function getTeamTreeFun() {
+    getTeamTree().then((res) => {
+        teamOption.value = res.data;
+    })
+}
+
 </script>
 
 <style lang="scss" scoped></style>
