@@ -69,7 +69,6 @@ function sumbit() {
         proxy.$refs['formRef'].validate((valid) => {
             if (valid) {
                 const reqForm = JSON.parse(JSON.stringify(form.value))
-                reqForm.file = reqForm.uploadParam.map(v => v.url)
                 reqForm.whetherSearch = false
                 loading.value = true
                 uploadFileListApi(reqForm).then(() => {
