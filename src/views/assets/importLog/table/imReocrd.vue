@@ -6,14 +6,14 @@
           start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="导入状态" prop="importStart">
-        <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable multiple collapse-tags collapse-tags-tooltip 
-          @focus="getstatesArr" style="width: 240px">
+        <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable multiple collapse-tags
+          collapse-tags-tooltip @focus="getstatesArr" style="width: 240px">
           <el-option v-for="item in statesArr" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="导入批次" prop="importBatchNum">
-        <el-select v-model="queryParams.importBatchNum" placeholder="请输入或选择" clearable filterable multiple collapse-tags collapse-tags-tooltip
-           @focus="getBatchNumList" style="width: 240px"> 
+        <el-select v-model="queryParams.importBatchNum" placeholder="请输入或选择" clearable filterable multiple collapse-tags
+          collapse-tags-tooltip @focus="getBatchNumList" style="width: 240px">
           <el-option v-for="item in batchNums" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
@@ -109,11 +109,11 @@ const columns = ref([
 function getList() {
   loading.value = true;
   const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
-  if(reqForm.importStart){
-      reqForm.importStart=String(reqForm.importStart)
+  if (reqForm.importStart) {
+    reqForm.importStart = String(reqForm.importStart)
   }
-  if(reqForm.importBatchNum){
-      reqForm.importBatchNum=String(reqForm.importBatchNum)
+  if (reqForm.importBatchNum) {
+    reqForm.importBatchNum = String(reqForm.importBatchNum)
   }
   selectCallFileLog(reqForm).then((res) => {
     dataList.value = res.rows;
@@ -152,8 +152,7 @@ function downFailFile(url) {
     proxy.$modal.msgWarning("失败文件不存在，请联系管理员～");
     return false;
   }
-  const urlList = JSON.parse(url)
-  urlList.forEach(item => window.open(item));
+  window.open(url)
 }
 
 //获取状态下拉
