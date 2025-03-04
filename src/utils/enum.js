@@ -57,3 +57,6 @@ export const qualityStatusEnum = { 0: "未质检", 1: "已质检", 2: "已复检
 
 // 质检状态
 export const callTypeEnum = { 0: "沟通", 1: "客服", }
+
+// 复检状态
+export const recheckEnum = { 1: "正常", 2: "风险", }
