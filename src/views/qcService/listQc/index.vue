@@ -22,14 +22,14 @@
                     </el-option-group>
                 </el-select>
             </el-form-item>
-            <el-form-item prop="agentModels" label="坐席标签">
+            <el-form-item prop="agentModel" label="坐席模型">
                 <el-select v-model="queryParams.agentModel" style="width:240px" multiple collapse-tags
                     collapse-tags-tooltip clearable filterable placeholder="请选择坐席标签">
                     <el-option v-for="item in agentOption" :key="item.modelName" :value="item.modelName"
                         :label="item.modleName" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="customerModels" label="客户标签">
+            <el-form-item prop="customerModel" label="客户模型">
                 <el-select v-model="queryParams.customerModel" style="width:240px" multiple collapse-tags clearable
                     filterable collapse-tags-tooltip placeholder="请选择客户标签">
                     <el-option v-for="item in customerOption" :key="item.modelName" :value="item.modelName"
@@ -65,28 +65,27 @@
                     prop="cname" min-width="180" />
                 <el-table-column label="通话时长" v-if="columns[6].visible" align="center" prop="agentDuration"
                     width="100" />
-                <el-table-column label="坐席标签" v-if="columns[7].visible" align="center" prop="agentLabel"
+                <el-table-column label="坐席模型" v-if="columns[7].visible" align="center" prop="agentModel"
                     min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.agentModel" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="坐席标签" v-if="columns[8].visible" align="center" prop="agentLabel" min-width="180">
                     <template #default="{ row }">
                         <Tooltip :content="row.agentLabel" :length="10" />
                     </template>
                 </el-table-column>
-                <el-table-column label="坐席关键词" v-if="columns[8].visible" align="center" prop="agentText"
+                <el-table-column label="客户模型" v-if="columns[9].visible" align="center" prop="customerModel"
                     min-width="180">
                     <template #default="{ row }">
-                        <Tooltip :content="row.agentText" :length="10" />
+                        <Tooltip :content="row.customerModel" :length="10" />
                     </template>
                 </el-table-column>
-                <el-table-column label="客户标签" v-if="columns[9].visible" align="center" prop="customerLabel"
+                <el-table-column label="客户标签" v-if="columns[10].visible" align="center" prop="customerLabel"
                     min-width="180">
                     <template #default="{ row }">
                         <Tooltip :content="row.customerLabel" :length="10" />
-                    </template>
-                </el-table-column>
-                <el-table-column label="客户关键词" v-if="columns[10].visible" align="center" prop="customerText"
-                    min-width="180">
-                    <template #default="{ row }">
-                        <Tooltip :content="row.customerText" :length="10" />
                     </template>
                 </el-table-column>
                 <el-table-column label="复检人" v-if="columns[11].visible" align="center" prop="artificialName"
@@ -135,10 +134,10 @@ const columns = ref([
     { "key": 4, "label": "被叫号码", "visible": true },
     { "key": 5, "label": "机构名称", "visible": true },
     { "key": 6, "label": "通话时长", "visible": true },
-    { "key": 7, "label": "坐席标签", "visible": true },
-    { "key": 8, "label": "坐席关键词", "visible": true },
-    { "key": 9, "label": "客户标签", "visible": true },
-    { "key": 10, "label": "客户关键词", "visible": true },
+    { "key": 7, "label": "坐席模型", "visible": true },
+    { "key": 8, "label": "坐席标签", "visible": true },
+    { "key": 9, "label": "客户模型", "visible": true },
+    { "key": 10, "label": "客户标签", "visible": true },
     { "key": 11, "label": "复检人", "visible": true },
     { "key": 12, "label": "复检时间", "visible": true },
     { "key": 13, "label": "复检结果", "visible": true }
