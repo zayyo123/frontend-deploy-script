@@ -24,14 +24,14 @@
             </el-form-item>
             <el-form-item prop="agentModel" label="坐席模型">
                 <el-select v-model="queryParams.agentModel" style="width:240px" multiple collapse-tags
-                    collapse-tags-tooltip clearable filterable placeholder="请选择坐席标签">
+                    collapse-tags-tooltip clearable filterable placeholder="请选择坐席模型">
                     <el-option v-for="item in agentOption" :key="item.modelName" :value="item.modelName"
                         :label="item.modleName" />
                 </el-select>
             </el-form-item>
             <el-form-item prop="customerModel" label="客户模型">
                 <el-select v-model="queryParams.customerModel" style="width:240px" multiple collapse-tags clearable
-                    filterable collapse-tags-tooltip placeholder="请选择客户标签">
+                    filterable collapse-tags-tooltip placeholder="请选择客户模型">
                     <el-option v-for="item in customerOption" :key="item.modelName" :value="item.modelName"
                         :label="item.modleName" />
                 </el-select>

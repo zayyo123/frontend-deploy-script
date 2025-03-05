@@ -24,12 +24,13 @@
             <el-button :loading="loading" type="primary" @click="antiShake(handleQuery)">搜索</el-button>
         </div>
         <div class="operation-revealing-area mb20">
-            <el-button :loading="loading" type="danger" @click="handleSet()">质检设置</el-button>
+            <el-button :loading="loading" :disabled="!selectedArr.length" type="danger"
+                @click="handleSet()">质检设置</el-button>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
         </div>
         <div class="table-box">
             <el-table :data="dataList" v-loading="loading" @selection-change="handleSelectionChange">
-                <!-- <el-table-column type="selection" width="44px" :selectable="selectable" align="right" /> -->
+                <el-table-column type="selection" width="44px" :selectable="selectable" align="right" />
                 <el-table-column v-if="columns[0].visible" align="center" prop="id" label="机构ID" width="120" />
                 <el-table-column v-if="columns[1].visible" align="center" prop="cname" label="机构名称" />
                 <el-table-column v-if="columns[2].visible" align="center" prop="qualityRemark" label="备注" />
@@ -105,7 +106,7 @@ function edit(row) {
 function handleSet(row) {
     const data = {
         ...row,
-        teamId: row ? row.id : String(selectedArr.value.map(v.id))
+        teamId: row ? row.id : String(selectedArr.value.map(v => v.id))
     }
     proxy.$refs['setInfoRef'].openDialog(data)
 }
