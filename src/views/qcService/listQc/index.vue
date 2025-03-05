@@ -166,7 +166,7 @@ function handleQuery() {
     getList()
 }
 function handleCheck(row) {
-    const query = { callRecordId: row.id, path: route.path }
+    const query = { callRecordId: row.callRecordId, path: route.path }
     const path = `/risk/calllog-details/textPlay`
     router.push({ path, query })
 }
