@@ -135,7 +135,7 @@
                         :key="`audioRef${queryParams.pageNum + queryParams.pageSize + scope.$index}`">
                         <musicPlayer v-if="checkPermi(['callLog:uploadRecord:play']) && scope.row.recordUrl"
                             :ref="`audioRef${scope.$index}`" @stopCheck="stopCheck(scope.$index)"
-                            :audioSrc="scope.row.serviceHost + scope.row.recordUrl" v-model:audioObj="scope.row" />
+                            :audioSrc="scope.row.recordUrl" v-model:audioObj="scope.row" />
                     </div>
                     <span v-if="activeTab != 'recycle'">
                         <el-button v-if="[1, 2].includes(scope.row.qualityStatus)" type="text"
@@ -147,7 +147,7 @@
                             @click="remove(scope.row)">删除</el-button>
                         <el-button v-show="scope.row.recordUrl" type="text"
                             v-hasPermi="['callLog:uploadRecord:download']"
-                            @click="downVideo(scope.row.serviceHost + scope.row.recordUrl)">下载</el-button>
+                            @click="downVideo(scope.row.recordUrl)">下载</el-button>
                     </span>
                     <el-button v-if="activeTab == 'recycle'" type="text" v-hasPermi="['callLog:uploadRecord:recover']"
                         @click="recoverReocrd(scope.row)">恢复</el-button>
