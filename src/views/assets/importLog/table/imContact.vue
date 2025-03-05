@@ -49,11 +49,7 @@
       <el-table-column label="导入类型" prop="importTypeInfo" key="importTypeInfo" align="center"
         v-if="columns[2].visible" />
       <el-table-column label="成功数量" prop="successNumber" width="120" key="successNumber" align="center"
-        v-if="columns[3].visible">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.successNumber || 0) }}
-        </template>
-      </el-table-column>
+        v-if="columns[3].visible" />
       <el-table-column label="转让方" prop="ownerName" key="ownerName" align="center" v-if="columns[4].visible" />
       <el-table-column label="产品类型" prop="productType" key="productType" align="center" v-if="columns[5].visible" />
       <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[6].visible" />

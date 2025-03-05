@@ -48,11 +48,7 @@
       <el-table-column label="导入类型" prop="importType" key="importType" align="center" v-if="columns[2].visible"
         :formatter="(row) => importTypeEnum[row.importType]" />
       <el-table-column label="成功数量" prop="successNumber" width="120" key="successNumber" align="center"
-        v-if="columns[3].visible">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.successNumber || 0) }}
-        </template>
-      </el-table-column>
+        v-if="columns[3].visible" />
       <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[4].visible" />
       <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[5].visible" />
       <el-table-column label="导入状态" prop="importStart" width="120" key="importStart" align="center"
