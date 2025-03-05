@@ -56,21 +56,45 @@
         </div>
         <div class="table-box">
             <el-table :data="dataList" v-loading="loading">
-                <el-table-column label="ID" v-if="columns[0].visible" align="center" prop="id" sortable />
-                <el-table-column label="呼叫时间" v-if="columns[1].visible" align="center" prop="callTime" sortable />
-                <el-table-column label="案件ID" v-if="columns[2].visible" align="center" prop="caseId" sortable />
-                <el-table-column label="主叫号码" v-if="columns[3].visible" align="center" prop="callFrom" sortable />
-                <el-table-column label="被叫号码" v-if="columns[4].visible" align="center" prop="callTo" sortable />
-                <el-table-column label="机构名称" v-if="columns[5].visible" align="center" prop="teamName" sortable />
-                <el-table-column label="通话时长" v-if="columns[6].visible" align="center" prop="agentDuration" sortable />
-                <el-table-column label="坐席标签" v-if="columns[7].visible" align="center" prop="seatId" sortable />
-                <el-table-column label="坐席关键词" v-if="columns[8].visible" align="center" prop="keyword" sortable />
-                <el-table-column label="客户标签" v-if="columns[9].visible" align="center" prop="customerId" sortable />
-                <el-table-column label="客户关键词" v-if="columns[10].visible" align="center" prop="clientKeyword"
-                    sortable />
-                <el-table-column label="复检人" v-if="columns[11].visible" align="center" prop="person" sortable />
-                <el-table-column label="复检时间" v-if="columns[12].visible" align="center" prop="time" sortable />
-                <el-table-column label="复检结果" v-if="columns[13].visible" align="center" prop="result" sortable />
+                <el-table-column label="ID" v-if="columns[0].visible" align="center" prop="id" width="100" />
+                <el-table-column label="呼叫时间" v-if="columns[1].visible" align="center" prop="callTime" width="160" />
+                <el-table-column label="案件ID" v-if="columns[2].visible" align="center" prop="caseId" width="100" />
+                <el-table-column label="主叫号码" v-if="columns[3].visible" align="center" prop="callFrom" width="120" />
+                <el-table-column label="被叫号码" v-if="columns[4].visible" align="center" prop="callTo" width="120" />
+                <el-table-column label="机构名称" show-overflow-tooltip v-if="columns[5].visible" align="center"
+                    prop="cname" min-width="180" />
+                <el-table-column label="通话时长" v-if="columns[6].visible" align="center" prop="agentDuration"
+                    width="100" />
+                <el-table-column label="坐席标签" v-if="columns[7].visible" align="center" prop="agentLabel"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.agentLabel" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="坐席关键词" v-if="columns[8].visible" align="center" prop="agentText"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.agentText" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="客户标签" v-if="columns[9].visible" align="center" prop="customerLabel"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.customerLabel" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="客户关键词" v-if="columns[10].visible" align="center" prop="customerText"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.customerText" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="复检人" v-if="columns[11].visible" align="center" prop="artificialName"
+                    width="120" />
+                <el-table-column label="复检时间" v-if="columns[12].visible" align="center" prop="artificialTime"
+                    width="160" />
+                <el-table-column label="复检结果" v-if="columns[13].visible" align="center"
+                    :formatter="row => recheckEnum[row.artificialResult]" prop="result" width="100" />
                 <el-table-column fixed="right" label="操作">
                     <template #default="{ row }">
                         <div>

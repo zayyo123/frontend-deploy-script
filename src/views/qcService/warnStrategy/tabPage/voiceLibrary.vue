@@ -9,15 +9,13 @@
         </div>
         <div class="table-box">
             <el-table :data="dataList" :loading="loading">
-                <el-table-column v-if="columns[0].visible" align="center" prop="accountName" sortable label="账号名称"
-                    width="120" />
-                <el-table-column v-if="columns[1].visible" align="center" prop="appKey" sortable label="appkey" />
-                <el-table-column v-if="columns[2].visible" align="center" prop="accessKeyId" sortable
-                    label="accesskeyid" />
-                <el-table-column v-if="columns[3].visible" align="center" prop="accessKeySecret" sortable
+                <el-table-column v-if="columns[0].visible" align="center" prop="accountName" label="账号名称" width="120" />
+                <el-table-column v-if="columns[1].visible" align="center" prop="appKey" label="appkey" />
+                <el-table-column v-if="columns[2].visible" align="center" prop="accessKeyId" label="accesskeyid" />
+                <el-table-column v-if="columns[3].visible" align="center" prop="accessKeySecret"
                     label="accesskeysecret" />
-                <el-table-column v-if="columns[4].visible" align="center" prop="duration" sortable label="通话最短时长" />
-                <el-table-column v-if="columns[5].visible" align="center" prop="status" sortable
+                <el-table-column v-if="columns[4].visible" align="center" prop="duration" label="通话最短时长" />
+                <el-table-column v-if="columns[5].visible" align="center" prop="status"
                     :formatter="row => switchStatusEnum[row.status]" label="状态" width="120" />
                 <el-table-column label="操作" width="120" fixed="right">
                     <template #default="{ row }">

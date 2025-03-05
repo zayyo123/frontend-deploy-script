@@ -14,7 +14,7 @@
 <script setup>
 import mailBox from './tabPage/mailBox';
 import voiceLibrary from './tabPage/voiceLibrary';
-const activeName = ref('语音库配置')
+const activeName = ref('邮箱设置')
 </script>
 
 <style lang="scss" scoped>

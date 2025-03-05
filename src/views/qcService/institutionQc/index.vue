@@ -13,8 +13,8 @@
             <el-form-item prop="id" label="机构ID">
                 <el-input v-model="queryParams.id" style="width:240px" placeholder="请输入机构ID" />
             </el-form-item>
-            <el-form-item prop="status" label="状态">
-                <el-select v-model="queryParams.status" style="width:240px;" placeholder="请选择状态">
+            <el-form-item prop="qualityStatus" label="状态">
+                <el-select v-model="queryParams.qualityStatus" style="width:240px;" placeholder="请选择状态">
                     <el-option v-for="(v, i) in switchStatusEnum" :key="v" :value="i" :label="v" />
                 </el-select>
             </el-form-item>
@@ -28,16 +28,16 @@
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
         </div>
         <div class="table-box">
-            <el-table :data="dataList" :loading="loading" @selection-change="handleSelectionChange">
-                <el-table-column type="selection" width="44px" :selectable="selectable" align="right" />
-                <el-table-column v-if="columns[0].visible" align="center" prop="companyNum" sortable label="机构ID" />
-                <el-table-column v-if="columns[1].visible" align="center" prop="companyName" sortable label="机构名称" />
-                <el-table-column v-if="columns[2].visible" align="center" prop="remarks" sortable label="备注" />
-                <el-table-column v-if="columns[3].visible" align="center" prop="createBy" sortable label="质检员" />
-                <el-table-column v-if="columns[4].visible" align="center" prop="status"
-                    :formatter="row => switchStatusEnum[row.status]" sortable label="状态" />
-                <el-table-column v-if="columns[5].visible" align="center" prop="dataName" sortable label="更新人" />
-                <el-table-column v-if="columns[6].visible" align="center" prop="dataTime" sortable label="更新时间" />
+            <el-table :data="dataList" v-loading="loading" @selection-change="handleSelectionChange">
+                <!-- <el-table-column type="selection" width="44px" :selectable="selectable" align="right" /> -->
+                <el-table-column v-if="columns[0].visible" align="center" prop="id" label="机构ID" width="120" />
+                <el-table-column v-if="columns[1].visible" align="center" prop="cname" label="机构名称" />
+                <el-table-column v-if="columns[2].visible" align="center" prop="qualityRemark" label="备注" />
+                <el-table-column v-if="columns[3].visible" align="center" prop="qualityBy" label="质检员" />
+                <el-table-column v-if="columns[4].visible" align="center" prop="qualityStatus"
+                    :formatter="row => switchStatusEnum[row.qualityStatus]" label="状态" width="120" />
+                <el-table-column v-if="columns[5].visible" align="center" prop="updateBy" label="更新人" width="120" />
+                <el-table-column v-if="columns[6].visible" align="center" prop="updateTime" label="更新时间" width="160" />
                 <el-table-column fixed="right" width="140px" label="操作">
                     <template #default="{ row }">
                         <div>
@@ -50,8 +50,8 @@
             <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
                 v-model:limit="queryParams.pageSize" @pagination="getList" />
         </div>
-        <setInfo ref="setInfoRef" />
-        <updateInfo ref="updateInfoRef" />
+        <setInfo :getList="getList" ref="setInfoRef" />
+        <updateInfo :getList="getList" ref="updateInfoRef" />
     </div>
 </template>
 
@@ -60,24 +60,14 @@ import setInfo from './dialog/setInfo';
 import updateInfo from './dialog/updateInfo';
 import { getTeamTree } from "@/api/team/team";
 import { switchStatusEnum } from '@/utils/enum';
+import { teamQcListApi } from '@/api/qcService/institutionQc'
 const { proxy } = getCurrentInstance()
 const data = reactive({
     queryParams: { pageNum: 1, pageSize: 10 }
 })
 const teamOption = ref([]);
 const total = ref(10)
-const dataList = ref([
-    { "id": 480, "companyNum": "1072", "companyNums": null, "companyName": "预测试外呼621", "status": 0, "dataName": "admin", "dataTime": "2024-06-21 10:59:59", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 479, "companyNum": "1071", "companyNums": null, "companyName": "test01", "status": 0, "dataName": "admin", "dataTime": "2024-06-20 14:02:07", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 478, "companyNum": "1070", "companyNums": null, "companyName": "预警项目01", "status": 0, "dataName": "admin", "dataTime": "2024-06-20 11:43:43", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 430, "companyNum": "1041", "companyNums": null, "companyName": "野野野", "status": 0, "dataName": "admin", "dataTime": "2024-06-06 09:40:50", "isDelete": 0, "recordHoldTime": 1, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 474, "companyNum": "1069", "companyNums": null, "companyName": "彭于晏测试", "status": 0, "dataName": "admin", "dataTime": "2024-06-04 15:15:15", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 473, "companyNum": "1068", "companyNums": null, "companyName": "周杰伦02", "status": 0, "dataName": "admin", "dataTime": "2024-06-04 11:36:28", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 472, "companyNum": "1067", "companyNums": null, "companyName": "周杰伦01", "status": 0, "dataName": "admin", "dataTime": "2024-06-04 11:36:19", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 471, "companyNum": "1066", "companyNums": null, "companyName": "周杰伦", "status": 0, "dataName": "admin", "dataTime": "2024-06-04 11:36:10", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 470, "companyNum": "1065", "companyNums": null, "companyName": "01", "status": 0, "dataName": "admin", "dataTime": "2024-06-04 09:50:21", "isDelete": 0, "recordHoldTime": 0, "qualityId": 1, "callCenter": 10, "deptId": 1 },
-    { "id": 465, "companyNum": "1064", "companyNums": null, "companyName": "测试项目下拉查询呀呀呀", "status": 0, "dataName": "admin", "dataTime": "2024-05-30 11:17:15", "isDelete": 0, "recordHoldTime": 3, "qualityId": 1, "callCenter": 10, "deptId": 1 }
-])
+const dataList = ref([])
 const selectedArr = ref([])
 const loading = ref(false)
 const showSearch = ref(false)
@@ -91,14 +81,33 @@ const columns = ref([
     { "key": 5, "label": "更新人", "visible": true },
     { "key": 6, "label": "更新时间", "visible": true },
 ])
+getList()
 function getList() {
-
+    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    loading.value = true
+    for (const key in reqForm) {
+        if (Array.isArray(reqForm[key])) {
+            if (reqForm[key].length) {
+                reqForm[key] = String(reqForm[key])
+            } else {
+                delete reqForm[key]
+            }
+        }
+    }
+    teamQcListApi(reqForm).then(res => {
+        total.value = res.total
+        dataList.value = res.rows
+    }).finally(() => loading.value = false)
 }
 function edit(row) {
     proxy.$refs['updateInfoRef'].openDialog(row)
 }
 function handleSet(row) {
-    proxy.$refs['setInfoRef'].openDialog(row)
+    const data = {
+        ...row,
+        teamId: row ? row.id : String(selectedArr.value.map(v.id))
+    }
+    proxy.$refs['setInfoRef'].openDialog(data)
 }
 function resetQuery() {
     queryParams.value = { pageNum: 1, pageSize: 10 }

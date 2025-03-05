@@ -8,11 +8,11 @@
         </div>
         <div class="table-box">
             <el-table :data="dataList" v-loading="loading">
-                <el-table-column v-if="columns[0].visible" align="center" prop="emailName" sortable label="邮箱名称" />
-                <el-table-column v-if="columns[1].visible" align="center" prop="emailAccount" sortable label="邮箱账号" />
-                <el-table-column v-if="columns[2].visible" align="center" prop="password" sortable label="服务密码" />
-                <el-table-column v-if="columns[3].visible" align="center" prop="status" sortable
-                    :formatter="row => switchStatusEnum[row.status]" label="状态" />
+                <el-table-column label="邮箱名称" v-if="columns[0].visible" align="center" prop="emailName" />
+                <el-table-column label="邮箱账号" v-if="columns[1].visible" align="center" prop="emailAccount" />
+                <el-table-column label="服务密码" v-if="columns[2].visible" align="center" prop="password" />
+                <el-table-column label="状态" v-if="columns[3].visible" align="center" prop="status"
+                    :formatter="row => switchStatusEnum[row.status]" />
                 <el-table-column label="操作" width="120" fixed="right">
                     <template #default="{ row }">
                         <div>
@@ -37,9 +37,7 @@ const queryParams = ref({
     pageNum: 1, pageSize: 10
 })
 const total = ref(1)
-const dataList = ref([
-    { "createBy": "admin", "createTime": "2024-08-16 11:58:48", "id": 22, "emailName": "1206721327@qq.com", "emailAccount": "1206721327@qq.com", "password": "admin123", "address": "fdsfdvdf", "port": "233", "status": 0, "delFlag": 0, }
-])
+const dataList = ref([])
 const loading = ref(false)
 const columns = ref([
     { "key": 0, "label": "邮箱名称", "visible": true },
@@ -47,7 +45,7 @@ const columns = ref([
     { "key": 2, "label": "服务密码", "visible": true },
     { "key": 3, "label": "状态", "visible": true },
 ])
-
+getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     loading.value = true
@@ -63,7 +61,8 @@ function getList() {
 }
 function update(row) {
     const title = row ? '编辑' : '添加'
-    proxy.$refs['mailBoxUpdateInfoRef'].openDialog({ row, title })
+    const data = row ? JSON.parse(JSON.stringify(row)) : {}
+    proxy.$refs['mailBoxUpdateInfoRef'].openDialog({ row: data, title })
 }
 </script>
 

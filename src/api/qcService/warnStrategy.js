@@ -2,7 +2,7 @@ import request from '@/utils/request'
 //预警策略--列表
 export function warnStrategyEmailListApi(query) {
     return request({
-        url: '/email/list',
+        url: '/quality/email/list',
         method: 'get',
         params: query
     })
@@ -10,7 +10,7 @@ export function warnStrategyEmailListApi(query) {
 //预警策略--新增
 export function addEmailWarnStrategyApi(data) {
     return request({
-        url: '/email/insert',
+        url: '/quality/email/insert',
         method: 'post',
         data
     })
@@ -18,7 +18,7 @@ export function addEmailWarnStrategyApi(data) {
 //预警策略--编辑
 export function editEmailWarnStrategyApi(data) {
     return request({
-        url: '/email/edit',
+        url: '/quality/email/edit',
         method: 'post',
         data
     })

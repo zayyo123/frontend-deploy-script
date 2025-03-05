@@ -2,7 +2,7 @@ import request from '@/utils/request'
 //机构质检列表--列表
 export function teamQcListApi(query) {
     return request({
-        url: '/team/list',
+        url: '/quality/team/list',
         method: 'get',
         params: query
     })
@@ -10,7 +10,7 @@ export function teamQcListApi(query) {
 //机构质检列表--编辑
 export function editTeamQcApi(data) {
     return request({
-        url: '/team/edit',
+        url: '/quality/team/edit',
         method: 'post',
         data
     })
@@ -18,7 +18,7 @@ export function editTeamQcApi(data) {
 //机构质检列表--获取质检配置
 export function getConfigApi(data) {
     return request({
-        url: '/team/getConfig',
+        url: '/quality/team/getConfig',
         method: 'post',
         data
     })
@@ -26,7 +26,7 @@ export function getConfigApi(data) {
 //机构质检列表--新增质检配置
 export function insertConfigApi(data) {
     return request({
-        url: '/team/insertConfig',
+        url: '/quality/team/insertConfig',
         method: 'post',
         data
     })
