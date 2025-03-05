@@ -1,6 +1,6 @@
 <template>
     <el-dialog title="上传录音" v-model="open" append-to-body width="750px" :before-close="cancel">
-        <div class="uploadRecordInfo">
+        <div v-if="active == 0" class="uploadRecordInfo">
             <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
                 <el-form-item label="录音类型" prop="recordingType">
                     <el-radio-group v-model="form.recordingType">
@@ -30,7 +30,11 @@
                 </el-form-item>
             </el-form>
         </div>
-        <template #footer>
+        <div v-if="active == 1" class="text-center">
+            <el-button type="success" size="large" class="mb20" icon="Check" circle /><br />
+            录音上传已完成，可至<el-button :loading="loading" type="text" @click="handleToPage">导入日志</el-button>页面查看导入结果！
+        </div>
+        <template #footer v-if="active == 0">
             <div>
                 <el-button :loading="loading" @click="cancel">取消</el-button>
                 <el-button :loading="loading" type="primary" @click="sumbit">确认</el-button>
@@ -43,8 +47,9 @@
 import FileUpload from "@/components/FileUpload"
 import { uploadFileListApi } from '@/api/seat/calllog'
 import { callTypeEnum } from '@/utils/enum'
-
 const { proxy } = getCurrentInstance()
+const router = useRouter()
+const active = ref(0)
 const props = defineProps({
     getList: { type: Function }
 })
@@ -72,8 +77,7 @@ function sumbit() {
                 reqForm.whetherSearch = false
                 loading.value = true
                 uploadFileListApi(reqForm).then(() => {
-                    cancel()
-                    proxy.$modal.msgSuccess("操作成功！")
+                    active.value++
                     props.getList && props.getList()
                 }).finally(() => loading.value = false)
             }
@@ -85,9 +89,14 @@ function openDialog() {
     open.value = true
 }
 
+function handleToPage() {
+    cancel()
+    router.push({ path: '/assets/importLog' })
+}
 function cancel() {
     open.value = false
     form.value = {}
+    active.value = 0
     fileList.value = []
 }
 defineExpose({ openDialog })
