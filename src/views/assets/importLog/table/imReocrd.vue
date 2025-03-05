@@ -45,26 +45,15 @@
       <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
     </el-row>
     <el-table v-loading="loading" :data="dataList">
-      <el-table-column label="ID" prop="id" key="id" width="120" align="center" v-if="columns[0].visible" />
-      <el-table-column label="导入文件名称" prop="importBatchNum" key="importBatchNum" align="center"
+      <el-table-column label="导入批次" prop="importBatchNum" key="importBatchNum" align="center"
+        v-if="columns[0].visible" />
+      <el-table-column label="导入文件名" prop="originalFilename" key="originalFilename" align="center"
         v-if="columns[1].visible" />
-      <el-table-column label="导入类型" prop="importTypeInfo" width="120" key="importTypeInfo" align="center"
-        v-if="columns[2].visible" />
-      <el-table-column label="产品类型【转让方】" prop="ownerName" key="ownerName" align="center" v-if="columns[3].visible">
-        <template #default="{ row }">
-          {{ `${row.productName}【${row.ownerName}】` }}
-        </template>
-      </el-table-column>
-      <el-table-column label="成功数量" prop="successNumber" width="120" key="successNumber" align="center"
-        v-if="columns[4].visible">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.successNumber || 0) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[5].visible" />
-      <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[6].visible" />
-      <el-table-column label="导入状态" prop="importStartInfo" width="120" key="importStartInfo" align="center"
-        v-if="columns[7].visible" />
+      <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[2].visible" />
+      <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[3].visible" />
+      <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[4].visible" />
+      <el-table-column label="导入状态" prop="importStartInfo" key="importStartInfo" align="center"
+        v-if="columns[5].visible" />
       <el-table-column label="描述及原因" width="180px">
         <template #default="{ row }">
           <el-button type="primary" v-hasPermi="['assets:recordRecord:source']" link
@@ -95,15 +84,13 @@ const dataList = ref([])
 const batchNums = ref([])
 const statesArr = ref([])
 const columns = ref([
-  { key: 0, label: `ID`, visible: true },
-  { key: 1, label: `导入文件名称`, visible: true },
-  { key: 2, label: `导入类型`, visible: true },
-  { key: 3, label: `产品类型【转让方】`, visible: true },
-  { key: 4, label: `成功数量`, visible: true },
-  { key: 5, label: `操作人`, visible: true },
-  { key: 6, label: `导入时间`, visible: true },
-  { key: 7, label: `导入状态`, visible: true },
-],)
+  { "key": 0, "label": "导入批次", "visible": true },
+  { "key": 1, "label": "导入文件名", "visible": true },
+  { "key": 2, "label": "成功数量", "visible": true },
+  { "key": 3, "label": "操作人", "visible": true },
+  { "key": 4, "label": "导入时间", "visible": true },
+  { "key": 5, "label": "导入状态", "visible": true },
+])
 
 //获取列表
 function getList() {
