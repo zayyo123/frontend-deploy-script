@@ -4,38 +4,46 @@
             <el-form-item prop="caseId" label="案件ID">
                 <el-input style="width:240px;" v-model="queryParams.caseId" placeholder="请输入案件ID" />
             </el-form-item>
-            <el-form-item prop="caseId" label="呼叫时间">
-                <el-input style="width:240px;" v-model="queryParams.caseId" placeholder="请输入呼叫时间" />
+            <el-form-item prop="callFrom" label="呼叫时间">
+                <el-input style="width:240px;" v-model="queryParams.callFrom" placeholder="请输入呼叫时间" />
             </el-form-item>
             <el-form-item prop="caseId" label="主叫号码">
                 <el-input style="width:240px;" v-model="queryParams.caseId" placeholder="请输入主叫号码" />
             </el-form-item>
-            <el-form-item prop="caseId" label="被叫号码">
-                <el-input style="width:240px;" v-model="queryParams.caseId" placeholder="请输入被叫号码" />
+            <el-form-item prop="callTo" label="被叫号码">
+                <el-input style="width:240px;" v-model="queryParams.callTo" placeholder="请输入被叫号码" />
             </el-form-item>
-            <el-form-item prop="caseId" label="机构名称">
-                <el-select v-model="queryParams.caseId" style="width:240px;" placeholder="请选择机构名称">
-                    <el-option />
+            <el-form-item prop="cname" label="机构名称">
+                <el-select v-model="queryParams.cname" placeholder="请选择机构名称" clearable multiple collapse-tags
+                    collapse-tags-tooltip filterable :reserve-keyword="false" style="width: 240px">
+                    <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
+                        <el-option v-for="item in group.children" :key="item.id" :label="item.label"
+                            :value="item.label" />
+                    </el-option-group>
                 </el-select>
             </el-form-item>
-            <el-form-item prop="caseId" label="坐席标签">
-                <el-select v-model="queryParams.caseId" style="width:240px;" placeholder="请选择坐席标签">
-                    <el-option />
+            <el-form-item prop="agentModels" label="坐席标签">
+                <el-select v-model="queryParams.agentModel" style="width:240px" multiple collapse-tags
+                    collapse-tags-tooltip clearable filterable placeholder="请选择坐席标签">
+                    <el-option v-for="item in agentOption" :key="item.modelName" :value="item.modelName"
+                        :label="item.modleName" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="caseId" label="客户标签">
-                <el-select v-model="queryParams.caseId" style="width:240px;" placeholder="请选择客户标签">
-                    <el-option />
+            <el-form-item prop="customerModels" label="客户标签">
+                <el-select v-model="queryParams.customerModel" style="width:240px" multiple collapse-tags clearable
+                    filterable collapse-tags-tooltip placeholder="请选择客户标签">
+                    <el-option v-for="item in customerOption" :key="item.modelName" :value="item.modelName"
+                        :label="item.modleName" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="caseId" label="是否复检">
-                <el-select v-model="queryParams.caseId" style="width:240px;" placeholder="请选择是否复检">
-                    <el-option />
+            <el-form-item prop="isArtificial" label="是否复检">
+                <el-select v-model="queryParams.isArtificial" style="width:240px;" placeholder="请选择是否复检">
+                    <el-option v-for="(v, i) in isNoEnum" :key="v" :value="i" :label="v" />
                 </el-select>
             </el-form-item>
-            <el-form-item prop="caseId" label="复检结果">
-                <el-select v-model="queryParams.caseId" style="width:240px;" placeholder="请选择复检结果">
-                    <el-option />
+            <el-form-item prop="artificialResult" label="复检结果">
+                <el-select v-model="queryParams.artificialResult" style="width:240px;" placeholder="请选择复检结果">
+                    <el-option v-for="(v, i) in recheckEnum" :key="v" :value="i" :label="v" />
                 </el-select>
             </el-form-item>
         </el-form>
@@ -47,25 +55,50 @@
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
         </div>
         <div class="table-box">
-            <el-table :data="dataList" :loading="loading">
-                <el-table-column v-if="columns[0].visible" align="center" prop="id" sortable label="ID" />
-                <el-table-column v-if="columns[1].visible" align="center" prop="callTime" sortable label="呼叫时间" />
-                <el-table-column v-if="columns[2].visible" align="center" prop="caseId" sortable label="案件ID" />
-                <el-table-column v-if="columns[3].visible" align="center" prop="callFrom" sortable label="主叫号码" />
-                <el-table-column v-if="columns[4].visible" align="center" prop="callTo" sortable label="被叫号码" />
-                <el-table-column v-if="columns[5].visible" align="center" prop="teamName" sortable label="机构名称" />
-                <el-table-column v-if="columns[6].visible" align="center" prop="agentDuration" sortable label="通话时长" />
-                <el-table-column v-if="columns[7].visible" align="center" prop="seatId" sortable label="坐席标签" />
-                <el-table-column v-if="columns[8].visible" align="center" prop="keyword" sortable label="坐席关键词" />
-                <el-table-column v-if="columns[9].visible" align="center" prop="customerId" sortable label="客户标签" />
-                <el-table-column v-if="columns[10].visible" align="center" prop="clientKeyword" sortable label="客户关键词" />
-                <el-table-column v-if="columns[11].visible" align="center" prop="person" sortable label="复检人" />
-                <el-table-column v-if="columns[12].visible" align="center" prop="time" sortable label="复检时间" />
-                <el-table-column v-if="columns[13].visible" align="center" prop="result" sortable label="复检结果" />
+            <el-table :data="dataList" v-loading="loading">
+                <el-table-column label="ID" v-if="columns[0].visible" align="center" prop="id" width="100" />
+                <el-table-column label="呼叫时间" v-if="columns[1].visible" align="center" prop="callTime" width="160" />
+                <el-table-column label="案件ID" v-if="columns[2].visible" align="center" prop="caseId" width="100" />
+                <el-table-column label="主叫号码" v-if="columns[3].visible" align="center" prop="callFrom" width="120" />
+                <el-table-column label="被叫号码" v-if="columns[4].visible" align="center" prop="callTo" width="120" />
+                <el-table-column label="机构名称" show-overflow-tooltip v-if="columns[5].visible" align="center"
+                    prop="cname" min-width="180" />
+                <el-table-column label="通话时长" v-if="columns[6].visible" align="center" prop="agentDuration"
+                    width="100" />
+                <el-table-column label="坐席标签" v-if="columns[7].visible" align="center" prop="agentLabel"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.agentLabel" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="坐席关键词" v-if="columns[8].visible" align="center" prop="agentText"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.agentText" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="客户标签" v-if="columns[9].visible" align="center" prop="customerLabel"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.customerLabel" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="客户关键词" v-if="columns[10].visible" align="center" prop="customerText"
+                    min-width="180">
+                    <template #default="{ row }">
+                        <Tooltip :content="row.customerText" :length="10" />
+                    </template>
+                </el-table-column>
+                <el-table-column label="复检人" v-if="columns[11].visible" align="center" prop="artificialName"
+                    width="120" />
+                <el-table-column label="复检时间" v-if="columns[12].visible" align="center" prop="artificialTime"
+                    width="160" />
+                <el-table-column label="复检结果" v-if="columns[13].visible" align="center"
+                    :formatter="row => recheckEnum[row.artificialResult]" prop="result" width="100" />
                 <el-table-column fixed="right" label="操作">
                     <template #default="{ row }">
                         <div>
-                            <el-button type="text" @click="check(row)">查看详情</el-button>
+                            <el-button type="text" @click="handleCheck(row)">查看详情</el-button>
                         </div>
                     </template>
                 </el-table-column>
@@ -77,31 +110,23 @@
 </template>
 
 <script setup>
+import { getTeamTree } from "@/api/team/team";
+import { qcListApi } from '@/api/qcService/listQc'
+import { getAgentOptionApi, getCustomerOptionApi } from "@/api/options";
+import { recheckEnum, isNoEnum } from '@/utils/enum';
+
 const route = useRoute()
 const router = useRouter()
-const data = reactive({
-    queryParams: { pageNum: 1, pageSize: 10 }
+const queryParams = ref({
+    pageNum: 1, pageSize: 10
 })
 const total = ref(1)
-const dataList = ref([{
-    id: 34,
-    callTime: '2024-08-12',
-    caseId: 54,
-    callFrom: '19850022523',
-    callTo: '18755034343',
-    teamName: '测试机构',
-    agentDuration: '234',
-    seatId: '434',
-    keyword: '32',
-    customerId: 'fds',
-    clientKeyword: 'fd',
-    person: '佛挡杀',
-    time: '2024-08-12',
-    result: '成功',
-}])
+const dataList = ref([])
+const teamOption = ref([]);
+const agentOption = ref([])
+const customerOption = ref([])
 const loading = ref(false)
 const showSearch = ref(false)
-const { queryParams } = toRefs(data)
 const columns = ref([
     { "key": 0, "label": "ID", "visible": true },
     { "key": 1, "label": "呼叫时间", "visible": true },
@@ -118,8 +143,19 @@ const columns = ref([
     { "key": 12, "label": "复检时间", "visible": true },
     { "key": 13, "label": "复检结果", "visible": true }
 ])
+getList()
 function getList() {
-
+    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    loading.value = true
+    for (const key in reqForm) {
+        if (Array.isArray(reqForm[key])) {
+            reqForm[key] = String(reqForm[key])
+        }
+    }
+    qcListApi(reqForm).then(res => {
+        total.value = res.total
+        dataList.value = res.rows
+    }).finally(() => loading.value = false)
 }
 function resetQuery() {
     queryParams.value = { pageNum: 1, pageSize: 10 }
@@ -129,9 +165,33 @@ function handleQuery() {
     queryParams.value.pageNum = 1
     getList()
 }
-function check(row) {
-    router.push({ path: `/risk/list-qc/details/22`, query: { path: route.path } })
+function handleCheck(row) {
+    const query = { callRecordId: row.id, path: route.path }
+    const path = `/risk/calllog-details/textPlay`
+    router.push({ path, query })
 }
+
+getAgentOptionFun()
+function getAgentOptionFun() {
+    getAgentOptionApi().then(res => {
+        agentOption.value = res.data
+    })
+
+}
+getCustomerOptionFun()
+function getCustomerOptionFun() {
+    getCustomerOptionApi().then(res => {
+        customerOption.value = res.data
+    })
+}
+// 获取机构
+getTeamTreeFun()
+function getTeamTreeFun() {
+    getTeamTree().then((res) => {
+        teamOption.value = res.data;
+    })
+}
+
 </script>
 
 <style lang="scss" scoped></style>

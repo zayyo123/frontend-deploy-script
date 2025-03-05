@@ -101,21 +101,21 @@ const textDataList = ref([])
 const currentAudioTime = ref(0); //当前播放时间
 const recheckForm = ref({})
 // 提交复检
-function handleRecheck() { 
+function handleRecheck() {
     const title = '提交复检'
     const content = `该操作将会对所选录音进行复检，确认进行操作吗?`
     proxy.$modal.confirm(content, title).then(() => {
         const reqForm = {
-        type: recheckForm.value.type,
-        agentModel: String(recheckForm.value.agentModel),
-        customerModel: String(recheckForm.value.customerModel),
-        callRecordId: route.query.callRecordId
-    }
-    loading.value = true
-    artificialTaskApi(reqForm).then(res => {
-        getData()
-        proxy.$modal.msgSuccess('操作成功！')
-    }).finally(() => loading.value = false)
+            type: recheckForm.value.type,
+            agentModel: String(recheckForm.value.agentModel),
+            customerModel: String(recheckForm.value.customerModel),
+            callRecordId: route.query.callRecordId
+        }
+        loading.value = true
+        artificialTaskApi(reqForm).then(res => {
+            getData()
+            proxy.$modal.msgSuccess('操作成功！')
+        }).finally(() => loading.value = false)
     })
 }
 
@@ -175,7 +175,6 @@ function getCustomerOptionFun() {
     getCustomerOptionApi().then(res => {
         customerOption.value = res.data
     })
-
 }
 </script>
 
