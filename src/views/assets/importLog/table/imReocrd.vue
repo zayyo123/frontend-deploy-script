@@ -13,8 +13,8 @@
       </el-form-item>
       <el-form-item label="导入批次" prop="importBatchNum">
         <el-select v-model="queryParams.importBatchNum" placeholder="请输入或选择" clearable filterable multiple collapse-tags
-          collapse-tags-tooltip @focus="getBatchNumList" style="width: 240px">
-          <el-option v-for="item in batchNums" :key="item.info" :label="item.info" :value="item.info" />
+          collapse-tags-tooltip @focus="getInfoBatchBumOptionFun" style="width: 240px">
+          <el-option v-for="v in infoBatchOption" :label="v" :value="v" :key="v" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -48,7 +48,8 @@
       <el-table-column label="导入批次" prop="importBatchNum" key="importBatchNum" align="center"
         v-if="columns[0].visible" />
       <el-table-column label="导入文件名" prop="originalFilename" key="originalFilename" align="center"
-        v-if="columns[1].visible" />
+        v-if="columns[1].visible" show-overflow-tooltip
+        :formatter="row => JSON.parse(row.originalFilename || '[]')[0]" />
       <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[2].visible" />
       <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[3].visible" />
       <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[4].visible" />
@@ -71,7 +72,7 @@
 
 <script setup>
 import { getImportState, selectCallFileLog } from "@/api/assets/importLog";
-import { getBatchNums } from "@/api/assets/casemanage";
+import { getInfoBatchBumOptionApi } from "@/api/options";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
 const queryParams = ref({
@@ -81,7 +82,7 @@ const queryParams = ref({
 const total = ref(0)
 const loading = ref(false)
 const dataList = ref([])
-const batchNums = ref([])
+const infoBatchOption = ref([])
 const statesArr = ref([])
 const columns = ref([
   { "key": 0, "label": "导入批次", "visible": true },
@@ -150,9 +151,9 @@ function getstatesArr() {
 }
 
 //获取批次下拉
-function getBatchNumList() {
-  getBatchNums().then((res) => {
-    batchNums.value = res.data;
+function getInfoBatchBumOptionFun() {
+  getInfoBatchBumOptionApi().then((res) => {
+    infoBatchOption.value = res.data;
   });
 }
 
