@@ -48,8 +48,7 @@
       <el-table-column label="导入批次" prop="importBatchNum" key="importBatchNum" align="center"
         v-if="columns[0].visible" />
       <el-table-column label="导入文件名" prop="originalFilename" key="originalFilename" align="center"
-        v-if="columns[1].visible" show-overflow-tooltip
-        :formatter="row => JSON.parse(row.originalFilename || '[]')[0]" />
+        v-if="columns[1].visible" show-overflow-tooltip />
       <el-table-column label="成功数量" prop="successNumber" key="successNumber" align="center" v-if="columns[2].visible" />
       <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center" v-if="columns[3].visible" />
       <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[4].visible" />
