@@ -166,6 +166,7 @@ function openDialog(data) {
   }
 }
 function cancel() {
+  form.value = {}
   open.value = false
 }
 
