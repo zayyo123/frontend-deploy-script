@@ -4,7 +4,7 @@
             <el-form :model="form" :rules="rules" ref="formRef" label-width="100px">
                 <el-form-item label="录音类型" prop="recordingType">
                     <el-radio-group v-model="form.recordingType">
-                        <el-radio v-for="(v, i) in callTypeEnum" :key="i" :label="+i">{{ v }}</el-radio>
+                        <el-radio v-for="(v, i) in recordingTypeEnum" :key="i" :label="+i">{{ v }}</el-radio>
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="备注" prop="remark">
@@ -46,7 +46,7 @@
 <script setup>
 import FileUpload from "@/components/FileUpload"
 import { uploadFileListApi } from '@/api/seat/calllog'
-import { callTypeEnum } from '@/utils/enum'
+import { recordingTypeEnum } from '@/utils/enum'
 const { proxy } = getCurrentInstance()
 const router = useRouter()
 const active = ref(0)

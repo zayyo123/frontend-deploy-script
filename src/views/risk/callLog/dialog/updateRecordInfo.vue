@@ -11,7 +11,7 @@
             </el-form-item>
             <el-form-item label="录音类型" prop="recordingType">
                 <el-radio-group v-model="form.recordingType">
-                    <el-radio v-for="(v, i) in callTypeEnum" :key="i" :label="+i">{{ v }}</el-radio>
+                    <el-radio v-for="(v, i) in recordingTypeEnum" :key="i" :label="+i">{{ v }}</el-radio>
                 </el-radio-group>
             </el-form-item>
             <el-form-item label="备注" prop="remark">
@@ -43,7 +43,7 @@
 
 <script setup>
 import { selectCallRecordByIdApi, updateCallReCordApi } from '@/api/seat/calllog'
-import { callTypeEnum } from '@/utils/enum'
+import { recordingTypeEnum } from '@/utils/enum'
 
 const { proxy } = getCurrentInstance()
 const props = defineProps({
