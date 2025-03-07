@@ -30,9 +30,9 @@
                 </el-form-item>
             </el-form>
         </div>
-        <div v-if="active == 1" class="text-center">
+        <div v-if="active == 1" class="text-center to-page">
             <el-button type="success" size="large" class="mb20" icon="Check" circle /><br />
-            录音上传已完成，可至<el-button :loading="loading" type="text" @click="handleToPage">导入日志</el-button>页面查看导入结果！
+            录音上传已完成，可至 <span @click="handleToPage">导入日志</span>页面查看导入结果！
         </div>
         <template #footer v-if="active == 0">
             <div>
@@ -113,6 +113,15 @@ defineExpose({ openDialog })
         padding-left: 45px;
         line-height: 24px;
         top: -31px;
+    }
+}
+
+.to-page {
+    font-size: 18px;
+
+    span {
+        cursor: pointer;
+        color: #409eff;
     }
 }
 </style>

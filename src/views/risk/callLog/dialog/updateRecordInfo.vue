@@ -28,7 +28,7 @@
                         <el-table-column label="操作人" prop="operator" align="center" width="120" />
                     </el-table>
                     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-                        v-model:limit="queryParams.pageSize" @pagination="getList" />
+                        v-model:limit="queryParams.pageSize" @pagination="selectCallRecordByIdFun" />
                 </div>
             </el-form-item>
         </el-form>
@@ -87,8 +87,6 @@ function selectCallRecordByIdFun() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     loading.value = true
     selectCallRecordByIdApi(reqForm).then(res => {
-        console.log(11111111, res);
-
         dataList.value = res.rows
         total.value = res.total
     }).finally(() => loading.value = false)
