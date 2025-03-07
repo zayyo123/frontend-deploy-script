@@ -2,7 +2,7 @@
     <el-dialog :title="title" v-model="open" append-to-body width="650px" :before-close="cancel">
         <el-form ref="formRef" label-width="100px" :model="form" :rules="rules">
             <el-form-item prop="modelName" label="模型名称">
-                <el-input v-model="form.modelName" style="width:80%" show-word-limit maxlength="20"
+                <el-input v-model="form.modelName" @input="handleInputModelName" style="width:80%" show-word-limit maxlength="20"
                     placeholder="请输入模型名称" />
             </el-form-item>
             <el-form-item prop="label" label="标签">
@@ -63,6 +63,11 @@ function sumbit() {
             }).finally(() => loading.value = false)
         }
     })
+}
+
+// 模型名称输入限制
+function handleInputModelName(val){
+    form.value.modelName=val.replace(/[,，]/g,'')
 }
 
 function openDialog(data) {
