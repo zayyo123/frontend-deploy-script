@@ -67,13 +67,19 @@ const data = reactive({
 const { form, rules, queryParams } = toRefs(data)
 function sumbit() {
     proxy.$refs['formRef'].validate((valid) => {
-        const reqForm = JSON.parse(JSON.stringify(form.value))
-        loading.value = true
-        updateCallReCordApi(reqForm).then(() => {
-            cancel()
-            proxy.$modal.msgSuccess("操作成功！")
-            props.getList && props.getList()
-        }).finally(() => loading.value = false)
+        if (valid) {
+            const content = '确认修改当前录音信息吗？'
+            proxy.$modal.confirm(content).then(() => {
+                const reqForm = JSON.parse(JSON.stringify(form.value))
+                loading.value = true
+                updateCallReCordApi(reqForm).then(() => {
+                    cancel()
+                    proxy.$modal.msgSuccess("操作成功！")
+                    props.getList && props.getList()
+                }).finally(() => loading.value = false)
+            })
+        }
+
     })
 }
 function openDialog(data) {

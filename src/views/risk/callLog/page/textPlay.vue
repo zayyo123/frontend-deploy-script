@@ -142,14 +142,16 @@ async function getData() {
         const reqForm = { callRecordId: route.query.callRecordId }
         const res1 = await getInfoTaskApi(reqForm)
         form.value = res1.data
-        recheckForm.value.agentModel = res1.data.agentHit, map(v => v.modelName)
-        recheckForm.value.customerModel = res1.data.customerHit, map(v => v.modelName)
+        recheckForm.value.agentModel = res1.data.agentHit?.map(v => v.modelName)
+        recheckForm.value.customerModel = res1.data.customerHit?.map(v => v.modelName)
         proxy.$refs['wavesurferRef'].initWaveSurfer(res1.data.download)
         recheckForm.value.type = res1.data.type || 0
         const res2 = await getTextTaskApi(reqForm)
         textDataList.value = res2.data
         loading.value = false
     } catch (error) {
+        console.error(error);
+
         loading.value = false
     }
 
