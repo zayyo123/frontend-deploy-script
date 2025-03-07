@@ -4,16 +4,16 @@
             <el-col :span="7" :xs="24"
                 :class="`pr20 ${form.agentHit.length || form.customerHit.length ? 'recheck' : ''}`">
                 <el-form label-width="100px" ref="formRef" :model="form">
-                    <el-form-item prop="agentModel" label="坐席标签">
+                    <el-form-item prop="agentModel" label="坐席模型">
                         <el-select v-model="recheckForm.agentModel" style="width:100%;" multiple collapse-tags
-                            collapse-tags-tooltip clearable filterable placeholder="请选择坐席标签">
+                            collapse-tags-tooltip clearable filterable placeholder="请选择坐席模型">
                             <el-option v-for="item in agentOption" :key="item.modelName" :value="item.modelName"
                                 :label="item.modleName" />
                         </el-select>
                     </el-form-item>
-                    <el-form-item prop="customerModel" label="客户标签">
+                    <el-form-item prop="customerModel" label="客户模型">
                         <el-select v-model="recheckForm.customerModel" style="width:100%;" multiple collapse-tags
-                            clearable filterable collapse-tags-tooltip placeholder="请选择客户标签">
+                            clearable filterable collapse-tags-tooltip placeholder="请选择客户模型">
                             <el-option v-for="item in customerOption" :key="item.modelName" :value="item.modelName"
                                 :label="item.modleName" />
                         </el-select>
@@ -29,18 +29,22 @@
                 <div class="text-right mt20">
                     <el-button type="primary" @click="handleRecheck">提交复检</el-button>
                 </div>
+                <div>质检结果：{{ recheckEnum[form.artificialResult] }}</div>
                 <div class="remark-list">
                     <div class="remark-item" v-for="(item, index) in form.agentHit" :key="index">
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             坐席：{{ item.modelName }}</span>
-                        <div class="tag-sign" v-if="item.modelLabel">{{ item.modelLabel }}</div>
+                        <div :class="`tag-sign ${item.modelLabel}`" v-if="item.modelLabel">{{ item.modelLabel }}</div>
                     </div>
                     <div class="remark-item" v-for="(item, index) in form.customerHit" :key="index">
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             客戶：{{ item.modelName }}</span>
-                        <div class="tag-sign" v-if="item.modelLabel">{{ item.modelLabel }}</div>
+                        <div :class="`tag-sign ${item.modelLabel}`" @click="toContent(item.modelLabel)"
+                            v-if="item.modelLabel">
+                            {{ item.modelLabel }}
+                        </div>
                     </div>
                 </div>
             </el-col>
@@ -82,6 +86,7 @@
 import wavesurfer from "@/components/Wavesurfer";
 import { getInfoTaskApi, getTextTaskApi, artificialTaskApi } from "@/api/qcService/modelQc";
 import { getAgentOptionApi, getCustomerOptionApi } from "@/api/options";
+import { recheckEnum } from "@/utils/enum";
 const { proxy } = getCurrentInstance();
 const route = useRoute()
 const form = ref({ type: 0, agentHit: [], customerHit: [] })
@@ -137,6 +142,8 @@ async function getData() {
         const reqForm = { callRecordId: route.query.callRecordId }
         const res1 = await getInfoTaskApi(reqForm)
         form.value = res1.data
+        recheckForm.value.agentModel = res1.data.agentHit, map(v => v.modelName)
+        recheckForm.value.customerModel = res1.data.customerHit, map(v => v.modelName)
         proxy.$refs['wavesurferRef'].initWaveSurfer(res1.data.download)
         recheckForm.value.type = res1.data.type || 0
         const res2 = await getTextTaskApi(reqForm)
@@ -146,6 +153,11 @@ async function getData() {
         loading.value = false
     }
 
+}
+
+function toContent(content) {
+    const dom = document.querySelector(`.${content}`)
+    window.scrollTo({ behavior: 'smooth', top: dom.offsetTop, });
 }
 
 function toBack() {
@@ -210,16 +222,23 @@ function getCustomerOptionFun() {
 }
 
 .remark-list {
-    margin-top: 40px;
+    margin-top: 10px;
+    max-height: 55vh;
+    overflow: auto;
 
-    .remark-item-info {
-        display: flex;
-        align-items: center;
+    .remark-item {
+        margin-top: 10px;
 
-        .el-button {
-            margin-right: 5px;
+        .remark-item-info {
+            display: flex;
+            align-items: center;
+
+            .el-button {
+                margin-right: 5px;
+            }
         }
     }
+
 }
 
 .title {
