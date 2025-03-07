@@ -125,8 +125,8 @@
                 width="120" />
             <el-table-column label="录音时间" v-if="columns[7].visible" prop="recordingTime" align="center" width="160" />
             <el-table-column label="上传时间" v-if="columns[8].visible" prop="createTime" align="center" width="160" />
-            <el-table-column label="录音类型" v-if="columns[9].visible" prop="callType" align="center"
-                :formatter="row => callTypeEnum[row.callType]" width="100" />
+            <el-table-column label="录音类型" v-if="columns[9].visible" prop="recordingType" align="center"
+                :formatter="row => callTypeEnum[row.recordingType]" width="100" />
             <el-table-column label="备注" v-if="columns[10].visible" prop="remark" align="center" show-overflow-tooltip
                 min-width="160" />
             <el-table-column width="450" label="操作" fixed="right">
