@@ -29,20 +29,24 @@
                 <div class="text-right mt20">
                     <el-button type="primary" @click="handleRecheck">提交复检</el-button>
                 </div>
-                <div>质检结果：{{ recheckEnum[form.artificialResult] }}</div>
+                <div>
+                    质检结果：{{ recheckEnum[form.artificialResult] }}({{ getRecheckNum(form.agentHit, form.customerHit) }})
+                </div>
                 <div class="remark-list">
                     <div class="remark-item" v-for="(item, index) in form.agentHit" :key="index">
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             坐席：{{ item.modelName }}</span>
-                        <div :class="`tag-sign ${item.modelLabel}`" @click="toContent(item.modelLabel, 'agent-info')"
+                        <div :class="`tag-sign ${item.modelLabel}`"
+                            @click="toContent(item.modelLabel, recheckForm.type == 0 ? 'agent-info' : 'client-info')"
                             v-if="item.modelLabel">{{ item.modelLabel }}</div>
                     </div>
                     <div class="remark-item" v-for="(item, index) in form.customerHit" :key="index">
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             客戶：{{ item.modelName }}</span>
-                        <div :class="`tag-sign ${item.modelLabel}`" @click="toContent(item.modelLabel, 'client-info')"
+                        <div :class="`tag-sign ${item.modelLabel}`"
+                            @click="toContent(item.modelLabel, recheckForm.type == 0 ? 'client-info' : 'agent-info')"
                             v-if="item.modelLabel">
                             {{ item.modelLabel }}
                         </div>
@@ -65,10 +69,9 @@
                 </div>
                 <wavesurfer ref="wavesurferRef" :wavesurfer-options="wavesurferOptions" show-hover
                     v-model:currentAudioTime="currentAudioTime" />
-                <div class="recording-txt mt20">
+                <div class="recording-txt mt20" id="recording-txt-area">
                     <template v-for="(item, index) in textDataList || []" :key="index">
-                        <div
-                            :class="`${item.type == 0 ? 'df' : 'df-ai-fe'} ${recheckForm.type ? 'client-info' : 'agent-info'} mb20`">
+                        <div :class="`${item.type == 0 ? 'df client-info' : 'df-ai-fe agent-info'}  mb20`">
                             <div :class="`head-portrait ${recheckForm.type == 0 ? 'client' : 'seat'}`"
                                 v-if="item.type == 0">{{ recheckForm.type == 0 ? '客' : '坐' }}
                             </div>
@@ -165,7 +168,7 @@ async function getData() {
 }
 
 function toContent(content, className) {
-    const textList = document.querySelector('.recording-txt')
+    const textList = document.querySelector('#recording-txt-area')
     const domList = textList.querySelectorAll(`.${className}`)
     let domInfo = null
     for (let i = 0; i < domList.length; i++) {
@@ -173,7 +176,7 @@ function toContent(content, className) {
             domInfo = domList[i]
         }
     }
-    domInfo && textList.scrollTo({ behavior: 'smooth', top: (domInfo.offsetTop - 120), });
+    domInfo && textList.scrollTo({ behavior: 'smooth', top: (domInfo.offsetTop - 250), });
 }
 
 function toBack() {
@@ -204,6 +207,12 @@ function getCustomerOptionFun() {
         customerOption.value = res.data
     })
 }
+
+function getRecheckNum(arr1, arr2) {
+    const newArr = [...arr1, ...arr2].filter(v => v.modelLabel)
+    return newArr.length
+}
+
 </script>
 
 <style lang="scss" scoped>
