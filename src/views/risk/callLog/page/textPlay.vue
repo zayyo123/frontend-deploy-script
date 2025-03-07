@@ -37,19 +37,23 @@
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             坐席：{{ item.modelName }}</span>
-                        <div :class="`tag-sign ${item.modelLabel}`"
-                            @click="toContent(item.modelLabel, recheckForm.type == 0 ? 'agent-info' : 'client-info')"
-                            v-if="item.modelLabel">{{ item.modelLabel }}</div>
+                        <template v-if="item.modelLabel">
+                            <div class="tag-sign mr10" v-for="v in item.modelLabel.split(',')" :key="v"
+                                @click="toContent(v, recheckForm.type == 0 ? 'agent-info' : 'client-info')">
+                                {{ v }}
+                            </div>
+                        </template>
                     </div>
                     <div class="remark-item" v-for="(item, index) in form.customerHit" :key="index">
                         <span class="remark-item-info">
                             <el-button type="text" plain icon="WarningFilled" style="color:orange" />
                             客戶：{{ item.modelName }}</span>
-                        <div :class="`tag-sign ${item.modelLabel}`"
-                            @click="toContent(item.modelLabel, recheckForm.type == 0 ? 'client-info' : 'agent-info')"
-                            v-if="item.modelLabel">
-                            {{ item.modelLabel }}
-                        </div>
+                        <template v-if="item.modelLabel">
+                            <div class="tag-sign mr10" v-for="v in item.modelLabel.split(',')" :key="v"
+                                @click="toContent(v, recheckForm.type == 0 ? 'client-info' : 'agent-info')">
+                                {{ v }}
+                            </div>
+                        </template>
                     </div>
                 </div>
             </el-col>
