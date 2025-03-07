@@ -67,14 +67,20 @@
                     v-model:currentAudioTime="currentAudioTime" />
                 <div class="recording-txt mt20">
                     <template v-for="(item, index) in textDataList || []" :key="index">
-                        <div :class="`${item.type == 0 ? 'df client-info' : 'df-ai-fe agent-info'} mb20`"
-                            :style="`flex-direction: ${recheckForm.type == 1 && 'row-reverse'};`">
-                            <div class="head-portrait client" v-if="item.type == 0">客</div>
-                            <div class="text-box mt10 ml10">
-                                <div class="time text-right mb5">{{ getChatTime(item.beginTime) }}</div>
-                                <div class="text">{{ item.text }}</div>
+                        <div
+                            :class="`${item.type == 0 ? 'df' : 'df-ai-fe'} ${recheckForm.type ? 'client-info' : 'agent-info'} mb20`">
+                            <div :class="`head-portrait ${recheckForm.type == 0 ? 'client' : 'seat'}`"
+                                v-if="item.type == 0">{{ recheckForm.type == 0 ? '客' : '坐' }}
                             </div>
-                            <div class="head-portrait seat" v-if="item.type == 1">坐</div>
+                            <div :class="`text-box mt10 ml10 `">
+                                <div class="time text-right mb5">{{ getChatTime(item.beginTime) }}</div>
+                                <div :class="`text `">
+                                    {{ item.text }}
+                                </div>
+                            </div>
+                            <div :class="`head-portrait ${recheckForm.type == 0 ? 'seat' : 'client'}`"
+                                v-if="item.type == 1">{{ recheckForm.type == 0 ? '坐' : '客' }}
+                            </div>
                         </div>
                     </template>
                 </div>
@@ -159,15 +165,15 @@ async function getData() {
 }
 
 function toContent(content, className) {
-    const domList = document.querySelectorAll(`.${className}`)
+    const textList = document.querySelector('.recording-txt')
+    const domList = textList.querySelectorAll(`.${className}`)
     let domInfo = null
     for (let i = 0; i < domList.length; i++) {
         if (domList[i].innerText.includes(content)) {
             domInfo = domList[i]
         }
     }
-    const textList = document.querySelector('.recording-txt')
-    domInfo && textList.scrollTo({ behavior: 'smooth', top: domInfo.offsetTop - 120, });
+    domInfo && textList.scrollTo({ behavior: 'smooth', top: (domInfo.offsetTop - 120), });
 }
 
 function toBack() {
