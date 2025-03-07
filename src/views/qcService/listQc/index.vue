@@ -55,10 +55,12 @@
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
         </div>
         <div class="table-box">
-            <el-table :data="dataList" v-loading="loading">
-                <el-table-column label="ID" v-if="columns[0].visible" align="center" prop="id" width="100" />
+            <el-table :data="dataList" v-loading="loading" @sort-change="handleSortChange">
+                <el-table-column label="ID" v-if="columns[0].visible" align="center" sortable="id" prop="id"
+                    width="100" />
                 <el-table-column label="呼叫时间" v-if="columns[1].visible" align="center" prop="callTime" width="160" />
-                <el-table-column label="案件ID" v-if="columns[2].visible" align="center" prop="caseId" width="100" />
+                <el-table-column label="案件ID" v-if="columns[2].visible" align="center" sortable="caseId" prop="caseId"
+                    width="100" />
                 <el-table-column label="主叫号码" v-if="columns[3].visible" align="center" prop="callFrom" width="120" />
                 <el-table-column label="被叫号码" v-if="columns[4].visible" align="center" prop="callTo" width="120" />
                 <el-table-column label="机构名称" show-overflow-tooltip v-if="columns[5].visible" align="center"
@@ -71,7 +73,8 @@
                         <Tooltip :content="row.agentModel" :length="10" />
                     </template>
                 </el-table-column>
-                <el-table-column label="坐席标签" v-if="columns[8].visible" align="center" prop="agentLabel" min-width="180">
+                <el-table-column label="坐席标签" v-if="columns[8].visible" align="center" prop="agentLabel"
+                    min-width="180">
                     <template #default="{ row }">
                         <Tooltip :content="row.agentLabel" :length="10" />
                     </template>
@@ -113,6 +116,7 @@ import { getTeamTree } from "@/api/team/team";
 import { qcListApi } from '@/api/qcService/listQc'
 import { getAgentOptionApi, getCustomerOptionApi } from "@/api/options";
 import { recheckEnum, isNoEnum } from '@/utils/enum';
+const { proxy } = getCurrentInstance()
 
 const route = useRoute()
 const router = useRouter()
@@ -163,6 +167,16 @@ function resetQuery() {
 function handleQuery() {
     queryParams.value.pageNum = 1
     getList()
+}
+function handleSortChange({ prop, order }) {
+    const orderObj = { id: 1, caseId: 2 }
+    delete queryParams.value.orderBy
+    delete queryParams.value.sortOrder
+    if (order) {
+        queryParams.value.orderBy = orderObj[prop]
+        queryParams.value.sortOrder = proxy.orderEnum[order]
+    }
+    handleQuery()
 }
 function handleCheck(row) {
     const query = { callRecordId: row.callRecordId, path: route.path }

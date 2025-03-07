@@ -126,9 +126,11 @@ function handleRecheck() {
     proxy.$modal.confirm(content, title).then(() => {
         const reqForm = {
             type: recheckForm.value.type,
+            callRecordId: route.query.callRecordId,
+            agentText: form.value.agentText,
+            customerText: form.value.customerText,
             agentModel: String(recheckForm.value.agentModel),
             customerModel: String(recheckForm.value.customerModel),
-            callRecordId: route.query.callRecordId
         }
         loading.value = true
         artificialTaskApi(reqForm).then(res => {
