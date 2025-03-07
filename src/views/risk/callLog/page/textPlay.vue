@@ -30,7 +30,8 @@
                     <el-button type="primary" @click="handleRecheck">提交复检</el-button>
                 </div>
                 <div>
-                    质检结果：{{ recheckEnum[form.artificialResult] }}({{ getRecheckNum(form.agentHit, form.customerHit) }})
+                    质检结果：{{ recheckEnum[form.artificialResult] }}
+                    <span v-if="form.artificialResult == 2">({{ getRecheckNum(form.agentHit, form.customerHit) }})</span>
                 </div>
                 <div class="remark-list">
                     <div class="remark-item" v-for="(item, index) in form.agentHit" :key="index">
