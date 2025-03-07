@@ -176,8 +176,6 @@ function toContent(content, className) {
             domInfo = domList[i]
         }
     }
-    console.log(11111, className);
-
     domInfo && textList.scrollTo({ behavior: 'smooth', top: (domInfo.offsetTop - 250), });
 }
 
