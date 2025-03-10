@@ -148,7 +148,8 @@ function handleDownloadRecord() {
 // 导出文本
 function handleDownloadText() {
     const reqForm = { callRecordId: route.query.callRecordId }
-    proxy.downloadforjson('/quality/quality/export', reqForm, `录音文本_${+new Date()}.docx`)
+    const recordName = `${form.value.recordName}.docx`
+    proxy.downloadforjson('/quality/quality/export', reqForm, recordName)
 }
 
 // 获取数据
