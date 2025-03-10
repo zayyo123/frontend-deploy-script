@@ -91,7 +91,7 @@ function openDialog() {
 
 function handleToPage() {
     cancel()
-    const query = { active: '6' }
+    const query = { type: '6' }
     router.push({ path: '/assets/importLog', query })
 }
 function cancel() {
