@@ -1,8 +1,7 @@
 <template>
     <div class="app-container" v-loading="loading">
         <el-row :getter="24">
-            <el-col :span="7" :xs="24"
-                :class="`pr20 ${form.agentHit.length || form.customerHit.length ? 'recheck' : ''}`">
+            <el-col :span="7" :xs="24" :class="`pr20 ${form.qualityStatus == 2 && 'recheck'}`">
                 <el-form label-width="100px" ref="formRef" :model="form">
                     <el-form-item prop="agentModel" label="坐席模型">
                         <el-select v-model="recheckForm.agentModel" style="width:100%;" multiple collapse-tags
@@ -31,7 +30,8 @@
                 </div>
                 <div>
                     质检结果：{{ recheckEnum[form.artificialResult] }}
-                    <span v-if="form.artificialResult == 2">({{ getRecheckNum(form.agentHit, form.customerHit) }})</span>
+                    <span v-if="form.artificialResult == 2">({{ getRecheckNum(form.agentHit, form.customerHit)
+                    }})</span>
                 </div>
                 <div class="remark-list">
                     <div class="remark-item" v-for="(item, index) in form.agentHit" :key="index">
