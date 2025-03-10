@@ -102,9 +102,10 @@
             <el-tab-pane v-for="item in answerOptions" :key="item.code" :label="item.info" :name="item.code" />
         </el-tabs>
 
-        <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" :selectable="checkSelectable" align="right" width="30px" />
-            <el-table-column label="案件ID" v-if="columns[0].visible" key="id" prop="id" align="center" :width="120">
+        <el-table v-loading="loading" max-height="55vh" ref="multipleTableRef" :data="dataList"
+            @selection-change="handleSelectionChange">
+            <el-table-column type="selection" fixed="left" :selectable="checkSelectable" align="right" width="30px" />
+            <el-table-column label="案件ID" fixed="left" v-if="columns[0].visible" align="center" :width="120">
                 <template #default="{ row }">
                     <router-link v-if="row.caseId" class="text-primary"
                         :to="`/risk/calllog-details/caseDetails/${row.caseId}`">
