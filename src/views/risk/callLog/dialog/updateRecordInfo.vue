@@ -4,8 +4,8 @@
             <el-form-item label="录音名称" prop="recordingName">
                 <el-input v-model="form.recordingName" style="width: 95%;" placeholder="请输入录音名称" />
                 <div class="tip-msg">
-                    注意：<span>1.录音名称请以 外显号码_被叫号码_录音时间
-                        命名；以下划线隔开。<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.文件名不能包含下列任何字符
+                    注意：<span>1.录音名称请以 外显号码_被叫号码_录音时间.MP3 命名；以下划线隔开。
+                        <br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2.文件名不能包含下列任何字符
                         ：\ / : * ＜ ＞ | 。</span>
                 </div>
             </el-form-item>
