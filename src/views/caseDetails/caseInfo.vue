@@ -154,7 +154,7 @@ const infoLoanList = ref([
   { code: "amountFinalDate", info: "末次还款日期", },
   { code: "ycOverdueDays", info: "实际逾期天数", },
   { code: "loanMoney", info: "贷款金额", isNum: true, },
-  { code: "ycDisbursement", info: "垫付费用：", },
+  { code: "ycDisbursement", info: "垫付费用", },
   { code: "contractNo", info: "借据号", },
   { code: "bankName", info: "开户行", isVal: true },
   { code: "ycCurrencies", info: "币种：", },
