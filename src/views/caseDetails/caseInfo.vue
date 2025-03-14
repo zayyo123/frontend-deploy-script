@@ -136,6 +136,7 @@ const infoLoanList = ref([
   { code: "interestFeesTotal", info: "息费合计", isNum: true, },
   { code: "serviceFee", info: "债权费用", isNum: true, },
   { code: "bankCardNumber", info: "银行卡号", isVal: true },
+  { code: "yhDebtAmount", info: "委托金额", isNum: true, class: 'text-red',tipMsg:'债转后应还的所有金额' },
   { code: "amountFinalRepayment", info: "最后还款金额", isNum: true, class: 'text-red' },
   { code: "amountAfterDeduction", info: "减免后应还金额", isNum: true, class: 'text-red' },
   { code: "syYhPrincipal", info: "剩余应还本金", isNum: true, class: 'text-red' },
