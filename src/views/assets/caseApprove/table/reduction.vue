@@ -78,13 +78,17 @@
 
     <div class="handle-div mt20 mb8">
       <div class="left" v-if="activeTab == 2">
-        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
-          :disabled="single || single" @click="handle(1)">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain :disabled="single"
+          @click="handle(1)">
           通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
-          :disabled="single || single" @click="handle(0)">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain :disabled="single"
+          @click="handle(0)">
           不通过
+        </el-button>
+        <el-button v-if="checkPermi(['assets:caseApprove:cancellation'])" type="primary" plain :disabled="single"
+          @click="handleCancellation()">
+          作废
         </el-button>
       </div>
       <div class="right">
@@ -108,11 +112,12 @@
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane v-for="v in tabList " :key="v" :label="v.label" :name="v.value" />
+      <el-tab-pane v-for="v in tabList" :key="v" :label="v.label" :name="v.value" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+
       <el-table-column label="案件ID" align="left" key="id" prop="id" v-if="columns[0].visible">
         <template #default="{ row }">
           <el-button type="text" v-if="row.button == 0" @click="toDetails(row)">{{ row.caseId }}</el-button>
@@ -137,49 +142,36 @@
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
         prop="entrustingCaseBatchNum" v-if="columns[5].visible" />
       <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[6].visible" />
-      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="180"
+      <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[7].visible" />
-      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" width="180" prop="entrustingCaseDate"
+      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" width="160" prop="entrustingCaseDate"
         v-if="columns[8].visible" />
-      <el-table-column label="退案日期" align="center" key="returnCaseDate" width="100" prop="returnCaseDate"
+      <el-table-column label="退案日期" align="center" key="returnCaseDate" width="160" prop="returnCaseDate"
         v-if="columns[9].visible" />
-      <el-table-column label="申请原因" align="center" key="resaon" prop="resaon" show-overflow-tooltip :width="140"
-        v-if="columns[10].visible" />
-      <el-table-column label="剩余应还债权金额" align="center" key="remainingDue" prop="remainingDue" width="130px"
-        v-if="columns[11].visible">
-        <template #default="{ row }">
-          {{ numFilter(row.remainingDue || 0) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="减免后应还金额" align="center" key="amountAfterDeduction" prop="amountAfterDeduction"
-        width="120px" v-if="columns[12].visible">
-        <template #default="{ row }">
-          {{ numFilter(row.amountAfterDeduction || 0) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="减免后还款日" align="center" key="afterReductionDate" prop="afterReductionDate" width="120px"
-        v-if="columns[13].visible" />
-      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
-        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[14].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-        v-if="columns[15].visible" />
-      <el-table-column label="审核状态" align="center" width="120px" key="state" prop="state" v-if="columns[16].visible">
+      <el-table-column label="债权总金额" prop="" v-if="columns[9].visible" min-width="120" align="center" />
+      <el-table-column label="债权本金" prop="remainingDue" v-if="columns[9].visible" min-width="120" align="center" />
+      <el-table-column label="减免金额" prop="" v-if="columns[9].visible" min-width="120" align="center" />
+      <el-table-column label="减免后应还金额" prop="amountAfterDeduction" v-if="columns[10].visible" min-width="120"
+        align="center" />
+      <el-table-column label="减免方案" prop="" v-if="columns[11].visible" min-width="120" align="center"
+        show-overflow-tooltip />
+      <el-table-column label="分期期数" prop="" v-if="columns[12].visible" width="120" align="center" />
+      <el-table-column label="减免后还款日" prop="afterReductionDate" v-if="columns[14].visible" width="120" align="center" />
+      <el-table-column label="减免时效" prop="" v-if="columns[15].visible" width="120" align="center" />
+      <el-table-column label="减免申请原因" prop="resaon" v-if="columns[16].visible" min-width="140" align="center"
+        show-overflow-tooltip />
+      <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible"
+        width="120" align="center" />
+      <el-table-column label="处理时间" prop="approveTime" v-if="columns[18].visible" width="160" align="center" />
+      <el-table-column label="审核状态" v-if="columns[19].visible" width="120" align="center">
         <template #default="{ row, $index }">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
-            <template #reference>
-              <el-button @click="showPopover(row)" type="text">
+          <ApprovalProgress :gridData="gridData" :key="$index" :isShowReason="['未通过', '已退案关闭'].includes(row.state)">
+            <template #default>
+              <el-button type="text" @click="showPopover(row)">
                 {{ row.state }}
               </el-button>
             </template>
-            <el-table :data="gridData">
-              <el-table-column align="center" width="160" property="approveTime" label="处理时间" />
-              <el-table-column align="center" width="120" property="userName" label="处理人" show-overflow-tooltip />
-              <el-table-column align="center" width="120" property="approveStart" label="处理状态"
-                :formatter="row => approveStateEnum[row.approveStart] || '--'" />
-              <el-table-column align="center" min-width="150" property="refuseReason" label="原因"
-                v-if="['未通过', '已退案关闭'].includes(row.state)" />
-            </el-table>
-          </el-popover>
+          </ApprovalProgress>
         </template>
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="220px">
@@ -194,11 +186,11 @@
               @click="handle(1, row)">
               通过
             </el-button>
-            <!-- <el-button type="primary" :disabled="loading || row.authority == 0"
+            <el-button type="primary" :disabled="loading || row.authority == 0"
               v-if="[0].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductPass'])" link
               @click="handleCancellation(row)">
               作废
-            </el-button> -->
+            </el-button>
             <el-button type="primary" :disabled="loading || row.authority == 0" v-if="
               [null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:reductNotpass'])" link
               @click="handle(0, row)">
@@ -315,19 +307,16 @@ const iframeSrc = ref(undefined);
 const srcUrl = ref([]);
 const iframeIndex = ref(0);
 const queryForm = ref({})
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    approveTime: [],
-    createTime: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
+  approveTime: [],
+  createTime: [],
+  entrustingCaseDate: [],
+  returnCaseDate: [],
 });
 const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 const total = ref(0)
-const { queryParams } = toRefs(data);
 //列显示/隐藏
 const columns = ref([
   { "key": 0, "label": "案件ID", "visible": true },
@@ -340,13 +329,18 @@ const columns = ref([
   { "key": 7, "label": "申请时间", "visible": true },
   { "key": 8, "label": "委案日期", "visible": true },
   { "key": 9, "label": "退案日期", "visible": true },
-  { "key": 10, "label": "申请原因", "visible": true },
-  { "key": 11, "label": "剩余应还债权金额", "visible": true },
-  { "key": 12, "label": "减免后应还金额", "visible": true },
-  { "key": 13, "label": "减免后还款日", "visible": true },
-  { "key": 14, "label": "处理状态", "visible": true },
-  { "key": 15, "label": "处理时间", "visible": true },
-  { "key": 16, "label": "审核状态", "visible": true }
+  { "key": 9, "label": "债权总金额", "visible": true },
+  { "key": 9, "label": "债权本金", "visible": true },
+  { "key": 9, "label": "减免金额", "visible": true },
+  { "key": 10, "label": "减免后应还金额", "visible": true },
+  { "key": 11, "label": "减免方案", "visible": true },
+  { "key": 12, "label": "分期期数", "visible": true },
+  { "key": 14, "label": "减免后还款日", "visible": true },
+  { "key": 15, "label": "减免时效", "visible": true },
+  { "key": 16, "label": "减免申请原因", "visible": true },
+  { "key": 17, "label": "处理状态", "visible": true },
+  { "key": 18, "label": "处理时间", "visible": true },
+  { "key": 19, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表

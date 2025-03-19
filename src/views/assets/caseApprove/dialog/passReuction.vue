@@ -1,12 +1,12 @@
 <template>
     <el-dialog title="通过" append-to-body width="500px" v-model="open" :before-close="cancel">
-        <!-- <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
+        <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
+            <div class="tip-msg">该操作将通过选中的申请，是否继续？</div>
             <el-form-item label="减免时效" prop="reliefValidity">
                 <el-date-picker v-model="queryParams.reliefValidity" style="width: 240px" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
-        </el-form> -->
-        <div class="tip-msg">该操作将通过选中的申请，是否继续？</div>
+        </el-form>
         <template #footer>
             <div class="text-right">
                 <el-button :loading="loading" @click="cancel">取消</el-button>
@@ -32,14 +32,14 @@ const data = reactive({
 const { form, rules } = toRefs(data)
 function submit() {
     // proxy.$refs['formRef'].validate((valid) => {
-        // if (valid) {
-            loading.value = true
-            reductionPass(form.value).then((res) => {
-                cancel()
-                props.getList && props.getList()
-                proxy.$modal.msgSuccess('操作成功！')
-            }).finally(() => loading.value = false);
-        // }
+    // if (valid) {
+    loading.value = true
+    reductionPass(form.value).then((res) => {
+        cancel()
+        props.getList && props.getList()
+        proxy.$modal.msgSuccess('操作成功！')
+    }).finally(() => loading.value = false);
+    // }
     // })
 }
 

@@ -5,7 +5,7 @@
         <el-radio-button label="案件详情"></el-radio-button>
         <el-radio-button label="债权信息"></el-radio-button>
         <el-radio-button label="共债信息">共债信息({{ count }})</el-radio-button>
-        <el-radio-button label="还款计划"></el-radio-button>
+        <!-- <el-radio-button label="还款计划"></el-radio-button> -->
         <el-radio-button label="附加信息"></el-radio-button>
         <el-radio-button label="档案资料"></el-radio-button>
         <el-radio-button label="账户信息"></el-radio-button>
