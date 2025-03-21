@@ -7,304 +7,150 @@
         <el-step title="完成"></el-step>
       </el-steps>
     </div>
-
-    <div v-show="stepActive === 0" class="step-item pt20">
-      <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
-        <table class="my-table">
-          <thead>
-            <tr>
-              <td colspan="5">分案规则</td>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="5">
-                <p>默认规则：</p>
-                <p>
-                  1、只分配资产未分配的委托案件池的案件，其中留案通过的案件、留案待资产管理端审核的案件不分配；
-                </p>
-                <p>
-                  2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；
-                </p>
-                <p>3、状态为停催的案件不分配；</p>
-              </td>
-            </tr>
-          </tbody>
-
-          <thead>
-            <tr>
-              <td colspan="5">搜索结果</td>
-            </tr>
-          </thead>
-          <tbody class="text-center">
-            <tr>
-              <td>案件量</td>
-              <td>总金额</td>
-              <td>不可分配案件量</td>
-              <td>可分配案件量</td>
-              <td>可分配案件总金额</td>
-            </tr>
-            <tr>
-              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
-              <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
-              <td>
-                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
-              </td>
-              <td>
-                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
-              </td>
-              <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
-            </tr>
-          </tbody>
-          <thead>
-            <tr>
-              <td colspan="5">分案模式</td>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="5">
-                <el-form-item label="分案模式">
-                  <el-checkbox v-model="form.jointDebt" :label="true">
-                    共债分案
-                  </el-checkbox>
-                  <el-checkbox v-model="form.intervalMonth" :label="true">
-                    隔月分案
-                  </el-checkbox>
-                </el-form-item>
-                <div class="description">
-                  <div>
-                    共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
-                  </div>
-                  <div>
-                    隔月分案：上个月至今分过的案件，本月不重复分给同一团队，且本月分过案件不可再分;
-                  </div>
-                  <div>
-                    同时勾选：共债优先，为共债的案件系统会优先分配给同一催员，仅支持所选择的案件里的所有共债进行分配；隔月分案不重复分配至同一催员;
-                  </div>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-
-          <thead>
-            <tr>
-              <td colspan="5">分配模式</td>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td colspan="5">
-                <el-form-item label="分配模式" prop="allocationMode">
-                  <el-radio-group v-model="form.allocationMode" size="default">
-                    <el-radio
-                      v-for="item in modeList"
-                      :key="item.value"
-                      :label="item.value"
-                      >{{ item.label }}</el-radio
-                    >
-                  </el-radio-group>
-                </el-form-item>
-                <el-form-item label="是否携带记录" prop="bringDiary">
-                  <el-radio-group
-                    v-model="form.bringDiary"
-                    size="default"
-                    @change="bringDiaryChange"
-                  >
-                    <el-radio :label="true">携带</el-radio>
-                    <el-radio :label="false">不携带</el-radio>
-                  </el-radio-group>
-                </el-form-item>
-                <el-form-item
-                  v-if="form.bringDiary"
-                  label="携带范围"
-                  prop="aiDringDiary"
-                >
-                  <el-radio-group v-model="form.aiDringDiary" size="default">
-                    <el-radio label="A">是，仅携带本机构历史记录</el-radio>
-                    <el-radio label="B"
-                      >否，携带历史所有机构的历史记录</el-radio
-                    >
-                  </el-radio-group>
-                </el-form-item>
-                <el-form-item
-                  v-if="form.bringDiary"
-                  label="历史记录类别"
-                  prop="historicalCate"
-                >
-                  <el-checkbox-group v-model="form.historicalCate">
-                    <el-checkbox :label="1">催收记录</el-checkbox>
-                    <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
-                    <el-checkbox :label="3">调诉执记录</el-checkbox>
-                  </el-checkbox-group>
-                </el-form-item>
-              </td>
-            </tr>
-          </tbody>
-
-          <thead>
-            <tr>
-              <td colspan="5">选择机构</td>
-            </tr>
-          </thead>
-          <tbody class="text-center">
-            <tr>
-              <td colspan="5">
-                <optTeam
-                  ref="optteamRef"
-                  :type="form.allocationMode"
-                  :queryRes="queryRes"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </el-form>
-
+    <div v-show="stepActive === 0">
+      <div class="table-container">
+        <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
+          <div class="table-title">分案规则</div>
+          <div class="table-content">
+            默认规则：<br />
+            1、只分配资产未分配的委托案件池的案件，其中留案通过的案件、留案待资产管理端审核的案件不分配；<br />
+            2、案件状态为结清还款的案件不分配，部分还款的案件优先分配；<br />
+            3、状态为停催的案件不分配；
+          </div>
+          <div class="table-title">搜索结果</div>
+          <div class="table-content result-list">
+            <div class="result-item" v-for="v in resultList" :key="v">
+              <div class="result-item-label">{{ v.label }}</div>
+              <div class="result-item-value">
+                {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
+              </div>
+            </div>
+          </div>
+          <div class="table-title">分案模式</div>
+          <div class="table-content">
+            <el-form-item label="分案模式">
+              <el-checkbox v-model="form.jointDebt" :label="true">
+                共债分案
+              </el-checkbox>
+              <el-checkbox v-model="form.intervalMonth" :label="true">
+                隔月分案
+              </el-checkbox>
+              <div style="width: 240px" v-if="form.intervalMonth" class="ml20">
+                <el-date-picker v-model="form.returnCaseDate" value-format="YYYY-MM-DD" type="daterange"
+                  start-placeholder="开始时间" end-placeholder="结束时间" />
+              </div>
+            </el-form-item>
+            <div class="description">
+              共债分案：将所有共债案件单独列出来，统一进行分配；同一批次的共债案件需全部在本次分配范围内才支持进行分配;<br />
+              隔月分案：所选时间段分过的案件，本月不重复分给同一机构;<br />
+              同时勾选：共债优先，为共债的案件系统会优先分配给同一催员，仅支持所选择的案件里的所有共债进行分配；隔月分案不重复分配至同一催员;
+            </div>
+          </div>
+          <div class="table-content result-list jointDebtList">
+            <div class="result-item" v-for="v in jointDebtList" :key="v">
+              <div class="result-item-label">{{ v.label }}</div>
+              <div class="result-item-value">
+                {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
+              </div>
+            </div>
+          </div>
+          <div class="table-title">分配模式</div>
+          <div class="table-content">
+            <el-form-item label="分配模式" prop="allocationMode">
+              <el-radio-group v-model="form.allocationMode" size="default">
+                <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item label="是否携带记录" prop="bringDiary">
+              <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+                <el-radio :label="true">携带</el-radio>
+                <el-radio :label="false">不携带</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-if="form.bringDiary" label="携带范围" prop="aiDringDiary">
+              <el-radio-group v-model="form.aiDringDiary" size="default">
+                <el-radio label="A">是，仅携带本机构历史记录</el-radio>
+                <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
+              </el-radio-group>
+            </el-form-item>
+            <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
+              <el-checkbox-group v-model="form.historicalCate">
+                <el-checkbox :label="1">催收记录</el-checkbox>
+                <el-checkbox :label="3">调诉执记录</el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+          </div>
+          <div class="table-title">选择机构</div>
+          <optTeam ref="optteamRef" class="table-content" :type="form.allocationMode" :queryRes="queryRes" />
+        </el-form>
+      </div>
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button
-          :loading="loading"
-          v-show="stepActive === 0"
-          type="primary"
-          plain
-          @click="nextstep"
-          >下一步</el-button
-        >
+        <el-button :loading="loading" v-show="stepActive === 0" type="primary" plain @click="nextstep">下一步</el-button>
       </div>
     </div>
     <Fragment v-show="stepActive === 1">
-      <div class="step-item pt20" v-if="schedule == 100">
-        <table class="my-table">
-          <thead>
-            <tr>
-              <td :colspan="form.jointDebt ? 7 : 6">分案目标（搜索结果）</td>
-            </tr>
-          </thead>
-          <tbody class="text-center">
-            <tr>
-              <td colspan="3">可分配案件数量</td>
-              <td :colspan="form.jointDebt ? 4 : 3">总金额</td>
-            </tr>
-            <tr>
-              <td colspan="3">
-                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
-              </td>
-              <td :colspan="form.jointDebt ? 4 : 3">
-                {{ proxy.numFilter(previewData.caseMoney || 0) }}
-              </td>
-            </tr>
-          </tbody>
-          <thead>
-            <tr>
-              <td :colspan="form.jointDebt ? 7 : 6">分案模式</td>
-            </tr>
-          </thead>
-          <tbody class="text-center">
-            <tr>
-              <td colspan="3">
-                分案模式： <span v-if="form.jointDebt">共债分案</span>
-                <span v-if="form.jointDebt && form.intervalMonth">、</span>
-                <span v-if="form.intervalMonth">隔月分案</span>
-              </td>
-            </tr>
-          </tbody>
+      <div v-if="schedule == 100">
+        <div class="table-container step-two">
+          <div class="table-title">分案目标（搜索结果）</div>
+          <div class="result-list">
+            <div class="result-item">
+              <div class="result-item-label">可分配案件数量</div>
+              <div class="result-item-value">{{ (previewData.caseNum || 0) }}</div>
+            </div>
+            <div class="result-item">
+              <div class="result-item-label">总金额</div>
+              <div class="result-item-value"> {{ proxy.formatAmountWithComma(previewData.caseMoney || 0) }}</div>
+            </div>
+          </div>
+          <div class="table-title">分案模式</div>
+          <div class="table-content">
+            分案模式： <span v-if="form.jointDebt">共债分案</span>
+            <span v-if="form.jointDebt && form.intervalMonth">、</span>
+            <span v-if="form.intervalMonth">隔月分案</span>
+          </div>
+          <div class="table-title">分案规则设置</div>
+          <div class="rules-list">
+            <div class="rules-item">分案方式：快速分案</div>
+            <div class="rules-item">
+              分配模式：{{ modeList[form.allocationMode - 1].label }}
+            </div>
+            <div class="rules-item">
+              是否携带记录：{{ form.bringDiary ? "是" : "否" }}
+            </div>
+            <div class="rules-item" v-if="form.bringDiary">
+              是否携带历史记录：{{ bringDiaryInfo[form.aiDringDiary] || "--" }}
+            </div>
+            <div class="rules-item" v-if="form.historicalCate && form.historicalCate.length > 0">
+              历史记录类别： {{ getHistoryRecord() }}
+            </div>
+          </div>
+          <div class="table-title">预览分配结果</div>
+          <el-table :data="previewData.teams">
+            <el-table-column label="机构名称" prop="teamName" align="center" />
+            <el-table-column label="案件总量" prop="totalCaseNum" align="center" />
+            <el-table-column label="共债案件户数" prop="totalJointDebNum" align="center" v-if="form.jointDebt" />
+            <el-table-column label="案件总金额" prop="totalCaseMoney"
+              :formatter="row => formatAmountWithComma(row.totalCaseMoney)" align="center" />
+            <el-table-column label="剩余本金" prop="totalCaseMoney"
+              :formatter="row => formatAmountWithComma(row.totalCaseMoney)" align="center" />
+            <el-table-column label="委案批次号" prop="entrustingCaseBatchNum" align="center" />
+            <el-table-column label="委案时间" prop="entrustingCaseDate" align="center" />
+            <el-table-column label="退案时间" prop="returnCaseDate" align="center" />
+            <el-table-column label="回款目标" prop="targetBackMoney" :formatter="row => `${row.targetBackMoney}%`"
+              align="center" />
+          </el-table>
+        </div>
 
-          <thead>
-            <tr>
-              <td :colspan="form.jointDebt ? 7 : 6">分案规则设置</td>
-            </tr>
-          </thead>
-          <tbody class="text-left">
-            <tr>
-              <td colspan="3">分案方式：快速分案</td>
-              <td :colspan="form.jointDebt ? 4 : 3">
-                分配模式：{{ modeList[form.allocationMode - 1].label }}
-              </td>
-            </tr>
-            <tr>
-              <td colspan="3">
-                是否携带记录：{{ form.bringDiary ? "是" : "否" }}
-              </td>
-              <td colspan="3" v-if="form.bringDiary">
-                是否携带历史记录：{{
-                  {
-                    A: "是，仅携带本机构历史记录",
-                    B: "否，携带历史所有机构的历史记录",
-                  }[form.aiDringDiary] || "--"
-                }}
-              </td>
-            </tr>
-            <tr>
-              <td
-                colspan="3"
-                v-if="form.historicalCate && form.historicalCate.length > 0"
-              >
-                历史记录类别：
-                {{
-                  form.historicalCate &&
-                  form.historicalCate
-                    .map(
-                      (item) =>
-                        ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
-                          item
-                        ] || "")
-                    )
-                    .join("、")
-                }}
-              </td>
-            </tr>
-          </tbody>
-
-          <thead>
-            <tr>
-              <td :colspan="form.jointDebt ? 7 : 6">预览分配结果</td>
-            </tr>
-          </thead>
-
-          <tbody class="text-center">
-            <tr>
-              <td>机构名称</td>
-              <td>案件总量</td>
-              <td v-if="form.jointDebt">共债案件户数</td>
-              <td>案件总金额</td>
-              <td>委案批次号</td>
-              <td>退案时间</td>
-              <td>回款目标</td>
-            </tr>
-            <tr v-if="previewData.teams.length === 0">
-              <td colspan="6">暂无可分配数据</td>
-            </tr>
-            <tr v-else v-for="item in previewData.teams" :key="item.teamId">
-              <td>{{ item.teamName }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
-              <td v-if="form.jointDebt">
-                {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
-              </td>
-              <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
-              <td>{{ item.entrustingCaseBatchNum }}</td>
-              <td>{{ item.returnCaseDate }}</td>
-              <td>{{ item.targetBackMoney }}%</td>
-            </tr>
-          </tbody>
-        </table>
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
-          <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button :loading="loading" type="primary" plain @click="submit"
-            >提交分案</el-button
-          >
+          <el-button :loading="loading" type="primary" plain @click="submit">提交分案</el-button>
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad
-          ref="divisionalLoadRef"
-          :scheduleName="scheduleName"
-          :getData="getDivisionalLoadData"
-        />
+        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
       </div>
     </Fragment>
-
     <div v-show="stepActive === 2" class="step-item pt20">
       <div class="text-center reset-pwd">
         <div class="step-icon">
@@ -338,7 +184,10 @@ const { proxy } = getCurrentInstance();
 const route = useRoute();
 //进度名称
 const scheduleName = ref(`case-manage-fast-schedule-${route.query.time}`);
-
+const bringDiaryInfo = ref({
+  A: "是，仅携带本机构历史记录",
+  B: "否，携带历史所有机构的历史记录",
+})
 const stepActive = ref(0); //步骤
 const loading = ref(false);
 const queryRes = ref({
@@ -354,7 +203,20 @@ const modeList = [
   { label: "按案件金额分配", value: 3 },
   { label: "按案件金额百分比分配", value: 4 },
 ];
-
+const resultList = ref([
+  { label: '案件量', prop: 'caseNum' },
+  { label: '总金额', prop: 'caseMoney', isMoney: true },
+  { label: '不可分配案件量', prop: 'unAssignedNum' },
+  { label: '可分配案件量', prop: 'assignedNum' },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true },
+])
+const jointDebtList = ref([
+  { label: '案件量', prop: 'caseNum' },
+  { label: '不可分配案件量', prop: 'unAssignedNum' },
+  { label: '可分配案件量', prop: 'assignedNum' },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true },
+  { label: '可分配案件剩余本金', prop: 'assignedMoney', isMoney: true },
+])
 const rangfiles = [
   "clientOverdueStart",
   "entrustingCaseDate",
@@ -566,9 +428,101 @@ const toBack = () => {
   removeLocalData();
   proxy.$tab.closeOpenPage(obj);
 };
-</script>
 
+// 获取历史记录
+function getHistoryRecord() {
+  const categoryInfo = { 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }
+  return form.value.historicalCate.map((item) => (categoryInfo[item] || "")).join("、")
+}
+</script>
+<style lang="scss">
+.step-two .el-table .el-table__header-wrapper th,
+.el-table .el-table__fixed-header-wrapper th {
+  background-color: #fff !important;
+}
+</style>
 <style lang="scss" scoped>
+.table-container {
+  width: 90%;
+  margin: 0 auto;
+  font-size: 14px;
+  border: 1px solid #E8e8e8;
+
+
+
+  .table-title {
+    line-height: 50px;
+    text-align: center;
+    background-color: #eceef4;
+  }
+
+  .table-content {
+    padding: 20px;
+  }
+
+  .jointDebtList .result-item {
+    padding: 0;
+    &>div{
+      padding: 10px;
+    }
+    .result-item-label {
+      background-color: #f5f7fa8a;
+    }
+  }
+
+  .rules-list {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    border-left: 1px solid #E8e8e8;
+    border-right: 1px solid #E8e8e8;
+
+    .rules-item {
+      width: 50%;
+      padding: 10px 20px;
+      border-right: 1px solid #E8e8e8;
+      border-bottom: 1px solid #E8e8e8;
+
+      .result-item-value {
+        padding-top: 10px;
+      }
+
+      &:nth-of-type(2n) {
+        border-right: none;
+      }
+    }
+  }
+
+  .result-list {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    text-align: center;
+    border-top: 1px solid #E8e8e8;
+    border-right: 1px solid #E8e8e8;
+    padding: 0 !important;
+
+    &>div {
+      flex: 1;
+      padding: 10px 0;
+      border-right: 1px solid #E8e8e8;
+
+      .result-item-label {
+        padding-bottom: 10px;
+        border-bottom: 1px solid #E8e8e8;
+      }
+
+      .result-item-value {
+        padding-top: 10px;
+      }
+
+      &:last-of-type {
+        border-right: none;
+      }
+    }
+  }
+}
+
 .step-item {
   width: 90%;
   margin: 0 auto;
