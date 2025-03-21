@@ -46,7 +46,7 @@
               同时勾选：共债优先，为共债的案件系统会优先分配给同一催员，仅支持所选择的案件里的所有共债进行分配；隔月分案不重复分配至同一催员;
             </div>
           </div>
-          <div class="table-content result-list jointDebtList">
+          <div class="table-content result-list jointDebtList" v-if="form.jointDebt">
             <div class="result-item" v-for="v in jointDebtList" :key="v">
               <div class="result-item-label">{{ v.label }}</div>
               <div class="result-item-value">
