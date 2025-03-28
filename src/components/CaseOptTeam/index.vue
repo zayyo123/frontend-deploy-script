@@ -215,26 +215,19 @@ function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
       //选中状态
-      let obj;
-      obj =
-        filterData.value.length == 0
-          ? JSON.parse(JSON.stringify(node))
-          : filterData.value.find((item) => item.id == node.id);
+      const obj = filterData.value.length == 0
+        ? JSON.parse(JSON.stringify(node))
+        : filterData.value.find((item) => item.id == node.id);
       if (!obj) return false;
-      typeFileds.map((item) => {
-        obj[item] = undefined;
-      });
+      typeFileds.map((item) => obj[item] = undefined);
       obj.teamName = node.label;
-      var toDay = new Date();
-      var year = toDay.getFullYear(); //年
-      var month =
-        toDay.getMonth() + 1 < 10 ? "0" + (toDay.getMonth() + 1) : toDay.getMonth() + 1; //月
-      var data = toDay.getDate() < 10 ? "0" + toDay.getDate() : toDay.getDate(); //日
-      var hour = toDay.getHours() < 10 ? "0" + toDay.getHours() : toDay.getHours(); //时
-      var minute =
-        toDay.getMinutes() < 10 ? "0" + toDay.getMinutes() : toDay.getMinutes(); //分
-      var second =
-        toDay.getSeconds() < 10 ? "0" + toDay.getSeconds() : toDay.getSeconds(); //秒
+      const toDay = new Date();
+      const year = toDay.getFullYear(); //年
+      const month = String(toDay.getMonth()).padStart(2, 0); //月
+      const data = String(toDay.getDate()).padStart(2, 0); //日
+      const hour = String(toDay.getHours()).padStart(2, 0); //时
+      const minute = String(toDay.getMinutes()).padStart(2, 0); //分
+      const second = String(toDay.getSeconds()).padStart(2, 0); //秒
       obj.entrustingCaseBatchNum =
         node.id.split(":")[1] + `${year}${month}${data}${hour}${minute}${second}`; //委案批次
       obj.returnCaseDate = undefined; //退案时间
