@@ -30,7 +30,13 @@
           <div class="title">搜索结果</div>
           <div class="content search-result">
             <div class="content-item" v-for="v in resultList" :key="v">
-              <div class="item-title">{{ v.label }}</div>
+              <div class="item-title">{{ v.label }}
+                <el-tooltip effect="dark" v-if="v.desc" :content="v.desc" placement="top">
+                  <el-icon>
+                    <WarningFilled />
+                  </el-icon>
+                </el-tooltip>
+              </div>
               <div class="item-content">
                 {{ v.isMoney ? numFilter(queryRes[v.prop] || 0) : (queryRes[v.prop] || 0) }}
               </div>
@@ -47,6 +53,10 @@
               <el-checkbox v-model="form.intervalMonth" :label="true">
                 隔月分案
               </el-checkbox>
+              <div style="width: 240px" v-if="form.intervalMonth" class="ml20">
+                <el-date-picker v-model="form.intervaDate" value-format="YYYY-MM-DD" type="daterange"
+                  start-placeholder="开始时间" end-placeholder="结束时间" />
+              </div>
             </el-form-item>
             <div class="description">
               共债分案：将所有共债案件单独列出来，统一进行分配；同一批次的共债案件需全部在本次分配范围内才支持进行分配;<br />
@@ -56,7 +66,13 @@
           </div>
           <div class="table-content result-list jointDebtList" v-if="form.jointDebt">
             <div class="result-item" v-for="v in jointDebtList" :key="v">
-              <div class="result-item-label">{{ v.label }}</div>
+              <div class="result-item-label">{{ v.label }}
+                <el-tooltip effect="dark" v-if="v.desc" :content="v.desc" placement="top">
+                  <el-icon>
+                    <WarningFilled />
+                  </el-icon>
+                </el-tooltip>
+              </div>
               <div class="result-item-value">
                 {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
               </div>
@@ -237,7 +253,7 @@ const jointDebtList = ref([
   { label: '案件量', prop: 'caseNum' },
   { label: '不可分配案件量', prop: 'unAssignedNum' },
   { label: '可分配案件量', prop: 'assignedNum' },
-  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '债权总金额' },
   { label: '可分配案件剩余本金', prop: 'assignedMoney', isMoney: true },
 ])
 const reqQuery = ref(undefined);
@@ -253,7 +269,8 @@ const resultList = ref([
   { label: '总金额', prop: 'caseMoney', isMoney: true },
   { label: '不可分配案件量', prop: 'unAssignedNum' },
   { label: '可分配案件量', prop: 'assignedNum' },
-  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '剩余债权总额' },
+  { label: '可分配案件债权总金额', prop: 'clientMoney', isMoney: true, desc: '债权总金额' },
 ])
 const data = reactive({
   form: {
@@ -374,12 +391,15 @@ function nextstep() {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
-      let reqFrom = form.value;
+      let reqForm = form.value;
+      reqForm.intervaStartDate = reqForm.intervaDate[0]
+      reqForm.intervaEndDate = reqForm.intervaDate[1]
+      delete reqForm.intervaDate
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {
         if (res && res.length > 0) {
-          reqFrom.allocationTeamList = res;
-          reqFrom.allocationTeamList.forEach((item, index) => {
+          reqForm.allocationTeamList = res;
+          reqForm.allocationTeamList.forEach((item, index) => {
             item.sort = index + 1;
           });
           isShowDivisionalLoad.value = "block";
@@ -387,17 +407,17 @@ function nextstep() {
             `case-manage-rules-loading-${route.query.time}`,
             "block"
           );
-          if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate
-              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+          if (reqForm.bringDiary) {
+            reqForm.historyPower = reqForm.historicalCate
+              ?.map((i) => `${reqForm.aiDringDiary}${i}`)
               .join("");
           } else {
-            reqFrom.historyPower = reqFrom.aiDringDiary;
+            reqForm.historyPower = reqForm.aiDringDiary;
           }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom));
-          reqFrom.aiDringDiary = true;
-          reqFrom.bringDiary = false;
-          previewAllocationResults(reqFrom)
+          reqForm = JSON.parse(JSON.stringify(reqForm));
+          reqForm.aiDringDiary = true;
+          reqForm.bringDiary = false;
+          previewAllocationResults(reqForm)
             .then((res) => {
               sessionStorage.setItem(
                 `case-manage-rules-no-${route.query.time}`,
@@ -473,22 +493,25 @@ function prevStep() {
 
 //提交分案
 function submit() {
-  let reqFrom = JSON.parse(JSON.stringify(form.value));
-  reqFrom.strategy = {
-    id: reqFrom.strategyId,
+  let reqForm = JSON.parse(JSON.stringify(form.value));
+  reqForm.strategy = {
+    id: reqForm.strategyId,
   };
   loading.value = true;
-  if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate
-      ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+  if (reqForm.bringDiary) {
+    reqForm.historyPower = reqForm.historicalCate
+      ?.map((i) => `${reqForm.aiDringDiary}${i}`)
       .join("");
   } else {
-    reqFrom.historyPower = reqFrom.aiDringDiary;
+    reqForm.historyPower = reqForm.aiDringDiary;
   }
-  reqFrom = JSON.parse(JSON.stringify(reqFrom));
-  reqFrom.aiDringDiary = true;
-  reqFrom.bringDiary = false;
-  strategyAllocation(reqFrom).then((res) => {
+  reqForm = JSON.parse(JSON.stringify(reqForm));
+  reqForm.aiDringDiary = true;
+  reqForm.bringDiary = false;
+  reqForm.intervaStartDate = reqForm.intervaDate[0]
+  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  delete reqForm.intervaDate
+  strategyAllocation(reqForm).then((res) => {
     stepActive.value++;
   }).finally(() => loading.value = false);
 }
@@ -525,13 +548,14 @@ function getClassData() {
 <style lang="scss" scoped>
 .jointDebtList .result-item {
   padding: 0;
+  border-left: 1px solid #E8e8e8;
 
   &>div {
     padding: 10px;
   }
 
   .result-item-label {
-    background-color: #f5f7fa8a;
+    background-color: #f4f4f5;
   }
 }
 
