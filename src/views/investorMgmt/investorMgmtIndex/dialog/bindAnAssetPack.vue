@@ -3,14 +3,37 @@
     <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
       <el-form-item label="已选人员" prop="userId">
         <el-select v-model="form.userId" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-          multiple style="width: 80%">
+          multiple style="width: 90%">
           <el-option v-for="item in personnel" :key="item.userId" :label="`${item.nickName}(${item.employeeId})`"
             :value="item.userId" />
         </el-select>
       </el-form-item>
       <el-form-item label="选择资产包" prop="packageNameList">
         <SelectBox ref="SelectBoxRef" v-model:selectOptions="packageNameOptions"
-          v-model:selectedArr="form.packageNameList" style="width:80%" />
+          v-model:selectedArr="form.packageNameList" style="width:90%" />
+      </el-form-item>
+      <el-form-item label="投资开始日期" v-if="packageListShow.length">
+        <div class="package-list" style="width: 90%">
+          <div class="package-item" v-for="v in packageListShow" :key="v">
+            <Tooltip :content="`${v.packageName}`" :length="20" />
+            <el-date-picker style="width: 100%;" class="ml20" v-model="v.date" placeholder="请选择投资日期"
+              value-format="YYYY-MM-DD" type="date" />
+          </div>
+        </div>
+      </el-form-item>
+      <el-form-item label="报表显示" prop="reportList">
+        <el-row :gutter="24">
+          <el-col v-for="v in reportList" :key="v" :span="8">
+            <el-checkbox-group v-model="form.reportList">
+              <el-checkbox :label="v.label" :value="v.label">{{ v.label }}</el-checkbox>
+            </el-checkbox-group>
+          </el-col>
+        </el-row>
+      </el-form-item>
+      <el-form-item label="授权案件详情" prop="authDetails">
+        <el-radio-group v-model="form.authDetails">
+          <el-radio v-for="(v, i) in isNoEnum" :key="v" :name="i" :label="i">{{ v }}</el-radio>
+        </el-radio-group>
       </el-form-item>
     </el-form>
     <template #footer>
@@ -26,6 +49,7 @@
 import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
 import SelectBox from '../components/selectBox';
 import { getDictRedemptionOrderApi } from "@/api/options";
+import { isNoEnum } from "../../../../utils/enum";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);
@@ -35,16 +59,22 @@ const data = reactive({
     packageNameList: []
   },
   rules: {
-    userId: [
-      { required: true, message: '请选择人员', trigger: 'change' }
-    ],
-    packageNameList: [
-      { required: true, message: '请选择资产包', trigger: 'blur' }
-    ]
+    userId: [{ required: true, message: '请选择人员', trigger: 'change' }],
+    reportList: [{ required: true, message: '请选择报表', trigger: 'blur' }],
+    packageNameList: [{ required: true, message: '请选择资产包', trigger: 'blur' }],
+    authDetails: [{ required: true, message: '请选择授权案件详情', trigger: 'blur' }],
   }
 })
 const { form, rules } = toRefs(data);
-
+const reportList = ref([
+  { label: '批次回收率情况表 ', prop: '' },
+  { label: '处置回款额表 ', prop: '' },
+  { label: '项目经营表 ', prop: '' },
+  { label: '各处置方式回收数据表', prop: '' },
+  { label: '投资人收益表', prop: '' },
+  { label: 'AMC相关费用表', prop: '' },
+  { label: '处置费用表', prop: '' },
+])
 const personnel = ref([])
 const priorityOption = ref([])
 const packageNameOptions = ref([])
@@ -157,10 +187,22 @@ function cancel() {
   reset()
   open.value = false
 }
-
+const packageListShow = computed(() => packageNameOptions.value.filter(v => form.value.packageNameList.includes(v.batchNum)))
 defineExpose({
   opendialog
 })
 </script>
 
-<style scoped></style>
+<style scoped lang="scss">
+.package-list {
+  padding: 0 20px 0 0;
+  max-height: 450px;
+  overflow: auto;
+
+  .package-item {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 3fr 2fr;
+  }
+}
+</style>

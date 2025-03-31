@@ -19,6 +19,7 @@
     <div class="mb20">
       <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
         :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
+      <el-button @click="handleAddStaff()" type="primary" :loading="loading">新增</el-button>
     </div>
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
@@ -42,6 +43,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <bindAnAssetPack ref="bindAnAssetPacRef" @parentgetList="getList" />
+    <UserInfo ref="UserInfoRef" :getList="getList" />
   </div>
 </template>
 
@@ -51,30 +53,20 @@ import { gitInvestorList, gitManageList } from "@/api/investorMgmt/investorMgmtI
 import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'
+import UserInfo from "@/views/system/user/dialog/userInfo.vue";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
 
-// 是否选择有数据
-const single = ref(true);
-
 //查询参数
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    nickName: undefined,
-    assetBatchNames: undefined,
-
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
 });
-const { queryParams } = toRefs(data);
 
 // 选中的数据
 const selectedArr = ref([])
-const allQuery = ref(false); // 是否可以选
-
 
 //资产包
 const classifyList = ref([]);
@@ -88,15 +80,10 @@ const total = ref(0);
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-  gitInvestorList(JSON.parse(JSON.stringify(reqForm)))
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  gitInvestorList(reqForm).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
 getList();
 
@@ -130,12 +117,14 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    templateIds: undefined,
-    createBy: undefined,
-    classifyIds: undefined,
   };
   packageNameList.value = []
   getList();
+}
+// 新增员工
+function handleAddStaff() {
+  const data = { title: '添加用户', roleIds: [9], isInvestor: true }
+  proxy.$refs['UserInfoRef'].openDialog(data)
 }
 
 //停用

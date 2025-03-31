@@ -40,7 +40,8 @@
 
         <el-row :gutter="10" class="mb8">
           <el-col :span="1.5">
-            <el-button type="primary" plain icon="Plus" @click="add" v-hasPermi="['system:user:add']">新增</el-button>
+            <el-button type="primary" plain icon="Plus" @click="handleUpdateInfo()"
+              v-hasPermi="['system:user:add']">新增</el-button>
           </el-col>
           <el-col :span="1.5">
             <el-button type="info" plain icon="Upload" @click="handleImport"
@@ -94,7 +95,7 @@
           <el-table-column label="操作" align="center" width="150" class-name="small-padding fixed-width">
             <template #default="{ row }">
               <el-tooltip content="修改" placement="top">
-                <el-button type="primary" link icon="Edit" @click="handleUpdate(row)"
+                <el-button type="primary" link icon="Edit" @click="handleUpdateInfo(row)"
                   v-hasPermi="['system:user:edit']"></el-button>
               </el-tooltip>
               <el-tooltip content="重置密码" placement="top">
@@ -108,105 +109,6 @@
           v-model:limit="queryParams.pageSize" @pagination="getList" />
       </el-col>
     </el-row>
-
-    <!-- 添加或修改用户配置对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
-      <el-form :model="form" :rules="rules" ref="userRef" label-width="80px">
-        <el-row>
-          <el-col :span="12">
-            <el-form-item label="员工姓名" prop="nickName">
-              <el-input style="width:240px" v-model="form.nickName" placeholder="请输入员工姓名" maxlength="30" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="归属部门" prop="deptId">
-              <tree-select style="width:240px" v-model:value="form.deptId" :options="deptOptions" placeholder="请选择归属部门"
-                :objMap="{ value: 'id', label: 'label', children: 'children' }" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="手机号码" prop="phonenumber">
-              <el-input style="width:240px" v-model="form.phonenumber" placeholder="请输入手机号码" maxlength="11" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="员工工号" prop="employeeId">
-              <el-input style="width:240px" :disabled="form.userId" v-model="form.employeeId" placeholder="请输入员工工号" maxlength="8" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="邮箱" prop="email">
-              <el-input style="width:240px" v-model="form.email" placeholder="请输入邮箱" maxlength="50" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="form.userId == undefined">
-            <el-form-item label="登录账号" prop="userName">
-              <el-input style="width:240px" v-model="form.userName" placeholder="请输入登录账号" maxlength="30" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="form.userId == undefined">
-            <el-form-item label="用户密码" prop="password">
-              <el-input style="width:240px" v-model="form.password" placeholder="请输入密码，长度8-20位，同时包含数字、大小写字母及符号（除空格）"
-                type="password" maxlength="20" show-password oncut="return false" onpaste="return false"
-                oncopy="return false" onkeyup="value=value.replace(/[^\x00-\xff]/g, '')"
-                oninput="value=value.replace(/[^\x00-\xff]/g, '')" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="用户性别">
-              <el-select v-model="form.sex" style="width:240px" placeholder="请选择">
-                <el-option v-for="dict in sys_user_sex" :key="dict.value" :label="dict.label"
-                  :value="dict.value"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="状态">
-              <el-radio-group v-model="form.status">
-                <el-radio v-for="dict in sys_normal_disable" :key="dict.value" :label="dict.value"
-                  :disabled="form?.userId === 1">{{ dict.label }}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="岗位">
-              <el-select v-model="form.postIds" style="width:240px" multiple placeholder="请选择">
-                <el-option v-for="item in postOptions" :key="item.postId" :label="item.postName" :value="item.postId"
-                  :disabled="item.status == 1"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="角色">
-              <el-select style="width:240px" v-model="form.roleIds" :disabled="form?.userId === 1" multiple
-                placeholder="请选择">
-                <el-option v-for="item in roleOptions" :key="item.roleId" :label="item.roleName" :value="item.roleId"
-                  :disabled="item.status == 1"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="工作状态">
-              <el-radio-group v-model="form.workStatus">
-                <el-radio v-for="(v, i) in workStateEnum" :key="i" :label="+i">{{ v }}</el-radio>
-              </el-radio-group>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item label="备注">
-              <el-input v-model="form.remark" type="textarea" show-word-limit maxlength="300"
-                placeholder="请输入内容"></el-input>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
 
     <!-- 用户导入对话框 -->
     <el-dialog :title="upload.title" v-model="upload.open" width="400px" append-to-body>
@@ -259,11 +161,12 @@
       </el-form>
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" :loading="batchloading" @click="batchsubmit">确 定</el-button>
+          <el-button type="primary" :loading="batchloading" @click="resetpassword">确 定</el-button>
           <el-button @click="batchcancel">取 消</el-button>
         </div>
       </template>
     </el-dialog>
+    <UserInfo ref="UserInfoRef" :getList="getList" />
   </div>
 </template>
 
@@ -276,11 +179,10 @@ import {
   listUser,
   resetUserPwd,
   delUser,
-  getUser,
-  updateUser,
-  addUser,
 } from "@/api/system/user";
+
 import { workStateEnum } from "@/utils/enum";
+import UserInfo from "./dialog/userInfo";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -290,20 +192,15 @@ const { sys_normal_disable, sys_user_sex, user_job_status } = proxy.useDict(
   "user_job_status"
 );
 const userList = ref([]);
-const open = ref(false);
 const loading = ref(true);
 const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
-const title = ref("");
 const dateRange = ref([]);
 const deptName = ref("");
-const deptOptions = ref(undefined);
-const initPassword = ref(undefined);
-const postOptions = ref([]);
-const roleOptions = ref([]);
+const deptOptions = ref([]);
 /*** 用户导入参数 */
 const upload = reactive({
   // 是否显示弹出层（用户导入）
@@ -374,66 +271,11 @@ const columns = ref([
   { key: 9, label: `工作状态`, visible: true },
 ]);
 
-const data = reactive({
-  form: {},
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    userName: undefined,
-    phonenumber: undefined,
-    status: undefined,
-    deptId: undefined,
-  },
-  rules: {
-    userName: [
-      { required: true, message: "登录账号不能为空", trigger: "blur" },
-      {
-        min: 2,
-        max: 20,
-        message: "登录账号长度必须介于 2 和 20 之间",
-        trigger: "blur",
-      },
-    ],
-    nickName: [
-      { required: true, message: "员工姓名不能为空", trigger: "blur" },
-    ],
-    password: [
-      {
-        required: true,
-        pattern: /^\S*$/,
-        message: "长度8-20位，同时包含数字、大小写字母及符号（除空格）",
-        trigger: "blur",
-      },
-      {
-        required: true,
-        pattern:
-          /^(?![A-z0-9]+$)(?=.[^%&',;=?$\x22])(?=.*[A-z])(?=.*[0-9]).{8,20}$/,
-        message: "长度8-20位，同时包含数字、大小写字母及符号（除空格）",
-        trigger: "blur",
-      },
-    ],
-    email: [
-      {
-        type: "email",
-        message: "'请输入正确的邮箱地址",
-        trigger: ["blur", "change"],
-      },
-    ],
-    phonenumber: [
-      {
-        pattern: /^1[3|4|5|6|7|8|9][0-9]\d{8}$/,
-        message: "请输入正确的手机号码",
-        trigger: "blur",
-      },
-    ],
-    employeeId: [
-      { required: true, message: '请输入员工工号', trigger: 'blur' },
-      { pattern: /^[0-9A-z]+$/, message: "请输入字母、数字", trigger: "blur", },
-    ]
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
 });
 
-const { queryParams, form, rules } = toRefs(data);
 /** 查询用户列表 */
 function getList() {
   loading.value = true;
@@ -448,17 +290,14 @@ function getList() {
 /** 删除按钮操作 */
 function remove(row) {
   const userIds = row.userId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除用户编号为"' + userIds + '"的数据项？')
-    .then(function () {
-      loading.value = true;
-      return delUser(userIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => { loading.value = false; })
+  const content = `是否确认删除用户编号为${userIds}的数据项？`
+  proxy.$modal.confirm(content).then(() => {
+    loading.value = true;
+    return delUser(userIds);
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("删除成功");
+  }).finally(() => loading.value = false)
 }
 /** 通过条件过滤节点  */
 const filterNode = (value, data) => {
@@ -500,64 +339,23 @@ function handleExport() {
   } else {
     req = { ...queryParams.value };
   }
-  proxy.download(
-    "system/user/export",
-    req,
-    `user_${new Date().getTime()}.xlsx`
-  );
+  const fileName = `user_${new Date().getTime()}.xlsx`
+  proxy.download("system/user/export", req, fileName);
 }
 /** 用户状态修改  */
 function handleStatusChange(row) {
   let text = row.status === "0" ? "启用" : "停用";
-  proxy.$modal
-    .confirm('确认要"' + text + '""' + row.userName + '"用户吗?')
-    .then(function () {
-      loading.value = true;
-      return changeUserStatus(row.userId, row.status);
-    })
-    .then(() => {
-      proxy.$modal.msgSuccess(text + "成功");
-      loading.value = false;
-    })
-    .catch(function () {
-      row.status = row.status === "0" ? "1" : "0";
-      loading.value = false;
-    })
-}
-/** 更多操作 */
-function handleCommand(command, row) {
-  switch (command) {
-    case "handleResetPwd":
-      handleResetPwd(row);
-      break;
-    case "handleAuthRole":
-      handleAuthRole(row);
-      break;
-    default:
-      break;
-  }
-}
-/** 跳转角色分配 */
-function handleAuthRole(row) {
-  const userId = row.userId;
-  router.push("/system/user-auth/role/" + userId);
-}
-/** 重置密码按钮操作 */
-function handleResetPwd(row) {
-  proxy
-    .$prompt('请输入"' + row.userName + '"的新密码', "提示", {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      closeOnClickModal: false,
-      inputPattern: /^.{5,20}$/,
-      inputErrorMessage: "用户密码长度必须介于 5 和 20 之间",
-    })
-    .then(({ value }) => {
-      resetUserPwd({ userId: row.userId, password: value }).then((response) => {
-        proxy.$modal.msgSuccess("修改成功，新密码是：" + value);
-      });
-    })
-    .catch(() => { });
+  const content = `确认要${text}${row.userName}用户吗?`
+  proxy.$modal.confirm(content).then(() => {
+    loading.value = true;
+    return changeUserStatus(row.userId, row.status);
+  }).then(() => {
+    proxy.$modal.msgSuccess(text + "成功");
+    loading.value = false;
+  }).catch(() => {
+    row.status = row.status === "0" ? "1" : "0";
+    loading.value = false;
+  })
 }
 /** 多选框选中数据 */
 function handleSelectionChange(selection) {
@@ -573,11 +371,8 @@ function handleImport() {
 }
 /** 下载模板操作 */
 function importTemplate() {
-  proxy.download(
-    "system/user/importTemplate",
-    {},
-    `user_template_${new Date().getTime()}.xlsx`
-  );
+  const fileName = `user_template_${new Date().getTime()}.xlsx`
+  proxy.download("system/user/importTemplate", {}, fileName);
 }
 /**文件上传中处理 */
 const handleFileUploadProgress = (event, file, fileList) => {
@@ -588,99 +383,20 @@ const handleFileSuccess = (response, file, fileList) => {
   upload.open = false;
   upload.isUploading = false;
   proxy.$refs["uploadRef"].clearFiles();
-  proxy.$alert(
-    "<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>" +
-    response.msg +
-    "</div>",
-    "导入结果",
-    { dangerouslyUseHTMLString: true }
-  );
+  const htmlContent = `<div style='overflow: auto;overflow-x: hidden;max-height: 70vh;padding: 10px 20px 0;'>${response.msg}</div>`
+  proxy.$alert(htmlContent, "导入结果", { dangerouslyUseHTMLString: true });
   getList();
 };
 /** 提交上传文件 */
 function submitFileForm() {
   proxy.$refs["uploadRef"].submit();
 }
-/** 初始化部门数据 */
-function initTreeData() {
-  // 判断部门的数据是否存在，存在不获取，不存在则获取
-  if (deptOptions.value === undefined) {
-    treeselect().then((response) => {
-      deptOptions.value = response.data;
-    });
-  }
-}
-/** 重置操作表单 */
-function reset() {
-  form.value = {
-    userId: undefined,
-    deptId: undefined,
-    userName: undefined,
-    nickName: undefined,
-    password: undefined,
-    phonenumber: undefined,
-    email: undefined,
-    sex: undefined,
-    status: "0",
-    remark: undefined,
-    postIds: [],
-    roleIds: [],
-    workStatus: 0,
-  };
-  proxy.resetForm("userRef");
-}
-/** 取消按钮 */
-function cancel() {
-  open.value = false;
-  reset();
-}
-/** 新增按钮操作 */
-function add() {
-  reset();
-  initTreeData();
-  getUser().then((response) => {
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
-    open.value = true;
-    title.value = "添加用户";
-    form.value.password = initPassword.value;
-  });
-}
+
 /** 修改按钮操作 */
-function handleUpdate(row) {
-  reset();
-  initTreeData();
-  const userId = row.userId || ids.value;
-  getUser(userId).then((response) => {
-    form.value = response.data;
-    postOptions.value = response.posts;
-    roleOptions.value = response.roles;
-    form.value.postIds = response.postIds;
-    form.value.roleIds = response.roleIds;
-    open.value = true;
-    title.value = "修改用户";
-    form.password = "";
-  });
-}
-/** 提交按钮 */
-function submitForm() {
-  proxy.$refs["userRef"].validate((valid) => {
-    if (valid) {
-      if (form.value.userId != undefined) {
-        updateUser(form.value).then((response) => {
-          proxy.$modal.msgSuccess("修改成功");
-          open.value = false;
-          getList();
-        });
-      } else {
-        addUser(form.value).then((response) => {
-          proxy.$modal.msgSuccess("新增成功");
-          open.value = false;
-          getList();
-        });
-      }
-    }
-  });
+function handleUpdateInfo(row) {
+  const userId = row?.userId;
+  const title = row ? '修改用户' : '添加用户';
+  proxy.$refs['UserInfoRef'].openDialog({ userId, title })
 }
 
 //所选员工所属部门及角色
@@ -716,11 +432,6 @@ function userhover(e) {
     x: e.clientX,
     y: e.clientY - 10,
   });
-}
-
-//批量操作提交
-function batchsubmit() {
-  resetpassword();
 }
 
 //重置密码
