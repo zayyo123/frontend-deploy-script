@@ -270,7 +270,7 @@ const resultList = ref([
   { label: '不可分配案件量', prop: 'unAssignedNum' },
   { label: '可分配案件量', prop: 'assignedNum' },
   { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '剩余债权总额' },
-  { label: '可分配案件债权总金额', prop: 'clientMoney', isMoney: true, desc: '债权总金额' },
+  { label: '可分配案件债权总金额', prop: 'entrustMoneyTotal', isMoney: true, desc: '债权总金额' },
 ])
 const data = reactive({
   form: {
