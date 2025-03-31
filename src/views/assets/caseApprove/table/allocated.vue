@@ -44,15 +44,15 @@
             oninput="value=value.replace(/[^\d]/g, '')" clearable />
         </div>
       </el-form-item>
-      <el-form-item label="转让方" prop="entrustingPartyId">
-        <el-select v-model="queryParams.entrustingPartyId" placeholder="请输入或选择转让方" clearable filterable
-          :reserve-keyword="false" @focus="OwnerList" style="width: 240px">
+      <el-form-item label="转让方" prop="entrustingPartyIds">
+        <el-select v-model="queryParams.entrustingPartyIds" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请输入或选择转让方" clearable filterable :reserve-keyword="false" @focus="OwnerList" style="width: 240px">
           <el-option v-for="item in owners" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
-      <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+      <el-form-item label="申请时间" prop="approveTime">
+        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
     </el-form>
     <div class="query-butn text-center">
@@ -101,11 +101,7 @@
         </template>
       </el-table-column>
       <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="130"
-        sortable="caseQuantity" v-if="columns[3].visible">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
-        </template>
-      </el-table-column>
+        sortable="caseQuantity" v-if="columns[3].visible" />
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
         <template #default="{ row }">
@@ -113,33 +109,31 @@
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"
-        sortable="totalAmount" v-if="columns[5].visible">
-        <template #default="{ row }">
-          {{ proxy.numFilter(row.totalAmount || 0) }}
-        </template>
-      </el-table-column>
+        sortable="totalAmount" :formatter="row => numFilter(row.totalAmount || 0)" v-if="columns[5].visible" />
+      <el-table-column label="剩余本金" align="center" key="totalAmount" prop="totalAmount" width="130"
+        sortable="totalAmount" :formatter="row => numFilter(row.totalAmount || 0)" v-if="columns[6].visible" />
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90"
         :formatter="(row) => row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'"
-        v-if="columns[6].visible" />
+        v-if="columns[7].visible" />
       <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110"
         :formatter="(row) => row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'"
-        v-if="columns[7].visible" />
-      <el-table-column label="机构类别" align="center" key="category" prop="category" width="140"
         v-if="columns[8].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="160" v-if="columns[9].visible" />
-      <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
+      <el-table-column label="机构类别" align="center" key="category" prop="category" width="140"
+        v-if="columns[9].visible" />
+      <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="160" v-if="columns[10].visible" />
+      <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[11].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
-        v-if="columns[11].visible" />
-      <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[12].visible" />
-      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
+      <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[13].visible" />
-      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
+      <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[14].visible" />
+      <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
+        v-if="columns[15].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
-        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
+        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[16].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[16].visible">
+        v-if="columns[17].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -157,7 +151,7 @@
         </template>
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
-        v-if="columns[17].visible">
+        v-if="columns[18].visible">
         <template #default="{ row }">
           <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark" content="点击下载失败数据及原因"
             placement="top-start">
@@ -226,7 +220,7 @@ const props = defineProps({
 const router = useRouter();
 const route = useRoute();
 const { proxy } = getCurrentInstance();
-const rangFields = ["entrustingCaseDate", 'createTime']; //范围字段
+const rangFields = ["entrustingCaseDate", 'createTime', 'approveTime']; //范围字段
 
 const showSearch = ref(false);
 const selectLoading = ref(false);
@@ -258,18 +252,19 @@ const columns = ref([
   { "key": 3, "label": "分配案件量", "visible": true },
   { "key": 4, "label": "共债案件户数", "visible": true },
   { "key": 5, "label": "委托总金额", "visible": true },
-  { "key": 6, "label": "回款目标", "visible": true },
-  { "key": 7, "label": "回款目标金额", "visible": true },
-  { "key": 8, "label": "机构类别", "visible": true },
-  { "key": 9, "label": "机构名称", "visible": true },
-  { "key": 10, "label": "操作人", "visible": true },
-  { "key": 11, "label": "申请时间", "visible": true },
-  { "key": 12, "label": "退案时间", "visible": true },
-  { "key": 13, "label": "委案时间", "visible": true },
-  { "key": 14, "label": "处理时间", "visible": true },
-  { "key": 15, "label": "处理状态", "visible": true },
-  { "key": 16, "label": "审核状态", "visible": true },
-  { "key": 17, "label": "分案结果", "visible": true }
+  { "key": 6, "label": "剩余本金", "visible": true },
+  { "key": 7, "label": "回款目标", "visible": true },
+  { "key": 8, "label": "回款目标金额", "visible": true },
+  { "key": 9, "label": "机构类别", "visible": true },
+  { "key": 10, "label": "机构名称", "visible": true },
+  { "key": 11, "label": "操作人", "visible": true },
+  { "key": 12, "label": "申请时间", "visible": true },
+  { "key": 13, "label": "退案时间", "visible": true },
+  { "key": 14, "label": "委案时间", "visible": true },
+  { "key": 15, "label": "处理时间", "visible": true },
+  { "key": 16, "label": "处理状态", "visible": true },
+  { "key": 17, "label": "审核状态", "visible": true },
+  { "key": 18, "label": "分案结果", "visible": true }
 ]);
 
 //获取列表数据
@@ -283,6 +278,9 @@ function getList() {
   }
   if (reqForm.examineState && reqForm.examineState.length > 0) {
     reqForm.examineState = String(reqForm.examineState);
+  }
+  if (reqForm.entrustingPartyIds && reqForm.entrustingPartyIds.length > 0) {
+    reqForm.entrustingPartyIds = String(reqForm.entrustingPartyIds);
   }
   if (reqForm.outsourcingTeamId) {
     reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map((item) => item.split(":")[1]);
