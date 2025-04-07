@@ -35,7 +35,7 @@
           <div class="table-title">分案模式</div>
           <div class="table-content">
             <el-form-item label="分案模式">
-              <el-checkbox v-model="form.jointDebt" :label="true">
+              <el-checkbox v-model="form.jointDebt" @change="handleChangeJoinDebt" :label="true">
                 共债分案
               </el-checkbox>
               <el-checkbox v-model="form.intervalMonth" :label="true">
@@ -62,7 +62,7 @@
                 </el-tooltip>
               </div>
               <div class="result-item-value">
-                {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
+                {{ v.isMoney ? formatAmountWithComma(jointDebtInfo[v.prop]) : jointDebtInfo[v.prop] }}
               </div>
             </div>
           </div>
@@ -187,7 +187,7 @@ import {
   getFastAllocationQuery,
   fastAllocation,
 } from "@/api/assets/casemanage/fast.js";
-import { previewAllocationResults } from "@/api/assets/casemanage.js";
+import { previewAllocationResults, getAllocatJointDebtApi } from "@/api/assets/casemanage.js";
 
 import { numFilter } from "@/utils/common";
 
@@ -226,8 +226,8 @@ const jointDebtList = ref([
   { label: '案件量', prop: 'caseNum' },
   { label: '不可分配案件量', prop: 'unAssignedNum' },
   { label: '可分配案件量', prop: 'assignedNum' },
-  { label: '可分配案件总金额', prop: 'clientMoney', isMoney: true, desc: '债权总金额' },
-  { label: '可分配案件剩余本金', prop: 'assignedMoney', isMoney: true },
+  { label: '可分配案件总金额', prop: 'entrustMoney', isMoney: true, desc: '债权总金额' },
+  { label: '可分配案件剩余本金', prop: 'syYhPrincipal', isMoney: true },
 ])
 const rangfiles = [
   "clientOverdueStart",
@@ -250,7 +250,7 @@ const data = reactive({
     allocationMode: [{ required: true, message: "请选择", trigger: "change" }],
   },
 });
-
+const jointDebtInfo = ref({})
 const isShowDivisionalLoad = ref("none");
 const schedule = ref(0); // 进度值
 const previewData = ref({
@@ -293,6 +293,28 @@ onActivated(() => {
 //是否携带催记选择
 function bringDiaryChange(val) {
   !val && (form.value.aiDringDiary = "A");
+}
+
+function handleChangeJoinDebt(val) {
+  if (!val) {
+    return false
+  }
+  const { checkedType, query } = JSON.parse(localStorage.getItem(`${route.query.time}`));
+
+  let obj = { allQuery: false, };
+  if (checkedType == "本页选中" || checkedType === undefined) {
+    let arr = query;
+    form.value.caseIds = arr;
+    obj.caseIdArrStr = String(arr);
+  } else {
+    query.pageSize = undefined;
+    query.pageNum = undefined;
+    obj = JSON.parse(JSON.stringify(query));
+    form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
+  }
+  getAllocatJointDebtApi(obj).then((res) => {
+    jointDebtInfo.value = res.data
+  });
 }
 
 //下一步
@@ -529,6 +551,8 @@ function getHistoryRecord() {
 
       .result-item-value {
         padding-top: 10px;
+        margin-top: 10px;
+        border-top: 1px solid #E8e8e8;
       }
 
       &:last-of-type {

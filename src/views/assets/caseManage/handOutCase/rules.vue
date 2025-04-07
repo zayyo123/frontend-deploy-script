@@ -74,7 +74,7 @@
                 </el-tooltip>
               </div>
               <div class="result-item-value">
-                {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
+                {{ v.isMoney ? formatAmountWithComma(jointDebtInfo[v.prop]) : jointDebtInfo[v.prop] }}
               </div>
             </div>
           </div>
@@ -219,7 +219,7 @@
 
 <script setup name="Rules">
 import optTeam from "@/components/CaseOptTeam";
-import { previewAllocationResults } from "@/api/assets/casemanage.js";
+import { previewAllocationResults, getAllocatJointDebtApi } from "@/api/assets/casemanage.js";
 import {
   getStrategyOption,
   getStrategyRulesChinese,
@@ -228,7 +228,6 @@ import {
 } from "@/api/assets/casemanage/rules.js";
 
 import { numFilter } from "@/utils/common";
-import { onActivated, onMounted } from "vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -239,6 +238,7 @@ const loading = ref(false);
 const isShowDivisionalLoad = ref("none");
 const strategyOption = ref([]);
 const ruleChinese = ref("");
+const jointDebtInfo = ref({})
 const modeList = [
   { label: "按案件数量分配", value: 1 },
   { label: "按案件数量百分比分配", value: 2 },
@@ -347,6 +347,27 @@ function goToRules() {
   }
 }
 
+function handleChangeJoinDebt(val) {
+  if (!val) {
+    return false
+  }
+  const { checkedType, query } = JSON.parse(localStorage.getItem(`${route.query.time}`));
+
+  let obj = { allQuery: false, };
+  if (checkedType == "本页选中" || checkedType === undefined) {
+    let arr = query;
+    form.value.caseIds = arr;
+    obj.caseIdArrStr = String(arr);
+  } else {
+    query.pageSize = undefined;
+    query.pageNum = undefined;
+    obj = JSON.parse(JSON.stringify(query));
+    form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
+  }
+  getAllocatJointDebtApi(obj).then((res) => {
+    jointDebtInfo.value = res.data
+  });
+}
 //获取规则下拉
 getStrategyOption().then((res) => {
   strategyOption.value = res.data;
