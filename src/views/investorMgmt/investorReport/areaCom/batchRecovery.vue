@@ -7,7 +7,7 @@
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
-                    type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item label="投资人" prop="investorIds">
                 <el-select v-model="queryParams.investorIds" v-loading="selectLoading" @change="handleChangeInvestor"

@@ -6,7 +6,7 @@
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
                 <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
-                    type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item label="批次号" prop="batchNums">
                 <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
