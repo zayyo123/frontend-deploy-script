@@ -27,7 +27,7 @@
                   </el-icon>
                 </el-tooltip>
               </div>
-              <div class="result-item-value">
+              <div class="result-item-value result-list-value">
                 {{ v.isMoney ? formatAmountWithComma(queryRes[v.prop]) : queryRes[v.prop] }}
               </div>
             </div>
@@ -321,8 +321,10 @@ function handleChangeJoinDebt(val) {
 function nextstep() {
   let reqForm = JSON.parse(JSON.stringify(form.value));
   loading.value = true;
-  reqForm.intervaStartDate = reqForm.intervaDate[0]
-  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  if (reqForm.intervaDate) {
+    reqForm.intervaStartDate = reqForm.intervaDate[0]
+    reqForm.intervaEndDate = reqForm.intervaDate[1]
+  }
   delete reqForm.intervaDate
   proxy.$refs["optteamRef"].exposeData().then((res) => {
     if (res && res.length > 0) {
@@ -551,8 +553,6 @@ function getHistoryRecord() {
 
       .result-item-value {
         padding-top: 10px;
-        margin-top: 10px;
-        border-top: 1px solid #E8e8e8;
       }
 
       &:last-of-type {
@@ -560,6 +560,11 @@ function getHistoryRecord() {
       }
     }
   }
+}
+
+.result-list-value {
+  margin-top: 10px;
+  border-top: 1px solid #E8e8e8;
 }
 
 .step-item {
