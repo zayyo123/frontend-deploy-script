@@ -29,34 +29,16 @@
         <div class="item">
           <div class="title">搜索结果</div>
           <div class="content search-result">
-            <div class="content-item">
-              <div class="item-title">案件量</div>
-              <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}
+            <div class="content-item" v-for="v in resultList" :key="v">
+              <div class="item-title">{{ v.label }}
+                <el-tooltip effect="dark" v-if="v.desc" :content="v.desc" placement="top">
+                  <el-icon>
+                    <WarningFilled />
+                  </el-icon>
+                </el-tooltip>
               </div>
-            </div>
-            <div class="content-item">
-              <div class="item-title">总金额</div>
               <div class="item-content">
-                {{ numFilter(queryRes.caseMoney || 0) }}
-              </div>
-            </div>
-            <div class="content-item">
-              <div class="item-title">不可分配案件量</div>
-              <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
-              </div>
-            </div>
-            <div class="content-item">
-              <div class="item-title">可分配案件量</div>
-              <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
-              </div>
-            </div>
-            <div class="content-item">
-              <div class="item-title">可分配案件总金额</div>
-              <div class="item-content">
-                {{ numFilter(queryRes.assignedMoney || 0) }}
+                {{ v.isMoney ? numFilter(queryRes[v.prop] || 0) : (queryRes[v.prop] || 0) }}
               </div>
             </div>
           </div>
@@ -71,16 +53,28 @@
               <el-checkbox v-model="form.intervalMonth" :label="true">
                 隔月分案
               </el-checkbox>
+              <div style="width: 240px" v-if="form.intervalMonth" class="ml20">
+                <el-date-picker v-model="form.intervaDate" value-format="YYYY-MM-DD" type="daterange"
+                  start-placeholder="开始时间" end-placeholder="结束时间" />
+              </div>
             </el-form-item>
             <div class="description">
-              <div>
-                共债分案：将所有未分配的共债案件单独列出来，统一进行分配;
+              共债分案：将所有共债案件单独列出来，统一进行分配；同一批次的共债案件需全部在本次分配范围内才支持进行分配;<br />
+              隔月分案：案件状态为结清还款的案件不分配，部分还款的案件优先分配；<br />
+              同时勾选：共债优先，为共债的案件系统会优先分配给同一机构，仅支持所选择的案件里的所有共债进行分配；隔月分案不重复分配至同一机构;
+            </div>
+          </div>
+          <div class="table-content result-list jointDebtList" v-if="form.jointDebt">
+            <div class="result-item" v-for="v in jointDebtList" :key="v">
+              <div class="result-item-label">{{ v.label }}
+                <el-tooltip effect="dark" v-if="v.desc" :content="v.desc" placement="top">
+                  <el-icon>
+                    <WarningFilled />
+                  </el-icon>
+                </el-tooltip>
               </div>
-              <div>
-                隔月分案：上个月至今分过的案件，本月不重复分给同一机构，且本月分过案件不可再分;
-              </div>
-              <div>
-                同时勾选：共债优先，为共债的案件系统会优先分配给同一机构，仅支持所选择的案件里的所有共债进行分配；隔月分案不重复分配至同一机构;
+              <div class="result-item-value">
+                {{ v.isMoney ? formatAmountWithComma(jointDebtInfo[v.prop]) : jointDebtInfo[v.prop] }}
               </div>
             </div>
           </div>
@@ -108,7 +102,6 @@
             <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
               <el-checkbox-group v-model="form.historicalCate">
                 <el-checkbox :label="1">催收记录</el-checkbox>
-                <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
                 <el-checkbox :label="3">调诉执记录</el-checkbox>
               </el-checkbox-group>
             </el-form-item>
@@ -172,66 +165,31 @@
             <div>是否携带记录：{{ form.bringDiary ? "是" : "否" }}</div>
             <div>
               <span v-if="form.bringDiary">
-                是否携带智能催记：{{
-                  {
-                    A: "是，仅携带本机构历史催记",
-                    B: "否，携带历史所有机构的历史催记",
-                  }[form.aiDringDiary] || "--"
-                }}
+                是否携带智能催记：{{ bringDiaryInfo[form.aiDringDiary] || "--" }}
               </span>
             </div>
             <div v-if="form.historicalCate">
-              历史记录类别：
-              {{
-                form.historicalCate &&
-                form.historicalCate
-                  ?.map(
-                    (item) =>
-                    ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
-                      item
-                    ] || "")
-                  )
-                  .join("、")
-              }}
+              历史记录类别：{{ getClassData() }}
             </div>
           </div>
         </div>
         <div class="item preview-results">
           <div class="title">预览分配结果</div>
           <div class="content">
-            <div class="content-title">
-              <div class="content-title-item">机构名称</div>
-              <div class="content-title-item">案件总量</div>
-              <div class="content-title-item" v-if="form.jointDebt">
-                共债案件户数
-              </div>
-              <div class="content-title-item">案件总金额</div>
-              <div class="content-title-item">委案批次号</div>
-              <div class="content-title-item">退案时间</div>
-              <div class="content-title-item">回款目标</div>
-            </div>
-            <div class="content-value">
-              <div class="content-value-item" v-for="item in previewData.teams" :key="item.teamId">
-                <div class="value">{{ item.teamName }}</div>
-                <div class="value">
-                  {{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}
-                </div>
-                <div class="value" v-if="form.jointDebt">
-                  {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
-                </div>
-                <div class="value">
-                  {{ numFilter(item.totalCaseMoney || 0) }}
-                </div>
-                <div class="value">{{ item.entrustingCaseBatchNum }}</div>
-                <div class="value">{{ item.returnCaseDate }}</div>
-                <div class="value">{{ item.targetBackMoney }}%</div>
-              </div>
-            </div>
+            <el-table :data="previewData.teams">
+              <el-table-column label="机构名称" prop="teamName" align="center" />
+              <el-table-column label="案件总量" prop="totalCaseNum" align="center" />
+              <el-table-column label="共债案件户数" v-if="form.jointDebt" prop="totalJointDebNum" align="center" />
+              <el-table-column label="案件总金额" :formatter="row => numFilter(row.totalCaseMoney || 0)"
+                prop="totalCaseMoney" align="center" />
+              <el-table-column label="委案批次号" prop="entrustingCaseBatchNum" align="center" />
+              <el-table-column label="退案时间" prop="returnCaseDate" align="center" />
+              <el-table-column label="回款目标" prop="targetBackMoney" align="center" />
+            </el-table>
           </div>
         </div>
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
-          <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
           <el-button type="primary" :loading="loading" plain @click="submit">提交分案</el-button>
         </div>
       </div>
@@ -261,7 +219,7 @@
 
 <script setup name="Rules">
 import optTeam from "@/components/CaseOptTeam";
-import { previewAllocationResults } from "@/api/assets/casemanage.js";
+import { previewAllocationResults, getAllocatJointDebtApi } from "@/api/assets/casemanage.js";
 import {
   getStrategyOption,
   getStrategyRulesChinese,
@@ -270,7 +228,6 @@ import {
 } from "@/api/assets/casemanage/rules.js";
 
 import { numFilter } from "@/utils/common";
-import { onActivated, onMounted } from "vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -281,12 +238,24 @@ const loading = ref(false);
 const isShowDivisionalLoad = ref("none");
 const strategyOption = ref([]);
 const ruleChinese = ref("");
+const jointDebtInfo = ref({})
 const modeList = [
   { label: "按案件数量分配", value: 1 },
   { label: "按案件数量百分比分配", value: 2 },
   { label: "按案件金额分配", value: 3 },
   { label: "按案件金额百分比分配", value: 4 },
 ];
+const bringDiaryInfo = ref({
+  A: "是，仅携带本机构历史催记",
+  B: "否，携带历史所有机构的历史催记"
+})
+const jointDebtList = ref([
+  { label: '案件量', prop: 'caseNum' },
+  { label: '不可分配案件量', prop: 'unAssignedNum' },
+  { label: '可分配案件量', prop: 'assignedNum' },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '债权总金额' },
+  { label: '可分配案件剩余本金', prop: 'assignedMoney', isMoney: true },
+])
 const reqQuery = ref(undefined);
 const queryRes = ref({
   caseIds: [],
@@ -295,9 +264,16 @@ const queryRes = ref({
   assignedNum: 0,
   unAssignedNum: 0,
 });
+const resultList = ref([
+  { label: '案件量', prop: 'caseNum' },
+  { label: '总金额', prop: 'caseMoney', isMoney: true },
+  { label: '不可分配案件量', prop: 'unAssignedNum' },
+  { label: '可分配案件量', prop: 'assignedNum' },
+  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '剩余债权总额' },
+  { label: '可分配案件债权总金额', prop: 'entrustMoneyTotal', isMoney: true, desc: '债权总金额' },
+])
 const data = reactive({
   form: {
-    strategyId: undefined,
     allocationMode: 1,
     bringDiary: false,
     aiDringDiary: true,
@@ -371,6 +347,27 @@ function goToRules() {
   }
 }
 
+function handleChangeJoinDebt(val) {
+  if (!val) {
+    return false
+  }
+  const { checkedType, query } = JSON.parse(localStorage.getItem(`${route.query.time}`));
+
+  let obj = { allQuery: false, };
+  if (checkedType == "本页选中" || checkedType === undefined) {
+    let arr = query;
+    form.value.caseIds = arr;
+    obj.caseIdArrStr = String(arr);
+  } else {
+    query.pageSize = undefined;
+    query.pageNum = undefined;
+    obj = JSON.parse(JSON.stringify(query));
+    form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
+  }
+  getAllocatJointDebtApi(obj).then((res) => {
+    jointDebtInfo.value = res.data
+  });
+}
 //获取规则下拉
 getStrategyOption().then((res) => {
   strategyOption.value = res.data;
@@ -415,12 +412,15 @@ function nextstep() {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
-      let reqFrom = form.value;
+      let reqForm = form.value;
+      reqForm.intervaStartDate = reqForm.intervaDate[0]
+      reqForm.intervaEndDate = reqForm.intervaDate[1]
+      delete reqForm.intervaDate
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {
         if (res && res.length > 0) {
-          reqFrom.allocationTeamList = res;
-          reqFrom.allocationTeamList.forEach((item, index) => {
+          reqForm.allocationTeamList = res;
+          reqForm.allocationTeamList.forEach((item, index) => {
             item.sort = index + 1;
           });
           isShowDivisionalLoad.value = "block";
@@ -428,17 +428,17 @@ function nextstep() {
             `case-manage-rules-loading-${route.query.time}`,
             "block"
           );
-          if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate
-              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+          if (reqForm.bringDiary) {
+            reqForm.historyPower = reqForm.historicalCate
+              ?.map((i) => `${reqForm.aiDringDiary}${i}`)
               .join("");
           } else {
-            reqFrom.historyPower = reqFrom.aiDringDiary;
+            reqForm.historyPower = reqForm.aiDringDiary;
           }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom));
-          reqFrom.aiDringDiary = true;
-          reqFrom.bringDiary = false;
-          previewAllocationResults(reqFrom)
+          reqForm = JSON.parse(JSON.stringify(reqForm));
+          reqForm.aiDringDiary = true;
+          reqForm.bringDiary = false;
+          previewAllocationResults(reqForm)
             .then((res) => {
               sessionStorage.setItem(
                 `case-manage-rules-no-${route.query.time}`,
@@ -514,29 +514,27 @@ function prevStep() {
 
 //提交分案
 function submit() {
-  let reqFrom = JSON.parse(JSON.stringify(form.value));
-  reqFrom.strategy = {
-    id: reqFrom.strategyId,
+  let reqForm = JSON.parse(JSON.stringify(form.value));
+  reqForm.strategy = {
+    id: reqForm.strategyId,
   };
   loading.value = true;
-  if (reqFrom.bringDiary) {
-    reqFrom.historyPower = reqFrom.historicalCate
-      ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+  if (reqForm.bringDiary) {
+    reqForm.historyPower = reqForm.historicalCate
+      ?.map((i) => `${reqForm.aiDringDiary}${i}`)
       .join("");
   } else {
-    reqFrom.historyPower = reqFrom.aiDringDiary;
+    reqForm.historyPower = reqForm.aiDringDiary;
   }
-  reqFrom = JSON.parse(JSON.stringify(reqFrom));
-  reqFrom.aiDringDiary = true;
-  reqFrom.bringDiary = false;
-  strategyAllocation(reqFrom)
-    .then((res) => {
-      stepActive.value++;
-      loading.value = false;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  reqForm = JSON.parse(JSON.stringify(reqForm));
+  reqForm.aiDringDiary = true;
+  reqForm.bringDiary = false;
+  reqForm.intervaStartDate = reqForm.intervaDate[0]
+  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  delete reqForm.intervaDate
+  strategyAllocation(reqForm).then((res) => {
+    stepActive.value++;
+  }).finally(() => loading.value = false);
 }
 
 //跳转案件审核
@@ -557,9 +555,60 @@ const toBack = () => {
   removeLocalData();
   proxy.$tab.closeOpenPage(obj);
 };
+function getClassData() {
+  const classInfo = { 1: "催收记录", 3: "调诉执记录" }
+  return form.value.historicalCate?.map((item) => (classInfo[item] || "")).join("、")
+}
 </script>
-
+<style lang="scss">
+.step-item-two .el-table .el-table__header-wrapper th,
+.el-table .el-table__fixed-header-wrapper th {
+  background-color: #fff !important;
+}
+</style>
 <style lang="scss" scoped>
+.jointDebtList .result-item {
+  padding: 0;
+  border-left: 1px solid #E8e8e8;
+
+  &>div {
+    padding: 10px;
+  }
+
+  .result-item-label {
+    background-color: #f4f4f5;
+  }
+}
+
+.result-list {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  text-align: center;
+  border-top: 1px solid #E8e8e8;
+  border-right: 1px solid #E8e8e8;
+  padding: 0 !important;
+
+  &>div {
+    flex: 1;
+    padding: 10px 0;
+    border-right: 1px solid #E8e8e8;
+
+    .result-item-label {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #E8e8e8;
+    }
+
+    .result-item-value {
+      padding-top: 10px;
+    }
+
+    &:last-of-type {
+      border-right: none;
+    }
+  }
+}
+
 .step-item-two {
   .search-result {
 

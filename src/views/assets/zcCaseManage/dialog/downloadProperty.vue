@@ -3,9 +3,9 @@
     <el-form :model="form" :rules="rules" ref="formRef" label-width="90px">
       <el-form-item label="导出字段" prop="headers">
         <el-checkbox v-model="checkAll.isAll" :indeterminate="checkAll.isIndeterminate"
-                     @change="handleCheckAllChange">全选
+          @change="handleCheckAllChange">全选
         </el-checkbox>
-        <br/>
+        <br />
         <el-checkbox-group v-model="form.headers" @change="handleCheckedDerivedFieldChange">
           <el-checkbox v-for="headers in derivedFields" :key="headers" :label="headers">
             {{ headers }}
@@ -22,10 +22,10 @@
   </el-dialog>
 </template>
 <script setup>
-import {getExportHeaders} from "@/api/assets/zccasemanage.js";
-import {blobToOriginalData} from "@/utils/common";
+import { getExportHeaders, exportAssetPortApi } from "@/api/assets/zccasemanage.js";
+import { blobToOriginalData } from "@/utils/common";
 
-const {proxy} = getCurrentInstance()
+const { proxy } = getCurrentInstance()
 const open = ref(false)
 const loading = ref(false)
 const checkAll = ref({
@@ -41,25 +41,22 @@ const data = reactive({
     headers: undefined,
   },
   rules: {
-    headers: [{required: true, message: '请选择导出字段', trigger: 'blur'}]
+    headers: [{ required: true, message: '请选择导出字段', trigger: 'blur' }]
   }
 })
-const {form, rules} = toRefs(data)
+const { form, rules } = toRefs(data)
 
 // 提交
 function sumbit() {
   proxy.$refs['formRef'].validate(async (valid) => {
     if (valid) {
       const reqForm = JSON.parse(JSON.stringify(form.value))
-      const result = await proxy.downloadforjson('/caseManage/case/library/exportAsset', reqForm, `资产台账数据_${+new Date()}.xlsx`)
-      blobToOriginalData(result).then(array => {
+      exportAssetPortApi(reqForm).then(res => {
         proxy.$modal.alertWarning(
-            `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-           任务文件名称：${array.data}`
+          `此导出操作已成功提交，请前往导出日志查看导出结果!\n
+           任务文件名称：${res.data}`
         )
-      }).catch(error => {
-        console.error('转换出错：', error);
-      });
+      })
       cancel()
     }
   })
@@ -108,5 +105,5 @@ function cancel() {
   checkAll.value.isIndeterminate = false
 }
 
-defineExpose({openDialog})
+defineExpose({ openDialog })
 </script>
