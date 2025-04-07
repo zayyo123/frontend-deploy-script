@@ -413,8 +413,10 @@ function nextstep() {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
       let reqForm = form.value;
-      reqForm.intervaStartDate = reqForm.intervaDate[0]
-      reqForm.intervaEndDate = reqForm.intervaDate[1]
+      if (reqForm.intervaDate) {
+        reqForm.intervaStartDate = reqForm.intervaDate[0]
+        reqForm.intervaEndDate = reqForm.intervaDate[1]
+      }
       delete reqForm.intervaDate
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {
