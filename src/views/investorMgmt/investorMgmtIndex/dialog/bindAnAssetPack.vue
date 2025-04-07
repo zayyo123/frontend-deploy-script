@@ -46,10 +46,10 @@
 </template>
 
 <script setup>
-import { gitManageList, editInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
+import { gitManageList, updateInvestorConfig, getAssetBatchNumsByIdApi } from "@/api/investorMgmt/investorMgmtIndex";
 import SelectBox from '../components/selectBox';
 import { getDictRedemptionOrderApi } from "@/api/options";
-import { isNoEnum } from "../../../../utils/enum";
+import { isNoEnum } from "@/utils/enum";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);
@@ -67,13 +67,13 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data);
 const reportList = ref([
-  { label: '批次回收率情况表 ', prop: '' },
-  { label: '处置回款额表 ', prop: '' },
-  { label: '项目经营表 ', prop: '' },
-  { label: '各处置方式回收数据表', prop: '' },
-  { label: '投资人收益表', prop: '' },
-  { label: 'AMC相关费用表', prop: '' },
-  { label: '处置费用表', prop: '' },
+  { label: '批次回收率情况表 ', prop: 'batchRecoveryRateDto' },
+  { label: '处置回款额表 ', prop: 'disposalOfRecoveredFundsDto' },
+  { label: '项目经营表 ', prop: 'projectManagementDto' },
+  { label: '各处置方式回收数据表', prop: 'variousDisposalMethodsDto' },
+  { label: '投资人收益表', prop: 'investorReturnsDto' },
+  { label: 'AMC相关费用表', prop: 'amcRelatedExpensesDto' },
+  { label: '处置费用表', prop: 'disposalCostsDto' },
 ])
 const personnel = ref([])
 const priorityOption = ref([])
@@ -85,6 +85,7 @@ function opendialog(selectList) {
   open.value = true
   personnel.value = selectList
   form.value.userId = selectList.map(item => item.userId);
+  getAssetBatchNumsByIdFun({ userId: form.value.userId[0] })
   proxy.$refs['SelectBoxRef']?.setSelectedList([])
   getInvestorConfigList().then(() => {
     if (selectList.length == 1) {
@@ -119,6 +120,15 @@ function opendialog(selectList) {
     }
   })
 }
+
+// 获取详情
+function getAssetBatchNumsByIdFun(data) {
+  getAssetBatchNumsByIdApi(data).then(res => {
+    console.log(1111111111, res);
+
+  })
+}
+
 // 获取资产包
 function getInvestorConfigList() {
   return new Promise((resolve) => {
@@ -150,18 +160,13 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      editInvestorConfig(req)
-        .then((res) => {
-          emit("parentgetList");
-          cancel();
-          loading.value = false;
-          proxy.$modal.msgSuccess("操作成功");
-        })
-        .catch((err) => {
-          cancel();
-          loading.value = false;
-          proxy.$modal.msgError(err.mssage);
-        });
+      updateInvestorConfig(req).then(() => {
+        emit("parentgetList");
+        proxy.$modal.msgSuccess("操作成功");
+      }).finally((err) => {
+        cancel();
+        loading.value = false;
+      });
     }
   });
 }
