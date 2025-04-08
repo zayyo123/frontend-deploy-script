@@ -108,9 +108,7 @@
           <div class="result-list">
             <div class="result-item">
               <div class="result-item-label">可分配案件数量</div>
-              <div class="result-item-value">
-                {{ formatAmountWithComma((form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum) || 0) }}
-              </div>
+              <div class="result-item-value"> {{ form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum }}</div>
             </div>
             <div class="result-item">
               <div class="result-item-label">总金额</div>
@@ -334,14 +332,14 @@ function nextstep() {
       reqForm.allocationTeamList.forEach((item, index) => {
         item.sort = index + 1;
       });
+      form.value.allocationTeamList = reqForm.allocationTeamList
       if (reqForm.bringDiary) {
         reqForm.historyPower = reqForm.historicalCate
           ?.map((i) => `${reqForm.aiDringDiary}${i}`)
           .join("");
       } else {
         reqForm.historyPower = reqForm.aiDringDiary;
-      }
-      reqForm = JSON.parse(JSON.stringify(reqForm));
+      };
       reqForm.aiDringDiary = true;
       reqForm.bringDiary = false;
       isShowDivisionalLoad.value = "block";
