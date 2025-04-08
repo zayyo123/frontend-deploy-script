@@ -99,7 +99,7 @@
                 <el-form-item :prop="`dataRulesList.${$index}.expectedValue`">
                   <el-input v-if="row.operatorType != 2" v-model="row.expectedValue" placeholder="请输入期望值" />
                   <el-select v-else v-model="row.expectedValue" clearable placeholder="请选择" style="width: 120px">
-                    <el-option v-for="item in provinces" :key="item.proID" :label="item.name" :value="item.name" />
+                    <el-option v-for="item in provinces" :key="item.proID" :label="item.name" :value="item.value" />
                   </el-select>
                 </el-form-item>
               </template>
