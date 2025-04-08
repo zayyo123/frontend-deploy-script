@@ -1,7 +1,7 @@
 <template>
     <div class="mb20">
         <div class="title two-sided-layout">
-            <h3>批次回收率情况 <span>注：数据每日23：00更新，每月底保存一份当月数据</span></h3>
+            <h3>批次回收率情况 <span>注：数据实时更新，每天23:00保存一份当天数据，每月底保存一份当月数据</span></h3>
             <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">

@@ -1,7 +1,7 @@
 <template>
     <div class="mb20">
         <div class="title two-sided-layout">
-            <h3>AMC相关费用 <span>注：数据每日23：00更新，每月底保存一份当月数据</span></h3>
+            <h3>AMC相关费用 <span>注：数据实时更新，每天23:00保存一份当天数据，每月底保存一份当月数据</span></h3>
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
