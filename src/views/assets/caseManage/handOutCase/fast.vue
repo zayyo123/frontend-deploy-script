@@ -108,7 +108,7 @@
           <div class="result-list">
             <div class="result-item">
               <div class="result-item-label">可分配案件数量</div>
-              <div class="result-item-value">{{ (previewData.caseNum || 0) }}</div>
+              <div class="result-item-value"> {{ form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum }}</div>
             </div>
             <div class="result-item">
               <div class="result-item-label">总金额</div>
@@ -332,14 +332,14 @@ function nextstep() {
       reqForm.allocationTeamList.forEach((item, index) => {
         item.sort = index + 1;
       });
+      form.value.allocationTeamList = reqForm.allocationTeamList
       if (reqForm.bringDiary) {
         reqForm.historyPower = reqForm.historicalCate
           ?.map((i) => `${reqForm.aiDringDiary}${i}`)
           .join("");
       } else {
         reqForm.historyPower = reqForm.aiDringDiary;
-      }
-      reqForm = JSON.parse(JSON.stringify(reqForm));
+      };
       reqForm.aiDringDiary = true;
       reqForm.bringDiary = false;
       isShowDivisionalLoad.value = "block";
@@ -381,18 +381,6 @@ watch(
   },
   { deep: true, immediate: true }
 );
-//下载明细
-function downloadDetails() {
-  let req = {
-    key: previewData.value?.detailKey,
-    type: "快速分案",
-  };
-  proxy.downloadforjson(
-    "/caseManage/case/manage/divisionDetails",
-    req,
-    `案件明细.xlsx`
-  );
-}
 
 //上一步
 function prevStep() {
@@ -419,8 +407,10 @@ function submit() {
   reqForm = JSON.parse(JSON.stringify(reqForm));
   reqForm.aiDringDiary = true;
   reqForm.bringDiary = false;
-  reqForm.intervaStartDate = reqForm.intervaDate[0]
-  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  if (reqForm.intervaDate) {
+    reqForm.intervaStartDate = reqForm.intervaDate[0]
+    reqForm.intervaEndDate = reqForm.intervaDate[1]
+  }
   delete reqForm.intervaDate
   fastAllocation(reqForm).then((res) => {
     stepActive.value++;

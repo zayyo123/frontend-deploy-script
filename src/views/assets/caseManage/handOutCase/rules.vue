@@ -47,7 +47,7 @@
           <div class="title">分案模式</div>
           <div class="content">
             <el-form-item label="分案模式">
-              <el-checkbox v-model="form.jointDebt" :label="true">
+              <el-checkbox v-model="form.jointDebt" @change="handleChangeJoinDebt" :label="true">
                 共债分案
               </el-checkbox>
               <el-checkbox v-model="form.intervalMonth" :label="true">
@@ -131,7 +131,7 @@
                 可分配案件数量
               </div>
               <div class="content-left-right-content" style="width: 100%">
-                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
+                {{ form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum }}
               </div>
             </div>
             <div class="content-item">
@@ -290,13 +290,13 @@ const data = reactive({
   },
 });
 const schedule = ref(0); // 进度值
+//预览数据
 const previewData = ref({
-  //预览数据
   caseMoney: 0,
   caseNum: 0,
   teams: [],
 });
-
+const rangFiles = ["clientOverdueStart", "entrustingCaseDate", "returnCaseDate", "allocatedTime",]
 const { form, rules } = toRefs(data);
 
 onMounted(() => {
@@ -334,12 +334,7 @@ function goToRules() {
     } else {
       query.pageSize = undefined;
       query.pageNum = undefined;
-      obj = proxy.addFieldsRange(query, [
-        "clientOverdueStart",
-        "entrustingCaseDate",
-        "returnCaseDate",
-        "allocatedTime",
-      ]);
+      obj = proxy.addFieldsRange(query, rangFiles);
     }
     reqQuery.value = obj;
   } catch (error) {
@@ -362,7 +357,7 @@ function handleChangeJoinDebt(val) {
     query.pageSize = undefined;
     query.pageNum = undefined;
     obj = JSON.parse(JSON.stringify(query));
-    form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
+    form.value.queryParam = proxy.addFieldsRange(obj, rangFiles);
   }
   getAllocatJointDebtApi(obj).then((res) => {
     jointDebtInfo.value = res.data
@@ -393,19 +388,6 @@ function bringDiaryChange(val) {
   !val && (form.value.aiDringDiary = undefined);
 }
 
-//下载明细
-function downloadDetails() {
-  let req = {
-    key: previewData.value?.detailKey,
-    type: "规则分案",
-  };
-  proxy.downloadforjson(
-    "/caseManage/case/manage/divisionDetails",
-    req,
-    `案件明细.xlsx`
-  );
-}
-
 //下一步
 function nextstep() {
   proxy.$refs["formRef"].validate((valid) => {
@@ -418,18 +400,17 @@ function nextstep() {
         reqForm.intervaEndDate = reqForm.intervaDate[1]
       }
       delete reqForm.intervaDate
-      loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {
         if (res && res.length > 0) {
+          loading.value = true;
           reqForm.allocationTeamList = res;
           reqForm.allocationTeamList.forEach((item, index) => {
             item.sort = index + 1;
           });
+          form.value.allocationTeamList = reqForm.allocationTeamList
           isShowDivisionalLoad.value = "block";
-          sessionStorage.setItem(
-            `case-manage-rules-loading-${route.query.time}`,
-            "block"
-          );
+          const setKey = `case-manage-rules-loading-${route.query.time}`
+          sessionStorage.setItem(setKey, "block");
           if (reqForm.bringDiary) {
             reqForm.historyPower = reqForm.historicalCate
               ?.map((i) => `${reqForm.aiDringDiary}${i}`)
@@ -437,27 +418,14 @@ function nextstep() {
           } else {
             reqForm.historyPower = reqForm.aiDringDiary;
           }
-          reqForm = JSON.parse(JSON.stringify(reqForm));
           reqForm.aiDringDiary = true;
           reqForm.bringDiary = false;
-          previewAllocationResults(reqForm)
-            .then((res) => {
-              sessionStorage.setItem(
-                `case-manage-rules-no-${route.query.time}`,
-                res.data.scheduleNo
-              );
-              proxy.$refs["divisionalLoadRef"].pollTime(
-                res.data.scheduleNo,
-                "0"
-              );
-              loading.value = false;
-              stepActive.value++;
-            })
-            .catch(() => {
-              loading.value = false;
-            });
-        } else {
-          loading.value = false;
+          previewAllocationResults(reqForm).then((res) => {
+            const setKey = `case-manage-rules-no-${route.query.time}`
+            sessionStorage.setItem(setKey, res.data.scheduleNo);
+            proxy.$refs["divisionalLoadRef"].pollTime(res.data.scheduleNo, "0");
+            stepActive.value++;
+          }).finally(() => loading.value = false);
         }
       });
     }
@@ -471,29 +439,23 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = "none";
-      sessionStorage.setItem(
-        `case-manage-rules-loading-${route.query.time}`,
-        "none"
-      );
+      const setKey = `case-manage-rules-loading-${route.query.time}`
+      sessionStorage.setItem(setKey, "none");
     }
   } else {
     form.strategyId = undefined;
     proxy.$modal.msgWarning(data.remarks);
     stepActive.value = 0;
-    sessionStorage.setItem(
-      `case-manage-rules-loading-${route.query.time}`,
-      "none"
-    );
+    const setKey = `case-manage-rules-loading-${route.query.time}`
+    sessionStorage.setItem(setKey, "none");
   }
 }
 
 watch(
   isShowDivisionalLoad.value,
   () => {
-    if (
-      sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) ==
-      "block"
-    ) {
+    const setKey = `case-manage-rules-loading-${route.query.time}`
+    if (sessionStorage.getItem(setKey) == "block") {
       stepActive.value = 1;
       proxy.$refs["divisionalLoadRef"]?.pollTime(
         sessionStorage.getItem(`case-manage-rules-no-${route.query.time}`)
@@ -531,19 +493,16 @@ function submit() {
   reqForm = JSON.parse(JSON.stringify(reqForm));
   reqForm.aiDringDiary = true;
   reqForm.bringDiary = false;
-  reqForm.intervaStartDate = reqForm.intervaDate[0]
-  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  if (reqForm.intervaDate) {
+    reqForm.intervaStartDate = reqForm.intervaDate[0]
+    reqForm.intervaEndDate = reqForm.intervaDate[1]
+  }
   delete reqForm.intervaDate
   strategyAllocation(reqForm).then((res) => {
     stepActive.value++;
   }).finally(() => loading.value = false);
 }
 
-//跳转案件审核
-function tocaseApprove() {
-  const obj = { path: "/assets/caseApprove", query: { type: 6 } };
-  proxy.$tab.closeOpenPage(obj);
-}
 // 移除数据
 function removeLocalData() {
   isShowDivisionalLoad.value = "none";
