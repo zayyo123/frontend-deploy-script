@@ -2,6 +2,8 @@
     <div class="app-container">
         <BatchRecovery :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
             :batchNumOption="batchNumOption" />
+        <CommissionStatus :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
+            :batchNumOption="batchNumOption" />
         <ProjectMgmt :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
             :batchNumOption="batchNumOption" />
         <InvestorEarn :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
@@ -26,10 +28,12 @@ import DisposalReturn from './areaCom/disposalReturn';
 import InvestorEarn from './areaCom/investorEarn';
 import ModeRecovery from './areaCom/modeRecovery';
 import ProjectMgmt from './areaCom/projectMgmt';
+import CommissionStatus from './areaCom/commissionStatus';
 import DownloadDialog from './dialog/downloadDialog';
 import { getInvestorConfigApi, getManageAndBatchApi } from '@/api/options';
 import { getPackName } from "@/api/assets/asset/asset";
 import { getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
+
 const { proxy } = getCurrentInstance()
 const backOption = ref([])
 const investorOption = ref([])
