@@ -108,7 +108,9 @@
           <div class="result-list">
             <div class="result-item">
               <div class="result-item-label">可分配案件数量</div>
-              <div class="result-item-value">{{ (previewData.caseNum || 0) }}</div>
+              <div class="result-item-value">
+                {{ formatAmountWithComma((form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum) || 0) }}
+              </div>
             </div>
             <div class="result-item">
               <div class="result-item-label">总金额</div>
@@ -381,19 +383,6 @@ watch(
   },
   { deep: true, immediate: true }
 );
-//下载明细
-function downloadDetails() {
-  let req = {
-    key: previewData.value?.detailKey,
-    type: "快速分案",
-  };
-  proxy.downloadforjson(
-    "/caseManage/case/manage/divisionDetails",
-    req,
-    `案件明细.xlsx`
-  );
-}
-
 //上一步
 function prevStep() {
   stepActive.value--;
@@ -419,8 +408,10 @@ function submit() {
   reqForm = JSON.parse(JSON.stringify(reqForm));
   reqForm.aiDringDiary = true;
   reqForm.bringDiary = false;
-  reqForm.intervaStartDate = reqForm.intervaDate[0]
-  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  if (reqForm.intervaDate) {
+    reqForm.intervaStartDate = reqForm.intervaDate[0]
+    reqForm.intervaEndDate = reqForm.intervaDate[1]
+  }
   delete reqForm.intervaDate
   fastAllocation(reqForm).then((res) => {
     stepActive.value++;

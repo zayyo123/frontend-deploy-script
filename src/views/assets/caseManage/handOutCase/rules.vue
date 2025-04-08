@@ -131,7 +131,7 @@
                 可分配案件数量
               </div>
               <div class="content-left-right-content" style="width: 100%">
-                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
+                {{ (form.jointDebt ? jointDebtInfo.caseNum : previewData.caseNum) || 0 }}
               </div>
             </div>
             <div class="content-item">
@@ -253,8 +253,8 @@ const jointDebtList = ref([
   { label: '案件量', prop: 'caseNum' },
   { label: '不可分配案件量', prop: 'unAssignedNum' },
   { label: '可分配案件量', prop: 'assignedNum' },
-  { label: '可分配案件总金额', prop: 'assignedMoney', isMoney: true, desc: '债权总金额' },
-  { label: '可分配案件剩余本金', prop: 'assignedMoney', isMoney: true },
+  { label: '可分配案件总金额', prop: 'entrustMoney', isMoney: true, desc: '债权总金额' },
+  { label: '可分配案件剩余本金', prop: 'syYhPrincipal', isMoney: true },
 ])
 const reqQuery = ref(undefined);
 const queryRes = ref({
@@ -517,9 +517,7 @@ function prevStep() {
 //提交分案
 function submit() {
   let reqForm = JSON.parse(JSON.stringify(form.value));
-  reqForm.strategy = {
-    id: reqForm.strategyId,
-  };
+  reqForm.strategy = { id: reqForm.strategyId, };
   loading.value = true;
   if (reqForm.bringDiary) {
     reqForm.historyPower = reqForm.historicalCate
@@ -531,8 +529,10 @@ function submit() {
   reqForm = JSON.parse(JSON.stringify(reqForm));
   reqForm.aiDringDiary = true;
   reqForm.bringDiary = false;
-  reqForm.intervaStartDate = reqForm.intervaDate[0]
-  reqForm.intervaEndDate = reqForm.intervaDate[1]
+  if (reqForm.intervaDate) {
+    reqForm.intervaStartDate = reqForm.intervaDate[0]
+    reqForm.intervaEndDate = reqForm.intervaDate[1]
+  }
   delete reqForm.intervaDate
   strategyAllocation(reqForm).then((res) => {
     stepActive.value++;
