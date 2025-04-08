@@ -30,9 +30,9 @@
           </el-col>
         </el-row>
       </el-form-item>
-      <el-form-item label="授权案件详情" prop="authDetails">
-        <el-radio-group v-model="form.authDetails">
-          <el-radio v-for="(v, i) in isNoEnum" :key="v" :name="i" :label="i">{{ v }}</el-radio>
+      <el-form-item label="授权案件详情" prop="authorizationDetails">
+        <el-radio-group v-model="form.authorizationDetails">
+          <el-radio v-for="(v, i) in isNoEnum" :key="i" :name="v" :label="v">{{ v }}</el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
@@ -62,18 +62,46 @@ const data = reactive({
     userId: [{ required: true, message: '请选择人员', trigger: 'change' }],
     reportList: [{ required: true, message: '请选择报表', trigger: 'blur' }],
     packageNameList: [{ required: true, message: '请选择资产包', trigger: 'blur' }],
-    authDetails: [{ required: true, message: '请选择授权案件详情', trigger: 'blur' }],
+    authorizationDetails: [{ required: true, message: '请选择授权案件详情', trigger: 'blur' }],
   }
 })
 const { form, rules } = toRefs(data);
 const reportList = ref([
-  { label: '批次回收率情况表 ', prop: 'batchRecoveryRateDto' },
-  { label: '处置回款额表 ', prop: 'disposalOfRecoveredFundsDto' },
-  { label: '项目经营表 ', prop: 'projectManagementDto' },
-  { label: '各处置方式回收数据表', prop: 'variousDisposalMethodsDto' },
-  { label: '投资人收益表', prop: 'investorReturnsDto' },
-  { label: 'AMC相关费用表', prop: 'amcRelatedExpensesDto' },
-  { label: '处置费用表', prop: 'disposalCostsDto' },
+  {
+    label: '批次回收率情况表 ',
+    prop: 'batchRecoveryRateDto',
+    children: ['本月初委案笔数', '本月初委案户数', '剩余本金（单位：元）', '本月委案笔数', '本月委案户数', '委案本金比例', '本月回款额（单位：元）', '本月委案本金回收率', '本月目标（单位：元）', '本月目标达成率']
+  },
+  {
+    label: '处置回款额表 ',
+    prop: 'disposalOfRecoveredFundsDto',
+    children: ['日期', '当月实际入账金额(单位：元)', '当月实际结算金额(单位：元)', '当月未归属金额(单位：元)', '本金回收率%']
+  },
+  {
+    label: '项目经营表 ',
+    prop: 'projectManagementDto',
+    children: ['日期', '资产包名称', '债权转让时间', '总债权转让户数', '未结清债权转让户数', '总债权转让笔数', '未结清债权转让笔数', '债权转让剩余本金（单位：元）', '债权转让总额（单位：元）']
+  },
+  {
+    label: '各处置方式回收数据表',
+    prop: 'variousDisposalMethodsDto',
+    children: ['日期', '当月实际结算金额(单位：元)', '催收调解回款额(单位：元)', '催收调解回款额占比%', '诉讼回款额(单位：元)', '诉讼回款额占比%', '仲裁回款额(单位：元)', '仲裁回款额占比%']
+  },
+  {
+    label: '投资人收益表',
+    prop: 'investorReturnsDto',
+    children: ['日期', '资产包名称', '兑付顺序', '投资方名称', '投资金额(单位：元)', '已回收金额(单位：元)', '已实现收益(单位：元)', '已收取管理费(单位：元)']
+  },
+  {
+    label: 'AMC相关费用表',
+    prop: 'amcRelatedExpensesDto',
+    children: ['日期', '资产包名称', '当月AMC管理费结算金额(单位：元)', '管理费点值%', '当月AMC资金收益结算金额(单位：元)', '资金收益点值%']
+  },
+  {
+    label: '处置费用表',
+    prop: 'disposalCostsDto',
+    children: ['日期', '资产包名称', '实际结算金额(单位：元)', '处置费用结算金额(单位：元)', '处置费点值%', '官费(单位：元)']
+  },
 ])
 const personnel = ref([])
 const priorityOption = ref([])
