@@ -21,7 +21,7 @@
               {{ row.collectionAndMediation != null ? setNumberToFixed(row.collectionAndMediation || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.collectionAndMediation" clearable
-              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'collectionAndMediation')"
+              placeholder="请输入催收调解回款额(单位：元)" @change="val => handleChangeInput(val, 'collectionAndMediation')"
               style="width:90%;" />
           </div>
         </template>
@@ -35,7 +35,7 @@
               {{ row.lawsuitRecovered != null ? setNumberToFixed(row.lawsuitRecovered || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.lawsuitRecovered" clearable
-              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'lawsuitRecovered')"
+              placeholder="请输入诉讼回款额(单位：元)" @change="val => handleChangeInput(val, 'lawsuitRecovered')"
               style="width:90%;" />
           </div>
         </template>
@@ -49,7 +49,7 @@
               {{ row.arbitrationProceeds != null ? setNumberToFixed(row.arbitrationProceeds || 0) : '' }}
             </span>
             <InputNum v-if="row.isFundsDto && isEdit" v-model="row.arbitrationProceeds" clearable
-              placeholder="请输入当月实际入账金额(单位：元)" @change="val => handleChangeInput(val, 'arbitrationProceeds')"
+              placeholder="请输入仲裁回款额(单位：元)" @change="val => handleChangeInput(val, 'arbitrationProceeds')"
               style="width:90%;" />
           </div>
         </template>

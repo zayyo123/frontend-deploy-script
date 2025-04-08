@@ -19,7 +19,8 @@
     <div class="mb20">
       <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
         :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
-      <el-button @click="handleAddStaff()" type="primary" :loading="loading">新增</el-button>
+      <el-button @click="handleAddStaff()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
+        :loading="loading">新增</el-button>
     </div>
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />

@@ -119,7 +119,7 @@
                                     <div v-if="!v.isFundsDto || !isEdit">
                                         {{ setNumberToFixed(v.remainingPrincipal) }}
                                     </div>
-                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入本月初委案户数" v-else
+                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入剩余本金（单位：元）" v-else
                                         style="width:80%;" />
                                 </div>
                                 <div class="table-td">
