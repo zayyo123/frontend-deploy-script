@@ -121,6 +121,14 @@ export function updateDisposalCostsApi(data) {
         data: data
     })
 }
+//查询委案情况报表
+export function getAssetReportDtoRespApi(data) {
+    return request({
+        url: '/caseManage/investmentReport/selectAssetReportDtoResp',
+        method: 'post',
+        data: data
+    })
+}
 //手动执行定时任务
 export function updateInvestmentReportApi(params) {
     return request({
