@@ -96,6 +96,26 @@ const reportList = ref({
       { label: '本月目标达成率', prop: 'achievementRateOfThisMonthTarget' },
     ]
   },
+  assetReportDto: {
+    label: '委案情况报表 ',
+    prop: 'whetherAssetReportDto',
+    children: [],
+    dataList: [
+      { label: '资产批次号', prop: 'assetBatchNumber' },
+      { label: '资产包名称(单位：元)', prop: 'assetPackageName' },
+      { label: '债权方(单位：元)', prop: 'creditorpropy' },
+      { label: '资产包总债权金额(单位：元)', prop: 'totalAssetPackageClaimsAmount' },
+      { label: '剩余债权金额(单位：元)', prop: 'remainingClaimsAmount' },
+      { label: '总债权本金(单位：元)', prop: 'totalClaimsPrincipal' },
+      { label: '剩余债权本金(单位：元)', prop: 'remainingClaimsPrincipal' },
+      { label: '总笔数', prop: 'totalCount' },
+      { label: '已结清笔数', prop: 'settledCount' },
+      { label: '当月可委案笔数', prop: 'availableCommissionCountThisMonth' },
+      { label: '当月委案比例(当月委案笔数/当月可委案笔数)', prop: 'commissionRatioThisMonth' },
+      { label: '当月已委案笔数', prop: 'commissionedCountThisMonth' },
+      { label: '当月委案本金(债权本金)', prop: 'commissionedPrincipalThisMonth' },
+    ]
+  },
   disposalOfRecoveredFundsDto: {
     label: '处置回款额表 ',
     prop: 'whetherDisposalOfRecoveredFundsDto',
