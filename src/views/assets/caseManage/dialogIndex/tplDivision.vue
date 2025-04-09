@@ -15,7 +15,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="委案时间" prop="entrustingCaseDate">
+          <el-form-item label="委案时间" prop="preEntrustingCaseDate">
             <template #label>
               <el-tooltip effect="dark" content="委案时间即预分案时间，填写后案件会在委案时间进行委案，未填写时案件会在委案审批通过后立即委案。" placement="top">
                 <span>
@@ -25,7 +25,7 @@
                   委案时间</span>
               </el-tooltip>
             </template>
-            <el-date-picker v-model="form.entrustingCaseDate" value-format="YYYY-MM-DD" type="date"
+            <el-date-picker v-model="form.preEntrustingCaseDate" value-format="YYYY-MM-DD" type="date"
               placeholder="请选择委案时间" style="width: 90%" />
           </el-form-item>
         </el-col>
