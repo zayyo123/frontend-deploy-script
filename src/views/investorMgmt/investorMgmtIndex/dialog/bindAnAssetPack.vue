@@ -32,7 +32,7 @@
       </el-form-item>
       <el-form-item label="授权案件详情" prop="authorizationDetails">
         <el-radio-group v-model="form.authorizationDetails">
-          <el-radio v-for="(v, i) in isNoEnum" :key="i" :name="v" :label="v">{{ v }} </el-radio>
+          <el-radio v-for="(v, i) in isNoEnum" :key="i" :name="i" :label="i">{{ v }} </el-radio>
         </el-radio-group>
       </el-form-item>
     </el-form>
