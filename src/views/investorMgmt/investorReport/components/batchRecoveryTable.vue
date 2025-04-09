@@ -1,216 +1,230 @@
 <template>
-    <div>
-        <table v-loading="loading">
-            <tbody>
-                <tr>
-                    <td class="table-title" :colspan="12">资产包收购情况</td>
-                </tr>
-                <tr>
-                    <td :colspan="3">
-                        <span class="label">未偿本金（单位：元）</span>
-                        <span class="value">{{ setNumberToFixed(form?.recoveryData?.outstandingPrincipal || 0) }}</span>
-                    </td>
-                    <td :colspan="3">
-                        <span class="label">债项数量</span>
-                        <span class="value">{{ form?.recoveryData?.numberOfDebts }}</span>
-                    </td>
-                    <td :colspan="3">
-                        <span class="label">借款人户数</span>
-                        <span class="value">{{ form?.recoveryData?.numberOfBorrowers }}</span>
-                    </td>
-                    <td :colspan="3">
-                        <span class="label">户均本金（单位：元）</span>
-                        <span class="value">
-                            {{ setNumberToFixed(form?.recoveryData?.principalPerHousehold || 0) }}</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="table-title" :colspan="12">资产包回收情况统计</td>
-                </tr>
-                <tr>
-                    <td :colspan="4">
-                        <span class="label">投资金额（单位：元）</span>
-                        <span class="value">
-                            <span v-if="!isEdit">
-                                {{ setNumberToFixed(form.recoveryData.theAmountInvested || 0) }}</span>
-                            <InputNum v-else v-model="form.recoveryData.theAmountInvested" clearable
-                                placeholder="请输入投资金额（单位：元）" style="width:120px;" />
-                        </span>
-                    </td>
-                    <td :colspan="4">
-                        <span class="label">累计投资本金回收额（单位：元）</span>
-                        <span class="value">
-                            <span v-if="!isEdit">{{
-                                setNumberToFixed(form.recoveryData.cumulativeReturnOnPrincipalInvested || 0) }}</span>
-                            <InputNum v-else v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested" clearable
-                                placeholder="请输入累计投资本金回收额（单位：元）" style="width:120px;" />
-                        </span>
-                    </td>
-                    <td :colspan="4">
-                        <span class="label">回收率</span>
-                        <span class="value">{{ (form?.recoveryData?.recovery || 0).toFixed(3) }}%</span>
-                    </td>
-                </tr>
-                <tr>
-                    <td :colspan="4">
-                        <span class="label">本年已实现回收金额（单位：元）</span>
-                        <span class="value">
-                            <span>{{ setNumberToFixed(form?.recoveryData?.amountOfRecovery || 0) }}</span>
-                        </span>
-                    </td>
-                    <td :colspan="4">
-                        <span class="label">本年回收目标（单位：元）</span>
-                        <span class="value">
-                            <span v-if="!isEdit">
-                                {{ setNumberToFixed(form.recoveryData?.recyclingTargets || 0) }}</span>
-                            <InputNum v-else v-model="form.recoveryData.recyclingTargets" clearable
-                                placeholder="请输入本年回收目标（单位：元）" style="width:120px;" />
-                        </span>
-                    </td>
-                    <td :colspan="4">
-                        <span class="label">本年回收目标达成率</span>
-                        <span class="value">
-                            {{ (form?.recoveryData?.recyclingTargetsRates || 0).toFixed(3) }}%
-                        </span>
-                    </td>
-                </tr>
-                <tr>
-                    <td :colspan="12" style="padding:0;">
-                        <div class="two-sided-layout">
-                            <div class="left">年月</div>
-                            <div class="right pr5">
-                                <div class="td-top-list">
-                                    <div class="td-top-item" style="width:30%;">本月月初数据</div>
-                                    <div class="td-top-item" style="flex:1;">本月回收情况</div>
-                                    <div class="td-top-item" style="width:20%;">目标达成情况</div>
-                                </div>
-                                <div class="td-bottom-list">
-                                    <div class="td-bottom-item">本月初委案笔数</div>
-                                    <div class="td-bottom-item">本月初委案户数</div>
-                                    <div class="td-bottom-item">剩余本金（单位：元）</div>
-                                    <div class="td-bottom-item">本月委案笔数</div>
-                                    <div class="td-bottom-item">本月委案户数</div>
-                                    <div class="td-bottom-item">委案本金比例</div>
-                                    <div class="td-bottom-item">本月回款额（单位：元）</div>
-                                    <div class="td-bottom-item">本月委案本金回收率</div>
-                                    <div class="td-bottom-item">本月目标（单位：元）</div>
-                                    <div class="td-bottom-item">本月目标达成率</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div :class="`table-tr-list ${isDownload ? '' : 'roll'}`">
-                            <div class="table-tr" v-for="(v, i) in dataList || []" :key="i">
-                                <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ v.commissionedCasesBeginMonth }}
+    <div v-loading="loading">
+        <div class="data-perview-list" :style="`height:${isDownload ? 'auto' : '1200px'}`">
+            <div class="data-perview-item" v-for="(form, index) in tableDataList" :key="form">
+                <table>
+                    <tbody>
+                        <tr>
+                            <td class="table-title" :colspan="12">资产包收购情况（{{ form.recoveryData.packageName }}）</td>
+                        </tr>
+                        <tr>
+                            <td :colspan="3">
+                                <span class="label">未偿本金（单位：元）</span>
+                                <span class="value">{{ setNumberToFixed(form?.recoveryData?.outstandingPrincipal || 0)
+                                    }}</span>
+                            </td>
+                            <td :colspan="3">
+                                <span class="label">债项数量</span>
+                                <span class="value">{{ form?.recoveryData?.numberOfDebts }}</span>
+                            </td>
+                            <td :colspan="3">
+                                <span class="label">借款人户数</span>
+                                <span class="value">{{ form?.recoveryData?.numberOfBorrowers }}</span>
+                            </td>
+                            <td :colspan="3">
+                                <span class="label">户均本金（单位：元）</span>
+                                <span class="value">
+                                    {{ setNumberToFixed(form?.recoveryData?.principalPerHousehold || 0) }}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="table-title" :colspan="12">资产包回收情况统计（{{ form.recoveryData.packageName }}）</td>
+                        </tr>
+                        <tr>
+                            <td :colspan="4">
+                                <span class="label">投资金额（单位：元）</span>
+                                <span class="value">
+                                    <span v-if="!isEdit">
+                                        {{ setNumberToFixed(form.recoveryData.theAmountInvested || 0) }}</span>
+                                    <InputNum v-else v-model="form.recoveryData.theAmountInvested" clearable
+                                        placeholder="请输入投资金额（单位：元）" style="width:120px;" />
+                                </span>
+                            </td>
+                            <td :colspan="4">
+                                <span class="label">累计投资本金回收额（单位：元）</span>
+                                <span class="value">
+                                    <span v-if="!isEdit">{{
+                                        setNumberToFixed(form.recoveryData.cumulativeReturnOnPrincipalInvested || 0)
+                                        }}</span>
+                                    <InputNum v-else v-model="form.recoveryData.cumulativeReturnOnPrincipalInvested"
+                                        clearable placeholder="请输入累计投资本金回收额（单位：元）" style="width:120px;" />
+                                </span>
+                            </td>
+                            <td :colspan="4">
+                                <span class="label">回收率</span>
+                                <span class="value">{{ (form?.recoveryData?.recovery || 0).toFixed(3) }}%</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td :colspan="4">
+                                <span class="label">本年已实现回收金额（单位：元）</span>
+                                <span class="value">
+                                    <span>{{ setNumberToFixed(form?.recoveryData?.amountOfRecovery || 0) }}</span>
+                                </span>
+                            </td>
+                            <td :colspan="4">
+                                <span class="label">本年回收目标（单位：元）</span>
+                                <span class="value">
+                                    <span v-if="!isEdit">
+                                        {{ setNumberToFixed(form.recoveryData?.recyclingTargets || 0) }}</span>
+                                    <InputNum v-else v-model="form.recoveryData.recyclingTargets" clearable
+                                        placeholder="请输入本年回收目标（单位：元）" style="width:120px;" />
+                                </span>
+                            </td>
+                            <td :colspan="4">
+                                <span class="label">本年回收目标达成率</span>
+                                <span class="value">
+                                    {{ (form?.recoveryData?.recyclingTargetsRates || 0).toFixed(3) }}%
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td :colspan="12" style="padding:0;">
+                                <div class="two-sided-layout">
+                                    <div class="left">年月</div>
+                                    <div class="right pr5">
+                                        <div class="td-top-list">
+                                            <div class="td-top-item" style="width:30%;">本月月初数据</div>
+                                            <div class="td-top-item" style="flex:1;">本月回收情况</div>
+                                            <div class="td-top-item" style="width:20%;">目标达成情况</div>
+                                        </div>
+                                        <div class="td-bottom-list">
+                                            <div class="td-bottom-item">本月初委案笔数</div>
+                                            <div class="td-bottom-item">本月初委案户数</div>
+                                            <div class="td-bottom-item">剩余本金（单位：元）</div>
+                                            <div class="td-bottom-item">本月委案笔数</div>
+                                            <div class="td-bottom-item">本月委案户数</div>
+                                            <div class="td-bottom-item">委案本金比例</div>
+                                            <div class="td-bottom-item">本月回款额（单位：元）</div>
+                                            <div class="td-bottom-item">本月委案本金回收率</div>
+                                            <div class="td-bottom-item">本月目标（单位：元）</div>
+                                            <div class="td-bottom-item">本月目标达成率</div>
+                                        </div>
                                     </div>
-                                    <InputNum v-model="v.commissionedCasesBeginMonth" :decimals="0" clearable
-                                        placeholder="请输入本月初委案笔数" v-else style="width:80%;" />
                                 </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ v.commissionedHouseholdsBeginMonth }}
+                                <div :class="`table-tr-list ${isDownload ? '' : 'roll'}`">
+                                    <div class="table-tr" v-for="(v, i) in form.monthlyDataList || []" :key="i">
+                                        <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ v.commissionedCasesBeginMonth }}
+                                            </div>
+                                            <InputNum v-model="v.commissionedCasesBeginMonth" :decimals="0" clearable
+                                                placeholder="请输入本月初委案笔数" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ v.commissionedHouseholdsBeginMonth }}
+                                            </div>
+                                            <InputNum v-model="v.commissionedHouseholdsBeginMonth" :decimals="0"
+                                                clearable placeholder="请输入本月初委案户数" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ setNumberToFixed(v.remainingPrincipal) }}
+                                            </div>
+                                            <InputNum v-model="v.remainingPrincipal" clearable
+                                                placeholder="请输入剩余本金（单位：元）" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ v.commissionedCasesThisMonth }}
+                                            </div>
+                                            <InputNum v-model="v.commissionedCasesThisMonth" :decimals="0" clearable
+                                                placeholder="请输入本月委案笔数" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ v.commissionedHouseholdsThisMonth }}
+                                            </div>
+                                            <InputNum v-model="v.commissionedHouseholdsThisMonth" :decimals="0"
+                                                clearable placeholder="请输入本月委案户数" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ (v.commissionedPrincipalProportion || 0).toFixed(3) }}%
+                                            </div>
+                                            <InputNum v-model="v.commissionedPrincipalProportion" clearable
+                                                placeholder="请输入委案本金比例" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!v.isFundsDto || !isEdit">
+                                                {{ setNumberToFixed(v.repaymentThisMonth) }}
+                                            </div>
+                                            <InputNum v-model="v.repaymentThisMonth" clearable
+                                                placeholder="请输入本月回款额（单位：元）" v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth ||
+                                            0).toFixed(3)
+                                            }}%
+                                        </div>
+                                        <div class="table-td">
+                                            <div v-if="!isEdit">
+                                                {{ v.goalOfTheMonth != null ? setNumberToFixed(v.goalOfTheMonth) : '' }}
+                                            </div>
+                                            <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）"
+                                                v-else style="width:80%;" />
+                                        </div>
+                                        <div class="table-td">{{ (v.achievementRateOfThisMonthTarget || 0).toFixed(3)
+                                            }}%
+                                        </div>
                                     </div>
-                                    <InputNum v-model="v.commissionedHouseholdsBeginMonth" :decimals="0" clearable
-                                        placeholder="请输入本月初委案户数" v-else style="width:80%;" />
                                 </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ setNumberToFixed(v.remainingPrincipal) }}
+                                <div class="table-tr">
+                                    <div class="table-td total-conversion-info" style="width: 100px;">{{
+                                        form.totalConversionInfo.timeForDataStatistics }}
                                     </div>
-                                    <InputNum v-model="v.remainingPrincipal" clearable placeholder="请输入剩余本金（单位：元）" v-else
-                                        style="width:80%;" />
-                                </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ v.commissionedCasesThisMonth }}
+                                    <div class="table-td total-conversion-info">{{
+                                        form.totalConversionInfo.commissionedCasesBeginMonth }}</div>
+                                    <div class="table-td total-conversion-info">{{
+                                        form.totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
+                                    <div class="table-td total-conversion-info">{{
+                                        setNumberToFixed(form.totalConversionInfo.remainingPrincipal) }}
                                     </div>
-                                    <InputNum v-model="v.commissionedCasesThisMonth" :decimals="0" clearable
-                                        placeholder="请输入本月委案笔数" v-else style="width:80%;" />
-                                </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ v.commissionedHouseholdsThisMonth }}
+                                    <div class="table-td total-conversion-info">{{
+                                        form.totalConversionInfo.commissionedCasesThisMonth }}</div>
+                                    <div class="table-td total-conversion-info">{{
+                                        form.totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
+                                    <div class="table-td total-conversion-info">
+                                        {{ (form.totalConversionInfo.commissionedPrincipalProportion || 0).toFixed(3)
+                                        }}%
                                     </div>
-                                    <InputNum v-model="v.commissionedHouseholdsThisMonth" :decimals="0" clearable
-                                        placeholder="请输入本月委案户数" v-else style="width:80%;" />
-                                </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ (v.commissionedPrincipalProportion || 0).toFixed(3) }}%
+                                    <div class="table-td total-conversion-info">{{
+                                        setNumberToFixed(form.totalConversionInfo.repaymentThisMonth) }}
                                     </div>
-                                    <InputNum v-model="v.commissionedPrincipalProportion" clearable
-                                        placeholder="请输入委案本金比例" v-else style="width:80%;" />
-                                </div>
-                                <div class="table-td">
-                                    <div v-if="!v.isFundsDto || !isEdit">
-                                        {{ setNumberToFixed(v.repaymentThisMonth) }}
+                                    <div class="table-td total-conversion-info">{{
+                                        (form.totalConversionInfo.commissionedPrincipalRecoveryThisMonth ||
+                                            0).toFixed(3)
+                                    }}%
                                     </div>
-                                    <InputNum v-model="v.repaymentThisMonth" clearable placeholder="请输入本月回款额（单位：元）"
-                                        v-else style="width:80%;" />
-                                </div>
-                                <div class="table-td">{{ (v.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%
-                                </div>
-                                <div class="table-td">
-                                    <div v-if="!isEdit">
-                                        {{ v.goalOfTheMonth != null ? setNumberToFixed(v.goalOfTheMonth) : '' }}
+                                    <div class="table-td total-conversion-info">{{
+                                        setNumberToFixed(form.totalConversionInfo.goalOfTheMonth) }}
                                     </div>
-                                    <InputNum v-model="v.goalOfTheMonth" clearable placeholder="请输入本月目标（单位：元）" v-else
-                                        style="width:80%;" />
+                                    <div class="table-td total-conversion-info">
+                                        {{ (form.totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3)
+                                        }}%
+                                    </div>
                                 </div>
-                                <div class="table-td">{{ (v.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
-                                </div>
-                            </div>
-                        </div>
-                        <div class="table-tr">
-                            <div class="table-td total-conversion-info" style="width: 100px;">{{
-                                totalConversionInfo.timeForDataStatistics }}
-                            </div>
-                            <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedCasesBeginMonth }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedHouseholdsBeginMonth }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.remainingPrincipal) }}
-                            </div>
-                            <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedCasesThisMonth }}</div>
-                            <div class="table-td total-conversion-info">{{
-                                totalConversionInfo.commissionedHouseholdsThisMonth }}</div>
-                            <div class="table-td total-conversion-info">
-                                {{ (totalConversionInfo.commissionedPrincipalProportion || 0).toFixed(3) }}%
-                            </div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.repaymentThisMonth) }}
-                            </div>
-                            <div class="table-td total-conversion-info">{{
-                                (totalConversionInfo.commissionedPrincipalRecoveryThisMonth || 0).toFixed(3) }}%</div>
-                            <div class="table-td total-conversion-info">{{
-                                setNumberToFixed(totalConversionInfo.goalOfTheMonth) }}
-                            </div>
-                            <div class="table-td total-conversion-info">
-                                {{ (totalConversionInfo.achievementRateOfThisMonthTarget || 0).toFixed(3) }}%
-                            </div>
-                        </div>
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <Line class="mt10" :dataInfo="form.lineData" :id="`batchRecoveryTable-${index}`" yAxisUnit="%" trigger
+                    :key="dataInfo" title="回收率对比" />
+            </div>
+        </div>
         <div class="text-right mt10 mb10" v-if="!isDownload">
             <el-button type="primary" v-if="isEdit" v-loading="loading" @click="submit">确认</el-button>
             <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
-                {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
+                {{ `${isEdit ? '取消' : '修改'}` }}
+            </el-button>
         </div>
-        <Line class="mt10" :dataInfo="dataInfo" id="batchRecoveryTable" yAxisUnit="%" trigger :key="dataInfo"
-            title="回收率对比" />
     </div>
 </template>
 
 <script setup>
 import Line from '../echarts/Line';
 import { selectBatchRecoveryApi } from '@/api/investorMgmt/investorReport';
-import { setNumberToFixedThree } from '@/utils/common';
 import { updateBatchRecoveryRateApi } from '@/api/investorMgmt/investorReport';
 import { setNumberToFixed } from '@/utils/common';
 
@@ -220,17 +234,13 @@ const props = defineProps({
     isDownload: { type: Boolean, default: false }
 })
 const rangFiles = ["date"];
-const form = ref({
-    recoveryData: {}
-})
 const isEdit = ref(false)
-const dataList = ref([])
 const dataInfo = ref([])
 const loading = ref(false)
-const totalConversionInfo = ref({})
+const tableDataList = ref([])
 // 确定修改
 function submit() {
-    const reqForm = { ...JSON.parse(JSON.stringify(form.value.recoveryData)), ...props.queryParams, goalOfTheMonthList: dataList.value }
+    const reqForm = tableDataList.value[0]
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
@@ -255,20 +265,20 @@ function getList() {
     const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
     loading.value = true
     selectBatchRecoveryApi(reqForm).then(res => {
-        form.value = res.data
-        let timeForDataStatistics = '债转合计'
-        let commissionedCasesBeginMonth = 0
-        let commissionedHouseholdsBeginMonth = 0
-        let remainingPrincipal = 0
-        let commissionedCasesThisMonth = 0
-        let commissionedHouseholdsThisMonth = 0
-        let commissionedPrincipalProportion = 0
-        let repaymentThisMonth = 0
-        let commissionedPrincipalRecoveryThisMonth = 0
-        let goalOfTheMonth = 0
-        let achievementRateOfThisMonthTarget = 0
-        let fundsDtoInfo = {}
-        res.data?.monthlyDataList.forEach(v => {
+        tableDataList.value = res.data
+        res.data.forEach(v => {
+            let timeForDataStatistics = '债转合计'
+            let commissionedCasesBeginMonth = 0
+            let commissionedHouseholdsBeginMonth = 0
+            let remainingPrincipal = 0
+            let commissionedCasesThisMonth = 0
+            let commissionedHouseholdsThisMonth = 0
+            let commissionedPrincipalProportion = 0
+            let repaymentThisMonth = 0
+            let commissionedPrincipalRecoveryThisMonth = 0
+            let goalOfTheMonth = 0
+            let achievementRateOfThisMonthTarget = 0
+            let fundsDtoInfo = {}
             if (v.timeForDataStatistics == '过渡期') {
                 fundsDtoInfo = v
                 v.isFundsDto = true
@@ -283,23 +293,22 @@ function getList() {
             commissionedPrincipalRecoveryThisMonth += v.commissionedPrincipalRecoveryThisMonth || 0
             goalOfTheMonth += v.goalOfTheMonth || 0
             achievementRateOfThisMonthTarget += v.achievementRateOfThisMonthTarget || 0
+            v.totalConversionInfo = {
+                timeForDataStatistics,
+                commissionedCasesBeginMonth: fundsDtoInfo.commissionedCasesBeginMonth,
+                commissionedHouseholdsBeginMonth: fundsDtoInfo.commissionedHouseholdsBeginMonth,
+                remainingPrincipal: fundsDtoInfo.remainingPrincipal,
+                commissionedCasesThisMonth,
+                commissionedHouseholdsThisMonth,
+                commissionedPrincipalProportion,
+                repaymentThisMonth,
+                commissionedPrincipalRecoveryThisMonth,
+                goalOfTheMonth,
+                thisMonth: false,
+                achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1) * 100,
+            }
+            v.lineData = getData(v.monthlyDataList)
         })
-        dataList.value = JSON.parse(JSON.stringify(res.data?.monthlyDataList))
-        totalConversionInfo.value = {
-            timeForDataStatistics,
-            commissionedCasesBeginMonth: fundsDtoInfo.commissionedCasesBeginMonth,
-            commissionedHouseholdsBeginMonth: fundsDtoInfo.commissionedHouseholdsBeginMonth,
-            remainingPrincipal: fundsDtoInfo.remainingPrincipal,
-            commissionedCasesThisMonth,
-            commissionedHouseholdsThisMonth,
-            commissionedPrincipalProportion,
-            repaymentThisMonth,
-            commissionedPrincipalRecoveryThisMonth,
-            goalOfTheMonth,
-            thisMonth: false,
-            achievementRateOfThisMonthTarget: repaymentThisMonth / (goalOfTheMonth || 1)*100,
-        }
-        getData(res.data?.monthlyDataList)
     }).finally(() => loading.value = false)
 }
 
@@ -337,7 +346,7 @@ function getData(dataList) {
         }
     }
     maxValue = maxValue.toFixed(2)
-    dataInfo.value = { xAxisData, serieData, legendData, maxValue }
+    return { xAxisData, serieData, legendData, maxValue }
 }
 
 defineExpose({ getList })
@@ -347,6 +356,10 @@ defineExpose({ getList })
 <style lang="scss" scoped>
 .two-sided-layout {
     border-bottom: 1px solid #f3f3f3;
+}
+
+.data-perview-list {
+    overflow: auto;
 }
 
 table {
