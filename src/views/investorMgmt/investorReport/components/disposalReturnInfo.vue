@@ -54,13 +54,19 @@
             <el-button type="primary" v-loading="loading" @click="updateCancel('取消')">
                 {{ `${isEdit ? '取消' : '修改'}` }} </el-button>
         </div>
-        <Bar title="" :dataInfo="barInfo" :key="barInfo" />
+        <div class="two-sided-layout">
+            <Bar title="" style="width: 50%;" :dataInfo="barInfo" :key="barInfo" />
+            <Line title="" style="width: 50%;" id="disposalReturnInfo-line" :boundaryGap="false" :dataInfo="lineInfo"
+                :key="lineInfo" />
+        </div>
     </div>
 </template>
 
 <script setup>
+import * as echarts from 'echarts';
 import { selectDisposalRecoveredApi, updateDisposalRecoveredApi } from '@/api/investorMgmt/investorReport';
 import Bar from '../echarts/Bar';
+import Line from '../echarts/Line';
 import { setNumberToFixed } from '@/utils/common';
 const { proxy } = getCurrentInstance()
 const props = defineProps({
@@ -72,6 +78,7 @@ const dataList = ref([])
 const loading = ref(false)
 const isEdit = ref(false)
 const barInfo = ref({})
+const lineInfo = ref({})
 const fundsDtoInfo = ref({}) // 过渡期数据
 
 // 确定修改
@@ -109,7 +116,6 @@ function getList() {
         let unaccountedAmount = 0
         let principalRecoveryRate = 0
         res.data.fundsDtoList.forEach((v) => {
-
             theAmountRecovered += v.theAmountRecovered || 0
             theAmountCredited += v.theAmountCredited || 0
             unaccountedAmount += v.unaccountedAmount || 0
@@ -122,7 +128,47 @@ function getList() {
         const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate }
         dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
+        getDataLine(res.data.fundsDtoList)
     }).finally(() => loading.value = false)
+}
+
+function getDataLine(dataList) {
+    const investorReturnsDtoList = [
+        { "date": "2025-04-08", "amountOfRefund": 3232 },
+        { "date": "2025-04-09", "amountOfRefund": 5413 },
+        { "date": "2025-04-10", "amountOfRefund": 5526 },
+        { "date": "2025-04-04", "amountOfRefund": 5546 },
+        { "date": "2025-04-02", "amountOfRefund": 5246 },
+        { "date": "2025-04-01", "amountOfRefund": 5146 },
+    ]
+    const serieObj = {
+        type: 'line',
+        smooth: true,
+        label: {
+            show: true,
+            position: 'top'
+        },
+        itemStyle: {
+            color: 'rgb(255, 181, 11)'
+        },
+        areaStyle: {
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgb(254, 183, 21)' },
+                { offset: 1, color: 'rgb(254, 252, 246)' }
+            ])
+        },
+        data: []
+    }
+    const xAxisData = []
+    let maxValue = 0
+    investorReturnsDtoList.forEach(v => {
+        if (maxValue < v.amountOfRefund) {
+            maxValue = v.amountOfRefund
+        }
+        xAxisData.push(v.date)
+        serieObj.data.push(v.amountOfRefund)
+    })
+    lineInfo.value = { xAxisData, maxValue, serieData: [serieObj] }
 }
 // 获取柱状图数据
 function getDataBar(dataList) {

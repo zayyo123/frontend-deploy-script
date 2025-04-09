@@ -62,7 +62,7 @@
                         <span class="label">本年回收目标（单位：元）</span>
                         <span class="value">
                             <span v-if="!isEdit">
-                                {{ setNumberToFixed(form.recoveryData.recyclingTargets || 0) }}</span>
+                                {{ setNumberToFixed(form.recoveryData?.recyclingTargets || 0) }}</span>
                             <InputNum v-else v-model="form.recoveryData.recyclingTargets" clearable
                                 placeholder="请输入本年回收目标（单位：元）" style="width:120px;" />
                         </span>

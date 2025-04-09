@@ -16,7 +16,8 @@ const props = defineProps({
     intervalPercent: { type: Number, default: 0.8 },
     gridHeight: { type: Number, default: 500 },
     yAxisUnit: { type: String, default: '' },
-    trigger: { type: Boolean, default: false }
+    trigger: { type: Boolean, default: false },
+    boundaryGap: { type: Boolean, default: true },
 })
 
 const myChart = ref(null)
@@ -43,6 +44,7 @@ onMounted(() => {
         xAxis: {
             type: 'category',
             data: xAxisData,
+            boundaryGap: props.boundaryGap,
         },
         yAxis: {
             type: 'value',
