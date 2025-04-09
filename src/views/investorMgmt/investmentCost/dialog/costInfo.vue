@@ -83,9 +83,12 @@ function submit() {
 }
 function openDialog(data) {
     title.value = data.title
-    form.value = data.row || {}
+    if (data.row) {
+        form.value = data.row || {}
+
+        getData(data.row)
+    }
     open.value = true
-    data.row && getData(data.row)
 }
 function cancel() {
     open.value = false
@@ -96,6 +99,7 @@ function getData(row) {
     const reqForm = { id: row.id }
     getInvestmentCostByIdApi(reqForm).then(res => {
         form.value = res.data
+        form.value.month = [res.data.startMonth, res.data.endMonth]
     })
 }
 
