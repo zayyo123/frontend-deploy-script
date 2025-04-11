@@ -2,19 +2,19 @@
     <div class="app-container">
         <el-form :model="queryParams" inline ref="queryRef">
             <el-form-item label="转让方名称" prop="ownerId">
-                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false"
+                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false" multiline
                     placeholder="请选择转让方" style="width: 280px">
                     <el-option v-for="asstes in asstesList" :key="asstes.id" :label="asstes.name" :value="asstes.id" />
                 </el-select>
             </el-form-item>
             <el-form-item label="产品类型" prop="produceName">
-                <el-select v-model="queryParams.produceName" filterable style="width: 280px" :reserve-keyword="false"
-                    placeholder="请输入产品方名称" @focus="getProduceOptionsFun()">
+                <el-select v-model="queryParams.produceName" filterable style="width: 280px" multiline
+                    :reserve-keyword="false" placeholder="请输入产品方名称" @focus="getProduceOptionsFun()">
                     <el-option v-for="item in produceOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产批次号" prop="batchNos">
-                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" clearable filterable
+                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" multiline clearable filterable
                     :reserve-keyword="false" @focus="getBatchList" style="width: 280px">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
@@ -53,12 +53,13 @@
     </div>
 </template>
 
-<script setup name="investorMgmtIndex">
+<script setup name="InvestmentCost">
 import { checkPermi } from "@/utils/permission";
 import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
 import { getBatchNums } from '@/api/assets/casemanage';
 import CostInfo from "./dialog/costInfo";
 import { assetOwnerList, getDictProductType, } from "@/api/assets/assetside";
+import { formatParamsArray } from "@/utils/ruoyi";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
@@ -89,7 +90,7 @@ const columns = ref([
 //获取列表
 function getList() {
     loading.value = true;
-    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    const reqForm = formatParamsArray(queryParams.value)
     getInvestmentCostListApi(reqForm).then((res) => {
         dataList.value = res.rows;
         total.value = res.total;
@@ -98,7 +99,7 @@ function getList() {
 getList();
 
 function handleUpdate(row) {
-    const data = { row, title: row ? '添加' : '编辑' }
+    const data = { row, title: row ? '编辑' : '添加' }
     proxy.$refs["CostInfoRef"].openDialog(data);
 }
 

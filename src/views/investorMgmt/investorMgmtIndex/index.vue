@@ -124,7 +124,7 @@ function resetQuery() {
 }
 // 新增员工
 function handleAddStaff() {
-  const data = { title: '添加用户', roleIds: [9], isInvestor: true }
+  const data = { title: '添加用户', roles: [{ roleId: 9 }], isInvestor: true }
   proxy.$refs['UserInfoRef'].openDialog(data)
 }
 
