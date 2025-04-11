@@ -19,6 +19,12 @@
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
+            <el-form-item label="资产包名称" prop="packageNameList">
+                <el-select v-model="queryParams.packageNameList" multiple clearable placeholder="请输入或选择资产包名称" filterable
+                    style="width: 280px">
+                    <el-option v-for="item in backOptions" :key="item" :label="item" :value="item" />
+                </el-select>
+            </el-form-item>
             <el-form-item label="月份">
                 <el-date-picker style="width:280px" v-model="queryParams.date" value-format="YYYY-MM-DD"
                     type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
@@ -66,6 +72,7 @@ import { checkPermi } from "@/utils/permission";
 import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
 import { getBatchNums } from '@/api/assets/casemanage';
 import CostInfo from "./dialog/costInfo";
+import { getPackName } from "@/api/assets/asset/asset";
 import { assetOwnerList, getDictProductType, } from "@/api/assets/assetside";
 import { formatParamsArray } from "@/utils/ruoyi";
 const { proxy } = getCurrentInstance();
@@ -78,8 +85,8 @@ const queryParams = ref({
     pageSize: 10,
 });
 
+const backOptions = ref([])
 // 选中的数据
-const selectedArr = ref([])
 const asstesList = ref([])
 const produceOptions = ref([]); // 是否可以选
 const batchsOptions = ref([])
@@ -140,6 +147,13 @@ function getProduceOptionsFun() {
         produceOptions.value = res.data;
     })
 }
+//获取资产包
+function getPackList() {
+    getPackName().then((res) => {
+        backOptions.value = res.data;
+    });
+}
+getPackList();
 
 //获取资产批次号
 function getBatchList() {
