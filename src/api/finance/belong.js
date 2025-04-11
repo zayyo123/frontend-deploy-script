@@ -14,7 +14,7 @@ export function getBillDetails(id) {
   return request({
     url: '/caseManage/financial/bill/get',
     method: 'get',
-    params: {id: id}
+    params: { id: id }
   })
 }
 
@@ -32,7 +32,7 @@ export function deleteBill(id) {
   return request({
     url: '/caseManage/financial/bill/deleted',
     method: 'post',
-    data: {id: id}
+    data: { id: id }
   })
 }
 //批量删除
@@ -49,6 +49,14 @@ export function disassociateBill(id) {
   return request({
     url: '/caseManage/financial/bill/disassociate',
     method: 'post',
-    data: {id: id}
+    data: { id: id }
+  })
+}
+//单个修正案件回款明细
+export function updateCorrectionApi(data) {
+  return request({
+    url: '/caseManage/financial/bill/updateCorrection',
+    method: 'post',
+    data
   })
 }

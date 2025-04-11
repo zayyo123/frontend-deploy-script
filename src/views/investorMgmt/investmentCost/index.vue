@@ -32,14 +32,22 @@
             <el-button v-if="checkPermi(['investorMgmt:investmentCost:add'])" type="primary" :loading="loading" plain
                 @click="handleUpdate()">新增</el-button>
         </div>
-        <el-table v-loading="loading" :data="dataList" ref="multipleTableRef">
+        <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" max-height="60vh">
             <el-table-column label="投资人" prop="investor" align="center" v-if="columns[0].visible" />
             <el-table-column label="资产批次号" prop="batchNos" align="center" v-if="columns[0].visible" />
             <el-table-column label="月份" prop="targetMonth" align="center" v-if="columns[0].visible" />
             <el-table-column label="回款目标" prop="repaymentTarget" align="center" v-if="columns[0].visible" />
             <el-table-column label="处置费点值" prop="disposalFeeRate" align="center" v-if="columns[0].visible" />
-            <el-table-column label="其他费用1" prop="otherFeeOne" align="center" v-if="columns[0].visible" />
-            <el-table-column label="其他费用2" prop="otherFeeTwo" align="center" v-if="columns[0].visible" />
+            <el-table-column label="其他费用1" prop="otherFeeOne" align="center" v-if="columns[0].visible">
+                <template #defualt="{ row }">
+                    {{ row.otherFeeOne == null ? '--' : row.otherFeeOne }}
+                </template>
+            </el-table-column>
+            <el-table-column label="其他费用2" prop="otherFeeTwo" align="center" v-if="columns[0].visible">
+                <template #defualt="{ row }">
+                    {{ row.otherFeeTwo == null ? '--' : row.otherFeeTwo }}
+                </template>
+            </el-table-column>
             <el-table-column label="操作" prop="" align="center" width="180px">
                 <template #default="{ row }">
                     <el-button type="text" v-if="checkPermi(['investorMgmt:investmentCost:edit'])"

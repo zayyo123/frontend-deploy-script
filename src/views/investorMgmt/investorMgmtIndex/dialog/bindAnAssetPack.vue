@@ -23,9 +23,10 @@
       </el-form-item>
       <el-form-item label="报表显示" prop="reportList">
         <el-row :gutter="24">
-          <el-col v-for="(v) in reportList" :key="v" :span="8">
-            <el-checkbox v-model="v[v.prop]" :label="v.label" :value="v.label">{{ v.label }}
-              <ReportInfo :dataList="v.dataList" v-model:selectedArr="v.children" />
+          <el-col v-for="(v, key) in reportList" :key="v" :span="8">
+            <el-checkbox v-model="v[v.prop]" :label="v.label" :value="v.label" @change="handleChangeReport(v, key)">
+              {{ v.label }}
+              <ReportInfo :dataList="v.dataList" v-model:selectedArr="v.children" :key="v.children" />
             </el-checkbox>
           </el-col>
         </el-row>
@@ -317,6 +318,11 @@ function getDictRedemptionOrderFun() {
   getDictRedemptionOrderApi().then(res => {
     priorityOption.value = res.data
   })
+}
+
+// 选择报表
+function handleChangeReport(row, key) {
+  reportList.value[key].children = reportList.value[key].dataList.map(v => v.prop)
 }
 
 //重置
