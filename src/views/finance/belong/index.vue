@@ -139,7 +139,6 @@ import {
 } from "@/api/finance/belong";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
-import EntryTime from './dialog/entryTime.vue';
 
 const { proxy } = getCurrentInstance();
 const router = useRouter()
