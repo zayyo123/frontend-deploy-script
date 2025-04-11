@@ -2,19 +2,19 @@
     <div class="app-container">
         <el-form :model="queryParams" inline ref="queryRef">
             <el-form-item label="转让方名称" prop="ownerId">
-                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false" multiline
+                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false" multiple
                     placeholder="请选择转让方" style="width: 280px">
                     <el-option v-for="asstes in asstesList" :key="asstes.id" :label="asstes.name" :value="asstes.id" />
                 </el-select>
             </el-form-item>
             <el-form-item label="产品类型" prop="produceName">
-                <el-select v-model="queryParams.produceName" filterable style="width: 280px" multiline
+                <el-select v-model="queryParams.produceName" filterable style="width: 280px" multiple
                     :reserve-keyword="false" placeholder="请输入产品方名称" @focus="getProduceOptionsFun()">
                     <el-option v-for="item in produceOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产批次号" prop="batchNos">
-                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" multiline clearable filterable
+                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" multiple clearable filterable
                     :reserve-keyword="false" @focus="getBatchList" style="width: 280px">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
