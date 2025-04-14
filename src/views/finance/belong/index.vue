@@ -43,6 +43,8 @@
           :disabled="single || loading">导出</el-button>
         <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain
           @click="removeList" :disabled="single || loading">批量删除</el-button>
+        <el-button v-hasPermi="['finance:belong:batchEntryTime']" v-if="activeTab == 0" type="danger" plain
+          @click="handleOpenDialog('BatchEntryTimeRef')" :disabled="single || loading">批量修正</el-button>
       </el-col>
     </el-row>
     <el-row>
@@ -64,7 +66,7 @@
       <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
         sortable="repaymentTime" show-overflow-tooltip v-if="columns[0].visible" />
       <el-table-column label="入账时间" align="center" key="entryTime" prop="entryTime" width="100" show-overflow-tooltip
-        v-if="columns[1].visible" />
+        v-if="columns[1].visible" :formatter="row => row.entryTime || '--'" />
       <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="180"
         sortable="repaymentMoney" v-if="columns[2].visible">
         <template #default="{ row }">
@@ -83,16 +85,18 @@
         v-if="columns[5].visible" />
       <el-table-column label="交易流水号" align="center" key="orderNo" prop="orderNo" width="180"
         v-if="columns[6].visible" />
-      <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[7].visible" />
-      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType" v-if="columns[8].visible" />
+      <el-table-column label="还款渠道" align="center" key="repaymentMode" prop="repaymentMode" width="140"
+        v-if="columns[7].visible" />
+      <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType" width="120"
+        v-if="columns[8].visible" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" width="120" v-if="columns[9].visible">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="120"
+      <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="160"
         v-if="columns[10].visible" />
-      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
+      <el-table-column label="机构名称" align="center" key="outsourcingTeamName" prop="outsourcingTeamName" width="220"
         v-if="columns[11].visible" />
       <el-table-column label="姓名" align="center" key="clientName" prop="clientName" v-if="columns[12].visible"
         width="120" />
@@ -100,19 +104,20 @@
         width="120" v-if="columns[13].visible" />
       <el-table-column label="导入时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
-      <el-table-column label="导入人员" align="center" key="createBy" prop="createBy" v-if="columns[15].visible" />
-      <el-table-column label="转让方" align="center" key="ownerName" prop="ownerName" v-if="columns[16].visible" />
-
+      <el-table-column label="导入人员" align="center" key="createBy" prop="createBy" width="120"
+        v-if="columns[15].visible" />
+      <el-table-column label="转让方" align="center" key="ownerName" prop="ownerName" width="160"
+        v-if="columns[16].visible" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
-            @click="handleOpenDialog(row)">编辑</el-button>
+            @click="handleOpenDialog('PaymentInfoRef', row)">编辑</el-button>
           <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])"
             @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
-            @click="handleOpenDialog(row)">修正</el-button>
+            @click="handleOpenDialog('EntryTimeRef', row)">修正</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -121,16 +126,16 @@
 
     <PaymentInfo ref="PaymentInfoRef" :getList="getList" />
     <EntryTime ref="EntryTimeRef" :getList="getList" />
+    <BatchEntryTime ref="BatchEntryTimeRef" :getList="getList" />
   </div>
 </template>
 
 <script setup name="Belong">
 import PaymentInfo from './dialog/paymentInfo'
 import EntryTime from './dialog/entryTime'
+import BatchEntryTime from './dialog/batchEntryTime'
 import { getTeamTree } from "@/api/team/team";
 import { getBatchNums } from "@/api/assets/casemanage";
-import { assetOwnerTree } from "@/api/assets/assetside";
-import { getRepaymentOptions } from "@/api/assets/caseApprove/payment";
 import {
   getbelongList,
   deleteBill,
@@ -205,9 +210,17 @@ function getList() {
 }
 getList();
 
-//编辑
-function handleOpenDialog(row) {
-  proxy.$refs['PaymentInfoRef'].openDialog({ ...row })
+//编辑  
+function handleOpenDialog(refName, row) {
+  let queryForm = { ids: row ? [row.id] : selectedArr.value.map(v => v.id), allQuery: false }
+  if (!row && checkedType.value[0] == "搜索结果全选") {
+    queryForm = proxy.addFieldsRange(queryParams.value, rangFields);
+    queryForm.allQuery = true
+    queryForm.outsourcingTeamId =
+      queryForm.outsourcingTeamId && queryForm.outsourcingTeamId.split(":")[1];
+    queryForm.productId = queryForm.productId && queryForm.productId.split(":")[1];
+  }
+  proxy.$refs[refName].openDialog({ row, queryForm })
 }
 
 //删除

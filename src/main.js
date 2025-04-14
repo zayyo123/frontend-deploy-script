@@ -29,8 +29,8 @@ import './permission' // permission control
 
 import { useDict } from '@/utils/dict'
 import { orderEnum } from '@/utils/enum'
-import { parseTime, formatMultipleField, resetForm, addDateRange,addDateRangeNew, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
-import { numFilter,formatAmountWithComma } from '@/utils/common'
+import { parseTime, formatMultipleField, resetForm, addDateRange, addDateRangeNew, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
+import { numFilter, formatAmountWithComma } from '@/utils/common'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
@@ -55,6 +55,7 @@ import divisionalLoad from "@/components/divisionalLoad";
 // 本页选中组件
 import SelectedAll from "@/components/SelectedAll";
 import InputNum from '@/components/InputNum'
+import FileUpload from '@/components/FileUpload'
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -97,6 +98,7 @@ app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)
 app.component('SelectedAll', SelectedAll)
 app.component('InputNum', InputNum)
+app.component('FileUpload', FileUpload)
 
 app.use(router)
 app.use(store)

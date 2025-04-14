@@ -16,7 +16,7 @@
         <div class="package-list" style="width: 90%">
           <div class="package-item mb10" v-for="v in packageListShow" :key="v">
             <Tooltip :content="`${v.packageName}`" :length="20" />
-            <el-date-picker style="width: 100%;" class="ml20" v-model="v.date" placeholder="请选择投资日期"
+            <el-date-picker style="width: 100%;" class="ml20" v-model="v.investmentStartDate" placeholder="请选择投资日期"
               value-format="YYYY-MM-DD" type="date" />
           </div>
         </div>
@@ -58,7 +58,8 @@ const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {
-    packageNameList: []
+    packageNameList: [],
+    authorizationDetails: '1',
   },
   rules: {
     userId: [{ required: true, message: '请选择人员', trigger: 'change' }],
@@ -243,6 +244,7 @@ function opendialog(selectList) {
           newPackageNameList.push(v.batchNum)
         }
       })
+
       proxy.$refs['SelectBoxRef']?.setSelectedList(newPackageNameList)
     }
   })
@@ -253,6 +255,16 @@ function getAssetBatchNumsByIdFun(data) {
   loading.value = true
   getAssetBatchNumsByIdApi(data).then(res => {
     const { reportDisplayDto } = res.data
+    if (res.data.investmentDateDto) {
+      res.data.investmentDateDto.forEach(v1 => {
+        packageNameOptions.value.forEach(v2 => {
+          if (v1.batchNo = v2.batchNum) {
+            v2.investmentStartDate = v1.investmentStartDate
+          }
+        })
+      })
+    }
+    form.value.authorizationDetails = res.data.authorizationDetails
     reportList.value.batchRecoveryRateDto = toRefs({ ...reportList.value.batchRecoveryRateDto, ...reportDisplayDto.batchRecoveryRateDto })
     reportList.value.disposalOfRecoveredFundsDto = toRefs({ ...reportList.value.disposalOfRecoveredFundsDto, ...reportDisplayDto.disposalOfRecoveredFundsDto })
     reportList.value.projectManagementDto = toRefs({ ...reportList.value.projectManagementDto, ...reportDisplayDto.projectManagementDto })
@@ -284,6 +296,7 @@ function submit() {
     }
   }
   form.value.reportDisplayDto = reportDisplayDto
+  const investmentDateDto = packageListShow.value.map(v => ({ batchNo: v.batchNum, investmentStartDate: v.investmentStartDate }))
   nextTick(() => {
     proxy.$refs["formRef"].validate((valid) => {
       if (valid) {
@@ -294,9 +307,10 @@ function submit() {
         // 拼接 packageName 和 batchNum，并用逗号分隔
         const assetRedemptionOrder = String(filteredList1.map(item => item.radio));
         const reqFrom = {
+          investmentDateDto,
           assetRedemptionOrder,
-          userIds: form.value.userId,
           assetBatchNames: result,
+          userIds: form.value.userId,
           reportDisplayDto: reportDisplayDto,
           assetBatchNumsList: form.value.packageNameList,
           authorizationDetails: form.value.authorizationDetails,

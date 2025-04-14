@@ -128,19 +128,11 @@ function getList() {
         const totalInfo = { date: '合计', theAmountRecovered, theAmountCredited, unaccountedAmount, principalRecoveryRate }
         dataList.value = [...res.data.fundsDtoList, totalInfo]
         getDataBar(res.data.fundsDtoList)
-        getDataLine(res.data.fundsDtoList)
+        getDataLine(res.data.investorReturnsDtoList)
     }).finally(() => loading.value = false)
 }
 
 function getDataLine(dataList) {
-    const investorReturnsDtoList = [
-        { "date": "2025-04-08", "amountOfRefund": 3232 },
-        { "date": "2025-04-09", "amountOfRefund": 5413 },
-        { "date": "2025-04-10", "amountOfRefund": 5526 },
-        { "date": "2025-04-04", "amountOfRefund": 5546 },
-        { "date": "2025-04-02", "amountOfRefund": 5246 },
-        { "date": "2025-04-01", "amountOfRefund": 5146 },
-    ]
     const serieObj = {
         type: 'line',
         smooth: true,
@@ -161,7 +153,7 @@ function getDataLine(dataList) {
     }
     const xAxisData = []
     let maxValue = 0
-    investorReturnsDtoList.forEach(v => {
+    dataList.forEach(v => {
         if (maxValue < v.amountOfRefund) {
             maxValue = v.amountOfRefund
         }

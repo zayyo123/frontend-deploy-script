@@ -1,21 +1,25 @@
 <template>
     <div class="app-container">
-        <BatchRecovery :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <CommissionStatus :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <ProjectMgmt :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <InvestorEarn :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <DisposalReturn :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <ModeRecovery :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <AMCCost :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
-        <DisposalCost :handleDownload="handleDownload" :backOption="backOption" :investorOption="investorOption"
-            :batchNumOption="batchNumOption" />
+        <div class="download-area">
+            <el-button type="success" :loading="loading" @click="handleRefresh()">刷新</el-button>
+            <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
+        </div>
+        <BatchRecovery :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <CommissionStatus :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <ProjectMgmt :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <InvestorEarn :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <DisposalReturn :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <ModeRecovery :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <AMCCost :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
+        <DisposalCost :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+            :investorOption="investorOption" :batchNumOption="batchNumOption" />
         <DownloadDialog ref="DownloadDialogRef" />
     </div>
 </template>
@@ -35,9 +39,11 @@ import { getPackName } from "@/api/assets/asset/asset";
 import { getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 
 const { proxy } = getCurrentInstance()
+const comKey = ref(+new Date())
 const backOption = ref([])
 const investorOption = ref([])
 const batchNumOption = ref([])
+const loading = ref(false)
 //获取资产包
 function getPackList() {
     getPackName().then((res) => {
@@ -60,9 +66,27 @@ function getEntrustingCaseBatchNumFun() {
     });
 }
 
+// 刷新
+function handleRefresh() {
+    if (!loading.value) {
+        loading.value = true
+        setTimeout(() => {
+            comKey.value = +new Date()
+            loading.value = false
+        }, 2000)
+    }
+}
+
 function handleDownload(title, reportName) {
     proxy.$refs['DownloadDialogRef'].openDialog({ title, reportName })
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.download-area {
+    position: fixed;
+    top: 110px;
+    right: 30px;
+    z-index: 999;
+}
+</style>

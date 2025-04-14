@@ -1,9 +1,8 @@
 <template>
-    <el-dialog title="修正" v-model="open" width="550px" append-to-body :before-close="cancel">
+    <el-dialog title="修正入账时间" v-model="open" width="550px" append-to-body :before-close="cancel">
         <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
             <el-form-item label="入账时间" prop="entryTime">
-                <el-date-picker v-model="queryParams.entryTime" value-format="YYYY-MM-DD" type="date"
-                    placeholder="请选择入账时间" />
+                <el-date-picker v-model="form.entryTime" value-format="YYYY-MM-DD" type="date" placeholder="请选择入账时间" />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -40,7 +39,7 @@ function submit() {
 }
 function openDialog(data) {
     open.value = true
-    form.value = data
+    form.value = data.row
 }
 
 //取消

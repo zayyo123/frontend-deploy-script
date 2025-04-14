@@ -57,7 +57,7 @@ function submit() {
     }).finally(() => loading.value = false);
 }
 function openDialog(data) {
-    getBillDetails(data.id).then((res) => {
+    getBillDetails(data.row.id).then((res) => {
         form.value = res.data;
         open.value = true;
     });

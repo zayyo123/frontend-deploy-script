@@ -23,42 +23,44 @@ const props = defineProps({
 const myChart = ref(null)
 onMounted(() => {
     var chartDom = document.getElementById(props.id);
-    var myChart = echarts.init(chartDom);
-    const { xAxisData, serieData, legendData, maxValue } = props.dataInfo
-    const interval = parseInt(((maxValue || 1) / props.intervalPercent) / props.interval)
+    if (chartDom) {
+        var myChart = echarts.init(chartDom);
+        const { xAxisData, serieData, legendData, maxValue } = props.dataInfo
+        const interval = parseInt(((maxValue || 1) / props.intervalPercent) / props.interval)
 
-    var option = {
-        tooltip: {
-            trigger: props.trigger ? 'axis' : ''
-        },
-        legend: {
-            data: legendData
-        },
-        grid: {
-            left: '3%',
-            right: '4%',
-            bottom: '1%',
-            height: props.gridHeight,
-            containLabel: true
-        },
-        xAxis: {
-            type: 'category',
-            data: xAxisData,
-            boundaryGap: props.boundaryGap,
-        },
-        yAxis: {
-            type: 'value',
-            min: 0,
-            max: parseInt(maxValue / props.intervalPercent),
-            interval: interval < 3 ? 1 : interval,
-            axisLabel: {
-                formatter: (value) => `${value.toFixed(2)} ${props.yAxisUnit}`
-            }
-        },
-        series: serieData
-    };
+        var option = {
+            tooltip: {
+                trigger: props.trigger ? 'axis' : ''
+            },
+            legend: {
+                data: legendData
+            },
+            grid: {
+                left: '3%',
+                right: '4%',
+                bottom: '1%',
+                height: props.gridHeight,
+                containLabel: true
+            },
+            xAxis: {
+                type: 'category',
+                data: xAxisData,
+                boundaryGap: props.boundaryGap,
+            },
+            yAxis: {
+                type: 'value',
+                min: 0,
+                max: parseInt(maxValue / props.intervalPercent),
+                interval: interval < 3 ? 1 : interval,
+                axisLabel: {
+                    formatter: (value) => `${value.toFixed(2)} ${props.yAxisUnit}`
+                }
+            },
+            series: serieData
+        };
 
-    option && myChart.setOption(option);
+        option && myChart.setOption(option);
+    }
 })
 
 
