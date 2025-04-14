@@ -345,9 +345,8 @@ function handleChangeReport(row, key) {
 //重置
 function reset() {
   form.value = {
-    userId: undefined,
-    entrustMoneyId: undefined,
-    packageNameList: []
+    packageNameList: [],
+    authorizationDetails: '1',
   }
   proxy.resetForm('formRef');
 }

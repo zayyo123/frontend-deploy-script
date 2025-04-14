@@ -43,7 +43,7 @@
           :disabled="single || loading">导出</el-button>
         <el-button v-hasPermi="['finance:belong:batchDelete']" v-if="activeTab == 0" type="danger" plain
           @click="removeList" :disabled="single || loading">批量删除</el-button>
-        <el-button v-hasPermi="['finance:belong:batchEntryTime']" v-if="activeTab == 0" type="danger" plain
+        <el-button v-hasPermi="['finance:belong:batchEntryTime']" v-if="activeTab == 1" type="primary" plain
           @click="handleOpenDialog('BatchEntryTimeRef')" :disabled="single || loading">批量修正</el-button>
       </el-col>
     </el-row>
