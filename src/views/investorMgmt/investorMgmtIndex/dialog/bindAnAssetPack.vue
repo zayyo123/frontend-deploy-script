@@ -24,7 +24,8 @@
       <el-form-item label="报表显示" prop="reportList">
         <el-row :gutter="24">
           <el-col v-for="(v, key) in reportList" :key="v" :span="8">
-            <el-checkbox v-model="v[v.prop]" :label="v.label" :value="v.label" @change="handleChangeReport(v, key)">
+            <el-checkbox v-model="v[v.prop]" :key="v[v.prop]" :label="v.label" :value="v.label"
+              @change="handleChangeReport(v, key)">
               {{ v.label }}
               <ReportInfo :dataList="v.dataList" v-model:selectedArr="v.children" :key="v.children" />
             </el-checkbox>
@@ -265,13 +266,14 @@ function getAssetBatchNumsByIdFun(data) {
       })
     }
     form.value.authorizationDetails = res.data.authorizationDetails
-    reportList.value.batchRecoveryRateDto = toRefs({ ...reportList.value.batchRecoveryRateDto, ...reportDisplayDto.batchRecoveryRateDto })
-    reportList.value.disposalOfRecoveredFundsDto = toRefs({ ...reportList.value.disposalOfRecoveredFundsDto, ...reportDisplayDto.disposalOfRecoveredFundsDto })
-    reportList.value.projectManagementDto = toRefs({ ...reportList.value.projectManagementDto, ...reportDisplayDto.projectManagementDto })
-    reportList.value.variousDisposalMethodsDto = toRefs({ ...reportList.value.variousDisposalMethodsDto, ...reportDisplayDto.variousDisposalMethodsDto })
-    reportList.value.investorReturnsDto = toRefs({ ...reportList.value.investorReturnsDto, ...reportDisplayDto.investorReturnsDto })
-    reportList.value.amcRelatedExpensesDto = toRefs({ ...reportList.value.amcRelatedExpensesDto, ...reportDisplayDto.amcRelatedExpensesDto })
-    reportList.value.disposalCostsDto = toRefs({ ...reportList.value.disposalCostsDto, ...reportDisplayDto.disposalCostsDto })
+    reportList.value.batchRecoveryRateDto = { ...reportList.value.batchRecoveryRateDto, ...reportDisplayDto.batchRecoveryRateDto }
+    reportList.value.disposalOfRecoveredFundsDto = { ...reportList.value.disposalOfRecoveredFundsDto, ...reportDisplayDto.disposalOfRecoveredFundsDto }
+    reportList.value.projectManagementDto = { ...reportList.value.projectManagementDto, ...reportDisplayDto.projectManagementDto }
+    reportList.value.variousDisposalMethodsDto = { ...reportList.value.variousDisposalMethodsDto, ...reportDisplayDto.variousDisposalMethodsDto }
+    reportList.value.investorReturnsDto = { ...reportList.value.investorReturnsDto, ...reportDisplayDto.investorReturnsDto }
+    reportList.value.amcRelatedExpensesDto = { ...reportList.value.amcRelatedExpensesDto, ...reportDisplayDto.amcRelatedExpensesDto }
+    reportList.value.disposalCostsDto = { ...reportList.value.disposalCostsDto, ...reportDisplayDto.disposalCostsDto }
+    reportList.value.assetReportDto = { ...reportList.value.assetReportDto, ...reportDisplayDto.assetReportDto }
   }).finally(() => loading.value = false)
 }
 
@@ -336,6 +338,7 @@ function getDictRedemptionOrderFun() {
 
 // 选择报表
 function handleChangeReport(row, key) {
+  reportList.value[key][row.prop] = row[row.prop]
   reportList.value[key].children = reportList.value[key].dataList.map(v => v.prop)
 }
 
