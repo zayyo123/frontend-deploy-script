@@ -1,20 +1,20 @@
 <template>
     <div class="app-container">
         <el-form :model="queryParams" inline ref="queryRef">
-            <el-form-item label="转让方名称" prop="ownerId">
-                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false" multiple
+            <el-form-item label="转让方名称" prop="transferorId">
+                <el-select v-model="queryParams.transferorId" clearable filterable :reserve-keyword="false" multiple
                     placeholder="请选择转让方" style="width: 280px">
                     <el-option v-for="asstes in asstesList" :key="asstes.id" :label="asstes.name" :value="asstes.id" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="产品类型" prop="produceName">
-                <el-select v-model="queryParams.produceName" filterable style="width: 280px" multiple
+            <el-form-item label="产品类型" prop="productName">
+                <el-select v-model="queryParams.productName" filterable style="width: 280px" multiple
                     :reserve-keyword="false" placeholder="请输入产品方名称" @focus="getProduceOptionsFun()">
                     <el-option v-for="item in produceOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="资产批次号" prop="batchNos">
-                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" multiple clearable filterable
+            <el-form-item label="资产批次号" prop="batchNumList">
+                <el-select v-model="queryParams.batchNumList" placeholder="请输入或选择批次号" multiple clearable filterable
                     :reserve-keyword="false" @focus="getBatchList" style="width: 280px">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
@@ -26,7 +26,7 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="月份">
-                <el-date-picker style="width:280px" v-model="queryParams.date" value-format="YYYY-MM-DD"
+                <el-date-picker style="width:280px" v-model="queryParams.month" value-format="YYYY-MM-DD"
                     type="monthrange" range-separator="-" start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
         </el-form>
@@ -102,10 +102,11 @@ const columns = ref([
     { "key": 5, "label": "其他费用1", "visible": true },
     { "key": 6, "label": "其他费用2", "visible": true }
 ])
+const rangFiles = ['month']
 //获取列表
 function getList() {
     loading.value = true;
-    const reqForm = formatParamsArray(queryParams.value)
+    const reqForm = formatParamsArray(queryParams.value, rangFiles)
     getInvestmentCostListApi(reqForm).then((res) => {
         dataList.value = res.rows;
         total.value = res.total;
