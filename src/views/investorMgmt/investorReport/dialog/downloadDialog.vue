@@ -2,8 +2,8 @@
     <el-dialog :title="title" v-model="open" width="600px" :before-close="cancel" append-to-body>
         <el-form :model="form" label-width="120px" ref="formRef">
             <el-form-item label="日期" prop="date">
-                <el-date-picker v-model="form.date" value-format="YYYY-MM-DD" type="monthrange" range-separator="-"
-                    start-placeholder="开始月份" end-placeholder="结束月份" />
+                <el-date-picker v-model="form.date" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+                    start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item prop="packageNameList" label="资产包名称">
                 <el-select v-model="form.packageNameList" clearable multiple collapse-tags placeholder="请输入或选择资产包名称"
