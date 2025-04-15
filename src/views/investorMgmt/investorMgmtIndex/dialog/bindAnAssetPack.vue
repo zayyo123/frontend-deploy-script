@@ -2,8 +2,8 @@
   <el-dialog title="绑定资产包" v-model="open" width="850px" :before-close="cancel" append-to-body>
     <el-form :model="form" v-loading="loading" :rules="rules" ref="formRef" label-width="120px">
       <el-form-item label="已选人员" prop="userId">
-        <el-select v-model="form.userId" placeholder="请输入或选择已选人员" clearable filterable :reserve-keyword="false"
-          multiple style="width: 90%">
+        <el-select v-model="form.userId" placeholder="请输入或选择已选人员" clearable filterable :reserve-keyword="false" multiple
+          style="width: 90%">
           <el-option v-for="item in personnel" :key="item.userId" :label="`${item.nickName}(${item.employeeId})`"
             :value="item.userId" />
         </el-select>
@@ -352,6 +352,7 @@ function reset() {
     packageNameList: [],
     authorizationDetails: '1',
   }
+  dataInit()
   proxy.resetForm('formRef');
 }
 
@@ -361,6 +362,14 @@ function cancel() {
   open.value = false
 }
 const packageListShow = computed(() => packageNameOptions.value.filter(v => form.value.packageNameList.includes(v.batchNum)))
+
+function dataInit() {
+  for (const key in reportList.value) {
+    const info = reportList.value[key]
+    info[info.prop] = true
+    info.children = info.dataList.map(v => v.prop)
+  }
+}
 defineExpose({
   opendialog
 })
