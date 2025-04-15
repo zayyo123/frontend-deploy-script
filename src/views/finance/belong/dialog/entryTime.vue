@@ -39,7 +39,7 @@ function submit() {
 }
 function openDialog(data) {
     open.value = true
-    form.value = data.row
+    form.value = JSON.parse(JSON.stringify(data.row))
 }
 
 //取消
