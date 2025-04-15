@@ -82,8 +82,8 @@ function getList() {
     const reqForm = proxy.addFieldsRange(props.queryParams, rangFiles)
     loading.value = true
     getAssetReportDtoRespApi(reqForm).then(res => {
-        dataList.value = res.rows
-        total.value = res.total
+        dataList.value = res.data.assetManageList
+        total.value = res.data.total
     }).finally(() => loading.value = false)
 }
 defineExpose({ getList })
