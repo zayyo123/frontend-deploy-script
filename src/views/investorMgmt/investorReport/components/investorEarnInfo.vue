@@ -29,17 +29,17 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" prop="creditorpropy" label="扣除处置费用后收入 （单位：元）">
+      <el-table-column align="center" prop="netIncome" label="扣除处置费用后收入 （单位：元）">
         <template #header>
           <div> 扣除处置费用后收入<br /> （单位：元） </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" prop="creditorpropy" label="收入占比（收入/已回收金额）">
+      <el-table-column align="center" prop="incomeShare" label="收入占比（收入/已回收金额）">
         <template #header>
           <div> 收入占比<br /> （（收入/已回收金额）） </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" prop="creditorpropy" label="当月本金回收率%" />
+      <el-table-column align="center" prop="principalRecovery" label="当月本金回收率%" />
       <el-table-column align="center" label="已实现收益(单位：元)" prop="realizedGains">
         <template #default="{ row }">
           <div>

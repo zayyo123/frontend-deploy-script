@@ -170,8 +170,12 @@ const reportList = ref({
       { label: '资产包名称', prop: 'packageName' },
       { label: '兑付顺序', prop: 'redemptionOrder' },
       { label: '投资方名称', prop: 'investorName' },
+      { label: '债权方', prop: 'creditorpropy' },
       { label: '投资金额(单位：元)', prop: 'theAmountInvested' },
       { label: '已回收金额(单位：元)', prop: 'theAmountRecovered' },
+      { label: '扣除处置费用后收入(单位：元)', prop: 'netIncome' },
+      { label: '收入占比(单位：元)', prop: 'incomeShare' },
+      { label: '当月本金回收率%', prop: 'principalRecovery' },
       { label: '已实现收益(单位：元)', prop: 'realizedGains' },
       { label: '已收取管理费(单位：元)', prop: 'managementFee' },
     ]
