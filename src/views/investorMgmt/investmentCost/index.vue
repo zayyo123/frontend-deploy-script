@@ -14,8 +14,8 @@
                     <el-option v-for="item in produceOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="资产批次号" prop="batchNumList">
-                <el-select v-model="queryParams.batchNumList" placeholder="请输入或选择批次号" multiple collapse-tags
+            <el-form-item label="资产批次号" prop="batchNos">
+                <el-select v-model="queryParams.batchNos" placeholder="请输入或选择批次号" multiple collapse-tags
                     collapse-tags-tooltip clearable filterable :reserve-keyword="false" @focus="getBatchList"
                     style="width: 280px">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
