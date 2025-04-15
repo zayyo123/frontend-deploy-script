@@ -5,12 +5,12 @@
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
-                <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
+                <el-date-picker style="width:320px" v-model="queryParams.date" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item label="投资人" prop="investorIds">
                 <el-select v-model="queryParams.investorIds" v-loading="selectLoading" @change="handleChangeInvestor"
-                    clearable multiple collapse-tags placeholder="请输入或选择投资人" filterable style="width: 240px">
+                    clearable multiple collapse-tags placeholder="请输入或选择投资人" filterable style="width: 320px">
                     <el-option v-for="item in investorOption" :key="item.userId" :label="item.userName"
                         :value="item.userId" />
                 </el-select>
@@ -18,7 +18,7 @@
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
                     v-loading="selectLoading" @focus="getEntrustingCaseBatchNumFun()" placeholder="请输入或选择资产包名称"
-                    filterable style="width: 240px">
+                    filterable style="width: 320px">
                     <el-option v-for="item in packageNameOption" :key="item.packageName" :label="item.packageName"
                         :value="item.packageName" />
                 </el-select>

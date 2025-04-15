@@ -5,25 +5,25 @@
         </div>
         <el-form inline label-width="100px" ref="queryRef" :model="queryParams">
             <el-form-item label="日期" prop="date">
-                <el-date-picker style="width:240px" v-model="queryParams.date" value-format="YYYY-MM-DD"
+                <el-date-picker style="width:320px" v-model="queryParams.date" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item label="批次号" prop="batchNums">
                 <el-select v-model="queryParams.batchNums" clearable multiple collapse-tags placeholder="请输入或选择批次号"
-                    filterable style="width: 240px">
+                    filterable style="width: 320px">
                     <el-option v-for="item in batchNumOption" :key="item.batchNum" :label="item.batchNum"
                         :value="item.batchNum" />
                 </el-select>
             </el-form-item>
             <el-form-item label="转让方" prop="entrustingPartyId">
                 <el-select v-model="queryParams.entrustingPartyId" placeholder="请输入或选择转让方" clearable filterable
-                    :reserve-keyword="false" @focus="getOwnerOptionsFun" style="width: 240px">
+                    :reserve-keyword="false" @focus="getOwnerOptionsFun" style="width: 320px">
                     <el-option v-for="item in ownerOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
-                    placeholder="请输入或选择资产包名称" filterable style="width: 240px">
+                    placeholder="请输入或选择资产包名称" filterable style="width: 320px">
                     <el-option v-for="item in batchNumOption" :key="item.packageName" :label="item.packageName"
                         :value="item.packageName" />
                 </el-select>
