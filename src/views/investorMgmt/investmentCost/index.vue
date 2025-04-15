@@ -1,6 +1,6 @@
 <template>
     <div class="app-container">
-        <el-form :model="queryParams" inline ref="queryRef">
+        <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
             <el-form-item label="转让方名称" prop="transferorId">
                 <el-select v-model="queryParams.transferorId" clearable filterable :reserve-keyword="false" multiple
                     placeholder="请选择转让方" style="width: 280px">

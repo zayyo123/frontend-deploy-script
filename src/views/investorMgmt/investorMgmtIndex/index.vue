@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true">
+    <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
       <el-form-item label="姓名" prop="createBy">
         <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
       </el-form-item>
