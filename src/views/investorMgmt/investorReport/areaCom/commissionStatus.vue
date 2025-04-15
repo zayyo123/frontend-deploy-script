@@ -15,6 +15,12 @@
                         :value="item.batchNum" />
                 </el-select>
             </el-form-item>
+            <el-form-item label="转让方" prop="entrustingPartyId">
+                <el-select v-model="queryParams.entrustingPartyId" placeholder="请输入或选择转让方" clearable filterable
+                    :reserve-keyword="false" @focus="getOwnerOptionsFun" style="width: 240px">
+                    <el-option v-for="item in ownerOptions" :key="item.code" :label="item.info" :value="item.code" />
+                </el-select>
+            </el-form-item>
             <el-form-item label="资产包名称" prop="packageNameList">
                 <el-select v-model="queryParams.packageNameList" clearable multiple collapse-tags
                     placeholder="请输入或选择资产包名称" filterable style="width: 240px">
@@ -33,6 +39,7 @@
 </template>
 
 <script setup>
+import { getOwners } from "@/api/assets/casemanage.js";
 import CommissionStatusInfo from '../components/commissionStatusInfo';
 const props = defineProps({
     backOption: { type: Array, default: [] },
@@ -43,6 +50,7 @@ const props = defineProps({
 const { proxy } = getCurrentInstance()
 const loading = ref(false)
 const queryParams = ref({})
+const ownerOptions = ref([]);
 // 重置
 function resetQuery() {
     queryParams.value = {}
@@ -56,6 +64,12 @@ function handleQuery() {
     nextTick(() => {
         proxy.$refs['CommissionStatusInfoRef'].getList()
     })
+}
+//获取转让方
+function getOwnerOptionsFun() {
+    getOwners().then((res) => {
+        ownerOptions.value = res.data;
+    });
 }
 </script>
 
