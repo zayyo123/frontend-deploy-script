@@ -1,28 +1,31 @@
 <template>
     <div class="app-container">
         <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
-            <el-form-item label="转让方名称" prop="transferorId">
-                <el-select v-model="queryParams.transferorId" clearable filterable :reserve-keyword="false" multiple
-                    placeholder="请选择转让方" style="width: 280px">
+            <el-form-item label="转让方名称" prop="ownerId">
+                <el-select v-model="queryParams.ownerId" clearable filterable :reserve-keyword="false" multiple
+                    collapse-tags collapse-tags-tooltip placeholder="请选择转让方" style="width: 280px">
                     <el-option v-for="asstes in asstesList" :key="asstes.id" :label="asstes.name" :value="asstes.id" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="产品类型" prop="productName">
-                <el-select v-model="queryParams.productName" filterable style="width: 280px" multiple
-                    :reserve-keyword="false" placeholder="请输入产品方名称" @focus="getProduceOptionsFun()">
+            <el-form-item label="产品类型" prop="produceName">
+                <el-select v-model="queryParams.produceName" filterable style="width: 280px" multiple collapse-tags
+                    collapse-tags-tooltip :reserve-keyword="false" placeholder="请输入产品方名称"
+                    @focus="getProduceOptionsFun()">
                     <el-option v-for="item in produceOptions" :key="item.code" :label="item.info" :value="item.code" />
                 </el-select>
             </el-form-item>
             <el-form-item label="资产批次号" prop="batchNumList">
-                <el-select v-model="queryParams.batchNumList" placeholder="请输入或选择批次号" multiple clearable filterable
-                    :reserve-keyword="false" @focus="getBatchList" style="width: 280px">
+                <el-select v-model="queryParams.batchNumList" placeholder="请输入或选择批次号" multiple collapse-tags
+                    collapse-tags-tooltip clearable filterable :reserve-keyword="false" @focus="getBatchList"
+                    style="width: 280px">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="资产包名称" prop="packageNameList">
-                <el-select v-model="queryParams.packageNameList" multiple clearable placeholder="请输入或选择资产包名称" filterable
-                    style="width: 280px">
-                    <el-option v-for="item in backOptions" :key="item" :label="item" :value="item" />
+            <el-form-item label="资产包名称" prop="productName">
+                <el-select v-model="queryParams.productName" multiple collapse-tags collapse-tags-tooltip clearable
+                    placeholder="请输入或选择资产包名称" filterable style="width: 280px">
+                    <el-option v-for="item in backOptions" :key="item.batchNum" :label="item.packageName"
+                        :value="item.batchNum" />
                 </el-select>
             </el-form-item>
             <el-form-item label="月份">
@@ -72,7 +75,7 @@ import { checkPermi } from "@/utils/permission";
 import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
 import { getBatchNums } from '@/api/assets/casemanage';
 import CostInfo from "./dialog/costInfo";
-import { getPackName } from "@/api/assets/asset/asset";
+import { getManageAndBatchApi } from '@/api/options';
 import { assetOwnerList, getDictProductType, } from "@/api/assets/assetside";
 import { formatParamsArray } from "@/utils/ruoyi";
 const { proxy } = getCurrentInstance();
@@ -150,7 +153,7 @@ function getProduceOptionsFun() {
 }
 //获取资产包
 function getPackList() {
-    getPackName().then((res) => {
+    getManageAndBatchApi().then((res) => {
         backOptions.value = res.data;
     });
 }
