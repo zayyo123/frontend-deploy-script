@@ -8,7 +8,7 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="资产批次号" prop="batchNosList">
-                <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable :reserve-keyword="false"
+                <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable  collapse-tags collapse-tags-tooltip  :reserve-keyword="false"
                     @focus="getBatchList" style="width: 90%">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
