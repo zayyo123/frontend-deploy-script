@@ -48,12 +48,12 @@
             <el-table-column label="回款目标" prop="repaymentTarget" align="center" v-if="columns[0].visible" />
             <el-table-column label="处置费点值" prop="disposalFeeRate" align="center" v-if="columns[0].visible" />
             <el-table-column label="其他费用1" prop="otherFeeOne" align="center" v-if="columns[0].visible">
-                <template #defualt="{ row }">
+                <template #default="{ row }">
                     {{ row.otherFeeOne == null ? '--' : row.otherFeeOne }}
                 </template>
             </el-table-column>
             <el-table-column label="其他费用2" prop="otherFeeTwo" align="center" v-if="columns[0].visible">
-                <template #defualt="{ row }">
+                <template #default="{ row }">
                     {{ row.otherFeeTwo == null ? '--' : row.otherFeeTwo }}
                 </template>
             </el-table-column>
