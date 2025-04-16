@@ -7,8 +7,8 @@
                     <el-option v-for="v in asstesOptions" :key="v.userId" :label="v.userName" :value="v.userId" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="资产批次号" prop="batchNos">
-                <el-select v-model="form.batchNos" placeholder="请输入或选择批次号" multiple clearable filterable :reserve-keyword="false"
+            <el-form-item label="资产批次号" prop="batchNosList">
+                <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable :reserve-keyword="false"
                     @focus="getBatchList" style="width: 90%">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
@@ -55,7 +55,7 @@ const data = reactive({
     form: {},
     rules: {
         investorId: [{ required: true, message: '请选择转让方', trigger: 'blur' }],
-        batchNos: [{ required: true, message: '请输入或选择批次号', trigger: 'blur' }],
+        batchNosList: [{ required: true, message: '请输入或选择批次号', trigger: 'blur' }],
         month: [{ required: true, message: '请选择月份', trigger: 'blur' }],
         repaymentTarget: [{ required: true, message: '请输入回款目标', trigger: 'blur' }],
         disposalFeeRate: [{ required: true, message: '请输入处置费点值', trigger: 'blur' }],
