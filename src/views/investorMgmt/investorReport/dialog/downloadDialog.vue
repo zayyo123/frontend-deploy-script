@@ -38,6 +38,7 @@ const open = ref(false)
 const title = ref('导出')
 const reportOption = ref([
     { code: '批次回收率情况', info: '批次回收率情况' },
+    { code: '委案情况报表', info: '委案情况报表' },
     { code: '项目经营表', info: '项目经营表' },
     { code: '投资人收益表', info: '投资人收益表' },
     { code: '处置回款额', info: '处置回款额' },

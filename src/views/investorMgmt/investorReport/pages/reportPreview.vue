@@ -11,6 +11,12 @@
                 </div>
                 <BatchRecoveryTable isDownload :queryParams="queryParams" />
             </div>
+            <div v-if="queryParams.reportNameList.includes('委案情况报表')">
+                <div class="title mt20">
+                    <h3>委案情况报表 <span>注：数据每日23：00更新，每月底保存一份当月数据</span></h3>
+                </div>
+                <CommissionStatusInfo isDownload :queryParams="queryParams" />
+            </div>
             <div v-if="queryParams.reportNameList.includes('项目经营表')">
                 <div class="title mt20">
                     <h3>项目经营表 <span>注：数据实时更新，每天23:00保存一份当天数据，每月底保存一份当月数据</span></h3>
@@ -59,6 +65,7 @@ import DisposalReturnInfo from '../components/disposalReturnInfo';
 import InvestorEarnInfo from '../components/investorEarnInfo';
 import ModeRecoveryInfo from '../components/modeRecoveryInfo';
 import ProjectMgmtInfo from '../components/projectMgmtInfo';
+import CommissionStatusInfo from '../components/commissionStatusInfo';
 const { proxy } = getCurrentInstance()
 const route = useRoute()
 const queryParams = ref({ reportNameList: [] })
