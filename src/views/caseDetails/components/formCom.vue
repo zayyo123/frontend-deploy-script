@@ -1,7 +1,13 @@
 <template>
     <div class="list">
         <div v-for="(item, index) in formList" :key="index" :class="`item ${item.class}`">
-            <span class="label">{{ item.info }}：</span>
+            <span class="label">
+                {{ item.info }} <el-tooltip v-if="item.tipMsg" :content="item.tipMsg" placement="top">
+                    <el-icon color="#e6a23c">
+                        <QuestionFilled />
+                    </el-icon>
+                </el-tooltip>：
+            </span>
             <span class="value">{{ valueFor(item) }}</span>
         </div>
     </div>
