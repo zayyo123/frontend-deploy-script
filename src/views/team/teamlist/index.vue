@@ -109,14 +109,14 @@
       @select-all="handleSelectAll">
       <el-table-column type="selection" width="30" align="right" />
       <el-table-column label="机构ID" align="left" key="id" prop="id" show-overflow-tooltip v-if="columns[0].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" v-if="columns[1].visible" />
+      <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="140" v-if="columns[1].visible" />
       <el-table-column label="机构类别" align="center" :width="160" v-if="columns[2].visible">
         <template #default="{ row }">
           <span v-if="row.teamLevelType && row.category">{{ row.teamLevelType }}-{{ row.category }}</span>
           <span v-else>{{ row.category }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="登录账号" align="center" key="account" prop="account" v-if="columns[3].visible" />
+      <el-table-column label="登录账号" align="center" key="account" prop="account" width="120" v-if="columns[3].visible" />
       <el-table-column label="机构类型" align="center" key="teamType" prop="teamType" v-if="columns[4].visible">
         <template #default="{ row }">
           <span v-if="row.teamType !== null">{{
@@ -125,42 +125,45 @@
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column label="子账号个数" align="center" key="numbers" prop="numbers" v-if="columns[5].visible" />
+      <el-table-column label="子账号个数" align="center" key="numbers" prop="numbers" width="120"
+        v-if="columns[5].visible" />
       <el-table-column label="合作状态" align="center" key="cooperation" prop="cooperation" v-if="columns[6].visible">
         <template #default="{ row }">
           <dict-tag :options="team_cooperation_status" :value="row.cooperation" />
         </template>
       </el-table-column>
-      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" v-if="columns[7].visible">
+      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" width="120"
+        v-if="columns[7].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.debtRepayable || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="月回款总额" align="center" key="totalCollection" prop="totalCollection"
+      <el-table-column label="月回款总额" align="center" key="totalCollection" prop="totalCollection" width="120"
         v-if="columns[8].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalCollection || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="佣金比" align="center" key="commissionRatio" prop="commissionRatio" sortable
+      <el-table-column label="佣金比" align="center" key="commissionRatio" prop="commissionRatio" sortable width="120"
         v-if="columns[9].visible" />
       <el-table-column label="佣金" align="center" key="commission" prop="commission" sortable v-if="columns[10].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.commission || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="月回款率（%）" align="center" key="collectionRate" prop="collectionRate" sortable
+      <el-table-column label="月回款率（%）" align="center" key="collectionRate" prop="collectionRate" sortable width="160"
         v-if="columns[11].visible" />
-      <el-table-column label="月回款目标" align="center" key="collectionTargets" prop="collectionTargets"
+      <el-table-column label="月回款目标" align="center" key="collectionTargets" prop="collectionTargets" width="120"
         v-if="columns[12].visible">
         <template #default="{ row }">
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible" />
+      <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible"
+        width="120" />
       <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
-      <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" show-overflow-tooltip
-        v-if="columns[15].visible" />
+      <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" width="160"
+        show-overflow-tooltip v-if="columns[15].visible" />
       <el-table-column label="操作" fixed="right" width="360">
         <template #default="{ row }">
           <el-button type="primary" link size="small" v-hasPermi="['team:list:task']"
