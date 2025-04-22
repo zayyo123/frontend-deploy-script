@@ -2,119 +2,68 @@
   <div class="team-set">
     <div class="title">机构资料</div>
     <div class="pd20 form-box">
-      <el-form
-        :inline="true"
-        :model="form"
-        :rules="rules"
-        ref="teamRef"
-        label-width="106px"
-      >
+      <el-form inline :model="form" :rules="rules" ref="teamRef" label-width="106px">
         <el-row>
           <el-col :span="24">
             <el-form-item label="一级分类" prop="teamLevelType">
               <el-radio-group v-model="form.teamLevelType">
-                <el-radio
-                  v-for="item in categoryOptions"
-                  :key="item.teamType"
-                  :label="item.teamType"
-                  >{{ item.teamType }}</el-radio
-                >
+                <el-radio v-for="item in categoryOptions" :key="item.teamType" :label="item.teamType">
+                  {{ item.teamType }}
+                </el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="机构类别" prop="category">
               <el-radio-group v-model="form.category">
-                <el-radio
-                  v-for="item in changelawyer(form.teamLevelType)"
-                  :key="item"
-                  :label="item"
-                  >{{ item }}</el-radio
-                >
+                <el-radio v-for="item in changelawyer(form.teamLevelType)" :key="item" :label="item">
+                  {{ item }}
+                </el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="机构名称" prop="cname">
-              <el-input
-                v-model="form.cname"
-                placeholder="请输入机构名称"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.cname" placeholder="请输入机构名称" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="机构类型" prop="teamType">
-              <el-select
-                v-model="form.teamType"
-                placeholder="请选择"
-                size="default"
-                style="width: 220px"
-              >
-                <el-option
-                  v-for="(item, index) in teamTypeList"
-                  :key="index"
-                  :label="item.info"
-                  :value="item.code"
-                ></el-option>
+              <el-select v-model="form.teamType" placeholder="请选择" size="default" style="width: 220px">
+                <el-option v-for="(item, index) in teamTypeList" :key="index" :label="item.info"
+                  :value="item.code"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="联系人手机号码" prop="contact">
-              <el-input
-                v-model="form.contact"
-                placeholder="请输入公司联系人手机号码"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.contact" placeholder="请输入公司联系人手机号码" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="登录账号" prop="account">
-              <el-input
-                v-model="form.account"
-                placeholder="请输入登录账号"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.account" placeholder="请输入登录账号" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="座机号码" prop="machine">
-              <el-input
-                v-model="form.machine"
-                placeholder="示例:1234-12345678"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.machine" placeholder="示例:1234-12345678" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="子账号个数" prop="numbers">
-              <el-input-number
-                size="default"
-                v-model="form.numbers"
-                controls-position="right"
-                :min="0"
-                style="width: 220px"
-              />
+              <el-input-number size="default" v-model="form.numbers" controls-position="right" :min="0"
+                style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="联系人邮箱" prop="email">
-              <el-input
-                v-model="form.email"
-                placeholder="请输入联系人邮箱"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合作状态" prop="cooperation">
-              <el-select
-                v-model="form.cooperation"
-                placeholder="请选择"
-                size="default"
-                style="width: 220px"
-              >
+              <el-select v-model="form.cooperation" placeholder="请选择" size="default" style="width: 220px">
                 <el-option label="合作中" value="0"></el-option>
                 <el-option label="合作暂停" value="1"></el-option>
                 <el-option label="合作关闭" value="2"></el-option>
@@ -123,93 +72,51 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="保证金" prop="margin">
-              <el-input
-                v-model="form.margin"
-                v-inputMoney
-                placeholder="请输入"
-                style="width: 220px"
-              ></el-input>
+              <el-input v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合作开始时间" prop="starts">
-              <el-date-picker
-                v-model="form.starts"
-                type="date"
-                value-format="YYYY-MM-DD"
-                placeholder="请选择时间"
-                size="default"
-              ></el-date-picker>
+              <el-date-picker v-model="form.starts" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
+                size="default"></el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合同到期时间" prop="complete">
-              <el-date-picker
-                v-model="form.complete"
-                type="date"
-                value-format="YYYY-MM-DD"
-                placeholder="请选择时间"
-                size="default"
-              ></el-date-picker>
+              <el-date-picker v-model="form.complete" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
+                size="default"></el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="佣金比" prop="commissionRatio">
-              <el-input
-                v-inputMoney
-                v-model="form.commissionRatio"
-                placeholder="请输入"
-                style="width: 200px"
-              ></el-input>
+              <el-input v-inputMoney v-model="form.commissionRatio" placeholder="请输入" style="width: 200px"></el-input>
               <div>%</div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="机构描述" prop="describes">
-              <el-input
-                v-model="form.describes"
-                type="textarea"
-                maxlength="100"
-                show-word-limit
-                placeholder="请输入内容"
-                style="width: 600px"
-              ></el-input>
+              <el-input v-model="form.describes" type="textarea" maxlength="100" show-word-limit placeholder="请输入内容"
+                style="width: 600px"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="机构地址" prop="outsideAddress">
-              <el-input
-                v-model="form.outsideAddress"
-                id="suggestId"
-                placeholder="请输入地址"
-              />
+              <el-input v-model="form.outsideAddress" id="suggestId" placeholder="请输入地址" />
               <div class="mt5" id="container" style="width: 620px; height: 360px"></div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="委托合同及相关凭证">
-              <el-upload
-                ref="uploadRef"
-                multiple
-                :limit="5"
-                accept=".rar, .zip, .doc, .docx, .pdf"
-                :headers="upload.headers"
-                :action="upload.url"
-                :before-upload="handleFileUploadBefore"
-                :on-change="handleEditChange"
-                :before-remove="handleRemove"
-                :on-success="handleFileSuccess"
-                :auto-upload="false"
-                drag
-              >
+              <el-upload ref="uploadRef" multiple :limit="5" accept=".rar, .zip, .doc, .docx, .pdf"
+                :headers="upload.headers" :action="upload.url" :before-upload="handleFileUploadBefore"
+                :on-change="handleEditChange" :before-remove="handleRemove" :on-success="handleFileSuccess"
+                :auto-upload="false" drag>
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
                 <template #tip>
                   <div class="el-upload__tip">
-                    <span
-                      >支持格式：.rar .zip .doc .docx .pdf
-                      ，单个文件不能超过20MB，最多不能超过5个文件</span
-                    >
+                    <span>支持格式：.rar .zip .doc .docx .pdf
+                      ，单个文件不能超过20MB，最多不能超过5个文件</span>
                   </div>
                   <el-button type="success" @click="submitFile">上传到服务器</el-button>
                 </template>
@@ -226,7 +133,6 @@
 import { getToken } from "@/utils/auth";
 import { verification, selectDictData, OrganizationType } from "@/api/team/team";
 const { proxy } = getCurrentInstance();
-
 // 座机验证
 const validateMachine = (rule, value, callback) => {
   var reg = /^\d{3,4}[-]\d{7,8}$/;

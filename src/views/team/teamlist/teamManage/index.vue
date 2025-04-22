@@ -16,7 +16,7 @@
         </div>
       </el-col>
       <el-col :span="21" :xs="24">
-        <teaminfo v-if="tabActive === '0'" />
+        <teaminfo v-if="tabActive === '0'" isEdit />
         <organization v-if="tabActive === '1'" />
         <verifySet v-if="tabActive === '2'" />
         <stampSet v-if="tabActive === '3'" />
@@ -32,7 +32,6 @@ import organization from "./page/organization";
 import verifySet from "./page/verifySet";
 import stampSet from "./page/stampSet";
 import courtManage from "./page/courtManage";
-import signatureManagement from "./page/signatureManagement";
 const tabActive = ref("0");
 </script>
 

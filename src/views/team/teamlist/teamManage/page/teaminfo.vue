@@ -4,138 +4,72 @@
       <el-row>
         <el-col :span="12" :xs="24">
           <el-form-item label="机构名称" prop="cname">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.cname"
-              placeholder="请输入机构名称"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.cname" placeholder="请输入机构名称" style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="联系人手机号码" prop="contact">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.contact"
-              placeholder="请输入公司联系人手机号码"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.contact" placeholder="请输入公司联系人手机号码"
+              style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="一级类别" prop="teamLevelType">
-            <el-radio-group :disabled="isEdit" v-model="form.teamLevelType">
-              <el-radio
-                v-for="item in categoryOptions"
-                :key="item.teamType"
-                :label="item.teamType"
-                >{{ item.teamType }}</el-radio
-              >
+            <el-radio-group disabled v-model="form.teamLevelType">
+              <el-radio v-for="item in categoryOptions" :key="item.teamType" :label="item.teamType">{{ item.teamType
+              }}</el-radio>
             </el-radio-group>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="机构类别" prop="category">
             <el-radio-group :disabled="isEdit" v-model="form.category">
-              <el-radio
-                v-for="item in changelawyer(form.teamLevelType)"
-                :key="item"
-                :label="item"
-                >{{ item }}</el-radio
-              >
+              <el-radio v-for="item in changelawyer(form.teamLevelType)" :key="item" :label="item">{{ item }}</el-radio>
             </el-radio-group>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="机构类型" prop="teamType">
-            <el-select
-              v-model="form.teamType"
-              placeholder="请选择"
-              style="width: 220px"
-              :disabled="isEdit"
-            >
-              <el-option
-                v-for="(item, index) in teamTypeList"
-                :key="index"
-                :label="item.info"
-                :value="item.code"
-              ></el-option>
+            <el-select v-model="form.teamType" placeholder="请选择" style="width: 220px" :disabled="isEdit">
+              <el-option v-for="(item, index) in teamTypeList" :key="index" :label="item.info"
+                :value="item.code"></el-option>
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="座机号码" prop="machine">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.machine"
-              placeholder="请输入座机号码"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.machine" placeholder="请输入座机号码" style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="登录账号" prop="account">
-            <el-input
-              :disabled="true"
-              v-model="form.account"
-              placeholder="请输入登录账号"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="true" v-model="form.account" placeholder="请输入登录账号" style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="联系人邮箱" prop="email">
-            <el-tooltip
-              v-if="form.email?.length > 28 && isEdit"
-              class="box-item"
-              effect="dark"
-              :content="form.email"
-              placement="top"
-            >
-              <el-input
-                :disabled="isEdit"
-                v-model="form.email"
-                placeholder="请输入联系人邮箱"
-                style="width: 220px"
-              ></el-input>
+            <el-tooltip v-if="form.email?.length > 28 && isEdit" class="box-item" effect="dark" :content="form.email"
+              placement="top">
+              <el-input :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px"></el-input>
             </el-tooltip>
-            <el-input
-              v-else
-              :disabled="isEdit"
-              v-model="form.email"
-              placeholder="请输入联系人邮箱"
-              style="width: 220px"
-            ></el-input>
+            <el-input v-else :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱"
+              style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="子账号个数" prop="numbers">
-            <el-input-number
-              :disabled="isEdit"
-              v-model="form.numbers"
-              controls-position="right"
-              :min="0"
-              style="width: 220px"
-            />
+            <el-input-number :disabled="isEdit" v-model="form.numbers" controls-position="right" :min="0"
+              style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="登陆标识" prop="loginId">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.loginId"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.loginId" style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合作状态" prop="cooperation">
-            <el-select
-              v-model="form.cooperation"
-              placeholder="请选择"
-              style="width: 220px"
-              :disabled="isEdit"
-            >
+            <el-select v-model="form.cooperation" placeholder="请选择" style="width: 220px" :disabled="isEdit">
               <el-option label="合作中" :value="0"></el-option>
               <el-option label="合作暂停" :value="1"></el-option>
               <el-option label="合作关闭" :value="2"></el-option>
@@ -144,35 +78,20 @@
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="保证金" prop="margin">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.margin"
-              v-inputMoney
-              placeholder="请输入"
-              style="width: 220px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.margin" v-inputMoney placeholder="请输入"
+              style="width: 220px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合作开始时间" prop="starts">
-            <el-date-picker
-              :disabled="isEdit"
-              v-model="form.starts"
-              type="date"
-              value-format="YYYY-MM-DD"
-              placeholder="请选择时间"
-            ></el-date-picker>
+            <el-date-picker :disabled="isEdit" v-model="form.starts" type="date" value-format="YYYY-MM-DD"
+              placeholder="请选择时间"></el-date-picker>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合同到期时间" prop="complete">
-            <el-date-picker
-              :disabled="isEdit"
-              v-model="form.complete"
-              type="date"
-              value-format="YYYY-MM-DD"
-              placeholder="请选择时间"
-            ></el-date-picker>
+            <el-date-picker :disabled="isEdit" v-model="form.complete" type="date" value-format="YYYY-MM-DD"
+              placeholder="请选择时间"></el-date-picker>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -187,106 +106,56 @@
                 </div>
               </template>
             </el-tooltip>
-            <el-input
-              :disabled="isEdit"
-              v-model="form.companyNum"
-              placeholder="请输入"
+            <el-input :disabled="isEdit" v-model="form.companyNum" placeholder="请输入"
               @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))"
-              style="width: 206px"
-            ></el-input>
+              style="width: 206px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="佣金比" prop="commissionRatio">
-            <el-input
-              v-inputMoney
-              :disabled="isEdit"
-              v-model="form.commissionRatio"
-              placeholder="请输入"
-              style="width: 200px"
-            ></el-input>
+            <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
+              style="width: 200px"></el-input>
             <div>%</div>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="机构描述" prop="describes">
-            <el-input
-              :disabled="isEdit"
-              v-model="form.describes"
-              type="textarea"
-              maxlength="100"
-              show-word-limit
-              placeholder="请输入内容"
-              style="width: 600px"
-            ></el-input>
+            <el-input :disabled="isEdit" v-model="form.describes" type="textarea" maxlength="100" show-word-limit
+              placeholder="请输入内容" style="width: 600px"></el-input>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="机构地址" prop="outsideAddress">
-            <el-input
-              :disabled="isEdit"
-              ref="InputRef"
-              :id="isEdit ? '' : 'suggestId'"
-              v-model="form.outsideAddress"
-              placeholder="请输入地址"
-              style="width: 600px"
-            />
-            <div
-              v-if="!isEdit"
-              :id="isEdit ? '' : 'container'"
-              class="mt5"
-              style="width: 620px; height: 360px"
-            ></div>
+            <el-input :disabled="isEdit" ref="InputRef" :id="isEdit ? '' : 'suggestId'" v-model="form.outsideAddress"
+              placeholder="请输入地址" style="width: 600px" />
+            <div v-if="!isEdit" :id="isEdit ? '' : 'container'" class="mt5" style="width: 620px; height: 360px"></div>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <div class="upload-label">委托合同及相关凭证</div>
           <el-form-item>
-            <el-upload
-              ref="uploadRef"
-              :disabled="isEdit"
-              v-if="!isEdit"
-              multiple
-              :limit="5"
-              accept=".rar, .zip, .doc, .docx, .pdf"
-              :headers="upload.headers"
-              :action="upload.url"
-              :before-upload="handleFileUploadBefore"
-              :on-change="handleEditChange"
-              :before-remove="handleRemove"
-              :on-success="handleFileSuccess"
-              :auto-upload="false"
-              :file-list="fileList"
-              drag
-            >
+            <el-upload ref="uploadRef" :disabled="isEdit" v-if="!isEdit" multiple :limit="5"
+              accept=".rar, .zip, .doc, .docx, .pdf" :headers="upload.headers" :action="upload.url"
+              :before-upload="handleFileUploadBefore" :on-change="handleEditChange" :before-remove="handleRemove"
+              :on-success="handleFileSuccess" :auto-upload="false" :file-list="fileList" drag>
               <el-icon class="el-icon--upload"><upload-filled /></el-icon>
               <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
               <template #tip>
                 <div class="el-upload__tip">
-                  <span
-                    >支持格式：.rar .zip .doc .docx .pdf
-                    ，单个文件不能超过20MB，最多不能超过5个文件</span
-                  >
+                  <span>支持格式：.rar .zip .doc .docx .pdf
+                    ，单个文件不能超过20MB，最多不能超过5个文件</span>
                 </div>
                 <el-button type="success" @click="submitFile">上传到服务器</el-button>
               </template>
             </el-upload>
             <div class="file-download" v-if="isEdit">
-              <div
-                class="file-box"
-                v-for="(item, index) in dowmloadFileList"
-                :key="index"
-              >
-                <el-icon class="mt5" color="#909399" :size="16"><Tickets /></el-icon>
+              <div class="file-box" v-for="(item, index) in dowmloadFileList" :key="index">
+                <el-icon class="mt5" color="#909399" :size="16">
+                  <Tickets />
+                </el-icon>
                 <span class="file-name">{{ item.firstName }}</span>
-                <el-button
-                  type="primary"
-                  link
-                  class="mt5"
-                  style="float: right"
-                  @click="downFileByLink(item.firstName, item.fileUrl)"
-                  >点击下载</el-button
-                >
+                <el-button type="primary" link class="mt5" style="float: right"
+                  @click="downFileByLink(item.firstName, item.fileUrl)">点击下载</el-button>
               </div>
               <div class="none-file" v-if="dowmloadFileList.length == 0">
                 当前用户没有上传委托合同及相关凭证
@@ -297,13 +166,9 @@
       </el-row>
     </el-form>
     <div class="text-center">
-      <el-button v-if="isEdit" type="primary" @click="isEdit = false"
-        >编辑机构资料</el-button
-      >
+      <el-button v-if="isEdit" type="primary" @click="isEdit = false">编辑机构资料</el-button>
       <div v-else>
-        <el-button type="primary" :loading="subloading" @click="saveteamInfo"
-          >保存机构资料</el-button
-        >
+        <el-button type="primary" :loading="subloading" @click="saveteamInfo">保存机构资料</el-button>
         <el-button @click="cancle">取消</el-button>
       </div>
     </div>
@@ -738,10 +603,10 @@ function downloadFile(data) {
             data.type == "pdf"
               ? "application/pdf"
               : data.type == "word"
-              ? "application/msword"
-              : data.type == "xlsx"
-              ? "application/vnd.ms-excel"
-              : "",
+                ? "application/msword"
+                : data.type == "xlsx"
+                  ? "application/vnd.ms-excel"
+                  : "",
         })
       );
       //word文档为msword,pdf文档为pdf
@@ -824,8 +689,10 @@ function cancle() {
   width: 400px;
   line-height: 30px;
   margin-bottom: 30px;
+
   .file-box {
     padding: 5px 10px;
+
     .file-name {
       margin-left: 6px;
       font-size: 16px;
@@ -834,15 +701,18 @@ function cancle() {
     }
   }
 }
+
 .file-box:hover {
   background-color: #f5fcfd;
 }
+
 .none-file {
   color: #999;
   font-size: 16px;
   line-height: 30px;
   padding: 5px 10px;
 }
+
 .upload-label {
   font-size: 14px;
   display: inline-block;

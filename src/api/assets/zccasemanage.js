@@ -67,3 +67,11 @@ export function creditReportPort(data) {
         data: data
     })
 }
+//导出字段
+export function exportAssetPortApi(data) {
+    return request({
+        url: 'caseManage/case/library/exportAsset',
+        method: 'post',
+        data: data
+    })
+}
