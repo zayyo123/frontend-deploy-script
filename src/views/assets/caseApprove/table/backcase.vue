@@ -5,65 +5,65 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+          style="width: 320px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
-        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
-          @visible-change="BatchList" style="width: 240px">
+          @visible-change="BatchList" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" @visible-change="getPackList" placeholder="请输入或选择资产包名称" clearable
           filterable :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip @change="changePackageName"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="申请人" prop="registrar">
-        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="处理时间" prop="approveTime">
-        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.approveTime" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="委案日期" prop="entrustingCaseDate">
-        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
-        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
         <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
           </el-option-group>
@@ -144,7 +144,8 @@
         v-if="columns[6].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" prop="entrustingCaseBatchNum"
         width="180" v-if="columns[7].visible" />
-      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" width="120" v-if="columns[8].visible" />
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" width="120"
+        v-if="columns[8].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
         v-if="columns[9].visible" />
       <el-table-column label="委案日期" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
@@ -285,22 +286,22 @@ const subloading = ref(false);
 const batchs = ref([])
 //列显示/隐藏
 const columns = ref([
-    { "key": 0, "label": "案件ID", "visible": true },
-    { "key": 1, "label": "资产包名称", "visible": true },
-    { "key": 2, "label": "产品类型", "visible": true },
-    { "key": 3, "label": "借款人", "visible": true },
-    { "key": 4, "label": "证件类型", "visible": true },
-    { "key": 5, "label": "证件号码【户籍地】", "visible": true },
-    { "key": 6, "label": "机构名称", "visible": true },
-    { "key": 7, "label": "委案批次号", "visible": true },
-    { "key": 8, "label": "申请人", "visible": true },
-    { "key": 9, "label": "申请时间", "visible": true },
-    { "key": 10, "label": "委案日期", "visible": true },
-    { "key": 11, "label": "退案日期", "visible": true },
-    { "key": 12, "label": "申请原因", "visible": true },
-    { "key": 13, "label": "处理状态", "visible": true },
-    { "key": 14, "label": "处理时间", "visible": true },
-    { "key": 15, "label": "审核状态", "visible": true }
+  { "key": 0, "label": "案件ID", "visible": true },
+  { "key": 1, "label": "资产包名称", "visible": true },
+  { "key": 2, "label": "产品类型", "visible": true },
+  { "key": 3, "label": "借款人", "visible": true },
+  { "key": 4, "label": "证件类型", "visible": true },
+  { "key": 5, "label": "证件号码【户籍地】", "visible": true },
+  { "key": 6, "label": "机构名称", "visible": true },
+  { "key": 7, "label": "委案批次号", "visible": true },
+  { "key": 8, "label": "申请人", "visible": true },
+  { "key": 9, "label": "申请时间", "visible": true },
+  { "key": 10, "label": "委案日期", "visible": true },
+  { "key": 11, "label": "退案日期", "visible": true },
+  { "key": 12, "label": "申请原因", "visible": true },
+  { "key": 13, "label": "处理状态", "visible": true },
+  { "key": 14, "label": "处理时间", "visible": true },
+  { "key": 15, "label": "审核状态", "visible": true }
 ]);
 
 //获取列表

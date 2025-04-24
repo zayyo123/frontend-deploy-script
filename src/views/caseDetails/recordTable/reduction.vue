@@ -1,40 +1,44 @@
 <template>
-  <el-table v-loading="loading" :data="dataList">
-    <el-table-column label="减免方案" prop="" align="center" min-width="120" />
-    <el-table-column label="减免后应还金额" :formatter="row => numFilter(row.amountAfterDeduction || 0)" align="center"
-      min-width="120" />
-    <el-table-column label="减免金额" prop="" align="center" min-width="120" />
-    <el-table-column label="分期期数" prop="" align="center" min-width="120" />
-    <el-table-column label="减免时效" prop="" align="center" min-width="120" />
-    <el-table-column label="减免方案" prop="" align="center" min-width="120" />
-    <el-table-column label="每期还款日期" prop="" align="center" min-width="120" />
-    <el-table-column label="审核状态" width="120" align="center">
-      <template #default="{ row, $index }">
-        <ApprovalProgress :gridData="gridData" :key="$index" :isShowReason="['未通过', '已退案关闭'].includes(row.state)">
-          <template #default>
-            <el-button type="text" @click="showPopover(row)">
-              {{ row.state }}
-            </el-button>
-          </template>
-        </ApprovalProgress>
-      </template>
-    </el-table-column>
-    <el-table-column label="申请人" prop="applicant" align="center" width="120" />
-    <el-table-column label="申请时间" prop="applyDate" align="center" width="160" />
-    <el-table-column align="center" label="操作栏" width="180">
-      <template #default="{ row }">
-        <el-button type="text" @click="handleCheckDetails(row)">详情</el-button>
-        <el-button type="text" @click="handleCheckProof(row)">查看凭证</el-button>
-      </template>
-    </el-table-column>
-  </el-table>
-  <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize"
-    @pagination="getList" />
+  <div>
+    <el-table v-loading="loading" :data="dataList">
+      <el-table-column label="减免方案" prop="recordType" width="160" :formatter="row => reductionWayEnum[row.recordType]"
+        key="recordType" align="center" />
+      <el-table-column label="减免后应还金额" prop="amountAfterDeduction" width="120"
+        :formatter="row => numFilter(row.amountAfterDeduction)" align="center" />
+      <el-table-column label="减免金额" prop="amountDeduction" width="120"
+        :formatter="row => numFilter(row.amountDeduction)" align="center" />
+      <el-table-column label="分期期数" prop="stagingNum" width="120" key="stagingNum" align="center" />
+      <el-table-column label="减免时效" prop="reliefValidity" min-width="120" key="reliefValidity" align="center" />
+      <el-table-column label="每期还款日期" prop="afterReductionDate" min-width="120" key="afterReductionDate"
+        align="center" />
+      <el-table-column label="审核状态" min-width="120" align="center">
+        <template #default="{ row }">
+          <ApprovalProgress :gridData="gridData">
+            <el-button type="text">{{ row.state }}</el-button>
+          </ApprovalProgress>
+        </template>
+      </el-table-column>
+      <el-table-column label="申请人" prop="applicant" min-width="120" key="applicant" align="center" />
+      <el-table-column label="申请时间" prop="applyDate" min-width="120" key="applyDate" width="160" align="center" />
+      <el-table-column fixed="right" width="160" label="操作栏">
+        <template #default="{ row }">
+          <el-button type="text" @click="handleCheckDetails(row)">详情</el-button>
+          <el-button type="text" @click="handleCheckproof(row)">查看凭证</el-button>
+        </template>
+      </el-table-column>
+    </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <ReductionDetails ref="ReductionDetailsRef" @getList="getList" />
+  </div>
 </template>
 
 <script setup>
+import { reductionWayEnum } from "@/utils/enum";
 import { numFilter } from "@/utils/common";
 import { getReduction } from "@/api/details/details.js";
+import ReductionDetails from '@/components/reductionDetails/index';
+const { proxy } = getCurrentInstance()
 const route = useRoute()
 const props = defineProps({
   handlePreview: { type: Function, default: () => { } },
@@ -57,5 +61,9 @@ function getList() {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => (loading.value = false));
+}
+function handleCheckDetails(row) {
+  const reqForm = { id: row.id }
+  proxy.$refs['ReductionDetailsRef'].openDialog(reqForm)
 }
 </script>

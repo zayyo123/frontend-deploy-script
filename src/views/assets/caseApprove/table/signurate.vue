@@ -4,20 +4,20 @@
       <el-form :model="queryParams" ref="queryRef" :inline="true" label-position="right" label-width="120px">
         <el-form-item label="模板类型" prop="classifyIds">
           <el-select v-model="classifyIdsList" placeholder="请选择模板类型" clearable filterable multiple collapse-tags
-            collapse-tags-tooltip :reserve-keyword="false" @focus="getTemplate" style="width: 240px">
+            collapse-tags-tooltip :reserve-keyword="false" @focus="getTemplate" style="width: 320px">
             <el-option v-for="item in classifyList" :key="item.dictLabel" :label="item.dictLabel"
               :value="item.dictLabel" />
           </el-select>
         </el-form-item>
         <el-form-item label="模板名称：">
-          <el-input v-model="queryParams.templateName" placeholder="模板名称" style="width: 255px" />
+          <el-input v-model="queryParams.templateName" placeholder="模板名称" style="width: 320px" />
         </el-form-item>
         <el-form-item label="批次号：">
-          <el-input v-model="queryParams.batchNum" placeholder="批次号" style="width: 255px" />
+          <el-input v-model="queryParams.batchNum" placeholder="批次号" style="width: 320px" />
         </el-form-item>
         <el-form-item label="审核状态：">
           <el-select v-model="examineStateList" clearable filterable multiple collapse-tags collapse-tags-tooltip
-            :reserve-keyword="false" placeholder="请选择" style="width: 255px">
+            :reserve-keyword="false" placeholder="请选择" style="width: 320px">
             <el-option v-for="(item, index) in statusList" :key="index" :label="item" :value="item" />
           </el-select>
         </el-form-item>
@@ -84,7 +84,7 @@
         v-if="columns[6].visible">
         <template #default="{ row }">
           <router-link class="text-primary" :to="`/signature/SigDocsList/${row.letterId}`">{{ row.quantity
-            }}</router-link>
+          }}</router-link>
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" key="remarks" prop="remarks" width="200px" v-if="columns[7].visible">

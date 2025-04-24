@@ -129,8 +129,7 @@ import caseRecord from "./caseRecord";
 import fixedBtn from "@/components/fixedBtn";
 import lawsuitAging from "./components/lawsuitAging";
 import caseLabel from "@/components/CaseLabel/index";
-
-import { contactList, editContact, getCaseInfo } from "@/api/details/details";
+import { contactList, editContact, getCaseInfo, deleteContactApi } from "@/api/details/details";
 const { proxy } = getCurrentInstance();
 
 const router = useRouter();
@@ -180,16 +179,11 @@ function getContactList() {
     search: search.value,
     caseId: route.params.caseId,
     pageNum: 1,
-    pageSize: 30,
+    pageSize: 100,
   };
-  contactList(obj)
-    .then((res) => {
-      loading.value = false;
-      contactData.value = res.rows;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  contactList(obj).then((res) => {
+    contactData.value = res.rows;
+  }).finally(() => loading.value = false);
 }
 getContactList();
 
@@ -211,7 +205,13 @@ function handlesCommand(command) {
 
 // 删除联系人
 function remove(data) {
-
+  const content = `请确认是否删除《${data.contactName}》联系人？`
+  proxy.$modal.confirm(content).then(() => {
+    deleteContactApi(data).then(() => {
+      getContactList()
+      proxy.$modal.msgSuccess('操作成功！')
+    })
+  })
 }
 
 //编辑号码状态

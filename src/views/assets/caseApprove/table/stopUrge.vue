@@ -5,65 +5,65 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+          style="width: 320px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
-        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
-          @visible-change="BatchList" style="width: 240px">
+          @visible-change="BatchList" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" @visible-change="getPackList" placeholder="请输入或选择资产包名称" clearable
           filterable :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip @change="changePackageName"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="申请人" prop="registrar">
-        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="处理时间" prop="approveTime">
-        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
+        <el-date-picker v-model="queryParams.approveTime" style="width: 320px" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
+        <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="委案日期" prop="entrustingCaseDate">
-        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
-        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
         <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
           </el-option-group>
@@ -120,8 +120,8 @@
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[3].visible" />
       <el-table-column label="证件类型" align="center" key="clientIdType" prop="clientIdType" v-if="columns[4].visible" />
-      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard" v-if="columns[5].visible"
-        width="200">
+      <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard"
+        v-if="columns[5].visible" width="200">
         <template #default="{ row }">
           <div class="table-text-ellipsis"> {{ row.clientIdcard }} </div>
           <div class="table-text-ellipsis"> {{ `【${row.clientCensusRegister || '--'}】` }} </div>

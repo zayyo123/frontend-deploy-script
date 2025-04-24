@@ -5,63 +5,63 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+          style="width: 320px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="借款人" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
-        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
         <el-select v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入或选择批次号" clearable filterable
-          :reserve-keyword="false" @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
+          :reserve-keyword="false" @visible-change="BatchList" :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
-          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 320px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="申请人" prop="registrar">
-        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="机构名称" prop="cnameArr">
         <el-select v-model="outsourcingTeamNameList" placeholder="请选择机构名称" @focus="getTeamOptions" clearable multiple
-          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false" style="width: 240px">
+          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.label" />
           </el-option-group>
         </el-select>
       </el-form-item>
       <el-form-item label="处理时间" prop="approveTime">
-        <el-date-picker v-model="queryParams.approveTime" value-format="YYYY-MM-DD" style="width: 240px"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.approveTime" value-format="YYYY-MM-DD" style="width: 320px"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange" style="width: 240px"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange" style="width: 320px"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="匹配结果" prop="matchingResults">
         <el-select v-model="matchingResultsStr" placeholder="请输入或匹配结果" clearable :reserve-keyword="false"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in resultOptions" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="能否下载" prop="canDownload">
         <el-select v-model="canDownloadStr" placeholder="请选择能否下载" clearable :reserve-keyword="false"
-          :loading="selectLoading" style="width: 240px">
+          :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in downloadList" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="examineStateStr" placeholder="请输入或选择审核状态" clearable @visible-change="ExamineStates"
-          :loading="selectLoading" style="width: 240px">
+          :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>

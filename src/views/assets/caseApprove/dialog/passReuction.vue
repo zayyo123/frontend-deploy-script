@@ -3,8 +3,8 @@
         <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
             <div class="tip-msg">该操作将通过选中的申请，是否继续？</div>
             <el-form-item label="减免时效" prop="reliefValidity">
-                <el-date-picker v-model="queryParams.reliefValidity" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+                <el-date-picker v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD" type="date"
+                    placeholder="请选择减免时效" style="width: 328px" />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -31,16 +31,16 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function submit() {
-    // proxy.$refs['formRef'].validate((valid) => {
-    // if (valid) {
-    loading.value = true
-    reductionPass(form.value).then((res) => {
-        cancel()
-        props.getList && props.getList()
-        proxy.$modal.msgSuccess('操作成功！')
-    }).finally(() => loading.value = false);
-    // }
-    // })
+    proxy.$refs['formRef'].validate((valid) => {
+        if (valid) {
+            loading.value = true
+            reductionPass(form.value).then((res) => {
+                cancel()
+                props.getList && props.getList()
+                proxy.$modal.msgSuccess('操作成功！')
+            }).finally(() => loading.value = false);
+        }
+    })
 }
 
 // 打开

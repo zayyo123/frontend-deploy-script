@@ -5,66 +5,66 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+          style="width: 320px" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="借款人" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
-        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 240px"
+        <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
           multiple collapse-tags collapse-tags-tooltip :loading="selectLoading" @visible-change="getPackList"
-          @change="changePackageName" style="width: 240px">
+          @change="changePackageName" style="width: 320px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="申请时间" prop="createTime">
-        <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD HH:mm:ss"
+        <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
-          @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
+          @visible-change="BatchList" :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="申请人" prop="registrar">
-        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 240px"
+        <el-input v-model="queryParams.registrar" placeholder="请输入申请人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="处理时间" prop="approveTime">
-        <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD HH:mm:ss"
+        <el-date-picker v-model="queryParams.approveTime" style="width: 320px" value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="委案日期" prop="entrustingCaseDate">
-        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+        <el-date-picker v-model="queryParams.entrustingCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
-        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 240px" value-format="YYYY-MM-DD"
+        <el-date-picker v-model="queryParams.returnCaseDate" style="width: 320px" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择审核状态" clearable filterable :reserve-keyword="false" @visible-change="ExamineStates"
-          :loading="selectLoading" style="width: 240px">
+          :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
         <el-select v-model="queryParams.entrustingBatchNums" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" :loading="selectLoading"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in entrusteNumOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
           </el-option-group>
@@ -99,7 +99,7 @@
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
         <span class="text-danger">{{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0
-          }}</span>
+        }}</span>
         <span class="ml10">还款总金额（元）：</span>
         <span class="text-danger">{{
           statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0
@@ -122,7 +122,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="caseList" @selection-change="handleSelectionChange"
       @sort-change="sortChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="资产包名称"  align="center" width="160" key="packageName" prop="packageName"
+      <el-table-column label="资产包名称" align="center" width="160" key="packageName" prop="packageName"
         v-if="columns[0].visible" />
       <el-table-column label="案件ID" width="120" align="center" key="id" prop="id" v-if="columns[1].visible">
         <template #default="{ row }">
@@ -130,29 +130,33 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="借款人" width="100" align="center" key="clientName" prop="clientName" v-if="columns[2].visible" />
-      <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard" 
+      <el-table-column label="借款人" width="100" align="center" key="clientName" prop="clientName"
+        v-if="columns[2].visible" />
+      <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[3].visible" />
-      <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney" 
+      <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney"
         sortable="repaymentMoney" v-if="columns[4].visible">
         <template #default="{ row }"> {{ numFilter(row.repaymentMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column label="还款渠道" width="120" align="center" key="repaymentMode" prop="repaymentMode" v-if="columns[5].visible" />
-      <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate" sortable="repaymentDate"
-         v-if="columns[6].visible" />
-      <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName" 
+      <el-table-column label="还款渠道" width="120" align="center" key="repaymentMode" prop="repaymentMode"
+        v-if="columns[5].visible" />
+      <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate"
+        sortable="repaymentDate" v-if="columns[6].visible" />
+      <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName"
         v-if="columns[7].visible" />
-      <el-table-column label="转账人账号" width="120" align="center" key="accountNumber" prop="accountNumber" 
+      <el-table-column label="转账人账号" width="120" align="center" key="accountNumber" prop="accountNumber"
         v-if="columns[8].visible" />
-      <el-table-column label="交易流水号" width="180" align="center" key="orderNo" prop="orderNo" 
+      <el-table-column label="交易流水号" width="180" align="center" key="orderNo" prop="orderNo"
         v-if="columns[9].visible" />
-      <el-table-column label="委案批次号" width="180" align="center"  key="entrustingCaseBatchNum"
+      <el-table-column label="委案批次号" width="180" align="center" key="entrustingCaseBatchNum"
         prop="entrustingCaseBatchNum" v-if="columns[10].visible" />
-      <el-table-column label="证件类型" width="120" align="center" key="clientIdType" prop="clientIdType" v-if="columns[11].visible" />
+      <el-table-column label="证件类型" width="120" align="center" key="clientIdType" prop="clientIdType"
+        v-if="columns[11].visible" />
       <el-table-column label="机构名称" width="160" align="center" key="outsourcingTeamName" prop="outsourcingTeamName"
         v-if="columns[12].visible" />
-      <el-table-column label="申请人" width="160" align="center" key="registrar" prop="registrar" v-if="columns[13].visible" />
-      <el-table-column label="申请时间"  align="center" key="createTime" prop="createTime" width="160"
+      <el-table-column label="申请人" width="160" align="center" key="registrar" prop="registrar"
+        v-if="columns[13].visible" />
+      <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
       <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
@@ -161,8 +165,9 @@
       <template v-if="activeTab != -1">
         <el-table-column label="处理状态" width="120" align="center" key="approveStart" prop="approveStart"
           :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[17].visible" />
-        <el-table-column label="处理人" width="120" align="center" key="reviewer" prop="reviewer" v-if="columns[18].visible" />
-        <el-table-column label="处理时间" width="160" align="center" key="approveTime" prop="approveTime" 
+        <el-table-column label="处理人" width="120" align="center" key="reviewer" prop="reviewer"
+          v-if="columns[18].visible" />
+        <el-table-column label="处理时间" width="160" align="center" key="approveTime" prop="approveTime"
           v-if="columns[19].visible" />
         <el-table-column label="审核状态" width="120" align="center" key="examineState" prop="examineState"
           v-if="columns[20].visible">
@@ -182,7 +187,7 @@
             </el-popover>
           </template>
         </el-table-column>
-        <el-table-column label="操作"  width="280px" fixed="right">
+        <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
             <div v-if="row.examineState != '已退案关闭'">
               <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">

@@ -15,13 +15,11 @@
             </el-form-item>
             <el-form-item label="申请时间" prop="createTime">
                 <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期"
-                    end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item label="审核时间" prop="approveTime">
                 <el-date-picker v-model="queryParams.approveTime" style="width: 240px" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期"
-                    end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
             <el-form-item>
                 <el-button :loading="loading" type="primary" icon="Search"
@@ -40,10 +38,10 @@
             <right-toolbar :columns="columns" v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </div>
         <el-tabs class="mb8" v-model="activeTab" @tab-click="handleQuery">
-            <el-tab-pane label="待处理" name="2"></el-tab-pane>
-            <el-tab-pane label="已同意" name="0"></el-tab-pane>
-            <el-tab-pane label="未同意" name="1"></el-tab-pane>
-            <el-tab-pane label="全部" name="all"></el-tab-pane>
+            <el-tab-pane label="待处理" name="2" />
+            <el-tab-pane label="已同意" name="0" />
+            <el-tab-pane label="未同意" name="1" />
+            <el-tab-pane label="全部" name="all" />
         </el-tabs>
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="30" align="right" />

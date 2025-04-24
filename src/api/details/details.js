@@ -8,6 +8,14 @@ export function contactList(query) {
     params: query
   })
 }
+//删除案件联系人列表
+export function deleteContactApi(data) {
+  return request({
+    url: '/caseManage/case/info/contact/deleteContact',
+    method: 'post',
+    data: data
+  })
+}
 
 //案件联系人编辑
 export function editContact(data) {
@@ -193,8 +201,8 @@ export function expressRecordList(query) {
 //获取工单记录
 export function getWorkRecord(query) {
   return request({
-    url: '/caseManage/case/workorder/getWorkRecord' ,
+    url: '/caseManage/case/workorder/getWorkRecord',
     method: 'get',
-    params:query
+    params: query
   })
 }
