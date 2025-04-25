@@ -1,10 +1,12 @@
 <template>
-    <el-dialog title="通过" append-to-body width="500px" v-model="open" :before-close="cancel">
+    <el-dialog title="通过" append-to-body width="450px" v-model="open" :before-close="cancel">
+        <div class="tip-msg"> <el-icon color="#e6a23c">
+                <QuestionFilled />
+            </el-icon>该操作将通过选中的申请，是否继续？</div>
         <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
-            <div class="tip-msg">该操作将通过选中的申请，是否继续？</div>
             <el-form-item label="减免时效" prop="reliefValidity">
-                <el-date-picker v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD" type="date"
-                    placeholder="请选择减免时效" style="width: 328px" />
+                <el-date-picker v-model="form.reliefValidity" value-format="YYYY-MM-DD" type="date"
+                    placeholder="请选择减免时效" style="width: 80%" />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -61,6 +63,7 @@ defineExpose({ openDialog })
 <style lang="scss" scoped>
 .tip-msg {
     font-size: 14px;
-    color: #999;
+    text-align: center;
+    margin-bottom: 20px;
 }
 </style>
