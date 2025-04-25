@@ -1,7 +1,7 @@
 <template>
   <div>
     <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" inline
-      label-width="82px">
+      label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
@@ -70,12 +70,12 @@
         </el-select>
       </el-form-item>
       <el-form-item label="减免方案" prop="recordType">
-        <el-select style="width: 336px" v-model="queryParams.recordType" placeholder="请选择减免方案" clearable filterable>
+        <el-select style="width: 320px" v-model="queryParams.recordType" placeholder="请选择减免方案" clearable filterable>
           <el-option v-for="(v, i) in reductionWayEnum" :key="i" :label="v" :value="i" />
         </el-select>
       </el-form-item>
       <el-form-item label="减免申请原因" prop="reliefReason">
-        <el-select style="width: 336px" v-model="queryParams.reliefReason" placeholder="请选择减免申请原因" clearable filterable>
+        <el-select style="width: 320px" v-model="queryParams.reliefReason" placeholder="请选择减免申请原因" clearable filterable>
           <el-option v-for="v in reasonOptions" :key="v" :label="v.info" :value="v.code" />
         </el-select>
       </el-form-item>
@@ -259,6 +259,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
 import { getTeamTree } from "@/api/team/team";
+import { getReductionReasonApi } from "@/api/options";
 import CancellationReuction from '../dialog/cancellationReuction';
 import PassReuction from '../dialog/passReuction';
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
