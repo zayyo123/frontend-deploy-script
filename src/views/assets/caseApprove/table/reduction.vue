@@ -244,6 +244,8 @@
     <CancellationReuction ref="cancellationReuctionRef" :getList="getList" />
     <PassReuction ref="PassReuctionRef" :getList="getList" />
     <ReductionDetails ref="ReductionDetailsRef" @getList="getList" />
+    <!-- 查看凭证 -->
+    <ReductionPreviewFile ref="ReductionPreviewFileRef" />
   </div>
 </template>
 
@@ -252,7 +254,6 @@ import {
   reductionList,
   reductionnotPass,
   reductionDetermine,
-  selectStagingRecord,
 } from "@/api/assets/caseApprove/reduction";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -265,6 +266,7 @@ import PassReuction from '../dialog/passReuction';
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import ReductionDetails from '@/components/reductionDetails/index';
+import ReductionPreviewFile from "@/components/reductionPreviewFile";
 import { approveStatusEnum, approveStateEnum, handleStateEnum, reductionWayEnum } from "@/utils/enum";
 
 const router = useRouter()
@@ -485,44 +487,7 @@ function nextPreview() {
 
 //查看凭证
 function openCheckalter(row) {
-  proxy.$modal.loading("正在查询用户凭证，请稍候...");
-  let req = {
-    id: row.id,
-  };
-  selectStagingRecord(req)
-    .then((res) => {
-      proxy.$modal.closeLoading();
-      const filesBol = res?.data?.every((item) => !item.fileUrl);
-      if (filesBol) {
-        return proxy.$modal.msgWarning("当前用户没有上传凭证！");
-      }
-      let allFileUrl = res.data?.map((item) => item.fileUrl);
-      //获取".png", ".jpg", ".pdf", '.jpeg'格式的
-      const fileTypes = [".png", ".jpg", ".pdf", '.jpeg']
-      srcUrl.value = allFileUrl.filter((item) => fileTypes.includes(item));
-      //获取不是".png", ".jpg", ".pdf", '.jpeg'格式的
-      let downloadFileList = res?.data?.filter((item) => !fileTypes.includes(item));
-      if (srcUrl.value?.length > 0) {
-        loadingPreview.value = true;
-        iframeOpen.value = true;
-        iframeSrc.value = srcUrl.value?.[0];
-        iframeIndex.value = 0;
-        setTimeout(() => {
-          loadingPreview.value = false;
-        }, 1000);
-      }
-      if (downloadFileList.length > 0) {
-        downloadFileList.forEach((item) => {
-          setTimeout(() => {
-            downloadFile(item.fileUrl, item.firstName);
-          }, 1000);
-        });
-      }
-    })
-    .catch((error) => {
-      proxy.$modal.closeLoading();
-      loadingPreview.value = false;
-    });
+  proxy.$refs['ReductionPreviewFileRef'].openDialog({ ...row, id: row.id })
 }
 
 // 文件下载
