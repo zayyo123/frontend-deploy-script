@@ -296,7 +296,7 @@ const tabList = ref([
   { label: '已同意', value: '0' },
   { label: '未同意', value: '1' },
   { label: '已退案关闭', value: '4' },
-  { label: '减免已过期', value: '6' },
+  { label: '减免已过期', value: '7' },
   { label: '全部', value: '全部' },
 ])
 const dataList = ref([]);
