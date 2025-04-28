@@ -3,7 +3,7 @@
         <div class="tip-msg"> <el-icon color="#e6a23c">
                 <QuestionFilled />
             </el-icon>该操作将通过选中的申请，是否继续？</div>
-        <el-form :model="form" :rules="rules" label-width="100px" ref="formRef">
+        <el-form v-if="form.ids && form.ids.length == 1" :model="form" :rules="rules" label-width="100px" ref="formRef">
             <el-form-item label="减免时效" prop="reliefValidity">
                 <el-date-picker v-model="form.reliefValidity" value-format="YYYY-MM-DD" type="date"
                     placeholder="请选择减免时效" style="width: 80%" />

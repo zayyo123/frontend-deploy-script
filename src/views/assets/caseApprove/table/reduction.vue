@@ -88,21 +88,21 @@
 
     <div class="handle-div mt20 mb8">
       <div class="left" v-if="activeTab == 2">
-        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain :disabled="single"
-          @click="handle(1)">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
+          :disabled="!selectedArr.length" @click="handle(1)">
           通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain :disabled="single"
-          @click="handle(0)">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
+          :disabled="!selectedArr.length" @click="handle(0)">
           不通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:cancellation'])" type="primary" plain :disabled="single"
-          @click="handleCancellation()">
+        <el-button v-if="checkPermi(['assets:caseApprove:cancellation'])" type="primary" plain
+          :disabled="!selectedArr.length" @click="handleCancellation()">
           作废
         </el-button>
       </div>
       <div class="right">
-        <el-button :disabled="single || loading" icon="Download"
+        <el-button :disabled="!selectedArr.length" icon="Download"
           v-if="checkPermi(['assets:caseApprove:reductDownload'])" @click="handleDownload()">导出</el-button>
       </div>
     </div>
@@ -227,20 +227,6 @@
         </div>
       </template>
     </el-dialog>
-    <!-- 查看凭证 -->
-    <el-dialog title="预览" v-loading="loadingPreview" v-model="iframeOpen" width="70vw" :before-close="cancelPreview">
-      <div class="left-span" v-if="srcUrl?.length > 1" @click="beforePreview()">
-        <el-icon :size="40" :color="iframeIndex !== 0">
-          <ArrowLeftBold />
-        </el-icon>
-      </div>
-      <iframe class="iframe" :src="iframeSrc"></iframe>
-      <div class="right-span" v-if="srcUrl?.length > 1" @click="iframeIndex !== srcUrl.length ? nextPreview() : ''">
-        <el-icon :size="40">
-          <ArrowRightBold />
-        </el-icon>
-      </div>
-    </el-dialog>
     <CancellationReuction ref="cancellationReuctionRef" :getList="getList" />
     <PassReuction ref="PassReuctionRef" :getList="getList" />
     <ReductionDetails ref="ReductionDetailsRef" @getList="getList" />
@@ -283,9 +269,7 @@ const emit = defineEmits();
 const { proxy } = getCurrentInstance();
 const allQuery = ref(false);
 const gridData = ref([]);
-const single = ref(true);
 const showSearch = ref(false);
-const ids = ref([]);
 const selectedArr = ref([]);
 const statistics = ref({
   caseNum: 0,
@@ -305,12 +289,6 @@ const reasonOptions = ref([])
 const open = ref(false);
 const form = ref({});
 const subloading = ref(false);
-//查看凭证
-const loadingPreview = ref(false);
-const iframeOpen = ref(false);
-const iframeSrc = ref(undefined);
-const srcUrl = ref([]);
-const iframeIndex = ref(0);
 const queryForm = ref({})
 const queryParams = ref({
   pageNum: 1,
@@ -369,7 +347,7 @@ function getList() {
 //搜索
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  getList();
+  nextTick(() => getList())
 }
 
 //重置
@@ -458,33 +436,10 @@ function handleDownload() {
   delete reqForm.pageSize
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   if (!reqForm.allQuery) {
-    reqForm = { ids: selectedArr.value.map(item => item.id) }
+    reqForm = { ids: selectedArr.value.map(item => item.id), allQuery: false }
   }
   proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', reqForm, `减免审批列表_${+new Date()}.xlsx`)
 }
-
-//上一张
-function beforePreview() {
-  if (iframeIndex.value == 0) return proxy.$modal.msgWarning("已经是第一张了");
-  loadingPreview.value = true;
-  iframeIndex.value--;
-  iframeSrc.value = srcUrl.value?.[iframeIndex.value];
-  setTimeout(() => {
-    loadingPreview.value = false;
-  }, 1000);
-}
-
-//下一张
-function nextPreview() {
-  console.log(iframeIndex.value)
-  if (iframeIndex.value >= srcUrl.value.length - 1) {
-    return proxy.$modal.msgWarning("已经是最后一张了")
-  } else {
-    iframeIndex.value++;
-    iframeSrc.value = srcUrl.value?.[iframeIndex.value];
-  }
-}
-
 //查看凭证
 function openCheckalter(row) {
   proxy.$refs['ReductionPreviewFileRef'].openDialog({ ...row, id: row.id })
@@ -514,15 +469,6 @@ function downloadFile(url, name) {
     });
 }
 
-//预览凭证取消
-function cancelPreview() {
-  iframeSrc.value = undefined;
-  iframeOpen.value = false;
-  srcUrl.value = [];
-  iframeIndex.value = 0;
-  loadingPreview.value = false;
-}
-
 // 获取减免原因下拉
 getReductionReasonFun()
 function getReductionReasonFun() {
@@ -532,13 +478,13 @@ function getReductionReasonFun() {
 }
 //审核操作
 function handle(type, row) {
-  let req = { queryParam: { allQuery: false } };
+  let req = { queryParam: { allQuery: false }, allQuery: false };
   if (row) {
     //操作栏
     req.ids = [row.id];
   } else {
     if (!allQuery.value) {
-      req.ids = ids.value;
+      req = { ids: selectedArr.value.map(item => item.id), allQuery: false }
     } else {
       req.queryParam = JSON.parse(JSON.stringify(queryForm.value));
       req.queryParam.pageNum = undefined;
@@ -571,7 +517,6 @@ function reset() {
 
 //取消审核不通过
 function cancel() {
-  if (subloading.value) return false;
   reset();
   loading.value = false;
   open.value = false;
