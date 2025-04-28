@@ -12,7 +12,7 @@
         </div>
         <div class="table-box">
           <el-table v-loading="loading" :data="contactData">
-            <el-table-column label="联系人/关系" prop="contactRelation" align="center">
+            <el-table-column label="联系人/关系" prop="contactRelation" align="center" width="90">
               <template #default="{ row }">
                 <div class="wx-Name">
                   {{ row.contactName }}
@@ -29,7 +29,7 @@
                 <div>{{ row.contactRelation }}</div>
               </template>
             </el-table-column>
-            <el-table-column label="联系号码【状态｜归属地】" prop="contactPhone" align="center">
+            <el-table-column label="联系号码【状态｜归属地】" prop="contactPhone" width="110" align="center">
               <template #default="{ row }">
                 <span> {{ `${row.contactPhone}` }}</span>
                 <span v-if="!imgFor()">
@@ -45,7 +45,7 @@
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remarks" align="center">
+            <el-table-column label="备注" prop="remarks" align="center" width="220">
               <template #default="{ row }">
                 <el-dropdown trigger="hover" @command="handlesCommand">
                   <el-icon><more-filled /></el-icon>
@@ -66,6 +66,7 @@
                 <div>
                   {{ row.remarks }}
                 </div>
+                <div>添加人：{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
               </template>
             </el-table-column>
           </el-table>
