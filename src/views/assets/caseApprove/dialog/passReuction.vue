@@ -46,9 +46,10 @@ function submit() {
 }
 
 // 打开
-function openDialog(data) {
+function openDialog(data, reliefValidity) {
     form.value = data
     open.value = true
+    form.value.reliefValidity = reliefValidity
 }
 
 // 关闭
