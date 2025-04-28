@@ -8,7 +8,7 @@
                 <template #default="{ $index }">{{ $index + 1 }}</template>
             </el-table-column>
             <el-table-column width="160" prop="approveTime" label="处理时间" />
-            <el-table-column width="100" prop="approve0bjectName" label="处理人" show-overflow-tooltip />
+            <el-table-column width="100" prop="userName" label="处理人" show-overflow-tooltip />
             <el-table-column width="100" prop="approveStart" :formatter="row => handleStutasNewEnum[row.approveStart]"
                 label="处理状态" />
             <el-table-column min-width="100" prop="refuseReason" :formatter="reasonFor" label="原因" />

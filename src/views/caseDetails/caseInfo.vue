@@ -143,7 +143,7 @@ const infoLoanList = ref([
   { code: "syYhInterest", info: "剩余应还利息", isNum: true, class: 'text-red' },
   { code: "syYhFees", info: "剩余应还费用", isNum: true, class: 'text-red' },
   { code: "remainingDue", info: "剩余应还债权金额", isNum: true, class: 'text-red' },
-  { code: "amountCalledBack", info: "累计已还", isNum: true, class: 'text-red' },
+  { code: "amountCalledBack", info: "债转后累计已还", isNum: true, class: 'text-red' },
   { code: "ycContractNo", info: "合同号", },
   { code: "cardIssuanceDate", info: "发卡日期", },
   { code: "repaymentDate", info: "每月还款日", },
