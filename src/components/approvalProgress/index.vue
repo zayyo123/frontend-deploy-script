@@ -4,7 +4,7 @@
             <slot></slot>
         </template>
         <el-table :data="gridData">
-            <el-table-column width="190" v-if="isSequence" label="审批顺序">
+            <el-table-column width="100" v-if="isSequence" label="审批顺序">
                 <template #default="{ $index }">{{ $index + 1 }}</template>
             </el-table-column>
             <el-table-column width="160" prop="approveTime" label="处理时间" />
