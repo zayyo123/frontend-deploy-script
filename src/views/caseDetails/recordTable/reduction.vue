@@ -14,7 +14,9 @@
       <el-table-column label="审核状态" min-width="120" align="center">
         <template #default="{ row }">
           <ApprovalProgress :gridData="gridData">
-            <el-button type="text">{{ row.state }}</el-button>
+            <el-button type="text" @click="showPopover(row)">
+              {{ row.state }}
+            </el-button>
           </ApprovalProgress>
         </template>
       </el-table-column>
@@ -34,8 +36,9 @@
 </template>
 
 <script setup>
-import { reductionWayEnum } from "@/utils/enum";
 import { numFilter } from "@/utils/common";
+import { reductionWayEnum } from "@/utils/enum";
+import { getProceIndex } from "@/api/assets/caseApprove";
 import { getReduction } from "@/api/details/details.js";
 import ReductionDetails from '@/components/reductionDetails/index';
 const { proxy } = getCurrentInstance()
@@ -65,5 +68,12 @@ function getList() {
 function handleCheckDetails(row) {
   const reqForm = { id: row.id }
   proxy.$refs['ReductionDetailsRef'].openDialog(reqForm)
+}
+//气泡框展示
+function showPopover(row) {
+  let req = { applyId: row.id, code: 1 };
+  getProceIndex(req).then((res) => {
+    gridData.value = res.data;
+  })
 }
 </script>
