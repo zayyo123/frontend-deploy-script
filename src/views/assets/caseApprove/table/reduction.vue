@@ -112,7 +112,7 @@
         <template #content>
           <div class="text-flex ml20">
             <span>案件量（件）：</span>
-            <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
+            <span class="text-danger">{{ (statistics.caseNum || 0) }}</span>
           </div>
         </template>
       </SelectedAll>
@@ -133,7 +133,7 @@
       </el-table-column>
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="160"
         v-if="columns[1].visible" />
-      <el-table-column label="产品类型" prop="" align="center" width="120" />
+      <el-table-column label="产品类型" prop="productName" align="center" width="160" />
       <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[2].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard"
@@ -155,14 +155,17 @@
         v-if="columns[8].visible" />
       <el-table-column label="退案日期" align="center" key="returnCaseDate" width="160" prop="returnCaseDate"
         v-if="columns[9].visible" />
-      <el-table-column label="债权总金额" prop="entrustMoney" v-if="columns[10].visible" min-width="120" align="center" />
-      <el-table-column label="债权本金" prop="residualPrincipal" v-if="columns[11].visible" min-width="120"
-        align="center" />
-      <el-table-column label="减免金额" prop="amountDeduction" v-if="columns[12].visible" min-width="120" align="center" />
-      <el-table-column label="减免后应还金额" prop="amountAfterDeduction" v-if="columns[13].visible" min-width="120"
+      <el-table-column label="债权总金额" prop="entrustMoney" :formatter="row => numFilter(row.entrustMoney)"
+        v-if="columns[10].visible" min-width="120" align="center" />
+      <el-table-column label="债权本金" prop="residualPrincipal" :formatter="row => numFilter(row.residualPrincipal)"
+        v-if="columns[11].visible" min-width="120" align="center" />
+      <el-table-column label="减免金额" prop="amountDeduction" :formatter="row => numFilter(row.amountDeduction)"
+        v-if="columns[12].visible" min-width="120" align="center" />
+      <el-table-column label="减免后应还金额" prop="amountAfterDeduction"
+        :formatter="row => numFilter(row.amountAfterDeduction)" v-if="columns[13].visible" min-width="120"
         align="center" />
       <el-table-column label="减免方案" :formatter="row => reductionWayEnum[row.recordType]" v-if="columns[14].visible"
-        min-width="120" align="center" show-overflow-tooltip />
+        min-width="140" align="center" show-overflow-tooltip />
       <el-table-column label="分期期数" prop="stagingNum" v-if="columns[15].visible" width="120" align="center" />
       <el-table-column label="减免后还款日" prop="afterReductionDate" v-if="columns[16].visible" width="120" align="center" />
       <el-table-column label="减免时效" prop="reliefValidity" v-if="columns[17].visible" width="120" align="center" />

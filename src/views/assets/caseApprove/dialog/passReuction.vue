@@ -28,7 +28,7 @@ const loading = ref(false)
 const data = reactive({
     form: {},
     rules: {
-        reliefValidity: [{ required: true, message: '请选择减免时效！', trigger: 'blur' }]
+        // reliefValidity: [{ required: true, message: '请选择减免时效！', trigger: 'blur' }]
     }
 })
 const { form, rules } = toRefs(data)
