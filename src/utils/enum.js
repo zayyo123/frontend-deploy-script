@@ -32,10 +32,10 @@ export const approveStateEnum = { "-2": "--", "-1": "待处理", 0: "已通过",
 export const repaymentStageEnum = { 0: '催收调解回款', 1: '诉讼回款', 2: '仲裁回款' }
 
 // 处理状态
-export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过' }
+export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过', 8: '已失效' }
 
 // 处理状态
-export const handleStutasNewEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过' }
+export const handleStutasNewEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过', 8: '已失效' }
 
 // 导入类型
 export const importTypeEnum = { 1: '导入资料' }
