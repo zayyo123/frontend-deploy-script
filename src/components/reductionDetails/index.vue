@@ -8,6 +8,9 @@
                 <el-form-item label="减免应还金额" prop="amountAfterDeduction">
                     {{ numFilter(form.amountAfterDeduction) }}元
                 </el-form-item>
+                <el-form-item label="委托金额" prop="yhDebtAmount">
+                    {{ numFilter(form.yhDebtAmount) }}元
+                </el-form-item>
                 <el-form-item label="减免金额" prop="amountDeduction">
                     {{ numFilter(form.amountDeduction) }}元
                 </el-form-item>
