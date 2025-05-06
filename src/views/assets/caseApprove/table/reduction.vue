@@ -193,7 +193,7 @@
             <el-button type="text" v-if="checkPermi(['assets:caseApprove:reductCheck'])" @click="openCheckalter(row)">
               查看凭证
             </el-button>
-            <el-button type="text" :disabled="row.authority == 0" v-if="checkPermi(['assets:caseApprove:cancellation'])"
+            <el-button type="text" :disabled="row.authority == 0" v-if=" [null, 2].includes(row.approveStart) &&checkPermi(['assets:caseApprove:cancellation'])"
               @click="handleCancellation(row)">
               作废
             </el-button>
