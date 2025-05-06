@@ -44,7 +44,7 @@ function openDialog(data) {
     getReductionByIdApi(data).then(res => {
         const planVoList = res.data.planVoList || []
         const jhYhMoneySum = planVoList.reduce((sum, v) => sum += v.jhYhMoney, 0)
-        dataList.value = [...planVoList, { hkPeriodsNumber: `总计${planVoList.length + 1}期`, jhYhMoney: jhYhMoneySum, yhDate: '--' }]
+        dataList.value = [...planVoList, { hkPeriodsNumber: `总计${planVoList.length}期`, jhYhMoney: jhYhMoneySum, yhDate: '--' }]
         form.value = res.data
         open.value = true
     }).finally(() => loading.value = false)
