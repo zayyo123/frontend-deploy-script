@@ -25,6 +25,7 @@ const props = defineProps({
 const { proxy } = getCurrentInstance()
 const open = ref(false)
 const loading = ref(false)
+const caseInfo = ref(null)
 const data = reactive({
     form: {},
     rules: {
@@ -33,6 +34,27 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function submit() {
+    let content = ''
+    if (caseInfo.value && form.value.reliefValidity) {
+        const backCaseDate = +new Date(caseInfo.value.returnCaseDate)
+        const reliefValidityDate = +new Date(form.value.reliefValidity)
+        const lastDate = +new Date(caseInfo.value.lastRepaymentDate)
+        if (backCaseDate < reliefValidityDate) {
+            content = `减免时效晚于退案时间，案件到期退案后减免失败，请及时留案`
+        }
+        if (caseInfo.value.lastRepaymentDate && reliefValidityDate < lastDate) {
+            content = `减免时效早于分期最后一期日期，可能减免提前时效，是否继续？`
+        }
+        proxy.$modal.confirm(content).then(() => {
+            submitApi()
+        })
+        return false
+    }
+    submitApi()
+}
+
+// 提交调用的接口
+function submitApi() {
     proxy.$refs['formRef'].validate((valid) => {
         if (valid) {
             loading.value = true
@@ -46,10 +68,11 @@ function submit() {
 }
 
 // 打开
-function openDialog(data, reliefValidity) {
+function openDialog(data, row) {
     form.value = data
     open.value = true
-    form.value.reliefValidity = reliefValidity
+    caseInfo.value = row
+    form.value.reliefValidity = row?.reliefValidity || null
 }
 
 // 关闭

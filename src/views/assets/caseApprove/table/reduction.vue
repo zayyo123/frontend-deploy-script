@@ -482,16 +482,15 @@ function getReductionReasonFun() {
 //审核操作
 function handle(type, row) {
   let req = { queryParam: { allQuery: false }, allQuery: false };
-  let reliefValidity = null
+  let caseInfo = row
   if (row) {
     //操作栏
     req.ids = [row.id];
-    reliefValidity = row.reliefValidity
   } else {
     if (!allQuery.value) {
       req = { ids: selectedArr.value.map(item => item.id), allQuery: false }
       if (selectedArr.value.length == 1) {
-        reliefValidity = selectedArr.value[0].reliefValidity
+        caseInfo = selectedArr.value[0]
       }
     } else {
       req.queryParam = JSON.parse(JSON.stringify(queryForm.value));
@@ -504,7 +503,7 @@ function handle(type, row) {
   if (type) {
     reductionDetermine(req).then((res) => {
       if (res.data.state == 0) {
-        proxy.$refs["PassReuctionRef"]?.openDialog(req, reliefValidity);
+        proxy.$refs["PassReuctionRef"]?.openDialog(req, caseInfo);
       } else {
         const tipMsg = "催员在申请减免时，资管业务人员审批未及时，退案后再审批，将会出现减免金额数据出现异常，请点击不通过进行处理"
         proxy.$refs["toolTipBoxDialogRef"].opendialog({ tipMsg, params: res.data?.dataList ?? [] });
