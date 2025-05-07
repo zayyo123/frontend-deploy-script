@@ -34,7 +34,7 @@ const data = reactive({
 })
 const { form, rules } = toRefs(data)
 function submit() {
-    let content = ''
+    let content = null
     if (caseInfo.value && form.value.reliefValidity) {
         const backCaseDate = +new Date(caseInfo.value.returnCaseDate)
         const reliefValidityDate = +new Date(form.value.reliefValidity)
@@ -45,10 +45,12 @@ function submit() {
         if (caseInfo.value.lastRepaymentDate && reliefValidityDate < lastDate) {
             content = `减免时效早于分期最后一期日期，可能减免提前时效，是否继续？`
         }
-        proxy.$modal.confirm(content).then(() => {
-            submitApi()
-        })
-        return false
+        if (content) {
+            proxy.$modal.confirm(content).then(() => {
+                submitApi()
+            })
+            return false
+        }
     }
     submitApi()
 }
