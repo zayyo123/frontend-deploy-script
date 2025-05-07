@@ -43,7 +43,7 @@ function submit() {
             content = `减免时效晚于退案时间，案件到期退案后减免失败，请及时留案`
         }
         if (caseInfo.value.lastRepaymentDate && reliefValidityDate < lastDate) {
-            content = `减免时效早于分期最后一期日期，可能减免提前时效，是否继续？`
+            content = `减免时效早于分期最后一期日期，可能减免提前失效，是否继续？`
         }
         if (content) {
             proxy.$modal.confirm(content).then(() => {

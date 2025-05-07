@@ -87,17 +87,17 @@
     </div>
 
     <div class="handle-div mt20 mb8">
-      <div class="left" v-if="activeTab == 2">
-        <el-button v-if="checkPermi(['assets:caseApprove:reductPass'])" type="success" plain
+      <div class="left">
+        <el-button v-if="checkPermi(['assets:caseApprove:reductPass']) && activeTab == 2" type="success" plain
           :disabled="!selectedArr.length" @click="handle(1)">
           通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass'])" type="warning" plain
+        <el-button v-if="checkPermi(['assets:caseApprove:reductNotpass']) && activeTab == 2" type="warning" plain
           :disabled="!selectedArr.length" @click="handle(0)">
           不通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:cancellation'])" type="primary" plain
-          :disabled="!selectedArr.length" @click="handleCancellation()">
+        <el-button v-if="checkPermi(['assets:caseApprove:cancellation']) && ['0',' 2'].includes(activeTab)" type="primary"
+          plain :disabled="!selectedArr.length" @click="handleCancellation()">
           作废
         </el-button>
       </div>
@@ -196,7 +196,7 @@
               查看凭证
             </el-button>
             <el-button type="text" :disabled="row.authority == 0"
-              v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:cancellation'])"
+              v-if="[null, 0, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:cancellation'])"
               @click="handleCancellation(row)">
               作废
             </el-button>
