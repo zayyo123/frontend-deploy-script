@@ -1,5 +1,5 @@
 <template>
-    <div class="app-container">
+    <div class="app-container" v-loading="loading">
         <div class="download-area">
             <el-button type="success" :loading="loading" @click="handleRefresh()">刷新</el-button>
             <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
@@ -36,7 +36,7 @@ import CommissionStatus from './areaCom/commissionStatus';
 import DownloadDialog from './dialog/downloadDialog';
 import { getInvestorConfigApi, getManageAndBatchApi } from '@/api/options';
 import { getPackName } from "@/api/assets/asset/asset";
-import { getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
+import { updateInvestmentReportApi } from '@/api/investorMgmt/investorReport';
 
 const { proxy } = getCurrentInstance()
 const comKey = ref(+new Date())
@@ -70,10 +70,12 @@ function getEntrustingCaseBatchNumFun() {
 function handleRefresh() {
     if (!loading.value) {
         loading.value = true
-        setTimeout(() => {
-            comKey.value = +new Date()
+        updateInvestmentReportApi().then(() => {
+            proxy.$modal.msgSuccess('刷新成功！')
+        }).finally(() => {
             loading.value = false
-        }, 2000)
+            comKey.value = +new Date()
+        })
     }
 }
 
