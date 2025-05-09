@@ -70,7 +70,7 @@ function getEntrustingCaseBatchNumFun() {
 function handleRefresh() {
     if (!loading.value) {
         loading.value = true
-        updateInvestmentReportApi().then(() => {
+        updateInvestmentReportApi({ taskDate: [] }).then(() => {
             proxy.$modal.msgSuccess('刷新成功！')
         }).finally(() => {
             loading.value = false
