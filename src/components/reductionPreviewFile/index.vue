@@ -22,7 +22,7 @@ const loading = ref(false)
 const open = ref(false)
 function openDialog(data) {
   loading.value = true
-  selectStagingRecord(data).then(res => {
+  selectStagingRecord({ id: data.id }).then(res => {
     if (!res.data.length) {
       proxy.$modal.msgWarning('用户没有上传凭证！')
       return flase
