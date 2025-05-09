@@ -2,59 +2,47 @@
   <div class="mt20">
     <el-form :model="queryParams" ref="queryRef" inline class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }"
       label-width="96px">
-      <el-form-item label="委案日期" style="width: 336px">
+      <el-form-item label="委案日期">
         <el-date-picker v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNum">
         <el-select v-model="queryParams.entrustingBatchNum" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择委案批次号" clearable filterable :reserve-keyword="false" @visible-change="BatchList"
-          :loading="selectLoading" style="width: 240px">
+          :loading="selectLoading" style="width: 320px">
           <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamId">
         <el-select v-model="queryParams.outsourcingTeamId" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 240px">
+          placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOption" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.label" :label="item.label" :value="item.id" />
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="委托总金额" style="width: 336px">
-        <el-row>
-          <el-col :span="11">
-            <el-input v-model="queryParams.totalAmount1" clearable />
-          </el-col>
-          <el-col :span="2" class="text-center">
-            <span>-</span>
-          </el-col>
-          <el-col :span="11">
-            <el-input v-model="queryParams.totalAmount2" clearable />
-          </el-col>
-        </el-row>
+      <el-form-item label="委托总金额">
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.totalAmount1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.totalAmount2" clearable />
+        </div>
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="queryParams.examineState" multiple collapse-tags collapse-tags-tooltip
           placeholder="请输入或选择审核状态" clearable @visible-change="ExamineStates" :loading="selectLoading"
-          style="width: 240px">
+          style="width: 320px">
           <el-option v-for="item in ExamineOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="案件量" style="width: 336px">
-        <el-row>
-          <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity1" onkeyup="value=value.replace(/[^\d]/g, '')"
-              oninput="value=value.replace(/[^\d]/g, '')" clearable />
-          </el-col>
-          <el-col :span="2" class="text-center">
-            <span>-</span>
-          </el-col>
-          <el-col :span="11">
-            <el-input v-model="queryParams.caseQuantity2" onkeyup="value=value.replace(/[^\d]/g, '')"
-              oninput="value=value.replace(/[^\d]/g, '')" clearable />
-          </el-col>
-        </el-row>
+      <el-form-item label="案件量">
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.caseQuantity1" onkeyup="value=value.replace(/[^\d]/g, '')"
+            oninput="value=value.replace(/[^\d]/g, '')" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.caseQuantity2" onkeyup="value=value.replace(/[^\d]/g, '')"
+            oninput="value=value.replace(/[^\d]/g, '')" clearable />
+        </div>
       </el-form-item>
     </el-form>
     <div class="query-butn text-center">
@@ -126,7 +114,8 @@
       <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110"
         :formatter="(row) => row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'"
         v-if="columns[7].visible" />
-      <el-table-column label="机构类别" align="center" key="category" prop="category" width="140" v-if="columns[8].visible" />
+      <el-table-column label="机构类别" align="center" key="category" prop="category" width="140"
+        v-if="columns[8].visible" />
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="160" v-if="columns[9].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"

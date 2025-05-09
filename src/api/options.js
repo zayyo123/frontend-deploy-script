@@ -97,3 +97,10 @@ export function selectBatchNumOptionApi(query) {
         params: query
     })
 }
+// 查询减免原因
+export const getReductionReasonApi = () => {
+    return request({
+        url: '/caseManage/case/loan/selectReductionReason',
+        method: 'get'
+    })
+}
