@@ -4,21 +4,21 @@
             <el-button type="success" :loading="loading" @click="handleRefresh()">刷新</el-button>
             <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
         </div>
-        <BatchRecovery :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <BatchRecovery ref="BatchRecoveryRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <CommissionStatus :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <CommissionStatus ref="CommissionStatusRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <ProjectMgmt :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <ProjectMgmt ref="ProjectMgmtRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <InvestorEarn :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <InvestorEarn ref="InvestorEarnRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <DisposalReturn :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <DisposalReturn ref="DisposalReturnRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <ModeRecovery :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <ModeRecovery ref="ModeRecoveryRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <AMCCost :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <AMCCost ref="AMCCostRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
-        <DisposalCost :key="comKey" :handleDownload="handleDownload" :backOption="backOption"
+        <DisposalCost ref="DisposalCostRef" :handleDownload="handleDownload" :backOption="backOption"
             :investorOption="investorOption" :batchNumOption="batchNumOption" />
         <DownloadDialog ref="DownloadDialogRef" />
     </div>
@@ -70,12 +70,19 @@ function getEntrustingCaseBatchNumFun() {
 function handleRefresh() {
     if (!loading.value) {
         loading.value = true
-        updateInvestmentReportApi({ taskDate: [] }).then(() => {
-            proxy.$modal.msgSuccess('刷新成功！')
-        }).finally(() => {
-            loading.value = false
-            comKey.value = +new Date()
+        const domArr = [proxy.$refs['BatchRecoveryRef'], proxy.$refs['CommissionStatusRef'], proxy.$refs['ProjectMgmtRef'], proxy.$refs['InvestorEarnRef'], proxy.$refs['DisposalReturnRef'], proxy.$refs['ModeRecoveryRef'], proxy.$refs['AMCCostRef'], proxy.$refs['DisposalCostRef'],]
+        const taskDate = []
+        domArr.forEach(v => {
+            if (v.queryParams.date) {
+                taskDate.push({ date1: v.queryParams.date[0], date2: v.queryParams.date[1] })
+            }
         })
+        updateInvestmentReportApi({ taskDate }).then(() => {
+            proxy.$modal.msgSuccess('刷新成功！')
+            domArr.forEach(v => {
+                v.handleQuery()
+            })
+        }).finally(() => loading.value = false)
     }
 }
 

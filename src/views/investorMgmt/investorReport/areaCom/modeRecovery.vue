@@ -59,6 +59,7 @@ function handleQuery() {
         proxy.$refs['ModeRecoveryInfoRef'].getList()
     })
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>

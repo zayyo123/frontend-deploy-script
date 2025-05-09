@@ -130,10 +130,10 @@ export function getAssetReportDtoRespApi(data) {
     })
 }
 //手动执行定时任务
-export function updateInvestmentReportApi(params) {
+export function updateInvestmentReportApi(data) {
     return request({
         url: '/caseManage/investmentReport/updateInvestmentReportRecord',
-        method: 'get',
-        params: params
+        method: 'post',
+        data: data
     })
 }

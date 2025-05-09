@@ -71,6 +71,7 @@ function getOwnerOptionsFun() {
         ownerOptions.value = res.data;
     });
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>

@@ -60,6 +60,7 @@ function handleQuery() {
         proxy.$refs['ProjectMgmtInfoRef'].getList()
     })
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>

@@ -81,6 +81,7 @@ function getEntrustingCaseBatchNumFun() {
         packageNameOption.value = res.data;
     }).finally(() => selectLoading.value = false);
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>

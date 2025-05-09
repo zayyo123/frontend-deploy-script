@@ -57,6 +57,7 @@ function handleQuery() {
         proxy.$refs['AMCCostInfoRef'].getList()
     })
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>

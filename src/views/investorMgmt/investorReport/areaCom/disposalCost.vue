@@ -24,8 +24,7 @@
             <el-form-item>
                 <el-button :loading="loading" @click="antiShake(resetQuery)">重置</el-button>
                 <el-button :loading="loading" type="success" @click="antiShake(handleQuery)">搜索</el-button>
-                <el-button :loading="loading" type="primary"
-                    @click="handleDownload('导出', '处置费用')">导出</el-button>
+                <el-button :loading="loading" type="primary" @click="handleDownload('导出', '处置费用')">导出</el-button>
             </el-form-item>
         </el-form>
         <DisposalCostInfo :queryParams="queryParams" ref="DisposalCostInfoRef" />
@@ -48,17 +47,18 @@ const queryParams = ref({})
 // 重置
 function resetQuery() {
     queryParams.value = {}
-   nextTick(()=>{
-     proxy.$refs['DisposalCostInfoRef'].getList()
-   })
+    nextTick(() => {
+        proxy.$refs['DisposalCostInfoRef'].getList()
+    })
 }
 // 搜索
 function handleQuery() {
     queryParams.value.pageNum = 1
-   nextTick(()=>{
-     proxy.$refs['DisposalCostInfoRef'].getList()
-   })
+    nextTick(() => {
+        proxy.$refs['DisposalCostInfoRef'].getList()
+    })
 }
+defineExpose({ handleQuery, queryParams: queryParams.value})
 </script>
 
 <style lang="scss" scoped>
