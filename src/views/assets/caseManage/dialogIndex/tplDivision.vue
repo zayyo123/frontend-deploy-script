@@ -1,64 +1,84 @@
 <template>
   <el-dialog title="模板分案" v-model="open" append-to-body width="890px" :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
-      <div>
-        <div style="width: 50%; display: inline-block">
+      <el-row :gutter="24">
+        <el-col :span="12">
           <el-form-item label="退案时间" prop="returnCaseDate">
-            <el-date-picker v-model="form.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
-              style="width: 240px" />
+            <el-date-picker v-model="form.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择退案时间"
+              style="width: 90%" />
           </el-form-item>
-        </div>
-        <div style="width: 50%; display: inline-block">
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="回款目标" prop="targetBackMoney">
-            <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number"
+            <el-input style="width: 90%" class="topbut botbut" placeholder="请输入回款目标" type="number"
               v-model="form.targetBackMoney" /><span class="ml10">%</span>
           </el-form-item>
-        </div>
-      </div>
-      <el-form-item label="是否携带记录" prop="bringDiary">
-        <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
-          <el-radio :label="true">携带</el-radio>
-          <el-radio :label="false">不携带</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="form.bringDiary" label="是否携带历史记录" prop="aiDringDiary">
-        <el-radio-group v-model="form.aiDringDiary" size="default">
-          <el-radio label="A">是，仅携带本机构历史记录</el-radio>
-          <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
-        <el-checkbox-group v-model="form.historicalCate">
-          <el-checkbox :label="1">催收记录</el-checkbox>
-           <!-- <el-checkbox :label="2">调执记录</el-checkbox> --> 
-          <el-checkbox :label="3">调诉执记录</el-checkbox>
-        </el-checkbox-group>
-      </el-form-item>
-      <el-form-item label="模板下载">
-        <el-button type="primary" link @click="downTpl">模板下载</el-button>
-      </el-form-item>
-      <el-form-item label="文件上传">
-        <el-upload ref="uploadRef" :limit="1" accept=".xls, .xlsx" :headers="upload.headers" :action="upload.url"
-          :file-list="files" :before-upload="handleFileUploadBefore" :on-change="handleEditChange"
-          :before-remove="handleRemove" :on-success="handleFileSuccess" :auto-upload="false">
-          <template #trigger>
-            <el-button class="mr10" type="primary">选取文件</el-button>
-          </template>
-          <el-button class="ml-12" type="success" @click="submitFile">上传到服务器</el-button>
-        </el-upload>
-      </el-form-item>
-      <div class="info-tip">
-        <el-icon class="info-tip-icon" :size="16"><warning-filled /></el-icon>
-        <div>
-          <p>
-            1、智能携带催记：是指该案件之前在某委案公司进行过催收产生的催记，再次分案时将之前在该公司的催收记录分配给该公司；
-          </p>
-          <p>
-            2、填写的退案时间和回款目标将为模板内的全部案件批次的退案时间和回款目标，如需设置不一样的时间和目标请分批操作！
-          </p>
-        </div>
-      </div>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="委案时间" prop="preEntrustingCaseDate">
+            <template #label>
+              <el-tooltip effect="dark" content="委案时间即预分案时间，填写后案件会在委案时间进行委案，未填写时案件会在委案审批通过后立即委案。" placement="top">
+                <span>
+                  <el-icon color="#f59a24">
+                    <QuestionFilled />
+                  </el-icon>
+                  委案时间</span>
+              </el-tooltip>
+            </template>
+            <el-date-picker v-model="form.preEntrustingCaseDate" value-format="YYYY-MM-DD" type="date"
+              placeholder="请选择委案时间" style="width: 90%" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="是否携带记录" prop="bringDiary">
+            <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+              <el-radio :label="true">携带</el-radio>
+              <el-radio :label="false">不携带</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12" v-if="form.bringDiary">
+          <el-form-item label="是否携带历史记录" prop="aiDringDiary">
+            <el-radio-group v-model="form.aiDringDiary" size="default">
+              <el-radio label="A">是，仅携带本机构历史记录</el-radio>
+              <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12" v-if="form.bringDiary">
+          <el-form-item label="历史记录类别" prop="historicalCate">
+            <el-checkbox-group v-model="form.historicalCate">
+              <el-checkbox :label="1">催收记录</el-checkbox>
+              <el-checkbox :label="3">调诉执记录</el-checkbox>
+            </el-checkbox-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="模板下载">
+            <el-button type="primary" link @click="downTpl">模板下载</el-button>
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="文件上传">
+            <el-upload ref="uploadRef" :limit="1" accept=".xls, .xlsx" :headers="upload.headers" :action="upload.url"
+              :file-list="files" :before-upload="handleFileUploadBefore" :on-change="handleEditChange"
+              :before-remove="handleRemove" :on-success="handleFileSuccess" :auto-upload="false">
+              <template #trigger>
+                <el-button class="mr10" type="primary">选取文件</el-button>
+              </template>
+              <el-button class="ml-12" type="success" @click="submitFile">上传到服务器</el-button>
+            </el-upload>
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
+    <div class="info-tip">
+      <el-icon class="info-tip-icon" :size="16"><warning-filled /></el-icon>
+      <div>
+        1、智能携带催记：是指该案件之前在某委案公司进行过催收产生的催记，再次分案时将之前在该公司的催收记录分配给该公司；<br />
+        2、填写的退案时间和回款目标将为模板内的全部案件批次的退案时间和回款目标，如需设置不一样的时间和目标请分批操作！
+      </div>
+    </div>
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" :loading="loading" @click="submit">确 定</el-button>
@@ -93,11 +113,8 @@ const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {
-    returnCaseDate: undefined,
     bringDiary: false,
     aiDringDiary: 'A',
-    templateFileUrl: undefined,
-    targetBackMoney: undefined,
   },
   rules: {
     returnCaseDate: [
@@ -136,11 +153,8 @@ function bringDiaryChange(val) {
 
 //下载模板
 function downTpl() {
-  proxy.download(
-    "caseManage/case/download/allocationTemplate",
-    {},
-    `tpl_模板分案.xlsx`
-  );
+  const reqPath = "caseManage/case/download/allocationTemplate"
+  proxy.download(reqPath, {}, `tpl_模板分案.xlsx`);
 }
 
 //上传文件
@@ -202,10 +216,8 @@ const handleFileSuccess = (response, file, fileList) => {
 function cancel() {
   proxy.resetForm("formRef");
   form.value = {
-    returnCaseDate: undefined,
     bringDiary: false,
     aiDringDiary: true,
-    templateFileUrl: undefined,
   };
   files.value = [];
   open.value = false;
@@ -224,21 +236,16 @@ function submit() {
       let reqFrom = JSON.parse(JSON.stringify(form.value));
       if (reqFrom.bringDiary) {
         reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
-      }else{
+      } else {
         reqFrom.historyPower = reqFrom.aiDringDiary
       }
       reqFrom = JSON.parse(JSON.stringify(reqFrom))
       reqFrom.aiDringDiary = true
       reqFrom.bringDiary = false
-      templateAllocation(reqFrom)
-        .then((res) => {
-          loading.value = false;
-          cancel();
-          hintOpen.value = true;
-        })
-        .catch(() => {
-          loading.value = false;
-        });
+      templateAllocation(reqFrom).then((res) => {
+        cancel();
+        hintOpen.value = true;
+      }).finally(() => loading.value = false);
     }
   });
 }
@@ -249,9 +256,7 @@ function toBack() {
   emits("querylist");
 }
 
-defineExpose({
-  opendialog,
-});
+defineExpose({ opendialog, });
 </script>
 
 <style lang="scss" scoped>

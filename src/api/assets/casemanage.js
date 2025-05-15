@@ -112,7 +112,7 @@ export function reclaimCase(data) {
         url: '/caseManage/case/manage/reclaimCase',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //退案
@@ -121,7 +121,7 @@ export function sendBackCase(data) {
         url: '/caseManage/case/manage/sendBackCase',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //留案
@@ -130,7 +130,7 @@ export function stayCase(data) {
         url: '/caseManage/case/manage/stayCase',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //停催案件
@@ -139,7 +139,7 @@ export function stopUrging(data) {
         url: '/caseManage/case/manage/stopUrging',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //恢复案件
@@ -148,7 +148,7 @@ export function recoverCase(data) {
         url: '/caseManage/case/manage/recoverCase',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //标签案件
@@ -157,7 +157,7 @@ export function setCaseLabel(data) {
         url: '/caseManage/case/manage/setCaseLabel',
         method: 'post',
         data: data
-    }) 
+    })
 }
 
 //案件统计
@@ -258,6 +258,14 @@ export function templateAllocation(data) {
 export function scheduleAllocation(query) {
     return request({
         url: '/caseManage/case/manage/scheduleAllocation',
+        method: 'get',
+        params: query
+    })
+}
+//快速分案搜索结果-共债
+export function getAllocatJointDebtApi(query) {
+    return request({
+        url: '/caseManage/case/manage/getFastAllocationQueryJointDebt',
         method: 'get',
         params: query
     })
