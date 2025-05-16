@@ -91,7 +91,11 @@
         </template>
       </el-table-column>
       <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="130"
-        sortable="caseQuantity" v-if="columns[3].visible" />
+        sortable="caseQuantity" v-if="columns[3].visible">
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
         <template #default="{ row }">
@@ -99,12 +103,14 @@
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"
-        sortable="totalAmount" :formatter="row => numFilter(row.totalAmount || 0)" v-if="columns[5].visible" />
-      <el-table-column label="剩余本金" align="center" key="totalAmount" prop="totalAmount" width="130"
-        sortable="totalAmount" :formatter="row => numFilter(row.totalAmount || 0)" v-if="columns[6].visible" />
+        sortable="totalAmount" v-if="columns[5].visible">
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.totalAmount || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column label="回款目标" align="center" key="targetBackMoney" prop="targetBackMoney" width="90"
         :formatter="(row) => row.targetBackMoney ? `${setNumberToFixedThree(row.targetBackMoney)}%` : '--'"
-        v-if="columns[7].visible" />
+        v-if="columns[6].visible" />
       <el-table-column label="回款目标金额" align="center" key="targetBackNum" prop="targetBackNum" width="110"
         :formatter="(row) => row.targetBackNum ? `${setNumberToFixedThree(row.targetBackNum)}` : '--'"
         v-if="columns[7].visible" />
@@ -113,17 +119,17 @@
       <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="160" v-if="columns[9].visible" />
       <el-table-column label="操作人" align="center" key="applicant" prop="applicant" v-if="columns[10].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
-        v-if="columns[12].visible" />
+        v-if="columns[11].visible" />
       <el-table-column label="退案时间" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
-        v-if="columns[13].visible" />
+        v-if="columns[12].visible" />
       <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
-        v-if="columns[14].visible" />
+        v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
-        v-if="columns[15].visible" />
+        v-if="columns[14].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
-        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[16].visible" />
+        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[17].visible">
+        v-if="columns[16].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -141,7 +147,7 @@
         </template>
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
-        v-if="columns[18].visible">
+        v-if="columns[17].visible">
         <template #default="{ row }">
           <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark" content="点击下载失败数据及原因"
             placement="top-start">
@@ -203,14 +209,14 @@ import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 import { checkPermi } from "@/utils/permission";
 import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
 import { getProceIndex } from "@/api/assets/caseApprove";
-import { getOwners } from "@/api/assets/casemanage.js";
+import { } from "../../../../utils/enum";
 const props = defineProps({
   code: { type: [String, Number] },
 });
 const router = useRouter();
 const route = useRoute();
 const { proxy } = getCurrentInstance();
-const rangFields = ["entrustingCaseDate", 'createTime', 'approveTime']; //范围字段
+const rangFields = ["entrustingCaseDate"]; //范围字段
 
 const showSearch = ref(false);
 const selectLoading = ref(false);
@@ -220,6 +226,14 @@ const ExamineOptions = ref([]);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  entrustingCaseDate: [],
+  entrustingBatchNum: undefined,
+  cname: undefined,
+  totalAmount1: undefined,
+  totalAmount2: undefined,
+  examineState: undefined,
+  caseQuantity1: undefined,
+  caseQuantity2: undefined,
   allQuery: false,
 });
 
@@ -229,7 +243,7 @@ const selectedArr = ref([]);
 const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
-const owners = ref([])
+
 const open = ref(false);
 const form = ref({});
 const subloading = ref(false);
@@ -242,19 +256,18 @@ const columns = ref([
   { "key": 3, "label": "分配案件量", "visible": true },
   { "key": 4, "label": "共债案件户数", "visible": true },
   { "key": 5, "label": "委托总金额", "visible": true },
-  { "key": 6, "label": "剩余本金", "visible": true },
-  { "key": 7, "label": "回款目标", "visible": true },
-  { "key": 8, "label": "回款目标金额", "visible": true },
-  { "key": 9, "label": "机构类别", "visible": true },
-  { "key": 10, "label": "机构名称", "visible": true },
-  { "key": 11, "label": "操作人", "visible": true },
-  { "key": 12, "label": "申请时间", "visible": true },
-  { "key": 13, "label": "退案时间", "visible": true },
-  { "key": 14, "label": "委案时间", "visible": true },
-  { "key": 15, "label": "处理时间", "visible": true },
-  { "key": 16, "label": "处理状态", "visible": true },
-  { "key": 17, "label": "审核状态", "visible": true },
-  { "key": 18, "label": "分案结果", "visible": true }
+  { "key": 6, "label": "回款目标", "visible": true },
+  { "key": 7, "label": "回款目标金额", "visible": true },
+  { "key": 8, "label": "机构类别", "visible": true },
+  { "key": 9, "label": "机构名称", "visible": true },
+  { "key": 10, "label": "操作人", "visible": true },
+  { "key": 11, "label": "申请时间", "visible": true },
+  { "key": 12, "label": "退案时间", "visible": true },
+  { "key": 13, "label": "委案时间", "visible": true },
+  { "key": 14, "label": "处理时间", "visible": true },
+  { "key": 15, "label": "处理状态", "visible": true },
+  { "key": 16, "label": "审核状态", "visible": true },
+  { "key": 17, "label": "分案结果", "visible": true }
 ]);
 
 //获取列表数据
@@ -268,9 +281,6 @@ function getList() {
   }
   if (reqForm.examineState && reqForm.examineState.length > 0) {
     reqForm.examineState = String(reqForm.examineState);
-  }
-  if (reqForm.entrustingPartyIds && reqForm.entrustingPartyIds.length > 0) {
-    reqForm.entrustingPartyIds = String(reqForm.entrustingPartyIds);
   }
   if (reqForm.outsourcingTeamId) {
     reqForm.outsourcingTeamId = reqForm.outsourcingTeamId.map((item) => item.split(":")[1]);
@@ -311,8 +321,11 @@ function handleDownload() {
       req.queryParam.examineState = String(req.queryParam.examineState);
     }
   }
-  const apiPath = "/caseManage/approve/allocated/exportAllocated"
-  proxy.downloadforjson(apiPath, req, `委案计划审批列表_${+new Date()}.xlsx`);
+  proxy.downloadforjson(
+    "/caseManage/approve/allocated/exportAllocated",
+    req,
+    `委案审批列表_${+new Date()}.xlsx`
+  );
 }
 
 //获取批次号
@@ -378,6 +391,13 @@ function resetQuery() {
     allQuery,
     pageNum: 1,
     pageSize: 10,
+    entrustingCaseDate: [],
+    entrustingBatchNum: undefined,
+    cname: undefined,
+    totalAmount1: undefined,
+    totalAmount2: undefined,
+    caseQuantity1: undefined,
+    caseQuantity2: undefined,
   };
   selectedArr.value = [];
   handleQuery();
@@ -476,20 +496,18 @@ getTeamTree().then((res) => {
 function notPass() {
   form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
   subloading.value = true;
-  allocatednotPass(form.value).then(() => {
-    getList();
-    proxy.$modal.msgSuccess("操作成功！");
-    cancel();
-  }).finally(() => {
-    subloading.value = false;
-  });
+  allocatednotPass(form.value)
+    .then(() => {
+      subloading.value = false;
+      getList();
+      proxy.$modal.msgSuccess("操作成功！");
+      cancel();
+    })
+    .finally(() => {
+      subloading.value = false;
+    });
 }
-//获取转让方
-function OwnerList() {
-  getOwners().then((res) => {
-    owners.value = res.data;
-  });
-}
+
 //重置取消审核表单
 function reset() {
   proxy.resetForm("formRef");

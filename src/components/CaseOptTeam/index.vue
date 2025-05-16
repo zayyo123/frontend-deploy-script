@@ -3,9 +3,19 @@
     <el-row class="mt10" :gutter="20">
       <el-col :span="6">
         <el-input class="mb8" v-model="filterText" placeholder="请输入关键字" />
-        <el-tree ref="treeRef" class="filter-tree" show-checkbox :data="data" :props="defaultProps"
-          :expand-on-click-node="false" check-on-click-node :render-after-expand="false" node-key="id"
-          @check-change="getChecked" :filter-node-method="filterNode" />
+        <el-tree
+          ref="treeRef"
+          class="filter-tree"
+          show-checkbox
+          :data="data"
+          :props="defaultProps"
+          :expand-on-click-node="false"
+          check-on-click-node
+          :render-after-expand="false"
+          node-key="id"
+          @check-change="getChecked"
+          :filter-node-method="filterNode"
+        />
       </el-col>
       <el-col :span="18">
         <div class="text-left" style="line-height: 32px">
@@ -15,13 +25,36 @@
           <el-table-column label="机构名称" prop="teamName" align="center" />
           <el-table-column :label="colLable" align="center" width="150px">
             <template #default="{ row }">
-              <el-input v-if="isjointDebt" v-model="row.jointDebNumber" placeholder="请输入共债人数" />
-              <el-input v-else-if="type === 1" v-model="row.caseNum" placeholder="请输入案件数量" class="topbut botbut"
-                type="number" />
-              <el-input v-else-if="type === 2" v-model="row.caseNumPercentage" v-inputMoney placeholder="请输入案件数量(%)" />
-              <el-input v-else-if="type === 3" v-model="row.caseMoney" v-inputMoney placeholder="请输入案件金额" />
-              <el-input v-else-if="type === 4" v-model="row.caseMoneyPercentage" v-inputMoney
-                placeholder="请输入案件金额(%)" />
+              <el-input
+                v-if="isjointDebt"
+                v-model="row.jointDebNumber"
+                placeholder="请输入共债人数"
+              />
+              <el-input
+                v-else-if="type === 1"
+                v-model="row.caseNum"
+                placeholder="请输入案件数量"
+                class="topbut botbut"
+                type="number"
+              />
+              <el-input
+                v-else-if="type === 2"
+                v-model="row.caseNumPercentage"
+                v-inputMoney
+                placeholder="请输入案件数量(%)"
+              />
+              <el-input
+                v-else-if="type === 3"
+                v-model="row.caseMoney"
+                v-inputMoney
+                placeholder="请输入案件金额"
+              />
+              <el-input
+                v-else-if="type === 4"
+                v-model="row.caseMoneyPercentage"
+                v-inputMoney
+                placeholder="请输入案件金额(%)"
+              />
             </template>
           </el-table-column>
 
@@ -30,32 +63,29 @@
               <el-input v-model="row.entrustingCaseBatchNum" />
             </template>
           </el-table-column>
-          <el-table-column label="委案时间" align="center">
-            <template #header>
-              <el-tooltip effect="dark" content="委案时间即预分案时间，填写后案件会在委案时间进行委案，未填写时案件会在委案审批通过后立即委案。" placement="top">
-                <span>
-                  <el-icon color="#f59a24">
-                    <QuestionFilled />
-                  </el-icon>
-                  委案时间</span>
-              </el-tooltip>
-            </template>
-            <template #default="{ row }">
-              <el-date-picker v-model="row.entrustingCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
-                style="width: auto" :disabledDate="disabledDate" />
-            </template>
-          </el-table-column>
           <el-table-column label="退案时间" align="center">
             <template #default="{ row }">
-              <el-date-picker v-model="row.returnCaseDate" value-format="YYYY-MM-DD" type="date" placeholder="请选择时间"
-                style="width: auto" :disabledDate="disabledDate" />
+              <el-date-picker
+                v-model="row.returnCaseDate"
+                value-format="YYYY-MM-DD"
+                type="date"
+                placeholder="请选择时间"
+                style="width: auto"
+                :disabledDate="disabledDate"
+              />
             </template>
           </el-table-column>
           <el-table-column label="回款目标" align="center" width="200px">
             <template #default="{ row, $index }">
-              <el-input style="width: 80%" class="topbut botbut" placeholder="请输入回款目标" type="number" step="0.001"
-                @change="handleTargetBackMoney($event, $index)" v-model="row.targetBackMoney" /><span
-                class="ml10">%</span>
+              <el-input
+                style="width: 80%"
+                class="topbut botbut"
+                placeholder="请输入回款目标"
+                type="number"
+                step="0.001"
+                @change="handleTargetBackMoney($event, $index)"
+                v-model="row.targetBackMoney"
+              /><span class="ml10">%</span>
             </template>
           </el-table-column>
         </el-table>
@@ -191,8 +221,8 @@ const colLable = computed(() => {
   let title = props.isjointDebt
     ? "共债人数"
     : props.type == 1 || props.type == 2
-      ? "案件数量"
-      : "案件金额";
+    ? "案件数量"
+    : "案件金额";
   title += props.isjointDebt ? "" : props.type == 2 || props.type == 4 ? "(%)" : "";
   if (!props.isjointDebt) {
     tableList.value.map((item) => {
@@ -215,19 +245,26 @@ function getChecked(node, ischecked) {
   if (node.id.indexOf("temd") > -1) {
     if (ischecked) {
       //选中状态
-      const obj = filterData.value.length == 0
-        ? JSON.parse(JSON.stringify(node))
-        : filterData.value.find((item) => item.id == node.id);
+      let obj;
+      obj =
+        filterData.value.length == 0
+          ? JSON.parse(JSON.stringify(node))
+          : filterData.value.find((item) => item.id == node.id);
       if (!obj) return false;
-      typeFileds.map((item) => obj[item] = undefined);
+      typeFileds.map((item) => {
+        obj[item] = undefined;
+      });
       obj.teamName = node.label;
-      const toDay = new Date();
-      const year = toDay.getFullYear(); //年
-      const month = String(toDay.getMonth()).padStart(2, 0); //月
-      const data = String(toDay.getDate()).padStart(2, 0); //日
-      const hour = String(toDay.getHours()).padStart(2, 0); //时
-      const minute = String(toDay.getMinutes()).padStart(2, 0); //分
-      const second = String(toDay.getSeconds()).padStart(2, 0); //秒
+      var toDay = new Date();
+      var year = toDay.getFullYear(); //年
+      var month =
+        toDay.getMonth() + 1 < 10 ? "0" + (toDay.getMonth() + 1) : toDay.getMonth() + 1; //月
+      var data = toDay.getDate() < 10 ? "0" + toDay.getDate() : toDay.getDate(); //日
+      var hour = toDay.getHours() < 10 ? "0" + toDay.getHours() : toDay.getHours(); //时
+      var minute =
+        toDay.getMinutes() < 10 ? "0" + toDay.getMinutes() : toDay.getMinutes(); //分
+      var second =
+        toDay.getSeconds() < 10 ? "0" + toDay.getSeconds() : toDay.getSeconds(); //秒
       obj.entrustingCaseBatchNum =
         node.id.split(":")[1] + `${year}${month}${data}${hour}${minute}${second}`; //委案批次
       obj.returnCaseDate = undefined; //退案时间

@@ -46,14 +46,6 @@ export function gitManageList(query) {
 }
 
 // 绑定资产包
-export function addInvestorConfig(data) {
-    return request({
-        url: '/caseManage/investorConfig/add',
-        method: 'post',
-        data: data
-    })
-}
-// 绑定资产包
 export function updateInvestorConfig(data) {
     return request({
         url: '/caseManage/investorConfig/update',

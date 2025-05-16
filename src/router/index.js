@@ -78,9 +78,9 @@ export const constantRoutes = [
         meta: { title: '首页', icon: 'dashboard', affix: true }
       },
       // {
-      //   path: '/capitalAccount',
-      //   component: () => import('@/views/investorMgmt/investSettlement'),
-      //   name: 'investSettlement',
+      //   path: '/investorReport',
+      //   component: () => import('@/views/investorMgmt/investorReport'),
+      //   name: 'investorReport',
       //   meta: { title: '投资报表', icon: 'dashboard', affix: true }
       // }
     ]
@@ -109,19 +109,6 @@ export const constantRoutes = [
         component: () => import('@/views/investorMgmt/investorReport/pages/reportPreview'),
         name: 'ReportPreview',
         meta: { title: '报表预览', icon: 'user' }
-      }
-    ]
-  },
-  {
-    path: '/investorMgmt',
-    component: Layout,
-    hidden: true,
-    children: [
-      {
-        path: 'settlementDetails',
-        component: () => import('@/views/investorMgmt/investSettlement/page/settlementDetails.vue'),
-        name: 'SettlementDetails',
-        meta: { title: '查看明细', icon: 'user' }
       }
     ]
   },
@@ -716,7 +703,7 @@ export const constantRoutes = [
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  scrollBehavior(to, from, savedPosition) {
+  scrollBehavior (to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {
