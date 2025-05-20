@@ -9,7 +9,7 @@
             <el-form-item label="上传文件" prop="fileList">
                 <FileUpload v-model:fileList="fileList" drag :fileType="fileType" multiple :limit="10"
                     uploadFileUrl="/file/upload">
-                    <template #drag-tip-msg>
+                    <template #drag-tip-msg> 
                         <div class="drag-tip-msg">
                             注意：1.单个文件需小于10M.
                             <div>
@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+import FileUpload from "@/components/FileUpload"
 import { uploadFileListApi } from "@/api/finance/belong";
 const { proxy } = getCurrentInstance();
 const props = defineProps({

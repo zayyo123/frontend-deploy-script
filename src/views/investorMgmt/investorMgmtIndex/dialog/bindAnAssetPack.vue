@@ -270,6 +270,9 @@ function getAssetBatchNumsByIdFun(data) {
       })
     }
     form.value.authorizationDetails = res.data.authorizationDetails
+    if (res.data.authorizationDetails == null) {
+      form.value.authorizationDetails = '1'
+    }
     reportList.value.batchRecoveryRateDto = { ...reportList.value.batchRecoveryRateDto, ...reportDisplayDto.batchRecoveryRateDto }
     reportList.value.disposalOfRecoveredFundsDto = { ...reportList.value.disposalOfRecoveredFundsDto, ...reportDisplayDto.disposalOfRecoveredFundsDto }
     reportList.value.projectManagementDto = { ...reportList.value.projectManagementDto, ...reportDisplayDto.projectManagementDto }
