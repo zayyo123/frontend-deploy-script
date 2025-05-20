@@ -192,7 +192,7 @@ function openDialog(data) {
     isInvestor.value = data.isInvestor
     getUser(data.userId).then((response) => {
         form.value = response.data || { status: "0", workStatus: 0, roles: data.roles };
-        form.value.roleIds = form.value.roles.map(v => v.roleId)
+        form.value.roleIds = form.value.roles?.map(v => v.roleId)
         form.value.postIds = response.postIds
         postOptions.value = response.posts;
         roleOptions.value = response.roles;
