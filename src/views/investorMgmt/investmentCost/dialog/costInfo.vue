@@ -8,8 +8,9 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="资产批次号" prop="batchNosList">
-                <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable  collapse-tags collapse-tags-tooltip  :reserve-keyword="false"
-                    @focus="getBatchList" style="width: 90%">
+                <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable
+                    collapse-tags collapse-tags-tooltip :reserve-keyword="false" @focus="getBatchList"
+                    style="width: 90%">
                     <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
             </el-form-item>
@@ -99,6 +100,8 @@ function getData(row) {
     const reqForm = { id: row.id }
     getInvestmentCostByIdApi(reqForm).then(res => {
         form.value = res.data
+        const investorInfo = asstesOptions.value.find(v => v.userId == res.data.investorId) || {}
+        form.value.investorId = investorInfo.userId
         form.value.month = [res.data.startMonth, res.data.endMonth]
     })
 }
