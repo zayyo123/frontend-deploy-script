@@ -1,6 +1,6 @@
 <template>
     <div class="app-container" v-loading="loading">
-        <div class="download-area">
+        <div class="download-area" ref="downloadAreaRef">
             <el-button type="success" :loading="loading" @click="handleRefresh()">刷新</el-button>
             <el-button type="primary" :loading="loading" @click="handleDownload('全局导出')">全局导出</el-button>
         </div>
@@ -88,6 +88,19 @@ function handleRefresh() {
 
 function handleDownload(title, reportName) {
     proxy.$refs['DownloadDialogRef'].openDialog({ title, reportName })
+}
+onMounted(() => {
+    window.addEventListener('scroll', pageScroll)
+})
+onUnmounted(() => {
+    window.removeEventListener('scroll', pageScroll)
+})
+function pageScroll(e) {
+    if (window.pageYOffset > 88) {
+        proxy.$refs['downloadAreaRef'].style.top = '10px'
+    } else {
+        proxy.$refs['downloadAreaRef'].style.top = '110px'
+    }
 }
 </script>
 
