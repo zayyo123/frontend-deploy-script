@@ -3,7 +3,7 @@
         <el-form :model="form" :rules="rules" ref="formRef" label-width="auto">
             <el-form-item label="投资人" prop="investorId">
                 <el-select v-model="form.investorId" clearable filterable :reserve-keyword="false" placeholder="请选择投资人"
-                    style="width: 90%">
+                    style="width: 90%" @change="getAssetBatchNumsByIdFun">
                     <el-option v-for="v in asstesOptions" :key="v.userId" :label="v.userName" :value="v.userId" />
                 </el-select>
             </el-form-item>
@@ -11,7 +11,7 @@
                 <el-select v-model="form.batchNosList" placeholder="请输入或选择批次号" multiple clearable filterable
                     collapse-tags collapse-tags-tooltip :reserve-keyword="false" @focus="getBatchList"
                     style="width: 90%">
-                    <el-option v-for="item in batchsOptions" :key="item.info" :label="item.info" :value="item.info" />
+                    <el-option v-for="item in batchsOptions" :key="item" :label="item" :value="item" />
                 </el-select>
             </el-form-item>
             <el-form-item label="月份" prop="month">
@@ -46,6 +46,7 @@
 import { getBatchNums } from '@/api/assets/casemanage';
 import { updateInvestmentCostApi, addInvestmentCostApi, getInvestmentCostByIdApi } from "@/api/investorMgmt/investmentCost.js";
 import { getInvestorConfigApi } from '@/api/options';
+import { getAssetBatchNumsByIdApi } from '@/api/investorMgmt/investorMgmtindex';
 const props = defineProps({
     getList: { type: Function, default: () => { } }
 })
@@ -107,10 +108,13 @@ function getData(row) {
 }
 
 //获取资产批次号
-function getBatchList() {
-    getBatchNums().then((res) => {
-        batchsOptions.value = res.data;
-    });
+function getAssetBatchNumsByIdFun(userId) {
+    delete form.value.batchNosList
+    nextTick(() => {
+        getAssetBatchNumsByIdApi({ userId }).then((res) => {
+            batchsOptions.value = res.data.assetBatchNumsList;
+        });
+    })
 }
 //获取转让方列表
 function getAssetOwnerList() {

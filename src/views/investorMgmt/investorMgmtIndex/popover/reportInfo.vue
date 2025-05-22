@@ -5,7 +5,7 @@
                 <Operation />
             </el-icon>
         </template>
-        <el-checkbox-group v-model="selectedArr" @change="handleCheck">
+        <el-checkbox-group v-model="selectedArr" @change.stop="handleCheck">
             <el-row :gutter="24">
                 <el-col :span="24" v-for="v in dataList" :key="v">
                     <el-checkbox :label="v.prop" :value="v.prop">

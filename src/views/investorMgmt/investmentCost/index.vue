@@ -45,16 +45,21 @@
             <el-table-column label="投资人" prop="investor" align="center" v-if="columns[0].visible" />
             <el-table-column label="资产批次号" prop="batchNos" align="center" v-if="columns[0].visible" />
             <el-table-column label="月份" prop="targetMonth" align="center" v-if="columns[0].visible" />
-            <el-table-column label="回款目标" prop="repaymentTarget" align="center" v-if="columns[0].visible" />
-            <el-table-column label="处置费点值" prop="disposalFeeRate" align="center" v-if="columns[0].visible" />
+            <el-table-column label="回款目标" prop="repaymentTarget" :formatter="row => numFilter(row.repaymentTarget)"
+                align="center" v-if="columns[0].visible" />
+            <el-table-column label="处置费点值" prop="disposalFeeRate" align="center" v-if="columns[0].visible">
+                <template #default="{ row }">
+                    {{ row.disposalFeeRate == null ? '--' : `${row.disposalFeeRate}%` }}
+                </template>
+            </el-table-column>
             <el-table-column label="其他费用1" prop="otherFeeOne" align="center" v-if="columns[0].visible">
                 <template #default="{ row }">
-                    {{ row.otherFeeOne == null ? '--' : row.otherFeeOne }}
+                    {{ row.otherFeeOne == null ? '--' : `${row.otherFeeOne}%` }}
                 </template>
             </el-table-column>
             <el-table-column label="其他费用2" prop="otherFeeTwo" align="center" v-if="columns[0].visible">
                 <template #default="{ row }">
-                    {{ row.otherFeeTwo == null ? '--' : row.otherFeeTwo }}
+                    {{ row.otherFeeTwo == null ? '--' : `${row.otherFeeTwo}%` }}
                 </template>
             </el-table-column>
             <el-table-column label="操作" prop="" align="center" width="180px">
