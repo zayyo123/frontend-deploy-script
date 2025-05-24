@@ -2,8 +2,8 @@
     <div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column label="资产批次号" align="center" prop="assetBatchNumber" />
-            <el-table-column label="资产包名称" align="center" prop="assetPackageName" />
-            <el-table-column label="债权方" align="center" prop="creditorpropy" width="120" />
+            <el-table-column label="资产包名称" align="center" prop="assetPackageName" :formatter="row=>row.assetPackageName||'--'" />
+            <el-table-column label="债权方" align="center" prop="creditorParty" width="120" />
             <el-table-column prop="totalAssetPackageClaimsAmount">
                 <template #header>
                     <div class="text-center">资产包总债权金额<br />(单位：元)</div>

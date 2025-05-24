@@ -18,6 +18,7 @@ const props = defineProps({
     yAxisUnit: { type: String, default: '' },
     trigger: { type: Boolean, default: false },
     boundaryGap: { type: Boolean, default: true },
+    tooltipformatter:{ type: Function, default: null },
 })
 
 const myChart = ref(null)
@@ -30,7 +31,8 @@ onMounted(() => {
 
         var option = {
             tooltip: {
-                trigger: props.trigger ? 'axis' : ''
+                trigger: props.trigger ? 'axis' : '',
+                 formatter:props.tooltipformatter
             },
             legend: {
                 data: legendData

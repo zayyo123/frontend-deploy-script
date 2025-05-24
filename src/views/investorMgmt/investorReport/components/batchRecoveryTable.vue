@@ -107,14 +107,14 @@
                                         <div class="table-td" style="width: 100px;">{{ v.timeForDataStatistics }}</div>
                                         <div class="table-td">
                                             <div v-if="!v.isFundsDto || !isEdit">
-                                                {{ v.commissionedCasesBeginMonth }}
+                                                {{ v.commissionedCasesBeginMonth||0 }}
                                             </div>
                                             <InputNum v-model="v.commissionedCasesBeginMonth" :decimals="0" clearable
                                                 placeholder="请输入本月初委案笔数" v-else style="width:80%;" />
                                         </div>
                                         <div class="table-td">
                                             <div v-if="!v.isFundsDto || !isEdit">
-                                                {{ v.commissionedHouseholdsBeginMonth }}
+                                                {{ v.commissionedHouseholdsBeginMonth||0 }}
                                             </div>
                                             <InputNum v-model="v.commissionedHouseholdsBeginMonth" :decimals="0"
                                                 clearable placeholder="请输入本月初委案户数" v-else style="width:80%;" />
@@ -128,14 +128,14 @@
                                         </div>
                                         <div class="table-td">
                                             <div v-if="!v.isFundsDto || !isEdit">
-                                                {{ v.commissionedCasesThisMonth }}
+                                                {{ v.commissionedCasesThisMonth||0 }}
                                             </div>
                                             <InputNum v-model="v.commissionedCasesThisMonth" :decimals="0" clearable
                                                 placeholder="请输入本月委案笔数" v-else style="width:80%;" />
                                         </div>
                                         <div class="table-td">
                                             <div v-if="!v.isFundsDto || !isEdit">
-                                                {{ v.commissionedHouseholdsThisMonth }}
+                                                {{ v.commissionedHouseholdsThisMonth||0 }}
                                             </div>
                                             <InputNum v-model="v.commissionedHouseholdsThisMonth" :decimals="0"
                                                 clearable placeholder="请输入本月委案户数" v-else style="width:80%;" />
@@ -209,8 +209,8 @@
                         </tr>
                     </tbody>
                 </table>
-                <Line class="mt10" :dataInfo="form.lineData" :id="`batchRecoveryTable-${index}`" yAxisUnit="%" trigger
-                    :key="dataInfo" title="回收率对比" />
+                <Line class="mt10" :dataInfo="form.lineData" :tooltipformatter="tooltipformatter" :id="`batchRecoveryTable-${index}`" yAxisUnit="%" trigger
+                    :key="form.lineData" title="回收率对比" />
             </div>
         </div>
         <div class="text-right mt10 mb10" v-if="!isDownload">
@@ -337,18 +337,26 @@ function getData(dataList) {
         const commissionedPrincipalRecoveryThisMonth = v.commissionedPrincipalRecoveryThisMonth || 0
         const estimatedRecoveryRates = v.estimatedRecoveryRates || 0
         maxValue = Math.max(maxValue, commissionedPrincipalRecoveryThisMonth, estimatedRecoveryRates)
-        serieObj['预计回款率'].data.push((estimatedRecoveryRates || 0).toFixed(2))
-        serieObj['实际回款率'].data.push((commissionedPrincipalRecoveryThisMonth || 0).toFixed(2))
+        serieObj['预计回款率'].data.push((estimatedRecoveryRates || 0).toFixed(2)*100)
+        serieObj['实际回款率'].data.push((commissionedPrincipalRecoveryThisMonth || 0).toFixed(2)*100)
     }
     for (const key in serieObj) {
         if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
             serieData.push(serieObj[key])
         }
     }
-    maxValue = maxValue.toFixed(2)
+    maxValue = 100
     return { xAxisData, serieData, legendData, maxValue }
 }
 
+function tooltipformatter(arr){
+                    const dateTime = arr[0].axisValueLabel
+                    const contentArr = arr.map(v=>`<div>${v.seriesName}    ${((v.value||0)).toFixed(3)}%</div>`)
+                    return `<div>
+                            <div>${dateTime}</div>
+                             ${contentArr.join('')}
+                        </div>`
+                 } 
 defineExpose({ getList })
 </script>
 

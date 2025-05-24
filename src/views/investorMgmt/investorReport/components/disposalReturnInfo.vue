@@ -7,7 +7,7 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '' }}
+                            {{ row.theAmountRecovered != null ? setNumberToFixed(row.theAmountRecovered || 0) : '0.00' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountRecovered" clearable
                             placeholder="请输入当月实际入账金额(单位：元)" style="width:90%;"
@@ -19,7 +19,7 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '' }}
+                            {{ row.theAmountCredited != null ? setNumberToFixed(row.theAmountCredited || 0) : '0.00' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.theAmountCredited" clearable
                             placeholder="请输入当月实际结算金额(单位：元)" style="width:90%;"
@@ -31,7 +31,7 @@
                 <template #default="{ row }">
                     <div>
                         <span v-if="!row.isFundsDto || !isEdit">
-                            {{ row.unaccountedAmount != null ? setNumberToFixed(row.unaccountedAmount || 0) : '' }}
+                            {{ row.unaccountedAmount != null ? setNumberToFixed(row.unaccountedAmount || 0) : '0.00' }}
                         </span>
                         <InputNum v-if="row.isFundsDto && isEdit" v-model="row.unaccountedAmount" clearable
                             placeholder="请输入当月未归属金额(单位：元)" @change="val => handleChangeInput(val, 'officialFees')"
