@@ -37,7 +37,7 @@
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange"
             class="mt10">
             <el-table-column label="sip账号" align="center" prop="sipAccount" min-width="120" />
-            <el-table-column label="机构名称" align="center" prop="outsourcingTeam" min-width="120" />
+            <el-table-column label="机构名称" align="center" prop="teamName" min-width="120" />
             <el-table-column label="坐席类型" align="center" prop="seatType" width="120"
                 :formatter="row => seatTypeEnum[row.seatType]" />
             <el-table-column label="套餐名称" align="center" prop="packageName" min-width="120" />
