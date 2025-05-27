@@ -41,13 +41,13 @@
             <el-table-column label="坐席类型" align="center" prop="seatType" width="120"
                 :formatter="row => seatTypeEnum[row.seatType]" />
             <el-table-column label="套餐名称" align="center" prop="packageName" min-width="120" />
-            <el-table-column label="套餐月租（元/月）" align="center" prop="monthlyFee" width="120">
+            <el-table-column label="套餐月租（元/月）" align="center" prop="monthlyFee" width="140">
                 <template #default="{ row }">
                     {{ numFilter(row.monthlyFee) }}
                 </template>
             </el-table-column>
-            <el-table-column label="套餐含免费时长（分钟）" align="center" prop="freeDuration" width="120" />
-            <el-table-column label="总拨打时长(分钟)" align="center" prop="totalCallDuration" width="120" />
+            <el-table-column label="套餐含免费时长（分钟）" align="center" prop="freeDuration" width="180" />
+            <el-table-column label="总拨打时长(分钟)" align="center" prop="totalCallDuration" width="140" />
             <el-table-column label="单价(元/分钟)" align="center" prop="unitPrice" width="120">
                 <template #default="{ row }">
                     {{ numFilter(row.unitPrice) }}
@@ -132,7 +132,7 @@ getList();
 
 async function handleExport() {
     const query = proxy.addFieldsRange(queryParams.value, rangeFields);
-    proxy.downloadforjson("/settle/export", query, `消费记录.xlsx`);
+    proxy.downloadforjson("/caseManage/settle/export", query, `消费记录.xlsx`);
 }
 // 获取机构
 getTeamTreeFun()

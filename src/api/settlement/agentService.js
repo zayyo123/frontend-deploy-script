@@ -6,7 +6,7 @@ import request from '@/utils/request'
 //获取消费明细列表
 export function settleList(query) {
     return request({
-        url: '/settle/list',
+        url: '/caseManage/settle/list',
         method: 'get',
         params: query
     })
@@ -15,7 +15,7 @@ export function settleList(query) {
 //获取消费明细统计数据
 export function selectListCost(query) {
     return request({
-        url: '/settle/selectListCost',
+        url: '/caseManage/settle/selectListCost',
         method: 'get',
         params: query
     })
@@ -27,7 +27,7 @@ export function selectListCost(query) {
 //获取充值记录列表
 export function billList(query) {
     return request({
-        url: '/bill/list',
+        url: '/caseManage/bill/list',
         method: 'get',
         params: query
     })

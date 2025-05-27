@@ -112,7 +112,7 @@ const handleExport = () => {
         delete query.operationDate
     }
     proxy.downloadforjson(
-        "/bill/export",
+        "/caseManage/bill/export",
         query,
         `充值记录.xlsx`
     );
