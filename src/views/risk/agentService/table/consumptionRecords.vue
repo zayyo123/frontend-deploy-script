@@ -4,12 +4,13 @@
             <el-form-item label="日期：" prop="date">
                 <el-date-picker v-model="queryParams.date" type="month" value-format="YYYY-MM" style="width: 320px" />
             </el-form-item>
-            <el-form-item prop="outsourcingTeam" label="机构名称">
-                <el-select v-model="queryParams.outsourcingTeam" multiple collapse-tags collapse-tags-tooltip
-                    placeholder="请选择机构名称" clearable filterable :reserve-keyword="false" style="width: 320px">
+            <el-form-item prop="teamId" label="机构名称">
+                <el-select v-model="queryParams.teamIdList" multiple collapse-tags collapse-tags-tooltip
+                    @change="handleChangeTeam" placeholder="请选择机构名称" clearable filterable :reserve-keyword="false"
+                    style="width: 320px">
                     <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
                         <el-option v-for="item in group.children" :key="item.label" :label="item.label"
-                            :value="item.label" />
+                            :value="item.id" />
                     </el-option-group>
                 </el-select>
             </el-form-item>
@@ -116,14 +117,13 @@ async function getList() {
     loading.value = true;
     const query = proxy.addFieldsRange(queryParams.value, rangeFields);
     try {
+        delete query.teamIdList
         const res = await settleList(query);
         if (res.code == 200) {
             dataList.value = res.rows;
             total.value = res.total;
         }
         await getAmount(query);
-    } catch (error) {
-        console.error(error);
     } finally {
         loading.value = false;
     }
@@ -139,6 +139,16 @@ getTeamTreeFun()
 function getTeamTreeFun() {
     getTeamTree().then((res) => {
         teamOptions.value = res.data;
+    })
+}
+
+// 选择机构
+function handleChangeTeam() {
+    nextTick(() => {
+        if (queryParams.value.teamIdList) {
+            const teamId = queryParams.value.teamIdList.map(v => v.split(":")[1])
+            queryParams.value.teamId = String(teamId)
+        }
     })
 }
 
