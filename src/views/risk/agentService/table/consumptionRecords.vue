@@ -131,7 +131,7 @@ async function getList() {
 getList();
 
 async function handleExport() {
-    const query = proxy.addFieldsRange(queryParams.value, rangeFields);
+    const query = { consumptionRecordRequest: proxy.addFieldsRange(queryParams.value, rangeFields) };
     proxy.downloadforjson("/caseManage/settle/export", query, `消费记录.xlsx`);
 }
 // 获取机构
