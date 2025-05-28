@@ -131,8 +131,10 @@ async function getList() {
 getList();
 
 async function handleExport() {
-    const query = { consumptionRecordRequest: proxy.addFieldsRange(queryParams.value, rangeFields) };
-    proxy.downloadforjson("/caseManage/settle/export", query, `消费记录.xlsx`);
+    const query = proxy.addFieldsRange(queryParams.value, rangeFields);
+    delete query.teamIdList
+    const reqForm = { consumptionRecordRequest: query };
+    proxy.downloadforjson("/caseManage/settle/export", reqForm, `消费记录.xlsx`);
 }
 // 获取机构
 getTeamTreeFun()
@@ -152,7 +154,7 @@ function handleChangeTeam() {
     })
 }
 
-async function getCurrentYearMonth() {
+function getCurrentYearMonth() {
     const date = new Date();
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, '0'); // 确保月份是两位数
