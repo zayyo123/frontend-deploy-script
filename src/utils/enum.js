@@ -62,4 +62,4 @@ export const recordingTypeEnum = { 0: "沟通", 1: "客服", }
 export const recheckEnum = { 1: "正常", 2: "风险", }
 
 // 坐席类型
-export const seatTypeEnum = { 0: "普通坐席", 1: "预测式外呼坐席" }
+export const seatTypeEnum = { 1: "普通坐席", 2: "预测式外呼坐席", }
