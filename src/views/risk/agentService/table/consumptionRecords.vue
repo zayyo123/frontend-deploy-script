@@ -115,25 +115,25 @@ async function getAmount(query) {
 
 async function getList() {
     loading.value = true;
-    const query = proxy.addFieldsRange(queryParams.value, rangeFields);
-    try {
-        delete query.teamIdList
-        const res = await settleList(query);
+    const reqForm = proxy.addFieldsRange(queryParams.value, rangeFields);
+    delete reqForm.teamIdList
+    settleList(reqForm).then(res => {
         if (res.code == 200) {
             dataList.value = res.rows;
             total.value = res.total;
         }
-        await getAmount(query);
-    } finally {
-        loading.value = false;
-    }
+        getAmount(reqForm);
+    }).finally(() => loading.value = false);
+
+
 };
 getList();
 
 async function handleExport() {
-    const query = proxy.addFieldsRange(queryParams.value, rangeFields);
-    delete query.teamIdList
-    const reqForm = { consumptionRecordRequest: query };
+    const reqForm = proxy.addFieldsRange(queryParams.value, rangeFields);
+    delete reqForm.teamIdList
+    delete reqForm.pageNum
+    delete reqForm.pageSize
     proxy.downloadforjson("/caseManage/settle/export", reqForm, `消费记录.xlsx`);
 }
 // 获取机构
