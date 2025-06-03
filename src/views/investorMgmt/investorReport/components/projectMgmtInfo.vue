@@ -200,11 +200,12 @@ function submit() {
     aggregateData: aggregateData.value,
     monthlyData: fundsDtoInfo.value,
   }
+    loading.value =true
   updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
     isEdit.value = false
-  })
+    }).finally(()=>  loading.value =false)
 }
 
 defineExpose({ getList })

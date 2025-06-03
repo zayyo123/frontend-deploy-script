@@ -138,11 +138,12 @@ function submit() {
     proxy.$modal.msgWarning('请选择一个资产包！')
     return false
   }
+    loading.value =true
   updateVariousDisposalMethodsApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
     isEdit.value = false
-  })
+    }).finally(()=>  loading.value =false)
 }
 
 function updateCancel(type) {

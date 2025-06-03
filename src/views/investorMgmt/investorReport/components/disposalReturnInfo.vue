@@ -88,12 +88,13 @@ function submit() {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
+    loading.value =true
     reqForm.fundsDto.principalRecoveryRate = ((+reqForm.fundsDto.theAmountRecovered || 0) / (+reqForm.fundsDto.residualPrincipal || 1)).toFixed(2)
     updateDisposalRecoveredApi(reqForm).then(res => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
         isEdit.value = false
-    })
+    }).finally(()=>  loading.value =false)
 }
 // 获取数据
 function handleChangeInput(val, filedName) {
