@@ -10,8 +10,8 @@
                         <tr>
                             <td :colspan="3">
                                 <span class="label">未偿本金（单位：元）</span>
-                                <span class="value">{{ setNumberToFixed(form?.recoveryData?.outstandingPrincipal || 0)
-                                    }}</span>
+                                <span class="value">
+                                    {{ setNumberToFixed(form?.recoveryData?.outstandingPrincipal || 0)                                    }}</span>
                             </td>
                             <td :colspan="3">
                                 <span class="label">债项数量</span>
@@ -235,22 +235,21 @@ const props = defineProps({
 })
 const rangFiles = ["date"];
 const isEdit = ref(false)
-const dataInfo = ref([])
 const loading = ref(false)
 const tableDataList = ref([])
 // 确定修改
 function submit() {
-    const reqForm = {goalOfTheMonthList:tableDataList.value,...queryParams.packageNameList}
+    const reqForm = {goalOfTheMonthList:tableDataList.value[0].monthlyDataList,...props.queryParams,...tableDataList.value[0].recoveryData}
     if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
-
+loading.value=true
     updateBatchRecoveryRateApi(reqForm).then(() => {
         proxy.$modal.msgSuccess('操作成功！')
         getList()
         isEdit.value = false
-    })
+    }).finally(()=>loading.value=false)
 }
 
 function updateCancel(type) {
