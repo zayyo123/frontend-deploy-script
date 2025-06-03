@@ -240,8 +240,8 @@ const loading = ref(false)
 const tableDataList = ref([])
 // 确定修改
 function submit() {
-    const reqForm = tableDataList.value[0]
-    if (!props.queryParams.packageNameList || props.queryParams.packageNameList.length != 1) {
+    const reqForm = {goalOfTheMonthList:tableDataList.value,...queryParams.packageNameList}
+    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
