@@ -241,7 +241,7 @@ const tableDataList = ref([])
 // 确定修改
 function submit() {
     const reqForm = tableDataList.value[0]
-    if (!reqForm.packageNameList || reqForm.packageNameList.length != 1) {
+    if (!props.queryParams.packageNameList || props.queryParams.packageNameList.length != 1) {
         proxy.$modal.msgWarning('请选择一个资产包！')
         return false
     }
