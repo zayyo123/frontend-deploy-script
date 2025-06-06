@@ -111,6 +111,7 @@
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -233,24 +234,17 @@ import { getProceIndex } from "@/api/assets/caseApprove";
 import { checkPermi } from "@/utils/permission";
 import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
+const store=useStore()
 const props = defineProps({
   code: { type: [String, Number] },
 });
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  caseId: undefined,
-  clientName: undefined,
-  clientIdcard: undefined,
-  batchNum: undefined,
-  registrar: undefined,
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],
   returnCaseDate: [],
-  examineState: undefined,
-  voucherAppUpload: undefined,
-  packageNameList: undefined,
 })
 const ExamineOptions = ref([]);
 const entrusteNumOption = ref([]);
@@ -617,6 +611,7 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 
+const isAdmin = computed(()=>store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds,

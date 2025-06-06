@@ -98,24 +98,23 @@
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0
-        }}</span>
+        <span class="text-danger">
+          {{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0        }}</span>
         <span class="ml10">还款总金额（元）：</span>
-        <span class="text-danger">{{
-          statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0
-        }}</span>
+        <span class="text-danger">
+          {{          statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0        }}</span>
       </div>
 
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <!--  0-通过，1-未通过，2-待处理  -->
       <el-tab-pane label="待主管审核" name="-1" />
       <el-tab-pane label="待处理" name="2" />
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -255,9 +254,6 @@
               :value="item.dictLabel" />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
-          <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
-        </el-form-item> -->
         <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
           <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
         </el-form-item>
@@ -318,13 +314,12 @@ import {
   getRegisterPayment,
   getRepaymentInfo,
   settleCertificate,
-  getProce,
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
 import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
-import { approveStatusEnum, approveStateEnum, handleStateEnum, isNoEnum } from "@/utils/enum";
+import { approveStateEnum, handleStateEnum, isNoEnum } from "@/utils/enum";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
@@ -335,6 +330,7 @@ import { numFilter, blobToOriginalData } from "@/utils/common";
 const props = defineProps({
   code: { type: [String, Number] },
 });
+const store=useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
@@ -1076,7 +1072,7 @@ function getEntrustingCaseBatchNumsFunc() {
 getTeamTree().then((res) => {
   teamOption.value = res.data;
 })
-
+const isAdmin = computed(()=>store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds,

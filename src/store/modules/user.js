@@ -1,10 +1,11 @@
-import { login, logout, getInfo, refreshToken ,smsLogin } from '@/api/login'
+import { login, logout, getInfo, refreshToken, smsLogin } from '@/api/login'
 import { getToken, setToken, setExpiresIn, removeToken } from '@/utils/auth'
 import defAva from '@/assets/logo/logo.png'
 
 const user = {
   state: {
     token: getToken(),
+    userInfo: null,
     name: '',
     nickname: '',
     avatar: '',
@@ -42,6 +43,9 @@ const user = {
     SET_UUID: (state, uuid) => {
       state.uuid = uuid
     },
+    SET_USERINFO: (state, userInfo) => {
+      state.userInfo = userInfo
+    },
   },
 
   actions: {
@@ -52,9 +56,9 @@ const user = {
       commit('SET_UUID', uuid)
 
       return new Promise((resolve, reject) => {
-        login({...userInfo, username}).then(res => {
+        login({ ...userInfo, username }).then(res => {
           let data = res.data
-          if(!data?.securityVerification && data?.access_token){
+          if (!data?.securityVerification && data?.access_token) {
             setToken(data.access_token)
             commit('SET_TOKEN', data.access_token)
             setExpiresIn(data.expires_in)
@@ -72,7 +76,7 @@ const user = {
       const uid = userInfo.uid
       const code = userInfo.smsCode
       return new Promise((resolve, reject) => {
-        smsLogin({code, uid}).then(res => {
+        smsLogin({ code, uid }).then(res => {
           let data = res.data
           setToken(data.access_token)
           commit('SET_TOKEN', data.access_token)
@@ -90,7 +94,7 @@ const user = {
       return new Promise((resolve, reject) => {
         getInfo().then(res => {
           const user = res.user
-          const avatar = user.avatar == "" ? defAva :  user.avatar;
+          const avatar = user.avatar == "" ? defAva : user.avatar;
 
           if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
             commit('SET_ROLES', res.roles)
@@ -100,7 +104,8 @@ const user = {
           }
           commit('SET_NAME', user.userName)
           commit('SET_NICKNAME', user.nickName)
-          commit('SET_USERID',user.userId)
+          commit('SET_USERID', user.userId)
+          commit('SET_USERINFO', user)
           commit('SET_AVATAR', avatar)
           resolve(res)
         }).catch(error => {
@@ -110,7 +115,7 @@ const user = {
     },
 
     // 刷新token
-    RefreshToken({commit, state}) {
+    RefreshToken({ commit, state }) {
       return new Promise((resolve, reject) => {
         refreshToken(state.token).then(res => {
           setExpiresIn(res.data)
@@ -123,9 +128,9 @@ const user = {
     },
 
     // 退出系统
-    LogOut({ commit, state },loginForm) {
+    LogOut({ commit, state }, loginForm) {
       return new Promise((resolve, reject) => {
-        logout({token:state.token,...loginForm}).then(() => {
+        logout({ token: state.token, ...loginForm }).then(() => {
           commit('SET_TOKEN', '')
           commit('SET_ROLES', [])
           commit('SET_PERMISSIONS', [])

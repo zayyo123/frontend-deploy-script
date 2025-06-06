@@ -120,7 +120,13 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="handleQuery">
-      <el-tab-pane v-for="v in tabList" :key="v" :label="v.label" :name="v.value" />
+ <el-tab-pane label="待处理" name="2" />
+ <el-tab-pane label="已同意" name="0" />
+ <el-tab-pane label="未同意" name="1" />
+ <el-tab-pane label="已退案关闭" name="4" />
+ <el-tab-pane label="减免已过期" name="7" />
+ <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
+ <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
@@ -260,6 +266,7 @@ import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import ReductionDetails from '@/components/reductionDetails/index';
 import ReductionPreviewFile from "@/components/reductionPreviewFile";
 import { approveStatusEnum, approveStateEnum, handleStateEnum, reductionWayEnum } from "@/utils/enum";
+const store=useStore()
 
 const router = useRouter()
 const props = defineProps({
@@ -281,14 +288,6 @@ const statistics = ref({
   caseNum: 0,
 });
 const activeTab = ref("2");
-const tabList = ref([
-  { label: '待处理', value: '2' },
-  { label: '已同意', value: '0' },
-  { label: '未同意', value: '1' },
-  { label: '已退案关闭', value: '4' },
-  { label: '减免已过期', value: '7' },
-  { label: '全部', value: '全部' },
-])
 const dataList = ref([]);
 const loading = ref(false);
 const reasonOptions = ref([])
@@ -544,6 +543,7 @@ function notPass() {
   }).finally(() => subloading.value = false);
 }
 
+const isAdmin = computed(()=>store.getters.isAdmin)
 defineExpose({ getList, });
 </script>
 

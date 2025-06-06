@@ -73,6 +73,7 @@
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -202,14 +203,13 @@ import {
   allocatedPass,
   getExamineStates,
   getEntrustingCaseBatchNums,
-  getProce,
 } from "@/api/assets/caseApprove/allocated";
 import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 import { checkPermi } from "@/utils/permission";
 import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
 import { getProceIndex } from "@/api/assets/caseApprove";
-import { } from "../../../../utils/enum";
+const store=useStore()
 const props = defineProps({
   code: { type: [String, Number] },
 });
@@ -551,6 +551,7 @@ function downFail(url) {
   }
   window.open(url);
 }
+const isAdmin = computed(()=>store.getters.isAdmin)
 </script>
 <style lang="scss">
 .opt-area {
