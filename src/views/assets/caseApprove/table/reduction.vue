@@ -96,8 +96,8 @@
           :disabled="!selectedArr.length" @click="handle(0)">
           不通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:cancellation']) && ['0',' 2'].includes(activeTab)" type="primary"
-          plain :disabled="!selectedArr.length" @click="handleCancellation()">
+        <el-button v-if="checkPermi(['assets:caseApprove:cancellation']) && ['0', ' 2'].includes(activeTab)"
+          type="primary" plain :disabled="!selectedArr.length" @click="handleCancellation()">
           作废
         </el-button>
       </div>
@@ -120,13 +120,13 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="handleQuery">
- <el-tab-pane label="待处理" name="2" />
- <el-tab-pane label="已同意" name="0" />
- <el-tab-pane label="未同意" name="1" />
- <el-tab-pane label="已退案关闭" name="4" />
- <el-tab-pane label="减免已过期" name="7" />
- <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
- <el-tab-pane label="全部" name="全部" />
+      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="已同意" name="0" />
+      <el-tab-pane label="未同意" name="1" />
+      <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="减免已过期" name="7" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
+      <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
@@ -197,7 +197,7 @@
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
           <el-button type="text" class="mr15" @click="handleCheckDetails(row)">详情</el-button>
-          <span v-if="row.state != '已退案关闭'">
+          <span v-if="row.state != '已退案关闭' || activeTab != 8">
             <el-button type="text" v-if="checkPermi(['assets:caseApprove:reductCheck'])" @click="openCheckalter(row)">
               查看凭证
             </el-button>
@@ -266,7 +266,7 @@ import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import ReductionDetails from '@/components/reductionDetails/index';
 import ReductionPreviewFile from "@/components/reductionPreviewFile";
 import { approveStatusEnum, approveStateEnum, handleStateEnum, reductionWayEnum } from "@/utils/enum";
-const store=useStore()
+const store = useStore()
 
 const router = useRouter()
 const props = defineProps({
@@ -543,7 +543,7 @@ function notPass() {
   }).finally(() => subloading.value = false);
 }
 
-const isAdmin = computed(()=>store.getters.isAdmin)
+const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({ getList, });
 </script>
 

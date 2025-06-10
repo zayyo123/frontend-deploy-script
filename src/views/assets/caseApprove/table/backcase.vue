@@ -77,7 +77,7 @@
     </div>
 
 
-    <div class="handle-div mt20 mb8">
+    <div class="handle-div mt20 mb8" v-if="activeTab != 8">
       <div class="left" v-if="activeTab == 2">
         <el-button v-if="checkPermi(['assets:caseApprove:backPass'])" type="success" plain :disabled="single || loading"
           @click="handle(1)">通过</el-button>
@@ -180,7 +180,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'">
+          <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
             <el-button v-if="
               [null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:backPass'])
             " type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
@@ -234,7 +234,7 @@ import { getProceIndex } from "@/api/assets/caseApprove";
 import { checkPermi } from "@/utils/permission";
 import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
-const store=useStore()
+const store = useStore()
 const props = defineProps({
   code: { type: [String, Number] },
 });
@@ -611,7 +611,7 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 
-const isAdmin = computed(()=>store.getters.isAdmin)
+const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds,

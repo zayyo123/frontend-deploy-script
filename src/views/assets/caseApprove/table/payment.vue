@@ -76,9 +76,9 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="handle-div mt20 mb10">
-      <el-button v-if="activeTab === '2' && checkPermi(['assets:caseApprove:notpass'])" type="warning" plain
+      <el-button v-if="activeTab == '2' && checkPermi(['assets:caseApprove:notpass'])" type="warning" plain
         :disabled="single || loading" @click="approveHandle">不通过</el-button>
-      <el-button v-if="activeTab === '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
+      <el-button v-if="activeTab == '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
         type="primary" plain :disabled="single || loading" @click="createSettleProve">下发结清证明</el-button>
       <div class="top-right-btn">
         <el-radio-group class="mr20" v-model="settleState" @change="settleStateChange">
@@ -86,8 +86,8 @@
           <el-radio label="部分还款">部分还款</el-radio>
           <el-radio label="结清还款">结清还款</el-radio>
         </el-radio-group>
-        <el-button icon="Download" :disabled="single" v-if="checkPermi(['assets:caseApprove:caseExport'])"
-          @click="download">导出</el-button>
+        <el-button icon="Download" :disabled="single"
+          v-if="activeTab != 8 && checkPermi(['assets:caseApprove:caseExport'])" @click="download">导出</el-button>
       </div>
     </div>
     <el-row>
@@ -99,10 +99,10 @@
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
         <span class="text-danger">
-          {{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0        }}</span>
+          {{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0 }}</span>
         <span class="ml10">还款总金额（元）：</span>
         <span class="text-danger">
-          {{          statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0        }}</span>
+          {{ statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0 }}</span>
       </div>
 
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
@@ -188,7 +188,7 @@
         </el-table-column>
         <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
-            <div v-if="row.examineState != '已退案关闭'">
+            <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
               <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
@@ -330,7 +330,7 @@ import { numFilter, blobToOriginalData } from "@/utils/common";
 const props = defineProps({
   code: { type: [String, Number] },
 });
-const store=useStore()
+const store = useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
@@ -1072,7 +1072,7 @@ function getEntrustingCaseBatchNumsFunc() {
 getTeamTree().then((res) => {
   teamOption.value = res.data;
 })
-const isAdmin = computed(()=>store.getters.isAdmin)
+const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds,

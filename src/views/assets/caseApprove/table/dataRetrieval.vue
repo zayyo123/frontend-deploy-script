@@ -71,7 +71,7 @@
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-    <div class="handle-div">
+    <div class="handle-div" v-if="activeTab != 8">
       <div class="left">
         <el-button type="warning" v-if="checkPermi(['assets:caseApprove:dataNotPass'])" plain
           :disabled="single || loading" @click="handle(0)">不通过</el-button>
@@ -182,7 +182,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'">
+          <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
             <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataPass'])" type="primary"
               :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
             <el-button v-if="row.approveStart == null && checkPermi(['assets:caseApprove:dataNotPass'])" type="primary"
@@ -261,7 +261,7 @@ import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
-const store=useStore()
+const store = useStore()
 const props = defineProps({
   code: { type: [String, Number] },
 });
@@ -780,7 +780,7 @@ watch([selectedArr, checkedType], (newval) => {
     }
   });
 });
-const isAdmin = computed(()=>store.getters.isAdmin)
+const isAdmin = computed(() => store.getters.isAdmin)
 </script>
 <style lang="scss">
 .check-list {
