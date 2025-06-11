@@ -163,7 +163,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
+          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
             <el-button type="primary" @click="handle(1, row)" link :disabled="row.authority == 0"
               v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
             <el-button type="primary" @click="handle(0, row)" link :disabled="row.authority == 0"

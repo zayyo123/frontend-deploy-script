@@ -76,7 +76,7 @@
                 :formatter="statusFor" v-if="columns[10].visible" />
             <el-table-column label="操作" fixed="right" width="320px">
                 <template #default="{ row }">
-                    <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
+                    <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
                         <el-button v-if="row.examineState == 2 && checkPermi(['assets:clearanceCertificate:pass'])
                         " type="primary" link :disabled="loading || row.authority == 0"
                             @click="handle(1, row)">通过</el-button>

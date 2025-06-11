@@ -98,7 +98,7 @@
         v-if="columns[9].visible" />
       <el-table-column fixed="right" align="center" width="250" label="操作">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
+          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
             <el-button type="primary" v-hasPermi="['caseApprove:signatureDocuments:downloadSignFile']"
               v-if="row.status == 2" link @click="downloadSignFile(row)">下载签章文件</el-button>
           </div>

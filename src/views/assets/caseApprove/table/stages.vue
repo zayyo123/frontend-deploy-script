@@ -181,7 +181,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭' || activeTab != 8">
+          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stagePass'])
             " type="primary" link :disabled="loading || row.authority == 0" @click="handle(1, row)">通过</el-button>
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stageNotpass'])
