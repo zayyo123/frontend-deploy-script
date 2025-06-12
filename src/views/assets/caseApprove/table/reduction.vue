@@ -197,7 +197,7 @@
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
           <el-button type="text" class="mr15" @click="handleCheckDetails(row)">详情</el-button>
-          <span v-if="row.state != '已退案关闭' || activeTab != 8">
+          <span v-if="row.state != '已退案关闭' && activeTab != 8">
             <el-button type="text" v-if="checkPermi(['assets:caseApprove:reductCheck'])" @click="openCheckalter(row)">
               查看凭证
             </el-button>
