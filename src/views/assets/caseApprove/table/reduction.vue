@@ -174,10 +174,11 @@
       <el-table-column label="减免申请原因" prop="resaon" v-if="columns[19].visible" min-width="140" align="center"
         show-overflow-tooltip />
       <el-table-column label="备注" prop="remarks" align="center" width="120" v-if="columns[20].visible" />
-      <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[21].visible"
+       <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" :width="120" v-if="columns[21].visible" />
+      <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[22].visible"
         width="120" align="center" />
-      <el-table-column label="处理时间" prop="approveTime" v-if="columns[22].visible" width="160" align="center" />
-      <el-table-column label="审核状态" v-if="columns[23].visible" width="120" align="center">
+      <el-table-column label="处理时间" prop="approveTime" v-if="columns[23].visible" width="160" align="center" />
+      <el-table-column label="审核状态" v-if="columns[24].visible" width="120" align="center">
         <template #default="{ row, $index }">
           <ApprovalProgress :gridData="gridData" isSequence :key="$index">
             <template #default>
@@ -328,9 +329,10 @@ const columns = ref([
   { "key": 18, "label": "减免时效", "visible": true },
   { "key": 19, "label": "减免申请原因", "visible": true },
   { "key": 20, "label": "备注", "visible": true },
-  { "key": 21, "label": "处理状态", "visible": true },
-  { "key": 22, "label": "处理时间", "visible": true },
-  { "key": 23, "label": "审核状态", "visible": true },
+  { "key": 21, "label": "处理人", "visible": true },
+  { "key": 22, "label": "处理状态", "visible": true },
+  { "key": 23, "label": "处理时间", "visible": true },
+  { "key": 24, "label": "审核状态", "visible": true },
 ]);
 
 //获取列表
