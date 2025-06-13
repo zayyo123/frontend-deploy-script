@@ -82,7 +82,7 @@
                             <td :colspan="12" style="padding:0;">
                                 <div class="two-sided-layout">
                                     <div class="left">年月</div>
-                                    <div class="right pr5">
+                                    <div class="right">
                                         <div class="td-top-list">
                                             <div class="td-top-item" style="width:30%;">本月月初数据</div>
                                             <div class="td-top-item" style="flex:1;">本月回收情况</div>
