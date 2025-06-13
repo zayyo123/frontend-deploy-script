@@ -110,6 +110,10 @@ function getData(row) {
 //获取资产批次号
 function getAssetBatchNumsByIdFun(userId) {
     delete form.value.batchNosList
+    if(!userId){
+        batchsOptions.value=[]
+        return false
+    }
     nextTick(() => {
         getAssetBatchNumsByIdApi({ userId }).then((res) => {
             batchsOptions.value = res.data.assetBatchNumsList;
