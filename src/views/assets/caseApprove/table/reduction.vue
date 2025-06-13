@@ -239,6 +239,9 @@
         </div>
       </template>
     </el-dialog>
+    
+    <!-- 案件不通过信息 -->
+    <ToolTipBoxDialog ref="toolTipBoxDialogRef" align="right" confirmText="不通过" @submit="setUnpass" @cancel="getList" />
     <CancellationReuction ref="cancellationReuctionRef" :getList="getList" />
     <PassReuction ref="PassReuctionRef" :getList="getList" />
     <ReductionDetails ref="ReductionDetailsRef" @getList="getList" />
