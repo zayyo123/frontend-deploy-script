@@ -171,29 +171,43 @@ function openDialog(row) {
     );
 }
 //选择角色
-function roleChange(roleIds, index, isRoleChange) {
-    if (isRoleChange) {
-        form.value.procedures[index].userId = undefined;
-        form.value.procedures[index].selectedUserList = [];
-        form.value.procedures[index].userName = "";
-        form.value.procedures[index].infoList = [];
-    }
-    selectLoading.value = true;
-    const reqForm = { roleIds }
-    form.value.procedures[index].verifymans = [];
-    userOptions(reqForm).then((res) => {
-        verifymans.value = res.data;
-        form.value.procedures[index].verifymans = res.data;
-        form.value.procedures.forEach((item, i) => {
-            if (i != index) {
-                verifymans.value.forEach((verifyman) => {
-                    if (item.selectedUserList.includes(+verifyman.code)) {
-                        verifyman.disabled = true;
-                    }
-                });
-            }
-        });
-    }).finally(() => selectLoading.value = false);
+function roleChange(roleIds, index) {
+    nextTick(() => {
+        if (!roleIds || !roleIds.length) {
+            form.value.procedures[index].userId = undefined;
+            form.value.procedures[index].selectedUserList = [];
+            form.value.procedures[index].userName = "";
+            form.value.procedures[index].infoList = [];
+        }
+        selectLoading.value = true;
+        const reqForm = { roleIds }
+        form.value.procedures[index].verifymans = [];
+        userOptions(reqForm).then((res) => {
+            verifymans.value = res.data;
+            form.value.procedures[index].verifymans = res.data;
+            const selectedUserList = form.value.procedures[index].selectedUserList
+            const userInfos = []
+            const newSelectedUserList = selectedUserList.filter(v => {
+                const obj = res.data.find(v1 => v1.code == v)
+                if (obj) {
+                    userInfos.push(obj)
+                }
+                return obj
+            })
+            form.value.procedures[index].selectedUserList = newSelectedUserList
+            form.value.procedures[index].userInfos = userInfos
+            form.value.procedures[index].infoList = userInfos
+            form.value.procedures.forEach((item, i) => {
+                if (i != index) {
+                    verifymans.value.forEach((verifyman) => {
+                        if (item.selectedUserList.includes(+verifyman.code)) {
+                            verifyman.disabled = true;
+                        }
+                    });
+                }
+            });
+        }).finally(() => selectLoading.value = false);
+    })
 }
 
 //删除审批流程
