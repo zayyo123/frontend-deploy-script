@@ -336,8 +336,8 @@ function getData(dataList) {
         const commissionedPrincipalRecoveryThisMonth = v.commissionedPrincipalRecoveryThisMonth || 0
         const estimatedRecoveryRates = v.estimatedRecoveryRates || 0
         maxValue = Math.max(maxValue, commissionedPrincipalRecoveryThisMonth, estimatedRecoveryRates)
-        serieObj['预计回款率'].data.push((estimatedRecoveryRates || 0).toFixed(2)*100)
-        serieObj['实际回款率'].data.push((commissionedPrincipalRecoveryThisMonth || 0).toFixed(2)*100)
+        serieObj['预计回款率'].data.push((estimatedRecoveryRates || 0).toFixed(2))
+        serieObj['实际回款率'].data.push((commissionedPrincipalRecoveryThisMonth || 0).toFixed(2))
     }
     for (const key in serieObj) {
         if (Object.prototype.hasOwnProperty.call(serieObj, key)) {
