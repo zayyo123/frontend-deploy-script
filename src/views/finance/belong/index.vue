@@ -50,7 +50,6 @@
         <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
           :indeterminate="item.indeterminate" :disabled="dataList.length === 0" />
       </el-checkbox-group>
-
     </el-row>
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="全部" name="全部" />
@@ -61,6 +60,42 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+      <el-table-column label="导入时间" align="center" min-width="160" prop="createTime" />
+      <el-table-column label="案件ID" align="center" min-width="120" prop="caseId">
+        <template #default="{ row }">
+          <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+        </template>
+      </el-table-column>
+      <el-table-column label="导入人员" align="center" min-width="120" prop="createBy" />
+      <el-table-column label="项目" align="center" min-width="120" prop="" />
+      <el-table-column label="产品" align="center" min-width="120" prop="" />
+      <el-table-column label="委案批次" align="center" min-width="120" prop="entrustingCaseBatchNum" />
+      <el-table-column label="归属团队" align="center" min-width="120" prop="" />
+      <el-table-column label="债务人姓名" align="center" min-width="120" prop="" />
+      <el-table-column label="身份证号" align="center" min-width="120" prop="" />
+      <el-table-column label="合同编号/信用" align="center" min-width="120" prop="" />
+      <el-table-column label="借据号" align="center" min-width="120" prop="contractNo" />
+      <el-table-column label="还款金额" align="center" min-width="120" prop="repaymentMoney" />
+      <el-table-column label="还款时间" align="center" min-width="120" prop="" />
+      <el-table-column label="入账日期" align="center" min-width="120" prop="" />
+      <el-table-column label="归属时间" align="center" min-width="120" prop="" />
+      <el-table-column label="转账人姓名" align="center" min-width="120" prop="transferorName" />
+      <el-table-column label="还款方式" align="center" min-width="120" prop="" />
+      <el-table-column label="还款状态" align="center" min-width="120" prop="" />
+      <el-table-column label="案件省份" align="center" min-width="120" prop="" />
+      <el-table-column label="是否入账" align="center" min-width="120" prop="" />
+      <el-table-column label="是否申请减免" align="center" min-width="120" prop="" />
+      <el-table-column label="委案类型" align="center" min-width="120" prop="" />
+      <el-table-column label="转账银行卡" align="center" min-width="120" prop="" />
+      <el-table-column label="转账备注" align="center" min-width="120" prop="" />
+      <el-table-column label="记账流水账号" align="center" min-width="120" prop="" />
+      <el-table-column label="AMC对账时间" align="center" min-width="120" prop="" />
+      <el-table-column label="锁定时间" align="center" min-width="120" prop="" />
+      <el-table-column label="还款月份" align="center" min-width="120" prop="" />
+      <el-table-column label="委外结算月份" align="center" min-width="120" prop="" />
+      <el-table-column label="备注1" align="center" min-width="120" prop="remarks1" />
+      <el-table-column label="备注2" align="center" min-width="120" prop="remarks2" />
+      <el-table-column label="备注3" align="center" min-width="120" prop="remarks3" />
       <el-table-column label="交易时间" align="center" key="repaymentTime" prop="repaymentTime" width="100"
         sortable="repaymentTime" show-overflow-tooltip v-if="columns[0].visible" />
       <el-table-column label="贷方发生额/元(收入)" align="center" key="repaymentMoney" prop="repaymentMoney" width="180"
@@ -85,7 +120,9 @@
       <el-table-column label="还款类型" align="center" key="repaymentType" prop="repaymentType" v-if="columns[7].visible" />
       <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" width="120" v-if="columns[8].visible">
         <template #default="{ row }">
-          <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
+          <el-button type="text" @click="toDetails(row)">{{
+            row.caseId
+          }}</el-button>
         </template>
       </el-table-column>
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="120"
@@ -153,8 +190,6 @@
 <script setup name="Belong">
 import { getTeamTree } from "@/api/team/team";
 import { getBatchNums } from "@/api/assets/casemanage";
-import { assetOwnerTree } from "@/api/assets/assetside";
-import { getRepaymentOptions } from "@/api/assets/caseApprove/payment";
 import {
   getbelongList,
   getBillDetails,
@@ -167,7 +202,7 @@ import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
 
 const { proxy } = getCurrentInstance();
-const router = useRouter()
+const router = useRouter();
 const showSearch = ref(false);
 const loading = ref(false);
 const dataList = ref([]);
@@ -180,19 +215,12 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   allQuery: false,
-  caseId: undefined,
-  batchNum: undefined,
-  clientName: undefined,
-  ownerName: undefined,
-  outsourcingTeamId: undefined,
   repaymentTime: [],
 });
 const rangFields = ["repaymentTime"];
 
 const teamOptions = ref([]);
 const selectloading = ref(false);
-const repaymentOptions = ref([]); //还款渠道
-const productOptions = ref([]); //产品类型
 const batchOptions = ref([]); //委案批次号
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -211,22 +239,38 @@ const { form, rules } = toRefs(data);
 
 // 列显隐信息
 const columns = ref([
-  { key: 0, label: `交易时间`, visible: true },
-  { key: 1, label: `贷方发生额/元(收入)`, visible: true },
-  { key: 2, label: `转账人姓名`, visible: true },
-  { key: 3, label: `转账人账号`, visible: true },
-  { key: 4, label: `备注`, visible: true },
-  { key: 5, label: `交易流水号`, visible: true },
-  { key: 6, label: `还款渠道`, visible: true },
-  { key: 7, label: `还款类型`, visible: true },
-  { key: 8, label: `案件ID`, visible: true },
-  { key: 9, label: `借据号`, visible: true },
-  { key: 10, label: `机构名称`, visible: true },
-  { key: 11, label: `姓名`, visible: true },
-  { key: 12, label: `委案批次号`, visible: true },
-  { key: 13, label: `导入时间`, visible: true },
-  { key: 14, label: `导入人员`, visible: true },
-  { key: 15, label: `转让方`, visible: true },
+  { key: 0, label: "导入时间", visible: true },
+  { key: 1, label: "案件ID", visible: true },
+  { key: 2, label: "导入人员", visible: true },
+  { key: 3, label: "项目", visible: true },
+  { key: 4, label: "产品", visible: true },
+  { key: 5, label: "委案批次", visible: true },
+  { key: 6, label: "归属团队", visible: true },
+  { key: 7, label: "债务人姓名", visible: true },
+  { key: 8, label: "身份证号", visible: true },
+  { key: 9, label: "合同编号/信用", visible: true },
+  { key: 10, label: "借据号", visible: true },
+  { key: 11, label: "还款金额", visible: true },
+  { key: 12, label: "还款时间", visible: true },
+  { key: 13, label: "入账日期", visible: true },
+  { key: 14, label: "归属时间", visible: true },
+  { key: 15, label: "转账人姓名", visible: true },
+  { key: 16, label: "还款方式", visible: true },
+  { key: 17, label: "还款状态", visible: true },
+  { key: 18, label: "案件省份", visible: true },
+  { key: 19, label: "是否入账", visible: true },
+  { key: 20, label: "是否申请减免", visible: true },
+  { key: 21, label: "委案类型", visible: true },
+  { key: 22, label: "转账银行卡", visible: true },
+  { key: 23, label: "转账备注", visible: true },
+  { key: 24, label: "记账流水账号", visible: true },
+  { key: 25, label: "AMC对账时间", visible: true },
+  { key: 26, label: "锁定时间", visible: true },
+  { key: 27, label: "还款月份", visible: true },
+  { key: 28, label: "委外结算月份", visible: true },
+  { key: 29, label: "备注1", visible: true },
+  { key: 30, label: "备注2", visible: true },
+  { key: 31, label: "备注3", visible: true },
 ]);
 
 //获取列表
@@ -238,14 +282,10 @@ function getList() {
     req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
   req.productId = req.productId && req.productId.split(":")[1];
   loading.value = true;
-  getbelongList(req)
-    .then((res) => {
-      dataList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  getbelongList(req).then((res) => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
 getList();
 
@@ -260,49 +300,31 @@ function editBelong(row) {
 
 //删除
 function removeBelong(row) {
-  proxy.$modal
-    .confirm(
-      " 删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为 " +
-      row.id +
-      "的数据项?"
-    )
-    .then(function () {
-      loading.value = true;
-      return deleteBill(row.id);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
+  const content = `删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为${row.id}的数据项?`
+  proxy.$modal.confirm(content).then(() => {
+    loading.value = true;
+    return deleteBill(row.id);
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("删除成功");
+  }).catch((err) => loading.value = false);
 }
 
 // 跳转详情
 function toDetails(row) {
-  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
-  router.push({ path })
+  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
+  router.push({ path });
 }
 //解除关联
 function disassociate(row) {
-  proxy.$modal
-    .confirm(
-      "解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为 " +
-      row.id +
-      " 的数据项?"
-    )
-    .then(function () {
-      loading.value = true;
-      return disassociateBill(row.id);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
+  const content = `解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为${row.id}的数据项?`
+  proxy.$modal.confirm(content).then(() => {
+    loading.value = true;
+    return disassociateBill(row.id);
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("操作成功！");
+  }).catch((err) => loading.value = false);
 }
 
 //批量删除数据
@@ -321,70 +343,30 @@ function removeList() {
     query.repaymentTimeStr2 = query.repaymentTime[1];
   }
   query.outsourcingTeamId = undefined;
-  // delete query.repaymentTime;
-  console.log(proxy.addFieldsRange(query, rangFields))
-  proxy.$modal
-    .confirm("删除后将无法恢复，是否继续？")
-    .then(function () {
-      loading.value = true;
-      return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) => {
-      loading.value = false;
-    });
+  const content = "删除后将无法恢复，是否继续？";
+  proxy.$modal.confirm(content).then(() => {
+    loading.value = true;
+    return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
+  }).then(() => {
+    getList();
+    proxy.$modal.msgSuccess("操作成功！");
+  }).catch((err) => loading.value = false);
 }
 
 //获取机构
 function getTeamOptions() {
   selectloading.value = true;
-  getTeamTree()
-    .then((res) => {
-      teamOptions.value = res.data;
-    })
-    .finally(() => {
-      selectloading.value = false;
-    });
+  getTeamTree().then((res) => {
+    teamOptions.value = res.data;
+  }).finally(() => selectloading.value = false);
 }
 getTeamOptions();
 
-//获取还款渠道
-function getrepaymentMode(val) {
-  if (!val) return;
-  selectloading.value = true;
-  getRepaymentOptions()
-    .then((res) => {
-      repaymentOptions.value = res.data;
-    })
-    .finally(() => {
-      selectloading.value = false;
-    });
-}
-
-//获取产品类型
-function getproductOptions() {
-  selectloading.value = true;
-  assetOwnerTree()
-    .then((res) => {
-      productOptions.value = res.data;
-    })
-    .finally(() => {
-      selectloading.value = false;
-    });
-}
-
 //获取批次号
 function BatchList() {
-  getBatchNums()
-    .then((res) => {
-      batchOptions.value = res.data;
-    })
-    .finally(() => {
-      selectloading.value = false;
-    });
+  getBatchNums().then((res) => {
+    batchOptions.value = res.data;
+  })
 }
 
 //导出
@@ -403,11 +385,9 @@ function downTable() {
     query.repaymentTimeStr2 = query.repaymentTime[1];
   }
   query.outsourcingTeamId = undefined;
-  proxy.downloadforjson(
-    "caseManage/financial/bill/existingBill",
-    proxy.addFieldsRange(query, rangFields),
-    `belong_list.xlsx`
-  );
+  const reqApth = "caseManage/financial/bill/existingBill"
+  const reqForm = proxy.addFieldsRange(query, rangFields)
+  proxy.downloadforjson(reqApth, reqForm, `belong_list.xlsx`);
 }
 
 //全选类型
@@ -432,7 +412,7 @@ function checkedTypeChange(val) {
 }
 // 排序
 function sortChange({ prop, order }) {
-  const orderByObj = { repaymentTime: 1, repaymentMoney: 2, };
+  const orderByObj = { repaymentTime: 1, repaymentMoney: 2 };
   let orderBy = orderByObj[prop];
   queryParams.value.sortOrder = order == "ascending" ? 1 : 2;
   queryParams.value.orderBy = orderBy;
@@ -454,12 +434,6 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
-    caseId: undefined,
-    batchNum: undefined,
-    clientName: undefined,
-    ownerName: undefined,
-    outsourcingTeamId: undefined,
-    repaymentTime: [],
   };
   selectedArr.value = [];
   ids.value = [];
@@ -477,11 +451,7 @@ function tabChange() {
 
 //表格行能否选择
 function checkSelectable() {
-  if (queryParams.value.allQuery) {
-    return false;
-  } else {
-    return true;
-  }
+  return !queryParams.value.allQuery;
 }
 
 //表格选中
@@ -517,7 +487,7 @@ watch(dataList, (newval, preval) => {
             proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
           }
         });
-      })
+      });
     }
   }
 });
@@ -525,10 +495,10 @@ watch(dataList, (newval, preval) => {
 watch(selectedArr, (newval) => {
   nextTick(() => {
     let select = newval;
-    let pageIds = select.map((item) => item.id).filter((item => item));
+    let pageIds = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = dataList.value.map(item => item.id)
-    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
+    let caseTableIds = dataList.value.map((item) => item.id);
+    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
   });
@@ -537,7 +507,6 @@ watch(selectedArr, (newval) => {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
-
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length) {
       checkedType.value[0] = "本页选中";
@@ -550,18 +519,7 @@ function handleSelectionChange(selection) {
 //重置表单
 function reset() {
   proxy.resetForm("formRef");
-  form.value = {
-    transferorMessage: undefined,
-    repaymentMoney: undefined,
-    repaymentTime: undefined,
-    registerTime: undefined,
-    repaymentMode: undefined,
-    repaymentType: undefined,
-    bankCardNumber: undefined,
-    transferorName: undefined,
-    orderNo: undefined,
-    remarkremark: undefined,
-  };
+  form.value = {};
 }
 
 //取消
@@ -573,15 +531,11 @@ function cancel() {
 //提交
 function submit() {
   subloading.value = true;
-  editBill(form.value)
-    .then(() => {
-      proxy.$modal.msgSuccess("保存成功！");
-      getList();
-      cancel();
-    })
-    .finally(() => {
-      subloading.value = false;
-    });
+  editBill(form.value).then(() => {
+    proxy.$modal.msgSuccess("保存成功！");
+    getList();
+    cancel();
+  }).finally(() => subloading.value = false);
 }
 </script>
 
