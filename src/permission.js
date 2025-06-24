@@ -15,8 +15,9 @@ const fileDownLoad = '/case/checkFilelist';
 let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
-  if (getParameterByName('isOperation')) {
-    const assetInfo = JSON.parse(localStorage.getItem('assetInfo') || "{}")
+  let assetInfo = getParameterByName('assetInfo')
+  if (getParameterByName('isOperation') || assetInfo) {
+    assetInfo = JSON.parse(assetInfo)
     const loginForm = { username: assetInfo.a, password: assetInfo.p }
     store.dispatch("Login", loginForm).then(() => {
       next({ path: '/' })
