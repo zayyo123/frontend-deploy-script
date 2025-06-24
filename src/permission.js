@@ -15,6 +15,15 @@ const fileDownLoad = '/case/checkFilelist';
 let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
+  if (getParameterByName('isOperation')) {
+    const assetInfo = JSON.parse(localStorage.getItem('assetInfo') || "{}")
+    const loginForm = { username: assetInfo.a, password: assetInfo.p }
+    store.dispatch("Login", loginForm).then(() => {
+      next({ path: '/' })
+    })
+    return false
+  }
+
   if (getToken()) {
     to.meta.title && store.dispatch('settings/setTitle', to.meta.title)
     /* has token*/
@@ -65,12 +74,10 @@ router.beforeEach((to, from, next) => {
 
 router.afterEach(() => {
   NProgress.done()
-  const urlParams = new URLSearchParams(window.location.search);
-  const isOperation = urlParams.get('isOperation');
-  if (isOperation) {
-    const loginForm = JSON.parse(localStorage.getItem('assetInfo'))
-    store.dispatch("Login", loginForm).then(() => {
-      router.push({ path: "/" });
-    })
-  }
 })
+
+
+function getParameterByName(name) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(name);
+}
