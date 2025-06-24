@@ -70,9 +70,7 @@
         <el-col :span="12" :xs="24">
           <el-form-item label="合作状态" prop="cooperation">
             <el-select v-model="form.cooperation" placeholder="请选择" style="width: 220px" :disabled="isEdit">
-              <el-option label="合作中" :value="0"></el-option>
-              <el-option label="合作暂停" :value="1"></el-option>
-              <el-option label="合作关闭" :value="2"></el-option>
+              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -177,6 +175,7 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
+import { cooperationStatusEnum } from "@/utils/enum";
 import {
   teamInfo,
   deleteTeamFile,

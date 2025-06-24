@@ -64,9 +64,7 @@
           <el-col :span="12">
             <el-form-item label="合作状态" prop="cooperation">
               <el-select v-model="form.cooperation" placeholder="请选择" size="default" style="width: 220px">
-                <el-option label="合作中" value="0"></el-option>
-                <el-option label="合作暂停" value="1"></el-option>
-                <el-option label="合作关闭" value="2"></el-option>
+                <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -97,6 +95,11 @@
             <el-form-item label="机构描述" prop="describes">
               <el-input v-model="form.describes" type="textarea" maxlength="100" show-word-limit placeholder="请输入内容"
                 style="width: 600px"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="发函权限">
+              <LawyerInfo />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -131,7 +134,9 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
+import { cooperationStatusEnum } from "@/utils/enum";
 import { verification, selectDictData, OrganizationType } from "@/api/team/team";
+import LawyerInfo from "../components/lawyerInfo.vue";
 const { proxy } = getCurrentInstance();
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -184,7 +189,6 @@ const validateAccount = (rule, value, callback) => {
 };
 
 const categoryOptions = ref([]); //团队类型
-const lawyerOptions = ref([]);
 
 const data = reactive({
   form: {

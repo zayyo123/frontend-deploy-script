@@ -66,3 +66,6 @@ export const recheckEnum = { 1: "正常", 2: "风险", }
 
 // 减免方案
 export const reductionWayEnum = { 0: '减免后一次性结清', 1: '减免后分期还款' }
+
+// 合作状态
+export const cooperationStatusEnum = { 0: "合作中", 1: "合作暂停", 2: "合作关闭", }
