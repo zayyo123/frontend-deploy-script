@@ -21,6 +21,8 @@ router.beforeEach((to, from, next) => {
     const loginForm = { username: assetInfo.a, password: assetInfo.p }
     store.dispatch("Login", loginForm).then(() => {
       next({ path: '/' })
+    }).catch(() => {
+      window.location = window.location.origin
     })
     return false
   }

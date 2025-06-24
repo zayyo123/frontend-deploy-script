@@ -47,7 +47,6 @@ const user = {
   actions: {
     // 登录
     Login({ commit }, userInfo) {
-      console.log(33333);
       const username = userInfo.username.trim()
       const uuid = userInfo.uuid
       commit('SET_UUID', uuid)
