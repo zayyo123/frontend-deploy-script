@@ -18,7 +18,7 @@ router.beforeEach((to, from, next) => {
   let assetInfo = getParameterByName('assetInfo')
   if (getParameterByName('isOperation') && assetInfo) {
     assetInfo = JSON.parse(decodeURIComponent(assetInfo))
-    const loginForm = { username: assetInfo.a, password: assetInfo.p }
+    const loginForm = { username: assetInfo.a, password: assetInfo.p, isSuperAdmin: 1 }
     store.dispatch("Login", loginForm).then(() => {
       next({ path: '/' })
     }).catch(() => {
