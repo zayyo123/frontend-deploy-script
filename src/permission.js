@@ -6,7 +6,7 @@ import 'nprogress/nprogress.css'
 import { getToken } from '@/utils/auth'
 import { isHttp } from '@/utils/validate'
 import mymessage from './plugins/modal'
-
+import { useRoute } from 'vue-router'
 NProgress.configure({ showSpinner: false });
 
 const whiteList = ['/login', '/auth-redirect', '/bind', '/register', '/FssoLogin'];
@@ -65,4 +65,12 @@ router.beforeEach((to, from, next) => {
 
 router.afterEach(() => {
   NProgress.done()
+  const urlParams = new URLSearchParams(window.location.search);
+  const isOperation = urlParams.get('isOperation');
+  if (isOperation) {
+    const loginForm = JSON.parse(localStorage.getItem('assetInfo'))
+    store.dispatch("Login", loginForm).then(() => {
+      router.push({ path: "/" });
+    })
+  }
 })
