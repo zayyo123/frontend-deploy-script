@@ -16,7 +16,7 @@ let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
   let assetInfo = getParameterByName('assetInfo')
-  if (getParameterByName('isOperation') || assetInfo) {
+  if (getParameterByName('isOperation') && assetInfo) {
     assetInfo = JSON.parse(assetInfo)
     const loginForm = { username: assetInfo.a, password: assetInfo.p }
     store.dispatch("Login", loginForm).then(() => {
