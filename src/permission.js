@@ -3,7 +3,7 @@ import store from './store'
 import { ElMessage } from 'element-plus'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { getToken } from '@/utils/auth'
+import { getToken, setToken } from '@/utils/auth'
 import { isHttp } from '@/utils/validate'
 import mymessage from './plugins/modal'
 import { useRoute } from 'vue-router'
@@ -15,15 +15,12 @@ const fileDownLoad = '/case/checkFilelist';
 let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
-  let assetInfo = getParameterByName('assetInfo')
-  if (getParameterByName('isOperation') && assetInfo) {
-    assetInfo = JSON.parse(decodeURIComponent(assetInfo))
-    const loginForm = { username: assetInfo.a, password: assetInfo.p, isSuperAdmin: 1 }
-    store.dispatch("Login", loginForm).then(() => {
-      next({ path: '/' })
-    }).catch(() => {
+  if (getParameterByName('operationAssets')) {
+    setToken(getParameterByName('operationAssets'))
+    store.commit('SET_TOKEN', getParameterByName('operationAssets'))
+    setTimeout(() => {
       window.location = window.location.origin
-    })
+    }, 200)
     return false
   }
 
