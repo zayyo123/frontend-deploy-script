@@ -61,3 +61,12 @@ export function financialUploadDataApi(data) {
     data
   })
 }
+
+//更新归属时间和锁定时间
+export function financialUpdateBelongTimeApi(data) {
+  return request({
+    url: '/caseManage/financial/bill/updateBelongTime',
+    method: 'post',
+    data
+  })
+}

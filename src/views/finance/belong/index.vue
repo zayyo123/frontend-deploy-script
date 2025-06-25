@@ -58,9 +58,9 @@
         btnType="success" btnText="导入" :fileType="fileType" v-model:fileList="fileList"
         uploadFileUrl="/caseManage/financial/bill/updateExcelData" :fileSize="100" />
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:belongTime'])" type="success" plain
-        @click="handleOpenDialog('UpdateDateRef')" :disabled="single">绑定归属时间</el-button>
+        @click="handleOpenDialog('UpdateDateRef', 'belongTime')" :disabled="single">绑定归属时间</el-button>
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:lock'])" type="success" plain
-        @click="handleOpenDialog('UpdateDateRef')" :disabled="single">绑定锁定时间</el-button>
+        @click="handleOpenDialog('UpdateDateRef', 'lockTime')" :disabled="single">绑定锁定时间</el-button>
     </div>
     <div class="operation-revealing-area">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
@@ -122,7 +122,7 @@
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
-            @click="handleOpenDialog('UpdateBelongRef', row)">编辑</el-button>
+            @click="handleOpenDialog('UpdateBelongRef', null, row)">编辑</el-button>
           <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])"
             @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
@@ -133,7 +133,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <UpdateBelong ref="UpdateBelongRef" />
-    <UpdateDate ref="UpdateDateRef" />
+    <UpdateDate ref="UpdateDateRef" :queryParams="queryParams" :ids="ids" />
   </div>
 </template>
 
@@ -229,8 +229,8 @@ function getList() {
 getList();
 
 //编辑
-function handleOpenDialog(refName, row) {
-  proxy.$refs[refName].openDialog({ ...row })
+function handleOpenDialog(refName, fileName, row) {
+  proxy.$refs[refName].openDialog({ ...row, fileName })
 }
 
 //删除
