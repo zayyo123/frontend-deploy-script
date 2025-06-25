@@ -19,8 +19,7 @@
 import { financialUpdateBelongTimeApi, } from "@/api/finance/belong";
 const { proxy } = getCurrentInstance();
 const props = defineProps({
-    ids:{type:Array,default:[]},
-    queryParams:{type:Object,default:{}},
+    query:{type:Object,default:{}},
     getList: { type: Function, default: () => { } }
 })
 const titleInfo= {belongTime:'绑定归属时间',lockTime:'绑定锁定时间'}
@@ -38,19 +37,13 @@ function submit() {
     proxy.$refs['formRef'].validate(valid=>{
         if(valid){
  loading.value = true;
- let reqForm = {ids:props.ids,allQuery:false}
- if(props.queryParams.allQuery){
-reqForm={
-    allQuery:true,
-    queryParams:props.queryParams,
-}
- }
+ let reqForm =props.query
  reqForm[fileName.value]=form.date
     financialUpdateBelongTimeApi(reqForm).then(() => {
         proxy.$modal.msgSuccess("保存成功！");
         props.getList && props.getList();
         cancel();
-    }).finally(() => loading.value = false);
+    }).finally(() => loading.value = false)
         }
     })
 }
@@ -65,6 +58,8 @@ function cancel() {
     form.value = {};
     open.value = false;
     loading.value = false;
+    fileName.value=null
+     title.value=null
 }
 defineExpose({ openDialog })
 </script>

@@ -133,7 +133,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <UpdateBelong ref="UpdateBelongRef" />
-    <UpdateDate ref="UpdateDateRef" :queryParams="queryParams" :ids="ids" />
+    <UpdateDate ref="UpdateDateRef" :query="getParamsFun()" />
   </div>
 </template>
 
@@ -264,21 +264,10 @@ function disassociate(row) {
 
 //批量删除数据
 function removeList() {
-  let query = proxy.addFieldsRange(queryParams.value, rangFields);
-  query.pageNum = undefined;
-  query.pageSize = undefined;
-  if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query.ids = ids.value;
-  }
-  if (query.outsourcingTeamId) {
-    query.outsourcingTeamIdStr = query.outsourcingTeamId?.split(":")[1];
-  }
-  query.productId = req.productId && req.productId.split(":")[1];
-  query.outsourcingTeamId = undefined;
   const content = "删除后将无法恢复，是否继续？";
   proxy.$modal.confirm(content).then(() => {
     loading.value = true;
-    return batchDeleteBill(proxy.addFieldsRange(query, rangFields));
+    return batchDeleteBill(getParamsFun());
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("操作成功！");
@@ -303,20 +292,8 @@ function BatchList() {
 
 //导出
 function downTable() {
-  let query = proxy.addFieldsRange(queryParams.value, rangFields);
-  query.pageNum = undefined;
-  query.pageSize = undefined;
-  if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query.ids = ids.value;
-  }
-  if (query.outsourcingTeamId) {
-    query.outsourcingTeamIdStr = query.outsourcingTeamId?.split(":")[1];
-  }
-  query.productId = query.productId && query.productId.split(":")[1];
-  query.outsourcingTeamId = undefined;
   const reqApth = "caseManage/financial/bill/existingBill"
-  const reqForm = proxy.addFieldsRange(query, rangFields)
-  proxy.downloadforjson(reqApth, reqForm, `belong_list.xlsx`);
+  proxy.downloadforjson(reqApth, getParamsFun(), `belong_list.xlsx`);
 }
 
 //全选类型
@@ -440,6 +417,22 @@ function handleSelectionChange(selection) {
       checkedType.value = [];
     }
   }
+}
+
+function getParamsFun() {
+  let query = proxy.addFieldsRange(queryParams.value, rangFields);
+  query.allQuery = true
+  query.pageNum = undefined;
+  query.pageSize = undefined;
+  if (query.outsourcingTeamId) {
+    query.outsourcingTeamIdStr = query.outsourcingTeamId?.split(":")[1];
+  }
+  query.productId = query.productId && query.productId.split(":")[1];
+  query.outsourcingTeamId = undefined;
+  if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
+    query = { ids: ids.value, allQuery: false };
+  }
+  return query
 }
 watch(() => fileList.value, () => {
   nextTick(() => {
