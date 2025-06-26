@@ -163,9 +163,8 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   allQuery: false,
-  repaymentTime: [],
 });
-const rangFields = ["repaymentTime", 'aaaaaa', 'belongTime', 'createTime',];
+const rangFields = ["repaymentTime", 'belongTime', 'createTime', 'importTime',];
 const teamOptions = ref([]);
 const selectloading = ref(false);
 const batchOptions = ref([]); //委案批次号
