@@ -132,8 +132,8 @@
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
-    <UpdateBelong ref="UpdateBelongRef" />
-    <UpdateDate ref="UpdateDateRef" :query="getParamsFun()" />
+    <UpdateBelong ref="UpdateBelongRef" :getList="getList" />
+    <UpdateDate ref="UpdateDateRef" :getList="getList" :query="getParamsFun()" />
   </div>
 </template>
 
