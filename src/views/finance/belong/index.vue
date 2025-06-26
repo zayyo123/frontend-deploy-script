@@ -436,7 +436,7 @@ function getParamsFun() {
 }
 watch(() => fileList.value, () => {
   nextTick(() => {
-    if (!fileList.value.length) {
+    if (fileList.value.length) {
       setTimeout(() => {
         fileList.value = []
       }, 100)
