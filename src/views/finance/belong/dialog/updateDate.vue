@@ -38,7 +38,8 @@ function submit() {
         if(valid){
  loading.value = true;
  let reqForm =props.query
- reqForm[fileName.value]=form.date
+ reqForm[fileName.value]=form.value.date
+ console.log(111111,reqForm)
     financialUpdateBelongTimeApi(reqForm).then(() => {
         proxy.$modal.msgSuccess("保存成功！");
         props.getList && props.getList();
