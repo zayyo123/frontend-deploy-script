@@ -237,11 +237,12 @@ function removeBelong(row) {
   const content = `删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为${row.id}的数据项?`
   proxy.$modal.confirm(content).then(() => {
     loading.value = true;
-    return deleteBill(row.id);
-  }).then(() => {
-    getList();
-    proxy.$modal.msgSuccess("删除成功");
-  }).catch((err) => loading.value = false);
+    const reqForm = { id: row.billId }
+    deleteBill(reqForm).then(() => {
+      getList();
+      proxy.$modal.msgSuccess("删除成功");
+    }).catch((err) => loading.value = false);
+  });
 }
 
 // 跳转详情
