@@ -116,9 +116,9 @@
       <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[27].visible" prop="repaymentMonth" />
       <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[28].visible"
         prop="outsourcingSettleMonth" />
-      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[29].visible" prop="remark1" />
-      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[30].visible" prop="remark2" />
-      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[31].visible" prop="remark3" />
+      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[29].visible" prop="remarkOne" />
+      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[30].visible" prop="remarkTwo" />
+      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[31].visible" prop="remarkthree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
