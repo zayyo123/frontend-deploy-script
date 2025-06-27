@@ -37,7 +37,7 @@
     <el-table v-loading="loading" :data="billList">
       <el-table-column label="" prop="id" key="id" align="center" width="60" show-overflow-tooltip>
         <template #default="{ row }">
-          <el-radio :label="row.id" v-model="billId">{{ row.transferorMessage }}</el-radio>
+          <el-radio :label="row.billId" v-model="billId">{{ row.transferorMessage }}</el-radio>
         </template>
       </el-table-column>
       <el-table-column label="转账人姓名" prop="transferorName" key="transferorName" align="center" width="120"
