@@ -78,7 +78,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[0].visible" prop="createTime" />
+      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[0].visible" prop="importTime" />
       <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[1].visible" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
