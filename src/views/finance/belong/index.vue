@@ -50,8 +50,8 @@
     <div class="mb8">
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:export'])" type="primary" plain
         @click="downTable" :disabled="single">导出</el-button>
-      <el-button v-loading="loading" v-if="checkPermi(['finance:belong:batchDelete']) && activeTab == 0" type="danger"
-        plain @click="removeList" :disabled="single">批量删除</el-button>
+      <!-- <el-button v-loading="loading" v-if="checkPermi(['finance:belong:batchDelete']) && activeTab == 0" type="danger"
+        plain @click="removeList" :disabled="single">批量删除</el-button> -->
       <!-- <el-button v-loading="loading" v-if="checkPermi(['finance:belong:import'])" type="success" plain @click="downloadTpl"
         :disabled="single">下载模板</el-button> -->
       <FileUpload v-loading="loading" v-if="checkPermi(['finance:belong:import'])" autoUpload class="file-upload"
