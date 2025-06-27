@@ -89,10 +89,10 @@
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[4].visible" prop="productName" />
       <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[5].visible"
         prop="entrustingCaseBatchNum" />
-      <el-table-column label="归属团队" align="center" min-width="120" v-if="columns[6].visible"
+      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[6].visible"
         prop="outsourcingTeamName" />
       <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[7].visible" prop="transferorName" />
-      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[8].visible" prop="clientIdcard" />
+      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[8].visible" prop="idNumber" />
       <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[9].visible" prop="contractNo" />
       <el-table-column label="借据号" align="center" min-width="180" v-if="columns[10].visible" prop="contractNo" />
       <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[11].visible"
@@ -112,13 +112,13 @@
       <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[24].visible" prop="orderNo" />
       <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[25].visible"
         prop="amcReconciliationTime" />
-      <el-table-column label="锁定时间" align="center" min-width="120" v-if="columns[26].visible" prop="lockTime" />
+      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[26].visible" prop="lockTime" />
       <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[27].visible" prop="repaymentMonth" />
       <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[28].visible"
         prop="outsourcingSettleMonth" />
       <el-table-column label="备注1" align="center" min-width="120" v-if="columns[29].visible" prop="remarkOne" />
       <el-table-column label="备注2" align="center" min-width="120" v-if="columns[30].visible" prop="remarkTwo" />
-      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[31].visible" prop="remarkthree" />
+      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[31].visible" prop="remarkThree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
