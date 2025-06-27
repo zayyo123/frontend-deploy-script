@@ -12,7 +12,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
-        <el-select v-model="queryParams.packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
           multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
@@ -96,6 +96,7 @@ const loading = ref(false)
 const dataList = ref([])
 const statesArr = ref([])
 const backList = ref([])
+const packageNameList = ref([])
 const columns = ref([
   { key: 0, label: `ID`, visible: true },
   { key: 1, label: `导入批次/文件名称`, visible: true },
@@ -130,6 +131,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
   };
+  packageNameList.value=[]
   getList();
 }
 //下载源文件
