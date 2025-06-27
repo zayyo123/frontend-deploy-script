@@ -20,7 +20,7 @@ router.beforeEach((to, from, next) => {
     store.commit('SET_TOKEN', getParameterByName('operationAssets'))
     setTimeout(() => {
       window.location = window.location.origin
-    }, 200)
+    }, 1000)
     return false
   }
 
