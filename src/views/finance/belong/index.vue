@@ -386,7 +386,7 @@ watch(dataList, (newval, preval) => {
     } else {
       nextTick(() => {
         dataList.value?.forEach((item) => {
-          if (ids.value?.includes(item.id)) {
+          if (ids.value?.includes(item.billId)) {
             proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
           }
         });
@@ -398,9 +398,9 @@ watch(dataList, (newval, preval) => {
 watch(selectedArr, (newval) => {
   nextTick(() => {
     let select = newval;
-    let pageIds = select.map((item) => item.id).filter((item) => item);
+    let pageIds = select.map((item) => item.billId).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = dataList.value.map((item) => item.id);
+    let caseTableIds = dataList.value.map((item) => item.billId);
     ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
