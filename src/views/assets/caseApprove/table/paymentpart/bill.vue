@@ -1,61 +1,27 @@
 <template>
   <el-drawer v-model="open" title="未归属列表" direction="rtl" size="51%" append-to-body @close="cancel">
-    <el-form
-      class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"
-      :model="queryParams"
-      ref="queryRef"
-      :inline="true"
-      label-width="102px"
-    >
+    <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" inline
+      label-width="auto">
       <el-form-item label="还款金额" prop="repaymentMoney">
-        <el-input
-          v-model="queryParams.repaymentMoney"
-          placeholder="请输入"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
-        />
+        <el-input v-model="queryParams.repaymentMoney" placeholder="请输入" clearable @keyup.enter="handleQuery"
+          style="width: 240px" />
       </el-form-item>
       <el-form-item label="还款时间" prop="repaymentTime">
-        <el-date-picker
-          v-model="queryParams.repaymentTime"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          clearable
-          range-separator="-"
-          start-placeholder="开始时间"
-          end-placeholder="结束时间"
-          placeholder="请选择还款时间"
-          style="width: 240px"
-        />
+        <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange" clearable
+          range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" placeholder="请选择还款时间"
+          style="width: 240px" />
       </el-form-item>
       <el-form-item label="转账人账号" prop="bankCardNumber">
-        <el-input
-          v-model="queryParams.bankCardNumber"
-          placeholder="请输入"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
-        />
+        <el-input v-model="queryParams.bankCardNumber" placeholder="请输入" clearable @keyup.enter="handleQuery"
+          style="width: 240px" />
       </el-form-item>
       <el-form-item label="转账人姓名" prop="transferorName">
-        <el-input
-            v-model="queryParams.transferorName"
-            placeholder="请输入"
-            clearable
-            @keyup.enter="handleQuery"
-            style="width: 240px"
-        />
+        <el-input v-model="queryParams.transferorName" placeholder="请输入" clearable @keyup.enter="handleQuery"
+          style="width: 240px" />
       </el-form-item>
       <el-form-item label="交易流水号" prop="orderNo">
-        <el-input
-          v-model="queryParams.orderNo"
-          placeholder="请输入"
-          clearable
-          @keyup.enter="handleQuery"
-          style="width: 240px"
-        />
+        <el-input v-model="queryParams.orderNo" placeholder="请输入" clearable @keyup.enter="handleQuery"
+          style="width: 240px" />
       </el-form-item>
     </el-form>
     <div class="text-center">
@@ -63,113 +29,38 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
-    <el-row class="mb8">
-      <el-col :span="1.5">
-        <el-button
-          type="primary"
-          plain
-          :loading="subloading"
-          :disabled="!billId || billId == ''"
-          @click="relation"
-          >关 联</el-button
-        >
-      </el-col>
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        :columns="columns"
-        @queryTable="getList"
-      ></right-toolbar>
-    </el-row>
+    <div class="mb8">
+      <el-button type="primary" plain :loading="subloading" :disabled="!billId || billId == ''" @click="relation">
+        关 联</el-button>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
+    </div>
     <el-table v-loading="loading" :data="billList">
-      <el-table-column
-        label=""
-        prop="id"
-        key="id"
-        align="center"
-        width="60"
-        show-overflow-tooltip
-      >
+      <el-table-column label="" prop="id" key="id" align="center" width="60" show-overflow-tooltip>
         <template #default="{ row }">
-          <el-radio :label="row.id" v-model="billId">{{
-            row.transferorMessage
-          }}</el-radio>
+          <el-radio :label="row.id" v-model="billId">{{ row.transferorMessage }}</el-radio>
         </template>
       </el-table-column>
-      <el-table-column
-          label="转账人姓名"
-          prop="transferorName"
-          key="transferorName"
-          align="center"
-          width="120"
-          v-if="columns[0].visible"
-          show-overflow-tooltip
-      />
-      <el-table-column
-          label="还款金额"
-          prop="repaymentMoney"
-          key="repaymentMoney"
-          align="center"
-          width="120"
-          v-if="columns[1].visible"
-          show-overflow-tooltip
-      >
+      <el-table-column label="转账人姓名" prop="transferorName" key="transferorName" align="center" width="120"
+        v-if="columns[0].visible" show-overflow-tooltip />
+      <el-table-column label="还款金额" prop="repaymentMoney" key="repaymentMoney" align="center" width="120"
+        v-if="columns[1].visible" show-overflow-tooltip>
         <template #default="{ row }">
           {{ numFilter(row.repaymentMoney || 0) }}
         </template>
       </el-table-column>
-      <el-table-column
-          label="还款时间"
-          prop="repaymentTime"
-          key="repaymentTime"
-          align="center"
-          width="120"
-          v-if="columns[2].visible"
-          show-overflow-tooltip
-      />
-      <el-table-column
-          label="转账人账号"
-          prop="bankCardNumber"
-          key="bankCardNumber"
-          align="center"
-          width="120"
-          v-if="columns[3].visible"
-      />
-      <el-table-column
-          label="交易流水号"
-          prop="orderNo"
-          key="orderNo"
-          align="center"
-          width="120"
-          v-if="columns[4].visible"
-      />
-
-
-      <el-table-column
-        label="账单ID"
-        prop="id"
-        key="id"
-        align="center"
-        width="80"
-        v-if="columns[5].visible"
-        show-overflow-tooltip
-      />
-      <el-table-column
-          label="备注"
-          prop="remark"
-          key="remark"
-          align="center"
-          width="120"
-          v-if="columns[6].visible"
-          show-overflow-tooltip
-      />
+      <el-table-column label="还款时间" prop="repaymentTime" key="repaymentTime" align="center" width="120"
+        v-if="columns[2].visible" show-overflow-tooltip />
+      <el-table-column label="转账人账号" prop="bankCardNumber" key="bankCardNumber" align="center" width="120"
+        v-if="columns[3].visible" />
+      <el-table-column label="交易流水号" prop="orderNo" key="orderNo" align="center" width="120"
+        v-if="columns[4].visible" />
+      <el-table-column label="账单ID" prop="billId" key="billId" align="center" width="80" v-if="columns[5].visible"
+        show-overflow-tooltip />
+      <el-table-column label="备注" prop="remark" key="remark" align="center" width="120" v-if="columns[6].visible"
+        show-overflow-tooltip />
     </el-table>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </el-drawer>
 </template>
 
@@ -200,24 +91,12 @@ const loading = ref(false);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  id: undefined,
-  repaymentMoney: undefined,
-  repaymentTime: [],
-  repaymentMode: undefined,
-  repaymentType: undefined,
-  bankCardNumber: undefined,
-  orderNo: undefined,
-  transferorName: undefined,
-  createTime: [],
-  transferorMessage: undefined,
   belong: 0,
 });
 const rangeFields = ["repaymentTime", "createTime"];
 const total = ref(0);
 const billList = ref([]);
-const gridData = ref([]);
 const billId = ref(undefined); //表格单选
-const repayOptions = ref([]);
 const subloading = ref(false);
 
 //显隐列信息
@@ -234,14 +113,11 @@ const columns = ref([
 //获取列表
 function getList() {
   loading.value = true;
-  getbelongList(proxy.addFieldsRange(queryParams.value, rangeFields))
-    .then((res) => {
-      billList.value = res.rows;
-      total.value = res.total;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  const reqForm = proxy.addFieldsRange(queryParams.value, rangeFields)
+  getbelongList(reqForm).then((res) => {
+    billList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => loading.value = false);
 }
 
 //打开抽屉
@@ -262,22 +138,12 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    id: undefined,
-    repaymentMoney: undefined,
-    repaymentTime: [],
-    repaymentMode: undefined,
-    repaymentType: undefined,
-    bankCardNumber: undefined,
-    orderNo: undefined,
-    transferorName: undefined,
-    createTime: [],
-    transferorMessage: undefined,
     belong: 0,
   };
   getList();
 }
 
-function cancel(){
+function cancel() {
   billList.value = [];
 }
 
@@ -293,9 +159,7 @@ function relation() {
       emit("parentgetList");
       open.value = false;
     })
-    .finally(() => {
-      subloading.value = false;
-    });
+    .finally(() => subloading.value = false);
 }
 
 defineExpose({
@@ -307,9 +171,11 @@ defineExpose({
 .form-content {
   overflow: hidden;
 }
+
 .h-50 {
   height: 50px;
 }
+
 .h-auto {
   height: auto !important;
 }
