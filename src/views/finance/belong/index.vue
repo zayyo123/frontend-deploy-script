@@ -234,7 +234,7 @@ function handleOpenDialog(refName, fileName, row) {
 
 //删除
 function removeBelong(row) {
-  const content = `删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为${row.id}的数据项?`
+  const content = `删除后将无法恢复，且已关联的回款账单将变成未审核状态，是否确认删除账单ID为${row.billId}的数据项?`
   proxy.$modal.confirm(content).then(() => {
     loading.value = true;
     const reqForm = { id: row.billId }
@@ -252,7 +252,7 @@ function toDetails(row) {
 }
 //解除关联
 function disassociate(row) {
-  const content = `解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为${row.id}的数据项?`
+  const content = `解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为${row.billId}的数据项?`
   proxy.$modal.confirm(content).then(() => {
     loading.value = true;
     return disassociateBill(row.id);
