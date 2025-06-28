@@ -13,18 +13,22 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
-        <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
+        <!-- <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item.info" :label="item.info" :value="item.info" />
-        </el-select>
+        </el-select> -->
+        <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="机构名称" prop="outsourcingTeamId">
-        <el-select v-model="queryParams.outsourcingTeamId" placeholder="请选择机构名称" :loading="selectloading" clearable
+      <el-form-item label="机构名称" prop="outsourcingTeam">
+        <el-input v-model="queryParams.outsourcingTeam" placeholder="请输入机构名称" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+        <!-- <el-select v-model="queryParams.outsourcingTeamId" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
           </el-option-group>
-        </el-select>
+        </el-select> -->
       </el-form-item>
       <el-form-item label="交易时间">
         <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange"
@@ -255,7 +259,7 @@ function disassociate(row) {
   const content = `解除关联后该笔回款将变成未审核状态，是否确认解除关联账单ID为${row.billId}的数据项?`
   proxy.$modal.confirm(content).then(() => {
     loading.value = true;
-    return disassociateBill(row.id);
+    return disassociateBill(row.billId);
   }).then(() => {
     getList();
     proxy.$modal.msgSuccess("操作成功！");
