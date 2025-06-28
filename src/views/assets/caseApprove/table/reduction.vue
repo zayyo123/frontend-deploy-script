@@ -171,7 +171,7 @@
       <el-table-column label="分期期数" prop="stagingNum" v-if="columns[16].visible" width="120" align="center" />
       <el-table-column label="减免后还款日" prop="afterReductionDate" v-if="columns[17].visible" width="120" align="center" />
       <el-table-column label="减免时效" prop="reliefValidity" v-if="columns[18].visible" width="120" align="center" />
-      <el-table-column label="减免申请原因" prop="resaon" v-if="columns[19].visible" min-width="140" align="center"
+      <el-table-column label="减免申请原因" prop="reliefReason" v-if="columns[19].visible" min-width="140" align="center"
         show-overflow-tooltip />
       <el-table-column label="备注" prop="remarks" align="center" width="120" v-if="columns[20].visible" />
       <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[21].visible"
