@@ -12,23 +12,23 @@
         <el-input v-model="queryParams.ownerName" placeholder="请输入转让方" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="批次号" prop="batchNum">
-        <!-- <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
+       <el-form-item label="批次号" prop="batchNum">
+        <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item.info" :label="item.info" :value="item.info" />
-        </el-select> -->
-        <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" />
+        </el-select>
+        <!-- <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" /> -->
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
-        <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
-          @keyup.enter="handleQuery" />
-        <!-- <el-select v-model="queryParams.outsourcingTeamId" placeholder="请选择机构名称" :loading="selectloading" clearable
+        <!-- <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
+          @keyup.enter="handleQuery" /> -->
+        <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
-            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
+            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.label" />
           </el-option-group>
-        </el-select> -->
+        </el-select>
       </el-form-item>
       <el-form-item label="交易时间">
         <el-date-picker v-model="queryParams.repaymentTimeStr" value-format="YYYY-MM-DD" type="daterange"
