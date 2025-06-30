@@ -12,7 +12,7 @@
         <el-input v-model="queryParams.ownerName" placeholder="请输入转让方" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-       <el-form-item label="批次号" prop="batchNum">
+      <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item.info" :label="item.info" :value="item.info" />
@@ -161,6 +161,7 @@ const dataList = ref([]);
 const multipleTableRef = ref();
 const total = ref(0);
 const ids = ref([]);
+const originalIds = ref([]);
 const selectedArr = ref([]);
 const single = ref(true);
 const queryParams = ref({
@@ -296,6 +297,10 @@ function BatchList() {
 
 //导出
 function downTable() {
+  const reqForm = JSON.parse(JSON.stringify(getParamsFun()))
+  if (!reqForm.allQuery) {
+    reqForm.ids = reqForm.originalIds
+  }
   const reqApth = "caseManage/financial/bill/existingBill"
   proxy.downloadforjson(reqApth, getParamsFun(), `belong_list.xlsx`);
 }
@@ -333,7 +338,7 @@ function sortChange({ prop, order }) {
 //搜索
 function handleQuery() {
   selectedArr.value = [];
-  ids.value = [];
+  originalIds.value = [];
   queryParams.value.pageNum = 1;
   getList();
 }
@@ -347,7 +352,7 @@ function resetQuery() {
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   selectedArr.value = [];
-  ids.value = [];
+  originalIds.value = [];
   getList();
 }
 
@@ -355,6 +360,7 @@ function resetQuery() {
 function tabChange() {
   selectedArr.value = [];
   ids.value = [];
+  originalIds.value = [];
   nextTick(() => {
     handleQuery();
   });
@@ -401,12 +407,16 @@ watch(dataList, (newval, preval) => {
 
 watch(selectedArr, (newval) => {
   nextTick(() => {
-    let select = newval;
-    let pageIds = select.map((item) => item.billId).filter((item) => item);
+    const select = newval;
+    const pageIds = select.map((item) => item.billId).filter((item) => item);
+    const originalIds1 = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = dataList.value.map((item) => item.billId);
+    const caseTableIds = dataList.value.map((item) => item.billId);
+    const originalIds2 = dataList.value.map((item) => item.id);
     ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
+    originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
+    originalIds.value = [...new Set([...originalIds.value, ...originalIds1])];
     single.value = !(ids.value?.length > 0);
   });
 });
@@ -434,7 +444,7 @@ function getParamsFun() {
   query.productId = query.productId && query.productId.split(":")[1];
   query.outsourcingTeamId = undefined;
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query = { ids: ids.value, allQuery: false };
+    query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }
   return query
 }

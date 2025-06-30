@@ -37,7 +37,10 @@ function submit() {
     proxy.$refs['formRef'].validate(valid => {
         if (valid) {
             loading.value = true;
-            let reqForm = props.query
+            let reqForm = JSON.parse(JSON.stringify(props.query))
+            if (!reqForm.allQuery) {
+                reqForm.ids = reqForm.originalIds
+            }
             reqForm[fileName.value] = form.value.date
             financialUpdateBelongTimeApi(reqForm).then(() => {
                 proxy.$modal.msgSuccess("保存成功！");
