@@ -25,9 +25,7 @@
           @keyup.enter="handleQuery" /> -->
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
-          <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
-            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.label" />
-          </el-option-group>
+          <el-option v-for="item in teamOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="交易时间">
@@ -56,8 +54,8 @@
         @click="downTable" :disabled="single">导出</el-button>
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:batchDelete']) && activeTab == 0" type="danger"
         plain @click="removeList" :disabled="single">批量删除</el-button>
-      <!-- <el-button v-loading="loading" v-if="checkPermi(['finance:belong:import'])" type="success" plain @click="downloadTpl"
-        :disabled="single">下载模板</el-button> -->
+      <el-button v-loading="loading" v-if="checkPermi(['finance:belong:import'])" type="success" plain
+        @click="downloadTpl">下载模板</el-button>
       <FileUpload v-loading="loading" v-if="checkPermi(['finance:belong:import'])" autoUpload class="file-upload"
         btnType="success" btnText="导入" :fileType="fileType" v-model:fileList="fileList"
         uploadFileUrl="/caseManage/financial/bill/updateExcelData" :fileSize="100" />
@@ -143,7 +141,7 @@
 
 <script setup name="Belong">
 import FileUpload from "@/components/FileUpload/index";
-import { getTeamTree } from "@/api/team/team";
+import { getRelevanceTeamNameApi } from "@/api/options";
 import { getBatchNums } from "@/api/assets/casemanage";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
@@ -282,7 +280,7 @@ function removeList() {
 //获取机构
 function getTeamOptions() {
   selectloading.value = true;
-  getTeamTree().then((res) => {
+  getRelevanceTeamNameApi().then((res) => {
     teamOptions.value = res.data;
   }).finally(() => selectloading.value = false);
 }
@@ -293,6 +291,12 @@ function BatchList() {
   getBatchNums().then((res) => {
     batchOptions.value = res.data;
   })
+}
+
+// 下载模板
+function downloadTpl() {
+  const reqApth = "caseManage/financial/bill/existingNullBill"
+  proxy.downloadforjson(reqApth, {}, `belong_list.xlsx`);
 }
 
 //导出
@@ -448,6 +452,7 @@ function getParamsFun() {
   }
   return query
 }
+
 watch(() => fileList.value, () => {
   nextTick(() => {
     if (fileList.value.length) {
