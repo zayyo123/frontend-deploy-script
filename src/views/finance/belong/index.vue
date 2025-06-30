@@ -305,7 +305,7 @@ function downTable() {
     reqForm.ids = reqForm.originalIds
   }
   const reqApth = "caseManage/financial/bill/existingBill"
-  proxy.downloadforjson(reqApth, getParamsFun(), `belong_list.xlsx`);
+  proxy.downloadforjson(reqApth, reqForm, `belong_list.xlsx`);
 }
 
 //全选类型
