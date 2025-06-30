@@ -81,46 +81,47 @@
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[0].visible" prop="importTime" />
-      <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[1].visible" prop="caseId">
+      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[1].visible" prop="billId" />
+      <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[2].visible" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[2].visible" prop="updateBy" />
-      <el-table-column label="项目" align="center" min-width="180" v-if="columns[3].visible" prop="ownerName" />
-      <el-table-column label="产品" align="center" min-width="120" v-if="columns[4].visible" prop="productName" />
-      <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[5].visible"
+      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[3].visible" prop="updateBy" />
+      <el-table-column label="项目" align="center" min-width="180" v-if="columns[4].visible" prop="ownerName" />
+      <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
+      <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
         prop="entrustingCaseBatchNum" />
-      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[6].visible"
+      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible"
         prop="outsourcingTeamName" />
-      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[7].visible" prop="debtorName" />
-      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[8].visible" prop="idNumber" />
-      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[9].visible" prop="contractNo" />
-      <el-table-column label="借据号" align="center" min-width="180" v-if="columns[10].visible" prop="contractNo" />
-      <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[11].visible"
+      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[8].visible" prop="debtorName" />
+      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[9].visible" prop="idNumber" />
+      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="contractNo" />
+      <el-table-column label="借据号" align="center" min-width="180" v-if="columns[11].visible" prop="contractNo" />
+      <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[12].visible"
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
-      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[12].visible" prop="repaymentTime" />
-      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[13].visible" prop="entryTime" />
-      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[14].visible" prop="belongTime" />
-      <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[15].visible" prop="transferorName" />
-      <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[16].visible" prop="repaymentMode" />
-      <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentType" />
-      <el-table-column label="案件省份" align="center" min-width="180" v-if="columns[18].visible" prop="caseIdentity" />
-      <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[19].visible" prop="applyRepayment" />
-      <el-table-column label="是否申请减免" align="center" min-width="120" v-if="columns[20].visible" prop="applyReduction" />
-      <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[21].visible" prop="committeeType" />
-      <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[22].visible" prop="bankCardNumber" />
-      <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[23].visible" prop="transferRemarks" />
-      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[24].visible" prop="orderNo" />
-      <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[25].visible"
+      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[13].visible" prop="repaymentTime" />
+      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[14].visible" prop="entryTime" />
+      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime" />
+      <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[16].visible" prop="transferorName" />
+      <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentMode" />
+      <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[18].visible" prop="repaymentType" />
+      <el-table-column label="案件省份" align="center" min-width="180" v-if="columns[19].visible" prop="caseIdentity" />
+      <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[20].visible" prop="applyRepayment" />
+      <el-table-column label="是否申请减免" align="center" min-width="120" v-if="columns[21].visible" prop="applyReduction" />
+      <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[22].visible" prop="committeeType" />
+      <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[23].visible" prop="bankCardNumber" />
+      <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[24].visible" prop="transferRemarks" />
+      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible" prop="orderNo" />
+      <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[26].visible"
         prop="amcReconciliationTime" />
-      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[26].visible" prop="lockTime" />
-      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[27].visible" prop="repaymentMonth" />
-      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[28].visible"
+      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[27].visible" prop="lockTime" />
+      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[28].visible" prop="repaymentMonth" />
+      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[29].visible"
         prop="outsourcingSettleMonth" />
-      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[29].visible" prop="remarkOne" />
-      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[30].visible" prop="remarkTwo" />
-      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[31].visible" prop="remarkThree" />
+      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[30].visible" prop="remarkOne" />
+      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[31].visible" prop="remarkTwo" />
+      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[32].visible" prop="remarkThree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
@@ -180,37 +181,38 @@ const activeTab = ref("0");
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "导入时间", visible: true },
-  { key: 1, label: "案件ID", visible: true },
-  { key: 2, label: "导入人员", visible: true },
-  { key: 3, label: "项目", visible: true },
-  { key: 4, label: "产品", visible: true },
-  { key: 5, label: "委案批次", visible: true },
-  { key: 6, label: "归属团队", visible: true },
-  { key: 7, label: "债务人姓名", visible: true },
-  { key: 8, label: "身份证号", visible: true },
-  { key: 9, label: "合同编号/信用", visible: true },
-  { key: 10, label: "借据号", visible: true },
-  { key: 11, label: "还款金额", visible: true },
-  { key: 12, label: "还款时间", visible: true },
-  { key: 13, label: "入账日期", visible: true },
-  { key: 14, label: "归属时间", visible: true },
-  { key: 15, label: "转账人姓名", visible: true },
-  { key: 16, label: "还款方式", visible: true },
-  { key: 17, label: "还款状态", visible: true },
-  { key: 18, label: "案件省份", visible: true },
-  { key: 19, label: "是否入账", visible: true },
-  { key: 20, label: "是否申请减免", visible: true },
-  { key: 21, label: "委案类型", visible: true },
-  { key: 22, label: "转账银行卡", visible: true },
-  { key: 23, label: "转账备注", visible: true },
-  { key: 24, label: "记账流水账号", visible: true },
-  { key: 25, label: "AMC对账时间", visible: true },
-  { key: 26, label: "锁定时间", visible: true },
-  { key: 27, label: "还款月份", visible: true },
-  { key: 28, label: "委外结算月份", visible: true },
-  { key: 29, label: "备注1", visible: true },
-  { key: 30, label: "备注2", visible: true },
-  { key: 31, label: "备注3", visible: true },
+  { key: 1, label: "账单ID", visible: true },
+  { key: 2, label: "案件ID", visible: true },
+  { key: 3, label: "导入人员", visible: true },
+  { key: 4, label: "项目", visible: true },
+  { key: 5, label: "产品", visible: true },
+  { key: 6, label: "委案批次", visible: true },
+  { key: 7, label: "归属团队", visible: true },
+  { key: 8, label: "债务人姓名", visible: true },
+  { key: 9, label: "身份证号", visible: true },
+  { key: 10, label: "合同编号/信用", visible: true },
+  { key: 11, label: "借据号", visible: true },
+  { key: 12, label: "还款金额", visible: true },
+  { key: 13, label: "还款时间", visible: true },
+  { key: 14, label: "入账日期", visible: true },
+  { key: 15, label: "归属时间", visible: true },
+  { key: 16, label: "转账人姓名", visible: true },
+  { key: 17, label: "还款方式", visible: true },
+  { key: 18, label: "还款状态", visible: true },
+  { key: 19, label: "案件省份", visible: true },
+  { key: 20, label: "是否入账", visible: true },
+  { key: 21, label: "是否申请减免", visible: true },
+  { key: 22, label: "委案类型", visible: true },
+  { key: 23, label: "转账银行卡", visible: true },
+  { key: 24, label: "转账备注", visible: true },
+  { key: 25, label: "记账流水账号", visible: true },
+  { key: 26, label: "AMC对账时间", visible: true },
+  { key: 27, label: "锁定时间", visible: true },
+  { key: 28, label: "还款月份", visible: true },
+  { key: 29, label: "委外结算月份", visible: true },
+  { key: 30, label: "备注1", visible: true },
+  { key: 31, label: "备注2", visible: true },
+  { key: 32, label: "备注3", visible: true },
 ]);
 
 //获取列表
