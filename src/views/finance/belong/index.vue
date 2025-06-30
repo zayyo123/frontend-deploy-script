@@ -93,7 +93,7 @@
         prop="entrustingCaseBatchNum" />
       <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[6].visible"
         prop="outsourcingTeamName" />
-      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[7].visible" prop="transferorName" />
+      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[7].visible" prop="debtorName" />
       <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[8].visible" prop="idNumber" />
       <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[9].visible" prop="contractNo" />
       <el-table-column label="借据号" align="center" min-width="180" v-if="columns[10].visible" prop="contractNo" />
