@@ -51,7 +51,7 @@ import myEditor from "@/components/myEditor";
 //导出弹窗
 import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
-import divisionalLoad from "@/components/divisionalLoad";
+import divisionalLoad from "@/components/DivisionalLoad";
 // 本页选中组件
 import SelectedAll from "@/components/SelectedAll";
 // 审核进度
