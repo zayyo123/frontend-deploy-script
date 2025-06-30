@@ -20,8 +20,8 @@
         <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="机构名称" prop="outsourcingTeam">
-        <el-input v-model="queryParams.outsourcingTeam" placeholder="请输入机构名称" clearable style="width: 320px"
+      <el-form-item label="机构名称" prop="outsourcingTeamName">
+        <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
         <!-- <el-select v-model="queryParams.outsourcingTeamId" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
