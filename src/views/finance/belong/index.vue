@@ -96,7 +96,7 @@
         prop="outsourcingTeamName" />
       <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[8].visible" prop="debtorName" />
       <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[9].visible" prop="idNumber" />
-      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="contractNo" />
+      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="ycContractNo" />
       <el-table-column label="借据号" align="center" min-width="180" v-if="columns[11].visible" prop="contractNo" />
       <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[12].visible"
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
@@ -112,7 +112,7 @@
       <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[22].visible" prop="committeeType" />
       <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[23].visible" prop="bankCardNumber" />
       <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[24].visible" prop="transferRemarks" />
-      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible" prop="orderNo" />
+      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible" prop="ycEnterpriseSerialNo" />
       <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[26].visible"
         prop="amcReconciliationTime" />
       <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[27].visible" prop="lockTime" />
