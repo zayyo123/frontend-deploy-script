@@ -1,8 +1,8 @@
 <template>
   <div class="app-container belong-container">
     <el-form :class="!showSearch && 'form-h50'" :model="queryParams" ref="queryRef" :inline="true" label-width="auto">
-      <el-form-item label="姓名" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
+      <el-form-item label="姓名" prop="debtorName">
+        <el-input v-model="queryParams.debtorName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="案件ID" prop="caseId">
@@ -31,7 +31,7 @@
         </el-select> -->
       </el-form-item>
       <el-form-item label="交易时间">
-        <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange"
+        <el-date-picker v-model="queryParams.repaymentTimeStr" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
       </el-form-item>
       <el-form-item label="案件关联时间">
@@ -168,7 +168,7 @@ const queryParams = ref({
   pageSize: 10,
   allQuery: false,
 });
-const rangFields = ["repaymentTime", 'belongTime', 'createTime', 'importTime',];
+const rangFields = ["repaymentTimeStr", 'belongTime', 'createTime', 'importTime',];
 const teamOptions = ref([]);
 const selectloading = ref(false);
 const batchOptions = ref([]); //委案批次号
