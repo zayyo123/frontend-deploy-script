@@ -111,3 +111,10 @@ export const getRelevanceTeamNameApi = () => {
         method: 'get'
     })
 }
+// 已关联的查询委案批次号
+export const getRelevanceBatchNumApi = () => {
+    return request({
+        url: '/caseManage/financial/bill/selectEntrustingCaseBatchNum',
+        method: 'get'
+    })
+}

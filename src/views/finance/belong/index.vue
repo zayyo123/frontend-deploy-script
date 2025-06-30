@@ -15,7 +15,7 @@
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           :loading="selectloading" @focus="BatchList" style="width: 320px">
-          <el-option v-for="item in batchOptions" :key="item.info" :label="item.info" :value="item.info" />
+          <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
         </el-select>
         <!-- <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
           @keyup.enter="handleQuery" /> -->
@@ -141,12 +141,11 @@
 
 <script setup name="Belong">
 import FileUpload from "@/components/FileUpload/index";
-import { getRelevanceTeamNameApi } from "@/api/options";
-import { getBatchNums } from "@/api/assets/casemanage";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
 import UpdateBelong from "./dialog/updateBelong.vue";
 import UpdateDate from "./dialog/updateDate.vue";
+import { getRelevanceTeamNameApi, getRelevanceBatchNumApi } from "@/api/options";
 import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi } from "@/api/finance/belong";
 
 const { proxy } = getCurrentInstance();
@@ -288,8 +287,8 @@ getTeamOptions();
 
 //获取批次号
 function BatchList() {
-  getBatchNums().then((res) => {
-    batchOptions.value = res.data;
+  getRelevanceBatchNumApi().then((res) => {
+    batchOptions.value = res.data.filter(v => v);
   })
 }
 
