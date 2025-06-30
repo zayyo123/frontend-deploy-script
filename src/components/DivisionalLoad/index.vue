@@ -77,7 +77,7 @@ defineExpose({ pollTime })
   .back-progress {
     height: 8px;
     background-color: #cccccc;
-    width: 100%;
+    width: 95%;
 
     .color-progress {
       height: 8px;
