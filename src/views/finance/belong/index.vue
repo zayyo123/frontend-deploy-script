@@ -81,13 +81,13 @@
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[0].visible" prop="importTime" />
-      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[1].visible" prop="id" />
-      <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[2].visible" prop="caseId">
+      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[1].visible" prop="updateBy" />
+      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[2].visible" prop="id" />
+      <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[3].visible" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[3].visible" prop="updateBy" />
       <el-table-column label="项目" align="center" min-width="180" v-if="columns[4].visible" prop="ownerName" />
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
       <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
@@ -112,7 +112,8 @@
       <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[22].visible" prop="committeeType" />
       <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[23].visible" prop="bankCardNumber" />
       <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[24].visible" prop="transferRemarks" />
-      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible" prop="ycEnterpriseSerialNo" />
+      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible"
+        prop="ycEnterpriseSerialNo" />
       <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[26].visible"
         prop="amcReconciliationTime" />
       <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[27].visible" prop="lockTime" />
@@ -181,9 +182,9 @@ const activeTab = ref("0");
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "导入时间", visible: true },
-  { key: 1, label: "账单ID", visible: true },
-  { key: 2, label: "案件ID", visible: true },
-  { key: 3, label: "导入人员", visible: true },
+  { key: 1, label: "导入人员", visible: true },
+  { key: 2, label: "账单ID", visible: true },
+  { key: 3, label: "案件ID", visible: true },
   { key: 4, label: "项目", visible: true },
   { key: 5, label: "产品", visible: true },
   { key: 6, label: "委案批次", visible: true },
