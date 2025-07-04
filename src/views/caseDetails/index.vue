@@ -251,6 +251,7 @@ function toNote(row) {
     count: 1,
     relation: row.contactRelation,
     contactsId: row.id,
+    caseIds: [row.caseId],
     caseId: row.caseId,
     type: 1,
   };
