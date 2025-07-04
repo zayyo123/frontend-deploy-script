@@ -6,8 +6,8 @@
         <el-input v-model="queryParams.repaymentMoney" placeholder="请输入" clearable @keyup.enter="handleQuery"
           style="width: 240px" />
       </el-form-item>
-      <el-form-item label="还款时间" prop="repaymentTime">
-        <el-date-picker v-model="queryParams.repaymentTime" value-format="YYYY-MM-DD" type="daterange" clearable
+      <el-form-item label="还款时间" prop="repaymentTimeStr">
+        <el-date-picker v-model="queryParams.repaymentTimeStr" value-format="YYYY-MM-DD" type="daterange" clearable
           range-separator="-" start-placeholder="开始时间" end-placeholder="结束时间" placeholder="请选择还款时间"
           style="width: 240px" />
       </el-form-item>
@@ -93,7 +93,7 @@ const queryParams = ref({
   pageSize: 10,
   belong: 0,
 });
-const rangeFields = ["repaymentTime", "createTime"];
+const rangeFields = ["repaymentTimeStr", "createTime"];
 const total = ref(0);
 const billList = ref([]);
 const billId = ref(undefined); //表格单选
