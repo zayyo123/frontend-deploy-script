@@ -78,3 +78,11 @@ export function financialUpdateBelongTimeApi(data) {
     data
   })
 }
+//上传修正模版
+export function uploadFileListApi(data) {
+  return request({
+    url: '/caseManage/financial/bill/uploadFileList',
+    method: 'post',
+    data
+  })
+}
