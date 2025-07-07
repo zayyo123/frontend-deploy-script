@@ -53,6 +53,14 @@ export function disassociateBill(id) {
   })
 }
 
+//单个修正案件回款明细
+export function updateCorrectionApi(data) {
+  return request({
+    url: '/caseManage/financial/bill/updateCorrection',
+    method: 'post',
+    data
+  })
+}
 //根据excel表内容更新表格数据
 export function financialUploadDataApi(data) {
   return request({
