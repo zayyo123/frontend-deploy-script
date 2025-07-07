@@ -3,9 +3,10 @@
     <!-- <div class="cur-time">{{ getCurTime() }}</div> -->
     <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
       <el-table-column align="center" prop="date" label="日期" />
-      <el-table-column align="center" prop="packageName" label="资产包名称" />
+      <el-table-column align="center" prop="packageName" label="资产包名称" :formatter="row=>row.packageName||'--'" />
       <el-table-column align="center" prop="redemptionOrder" label="兑付顺序" />
       <el-table-column align="center" prop="investorName" label="投资方名称" />
+      <el-table-column align="center" prop="creditor" label="债权方" />
       <el-table-column align="center" prop="theAmountInvested" label="投资金额(单位：元)">
         <template #default="{ row }">
           <div>
@@ -28,6 +29,27 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column align="center" prop="netIncome" label="扣除处置费用后收入 （单位：元）">
+        <template #header>
+          <div> 扣除处置费用后收入<br /> （单位：元） </div>
+        </template>
+                <template #default="{ row }">
+                    <div>{{ setNumberToFixed(row.netIncome || 0) }}</div>
+                </template>
+      </el-table-column>
+      <el-table-column align="center" prop="incomeShare" label="收入占比（收入/已回收金额）">
+        <template #header>
+          <div> 收入占比<br /> （（收入/已回收金额）） </div>
+        </template>
+         <template #default="{ row }">
+                    <div>{{ row.incomeShare != null ? `${row.incomeShare.toFixed(3)}%` : '--' }}</div>
+                </template>
+      </el-table-column>
+      <el-table-column align="center" prop="principalRecovery" label="当月本金回收率%" >
+                <template #default="{ row }">
+                    <div>{{ row.principalRecovery != null ? `${row.principalRecovery.toFixed(3)}%` : '--' }}</div>
+                </template>
+            </el-table-column>
       <el-table-column align="center" label="已实现收益(单位：元)" prop="realizedGains">
         <template #default="{ row }">
           <div>
@@ -41,7 +63,7 @@
         <template #default="{ row }">
           <div>
             <span v-if="!isEdit">
-              {{ setNumberToFixed(row.managementFee || 0)}}
+              {{ setNumberToFixed(row.managementFee || 0) }}
             </span>
             <InputNum v-else v-model="row.managementFee" clearable placeholder="请输入已收取管理费(单位：元)" style="width:90%;" />
           </div>
@@ -112,10 +134,10 @@ function inputRestrict(val, formObj, filedName, len = 2, regType = 0) {
 }
 
 function updateCancel(type) {
-    isEdit.value = !isEdit.value
-    if (type == '取消') {
-        getList()
-    }
+  isEdit.value = !isEdit.value
+  if (type == '取消') {
+    getList()
+  }
 }
 getList()
 

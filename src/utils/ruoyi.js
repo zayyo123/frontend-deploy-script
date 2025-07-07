@@ -345,3 +345,17 @@ export function formatMultipleField(form, multipleField) {
   }
   return reqForm
 }
+
+export function formatParamsArray(reqForm, rangFiles = []) {
+  let newReqForm = JSON.parse(JSON.stringify(addFieldsRange(reqForm, rangFiles)))
+  for (const key in newReqForm) {
+    if (Object.prototype.hasOwnProperty.call(newReqForm, key) && Array.isArray(newReqForm[key])) {
+      if (newReqForm[key].length > 0) {
+        newReqForm[key] = String(newReqForm[key]);
+      } else {
+        delete newReqForm[key]
+      }
+    }
+  }
+  return newReqForm
+}
