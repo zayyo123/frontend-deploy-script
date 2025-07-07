@@ -5,6 +5,7 @@ import defAva from '@/assets/logo/logo.png'
 const user = {
   state: {
     token: getToken(),
+    userInfo: null,
     name: '',
     nickname: '',
     avatar: '',
@@ -41,6 +42,9 @@ const user = {
     },
     SET_UUID: (state, uuid) => {
       state.uuid = uuid
+    },
+    SET_USERINFO: (state, userInfo) => {
+      state.userInfo = userInfo
     },
   },
 
@@ -101,6 +105,7 @@ const user = {
           commit('SET_NAME', user.userName)
           commit('SET_NICKNAME', user.nickName)
           commit('SET_USERID', user.userId)
+          commit('SET_USERINFO', user)
           commit('SET_AVATAR', avatar)
           resolve(res)
         }).catch(error => {
