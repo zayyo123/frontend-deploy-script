@@ -76,9 +76,9 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="handle-div mt20 mb10">
-      <el-button v-if="activeTab === '2' && checkPermi(['assets:caseApprove:notpass'])" type="warning" plain
+      <el-button v-if="activeTab == '2' && checkPermi(['assets:caseApprove:notpass'])" type="warning" plain
         :disabled="single || loading" @click="approveHandle">不通过</el-button>
-      <el-button v-if="activeTab === '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
+      <el-button v-if="activeTab == '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
         type="primary" plain :disabled="single || loading" @click="createSettleProve">下发结清证明</el-button>
       <div class="top-right-btn">
         <el-radio-group class="mr20" v-model="settleState" @change="settleStateChange">
@@ -86,8 +86,8 @@
           <el-radio label="部分还款">部分还款</el-radio>
           <el-radio label="结清还款">结清还款</el-radio>
         </el-radio-group>
-        <el-button icon="Download" :disabled="single" v-if="checkPermi(['assets:caseApprove:caseExport'])"
-          @click="download">导出</el-button>
+        <el-button icon="Download" :disabled="single"
+          v-if="activeTab != 8 && checkPermi(['assets:caseApprove:caseExport'])" @click="download">导出</el-button>
       </div>
     </div>
     <el-row>
@@ -98,24 +98,23 @@
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0
-        }}</span>
+        <span class="text-danger">
+          {{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0 }}</span>
         <span class="ml10">还款总金额（元）：</span>
-        <span class="text-danger">{{
-          statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0
-        }}</span>
+        <span class="text-danger">
+          {{ statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0 }}</span>
       </div>
 
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <!--  0-通过，1-未通过，2-待处理  -->
       <el-tab-pane label="待主管审核" name="-1" />
       <el-tab-pane label="待处理" name="2" />
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -174,7 +173,7 @@
           <template #default="{ row, $index }">
             <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
               <template #reference>
-                <el-button @click="showPopover(row)" type="primary" link>{{ row.examineState }}</el-button>
+                <el-button @click="showPopover(row)" type="text">{{ row.examineState }}</el-button>
               </template>
               <el-table :data="gridData">
                 <el-table-column width="200" property="approveTime" label="处理时间" />
@@ -189,24 +188,22 @@
         </el-table-column>
         <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
-            <div v-if="row.examineState != '已退案关闭'">
-              <el-button type="primary" link v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
+            <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+              <el-button type="text" v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:notpass'])"
-                type="primary" link @click="approveHandle(row)"
-                :disabled="loading || row.authority == 0">不通过</el-button>
+                type="text" @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:checkalter'])"
-                type="primary" link :disabled="loading || row.authority == 0"
-                @click="openCheckalter(row)">修正</el-button>
+                type="text" :disabled="loading || row.authority == 0" @click="openCheckalter(row)">修正</el-button>
               <el-button
                 v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:relationBelong'])"
-                type="primary" link :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
+                type="text" :disabled="loading || row.authority == 0" @click="openDrawer(row)">关联未归属</el-button>
               <el-button
                 v-if="row.repaymentType === '结清还款' && row.examineStateCode == '3' && !row.settleCertificateUrl && checkPermi(['assets:caseApprove:Prove'])"
-                type="primary" link :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
+                type="text" :disabled="loading" @click="createSettleProve(row, 1)">下发结清证明</el-button>
               <el-button v-if="row.settleCertificateUrl && checkPermi(['assets:caseApprove:download'])" type="primary"
-                link :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
+                :disabled="loading" @click="downSettleProve(row.settleCertificateUrl)">下载结清证明</el-button>
             </div>
           </template>
         </el-table-column>
@@ -255,9 +252,6 @@
               :value="item.dictLabel" />
           </el-select>
         </el-form-item>
-        <!-- <el-form-item v-if="mustfield.indexOf('转账人姓名') > -1" label="转账人姓名" prop="transferorName">
-          <el-input v-model="checkalter.form.transferorName" placeholder="请输入转账人姓名" style="width: 300px" />
-        </el-form-item> -->
         <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
           <el-input v-model="checkalter.form.accountNumber" placeholder="请输入转账人账号" style="width: 300px" />
         </el-form-item>
@@ -318,13 +312,12 @@ import {
   getRegisterPayment,
   getRepaymentInfo,
   settleCertificate,
-  getProce,
   relevanceDetermine,
 } from "@/api/assets/caseApprove/payment";
 import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
-import { approveStatusEnum, approveStateEnum, handleStateEnum, isNoEnum } from "@/utils/enum";
+import { approveStateEnum, handleStateEnum, isNoEnum } from "@/utils/enum";
 
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
@@ -335,6 +328,7 @@ import { numFilter, blobToOriginalData } from "@/utils/common";
 const props = defineProps({
   code: { type: [String, Number] },
 });
+const store = useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
@@ -1076,7 +1070,7 @@ function getEntrustingCaseBatchNumsFunc() {
 getTeamTree().then((res) => {
   teamOption.value = res.data;
 })
-
+const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds,
