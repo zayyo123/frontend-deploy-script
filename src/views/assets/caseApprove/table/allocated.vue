@@ -49,7 +49,7 @@
       <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
       <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-    <div class="operation-area">
+    <div class="operation-area" v-if="activeTab != 8">
       <div class="left">
         <el-button v-if="checkPermi(['assets:caseApprove:allocatPass']) && activeTab == '2'" type="success" plain
           :loading="loading" :disabled="selectedArr.length == 0" @click="handle(1)">通过</el-button>
@@ -73,6 +73,7 @@
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -162,14 +163,12 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="220px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'">
-            <el-button :loading="loading" type="primary" @click="handle(1, row)" link
-              :disabled="loading || row.authority == 0"
+          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+            <el-button type="primary" @click="handle(1, row)" link :disabled="row.authority == 0"
               v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatPass']) && row.allocationUpshot !== 1">通过</el-button>
-            <el-button :loading="loading" type="primary" @click="handle(0, row)" link
-              :disabled="loading || row.authority == 0"
+            <el-button type="primary" @click="handle(0, row)" link :disabled="row.authority == 0"
               v-if="row.approveStart == null && checkPermi(['assets:caseApprove:allocatNotPass']) && row.allocationUpshot !== 1">不通过</el-button>
-            <el-button :loading="loading" :disabled="loading" @click="downloadDetails(row)" type="primary" link
+            <el-button @click="downloadDetails(row)" type="primary" link
               v-if="row.allocationUpshot != 1 && checkPermi(['assets:caseApprove:downloadDetails'])">下载明细</el-button>
           </div>
         </template>
@@ -202,14 +201,13 @@ import {
   allocatedPass,
   getExamineStates,
   getEntrustingCaseBatchNums,
-  getProce,
 } from "@/api/assets/caseApprove/allocated";
 import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 import { checkPermi } from "@/utils/permission";
 import { approveStatusEnum, approveStateEnum } from "@/utils/enum";
 import { getProceIndex } from "@/api/assets/caseApprove";
-import { } from "../../../../utils/enum";
+const store = useStore()
 const props = defineProps({
   code: { type: [String, Number] },
 });
@@ -511,9 +509,7 @@ function notPass() {
 //重置取消审核表单
 function reset() {
   proxy.resetForm("formRef");
-  form.value = {
-    reason: undefined,
-  };
+  form.value = {};
 }
 
 //取消审核不通过
@@ -551,6 +547,7 @@ function downFail(url) {
   }
   window.open(url);
 }
+const isAdmin = computed(() => store.getters.isAdmin)
 </script>
 <style lang="scss">
 .opt-area {

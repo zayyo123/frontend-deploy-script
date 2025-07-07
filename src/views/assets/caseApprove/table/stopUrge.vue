@@ -83,7 +83,8 @@
           :disabled="single || loading" @click="handle(0)">不通过</el-button>
       </div>
       <div class="right">
-        <el-button :disabled="single || loading" icon="Download" v-if="checkPermi(['assets:caseApprove:stopDownload'])"
+        <el-button :disabled="single || loading" icon="Download"
+          v-if="activeTab != 8 && checkPermi(['assets:caseApprove:stopDownload'])"
           @click="handleDownload()">导出</el-button>
       </div>
     </div>
@@ -102,6 +103,7 @@
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
+      <el-tab-pane label="其他审批数据" name="8" v-if="isAdmin" />
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
@@ -164,7 +166,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'">
+          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stopPass'])"
               type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stoppPass'])"
@@ -214,6 +216,7 @@ import { getPackName } from "@/api/assets/asset/asset";
 import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/enum";
 
 import { checkPermi } from "@/utils/permission";
+const store = useStore()
 const data = reactive({
   queryParams: {
     pageNum: 1,
@@ -575,6 +578,7 @@ function selectTable() {
   });
 }
 
+const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({
   getList,
   resetIds
