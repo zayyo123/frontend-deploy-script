@@ -69,3 +69,6 @@ export const reductionWayEnum = { 0: '减免后一次性结清', 1: '减免后�
 
 // 合作状态
 export const cooperationStatusEnum = { 0: "合作中", 1: "合作暂停", 2: "合作关闭", }
+
+// 发函审核状态
+export const auditStatusEnum = { 0: "待审核", 1: "审核中", 2: "已审核", }

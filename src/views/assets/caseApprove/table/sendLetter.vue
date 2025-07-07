@@ -1,0 +1,159 @@
+<template>
+    <div class="mt20">
+        <el-form :class="{ 'form-h50': !showSearch }" :model="queryParams" inline label-width="auto">
+            <el-form-item label="发函批次号" prop="">
+                <el-input placeholder="请输入发函批次号" style="width: 320px;" />
+            </el-form-item>
+            <el-form-item label="模板名称" prop="">
+                <el-input placeholder="请输入模板名称" style="width: 320px;" />
+            </el-form-item>
+            <el-form-item label="发函人" prop="">
+                <el-input placeholder="请输入发函人" style="width: 320px;" />
+            </el-form-item>
+            <el-form-item label="审核状态" prop="">
+                <el-select v-model="queryParams.batchNum" placeholder="请选择审核状态" clearable filterable
+                    style="width: 320px">
+                    <el-option v-for="v in auditStatusEnum" :key="v" :label="v" :value="v" />
+                </el-select>
+            </el-form-item>
+            <el-form-item label="模板类型" prop="templateId">
+                <el-select v-model="queryParams.templateId" placeholder="请选择模板类型" clearable filterable
+                    style="width: 320px">
+                    <el-option v-for="item in templateOption" :key="item.info" :label="item.info" :value="item.info" />
+                </el-select>
+            </el-form-item>
+            <el-form-item label="创建时间" prop="createTime">
+                <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD"
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+            </el-form-item>
+            <el-form-item label="处理时间" prop="approveTime">
+                <el-date-picker v-model="queryParams.approveTime" style="width: 320px" value-format="YYYY-MM-DD"
+                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
+            </el-form-item>
+        </el-form>
+
+        <div class="text-center">
+            <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+            <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+        </div>
+        <div class="operation-revealing-area  mb8">
+            <el-button v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success" plain
+                @click="handle(1)">通过</el-button>
+            <el-button v-if="checkPermi(['assets:caseApprove:stoppPass'])" type="warning" plain
+                @click="handle(0)">不通过</el-button>
+            <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+        </div>
+
+        <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
+            <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+            <el-table-column label="发函批次号" prop="" align="center" min-width="120" v-if="columns[0].visible" />
+            <el-table-column label="审核状态" prop="" align="center" min-width="120" v-if="columns[1].visible" />
+            <el-table-column label="模板类型" prop="" align="center" min-width="120" v-if="columns[2].visible" />
+            <el-table-column label="模板名称" prop="" align="center" min-width="120" v-if="columns[3].visible" />
+            <el-table-column label="发函人" prop="" align="center" min-width="120" v-if="columns[4].visible" />
+            <el-table-column label="创建时间" prop="" align="center" min-width="120" v-if="columns[5].visible" />
+            <el-table-column label="处理时间" prop="" align="center" min-width="120" v-if="columns[6].visible" />
+            <el-table-column label="函件量" prop="" align="center" min-width="120" v-if="columns[7].visible" />
+            <el-table-column label="操作" fixed="right" width="150px">
+                <template #default="{ row }">
+                    <div v-if="row.examineState != '已退案关闭' && row.authority != 0">
+                        <el-button type="text" @click="handle(1, row)">通过</el-button>
+                        <el-button type="text" @click="handle(0, row)">不通过</el-button>
+                    </div>
+                </template>
+            </el-table-column>
+        </el-table>
+        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+            v-model:limit="queryParams.pageSize" @pagination="getList" />
+    </div>
+</template>
+
+<script setup>
+import { stopUrgeList, } from "@/api/assets/caseApprove/stopUrge";
+import { checkPermi } from "@/utils/permission";
+import { auditStatusEnum } from "@/utils/enum";
+const queryParams = ref({
+    pageNum: 1,
+    pageSize: 10,
+});
+const router = useRouter()
+const rangFields = ["createTime", "approveTime"]; //范围字段
+const emit = defineEmits();
+const { proxy } = getCurrentInstance();
+const allQuery = ref(false);
+const single = ref(true);
+
+const showSearch = ref(false);
+const activeTab = ref("2");
+const dataList = ref([]);
+const loading = ref(false);
+
+//列显示/隐藏
+const columns = ref([
+    { "key": 0, "label": "发函批次号", "visible": true },
+    { "key": 1, "label": "审核状态", "visible": true },
+    { "key": 2, "label": "模板类型", "visible": true },
+    { "key": 3, "label": "模板名称", "visible": true },
+    { "key": 4, "label": "发函人", "visible": true },
+    { "key": 5, "label": "创建时间", "visible": true },
+    { "key": 6, "label": "处理时间", "visible": true },
+    { "key": 7, "label": "函件量", "visible": true }
+]);
+//获取列表
+getList()
+function getList() {
+    const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    stopUrgeList(reqForm).then((res) => {
+        dataList.value = res.rows;
+        loading.value = false;
+    }).finally(() => {
+
+    });
+}
+
+//搜索
+function handleQuery() {
+    queryParams.value.pageNum = 1;
+    getList();
+}
+
+//重置
+function resetQuery() {
+    queryParams.value = {
+        pageNum: 1,
+        pageSize: 10
+    }
+    handleQuery();
+}
+
+//选择列表
+function handleSelectionChange(selection) {
+    selectedArr.value = selection;
+
+}
+
+//表格行能否选择
+function checkSelectable() {
+    return !allQuery.value;
+}
+
+//tab
+function tabChange(val) {
+    nextTick(() => {
+        getList()
+    });
+}
+
+//审核操作
+function handle(type, row) {
+
+}
+// 跳转详情
+function toDetails(row) {
+    const path = `/assets/caseManage-details/caseDetails/${row.caseId}`
+    router.push({ path })
+}
+
+</script>
+
+<style lang="scss" scoped></style>
