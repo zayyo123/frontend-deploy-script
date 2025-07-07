@@ -40,6 +40,9 @@ function submit() {
 function openDialog(data) {
     open.value = true
     form.value = JSON.parse(JSON.stringify(data.row))
+    form.value.id = data.billId
+    form.value.ids = [data.billId]
+    form.value.allQuery = false
 }
 
 //取消

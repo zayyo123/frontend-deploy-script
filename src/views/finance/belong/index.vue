@@ -132,7 +132,7 @@
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
-            @click="handleOpenDialog('EntryTimeRef', row)">修正</el-button>
+            @click="handleOpenDialog('EntryTimeRef', null, row)">修正</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -245,7 +245,7 @@ getList();
 
 //编辑
 function handleOpenDialog(refName, fileName, row) {
-  proxy.$refs[refName].openDialog({ ...row, fileName })
+  proxy.$refs[refName].openDialog({ ...row, fileName, row })
 }
 
 //删除
