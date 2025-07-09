@@ -41,7 +41,7 @@
           <el-table-column label="批次号" prop="batchNum" key="batchNum" align="center" />
           <el-table-column label="案件数量" prop="number" key="number" align="center">
             <template #default="{ row }">
-              {{ proxy.formatAmountWithComma(row.number || 0) }}
+              {{ row.number || 0 }}
             </template>
           </el-table-column>
           <el-table-column label="费率" prop="rateSettingPojos" key="rateSettingPojos" align="center">

@@ -138,7 +138,7 @@
                 可分配案件数量
               </div>
               <div class="content-left-right-content" style="width: 100%">
-                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
+                {{ previewData.caseNum || 0 }}
               </div>
             </div>
             <div class="content-item">
