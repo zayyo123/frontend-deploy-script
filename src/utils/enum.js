@@ -66,3 +66,5 @@ export const recheckEnum = { 1: "正常", 2: "风险", }
 
 // 减免方案
 export const reductionWayEnum = { 0: '减免后一次性结清', 1: '减免后分期还款' }
+// 坐席类型
+export const seatTypeEnum = { 1: "普通坐席", 2: "预测式外呼坐席", }
