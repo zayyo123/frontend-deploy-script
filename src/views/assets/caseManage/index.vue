@@ -185,7 +185,7 @@
         </span>
         <span>案件数量：</span>
         <span class="text-danger">
-          {{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}
+          {{ statistics.caseNum || 0 }}
         </span>
       </div>
       <div class="top-right-btn">

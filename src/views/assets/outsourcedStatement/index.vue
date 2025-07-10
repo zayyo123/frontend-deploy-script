@@ -7,11 +7,12 @@
                     @keyup.enter="antiShake(handleQuery)" />
             </el-form-item>
             <el-form-item label="委案批次号：" prop="entrustingCaseBatchNum">
-                <el-input v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入委案批次号" clearable style="width: 240px"
-                    @keyup.enter="antiShake(handleQuery)" />
+                <el-input v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入委案批次号" clearable
+                    style="width: 240px" @keyup.enter="antiShake(handleQuery)" />
             </el-form-item>
             <el-form-item label="产品：" prop="productName">
-                <el-select v-model="queryParams.productName" placeholder="请选择产品" clearable filterable style="width: 240px">
+                <el-select v-model="queryParams.productName" placeholder="请选择产品" clearable filterable
+                    style="width: 240px">
                     <el-option v-for="item in productOption" :key="item.code" :value="item.info" :label="item.info" />
                 </el-select>
             </el-form-item>
@@ -35,18 +36,21 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="催收机构名称：" prop="cname">
-                <el-select v-model="queryParams.cname" placeholder="请选择催收机构名称" clearable filterable style="width: 240px">
+                <el-select v-model="queryParams.cname" placeholder="请选择催收机构名称" clearable filterable
+                    style="width: 240px">
                     <el-option v-for="item in nameOfAgencyOption" :key="item.cname" :value="item.cname"
                         :label="item.cname" />
                 </el-select>
             </el-form-item>
             <el-form-item label="委案日期：" prop="entrustingCaseDate">
                 <el-date-picker style="width:240px;" v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
             <el-form-item label="入账时间：" prop="entryTime">
                 <el-date-picker style="width:240px;" v-model="queryParams.entryTime" value-format="YYYY-MM-DD"
-                    type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+                    type="daterange" range-separator="-" start-placeholder="开始日期"
+                    end-placeholder="结束日期"></el-date-picker>
             </el-form-item>
         </el-form>
         <div class="text-center">
@@ -64,9 +68,11 @@
                 <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
                     :indeterminate="item.indeterminate" />
             </el-checkbox-group>
-            <span class="ml20">案件数量：<span class="text-danger">{{proxy.formatAmountWithComma( amountCountObj.caseNum || 0) }}</span> </span>
-            <span class="ml10">委案金额：<span class="text-danger">{{ proxy.numFilter(amountCountObj.clientMoney || 0) }}</span> </span>
-            <span class="ml10">实还金额：<span class="text-danger">{{ proxy.numFilter(amountCountObj.totalAmt || 0) }}</span> </span>
+            <span class="ml20">案件数量：<span class="text-danger">{{ amountCountObj.caseNum || 0 }}</span> </span>
+            <span class="ml10">委案金额：<span class="text-danger">{{ proxy.numFilter(amountCountObj.clientMoney || 0)
+                    }}</span> </span>
+            <span class="ml10">实还金额：<span class="text-danger">{{ proxy.numFilter(amountCountObj.totalAmt || 0) }}</span>
+            </span>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
         <div class="table-list">
@@ -86,18 +92,17 @@
                 </el-table-column>
                 <el-table-column v-if="columns[4].visible" width="150px" align="center" label="借据号" prop="planNo" />
                 <el-table-column v-if="columns[5].visible" align="center" label="客户姓名" prop="clientName" />
-                <el-table-column v-if="columns[6].visible" width="110px" align="center" label="手机号码" prop="clientPhone" />
-                <el-table-column v-if="columns[7].visible" align="center" label="委案金额" prop="clientMoney"
-                >
-                  <template #default="{ row }">
-                    {{ proxy.numFilter(row.clientMoney || 0) }}
-                  </template>
+                <el-table-column v-if="columns[6].visible" width="110px" align="center" label="手机号码"
+                    prop="clientPhone" />
+                <el-table-column v-if="columns[7].visible" align="center" label="委案金额" prop="clientMoney">
+                    <template #default="{ row }">
+                        {{ proxy.numFilter(row.clientMoney || 0) }}
+                    </template>
                 </el-table-column>
-                <el-table-column v-if="columns[8].visible" align="center" label="实还总额" prop="totalAmt"
-                >
-                  <template #default="{ row }">
-                    {{ proxy.numFilter(row.totalAmt || 0) }}
-                  </template>
+                <el-table-column v-if="columns[8].visible" align="center" label="实还总额" prop="totalAmt">
+                    <template #default="{ row }">
+                        {{ proxy.numFilter(row.totalAmt || 0) }}
+                    </template>
                 </el-table-column>
                 <el-table-column v-if="columns[9].visible" align="center" label="还款期数" prop="term" />
                 <el-table-column v-if="columns[10].visible" align="center" label="还款模式" prop="repayMethod"
@@ -108,7 +113,8 @@
                 <el-table-column v-if="columns[13].visible" width="110px" align="center" label="催收机构名称" prop="cname" />
                 <el-table-column v-if="columns[14].visible" width="160px" align="center" label="委案时间"
                     prop="entrustingCaseDate" />
-                <el-table-column v-if="columns[15].visible" width="160px" align="center" label="入账时间" prop="entryTime" />
+                <el-table-column v-if="columns[15].visible" width="160px" align="center" label="入账时间"
+                    prop="entryTime" />
             </el-table>
             <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
                 v-model:limit="queryParams.pageSize" @pagination="getList" />
