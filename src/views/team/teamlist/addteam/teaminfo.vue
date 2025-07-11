@@ -99,6 +99,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="发函权限">
+              <el-swtich></el-swtich>
               <LawyerInfo />
             </el-form-item>
           </el-col>

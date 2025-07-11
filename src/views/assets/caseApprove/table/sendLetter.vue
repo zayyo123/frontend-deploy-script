@@ -1,23 +1,23 @@
 <template>
     <div class="mt20">
         <el-form :class="{ 'form-h50': !showSearch }" :model="queryParams" inline label-width="auto">
-            <el-form-item label="发函批次号" prop="">
-                <el-input placeholder="请输入发函批次号" style="width: 320px;" />
+            <el-form-item label="发函批次号" prop="batchNum">
+                <el-input v-model="queryParams.batchNum" placeholder="请输入发函批次号" style="width: 320px;" />
             </el-form-item>
-            <el-form-item label="模板名称" prop="">
-                <el-input placeholder="请输入模板名称" style="width: 320px;" />
+            <el-form-item label="模板名称" prop="templateName">
+                <el-input v-model="queryParams.templateName" placeholder="请输入模板名称" style="width: 320px;" />
             </el-form-item>
-            <el-form-item label="发函人" prop="">
-                <el-input placeholder="请输入发函人" style="width: 320px;" />
+            <el-form-item label="发函人" prop="createBy">
+                <el-input v-model="queryParams.createBy" placeholder="请输入发函人" style="width: 320px;" />
             </el-form-item>
-            <el-form-item label="审核状态" prop="">
-                <el-select v-model="queryParams.batchNum" placeholder="请选择审核状态" clearable filterable
+            <el-form-item label="审核状态" prop="approveStarts">
+                <el-select v-model="queryParams.approveStarts" placeholder="请选择审核状态" clearable filterable
                     style="width: 320px">
                     <el-option v-for="v in auditStatusEnum" :key="v" :label="v" :value="v" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="模板类型" prop="templateId">
-                <el-select v-model="queryParams.templateId" placeholder="请选择模板类型" clearable filterable
+            <el-form-item label="模板类型" prop="classifyName">
+                <el-select v-model="queryParams.classifyName" placeholder="请选择模板类型" clearable filterable
                     style="width: 320px">
                     <el-option v-for="item in templateOption" :key="item.info" :label="item.info" :value="item.info" />
                 </el-select>
@@ -26,8 +26,8 @@
                 <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
-            <el-form-item label="处理时间" prop="approveTime">
-                <el-date-picker v-model="queryParams.approveTime" style="width: 320px" value-format="YYYY-MM-DD"
+            <el-form-item label="处理时间" prop="updateTime">
+                <el-date-picker v-model="queryParams.updateTime" style="width: 320px" value-format="YYYY-MM-DD"
                     type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
         </el-form>
@@ -37,55 +37,56 @@
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <div class="operation-revealing-area  mb8">
-            <el-button v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success" plain
-                @click="handle(1)">通过</el-button>
-            <el-button v-if="checkPermi(['assets:caseApprove:stoppPass'])" type="warning" plain
-                @click="handle(0)">不通过</el-button>
+            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success"
+                plain @click="handleAuit()">批量审核</el-button>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
 
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-            <el-table-column label="发函批次号" prop="" align="center" min-width="120" v-if="columns[0].visible" />
-            <el-table-column label="审核状态" prop="" align="center" min-width="120" v-if="columns[1].visible" />
-            <el-table-column label="模板类型" prop="" align="center" min-width="120" v-if="columns[2].visible" />
-            <el-table-column label="模板名称" prop="" align="center" min-width="120" v-if="columns[3].visible" />
-            <el-table-column label="发函人" prop="" align="center" min-width="120" v-if="columns[4].visible" />
-            <el-table-column label="创建时间" prop="" align="center" min-width="120" v-if="columns[5].visible" />
-            <el-table-column label="处理时间" prop="" align="center" min-width="120" v-if="columns[6].visible" />
-            <el-table-column label="函件量" prop="" align="center" min-width="120" v-if="columns[7].visible" />
+            <el-table-column label="发函批次号" prop="batchNum" align="center" min-width="120" v-if="columns[0].visible" />
+            <el-table-column label="审核状态" prop="examineState" align="center" width="120" v-if="columns[1].visible" />
+            <el-table-column label="模板类型" prop="classifyName" align="center" min-width="120"
+                v-if="columns[2].visible" />
+            <el-table-column label="模板名称" prop="templateName" align="center" min-width="120"
+                v-if="columns[3].visible" />
+            <el-table-column label="发函人" prop="createBy" align="center" width="120" v-if="columns[4].visible" />
+            <el-table-column label="创建时间" prop="createTime" align="center" width="160" v-if="columns[5].visible" />
+            <el-table-column label="处理时间" prop="updateTime" align="center" width="160" v-if="columns[6].visible" />
+            <el-table-column label="函件量" prop="quantity" align="center" width="100" v-if="columns[7].visible" />
             <el-table-column label="操作" fixed="right" width="150px">
                 <template #default="{ row }">
-                    <div v-if="row.examineState != '已退案关闭' && row.authority != 0">
-                        <el-button type="text" @click="handle(1, row)">通过</el-button>
-                        <el-button type="text" @click="handle(0, row)">不通过</el-button>
+                    <div v-if="row.examineState != '已通过'">
+                        <el-button type="text" @click="handleAuit(row)">批量审核</el-button>
                     </div>
                 </template>
             </el-table-column>
         </el-table>
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" />
+        <SendLetterAuit ref="SendLetterAuitRef" />
     </div>
 </template>
 
 <script setup>
-import { stopUrgeList, } from "@/api/assets/caseApprove/stopUrge";
 import { checkPermi } from "@/utils/permission";
 import { auditStatusEnum } from "@/utils/enum";
+import { getLetterListApi } from "@/api/approval/sendLetter";
+import SendLetterAuit from "../dialog/sendLetterAuit.vue";
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
 });
 const router = useRouter()
-const rangFields = ["createTime", "approveTime"]; //范围字段
+const rangFields = ["createTime", "updateTime"]; //范围字段
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
 const allQuery = ref(false);
-const single = ref(true);
 
 const showSearch = ref(false);
-const activeTab = ref("2");
 const dataList = ref([]);
+const selectedArr = ref([])
+const total = ref(0);
 const loading = ref(false);
 
 //列显示/隐藏
@@ -103,12 +104,9 @@ const columns = ref([
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
-    stopUrgeList(reqForm).then((res) => {
+    getLetterListApi(reqForm).then((res) => {
         dataList.value = res.rows;
-        loading.value = false;
-    }).finally(() => {
-
-    });
+    }).finally(() => loading.value = false);
 }
 
 //搜索
@@ -137,16 +135,10 @@ function checkSelectable() {
     return !allQuery.value;
 }
 
-//tab
-function tabChange(val) {
-    nextTick(() => {
-        getList()
-    });
-}
-
 //审核操作
-function handle(type, row) {
-
+function handleAuit(row) {
+    const data = { letterIds: row ? [row.id] : selectedArr.value.map(v => v.id), ids: null }
+    proxy.$refs['SendLetterAuitRef'].openDialog(data)
 }
 // 跳转详情
 function toDetails(row) {

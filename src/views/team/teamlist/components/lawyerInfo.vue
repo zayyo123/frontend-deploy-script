@@ -1,25 +1,49 @@
 <template>
     <div class="list">
-        <div class="item" v-for="v in list" :key="v">
+        <div class="item" v-for="v in list" :key="v" :style="`width: ${v.width};`">
             <div class="item-label">{{ v.label }}</div>
             <div class="item-value">
-                <el-input v-model="form[v.prop]" :placeholder="`请输入${v.label}`" />
+                <el-input v-model="form[v.prop]" v-if="v.type == 'input'" style="width: 100%;"
+                    :placeholder="`请输入${v.label}`" />
+                <el-select v-if="v.type == 'select'" style="width: 100%;" :placeholder="`请选择${v.label}`">
+                    <el-option />
+                </el-select>
             </div>
         </div>
     </div>
 </template>
 
 <script setup>
-const props = defineProps({
-    form: { type: Object, default: {} },
-})
+const form = ref({})
 const list = ref([
-    { label: '律师函联系号码', prop: '' },
-    { label: '企业联系人座机', prop: '' },
-    { label: '企业联系人手机号', prop: '' },
-    { label: '企业联系人邮箱', prop: '' },
-    { label: '代理律师', prop: '' },
+    { label: '律师函联系号码', prop: 'lawyerContactPhone', type: 'input' },
+    { label: '企业联系人座机', prop: 'enterpriseLandline', type: 'input' },
+    { label: '企业联系人手机号', prop: 'enterpriseMobile', type: 'input' },
+    { label: '企业联系人邮箱', prop: 'enterpriseEmail', type: 'input' },
 ])
+defineExpose({ lawyerInfo: form.value })
 </script>
 
-<style></style>
+<style lang="scss" scoped>
+.list {
+    display: flex;
+    flex-wrap: wrap;
+
+    .item {
+        width: 50%;
+        display: flex;
+        padding-right: 20px;
+        margin-bottom: 10px;
+
+        .item-label {
+            width: 140px;
+            text-align: right;
+            margin-right: 5px;
+        }
+
+        .item-value {
+            flex: 1;
+        }
+    }
+}
+</style>
