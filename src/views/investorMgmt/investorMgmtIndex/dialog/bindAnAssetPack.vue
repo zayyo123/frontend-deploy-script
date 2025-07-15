@@ -27,7 +27,7 @@
             <el-checkbox v-model="v[v.prop]" :key="v[v.prop]" :label="v.label" :value="v.label"
               @change="handleChangeReport(v, key)">
               {{ v.label }}
-              <ReportInfo :dataList="v.dataList" v-model:selectedArr="v.children" :key="v.children" />
+              <ReportInfo :dataList="v.dataList" :index="key" v-model:selectedArr="v.children" :key="v.children" />
             </el-checkbox>
           </el-col>
         </el-row>
