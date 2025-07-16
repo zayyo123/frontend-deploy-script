@@ -1,6 +1,6 @@
 <template>
-    <el-popover placement="right" ref="popoverRef" :hide-after="50" :popper-class="`reportInfo-popover-${index}`"
-        teleported title="勾选展示" width="300" trigger="hover">
+    <el-popover placement="right" ref="popoverRef" :popper-class="`reportInfo-popover-${index}`" title="勾选展示"
+        width="300" trigger="hover" :hide-after="3000">
         <template #reference>
             <el-icon>
                 <Operation />
@@ -30,6 +30,7 @@ const selectedArr = ref(props.selectedArr)
 function handleCheck() {
     nextTick(() => {
         emits('update:selectedArr', selectedArr.value)
+        document.querySelector(`.reportInfo-popover-${props.index}`).style.display = 'inline'
         setTimeout(() => {
             document.querySelector(`.reportInfo-popover-${props.index}`).style.display = 'inline'
         });

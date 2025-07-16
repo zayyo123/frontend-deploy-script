@@ -263,7 +263,7 @@ function getAssetBatchNumsByIdFun(data) {
     if (res.data.investmentDateDto) {
       res.data.investmentDateDto.forEach(v1 => {
         packageNameOptions.value.forEach(v2 => {
-          if (v1.batchNo = v2.batchNum) {
+          if (v1.batchNo == v2.batchNum) {
             v2.investmentStartDate = v1.investmentStartDate
           }
         })
