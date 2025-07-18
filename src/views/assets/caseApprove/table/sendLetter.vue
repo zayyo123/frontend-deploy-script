@@ -13,7 +13,7 @@
             <el-form-item label="审核状态" prop="approveStarts">
                 <el-select v-model="queryParams.approveStarts" placeholder="请选择审核状态" clearable filterable
                     style="width: 320px">
-                    <el-option v-for="v in auditStatusEnum" :key="v" :label="v" :value="v" />
+                    <el-option v-for="v in sendLetterStatus1Enum" :key="v" :label="v" :value="v" />
                 </el-select>
             </el-form-item>
             <el-form-item label="模板类型" prop="classifyName">
@@ -37,8 +37,8 @@
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <div class="operation-revealing-area  mb8">
-            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success"
-                plain @click="handleAuit()">批量审核</el-button>
+            <!-- <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success"
+                plain @click="handleAuit()">批量审核</el-button> -->
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
 
@@ -46,19 +46,16 @@
             <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
             <el-table-column label="发函批次号" prop="batchNum" align="center" min-width="120" v-if="columns[0].visible" />
             <el-table-column label="审核状态" prop="examineState" align="center" width="120" v-if="columns[1].visible" />
-            <el-table-column label="模板类型" prop="classifyName" align="center" min-width="120"
+            <el-table-column label="模板类型" prop="classifyLabel" align="center" min-width="120"
                 v-if="columns[2].visible" />
             <el-table-column label="模板名称" prop="templateName" align="center" min-width="120"
                 v-if="columns[3].visible" />
             <el-table-column label="发函人" prop="createBy" align="center" width="120" v-if="columns[4].visible" />
             <el-table-column label="创建时间" prop="createTime" align="center" width="160" v-if="columns[5].visible" />
             <el-table-column label="处理时间" prop="updateTime" align="center" width="160" v-if="columns[6].visible" />
-            <el-table-column label="函件量" prop="quantity" align="center" width="100" v-if="columns[7].visible" />
-            <el-table-column label="操作" fixed="right" width="150px">
+            <el-table-column label="函件量" prop="quantity" align="center" width="100" v-if="columns[7].visible">
                 <template #default="{ row }">
-                    <div v-if="row.examineState != '已通过'">
-                        <el-button type="text" @click="handleAuit(row)">批量审核</el-button>
-                    </div>
+                    <el-button @click="toQantity(row)" type="text">{{ row.quantity }}</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -70,13 +67,14 @@
 
 <script setup>
 import { checkPermi } from "@/utils/permission";
-import { auditStatusEnum } from "@/utils/enum";
+import { sendLetterStatus1Enum } from "@/utils/enum";
 import { getLetterListApi } from "@/api/approval/sendLetter";
 import SendLetterAuit from "../dialog/sendLetterAuit.vue";
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
 });
+const route = useRoute()
 const router = useRouter()
 const rangFields = ["createTime", "updateTime"]; //范围字段
 const emit = defineEmits();
@@ -104,7 +102,9 @@ const columns = ref([
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    loading.value = true
     getLetterListApi(reqForm).then((res) => {
+        total.value = res.total;
         dataList.value = res.rows;
     }).finally(() => loading.value = false);
 }
@@ -133,6 +133,12 @@ function handleSelectionChange(selection) {
 //表格行能否选择
 function checkSelectable() {
     return !allQuery.value;
+}
+
+function toQantity(row) {
+    const query = { id: row.id, path: route.path }
+    const path = `/caseApprove/qantityInfo`
+    router.push({ path, query })
 }
 
 //审核操作

@@ -3,9 +3,10 @@
         <div class="item" v-for="v in list" :key="v" :style="`width: ${v.width};`">
             <div class="item-label">{{ v.label }}</div>
             <div class="item-value">
-                <el-input v-model="form[v.prop]" v-if="v.type == 'input'" style="width: 100%;"
+                <el-input v-model="form[v.prop]" :disabled="disabled" v-if="v.type == 'input'" style="width: 100%;"
                     :placeholder="`请输入${v.label}`" />
-                <el-select v-if="v.type == 'select'" style="width: 100%;" :placeholder="`请选择${v.label}`">
+                <el-select v-if="v.type == 'select'" :disabled="disabled" style="width: 100%;"
+                    :placeholder="`请选择${v.label}`">
                     <el-option />
                 </el-select>
             </div>
@@ -14,7 +15,11 @@
 </template>
 
 <script setup>
-const form = ref({})
+const props = defineProps({
+    disabled: { type: Boolean, default: false },
+    form: { type: Object, default: {} }
+})
+const form = ref(props.form)
 const list = ref([
     { label: '律师函联系号码', prop: 'lawyerContactPhone', type: 'input' },
     { label: '企业联系人座机', prop: 'enterpriseLandline', type: 'input' },
@@ -43,6 +48,10 @@ defineExpose({ lawyerInfo: form.value })
 
         .item-value {
             flex: 1;
+
+            .el-input {
+                max-width: 240px;
+            }
         }
     }
 }
