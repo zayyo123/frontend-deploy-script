@@ -96,6 +96,7 @@ const loading = ref(false)
 const dataList = ref([])
 const statesArr = ref([])
 const backList = ref([])
+const packageNameList = ref([])
 const columns = ref([
   { key: 0, label: `ID`, visible: true },
   { key: 1, label: `导入批次/文件名称`, visible: true },
@@ -130,6 +131,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
   };
+  packageNameList.value=[]
   getList();
 }
 //下载源文件

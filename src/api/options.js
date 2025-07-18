@@ -104,3 +104,17 @@ export const getReductionReasonApi = () => {
         method: 'get'
     })
 }
+// 已关联的团队名称列表
+export const getRelevanceTeamNameApi = () => {
+    return request({
+        url: '/caseManage/financial/bill/selectTeamName',
+        method: 'get'
+    })
+}
+// 已关联的查询委案批次号
+export const getRelevanceBatchNumApi = () => {
+    return request({
+        url: '/caseManage/financial/bill/selectEntrustingCaseBatchNum',
+        method: 'get'
+    })
+}

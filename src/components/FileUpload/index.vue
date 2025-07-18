@@ -1,6 +1,6 @@
 <template>
   <div class="upload-file">
-    <el-upload :multiple="multiple" :action="uploadFileUrl" :before-upload="handleBeforeUpload" :file-list="fileList"
+    <el-upload  :multiple="multiple" :action="uploadFileUrl" :before-upload="handleBeforeUpload" :file-list="fileList"
       :limit="limit" :on-error="handleUploadError" :on-change="handleUploadChange" :on-exceed="handleExceed"
       :before-remove="handleBeforeRemove" :on-success="handleUploadSuccess" :headers="headers"
       class="upload-file-uploader" :drag="drag" :auto-upload="autoUpload" ref="uploadRef">
@@ -17,7 +17,7 @@
         </div>
       </div>
       <slot name="upload-btn">
-        <el-button v-if="!drag" :type="btnType" class="mr15">{{ btnText }}</el-button>
+        <el-button v-if="!drag" :plain="plain" :type="btnType" class="mr15">{{ btnText }}</el-button>
       </slot>
       <template #tip>
         <span>
@@ -49,6 +49,8 @@ const props = defineProps({
   multiple: { type: Boolean, default: false },
   // 是否限制文件大小
   isSize: { type: Boolean, default: true },
+  // 按钮镂空
+  plain: { type: Boolean, default: false },
   // 是否修改网关
   gateway: { type: String, default: 'file' },
   // 文件路径
