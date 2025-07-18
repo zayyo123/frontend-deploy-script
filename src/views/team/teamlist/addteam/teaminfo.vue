@@ -175,7 +175,7 @@ const validateAccount = (rule, value, callback) => {
   if (value === "" || value === undefined) {
     callback(new Error("请输入登陆账号！"));
   } else if (value.length < 6 || value.length > 30) {
-    callback(new Error("请保持登陆账号长度为6～20位！"));
+    callback(new Error("请保持登陆账号长度为6～30位！"));
   } else if (!reg.test(value)) {
     callback(new Error("由字母.下划线.数字组成,不能以数字开头!"));
   } else {
