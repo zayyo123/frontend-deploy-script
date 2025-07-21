@@ -508,7 +508,6 @@ function saveteamInfo() {
     if (valid) {
       const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
       const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
-      console.log(11111111,);
       reqForm.lettersPermission = reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission
       subloading.value = true;
       editTeamInfo(reqForm).then((res) => {
