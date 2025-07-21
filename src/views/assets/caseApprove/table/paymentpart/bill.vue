@@ -62,9 +62,12 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
   </el-drawer>
+
+  <AssociatedPrompt ref="associatedPromptRef"/>
 </template>
 
 <script setup>
+import AssociatedPrompt from '@/views/assets/caseApprove/dialog/associatedPrompt.vue';
 import {
   getRepaymentOptions,
   relevanceNotBelong,
@@ -82,7 +85,13 @@ const props = defineProps({
   checkalterOpen: {
     type: Boolean,
   },
+  settleState:{
+    type: String
+  }
 });
+
+// const billType = ref("");
+
 const emit = defineEmits(["update:checkalterOpen", "parentgetList"]);
 const open = ref(false);
 
@@ -124,6 +133,7 @@ function getList() {
 function openDrawer() {
   open.value = true;
   getList();
+  // billType.value = props.settleState;
 }
 
 //查询
@@ -149,17 +159,21 @@ function cancel() {
 
 //关联
 function relation() {
-  let form = JSON.parse(JSON.stringify(props.data));
-  form.billId = billId.value;
-  subloading.value = true;
-  relevanceNotBelong(form)
-    .then((res) => {
-      proxy.$modal.msgSuccess("关联成功！");
-      emit("update:checkalterOpen", false);
-      emit("parentgetList");
-      open.value = false;
-    })
-    .finally(() => subloading.value = false);
+  if(props.settleState !== '结清还款'){
+    let form = JSON.parse(JSON.stringify(props.data));
+    form.billId = billId.value;
+    subloading.value = true;
+    relevanceNotBelong(form)
+      .then((res) => {
+        proxy.$modal.msgSuccess("关联成功！");
+        emit("update:checkalterOpen", false);
+        emit("parentgetList");
+        open.value = false;
+      })
+      .finally(() => subloading.value = false);
+  } else {
+    proxy.$refs['associatedPromptRef'].openDialog('1111')
+  }
 }
 
 defineExpose({

@@ -113,6 +113,24 @@
         <el-date-picker style="width: 320px" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
+
+      <el-form-item label="承诺客户" prop="commitmentCustomers">
+        <el-select v-model="queryParams.commitmentCustomers" placeholder="请选择" clearable
+          :reserve-keyword="false" style="width: 320px">
+          <el-option label="是" value="1" />
+          <el-option label="否" value="0" />
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="停案类型" prop="labelAsset">
+        <el-select v-model="queryParams.labelAsset" placeholder="请先在数据字典中配置" clearable filterable :reserve-keyword="false"
+          @visible-change="LabelList" style="width: 320px" :disabled="tags.length == 5">
+          <el-option v-for="item in tags" :key="item.code" :label="item.info" :value="item.code">
+            <caseLabel :code="item.code" style="display: inline-flex" />
+            {{ item.info }}
+          </el-option>
+        </el-select>
+      </el-form-item>
     </el-form>
 
     <div class="text-center">
@@ -127,10 +145,24 @@
       </el-button>
       <el-button v-hasPermi="['case:manage:stay']" plain :disabled="single" type="success"
         @click="opendialog({ type: 2 })">留案</el-button>
-      <el-button v-hasPermi="['case:manage:stop']" plain :disabled="single" type="info"
+
+      <el-dropdown class="ml10 mr10" @command="handleCommand">
+        <el-button type="danger" plain>
+          停催操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="0">批量停催（需勾选）</el-dropdown-item>
+            <el-dropdown-item command="1">模版停催</el-dropdown-item>
+            <el-dropdown-item command="2" v-if="checkPermi(['case:manage:recover'])" :disabled="single">批量恢复（需勾选）</el-dropdown-item>
+            <el-dropdown-item command="3">模版恢复</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+      <!-- <el-button v-hasPermi="['case:manage:stop']" plain :disabled="single" type="info"
         @click="opendialog({ type: 3 })">停催</el-button>
       <el-button v-if="checkPermi(['case:manage:recover'])" plain :disabled="single" type="warning"
-        @click="opendialog({ type: 4 })">恢复案件</el-button>
+        @click="opendialog({ type: 4 })">恢复案件</el-button> -->
       <el-button v-hasPermi="['case:manage:tag']" plain :disabled="single" type="danger" @click="openLabelCase">标签案件
       </el-button>
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
@@ -190,6 +222,7 @@
       </div>
       <div class="top-right-btn">
         <el-radio-group v-model="settleState" @change="settleStateChange">
+          <el-radio label="2">未还款</el-radio>
           <el-radio label="1">已结清</el-radio>
           <el-radio label="0">未结清</el-radio>
           <el-radio label="全部">全部</el-radio>
@@ -247,6 +280,10 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="承诺客户" align="center" key="commitmentCustomers" prop="commitmentCustomers" width="80px"
+        v-if="columns[26].visible" />
+      <el-table-column label="停催类型" align="center" key="stopurgingType" prop="stopurgingType" width="120px"
+        v-if="columns[27].visible" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[1].visible" />
       <el-table-column label="分配状态" align="center" key="allocatedStateStr" prop="allocatedStateStr" width="100px"
@@ -541,7 +578,9 @@ const columns = ref([
   { "key": 22, "label": "结清时间", "visible": true },
   { "key": 23, "label": "委案天数", "visible": true },
   { "key": 24, "label": "委案日期", "visible": true },
-  { "key": 25, "label": "退案日期", "visible": true }
+  { "key": 25, "label": "退案日期", "visible": true }, 
+  { "key": 26, "label": "承诺客户", "visible": true }, 
+  { "key": 27, "label": "停催类型", "visible": true }, 
 ]);
 
 //获取列表数据
@@ -1062,6 +1101,20 @@ const changeCategory = (value) => {
     resetTeamTree();
   }
 };
+
+const handleCommand = (v) => {
+  switch (v) {
+    case '0':
+      break;
+    case '1':
+      break;
+    case '2':
+      opendialog({ type: 4 })
+      break;
+    case '3':
+      break;
+  }
+}
 </script>
 
 <style lang="scss" scoped>
