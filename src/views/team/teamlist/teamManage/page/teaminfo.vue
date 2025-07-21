@@ -247,27 +247,7 @@ const validateAccount = (rule, value, callback) => {
   }
 };
 const data = reactive({
-  form: {
-    id: undefined,
-    cname: undefined,
-    contact: undefined,
-    category: undefined,
-    machine: undefined,
-    account: undefined,
-    email: undefined,
-    numbers: undefined,
-    loginId: undefined,
-    cooperation: undefined,
-    margin: undefined,
-    starts: undefined,
-    complete: undefined,
-    companyNum: undefined,
-    describes: undefined,
-    teamType: undefined,
-    teamLevelType: undefined,
-    outsideAddress: undefined,
-    longitudeAtitudeStart: undefined,
-  },
+  form: {},
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "blur" }],
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "blur" }],
@@ -528,6 +508,7 @@ function saveteamInfo() {
     if (valid) {
       const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
       const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
+      reqForm.lettersPermission = reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission
       subloading.value = true;
       editTeamInfo(reqForm).then((res) => {
         let { code, msg } = res;
