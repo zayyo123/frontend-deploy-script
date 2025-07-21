@@ -2,15 +2,15 @@
     <div class="app-container">
         <el-form :model="queryParams" ref="queryRef" label-width="120px" inline @submit.native.prevent>
             <el-form-item label="发函订单号" prop="serialNo">
-                <el-input v-model="queryParams.serialNo" placeholder="订单号" style="width: 320px" />
+                <el-input v-model="queryParams.serialNo" placeholder="请输入发函订单号" style="width: 320px" />
             </el-form-item>
             <el-form-item label="模板名称" prop="templateName">
-                <el-input v-model="queryParams.serialNo" placeholder="订单号" style="width: 320px" />
+                <el-input v-model="queryParams.templateName" placeholder="请输入模板名称" style="width: 320px" />
             </el-form-item>
             <el-form-item label="处理状态" prop="status">
                 <el-select v-model="queryParams.status" placeholder="请输入或选择处理状态" clearable filterable
                     style="width: 320px">
-                    <el-option v-for="(v, i) in sendLetterStatus2Enum" :key="i" :label="v" :value="v" />
+                    <el-option v-for="(v, i) in sendLetterStatushandleEnum" :key="i" :label="v" :value="i" />
                 </el-select>
             </el-form-item>
             <el-form-item label="创建时间" prop="createTime">
@@ -34,7 +34,7 @@
                     <el-popover placement="bottom" :width="500" :ref="`popover-${$index}`" trigger="click">
                         <template #reference>
                             <el-button @click="showPopover(row)" type="text">
-                                {{ sendLetterStatus3Enum[row.status] }}</el-button>
+                                {{ sendLetterStatushandleEnum[row.status] }}</el-button>
                         </template>
                         <el-table :data="gridData">
                             <el-table-column width="120" property="approveStart" label="处理状态"
@@ -50,20 +50,20 @@
             <el-table-column label="最后处理时间" align="center" prop="examineTime" />
             <el-table-column label="操作" align="center">
                 <template #default="{ row }">
-                    <el-button type="text" @click="handleAuit(row)">审核</el-button>
+                    <el-button type="text" v-if="row.status == 0" @click="handleAuit(row)">审核</el-button>
                 </template>
             </el-table-column>
         </el-table>
-
+        <SendLetterAuit ref="SendLetterAuitRef" :getList="getList" />
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
 </template>
 
 <script setup name="AduitBatchNum">
-import { sendLetterStatus2Enum, sendLetterStatus3Enum } from '@/utils/enum';
-import { getAuitListApi } from '@/api/approval/sendLetter';
-
+import { sendLetterStatus2Enum, sendLetterStatus3Enum, sendLetterStatushandleEnum } from '@/utils/enum';
+import SendLetterAuit from '../dialog/sendLetterAuit';
+import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
 //全局变量
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -74,19 +74,20 @@ const ids = ref([]);
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
-    letterId: route.params.id,
 });
 //数据参数
 const dataList = ref([]);
 const total = ref(0);
 //审核信息
 const gridData = ref([]);
+
+const rangFields = ['createTime', 'examineTime']
 //获取列表
 function getList() {
-    const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
     loading.value = true;
-    reqForm.letterIds = [route.query.id]
-    getAuitListApi(reqForm).then((res) => {
+    reqForm.letterId = route.query.id
+    getLetterQuantityListApi(reqForm).then((res) => {
         dataList.value = res.rows;
         total.value = res.total;
     }).finally(() => loading.value = false);
@@ -94,7 +95,8 @@ function getList() {
 getList();
 
 function handleAuit(row) {
-
+    const data = { letterIds: [row.letterId], ids: [row.id] }
+    proxy.$refs['SendLetterAuitRef'].openDialog(data)
 }
 //查询操作
 function handleQuery() {

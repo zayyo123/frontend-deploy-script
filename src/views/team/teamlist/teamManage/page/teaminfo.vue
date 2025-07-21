@@ -526,7 +526,7 @@ const handleFileSuccess = (response, file, fileList) => {
 function saveteamInfo() {
   proxy.$refs["teamRef"].validate((valid) => {
     if (valid) {
-      const lawyerInfo = proxy.$refs['LawyerInfoRef'].lawyerInfo || {}
+      const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
       const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
       subloading.value = true;
       editTeamInfo(reqForm).then((res) => {

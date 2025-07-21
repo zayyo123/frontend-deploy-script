@@ -1,6 +1,6 @@
 <template>
     <div class="mt20">
-        <el-form :class="{ 'form-h50': !showSearch }" :model="queryParams" inline label-width="auto">
+        <el-form :class="`${!showSearch && 'form-h50'} `" :model="queryParams" inline label-width="auto">
             <el-form-item label="发函批次号" prop="batchNum">
                 <el-input v-model="queryParams.batchNum" placeholder="请输入发函批次号" style="width: 320px;" />
             </el-form-item>
@@ -37,15 +37,16 @@
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <div class="operation-revealing-area  mb8">
-            <!-- <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="success"
-                plain @click="handleAuit()">批量审核</el-button> -->
+            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="primary"
+                plain @click="handleAuit()">批量审核</el-button>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
 
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
             <el-table-column label="发函批次号" prop="batchNum" align="center" min-width="120" v-if="columns[0].visible" />
-            <el-table-column label="审核状态" prop="examineState" align="center" width="120" v-if="columns[1].visible" />
+            <el-table-column label="审核状态" prop="examineState" align="center" width="120"
+                :formatter="row => sendLetterStatus1Enum[row.status]" v-if="columns[1].visible" />
             <el-table-column label="模板类型" prop="classifyLabel" align="center" min-width="120"
                 v-if="columns[2].visible" />
             <el-table-column label="模板名称" prop="templateName" align="center" min-width="120"
@@ -70,6 +71,7 @@ import { checkPermi } from "@/utils/permission";
 import { sendLetterStatus1Enum } from "@/utils/enum";
 import { getLetterListApi } from "@/api/approval/sendLetter";
 import SendLetterAuit from "../dialog/sendLetterAuit.vue";
+
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
@@ -80,6 +82,7 @@ const rangFields = ["createTime", "updateTime"]; //范围字段
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
 const allQuery = ref(false);
+const templateOption = ref([])
 
 const showSearch = ref(false);
 const dataList = ref([]);

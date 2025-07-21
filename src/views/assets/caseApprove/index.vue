@@ -24,7 +24,7 @@
     <!-- 留案审批 -->
     <stayVue :code="radioType" v-if="radioType === '3' && checkPermi(['assets:caseApprove:keepApprove'])" />
     <!-- 停催审批 -->
-    <stopUrgeVue :code="radioType" v-if="radioType === '4' && checkPermi()" />
+    <stopUrgeVue :code="radioType" v-if="radioType === '4' && checkPermi(['assets:caseApprove:stopApprove'])" />
     <!-- 退案审批 -->
     <backcaseVue :code="radioType" v-if="radioType === '5' && checkPermi(['assets:caseApprove:returnApprove'])" />
     <!-- 发函申请审批 -->

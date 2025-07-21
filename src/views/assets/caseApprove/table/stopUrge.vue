@@ -166,7 +166,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+          <div v-if="row.examineState != '已退案关闭' && activeTab != 8">
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stopPass'])"
               type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stoppPass'])"
@@ -217,15 +217,9 @@ import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/en
 
 import { checkPermi } from "@/utils/permission";
 const store = useStore()
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    approveTime: [],
-    createTime: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
 });
 const batchs = ref([]);
 const ExamineOptions = ref([]);
@@ -233,7 +227,6 @@ const entrusteNumOption = ref([]);
 const teamOption = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
-const { queryParams } = toRefs(data);
 const props = defineProps({
   total: { type: Number, default: 0 },
   query: { type: Object, default: {} },

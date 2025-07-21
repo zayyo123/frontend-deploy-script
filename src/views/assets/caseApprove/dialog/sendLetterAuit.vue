@@ -1,55 +1,68 @@
 <template>
-    <el-dialog :title="`预览(发函批次号 - 发函人名称)`" v-model="open" width="850px" append-to-body :before-close="cancel">
+    <el-dialog :title="`预览(${fileInfo.batchNum || ''}- ${fileInfo.createBy || ''})`" v-model="open" width="650px"
+        append-to-body :before-close="cancel">
         <div class="preview-area">
-            {{ fileInfo.fileUrl }}
+            <PreviewPdf v-if="fileInfo.previewUrl && fileInfo.previewUrl" :pdfSrc="fileInfo.previewUrl"
+                :total="fileInfo.previewPages || 1" />
         </div>
         <template #footer>
             <div class="text-center">
-                <el-button :loading="loading" @click="handleStep(-1)">上一个</el-button>
-                <el-button type="primary" plain :loading="loading" @click="nextStepAuit(0)">通过，预览下一个</el-button>
-                <el-button type="success" plain :loading="loading" @click="nextStepAuit(1)">不通过，预览下一个</el-button>
-                <el-button :loading="loading" @click="handleStep(1)">下一个</el-button>
+                <el-button :loading="loading" v-if="dataList.length > 1" @click="handleStep(-1)">上一个</el-button>
+                <el-button type="primary" plain :loading="loading" @click="nextStepAuit(0)">
+                    {{ dataList.length == 1 ? "通过" : '通过，预览下一个' }}
+                </el-button>
+                <el-button type="success" plain :loading="loading" @click="nextStepAuit(1)">
+                    {{ dataList.length == 1 ? "不通过" : '不通过，预览下一个' }}
+                </el-button>
+                <el-button :loading="loading" v-if="dataList.length > 1" @click="handleStep(1)">下一个</el-button>
             </div>
         </template>
     </el-dialog>
 </template>
 <script setup>
-import { getAuitListApi } from '@/api/approval/sendLetter';
-
-
+import PreviewPdf from "@/components/previewPdf/previewPdf"
+import { getAuitListApi, getAuitApi } from '@/api/approval/sendLetter';
 const props = defineProps({ getList: Function, default: () => { } });
 //全局配置
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const open = ref(false);
 const previewIndex = ref(0)
-const dataList = ref([
-    { fileUrl: 111111, id: 1 },
-    { fileUrl: 222222, id: 2 },
-    { fileUrl: 333333, id: 3 },
-    { fileUrl: 444444, id: 4 },
-    { fileUrl: 555555, id: 5 },
-])
+const dataList = ref([])
 
 //打开窗口
 function openDialog(data) {
     open.value = true
+    loading.value = true
     getAuitListApi(data).then(res => {
-        console.log(111111111, res);
-
-    })
+        dataList.value = res.data
+    }).finally(() => loading.value = false)
 }
 
 //审核
 function nextStepAuit(status) {
+    if (dataList.value.length == 1) {
+        const reqForm = {
+            letterList: dataList.value.map(v => ({ id: v.id, passOrNo: status })),
+        }
+        loading.value = true
+        getAuitApi(reqForm).then(res => {
+            if (res.code == 200) {
+                cancel()
+                props.getList && props.getList()
+                proxy.$modal.msgSuccess('操作成功！')
+            }
+        }).finally(() => loading.value = false)
+        return false
+    }
+
     if (previewIndex.value == dataList.value.length - 1) {
         previewIndex.value = dataList.value.length - 1
         return false
     }
-
-    previewIndex.value += 1
+    dataList.value[previewIndex.value].status = status
     nextTick(() => {
-        dataList.value[previewIndex.value].status = status
+        previewIndex.value += 1
     })
 }
 
@@ -78,7 +91,13 @@ defineExpose({ openDialog });
 </script>
 <style lang="scss" scoped>
 .preview-area {
-    height: 65vh;
-    overflow: auto;
+    width: 100%;
+    height: 60vh;
+    padding: 0 10px;
+    overflow-y: auto;
+}
+
+:deep(.el-dialog__body) {
+    padding: 0 10px;
 }
 </style>
