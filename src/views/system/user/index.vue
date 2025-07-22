@@ -131,7 +131,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="员工工号" prop="employeeId">
-              <el-input style="width:240px" :disabled="form.userId" v-model="form.employeeId" placeholder="请输入员工工号" maxlength="8" />
+              <el-input style="width:240px" :disabled="form.userId" v-model="form.employeeId" placeholder="请输入员工工号" maxlength="30" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
