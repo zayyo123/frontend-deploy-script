@@ -17,6 +17,14 @@ export function selectCount(query) {
         params: query
     })
 }
+//修改点 获取导入来源
+function getImportSource(query){
+    return request({
+        url: '/caseManage/asset/manage/selectCount',
+        method: 'get',
+        params: query
+    })
+}
 
 //导入案件
 export function importCaseInfo(data) {

@@ -11,6 +11,10 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="合同号" prop="clientName">
+        <el-input v-model="queryParams.clientName" placeholder="请输入合同号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
@@ -137,53 +141,58 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
+      <!-- 修改点 -->
+      <el-table-column label="合同号" align="center" key="packageName" prop="packageName" width="160"
+      v-if="columns[1].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="160"
-        v-if="columns[1].visible" />
-      <el-table-column label="产品类型" prop="productName" align="center" width="160" />
-      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
         v-if="columns[2].visible" />
+      <el-table-column label="产品类型" prop="productName" align="center" width="160"  show-overflow-tooltip
+      v-if="columns[3].visible"/>
+      <el-table-column label="借款人" align="center" key="clientName" prop="clientName" show-overflow-tooltip
+      v-if="columns[4].visible" />
       <el-table-column label="证件号码【户籍地】" align="center" key="clientIdcard" show-overflow-tooltip prop="clientIdcard"
-        v-if="columns[3].visible" width="200">
+        v-if="columns[5].visible" width="200">
         <template #default="{ row }">
           <div>{{ row.clientIdcard }}</div>
           <div class="table-text-ellipsis">
             {{ `【${row.clientCensusRegister || "--"}】` }}
           </div>
         </template>
-      </el-table-column> <el-table-column label="机构名称" align="center" key="outsourcingTeamName"
-        prop="outsourcingTeamName" width="160" v-if="columns[4].visible" />
+      </el-table-column>
+       <el-table-column label="机构名称" align="center" key="outsourcingTeamName"
+        prop="outsourcingTeamName" width="160" v-if="columns[6].visible" />
       <el-table-column label="委案批次号" align="center" key="entrustingCaseBatchNum" width="180"
-        prop="entrustingCaseBatchNum" v-if="columns[5].visible" />
-      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[6].visible" />
+        prop="entrustingCaseBatchNum" v-if="columns[7].visible" />
+      <el-table-column label="申请人" align="center" key="applicant" prop="applicant" v-if="columns[8].visible" />
       <el-table-column label="申请时间" align="center" key="applyDate" prop="applyDate" width="160"
-        v-if="columns[7].visible" />
-      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" width="160" prop="entrustingCaseDate"
-        v-if="columns[8].visible" />
-      <el-table-column label="退案日期" align="center" key="returnCaseDate" width="160" prop="returnCaseDate"
         v-if="columns[9].visible" />
+      <el-table-column label="委案日期" align="center" key="entrustingCaseDate" width="160" prop="entrustingCaseDate"
+        v-if="columns[10].visible" />
+      <el-table-column label="退案日期" align="center" key="returnCaseDate" width="160" prop="returnCaseDate"
+        v-if="columns[11].visible" />
       <el-table-column label="委托金额" prop="yhDebtAmount" :formatter="row => numFilter(row.yhDebtAmount)"
-        v-if="columns[10].visible" min-width="120" align="center" />
-      <el-table-column label="债权总金额" prop="entrustMoney" :formatter="row => numFilter(row.entrustMoney)"
-        v-if="columns[11].visible" min-width="120" align="center" />
-      <el-table-column label="债权本金" prop="residualPrincipal" :formatter="row => numFilter(row.residualPrincipal)"
         v-if="columns[12].visible" min-width="120" align="center" />
-      <el-table-column label="减免金额" prop="amountDeduction" :formatter="row => numFilter(row.amountDeduction)"
+      <el-table-column label="债权总金额" prop="entrustMoney" :formatter="row => numFilter(row.entrustMoney)"
         v-if="columns[13].visible" min-width="120" align="center" />
+      <el-table-column label="债权本金" prop="residualPrincipal" :formatter="row => numFilter(row.residualPrincipal)"
+        v-if="columns[14].visible" min-width="120" align="center" />
+      <el-table-column label="减免金额" prop="amountDeduction" :formatter="row => numFilter(row.amountDeduction)"
+        v-if="columns[15].visible" min-width="120" align="center" />
       <el-table-column label="减免后应还金额" prop="amountAfterDeduction"
-        :formatter="row => numFilter(row.amountAfterDeduction)" v-if="columns[14].visible" min-width="120"
+        :formatter="row => numFilter(row.amountAfterDeduction)" v-if="columns[16].visible" min-width="120"
         align="center" />
-      <el-table-column label="减免方案" :formatter="row => reductionWayEnum[row.recordType]" v-if="columns[15].visible"
+      <el-table-column label="减免方案" :formatter="row => reductionWayEnum[row.recordType]" v-if="columns[17].visible"
         min-width="140" align="center" show-overflow-tooltip />
-      <el-table-column label="分期期数" prop="stagingNum" v-if="columns[16].visible" width="120" align="center" />
-      <el-table-column label="减免后还款日" prop="afterReductionDate" v-if="columns[17].visible" width="120" align="center" />
-      <el-table-column label="减免时效" prop="reliefValidity" v-if="columns[18].visible" width="120" align="center" />
-      <el-table-column label="减免申请原因" prop="resaon" v-if="columns[19].visible" min-width="140" align="center"
+      <el-table-column label="分期期数" prop="stagingNum" v-if="columns[18].visible" width="120" align="center" />
+      <el-table-column label="减免后还款日" prop="afterReductionDate" v-if="columns[19].visible" width="120" align="center" />
+      <el-table-column label="减免时效" prop="reliefValidity" v-if="columns[20].visible" width="120" align="center" />
+      <el-table-column label="减免申请原因" prop="resaon" v-if="columns[21].visible" min-width="140" align="center"
         show-overflow-tooltip />
-      <el-table-column label="备注" prop="remarks" align="center" width="120" v-if="columns[20].visible" />
-      <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[21].visible"
+      <el-table-column label="备注" prop="remarks" align="center" width="120" v-if="columns[22].visible" />
+      <el-table-column label="处理状态" :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[23].visible"
         width="120" align="center" />
-      <el-table-column label="处理时间" prop="approveTime" v-if="columns[22].visible" width="160" align="center" />
-      <el-table-column label="审核状态" v-if="columns[23].visible" width="120" align="center">
+      <el-table-column label="处理时间" prop="approveTime" v-if="columns[24].visible" width="160" align="center" />
+      <el-table-column label="审核状态" v-if="columns[25].visible" width="120" align="center">
         <template #default="{ row, $index }">
           <ApprovalProgress :gridData="gridData" isSequence :key="$index">
             <template #default>
@@ -307,29 +316,31 @@ const total = ref(0)
 //列显示/隐藏
 const columns = ref([
   { "key": 0, "label": "案件ID", "visible": true },
-  { "key": 1, "label": "资产包名称", "visible": true },
-  { "key": 2, "label": "产品类型", "visible": true },
-  { "key": 3, "label": "借款人", "visible": true },
-  { "key": 4, "label": "证件号码【籍贯】", "visible": true },
-  { "key": 5, "label": "机构名称", "visible": true },
-  { "key": 6, "label": "委案批次号", "visible": true },
-  { "key": 7, "label": "申请人", "visible": true },
-  { "key": 8, "label": "申请时间", "visible": true },
-  { "key": 9, "label": "退案日期", "visible": true },
-  { "key": 10, "label": "委托金额", "visible": true },
-  { "key": 11, "label": "债权总金额", "visible": true },
-  { "key": 12, "label": "债权本金", "visible": true },
-  { "key": 13, "label": "减免金额", "visible": true },
-  { "key": 14, "label": "减免后应还金额", "visible": true },
-  { "key": 15, "label": "减免方案", "visible": true },
-  { "key": 16, "label": "分期期数", "visible": true },
-  { "key": 17, "label": "减免后还款日", "visible": true },
-  { "key": 18, "label": "减免时效", "visible": true },
-  { "key": 19, "label": "减免申请原因", "visible": true },
-  { "key": 20, "label": "备注", "visible": true },
-  { "key": 21, "label": "处理状态", "visible": true },
-  { "key": 22, "label": "处理时间", "visible": true },
-  { "key": 23, "label": "审核状态", "visible": true },
+  { "key": 1, "label": "合同号", "visible": true },
+  { "key": 2, "label": "资产包名称", "visible": true },
+  { "key": 3, "label": "产品类型", "visible": true },
+  { "key": 4, "label": "借款人", "visible": true },
+  { "key": 5, "label": "证件号码【籍贯】", "visible": true },
+  { "key": 6, "label": "机构名称", "visible": true },
+  { "key": 7, "label": "委案批次号", "visible": true },
+  { "key": 8, "label": "申请人", "visible": true },
+  { "key": 9, "label": "申请时间", "visible": true },
+  { "key": 10, "label": "委案日期", "visible": true },
+  { "key": 11, "label": "退案日期", "visible": true },
+  { "key": 12, "label": "委托金额", "visible": true },
+  { "key": 13, "label": "债权总金额", "visible": true },
+  { "key": 14, "label": "债权本金", "visible": true },
+  { "key": 15, "label": "减免金额", "visible": true },
+  { "key": 16, "label": "减免后应还金额", "visible": true },
+  { "key": 17, "label": "减免方案", "visible": true },
+  { "key": 18, "label": "分期期数", "visible": true },
+  { "key": 19, "label": "减免后还款日", "visible": true },
+  { "key": 20, "label": "减免时效", "visible": true },
+  { "key": 21, "label": "减免申请原因", "visible": true },
+  { "key": 22, "label": "备注", "visible": true },
+  { "key": 23, "label": "处理状态", "visible": true },
+  { "key": 24, "label": "处理时间", "visible": true },
+  { "key": 25, "label": "审核状态", "visible": true },
 ]);
 
 //获取列表

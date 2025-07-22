@@ -16,6 +16,7 @@
             <el-tab-pane label="实名认证" name="5"></el-tab-pane>
             <el-tab-pane label="安全验证" name="6"></el-tab-pane>
             <el-tab-pane label="导出设置" name="7"></el-tab-pane>
+            <el-tab-pane label="信息隐藏" name="8"></el-tab-pane>
 <!--            <el-tab-pane label="推送小程序" name="8"></el-tab-pane>-->
           </el-tabs>
         </div>
@@ -29,6 +30,7 @@
         <realname v-if="tabActive == '5'" v-model:status="states.authenticationStatus" />
         <safetyCheck v-if="tabActive == '6'" v-model:status="states.securityVerificationStatus" />
         <exportSet v-if="tabActive == '7'" v-model:status="states.exportSettingStatus" />
+        <inHiding v-if="tabActive == '8'" v-model:status="states.informationHiding" />
 <!--        <pushWebapp v-if="tabActive == '8'" v-model:status="states.pushAppStatus" />-->
       </el-col>
     </el-row>
@@ -45,6 +47,7 @@ import callon from "./page/callon";
 import realname from "./page/realname";
 import safetyCheck from "./page/safetyCheck";
 import exportSet from "./page/exportSet";
+import inHiding from "./page/inHiding"
 import pushWebapp from "./page/pushWebapp";
 
 const route = useRoute();
@@ -58,6 +61,7 @@ const states = ref({
   safetyCheckStatus: 0,
   securityVerificationStatus: 0,
   exportSettingStatus: 0,
+  informationHiding:0,
   pushAppStatus:0
 });
 const desensitization = ref([
