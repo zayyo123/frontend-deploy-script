@@ -7,14 +7,16 @@
         </div>
         <template #footer>
             <div class="text-center">
-                <el-button :loading="loading" v-if="dataList.length > 1" @click="handleStep(-1)">上一个</el-button>
+                <el-button :loading="loading" v-if="dataList.length > 1 && previewIndex != 0"
+                    @click="handleStep(-1)">上一个</el-button>
                 <el-button type="primary" plain :loading="loading" @click="nextStepAuit(0)">
                     {{ dataList.length == 1 ? "通过" : '通过，预览下一个' }}
                 </el-button>
                 <el-button type="success" plain :loading="loading" @click="nextStepAuit(1)">
                     {{ dataList.length == 1 ? "不通过" : '不通过，预览下一个' }}
                 </el-button>
-                <el-button :loading="loading" v-if="dataList.length > 1" @click="handleStep(1)">下一个</el-button>
+                <el-button :loading="loading" v-if="dataList.length > 1 && previewIndex != dataList.length - 1"
+                    @click="handleStep(1)">下一个</el-button>
             </div>
         </template>
     </el-dialog>
