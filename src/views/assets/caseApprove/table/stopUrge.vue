@@ -229,7 +229,6 @@ const teamOption = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
 const props = defineProps({
-  total: { type: Number, default: 0 },
   query: { type: Object, default: {} },
   code: { type: [String, Number] },
 });
@@ -241,7 +240,7 @@ const allQuery = ref(false);
 const gridData = ref([]);
 const queryForm = ref({});
 const single = ref(true);
-
+const total = ref(0)
 const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -301,7 +300,7 @@ function getList() {
   loading.value = true;
   stopUrgeList(reqForm).then((res) => {
     caseList.value = res.rows;
-    emit("update:total", res.total);
+    total.value = res.total
     loading.value = false;
   }).finally(() => {
     selectedArr.value = [];
