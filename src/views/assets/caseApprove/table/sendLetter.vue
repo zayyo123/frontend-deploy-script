@@ -17,11 +17,9 @@
                 </el-select>
             </el-form-item>
             <el-form-item label="模板类型" prop="classifyName">
-                <el-select v-model="queryParams.classifyName" placeholder="请选择模板类型" clearable filterable
-                    style="width: 320px">
-                    <el-option v-for="item in classifyLabelOptions" :key="item.info" :label="item.info"
-                        :value="item.info" />
-                </el-select>
+                <el-cascader :key="cascaderKey" style="width: 320px" v-model="queryParams.classifyName"
+                    :props="{ multiple: true }" :options="classifyLabelOptions" collapse-tags filterable
+                    collapse-tags-tooltip placeholder="请选择模板类型" />
             </el-form-item>
             <el-form-item label="创建时间" prop="createTime">
                 <el-date-picker v-model="queryParams.createTime" style="width: 320px" value-format="YYYY-MM-DD"
@@ -80,6 +78,7 @@ const queryParams = ref({
 });
 const route = useRoute()
 const router = useRouter()
+const cascaderKey = ref(+new Date());
 const rangFields = ["createTime", "updateTime"]; //范围字段
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
@@ -107,6 +106,11 @@ const columns = ref([
 getList()
 function getList() {
     const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
+    if (queryParams.value.classifyName) {
+        const classifyIds = queryParams.value.classifyName.map((item) => item.toString().replace(",", "/"));
+        reqForm.classifyName = classifyIds.toString();
+    }
+
     loading.value = true
     getLetterListApi(reqForm).then((res) => {
         total.value = res.total;
@@ -122,6 +126,7 @@ function handleQuery() {
 
 //重置
 function resetQuery() {
+    cascaderKey.value = +new Date()
     queryParams.value = {
         pageNum: 1,
         pageSize: 10
