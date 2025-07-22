@@ -114,19 +114,18 @@
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
 
-      <el-form-item label="承诺客户" prop="commitmentCustomers">
-        <el-select v-model="queryParams.commitmentCustomers" placeholder="请选择" clearable
+      <el-form-item label="承诺客户" prop="promiseCustomers">
+        <el-select v-model="queryParams.promiseCustomers" placeholder="请选择" clearable
           :reserve-keyword="false" style="width: 320px">
           <el-option label="是" value="1" />
           <el-option label="否" value="0" />
         </el-select>
       </el-form-item>
 
-      <el-form-item label="停案类型" prop="labelAsset">
-        <el-select v-model="queryParams.labelAsset" placeholder="请先在数据字典中配置" clearable filterable :reserve-keyword="false"
-          @visible-change="LabelList" style="width: 320px" :disabled="tags.length == 5">
-          <el-option v-for="item in tags" :key="item.code" :label="item.info" :value="item.code">
-            <caseLabel :code="item.code" style="display: inline-flex" />
+      <el-form-item label="停案类型" prop="stopUrgingType">
+        <el-select v-model="queryParams.stopUrgingType" placeholder="请先在数据字典中配置" clearable filterable :reserve-keyword="false"
+          style="width: 320px" :disabled="!stopUrgingTypeOption.length">
+          <el-option v-for="item in stopUrgingTypeOption" :key="item.code" :label="item.info" :value="item.code">
             {{ item.info }}
           </el-option>
         </el-select>
@@ -222,7 +221,7 @@
       </div>
       <div class="top-right-btn">
         <el-radio-group v-model="settleState" @change="settleStateChange">
-          <el-radio label="2">未还款</el-radio>
+          <el-radio label="未还款">未还款</el-radio>
           <el-radio label="1">已结清</el-radio>
           <el-radio label="0">未结清</el-radio>
           <el-radio label="全部">全部</el-radio>
@@ -280,9 +279,13 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="承诺客户" align="center" key="commitmentCustomers" prop="commitmentCustomers" width="80px"
-        v-if="columns[26].visible" />
-      <el-table-column label="停催类型" align="center" key="stopurgingType" prop="stopurgingType" width="120px"
+      <el-table-column label="承诺客户" align="center" key="promiseCustomers" prop="promiseCustomers" width="80px"
+        v-if="columns[26].visible" >
+        <template #default="{ row }">
+            <span>{{ row.promiseCustomers ? '是' : '否'}}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="停催类型" align="center" key="stopUrgingType" prop="stopUrgingType" width="120px"
         v-if="columns[27].visible" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[1].visible" />
@@ -537,6 +540,44 @@ const backList = ref([]);
 const packageNameList = ref([]);
 const entrustingList = ref([]);
 const batchOption = ref([]);
+const stopUrgingTypeOption = ref([
+  {
+    code:'剩余本金小于100',
+    info:'剩余本金小于100',
+  },
+  {
+    code:'特殊预留',
+    info:'特殊预留',
+  },
+  {
+    code:'债务人已死亡',
+    info:'债务人已死亡',
+  },
+  {
+    code:'债转前已结清',
+    info:'债转前已结清',
+  },
+  {
+    code:'客户年龄小于20岁',
+    info:'客户年龄小于20岁',
+  },
+  {
+    code:'客户投诉',
+    info:'客户投诉',
+  },
+  {
+    code:'指导金额小于100元',
+    info:'指导金额小于100元',
+  },
+  {
+    code:'债权回购',
+    info:'债权回购',
+  },
+  {
+    code:'诉讼短信已发送',
+    info:'诉讼短信已发送',
+  }
+]);
 
 const showSearch = ref(false);
 
@@ -604,12 +645,14 @@ function getList() {
   }
   queryParams.value.allocatedStateStr =
     activeTab.value == "全部" ? undefined : activeTab.value;
-  queryParams.value.settleState =
-    settleState.value == "全部" ? undefined : settleState.value;
+  queryParams.value.settleState = ['全部','未还款'].includes(settleState.value) ? undefined : settleState.value;
   loading.value = true;
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
+  }
+  if(settleState.value == "未还款"){
+    form.repaymentStatus = 1
   }
   caseManageList(form).then((res) => {
     caseList.value = res.rows;

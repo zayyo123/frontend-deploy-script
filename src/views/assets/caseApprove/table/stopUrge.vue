@@ -235,10 +235,10 @@ const backList = ref([]);
 const packageNameList = ref([]);
 const { queryParams } = toRefs(data);
 const props = defineProps({
-  total: { type: Number, default: 0 },
   query: { type: Object, default: {} },
   code: { type: [String, Number] },
 });
+const total =ref(0)
 const router = useRouter()
 const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 const emit = defineEmits();
@@ -306,7 +306,7 @@ function getList() {
   loading.value = true;
   stopUrgeList(reqForm).then((res) => {
     caseList.value = res.rows;
-    emit("update:total", res.total);
+    total.value = res.total;
     loading.value = false;
   }).finally(() => {
     selectedArr.value = [];
