@@ -152,7 +152,7 @@
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="0">批量停催（需勾选）</el-dropdown-item>
+            <el-dropdown-item command="0" v-hasPermi="['case:manage:stop']">批量停催（需勾选）</el-dropdown-item>
             <el-dropdown-item command="1">模版停催</el-dropdown-item>
             <el-dropdown-item command="2" v-if="checkPermi(['case:manage:recover'])" :disabled="single">批量恢复（需勾选）</el-dropdown-item>
             <el-dropdown-item command="3">模版恢复</el-dropdown-item>
@@ -464,6 +464,15 @@
 
     <!-- 模板分案 -->
     <tplDivision ref="tpldivisionRef" @querylist="getList" />
+
+    <!-- 批量停催 -->
+    <batchStopurging ref="batchStopurgingRef"/>
+
+    <!-- 模版停催 -->
+    <templateStopped ref="templateStoppedRef"/>
+
+    <!-- 模版恢复 -->
+    <templateRestoration ref="templateRestorationRef"/>
   </div>
 </template>
 
@@ -476,6 +485,9 @@ import workorder from "@/views/service/openCaseWork/dialogIndex/workorder.vue";
 import history from "./dialogIndex/history.vue";
 import exportDialog from "./dialogIndex/exportDialog.vue";
 import tplDivision from "./dialogIndex/tplDivision.vue";
+import batchStopurging from "./dialogIndex/batchStopurging.vue";
+import templateStopped from "./dialogIndex/templateStopped.vue";
+import templateRestoration from "./dialogIndex/templateRestoration.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -619,6 +631,9 @@ function AllocatedStateStr(val) {
   getAllocatedState().then((res) => {
     allocation.value = res.data;
     allocation.value.push({
+      code: "暂停分页",
+      info: "暂停分页",
+    },{
       code: "全部",
       info: "全部",
     });
@@ -1105,13 +1120,24 @@ const changeCategory = (value) => {
 const handleCommand = (v) => {
   switch (v) {
     case '0':
+      // 批量停催
+      if (single.value) {
+        proxy.$modal.msgWarning("请先勾选需要停催的案件，再操作");
+      } else {
+        proxy.$refs["batchStopurgingRef"].opendialog('11111');
+      }
       break;
     case '1':
+      // 模版停催
+      proxy.$refs["templateStoppedRef"].opendialog('11111');
       break;
     case '2':
+      // 批量恢复
       opendialog({ type: 4 })
       break;
     case '3':
+      // 模版恢复
+      proxy.$refs["templateRestorationRef"].opendialog('11111');
       break;
   }
 }
