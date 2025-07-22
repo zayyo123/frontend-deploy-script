@@ -19,7 +19,8 @@
             <el-form-item label="模板类型" prop="classifyName">
                 <el-select v-model="queryParams.classifyName" placeholder="请选择模板类型" clearable filterable
                     style="width: 320px">
-                    <el-option v-for="item in templateOption" :key="item.info" :label="item.info" :value="item.info" />
+                    <el-option v-for="item in classifyLabelOptions" :key="item.info" :label="item.info"
+                        :value="item.info" />
                 </el-select>
             </el-form-item>
             <el-form-item label="创建时间" prop="createTime">
@@ -71,6 +72,7 @@ import { checkPermi } from "@/utils/permission";
 import { sendLetterStatus1Enum } from "@/utils/enum";
 import { getLetterListApi } from "@/api/approval/sendLetter";
 import SendLetterAuit from "../dialog/sendLetterAuit.vue";
+import { getClassifyLabelApi } from "@/api/options.js";
 
 const queryParams = ref({
     pageNum: 1,
@@ -82,11 +84,11 @@ const rangFields = ["createTime", "updateTime"]; //范围字段
 const emit = defineEmits();
 const { proxy } = getCurrentInstance();
 const allQuery = ref(false);
-const templateOption = ref([])
 
 const showSearch = ref(false);
 const dataList = ref([]);
 const selectedArr = ref([])
+const classifyLabelOptions = ref([])
 const total = ref(0);
 const loading = ref(false);
 
@@ -104,7 +106,7 @@ const columns = ref([
 //获取列表
 getList()
 function getList() {
-    const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
+    const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
     loading.value = true
     getLetterListApi(reqForm).then((res) => {
         total.value = res.total;
@@ -131,6 +133,12 @@ function resetQuery() {
 function handleSelectionChange(selection) {
     selectedArr.value = selection;
 
+}
+getClassifyLabelFun()
+function getClassifyLabelFun() {
+    getClassifyLabelApi().then(res => {
+        classifyLabelOptions.value = res.data
+    })
 }
 
 //表格行能否选择

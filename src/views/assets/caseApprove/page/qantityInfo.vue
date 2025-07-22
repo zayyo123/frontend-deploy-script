@@ -7,8 +7,8 @@
             <el-form-item label="模板名称" prop="templateName">
                 <el-input v-model="queryParams.templateName" placeholder="请输入模板名称" style="width: 320px" />
             </el-form-item>
-            <el-form-item label="处理状态" prop="status">
-                <el-select v-model="queryParams.status" placeholder="请输入或选择处理状态" clearable filterable
+            <el-form-item label="处理状态" prop="examineState">
+                <el-select v-model="queryParams.examineState" placeholder="请输入或选择处理状态" clearable filterable
                     style="width: 320px">
                     <el-option v-for="(v, i) in sendLetterStatushandleEnum" :key="i" :label="v" :value="i" />
                 </el-select>
@@ -17,8 +17,8 @@
                 <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange"
                     range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
             </el-form-item>
-            <el-form-item label="处理时间" prop="examineTime">
-                <el-date-picker v-model="queryParams.examineTime" value-format="YYYY-MM-DD" type="daterange"
+            <el-form-item label="处理时间" prop="updateTime">
+                <el-date-picker v-model="queryParams.updateTime" value-format="YYYY-MM-DD" type="daterange"
                     range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
             </el-form-item>
         </el-form>
@@ -81,7 +81,7 @@ const total = ref(0);
 //审核信息
 const gridData = ref([]);
 
-const rangFields = ['createTime', 'examineTime']
+const rangFields = ['createTime', 'updateTime']
 //获取列表
 function getList() {
     const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
