@@ -104,13 +104,15 @@
         align="center"
         key="packageName"
         prop="packageName"
+        width="250"
         show-overflow-tooltip
       />
       <el-table-column
         label="关联批次号"
         align="center"
-        key="entrustingBatchNum"
-        prop="entrustingBatchNum"
+        key="batchNum"
+        prop="batchNum"
+        width="250"
         show-overflow-tooltip
       />
       <el-table-column

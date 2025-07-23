@@ -22,10 +22,10 @@
       <el-form-item class="mar0" label="开户账户" prop="accountNumber">
         <el-input v-model="form.accountNumber" placeholder="请选择开户账户" />
       </el-form-item>
-      <el-form-item class="mar0" label="关联批次号" prop="batchNum">
-          <el-select v-model="form.batchNum" multiple placeholder="请选择关联批次号" clearable
+      <el-form-item class="mar0" label="关联批次号" prop="batchNumList">
+          <el-select v-model="form.batchNumList" multiple placeholder="请选择关联批次号" clearable filterable
               :reserve-keyword="false">
-              <el-option v-for="item in associatedBatchOption" :key="item.info" :label="item.info"
+              <el-option v-for="item in batchNumOption" :key="item.info" :label="item.info"
                   :value="item.info" />
           </el-select>
       </el-form-item>
@@ -68,18 +68,18 @@ const data = reactive({
     accountName: undefined,
     accountNumber: undefined,
     accountStatus: 0,
-    batchNum:[]
+    batchNumList:[]
   },
   rules: {
     bankName: [{ required: true, message: "请输入开户行名称！", trigger: "blur" }],
     accountName: [{ required: true, message: "请输入账户名称！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入开户账户！", trigger: "blur" }],
     accountStatus: [{ required: true, message: "请输入账户状态！", trigger: "blur" }],
-    batchNum: [{ required: true, message: "请选择关联批次号！", trigger: "change" }],
+    batchNumList: [{ required: true, message: "请选择关联批次号！", trigger: "change" }],
   },
-  associatedBatchOption: [],
+  batchNumOption: [],
 });
-const { form ,rules, associatedBatchOption } = toRefs(data);
+const { form ,rules, batchNumOption } = toRefs(data);
 //判断参数
 const reqId = ref(undefined)
 const exType = ref(0);
@@ -92,14 +92,14 @@ function reset() {
     accountName: undefined,
     accountNumber: undefined,
     accountStatus: 0,
-    batchNum:[]
+    batchNumList:[]
   };
 }
 
 function getOptions() {
     //获取批次号
     getBatchNums().then((res) => {
-        associatedBatchOption.value = res.data;
+        batchNumOption.value = res.data;
     });
 }
 getOptions()
@@ -125,6 +125,7 @@ function submit(){
                 accountName: form.value.accountName,
                 accountNumber: form.value.accountNumber,
                 accountStatus: form.value.accountStatus,
+                batchNumList: form.value.batchNumList
             }
             typeInfo.value[exType.value](req).then((res) =>{
                 loading.value = false;
