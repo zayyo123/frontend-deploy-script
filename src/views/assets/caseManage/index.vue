@@ -469,7 +469,8 @@
     <tplDivision ref="tpldivisionRef" @querylist="getList" />
 
     <!-- 批量停催 -->
-    <batchStopurging ref="batchStopurgingRef"/>
+    <batchStopurging ref="batchStopurgingRef" :checkedType="checkedType[0]" :caseIds="caseIds" :selected="selectedArr"
+      :query="propData(queryParams)" @querylist="getList" />
 
     <!-- 模版停催 -->
     <templateStopped ref="templateStoppedRef"/>
@@ -542,8 +543,8 @@ const entrustingList = ref([]);
 const batchOption = ref([]);
 const stopUrgingTypeOption = ref([
   {
-    code:'剩余本金小于100',
-    info:'剩余本金小于100',
+    code:'剩余本金<100',
+    info:'剩余本金<100',
   },
   {
     code:'特殊预留',
@@ -558,16 +559,16 @@ const stopUrgingTypeOption = ref([
     info:'债转前已结清',
   },
   {
-    code:'客户年龄小于20岁',
-    info:'客户年龄小于20岁',
+    code:'客户年龄<20岁',
+    info:'客户年龄<20岁',
   },
   {
     code:'客户投诉',
     info:'客户投诉',
   },
   {
-    code:'指导金额小于100元',
-    info:'指导金额小于100元',
+    code:'指导金额<100',
+    info:'指导金额<100',
   },
   {
     code:'债权回购',
@@ -1161,11 +1162,7 @@ const handleCommand = (v) => {
   switch (v) {
     case '0':
       // 批量停催
-      // if (single.value) {
-        // proxy.$modal.msgWarning("请先勾选需要停催的案件，再操作");
-      // } else {
-        proxy.$refs["batchStopurgingRef"].opendialog('11111');
-      // }
+      proxy.$refs["batchStopurgingRef"].opendialog();
       break;
     case '1':
       // 模版停催

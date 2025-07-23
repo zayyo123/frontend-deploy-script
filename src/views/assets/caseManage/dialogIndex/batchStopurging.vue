@@ -7,9 +7,14 @@
     append-to-body
   >
     <el-form :model="form" :rules="rules" ref="formRef" label-width="40px">
-      <el-form-item prop="questionType">
-        <el-select v-model="form.questionType" style="width: 80%">
-          <el-option v-for="item in questionOptions" :key="item.code" :label="item.info" :value="item.code"></el-option>
+      <el-form-item prop="stopUrgingType">
+        <el-select v-model="form.stopUrgingType" style="width: 80%">
+         <el-option
+            v-for="item in stopUrgingTypeOption"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
+          />
         </el-select>
       </el-form-item>
     </el-form>
@@ -23,56 +28,116 @@
 </template>
 
 <script setup>
-import { addworkorder, getChannelSourceStates, getQuestionTypeStates, getComplaintLevelStates } from "@/api/assets/casemanage.js";
-const { proxy } = getCurrentInstance(); 
-const emit = defineEmits(["getList"]);
+import { stopUrging } from "@/api/assets/casemanage.js";
+const { proxy } = getCurrentInstance();
+
+const props = defineProps({
+  checkedType: {
+    //本页选中，搜索结果选中
+    type: String,
+  },
+  query: {
+    //查询条件
+    type: Object,
+  },
+  selected: {
+    //表格选中
+    type: Array,
+  },
+  caseIds: {
+    type: Array,
+  },
+});
+const emits = defineEmits(["querylist"]);
+
 const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {
-    questionType: undefined,
+    stopUrgingType: undefined,
   },
   rules: {
-    questionType: [{ required: true, message: "请选择停催类型！", trigger: "change" }],
+    stopUrgingType: [{ required: true, message: "请选择停催类型！", trigger: "change" }],
   },
 });
 
 const { form, rules } = toRefs(data);
 
-const questionOptions = ref([]); //问题类型下拉
+const stopUrgingTypeOption = ref([
+  {
+    code:'剩余本金<100',
+    info:'剩余本金<100',
+  },
+  {
+    code:'特殊预留',
+    info:'特殊预留',
+  },
+  {
+    code:'债务人已死亡',
+    info:'债务人已死亡',
+  },
+  {
+    code:'债转前已结清',
+    info:'债转前已结清',
+  },
+  {
+    code:'客户年龄<20岁',
+    info:'客户年龄<20岁',
+  },
+  {
+    code:'客户投诉',
+    info:'客户投诉',
+  },
+  {
+    code:'指导金额<100',
+    info:'指导金额<100',
+  },
+  {
+    code:'债权回购',
+    info:'债权回购',
+  },
+  {
+    code:'诉讼短信已发送',
+    info:'诉讼短信已发送',
+  }
+]);
 
 //打开弹窗
-function opendialog(caseId) {
-  Promise.all([getChannelSourceStates(), getQuestionTypeStates(), getComplaintLevelStates()]).then(res => {
-    questionOptions.value = res[1].data
-    open.value = true;
-    form.value.caseId = caseId;
-  })
+function opendialog() {
+  open.value = true;
 }
 
 //提交
 function submit() {
-  // proxy.$refs["formRef"].validate((valid) => {
-  //   if (valid) {
-  //     loading.value = true;
-  //     addworkorder(form.value)
-  //       .then(() => {
-  //         emit("getList");
-  //         proxy.$modal.msgSuccess("工单已发起～");
-  //         cancel();
-  //       })
-  //       .finally(() => {
-  //         loading.value = false;
-  //       });
-  //   }
-  // });
+  proxy.$refs["formRef"].validate((valid) => {
+    if (valid) {
+        let query = JSON.parse(JSON.stringify(props.query));
+        delete query.pageNum;
+        delete query.pageSize;
+        let req = {
+          caseIds: props.caseIds,
+          queryParams: query,
+          allQuery: query.allQuery,
+          stopUrgingType: form.value.stopUrgingType
+        };
+        loading.value = true;
+        stopUrging(req).then((res) => { 
+          proxy.$modal.msgSuccess(res.msg);
+          loading.value = false;
+          emits("querylist");
+          cancel()
+        }).catch(() => {
+          loading.value = false;
+        });
+    }
+  });
 }
 
 //取消
 function cancel() {
   proxy.$refs["formRef"].resetFields();
   form.value = {
-    questionType: undefined
+    stopUrgingType: undefined
   };
   open.value = false;
 }

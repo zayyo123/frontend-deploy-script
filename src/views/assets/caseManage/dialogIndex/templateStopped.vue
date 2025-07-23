@@ -2,12 +2,12 @@
   <el-dialog title="模版停催" v-model="open" append-to-body width="600px" :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
       <el-form-item label="停催类型">
-        <el-select v-model="form.typeValue" placeholder="请选择" style="width: 280px">
+        <el-select v-model="form.stopUrgingType" placeholder="请选择" style="width: 280px" clearable :reserve-keyword="false">
           <el-option
-            v-for="item in typeOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            v-for="item in stopUrgingTypeOption"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
           />
         </el-select>
       </el-form-item>
@@ -51,7 +51,7 @@
 </template>
 
 <script setup>
-// import { formatDate1 } from "@/utils/getTime";
+import { formatDate1 } from "@/utils/getTime";
 import { getToken } from "@/utils/auth";
 import { templateAllocation } from "@/api/assets/casemanage.js";
 const { proxy } = getCurrentInstance();
@@ -60,7 +60,7 @@ const open = ref(false);
 const loading = ref(false);
 const data = reactive({
   form: {
-    typeValue:undefined,
+    stopUrgingType:undefined,
     bringDiary: false,
     aiDringDiary: 'A',
     templateFileUrl: undefined,
@@ -75,30 +75,48 @@ const data = reactive({
       },
     ],
   },
-  typeOptions: [
-  {
-    value: 'Option1',
-    label: 'Option1',
-  },
-  {
-    value: 'Option2',
-    label: 'Option2',
-  },
-  {
-    value: 'Option3',
-    label: 'Option3',
-  },
-  {
-    value: 'Option4',
-    label: 'Option4',
-  },
-  {
-    value: 'Option5',
-    label: 'Option5',
-  },
-],
 });
-const { form, rules, typeOptions } = toRefs(data);
+
+const { form, rules } = toRefs(data);
+
+const stopUrgingTypeOption = ref([
+  {
+    code:'剩余本金<100',
+    info:'剩余本金<100',
+  },
+  {
+    code:'特殊预留',
+    info:'特殊预留',
+  },
+  {
+    code:'债务人已死亡',
+    info:'债务人已死亡',
+  },
+  {
+    code:'债转前已结清',
+    info:'债转前已结清',
+  },
+  {
+    code:'客户年龄<20岁',
+    info:'客户年龄<20岁',
+  },
+  {
+    code:'客户投诉',
+    info:'客户投诉',
+  },
+  {
+    code:'指导金额<100',
+    info:'指导金额<100',
+  },
+  {
+    code:'债权回购',
+    info:'债权回购',
+  },
+  {
+    code:'诉讼短信已发送',
+    info:'诉讼短信已发送',
+  }
+]);
 
 const upload = reactive({
   // 设置上传的请求头部
@@ -120,16 +138,14 @@ function bringDiaryChange(val) {
   val || (form.value.aiDringDiary = undefined);
 }
 
-// const currentDate = formatDate1(new Date(), 'yyyyMMdd');
+const currentDate = formatDate1(new Date(), 'yyyyMMdd');
 // const fileName = `停催${currentDate}.xlsx`;
-// console.log('fileName1111',fileName);
-
 //下载模板
 function downTpl() {
   proxy.download(
     "caseManage/case/manage/stopUrgingTemplate",
     {},
-    `tpl_模板分案.xlsx`
+    `停催${currentDate}.xlsx`
   );
 }
 
@@ -192,7 +208,7 @@ const handleFileSuccess = (response, file, fileList) => {
 function cancel() {
   proxy.resetForm("formRef");
   form.value = {
-    typeValue:undefined,
+    stopUrgingType:undefined,
     bringDiary: false,
     aiDringDiary: true,
     templateFileUrl: undefined,
