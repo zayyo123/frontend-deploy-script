@@ -63,7 +63,7 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
   </el-drawer>
 
-  <AssociatedPrompt ref="associatedPromptRef"/>
+  <AssociatedPrompt ref="associatedPromptRef" @closeAndRefresh="handleCloseAndRefresh"/>
 </template>
 
 <script setup>
@@ -159,9 +159,9 @@ function cancel() {
 
 //关联
 function relation() {
-  if(props.settleState !== '结清还款'){
-    let form = JSON.parse(JSON.stringify(props.data));
-    form.billId = billId.value;
+  let form = JSON.parse(JSON.stringify(props.data));
+  form.billId = billId.value;
+  if (props.settleState !== '结清还款') {
     subloading.value = true;
     relevanceNotBelong(form)
       .then((res) => {
@@ -172,9 +172,15 @@ function relation() {
       })
       .finally(() => subloading.value = false);
   } else {
-    proxy.$refs['associatedPromptRef'].openDialog('1111')
+    proxy.$refs['associatedPromptRef'].openDialog(form);
   }
 }
+
+const handleCloseAndRefresh = () => {
+  emit("update:checkalterOpen", false);
+  emit("parentgetList");
+  // open.value = false;
+};
 
 defineExpose({
   openDrawer,

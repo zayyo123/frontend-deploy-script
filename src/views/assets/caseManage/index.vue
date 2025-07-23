@@ -151,7 +151,7 @@
         </el-button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item command="0" v-hasPermi="['case:manage:stop']">批量停催（需勾选）</el-dropdown-item>
+            <el-dropdown-item command="0" v-hasPermi="['case:manage:stop']" :disabled="single">批量停催（需勾选）</el-dropdown-item>
             <el-dropdown-item command="1">模版停催</el-dropdown-item>
             <el-dropdown-item command="2" v-if="checkPermi(['case:manage:recover'])" :disabled="single">批量恢复（需勾选）</el-dropdown-item>
             <el-dropdown-item command="3">模版恢复</el-dropdown-item>
@@ -674,9 +674,6 @@ function AllocatedStateStr(val) {
   getAllocatedState().then((res) => {
     allocation.value = res.data;
     allocation.value.push({
-      code: "暂停分页",
-      info: "暂停分页",
-    },{
       code: "全部",
       info: "全部",
     });
@@ -1164,11 +1161,11 @@ const handleCommand = (v) => {
   switch (v) {
     case '0':
       // 批量停催
-      if (single.value) {
-        proxy.$modal.msgWarning("请先勾选需要停催的案件，再操作");
-      } else {
+      // if (single.value) {
+        // proxy.$modal.msgWarning("请先勾选需要停催的案件，再操作");
+      // } else {
         proxy.$refs["batchStopurgingRef"].opendialog('11111');
-      }
+      // }
       break;
     case '1':
       // 模版停催
