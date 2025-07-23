@@ -94,7 +94,7 @@ const currentDate = formatDate1(new Date(), 'yyyyMMdd');
 //下载模板
 function downTpl() {
   proxy.download(
-    "caseManage/case/download/allocationTemplate",
+    "/caseManage/case/manage/restoreCaseTemplate",
     {},
     `恢复${currentDate}.xlsx`
   );

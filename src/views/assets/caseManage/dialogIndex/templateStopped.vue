@@ -1,7 +1,7 @@
 <template>
   <el-dialog title="模版停催" v-model="open" append-to-body width="600px" :before-close="cancel">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="124px">
-      <el-form-item label="停催类型">
+      <el-form-item label="停催类型" prop="stopUrgingType">
         <el-select v-model="form.stopUrgingType" placeholder="请选择" style="width: 280px" clearable :reserve-keyword="false">
           <el-option
             v-for="item in stopUrgingTypeOption"
@@ -67,12 +67,8 @@ const data = reactive({
     targetBackMoney: undefined,
   },
   rules: {
-    targetBackMoney: [
-      { required: true, message: "请输入回款目标！", trigger: "blur" },
-      {
-        pattern: /(^[0-9]+?(\.[0-9]{1,3})?$)|(^0+([0-9]+)?(\.[0-9]{1,3})?$)/,
-        message: "请输⼊正整数，小数点保留三位",
-      },
+    stopUrgingType : [
+      { required:false,message:'请选择停催类型！',trigger:'change' }
     ],
   },
 });
@@ -107,17 +103,12 @@ function opendialog() {
   open.value = true;
 }
 
-//是否携带催记
-function bringDiaryChange(val) {
-  val || (form.value.aiDringDiary = undefined);
-}
-
 const currentDate = formatDate1(new Date(), 'yyyyMMdd');
 // const fileName = `停催${currentDate}.xlsx`;
 //下载模板
 function downTpl() {
   proxy.download(
-    "caseManage/case/manage/stopUrgingTemplate",
+    "/caseManage/case/manage/stopUrgingTemplate",
     {},
     `停催${currentDate}.xlsx`
   );
