@@ -32,28 +32,12 @@
       </div>
     </template>
   </el-dialog>
-
-  <el-dialog v-model="hintOpen" append-to-body width="890px" :before-close="toBack">
-    <div class="text-center reset-pwd">
-      <div class="step-icon">
-        <el-icon class="check-icon" color="#FFFFFF">
-          <check />
-        </el-icon>
-      </div>
-      <h2>
-        分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作！
-      </h2>
-    </div>
-    <div class="text-center mt30">
-      <el-button @click="toBack">返回</el-button>
-    </div>
-  </el-dialog>
 </template>
 
 <script setup>
 import { formatDate1 } from "@/utils/getTime";
 import { getToken } from "@/utils/auth";
-import { templateAllocation, getStopType } from "@/api/assets/casemanage.js";
+import { stopUrgingSubmit, getStopType } from "@/api/assets/casemanage.js";
 const { proxy } = getCurrentInstance();
 const emits = defineEmits(["querylist"]);
 const open = ref(false);
@@ -61,10 +45,7 @@ const loading = ref(false);
 const data = reactive({
   form: {
     stopUrgingType:undefined,
-    bringDiary: false,
-    aiDringDiary: 'A',
-    templateFileUrl: undefined,
-    targetBackMoney: undefined,
+    fileUrl: undefined,
   },
   rules: {
     stopUrgingType : [
@@ -85,7 +66,6 @@ const upload = reactive({
 });
 const files = ref([]); //上传成功文件列表
 
-const hintOpen = ref(false);
 
 // 停催类型
 function GetStopTypeList() {
@@ -174,12 +154,11 @@ function cancel() {
   proxy.resetForm("formRef");
   form.value = {
     stopUrgingType:undefined,
-    bringDiary: false,
-    aiDringDiary: true,
-    templateFileUrl: undefined,
+    fileUrl: undefined,
   };
   files.value = [];
   open.value = false;
+  emits("querylist");
 }
 
 //提交操作数据
@@ -188,24 +167,19 @@ function submit() {
     proxy.$modal.msgWarning("请上传文件后再操作吧～");
     return false;
   }
-  form.value.templateFileUrl = files.value[0].fileUrl;
+  form.value.fileUrl = files.value[0].fileUrl;
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      let reqFrom = JSON.parse(JSON.stringify(form.value));
-      if (reqFrom.bringDiary) {
-        reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
-      }else{
-        reqFrom.historyPower = reqFrom.aiDringDiary
+      let params = {
+        stopUrgingType:form.value.stopUrgingType,
+        fileUrl:form.value.fileUrl,
       }
-      reqFrom = JSON.parse(JSON.stringify(reqFrom))
-      reqFrom.aiDringDiary = true
-      reqFrom.bringDiary = false
-      templateAllocation(reqFrom)
+      stopUrgingSubmit(params)
         .then((res) => {
           loading.value = false;
           cancel();
-          hintOpen.value = true;
+          proxy.$modal.msgWarning(res.msg);
         })
         .catch(() => {
           loading.value = false;
@@ -215,10 +189,9 @@ function submit() {
 }
 
 //返回
-function toBack() {
-  hintOpen.value = false;
-  emits("querylist");
-}
+// function toBack() {
+//   emits("querylist");
+// }
 
 defineExpose({
   opendialog,

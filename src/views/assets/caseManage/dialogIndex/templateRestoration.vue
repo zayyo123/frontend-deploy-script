@@ -23,50 +23,21 @@
       </div>
     </template>
   </el-dialog>
-
-  <el-dialog v-model="hintOpen" append-to-body width="890px" :before-close="toBack">
-    <div class="text-center reset-pwd">
-      <div class="step-icon">
-        <el-icon class="check-icon" color="#FFFFFF">
-          <check />
-        </el-icon>
-      </div>
-      <h2>
-        分案申请已经提交成功，等待分案审核，审核通过后系统将自动执行分案操作！
-      </h2>
-    </div>
-    <div class="text-center mt30">
-      <el-button @click="toBack">返回</el-button>
-    </div>
-  </el-dialog>
 </template>
 
 <script setup>
 import { formatDate1 } from "@/utils/getTime";
 import { getToken } from "@/utils/auth";
-import { templateAllocation } from "@/api/assets/casemanage.js";
+import { restoreCaseSubmit } from "@/api/assets/casemanage.js";
 const { proxy } = getCurrentInstance();
 const emits = defineEmits(["querylist"]);
 const open = ref(false);
 const loading = ref(false);
-const hint = ref("系统将模版里的案件，恢复到停催前的状态");
 const data = reactive({
   form: {
-    typeValue:undefined,
-    bringDiary: false,
-    aiDringDiary: 'A',
     templateFileUrl: undefined,
-    targetBackMoney: undefined,
   },
-  rules: {
-    targetBackMoney: [
-      { required: true, message: "请输入回款目标！", trigger: "blur" },
-      {
-        pattern: /(^[0-9]+?(\.[0-9]{1,3})?$)|(^0+([0-9]+)?(\.[0-9]{1,3})?$)/,
-        message: "请输⼊正整数，小数点保留三位",
-      },
-    ],
-  }
+  rules: {}
 });
 const { form, rules } = toRefs(data);
 
@@ -83,11 +54,6 @@ const hintOpen = ref(false);
 //打开弹窗
 function opendialog() {
   open.value = true;
-}
-
-//是否携带催记
-function bringDiaryChange(val) {
-  val || (form.value.aiDringDiary = undefined);
 }
 
 const currentDate = formatDate1(new Date(), 'yyyyMMdd');
@@ -159,13 +125,11 @@ const handleFileSuccess = (response, file, fileList) => {
 function cancel() {
   proxy.resetForm("formRef");
   form.value = {
-    typeValue:undefined,
-    bringDiary: false,
-    aiDringDiary: true,
     templateFileUrl: undefined,
   };
   files.value = [];
   open.value = false;
+  emits("querylist");
 }
 
 //提交操作数据
@@ -178,20 +142,14 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      let reqFrom = JSON.parse(JSON.stringify(form.value));
-      if (reqFrom.bringDiary) {
-        reqFrom.historyPower = reqFrom.historicalCate?.map(i => `${reqFrom.aiDringDiary}${i}`).join('')
-      }else{
-        reqFrom.historyPower = reqFrom.aiDringDiary
+      let params = {
+        fileUrl: form.value.templateFileUrl,
       }
-      reqFrom = JSON.parse(JSON.stringify(reqFrom))
-      reqFrom.aiDringDiary = true
-      reqFrom.bringDiary = false
-      templateAllocation(reqFrom)
+      restoreCaseSubmit(params)
         .then((res) => {
           loading.value = false;
+          proxy.$modal.msgWarning(res.msg);
           cancel();
-          hintOpen.value = true;
         })
         .catch(() => {
           loading.value = false;
@@ -201,10 +159,9 @@ function submit() {
 }
 
 //返回
-function toBack() {
-  hintOpen.value = false;
-  emits("querylist");
-}
+// function toBack() {
+//   emits("querylist");
+// }
 
 defineExpose({
   opendialog,

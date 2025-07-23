@@ -30,7 +30,7 @@
           <el-option label="已分配" value="已分配" />
           <el-option label="退案" value="退案" />
           <el-option label="留案" value="留案" />
-          <!-- <el-option label="停催" value="停催" /> -->
+          <el-option label="停催" value="停催" />
         </el-select>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
@@ -473,10 +473,10 @@
       :query="propData(queryParams)" @querylist="getList" />
 
     <!-- 模版停催 -->
-    <templateStopped ref="templateStoppedRef"/>
+    <templateStopped ref="templateStoppedRef" @querylist="getList"/>
 
     <!-- 模版恢复 -->
-    <templateRestoration ref="templateRestorationRef"/>
+    <templateRestoration ref="templateRestorationRef" @querylist="getList"/>
   </div>
 </template>
 
