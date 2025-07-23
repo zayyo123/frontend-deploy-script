@@ -53,7 +53,7 @@
 <script setup>
 import { formatDate1 } from "@/utils/getTime";
 import { getToken } from "@/utils/auth";
-import { templateAllocation } from "@/api/assets/casemanage.js";
+import { templateAllocation, getStopType } from "@/api/assets/casemanage.js";
 const { proxy } = getCurrentInstance();
 const emits = defineEmits(["querylist"]);
 const open = ref(false);
@@ -79,44 +79,7 @@ const data = reactive({
 
 const { form, rules } = toRefs(data);
 
-const stopUrgingTypeOption = ref([
-  {
-    code:'剩余本金<100',
-    info:'剩余本金<100',
-  },
-  {
-    code:'特殊预留',
-    info:'特殊预留',
-  },
-  {
-    code:'债务人已死亡',
-    info:'债务人已死亡',
-  },
-  {
-    code:'债转前已结清',
-    info:'债转前已结清',
-  },
-  {
-    code:'客户年龄<20岁',
-    info:'客户年龄<20岁',
-  },
-  {
-    code:'客户投诉',
-    info:'客户投诉',
-  },
-  {
-    code:'指导金额<100',
-    info:'指导金额<100',
-  },
-  {
-    code:'债权回购',
-    info:'债权回购',
-  },
-  {
-    code:'诉讼短信已发送',
-    info:'诉讼短信已发送',
-  }
-]);
+const stopUrgingTypeOption = ref([]);
 
 const upload = reactive({
   // 设置上传的请求头部
@@ -128,8 +91,19 @@ const files = ref([]); //上传成功文件列表
 
 const hintOpen = ref(false);
 
+// 停催类型
+function GetStopTypeList() {
+  getStopType().then((res) => {
+    stopUrgingTypeOption.value = res.data.map(v => ({
+      code: v,
+      info: v
+    }));
+  });
+}
+
 //打开弹窗
 function opendialog() {
+  GetStopTypeList()
   open.value = true;
 }
 

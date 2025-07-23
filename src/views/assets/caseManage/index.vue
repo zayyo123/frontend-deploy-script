@@ -285,7 +285,7 @@
             <span>{{ row.promiseCustomers ? '是' : '否'}}</span>
         </template>
       </el-table-column>
-      <el-table-column label="停催类型" align="center" key="stopUrgingType" prop="stopUrgingType" width="120px"
+      <el-table-column label="停催类型" align="center" key="stopUrgingType" prop="stopUrgingType" width="180px"
         v-if="columns[27].visible" />
       <el-table-column label="借据号" align="center" key="contractNo" prop="contractNo" width="170px"
         v-if="columns[1].visible" />
@@ -500,6 +500,7 @@ import {
   getOwners,
   getLabels,
   getCaseCount,
+  getStopType
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -541,44 +542,7 @@ const backList = ref([]);
 const packageNameList = ref([]);
 const entrustingList = ref([]);
 const batchOption = ref([]);
-const stopUrgingTypeOption = ref([
-  {
-    code:'剩余本金<100',
-    info:'剩余本金<100',
-  },
-  {
-    code:'特殊预留',
-    info:'特殊预留',
-  },
-  {
-    code:'债务人已死亡',
-    info:'债务人已死亡',
-  },
-  {
-    code:'债转前已结清',
-    info:'债转前已结清',
-  },
-  {
-    code:'客户年龄<20岁',
-    info:'客户年龄<20岁',
-  },
-  {
-    code:'客户投诉',
-    info:'客户投诉',
-  },
-  {
-    code:'指导金额<100',
-    info:'指导金额<100',
-  },
-  {
-    code:'债权回购',
-    info:'债权回购',
-  },
-  {
-    code:'诉讼短信已发送',
-    info:'诉讼短信已发送',
-  }
-]);
+const stopUrgingTypeOption = ref([]);
 
 const showSearch = ref(false);
 
@@ -753,6 +717,17 @@ function LabelList(val) {
     tags.value = res.data;
   });
 }
+
+// 停催类型
+function GetStopTypeList() {
+  getStopType().then((res) => {
+    stopUrgingTypeOption.value = res.data.map(v => ({
+      code: v,
+      info: v
+    }));
+  });
+}
+GetStopTypeList()
 
 //搜索
 function handleQuery() {

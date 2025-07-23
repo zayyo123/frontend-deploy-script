@@ -262,3 +262,11 @@ export function scheduleAllocation(query) {
         params: query
     })
 }
+
+// 停催类型下拉
+export function getStopType() {
+    return request({
+        url: '/caseManage/case/manage/getStopType',
+        method: 'get'
+    })
+}
