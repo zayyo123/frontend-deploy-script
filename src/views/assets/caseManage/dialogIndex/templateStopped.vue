@@ -51,6 +51,7 @@
 </template>
 
 <script setup>
+// import { formatDate1 } from "@/utils/getTime";
 import { getToken } from "@/utils/auth";
 import { templateAllocation } from "@/api/assets/casemanage.js";
 const { proxy } = getCurrentInstance();
@@ -119,10 +120,14 @@ function bringDiaryChange(val) {
   val || (form.value.aiDringDiary = undefined);
 }
 
+// const currentDate = formatDate1(new Date(), 'yyyyMMdd');
+// const fileName = `停催${currentDate}.xlsx`;
+// console.log('fileName1111',fileName);
+
 //下载模板
 function downTpl() {
   proxy.download(
-    "caseManage/case/download/allocationTemplate",
+    "caseManage/case/manage/stopUrgingTemplate",
     {},
     `tpl_模板分案.xlsx`
   );
