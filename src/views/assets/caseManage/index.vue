@@ -1134,25 +1134,16 @@ const changeCategory = (value) => {
 };
 
 const handleCommand = (v) => {
-  switch (v) {
-    case '0':
-      // 批量停催
-      proxy.$refs["batchStopurgingRef"].opendialog();
-      break;
-    case '1':
-      // 模版停催
-      proxy.$refs["templateStoppedRef"].opendialog('11111');
-      break;
-    case '2':
-      // 批量恢复
-      opendialog({ type: 4 })
-      break;
-    case '3':
-      // 模版恢复
-      proxy.$refs["templateRestorationRef"].opendialog('11111');
-      break;
-  }
-}
+  const actions = {
+    '0': () => proxy.$refs["batchStopurgingRef"].opendialog(),
+    '1': () => proxy.$refs["templateStoppedRef"].opendialog(),
+    '2': () => opendialog({ type: 4 }),
+    '3': () => proxy.$refs["templateRestorationRef"].opendialog()
+  };
+
+  const action = actions[v];
+  if (action) action();
+};
 </script>
 
 <style lang="scss" scoped>

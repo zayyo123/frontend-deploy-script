@@ -15,7 +15,7 @@
         </el-upload>
       </el-form-item>
     </el-form>
-    <div class="hint text-danger mt10 ml20">{{ hint }}</div>
+    <!-- <div class="hint text-danger mt10 ml20">{{ hint }}</div> -->
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" :loading="loading" @click="submit">确 定</el-button>
@@ -48,8 +48,6 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/file/upload",
 });
 const files = ref([]); //上传成功文件列表
-
-const hintOpen = ref(false);
 
 //打开弹窗
 function opendialog() {
@@ -171,58 +169,5 @@ defineExpose({
 <style lang="scss" scoped>
 .ml-12 {
   margin-left: 12px !important;
-}
-
-.reset-pwd {
-  text-align: center;
-  margin: 32px auto 25px;
-
-  .step-icon {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    margin: 0 auto;
-    background-color: #3cc556;
-    border-radius: 50%;
-
-    .check-icon {
-      font-size: 34px;
-    }
-  }
-
-  h2 {
-    font-weight: 500;
-    line-height: 17px;
-    color: #3f3f3f;
-    font-size: 18px;
-    margin-bottom: 25px;
-  }
-
-  p {
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 10px;
-    color: #888888;
-  }
-}
-</style>
-<style>
-.topbut input::-webkit-outer-spin-button,
-.topbut input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-}
-
-.topbut input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-.botbut inpit {
-  border: none;
-}
-
-.hint {
-  font-size: 14px;
 }
 </style>

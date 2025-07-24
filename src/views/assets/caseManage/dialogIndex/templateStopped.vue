@@ -84,7 +84,6 @@ function opendialog() {
 }
 
 const currentDate = formatDate1(new Date(), 'yyyyMMdd');
-// const fileName = `停催${currentDate}.xlsx`;
 //下载模板
 function downTpl() {
   proxy.download(
@@ -201,54 +200,5 @@ defineExpose({
 <style lang="scss" scoped>
 .ml-12 {
   margin-left: 12px !important;
-}
-
-.reset-pwd {
-  text-align: center;
-  margin: 32px auto 25px;
-
-  .step-icon {
-    width: 48px;
-    height: 48px;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    margin: 0 auto;
-    background-color: #3cc556;
-    border-radius: 50%;
-
-    .check-icon {
-      font-size: 34px;
-    }
-  }
-
-  h2 {
-    font-weight: 500;
-    line-height: 17px;
-    color: #3f3f3f;
-    font-size: 18px;
-    margin-bottom: 25px;
-  }
-
-  p {
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 10px;
-    color: #888888;
-  }
-}
-</style>
-<style>
-.topbut input::-webkit-outer-spin-button,
-.topbut input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-}
-
-.topbut input[type="number"] {
-  -moz-appearance: textfield;
-}
-
-.botbut inpit {
-  border: none;
 }
 </style>
