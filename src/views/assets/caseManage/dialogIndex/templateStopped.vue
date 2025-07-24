@@ -49,7 +49,7 @@ const data = reactive({
   },
   rules: {
     stopUrgingType : [
-      { required:false,message:'请选择停催类型！',trigger:'change' }
+      { required:true,message:'请选择停催类型！',trigger:'change' }
     ],
   },
 });
