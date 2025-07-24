@@ -110,6 +110,7 @@ function opendialog(type,row){
     if(type == 1){
         reqId.value = row.id;
         form.value = row;
+        form.value.batchNumList = row.batchNum.split(',')
     }
 }
 
