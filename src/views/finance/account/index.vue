@@ -219,6 +219,7 @@ function stateChange(row) {
     bankName: row.bankName,
     accountName: row.accountName,
     accountNumber: row.accountNumber,
+    batchNumList: row.batchNum.split(',')
   };
   updateAccount(req)
     .then((res) => {
