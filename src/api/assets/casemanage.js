@@ -270,3 +270,32 @@ export function getAllocatJointDebtApi(query) {
         params: query
     })
 }
+
+// 停催类型下拉
+export function getStopType() {
+    return request({
+        url: '/caseManage/case/manage/getStopType',
+        method: 'get'
+    })
+}
+
+// 停催-模板提交
+export function stopUrgingSubmit(data) {
+    return request({
+        url: '/caseManage/case/manage/stopUrgingSubmit',
+        method: 'post',
+        data: data
+    })
+}
+
+
+// 恢复案件-模板提交提交
+export function restoreCaseSubmit(data) {
+    return request({
+        url: '/caseManage/case/manage/restoreCaseSubmit',
+        method: 'post',
+        data: data
+    })
+}
+
+

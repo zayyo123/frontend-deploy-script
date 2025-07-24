@@ -232,6 +232,7 @@ const props = defineProps({
   query: { type: Object, default: {} },
   code: { type: [String, Number] },
 });
+const total =ref(0)
 const router = useRouter()
 const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 const emit = defineEmits();
@@ -240,7 +241,6 @@ const allQuery = ref(false);
 const gridData = ref([]);
 const queryForm = ref({});
 const single = ref(true);
-const total = ref(0)
 const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
