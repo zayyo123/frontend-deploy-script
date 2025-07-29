@@ -121,12 +121,21 @@ h3{
     font-size: 18px;
 }
 
+.el-table{
+    margin-top: 15px;
+    padding: 0 14px;
+}
+
 .el-form-item{
-    width: 47%;
+    width: calc(48% - 14px);
     margin-right: 0;
 }
 
 .el-form-item:nth-child(even) {
-    margin-left: 28px; 
+    margin-left: 42px; 
+}
+
+.el-divider{
+    margin-bottom: 35px;
 }
 </style>
