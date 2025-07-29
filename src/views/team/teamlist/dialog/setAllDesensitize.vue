@@ -25,12 +25,10 @@ function confirm(){
     router.push({path:"/system/legal",query:{isOther:true,selectNum,selectId}});
 }
 function opendialog(_selecteds) {
-  console.log(_selecteds,"数据");
     isOpen.value = true;
     selectNum = _selecteds.length;
     sessionStorage.setItem("selectedData",JSON.stringify(_selecteds));
     selectId = _selecteds.map(item=>item.id);
-    console.log(selectId,"selectId");
 
 
 }

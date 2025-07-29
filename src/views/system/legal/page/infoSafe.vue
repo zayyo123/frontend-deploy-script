@@ -100,7 +100,6 @@ watch(() => props.isOtherClick, (newVal) => {
 //获取列表
 function getList() {
  if(props.isOtherClick){return}
- console.log(props.isOtherClick,"aaa")
   getInfoSecurity().then((res) => {
     mainSwitch.value = res.data.mainSwitch || {};
     dataList.value = res.data.item || [];
@@ -135,14 +134,13 @@ function itemChange(row) {
   updaetInfoSecurityState(requestData)
     .then(() => {})
     .catch((err) => {
-      console.log(err);
+      console.error(err);
     });
 }
 
 
 //打开已选择员工弹窗
 function openDialog() {
-  console.log("打开已选择员工弹窗");
   proxy.$refs["selectedRef"].open();
 }
 
