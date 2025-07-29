@@ -35,9 +35,13 @@ const dataList = ref([])
 //打开窗口
 function openDialog(data) {
     open.value = true
-    loading.value = true
     getAuitListApi(data).then(res => {
-        dataList.value = res.data
+        if (res.data && res.data.length) {
+            loading.value = true
+            dataList.value = res.data
+            return false
+        }
+        proxy.$modal.msgWarning('当前函件没有审批的数据！')
     }).finally(() => loading.value = false)
 }
 
