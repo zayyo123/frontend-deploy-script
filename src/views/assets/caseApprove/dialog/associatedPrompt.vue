@@ -4,8 +4,8 @@
             <el-form-item label="案件ID：">
                 <el-input placeholder="请输入案件ID" v-model="form.caseId" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="合同号：">
-                <el-input placeholder="请输入合同号" v-model="form.contractNo" type="text" disabled/>
+            <el-form-item :label="labelText">
+                <el-input placeholder="请输入借据号" v-model="form.contractNo" type="text" disabled/>
             </el-form-item>
             <el-form-item label="姓名：">
                 <el-input placeholder="请输入姓名" v-model="form.clientName" type="text" disabled/>
@@ -58,6 +58,25 @@ const data = reactive({
 const emit = defineEmits(['closeAndRefresh']);
 
 const { form, caseData, tableData   } = toRefs(data)
+
+const labelText = ref('借据号');
+
+// TODO 应V5.62版本要求，此处labelText暂不写死‘借据号’，后续需调整
+watch(
+  () => form.value.entrustingPartyName,
+  (newVal) => {
+    labelText.value = containsZYorGY(newVal) ? '借据号' : '借据号';
+  },
+  { immediate: true }
+);
+
+function containsZYorGY(v) {
+  if (!v) return false;
+  const hasZY = v.includes('中银') || (v.includes('中') && v.includes('银'));
+  const hasGY = v.includes('广银') || (v.includes('广') && v.includes('银'));
+  return hasZY || hasGY;
+}
+
 function submit() {
     relevanceNotBelong(caseData.value).then((res) => {
         proxy.$modal.msgSuccess("关联成功！");
