@@ -19,32 +19,54 @@
     </div>
     <div class="flex-span mb20">
     </div>
-    <el-table :data="dataList">
+    <el-table :data="dataList">  
       <el-table-column
         label="字段"
-        prop="legalName"
+        :prop="isOrgList ? 'fieldname' : 'legalName'"
         align="center"
         width="150"
       ></el-table-column>
-      <el-table-column label="状态" prop="state" align="center" width="150">
+      <el-table-column label="状态" prop="status" align="center" width="150" v-if="isOrgList">
         <template #default="{ row }">
           <el-switch
             class="myswitch"
-            v-model="row.state"
+            v-model="row.status"
             active-color="#2ECC71"
             :active-value="0"
             :inactive-value="1"
             active-text="开"
             inactive-text="关"
-            :disabled="mainSwitch.state === 1"
+            :disabled="mainSwitch.status === 1"
             v-if="checkPermi(['system:infoSafe:status'])"
             @change="itemChange(row)"
           ></el-switch>
         </template>
       </el-table-column>
       <el-table-column
+        v-else
+        label="状态"
+        prop="state"
+        align="center"
+        width="150"
+      >
+      <template #default="{ row }">
+        <el-switch
+          class="myswitch"
+          v-model="row.state"
+          active-color="#2ECC71"
+          :active-value="0"
+          :inactive-value="1"
+          active-text="开"
+          inactive-text="关"
+          :disabled="mainSwitch.state === 1"
+          v-if="checkPermi(['system:infoSafe:status'])"
+          @change="itemChange(row)"
+        />
+      </template>
+  </el-table-column>
+      <el-table-column
         label="脱敏规则"
-        prop="remark"
+        :prop="isOrgList ? 'rules' : 'remark'"
         align="center"
         show-overflow-tooltip
       ></el-table-column>
@@ -65,6 +87,75 @@ const mainSwitch = ref({
 });
 const dataList = ref([]);
 const route =useRoute();
+const desensitization= ref([
+    {
+      filed: "dname",
+      fieldname: "姓名1",
+      status: 1,
+      rules: "只展示姓名第一个字，例：李**",
+    },
+    {
+      filed: "numbers",
+      fieldname: "手机号码",
+      status: 1,
+      rules: "脱敏中间四位数字，例:134****4532",
+    },
+    {
+      filed: "cardId",
+      fieldname: "证件号码",
+      status: 1,
+      rules: "前6位和后4位不脱敏，中间脱敏，例:333344********7232",
+    },
+    {
+      filed: "bankCard",
+      fieldname: "银行卡号",
+      status: 1,
+      rules: "除前6位和后4位不脱敏，中间脱敏，例：632243******6543",
+    },
+    {
+      filed: "qq",
+      fieldname: "QQ",
+      status: 1,
+      rules: "除前3位和后3位不脱敏，中间脱敏，例：442***789",
+    },
+    {
+      filed: "weChat",
+      fieldname: "微信",
+      status: 1,
+      rules: "除前3位和后3位不脱敏，中间脱敏，例：442***789",
+    },
+    {
+      filed: "households",
+      fieldname: "户籍地址",
+      status: 1,
+      rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
+    },
+    {
+      filed: "unitAddress",
+      fieldname: "单位详细地址",
+      status: 1,
+      rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
+    },
+    {
+      filed: "residentialAddress",
+      fieldname: "居住地址",
+      status: 1,
+      rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
+    },
+    {
+      filed: "homeAddress",
+      fieldname: "家庭地址",
+      status: 1,
+      rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
+    },
+    {
+      filed: "entityName",
+      fieldname: "单位名称",
+      status: 1,
+      rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
+    },
+  ]);
+
 const props= 
   defineProps({
     isOtherClick: {
@@ -78,23 +169,45 @@ const props=
     }
   });
 
+const isOrgList = ref(false);
+
+setTimeout(()=>{
+  isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
+},100)
+
+onActivated(()=>{
+  isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
+})
+
+//提取机构对应的开关信息
+function getDesensitizationStatusMap() {
+  const map = {};
+  desensitization.value.forEach(item => {
+    map[item.filed] = item.status;
+  });
+  return map;
+}
+
 //初始化
 watch(() => props.isOtherClick, (newVal) => {  
   if (newVal) {
     const title = JSON.parse(sessionStorage.getItem("title"));
+    const normalizedSelectId = Array.isArray(props.selectId) ? props.selectId : [props.selectId];
     if(title =='已选账号列表'){
-    initSelectedAccount({userIdList: props.selectId, pageSource: 2}).then(res => { 
+    initSelectedAccount({userIdList: normalizedSelectId, pageSource: 2}).then(res => { 
         mainSwitch.value.state = 0;
         dataList.value = res.data.item || [];
-      // });
     });
     }
     if(title =='已选机构列表'){
-    initSelectedAccount({teamIdList: props.selectId, pageSource: 3}).then(res => { 
+    initSelectedAccount({teamIdList: normalizedSelectId, pageSource: 3}).then(res => { 
         mainSwitch.value.state = 0;
-        dataList.value = res.data.item || [];
+        dataList.value = desensitization.value;
     });
     }
+    nextTick(() => {
+      isTableReady.value = true;
+    });
   }
 }, { immediate: true })
 //获取列表
@@ -115,16 +228,29 @@ function mainSwitchchange() {
       getList();
     });
 }
+
+const isTableReady = ref(false);
+// 数据赋值后，延迟设置 ready
+function setDataList(newData) {
+  isTableReady.value = false;
+  dataList.value = newData;
+  nextTick(() => {
+    isTableReady.value = true;
+  });
+}
 function itemChange(row) {
+  if (!isTableReady.value) return;
   const title = JSON.parse(sessionStorage.getItem("title"));
 
   const requestData = title === "已选账号列表"
     ? { ...row, pageSource: 1, userIdList: props.selectId }
     : title === "已选机构列表"
       ? (() => {
-          const { userIdList, ...rest } = row; // 移除 userIdList
+          // const { userIdList, ...rest } = row; // 移除 userIdList
+          const statusMap = getDesensitizationStatusMap();
           return {
-            ...rest,
+            // ...rest,
+            ...statusMap,
             pageSource: 3,
             teamIdList: props.selectId
           };
@@ -143,6 +269,8 @@ function itemChange(row) {
 function openDialog() {
   proxy.$refs["selectedRef"].open();
 }
+
+
 
 </script>
 

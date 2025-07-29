@@ -20,7 +20,7 @@ export function updaetInfoSecurityState(data) {
 //初始化员工已选择账号
 export function initSelectedAccount(data) {
   return request({
-    url: "/dispose/create/initDesensitization",
+    url: "/caseManage/setup/legal/initDesensitization",
     method: "post",
     data: data,
   });

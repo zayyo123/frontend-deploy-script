@@ -149,25 +149,25 @@ onMounted(() => {
 
 //获取机构信息
 function getTeamSafe() {
-  // return new Promise((reslove, reject) => {
-  //   teamSafeInfo(route.params.teamId).then((res) => {
-  //     states.value = res.data.state;
-  //     waterMdata.value = res.data.watermark;
-  //     teamExport.value = res.data?.teamExport || {};
-  //     _desensitization.value = JSON.parse(JSON.stringify(res.data.desensitization));
+  return new Promise((reslove, reject) => {
+    teamSafeInfo(route.params.teamId).then((res) => {
+      states.value = res.data.state;
+      waterMdata.value = res.data.watermark;
+      teamExport.value = res.data?.teamExport || {};
+      _desensitization.value = JSON.parse(JSON.stringify(res.data.desensitization));
 
-  //     let obj = res.data.desensitization;
-  //     desensitization.value.map((item) => {
-  //       for (const key in obj) {
-  //         if (item.filed == key) {
-  //           item.status = obj[key];
-  //           break;
-  //         }
-  //       }
-  //     });
-  //     reslove()
-  //   });
-  // })
+      let obj = res.data.desensitization;
+      desensitization.value.map((item) => {
+        for (const key in obj) {
+          if (item.filed == key) {
+            item.status = obj[key];
+            break;
+          }
+        }
+      });
+      reslove()
+    });
+  })
 }
 getTeamSafe();
 provide("getTeamSafe", getTeamSafe);
