@@ -1,25 +1,25 @@
 <template>
     <el-dialog title="提示" append-to-body width="760px" v-model="open" :before-close="cancel">
         <el-form :model="form" label-width="auto" ref="formRef" :inline="true">
-            <el-form-item label="案件ID：">
+            <el-form-item label="案件ID:">
                 <el-input placeholder="请输入案件ID" v-model="form.caseId" type="text" disabled/>
             </el-form-item>
             <el-form-item :label="labelText">
                 <el-input placeholder="请输入借据号" v-model="form.contractNo" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="姓名：">
+            <el-form-item label="姓名:">
                 <el-input placeholder="请输入姓名" v-model="form.clientName" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="总还款金额：">
+            <el-form-item label="总还款金额:">
                 <el-input placeholder="请输入总还款金额" v-model="form.repaymentMoney" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="减免金额：">
+            <el-form-item label="减免金额:">
                 <el-input placeholder="请输入减免金额" v-model="form.amountDeduction" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="委托金额：">
+            <el-form-item label="委托金额:">
                 <el-input placeholder="请输入委托金额" v-model="form.entrustMoney" type="text" disabled/>
             </el-form-item>
-            <el-form-item label="债权本金：">
+            <el-form-item label="债权本金:">
                 <el-input placeholder="请输入债权本金" v-model="form.residualPrincipal" type="text" disabled/>
             </el-form-item>
         </el-form>
@@ -59,13 +59,13 @@ const emit = defineEmits(['closeAndRefresh']);
 
 const { form, caseData, tableData   } = toRefs(data)
 
-const labelText = ref('借据号');
+const labelText = ref('借据号:');
 
 // TODO 应V5.62版本要求，此处labelText暂不写死‘借据号’，后续需调整
 watch(
   () => form.value.entrustingPartyName,
   (newVal) => {
-    labelText.value = containsZYorGY(newVal) ? '借据号' : '借据号';
+    labelText.value = containsZYorGY(newVal) ? '借据号:' : '借据号:';
   },
   { immediate: true }
 );
@@ -119,5 +119,23 @@ defineExpose({ openDialog })
 h3{
     margin-bottom: 8px;
     font-size: 18px;
+}
+
+.el-table{
+    margin-top: 15px;
+    padding: 0 14px;
+}
+
+.el-form-item{
+    width: calc(48% - 14px);
+    margin-right: 0;
+}
+
+.el-form-item:nth-child(even) {
+    margin-left: 42px; 
+}
+
+.el-divider{
+    margin-bottom: 35px;
 }
 </style>
