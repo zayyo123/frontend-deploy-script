@@ -19,10 +19,10 @@
         >
       </el-form-item>
       <!-- 修改点 -->
-      <el-form-item label="导入来源" prop="batchNum">
-        <el-select v-model="importSource" placeholder="请输入或选择导入来源" clearable filterable :reserve-keyword="false"
-          @visible-change="_getImportSource" style="width: 320px">
-          <el-option v-for="item in batchs" :key="item.info" :label="item.info" :value="item.info" />
+      <el-form-item label="导入来源" prop="contactImportSource">
+        <el-select v-model="form.contactImportSource" placeholder="请输入或选择导入来源" clearable filterable :reserve-keyword="false"
+          @focus="_getImportSource" style="width: 320px">
+          <el-option v-for="item in importSourceOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="联系人模板">
@@ -89,12 +89,13 @@ const upload = reactive({
 });
 const files = ref([]); //上传成功文件列表
 //修改点  导入来源
-const importSource = ref([])
+const importSourceOption = ref([])
 
 function _getImportSource(){
-  // getImportSource().then((res)=>{
-  //   importContact.value=res.data
-  // })
+  getImportSource().then((res)=>{
+    console.log("res",res)
+    importSourceOption.value=res.data
+  })
 }
 //打开弹窗
 function opendialog(row, prod) {

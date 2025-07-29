@@ -1,7 +1,7 @@
 <template>
   <div class="app-container">
     <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" inline
-      label-width="150px">
+      label-width="130px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
@@ -11,14 +11,14 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="结清状态" prop="caseStateStr">
-        <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择结清状态" clearable filterable
-          :reserve-keyword="false" style="width: 320px" >
+      <el-form-item label="结清状态" prop="settlementStatus">
+        <el-select v-model="queryParams.settlementStatus" placeholder="请输入或选择结清状态" clearable filterable
+           :reserve-keyword="false" style="width: 320px" @focus="getSettlementStatus">
            <el-option
-            v-for="item in settlementStatusOption"
-            :key="item"
-            :label="item"
-            :value="item"
+            v-for="item in settlementStatus"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
         </el-select>
       </el-form-item>
@@ -32,12 +32,12 @@
       </el-form-item>
       <el-form-item label="产品类型" prop="productType">
         <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择产品类型" clearable filterable
-          :reserve-keyword="false" style="width: 320px" >
+          :reserve-keyword="false" style="width: 320px" @focus ="getProductType" >
            <el-option
-            v-for="item in productTypeOption"
-            :key="item"
-            :label="item"
-            :value="item"
+            v-for="item in productType"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
           />
         </el-select>
       </el-form-item>
@@ -55,11 +55,11 @@
           <el-option label="停催" value="停催" />
         </el-select>
       </el-form-item>
-      <el-form-item label="剩余债权本金区间">
+      <el-form-item label="债权本金">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.teamLevelType" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.syYhPrincipal1" style="width:48%" placeholder="最低值" clearable/>
           <span>—</span>
-          <el-input v-model="queryParams.category" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.syYhPrincipal2" style="width:48%" placeholder="最高值" clearable />
         </div>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
@@ -74,11 +74,11 @@
           <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
-      <el-form-item label="剩余债权总金额区间">
+      <el-form-item label="债权总金额">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.teamLevelType" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.remainingDue1" style="width:48%" placeholder="最低值" clearable/>
           <span>—</span>
-          <el-input v-model="queryParams.category" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.remainingDue2" style="width:48%" placeholder="最高值" clearable />
         </div>
       </el-form-item>
       <el-form-item label="转让方" prop="entrustingPartyId">
@@ -96,8 +96,8 @@
           </el-option>
         </el-select>
       </el-form-item>
-       <el-form-item label="账龄" prop="area">
-        <el-input v-model="queryParams.area" placeholder="请输入账龄" clearable style="width: 320px"
+       <el-form-item label="账龄" prop="accountPeriodNum">
+        <el-input v-model="queryParams.accountPeriodNum" placeholder="请输入账龄" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="地区" prop="area">
@@ -112,10 +112,10 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="省份筛选" prop="name">
-        <el-select v-model="queryParams.name" placeholder="请输入或选择省份" @focus="getTeamOptions" clearable filterable
+      <el-form-item label="省份筛选" prop="registerList">
+        <el-select v-model="queryParams.registerList" placeholder="请输入或选择省份" @focus="getProvince" clearable filterable
           multiple :reserve-keyword="false" style="width: 320px" >
-            <el-option v-for="item in provinceScreening" :key="item" :label="item" :value="item" />
+            <el-option v-for="item in provinceScreening" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="实际逾期天数">
@@ -131,8 +131,8 @@
           <el-option v-for="item in batchOption" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
-      <el-form-item label="过滤历史委案数据" prop="name">
-        <el-select v-model="queryParams.name" placeholder="请选择" @focus="getTeamOptions" clearable filterable
+      <el-form-item label="过滤历史委案数据" prop="isFilter">
+        <el-select v-model="queryParams.isFilter" placeholder="请选择" clearable filterable
            :reserve-keyword="false" style="width: 320px" >
             <el-option v-for="item in filterHistoryData" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
@@ -145,10 +145,10 @@
         <el-date-picker style="width: 320px" v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
-        <el-form-item label="委案团队" prop="entrustingBatchNums" v-if="queryParams.name">
-        <el-select v-model="entrustingList" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
-          clearable filterable @change="changeEntrusting" :reserve-keyword="false" style="width: 320px">
-          <el-option v-for="item in batchOption" :key="item.info" :label="item.info" :value="item.info" />
+        <el-form-item label="委案团队" prop="entrustingTeamId" v-show="queryParams.isFilter">
+        <el-select v-model="entrustingTeamId" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
+          clearable filterable @focus="getCaseTeam" :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in caseTeam" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="借据号">
@@ -167,14 +167,14 @@
           </el-select>
         </div>
       </el-form-item>
-      <!-- <el-form-item label="委案时间区间" v-if="queryParams.name">
-        <el-date-picker style="width: 320px" v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange"
+      <el-form-item label="委案时间区间" v-show="queryParams.isFilter">
+        <el-date-picker style="width: 320px" v-model="queryParams.entrustingDate" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
         <el-date-picker style="width: 320px" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
-      </el-form-item> -->
+      </el-form-item>
     </el-form>
 
     <div class="text-center">
@@ -263,7 +263,7 @@
       <el-button v-hasPermi="['case:manage:division:fast']" plain :disabled="single" @click="toFast">快速分案
       </el-button>
       <el-button v-hasPermi="['case:manage:division:rule']" plain :disabled="single" type="primary" @click="toRules">
-        规则分案
+        策略分案
       </el-button>
       <el-button v-hasPermi="['case:manage:division:tpl']" plain type="info" @click="openTpldivision">模板分案
       </el-button>
@@ -509,6 +509,9 @@ import {
   getOwners,
   getLabels,
   getCaseCount,
+  getProvinces,
+  getProductTypes,
+  getTeam
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -537,6 +540,7 @@ const rangfiles = [
   "allocatedTime",
   "clearDate",
   "returnCaseDate",
+  "entrustingDate"
 ];
 
 const { queryParams } = toRefs(data);
@@ -607,12 +611,15 @@ const columns = ref([
 ]);
 
 
-//结清状态、产品类型、省份筛选下拉框
-const settlementStatusOption = ref([])
-const productTypeOption = ref([])
-const provinceScreening = ref([])
+//结清状态、产品类型、省份筛、委案团队选下拉框
+const settlementStatus = ([{label:"已结清",value:1},{label:"未结清",value:0}]);
+const productType = ref([]);
+const provinceScreening = ref([]);
+const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
-const filterHistoryData = [{label:"是",value:1},{label:"否",value:0}]
+const filterHistoryData = [{label:"是",value:1},{label:"否",value:0}];
+//委案时间区间
+const entrustingDate = ref([]);
 
 //获取列表数据
 function getList() {
@@ -677,6 +684,30 @@ function changeEntrusting() {
   queryParams.value.entrustingBatchNums = entrustingList.value?.join(",");
 }
 
+//获取结清状态
+function getSettlementStatus(){}
+
+//获取产品类型
+function getProductType(){
+  getProductTypes().then((res) => {
+    productType.value = res.data;
+  });
+}
+
+//获取省份筛选
+function getProvince(){
+  getProvinces().then((res) => {
+    provinceScreening.value = res.data;
+  });
+}
+
+//获取委案团队
+function getCaseTeam(){
+  getTeam().then((res) => {
+    caseTeam.value = res.data;
+  });
+}
+
 //获取批次号
 function BatchList(val) {
   if (val) {
@@ -734,6 +765,8 @@ function handleQuery() {
   caseIds.value = [];
   selectedArr.value = [];
   queryParams.value.pageNum = 1;
+  // queryParams.value.entrustingDate1 = entrustingDate.value[0];
+  // queryParams.value.entrustingDate2 = entrustingDate.value[1];
   getList();
 }
 
@@ -755,6 +788,7 @@ function settleStateChange() {
 function tabChange() {
   selectedArr.value = [];
   caseIds.value = [];
+  // entrustingList.value = [];
   nextTick(() => {
     getList();
   });
@@ -768,6 +802,7 @@ function resetQuery() {
     pageSize: 10,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
+  // entrustingDate.value = [];
   caseIds.value = [];
   selectedArr.value = [];
   packageNameList.value = [];

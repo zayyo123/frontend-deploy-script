@@ -30,7 +30,7 @@
         <realname v-if="tabActive == '5'" v-model:status="states.authenticationStatus" />
         <safetyCheck v-if="tabActive == '6'" v-model:status="states.securityVerificationStatus" />
         <exportSet v-if="tabActive == '7'" v-model:status="states.exportSettingStatus" />
-        <inHiding v-if="tabActive == '8'" v-model:status="states.informationHiding" />
+        <inHiding v-if="tabActive == '8'" v-model:status="states.informationHiding" :teamId = "teamId" />
 <!--        <pushWebapp v-if="tabActive == '8'" v-model:status="states.pushAppStatus" />-->
       </el-col>
     </el-row>
@@ -142,28 +142,32 @@ const tabActive = ref("0");
 
 const state = computed(() => states.value);
 provide("state", state);
+const teamId = ref(null);
+onMounted(() => {
+  teamId.value = route.params.teamId;
+});
 
 //获取机构信息
 function getTeamSafe() {
-  return new Promise((reslove, reject) => {
-    teamSafeInfo(route.params.teamId).then((res) => {
-      states.value = res.data.state;
-      waterMdata.value = res.data.watermark;
-      teamExport.value = res.data?.teamExport || {};
-      _desensitization.value = JSON.parse(JSON.stringify(res.data.desensitization));
+  // return new Promise((reslove, reject) => {
+  //   teamSafeInfo(route.params.teamId).then((res) => {
+  //     states.value = res.data.state;
+  //     waterMdata.value = res.data.watermark;
+  //     teamExport.value = res.data?.teamExport || {};
+  //     _desensitization.value = JSON.parse(JSON.stringify(res.data.desensitization));
 
-      let obj = res.data.desensitization;
-      desensitization.value.map((item) => {
-        for (const key in obj) {
-          if (item.filed == key) {
-            item.status = obj[key];
-            break;
-          }
-        }
-      });
-      reslove()
-    });
-  })
+  //     let obj = res.data.desensitization;
+  //     desensitization.value.map((item) => {
+  //       for (const key in obj) {
+  //         if (item.filed == key) {
+  //           item.status = obj[key];
+  //           break;
+  //         }
+  //       }
+  //     });
+  //     reslove()
+  //   });
+  // })
 }
 getTeamSafe();
 provide("getTeamSafe", getTeamSafe);

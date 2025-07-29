@@ -1,18 +1,27 @@
-import request from '@/utils/request'
+import request from "@/utils/request";
 
 //获取信息安全字段
 export function getInfoSecurity() {
   return request({
-    url: '/caseManage/setup/legal/getInfoSecurity',
-    method: 'get',
-  })
+    url: "/caseManage/setup/legal/getInfoSecurity",
+    method: "get",
+  });
 }
 
-//安全字段-更改状态
+//安全字段
 export function updaetInfoSecurityState(data) {
   return request({
-    url: '/caseManage/setup/legal/updaetInfoSecurityState',
-    method: 'post',
-    data: data
-  })
+    url: "/caseManage/setup/legal/updaetInfoSecurityState",
+    method: "post",
+    data: data,
+  });
+}
+
+//初始化员工已选择账号
+export function initSelectedAccount(data) {
+  return request({
+    url: "/dispose/create/initDesensitization",
+    method: "post",
+    data: data,
+  });
 }

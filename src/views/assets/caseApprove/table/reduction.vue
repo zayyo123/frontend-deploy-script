@@ -11,9 +11,9 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="合同号" prop="clientName">
-        <el-input v-model="queryParams.clientName" placeholder="请输入合同号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" />
+      <el-form-item label="合同号" prop="ycContractNo">
+          <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号" clearable style="width: 320px"
+            @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="证件号码" prop="clientIdcard">
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
@@ -141,8 +141,7 @@
           <span v-else>{{ row.caseId }}</span>
         </template>
       </el-table-column>
-      <!-- 修改点 -->
-      <el-table-column label="合同号" align="center" key="packageName" prop="packageName" width="160"
+      <el-table-column label="合同号" align="center" key="packageName" prop="ycContractNo" width="160"
       v-if="columns[1].visible" />
       <el-table-column label="资产包名称" align="center" key="packageName" prop="packageName" width="160"
         v-if="columns[2].visible" />
