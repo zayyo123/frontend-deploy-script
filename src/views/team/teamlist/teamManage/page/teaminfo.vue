@@ -4,13 +4,12 @@
       <el-row>
         <el-col :span="12" :xs="24">
           <el-form-item label="机构名称" prop="cname">
-            <el-input :disabled="isEdit" v-model="form.cname" placeholder="请输入机构名称" style="width: 220px"></el-input>
+            <el-input :disabled="isEdit" v-model="form.cname" placeholder="请输入机构名称" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="联系人手机号码" prop="contact">
-            <el-input :disabled="isEdit" v-model="form.contact" placeholder="请输入公司联系人手机号码"
-              style="width: 220px"></el-input>
+            <el-input :disabled="isEdit" v-model="form.contact" placeholder="请输入公司联系人手机号码" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
@@ -38,22 +37,21 @@
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="座机号码" prop="machine">
-            <el-input :disabled="isEdit" v-model="form.machine" placeholder="请输入座机号码" style="width: 220px"></el-input>
+            <el-input :disabled="isEdit" v-model="form.machine" placeholder="请输入座机号码" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="登录账号" prop="account">
-            <el-input :disabled="true" v-model="form.account" placeholder="请输入登录账号" style="width: 220px"></el-input>
+            <el-input :disabled="true" v-model="form.account" placeholder="请输入登录账号" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="联系人邮箱" prop="email">
             <el-tooltip v-if="form.email?.length > 28 && isEdit" class="box-item" effect="dark" :content="form.email"
               placement="top">
-              <el-input :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px"></el-input>
+              <el-input :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px" />
             </el-tooltip>
-            <el-input v-else :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱"
-              style="width: 220px"></el-input>
+            <el-input v-else :disabled="isEdit" v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -64,34 +62,31 @@
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="登陆标识" prop="loginId">
-            <el-input :disabled="isEdit" v-model="form.loginId" style="width: 220px"></el-input>
+            <el-input :disabled="isEdit" v-model="form.loginId" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合作状态" prop="cooperation">
             <el-select v-model="form.cooperation" placeholder="请选择" style="width: 220px" :disabled="isEdit">
-              <el-option label="合作中" :value="0"></el-option>
-              <el-option label="合作暂停" :value="1"></el-option>
-              <el-option label="合作关闭" :value="2"></el-option>
+              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
             </el-select>
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="保证金" prop="margin">
-            <el-input :disabled="isEdit" v-model="form.margin" v-inputMoney placeholder="请输入"
-              style="width: 220px"></el-input>
+            <el-input :disabled="isEdit" v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合作开始时间" prop="starts">
             <el-date-picker :disabled="isEdit" v-model="form.starts" type="date" value-format="YYYY-MM-DD"
-              placeholder="请选择时间"></el-date-picker>
+              placeholder="请选择时间" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="合同到期时间" prop="complete">
             <el-date-picker :disabled="isEdit" v-model="form.complete" type="date" value-format="YYYY-MM-DD"
-              placeholder="请选择时间"></el-date-picker>
+              placeholder="请选择时间" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -107,21 +102,26 @@
               </template>
             </el-tooltip>
             <el-input :disabled="isEdit" v-model="form.companyNum" placeholder="请输入"
-              @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))"
-              style="width: 206px"></el-input>
+              @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))" style="width: 206px" />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
           <el-form-item label="佣金比" prop="commissionRatio">
             <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
-              style="width: 200px"></el-input>
+              style="width: 200px" />
             <div>%</div>
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
           <el-form-item label="机构描述" prop="describes">
             <el-input :disabled="isEdit" v-model="form.describes" type="textarea" maxlength="100" show-word-limit
-              placeholder="请输入内容" style="width: 600px"></el-input>
+              placeholder="请输入内容" style="width: 600px" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="24">
+          <el-form-item label="发函权限">
+            <el-switch v-model="form.lettersPermission" :active-value="0" :disabled="isEdit" :inactive-value="1" />
+            <LawyerInfo ref="LawyerInfoRef" v-if="form.lettersPermission == 0" :form="form" :disabled="isEdit" />
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
@@ -177,6 +177,7 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
+import { cooperationStatusEnum } from "@/utils/enum";
 import {
   teamInfo,
   deleteTeamFile,
@@ -185,6 +186,8 @@ import {
   selectDictData,
   OrganizationType,
 } from "@/api/team/team";
+import LawyerInfo from "../../components/lawyerInfo.vue";
+
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const isEdit = ref(true);
@@ -192,10 +195,6 @@ const files = ref([]);
 const dowmloadFileList = ref([]);
 const subloading = ref(false);
 const teamTypeList = ref([]);
-const lawyerOptions = ref([]);
-
-const showInput = ref(false);
-
 const InputRef = ref(null);
 
 // 座机验证
@@ -248,27 +247,7 @@ const validateAccount = (rule, value, callback) => {
   }
 };
 const data = reactive({
-  form: {
-    id: undefined,
-    cname: undefined,
-    contact: undefined,
-    category: undefined,
-    machine: undefined,
-    account: undefined,
-    email: undefined,
-    numbers: undefined,
-    loginId: undefined,
-    cooperation: undefined,
-    margin: undefined,
-    starts: undefined,
-    complete: undefined,
-    companyNum: undefined,
-    describes: undefined,
-    teamType: undefined,
-    teamLevelType: undefined,
-    outsideAddress: undefined,
-    longitudeAtitudeStart: undefined,
-  },
+  form: {},
   rules: {
     category: [{ required: true, message: "请选择机构类别", trigger: "blur" }],
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "blur" }],
@@ -527,21 +506,19 @@ const handleFileSuccess = (response, file, fileList) => {
 function saveteamInfo() {
   proxy.$refs["teamRef"].validate((valid) => {
     if (valid) {
+      const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
+      const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
+      reqForm.lettersPermission = reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission
       subloading.value = true;
-      editTeamInfo(form.value)
-        .then((res) => {
-          subloading.value = false;
-          let { code, msg } = res;
-          if (code !== 200) {
-            proxy.$modal.msgError(msg);
-          } else {
-            proxy.$modal.msgSuccess(msg);
-            isEdit.value = true;
-          }
-        })
-        .catch(() => {
-          subloading.value = false;
-        });
+      editTeamInfo(reqForm).then((res) => {
+        let { code, msg } = res;
+        if (code !== 200) {
+          proxy.$modal.msgError(msg);
+        } else {
+          proxy.$modal.msgSuccess(msg);
+          isEdit.value = true;
+        }
+      }).finally(() => subloading.value = false);
     }
   });
 }

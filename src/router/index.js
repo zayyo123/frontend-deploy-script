@@ -698,12 +698,25 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/caseApprove',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'qantityInfo',
+        component: () => import('@/views/assets/caseApprove/page/qantityInfo'),
+        name: 'QantityInfo',
+        meta: { title: '函件量' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  scrollBehavior (to, from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {

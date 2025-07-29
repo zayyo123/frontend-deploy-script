@@ -123,7 +123,7 @@
             <span>剩余债权本金：</span>
             <span class="text-danger mr10"> {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}</span>
             <span>案件数量：</span>
-            <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
+            <span class="text-danger">{{ statistics.caseNum || 0 }}</span>
           </div>
         </el-row>
 

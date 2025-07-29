@@ -293,7 +293,7 @@
       @cancel="listCancel" />
 
     <!-- 关联未归属 -->
-    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open" />
+    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open" :settleState="settleState"/>
 
     <!-- 图片预览 -->
     <el-image-viewer ref="imageView" v-if="showImageViewer" hide-on-click-modal :url-list="[url]" @close="close" />
