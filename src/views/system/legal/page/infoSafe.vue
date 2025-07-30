@@ -19,7 +19,7 @@
     </div>
     <div class="flex-span mb20">
     </div>
-    <el-table :data="dataList">  
+    <el-table :data="dataList" v-show="mainSwitch.state===0"> 
       <el-table-column
         label="字段"
         :prop="isOrgList ? 'fieldname' : 'legalName'"
@@ -82,6 +82,7 @@ import selected from "../dialog/selected";
 import { checkPermi } from "@/utils/permission";
 import { useRoute } from "vue-router";
 const { proxy } = getCurrentInstance();
+import {data} from "../data/index";
 const mainSwitch = ref({
   state: 1,
 });
@@ -173,13 +174,43 @@ const isOrgList = ref(false);
 
 setTimeout(()=>{
   isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
-},100)
+  if(JSON.parse(sessionStorage.getItem("title")) == "已选账号列表"){
+    desensitization.value = JSON.parse(JSON.stringify(data));
+  }
+},50)
 
 onActivated(()=>{
   isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
+  if(JSON.parse(sessionStorage.getItem("title")) == "已选账号列表"){
+    desensitization.value = JSON.parse(JSON.stringify(data));
+  }
+  if (!props.isOtherClick) {
+    // 重置 mainSwitch
+    mainSwitch.value.state = 1;
+    getList();
+  }
 })
 
-//提取机构对应的开关信息
+onDeactivated(()=>{
+  sessionStorage.removeItem('title')
+})
+// const isOrgList = ref(false);
+// //确保dom更新后再执行其他操作
+// const updateIsOrgList = async () => {
+//   isOrgList.value = JSON.parse(sessionStorage.getItem("title")) === "已选机构列表";
+//   await nextTick();
+// };
+// updateIsOrgList();
+// onActivated(()=>{
+//   updateIsOrgList()
+//   if (!props.isOtherClick) {
+//   // 重置 mainSwitch
+//   mainSwitch.value.state = 1;
+//   getList();
+// }
+// })
+
+//提取机构字段与对应的开关信息
 function getDesensitizationStatusMap() {
   const map = {};
   desensitization.value.forEach(item => {
@@ -188,7 +219,7 @@ function getDesensitizationStatusMap() {
   return map;
 }
 
-//初始化
+//初始化批量脱敏的已选择账号
 watch(() => props.isOtherClick, (newVal) => {  
   if (newVal) {
     const title = JSON.parse(sessionStorage.getItem("title"));
@@ -208,14 +239,18 @@ watch(() => props.isOtherClick, (newVal) => {
     nextTick(() => {
       isTableReady.value = true;
     });
+  }else{
+    mainSwitch.value.state = 1;
+    getList();
   }
 }, { immediate: true })
 //获取列表
 function getList() {
  if(props.isOtherClick){return}
   getInfoSecurity().then((res) => {
-    mainSwitch.value = res.data.mainSwitch || {};
-    dataList.value = res.data.item || [];
+    console.log(res.data.item,"我睡觉😍");
+    mainSwitch.value.state =1;
+    dataList.value = res.data.item;
   });
 }
 getList();
@@ -233,9 +268,8 @@ const isTableReady = ref(false);
 function itemChange(row) {
   if (!isTableReady.value) return;
   const title = JSON.parse(sessionStorage.getItem("title"));
-
-  const requestData = title === "已选账号列表"
-    ? { ...row, pageSource: 1, userIdList: props.selectId }
+  const requestData = title === "已选账号列表" && props.isOtherClick
+    ? { ...row, pageSource: 2, userIdList: props.selectId }
     : title === "已选机构列表"
       ? (() => {
           // const { userIdList, ...rest } = row; // 移除 userIdList
@@ -247,7 +281,7 @@ function itemChange(row) {
             teamIdList: props.selectId
           };
         })()
-      : { ...row };
+      : { ...row ,pageSource:1};
 
   updaetInfoSecurityState(requestData)
     .then(() => {})
@@ -255,7 +289,6 @@ function itemChange(row) {
       console.error(err);
     });
 }
-
 
 //打开已选择员工弹窗
 function openDialog() {

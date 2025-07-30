@@ -470,9 +470,9 @@ function openSetTarget(row) {
 
 //批量脱敏设置
 function openSetDesensitize(){
-  proxy.$refs["setAllDesensitizeRef"].opendialog(selectedArr.value);
   sessionStorage.setItem("tableColumn",JSON.stringify(tableColumn));
   sessionStorage.setItem("title",JSON.stringify("已选机构列表"));
+  proxy.$refs["setAllDesensitizeRef"].opendialog(selectedArr.value);
 }
 
 provide("getList", getList);

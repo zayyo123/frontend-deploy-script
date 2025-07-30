@@ -662,7 +662,9 @@ const columns = ref([
   { "key": 22, "label": "结清时间", "visible": true },
   { "key": 23, "label": "委案天数", "visible": true },
   { "key": 24, "label": "委案日期", "visible": true },
-  { "key": 25, "label": "退案日期", "visible": true }
+  { "key": 25, "label": "退案日期", "visible": true },
+  { "key": 26, "label": "承诺客户", "visible": true},
+  { "key": 27, "label": "停催类型", "visible": true}
 ]);
 
 
