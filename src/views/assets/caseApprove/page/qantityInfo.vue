@@ -50,7 +50,11 @@
             <el-table-column label="最后处理时间" align="center" prop="examineTime" />
             <el-table-column label="操作" align="center">
                 <template #default="{ row }">
+<<<<<<< HEAD
                     <el-button type="text" v-if="[0, 1].includes(row.status)" @click="handleAuit(row)">审核</el-button>
+=======
+                    <el-button type="text"  @click="handleAuit(row)">审核</el-button>
+>>>>>>> parent of 2581466c (增加判断)
                 </template>
             </el-table-column>
         </el-table>
