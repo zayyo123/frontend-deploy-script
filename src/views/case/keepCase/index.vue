@@ -71,6 +71,9 @@ const total = ref(0);
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  caseId: undefined,
+  mediateStage: undefined,
+  saveStage: undefined,
 });
 const ids = ref([]);
 const mediateStageList = ref([]);

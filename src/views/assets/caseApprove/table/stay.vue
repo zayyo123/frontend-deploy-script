@@ -149,13 +149,12 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="100"
         v-if="columns[11].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="300" v-if="columns[12].visible" />
-            <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" :width="120" v-if="columns[13].visible" />
- <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
-        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[14].visible" />
+      <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160px"
-        v-if="columns[15].visible" />
+        v-if="columns[14].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[16].visible">
+        v-if="columns[15].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -301,10 +300,9 @@ const columns = ref([
   { "key": 10, "label": "委案日期", "visible": true },
   { "key": 11, "label": "退案日期", "visible": true },
   { "key": 12, "label": "申请原因", "visible": true },
-  { "key": 13, "label": "处理人", "visible": true },
-  { "key": 14, "label": "处理状态", "visible": true },
-  { "key": 15, "label": "处理时间", "visible": true },
-  { "key": 16, "label": "审核状态", "visible": true }
+  { "key": 13, "label": "处理状态", "visible": true },
+  { "key": 14, "label": "处理时间", "visible": true },
+  { "key": 15, "label": "审核状态", "visible": true }
 ]);
 //获取列表
 getList()

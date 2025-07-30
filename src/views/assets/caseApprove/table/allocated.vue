@@ -125,14 +125,12 @@
         v-if="columns[12].visible" />
       <el-table-column label="委案时间" align="center" key="entrustingCaseDate" prop="entrustingCaseDate" width="160"
         v-if="columns[13].visible" />
-      <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" width="120"
-        v-if="columns[14].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
-        v-if="columns[15].visible" />
+        v-if="columns[14].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart" width="120"
-        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[16].visible" />
+        :formatter="(row) => approveStatusEnum[row.approveStart]" v-if="columns[15].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[17].visible">
+        v-if="columns[16].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -150,7 +148,7 @@
         </template>
       </el-table-column>
       <el-table-column label="分案结果" align="center" key="allocationUpshot" prop="allocationUpshot" min-width="90"
-        v-if="columns[18].visible">
+        v-if="columns[17].visible">
         <template #default="{ row }">
           <el-tooltip v-if="row.allocationUpshot == 1 || row.allocationUpshot == 2" effect="dark" content="点击下载失败数据及原因"
             placement="top-start">
@@ -264,11 +262,10 @@ const columns = ref([
   { "key": 11, "label": "申请时间", "visible": true },
   { "key": 12, "label": "退案时间", "visible": true },
   { "key": 13, "label": "委案时间", "visible": true },
-  { "key": 14, "label": "处理人", "visible": true },
-  { "key": 15, "label": "处理时间", "visible": true },
-  { "key": 16, "label": "处理状态", "visible": true },
-  { "key": 17, "label": "审核状态", "visible": true },
-  { "key": 18, "label": "分案结果", "visible": true }
+  { "key": 14, "label": "处理时间", "visible": true },
+  { "key": 15, "label": "处理状态", "visible": true },
+  { "key": 16, "label": "审核状态", "visible": true },
+  { "key": 17, "label": "分案结果", "visible": true }
 ]);
 
 //获取列表数据

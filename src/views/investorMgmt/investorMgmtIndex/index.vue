@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
+    <el-form :model="queryParams" ref="queryRef" :inline="true">
       <el-form-item label="姓名" prop="createBy">
         <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
       </el-form-item>
@@ -19,8 +19,6 @@
     <div class="mb20">
       <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
         :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
-      <el-button @click="handleAddStaff()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
-        :loading="loading">新增</el-button>
     </div>
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
@@ -44,7 +42,6 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <bindAnAssetPack ref="bindAnAssetPacRef" @parentgetList="getList" />
-    <UserInfo ref="UserInfoRef" :getList="getList" />
   </div>
 </template>
 
@@ -54,20 +51,30 @@ import { gitInvestorList, gitManageList } from "@/api/investorMgmt/investorMgmtI
 import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'
-import UserInfo from "@/views/system/user/dialog/userInfo.vue";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
 
+// 是否选择有数据
+const single = ref(true);
+
 //查询参数
-const queryParams = ref({
-  pageNum: 1,
-  pageSize: 10,
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+    nickName: undefined,
+    assetBatchNames: undefined,
+
+  },
 });
+const { queryParams } = toRefs(data);
 
 // 选中的数据
 const selectedArr = ref([])
+const allQuery = ref(false); // 是否可以选
+
 
 //资产包
 const classifyList = ref([]);
@@ -81,10 +88,15 @@ const total = ref(0);
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-  gitInvestorList(reqForm).then((res) => {
-    dataList.value = res.rows;
-    total.value = res.total;
-  }).finally(() => loading.value = false);
+  gitInvestorList(JSON.parse(JSON.stringify(reqForm)))
+    .then((res) => {
+      dataList.value = res.rows;
+      total.value = res.total;
+      loading.value = false;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
 }
 getList();
 
@@ -118,14 +130,12 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
+    templateIds: undefined,
+    createBy: undefined,
+    classifyIds: undefined,
   };
   packageNameList.value = []
   getList();
-}
-// 新增员工
-function handleAddStaff() {
-  const data = { title: '添加用户', roles: [{ roleId: 9 }], isInvestor: true }
-  proxy.$refs['UserInfoRef'].openDialog(data)
 }
 
 //停用

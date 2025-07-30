@@ -88,7 +88,6 @@
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="大于等于" value="大于等于" />
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于等于" value="小于等于" />
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于" value="小于" />
-                    <el-option label="不等于" value="不等于" />
                     <el-option label="等于" value="等于" />
                   </el-select>
                 </el-form-item>

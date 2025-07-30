@@ -64,6 +64,7 @@
 import { sendLetterStatus2Enum, sendLetterStatus3Enum, sendLetterStatushandleEnum } from '@/utils/enum';
 import SendLetterAuit from '../dialog/sendLetterAuit';
 import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
+import { getProceList } from '@/api/lawyer/lawyer.js';
 //全局变量
 const { proxy } = getCurrentInstance();
 const router = useRouter();

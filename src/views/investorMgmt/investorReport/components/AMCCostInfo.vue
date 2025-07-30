@@ -2,7 +2,7 @@
     <div>
         <el-table v-loading="loading" :data="dataList" :max-height="`${isDownload ? 'auto' : '350px'}`">
             <el-table-column align="center" prop="date" label="日期" />
-            <el-table-column align="center" prop="packageName" label="资产包名称"  :formatter="row=>row.packageName||'--'" />
+            <el-table-column align="center" prop="packageName" label="资产包名称" />
             <el-table-column align="center" prop="managementFee" label="当月AMC管理费结算金额(单位：元)">
                 <template #default="{ row }">
                     <div>

@@ -97,22 +97,41 @@
               <td colspan="5">
                 <el-form-item label="分配模式" prop="allocationMode">
                   <el-radio-group v-model="form.allocationMode" size="default">
-                    <el-radio v-for="item in modeList" :key="item.value" :label="item.value">{{ item.label }}</el-radio>
+                    <el-radio
+                      v-for="item in modeList"
+                      :key="item.value"
+                      :label="item.value"
+                      >{{ item.label }}</el-radio
+                    >
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item label="是否携带记录" prop="bringDiary">
-                  <el-radio-group v-model="form.bringDiary" size="default" @change="bringDiaryChange">
+                  <el-radio-group
+                    v-model="form.bringDiary"
+                    size="default"
+                    @change="bringDiaryChange"
+                  >
                     <el-radio :label="true">携带</el-radio>
                     <el-radio :label="false">不携带</el-radio>
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary" label="携带范围" prop="aiDringDiary">
+                <el-form-item
+                  v-if="form.bringDiary"
+                  label="携带范围"
+                  prop="aiDringDiary"
+                >
                   <el-radio-group v-model="form.aiDringDiary" size="default">
                     <el-radio label="A">是，仅携带本机构历史记录</el-radio>
-                    <el-radio label="B">否，携带历史所有机构的历史记录</el-radio>
+                    <el-radio label="B"
+                      >否，携带历史所有机构的历史记录</el-radio
+                    >
                   </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.bringDiary" label="历史记录类别" prop="historicalCate">
+                <el-form-item
+                  v-if="form.bringDiary"
+                  label="历史记录类别"
+                  prop="historicalCate"
+                >
                   <el-checkbox-group v-model="form.historicalCate">
                     <el-checkbox :label="1">催收记录</el-checkbox>
                     <!-- <el-checkbox :label="2">调执记录</el-checkbox> -->
@@ -131,7 +150,11 @@
           <tbody class="text-center">
             <tr>
               <td colspan="5">
-                <optTeam ref="optteamRef" :type="form.allocationMode" :queryRes="queryRes" />
+                <optTeam
+                  ref="optteamRef"
+                  :type="form.allocationMode"
+                  :queryRes="queryRes"
+                />
               </td>
             </tr>
           </tbody>
@@ -140,7 +163,14 @@
 
       <div class="text-center mt20">
         <el-button @click="toBack">返回</el-button>
-        <el-button :loading="loading" v-show="stepActive === 0" type="primary" plain @click="nextstep">下一步</el-button>
+        <el-button
+          :loading="loading"
+          v-show="stepActive === 0"
+          type="primary"
+          plain
+          @click="nextstep"
+          >下一步</el-button
+        >
       </div>
     </div>
     <Fragment v-show="stepActive === 1">
@@ -158,7 +188,7 @@
             </tr>
             <tr>
               <td colspan="3">
-                {{ previewData.caseNum || 0 }}
+                {{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}
               </td>
               <td :colspan="form.jointDebt ? 4 : 3">
                 {{ proxy.numFilter(previewData.caseMoney || 0) }}
@@ -206,16 +236,19 @@
               </td>
             </tr>
             <tr>
-              <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
+              <td
+                colspan="3"
+                v-if="form.historicalCate && form.historicalCate.length > 0"
+              >
                 历史记录类别：
                 {{
                   form.historicalCate &&
                   form.historicalCate
                     .map(
                       (item) =>
-                      ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
-                        item
-                      ] || "")
+                        ({ 1: "催收记录", 2: "调执记录", 3: "调诉执记录" }[
+                          item
+                        ] || "")
                     )
                     .join("、")
                 }}
@@ -258,11 +291,17 @@
         <div class="text-center mt20">
           <el-button @click="prevStep">上一步，选择机构</el-button>
           <!-- <el-button @click="downloadDetails">下载明细</el-button> -->
-          <el-button :loading="loading" type="primary" plain @click="submit">提交分案</el-button>
+          <el-button :loading="loading" type="primary" plain @click="submit"
+            >提交分案</el-button
+          >
         </div>
       </div>
       <div :style="`display:${isShowDivisionalLoad}`">
-        <divisionalLoad ref="divisionalLoadRef" :scheduleName="scheduleName" :getData="getDivisionalLoadData" />
+        <divisionalLoad
+          ref="divisionalLoadRef"
+          :scheduleName="scheduleName"
+          :getData="getDivisionalLoadData"
+        />
       </div>
     </Fragment>
 

@@ -19,7 +19,7 @@ export function addAccount(data) {
 }*/
 
 // 获取投资人管理列表
-export function gitInvestorList(query) {
+export function gitInvestorList(query){
     return request({
         url: '/system/user/selectListByInvestor',
         method: 'get',
@@ -46,18 +46,10 @@ export function gitManageList(query) {
 }
 
 // 绑定资产包
-export function updateInvestorConfig(data) {
+export function editInvestorConfig(data) {
     return request({
-        url: '/caseManage/investorConfig/update',
+        url: '/caseManage/investorConfig/add',
         method: 'post',
         data: data
-    })
-}
-// 根据id查询
-export function getAssetBatchNumsByIdApi(query) {
-    return request({
-        url: '/caseManage/investorConfig/selectAssetBatchNums',
-        method: 'get',
-        params: query
     })
 }
