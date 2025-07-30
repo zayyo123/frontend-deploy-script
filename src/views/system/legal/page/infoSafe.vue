@@ -248,7 +248,6 @@ watch(() => props.isOtherClick, (newVal) => {
 function getList() {
  if(props.isOtherClick){return}
   getInfoSecurity().then((res) => {
-    console.log(res.data.item,"我睡觉😍");
     mainSwitch.value.state =1;
     dataList.value = res.data.item;
   });
