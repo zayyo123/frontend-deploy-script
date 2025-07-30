@@ -76,7 +76,7 @@ export const cooperationStatusEnum = { 0: "合作中", 1: "合作暂停", 2: "�
 export const sendLetterStatus1Enum = { 0: "待审核", 1: "审核中", 2: "已审核", }
 
 // 发函审核状态
-export const sendLetterStatus2Enum = { 0: "待处理", 1: "通过", 2: "不通过", }
+export const sendLetterStatus2Enum = { 0: "通过", 1: "不通过", 2: "待处理", }
 
 // 发函审核状态
 export const sendLetterStatus3Enum = { 0: "待处理", 1: "处理中", 2: "通过", 3: '不通过', }
