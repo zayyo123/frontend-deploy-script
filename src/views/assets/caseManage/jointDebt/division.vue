@@ -98,7 +98,7 @@
               <td colspan="3">总金额</td>
             </tr>
             <tr>
-              <td colspan="4">{{ previewData.caseNum || 0 }}</td>
+              <td colspan="4">{{ proxy.formatAmountWithComma(previewData.caseNum || 0) }}</td>
               <td colspan="3">{{ numFilter(previewData.caseMoney || 0) }}</td>
             </tr>
           </tbody>
@@ -128,8 +128,7 @@
             <tr>
               <td colspan="3" v-if="form.historicalCate && form.historicalCate.length > 0">
                 历史记录类别：
-                {{form.historicalCate && form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item]
-                  ||
+                {{ form.historicalCate && form.historicalCate?.map(item => ({ 1: '催收记录', 2: '调执记录', 3: '调诉执记录' }[item] ||
                   '')).join('、') }}
               </td>
             </tr>

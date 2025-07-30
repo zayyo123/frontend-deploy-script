@@ -2,8 +2,8 @@
     <el-dialog :title="title" v-model="open" width="600px" :before-close="cancel" append-to-body>
         <el-form :model="form" label-width="120px" ref="formRef">
             <el-form-item label="日期" prop="date">
-                <el-date-picker v-model="form.date" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
-                    start-placeholder="开始日期" end-placeholder="结束日期" />
+                <el-date-picker v-model="form.date" value-format="YYYY-MM-DD" type="monthrange" range-separator="-"
+                    start-placeholder="开始月份" end-placeholder="结束月份" />
             </el-form-item>
             <el-form-item prop="packageNameList" label="资产包名称">
                 <el-select v-model="form.packageNameList" clearable multiple collapse-tags placeholder="请输入或选择资产包名称"
@@ -38,7 +38,6 @@ const open = ref(false)
 const title = ref('导出')
 const reportOption = ref([
     { code: '批次回收率情况', info: '批次回收率情况' },
-    { code: '委案情况报表', info: '委案情况报表' },
     { code: '项目经营表', info: '项目经营表' },
     { code: '投资人收益表', info: '投资人收益表' },
     { code: '处置回款额', info: '处置回款额' },

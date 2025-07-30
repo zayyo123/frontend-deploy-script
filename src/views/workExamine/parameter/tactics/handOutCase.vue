@@ -88,7 +88,6 @@
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="大于等于" value="大于等于" />
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于等于" value="小于等于" />
                     <el-option v-show="!row.operatorType || row.operatorType == 0" label="小于" value="小于" />
-                    <el-option v-show="!row.operatorType || row.operatorType == 0" label="≠" value="≠" />
                     <el-option label="等于" value="等于" />
                   </el-select>
                 </el-form-item>
@@ -97,9 +96,9 @@
             <el-table-column label="期望值" align="center">
               <template #default="{ row, $index }">
                 <el-form-item :prop="`dataRulesList.${$index}.expectedValue`">
-                  <el-input v-if="row.operatorType != 2" v-model="row.expectedValue" placeholder="请输入期望值" />
+                  <el-input v-if="row.operatorType != 2" v-model="row.expectedValue" placeholder="请输入期望值"></el-input>
                   <el-select v-else v-model="row.expectedValue" clearable placeholder="请选择" style="width: 120px">
-                    <el-option v-for="item in provinces" :key="item.proID" :label="item.name" :value="item.value" />
+                    <el-option v-for="item in provinces" :key="item.proID" :label="item.name" :value="item.name" />
                   </el-select>
                 </el-form-item>
               </template>

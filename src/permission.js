@@ -3,10 +3,10 @@ import store from './store'
 import { ElMessage } from 'element-plus'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
-import { getToken, setToken } from '@/utils/auth'
+import { getToken } from '@/utils/auth'
 import { isHttp } from '@/utils/validate'
 import mymessage from './plugins/modal'
-import { useRoute } from 'vue-router'
+
 NProgress.configure({ showSpinner: false });
 
 const whiteList = ['/login', '/auth-redirect', '/bind', '/register', '/FssoLogin'];
@@ -15,15 +15,6 @@ const fileDownLoad = '/case/checkFilelist';
 let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
-  if (getParameterByName('operationAssets')) {
-    setToken(getParameterByName('operationAssets'))
-    store.commit('SET_TOKEN', getParameterByName('operationAssets'))
-    setTimeout(() => {
-      window.location = window.location.origin
-    }, 1000)
-    return false
-  }
-
   if (getToken()) {
     to.meta.title && store.dispatch('settings/setTitle', to.meta.title)
     /* has token*/
@@ -75,9 +66,3 @@ router.beforeEach((to, from, next) => {
 router.afterEach(() => {
   NProgress.done()
 })
-
-
-function getParameterByName(name) {
-  const urlParams = new URLSearchParams(window.location.search);
-  return urlParams.get(name);
-}

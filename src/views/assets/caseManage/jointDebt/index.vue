@@ -72,11 +72,11 @@
 
           <div class="text-flex ml20">
             <span>剩余债权总额：</span><span class="text-danger mr10">
-              {{ proxy.numFilter(statistics.totalRemainingClaims || 0) }}
+              {{ proxy.numFilter(statistics.totalRemainingClaims||0) }}
             </span><span>剩余债权本金：</span><span class="text-danger mr10">
-              {{ proxy.numFilter(statistics.residualDebtPrincipal || 0) }}
+              {{ proxy.numFilter(statistics.residualDebtPrincipal||0) }}
             </span>
-            <span>案件数量：</span><span class="text-danger">{{ statistics?.caseNum || 0 }}</span>
+            <span>案件数量：</span><span class="text-danger">{{ proxy.formatAmountWithComma(statistics?.caseNum || 0) }}</span>
           </div>
 
           <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
@@ -107,7 +107,7 @@
           <el-table-column type="selection" :selectable="checkSelectable" width="44px" align="right" />
           <el-table-column label="证件号码" align="center" key="clientIdcard" prop="clientIdcard" width="200"
             v-if="columns[0].visible">
-            <template #default="{ row }">
+            <template #default="{row}">
               <span>{{ row.clientIdcard }}</span>
             </template>
           </el-table-column>
@@ -465,7 +465,7 @@ async function getCaseCountNum() {
   queryParams.value.allQuery = false
   reqForm.queryParams.allQuery = false
   reqForm.caseIds = selectedArr.value.map(item => item.caseId)
-  if (checkedType.value[0] == '搜索结果全选') {
+   if (checkedType.value[0] == '搜索结果全选') {
     reqForm.allQuery = true
     reqForm.queryParams.allQuery = true;
     queryParams.value.allQuery = true;

@@ -100,22 +100,6 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="所属资产包"
-        align="center"
-        key="packageName"
-        prop="packageName"
-        width="250"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="关联批次号"
-        align="center"
-        key="batchNum"
-        prop="batchNum"
-        width="250"
-        show-overflow-tooltip
-      />
-      <el-table-column
         label="添加人"
         align="center"
         key="createdBy"
@@ -219,7 +203,6 @@ function stateChange(row) {
     bankName: row.bankName,
     accountName: row.accountName,
     accountNumber: row.accountNumber,
-    batchNumList: row.batchNum.split(',')
   };
   updateAccount(req)
     .then((res) => {
