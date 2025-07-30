@@ -57,9 +57,6 @@ const selectId = ref([]);
 
 const tabActive = ref("0");
 
-function tabChange(){
-  // console.log(tabActive.value,"value")
-}
 //检测权限
 function checkPower() {
   if (checkPermi(['system:legal:info'])) {
@@ -92,7 +89,12 @@ function getRoute(){
     if(Object.keys(route.query).length > 0){
         const isOther = JSON.parse(route.query.isOther || false);
         isOtherClick.value = !!isOther;
-        selectId.value = route.query.selectId;
+        selectId.value =
+          Array.isArray(route.query.selectId)
+            ? route.query.selectId
+            : route.query.selectId
+              ? [route.query.selectId]
+              : [];
         selectNum.value = selectId.value.length;
         }else{
           isOtherClick.value = false;
