@@ -90,7 +90,7 @@ const route =useRoute();
 const desensitization= ref([
     {
       filed: "dname",
-      fieldname: "姓名1",
+      fieldname: "姓名",
       status: 1,
       rules: "只展示姓名第一个字，例：李**",
     },
@@ -230,14 +230,6 @@ function mainSwitchchange() {
 }
 
 const isTableReady = ref(false);
-// 数据赋值后，延迟设置 ready
-function setDataList(newData) {
-  isTableReady.value = false;
-  dataList.value = newData;
-  nextTick(() => {
-    isTableReady.value = true;
-  });
-}
 function itemChange(row) {
   if (!isTableReady.value) return;
   const title = JSON.parse(sessionStorage.getItem("title"));
