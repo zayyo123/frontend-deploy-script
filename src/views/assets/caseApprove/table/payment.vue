@@ -912,7 +912,7 @@ function openDrawer(row) {
           checkalter.value.form.accountNumberFront = data.accountNumber.slice(0, 4);
           checkalter.value.form.accountNumberBehind = data.accountNumber.slice(-4);
         }
-        proxy.$refs["billRef"].openDrawer();
+        proxy.$refs["billRef"].openDrawer(row.repaymentType);
         loading.value = false;
       });
     } else {
