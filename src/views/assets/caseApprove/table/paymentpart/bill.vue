@@ -90,7 +90,7 @@ const props = defineProps({
   }
 });
 
-// const billType = ref("");
+const repaymentType = ref("");
 
 const emit = defineEmits(["update:checkalterOpen", "parentgetList"]);
 const open = ref(false);
@@ -130,7 +130,8 @@ function getList() {
 }
 
 //打开抽屉
-function openDrawer() {
+function openDrawer(type) {
+  repaymentType.value = type;
   open.value = true;
   getList();
   // billType.value = props.settleState;
@@ -161,7 +162,7 @@ function cancel() {
 function relation() {
   let form = JSON.parse(JSON.stringify(props.data));
   form.billId = billId.value;
-  if (props.settleState !== '结清还款') {
+  if (repaymentType.value !== '结清还款') {
     subloading.value = true;
     relevanceNotBelong(form)
       .then((res) => {
