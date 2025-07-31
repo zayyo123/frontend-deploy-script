@@ -371,7 +371,7 @@ function toNote(row) {
   if (row) {
     req.queryParams.allQuery = false;
   }
-  sessionStorage.setItem(`/send-note`, JSON.stringify(req));
+  localStorage.setItem(`/send-note`, JSON.stringify(req));
   store.dispatch("tagsView/delCachedView", { name: "SendNote" });
   router.push(`/note/send-note/operate`);
 }

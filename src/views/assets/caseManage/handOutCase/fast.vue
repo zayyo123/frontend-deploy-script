@@ -352,7 +352,7 @@ const { form, rules } = toRefs(data);
 onActivated(() => {
   try {
     const { checkedType, query } = JSON.parse(
-      sessionStorage.getItem(`${route.query.time}`)
+      localStorage.getItem(`${route.query.time}`)
     );
 
     let obj = {
@@ -403,13 +403,13 @@ function nextstep() {
       reqFrom.aiDringDiary = true;
       reqFrom.bringDiary = false;
       isShowDivisionalLoad.value = "block";
-      sessionStorage.setItem(
+      localStorage.setItem(
         `case-manage-fast-loading-${route.query.time}`,
         "block"
       );
       previewAllocationResults(reqFrom)
         .then((res) => {
-          sessionStorage.setItem(
+          localStorage.setItem(
             `case-manage-fast-no-${route.query.time}`,
             res.data.scheduleNo
           );
@@ -430,12 +430,12 @@ watch(
   isShowDivisionalLoad.value,
   () => {
     if (
-      sessionStorage.getItem(`case-manage-fast-loading-${route.query.time}`) ==
+      localStorage.getItem(`case-manage-fast-loading-${route.query.time}`) ==
       "block"
     ) {
       stepActive.value = 1;
       proxy.$refs["divisionalLoadRef"]?.pollTime(
-        sessionStorage.getItem(`case-manage-fast-no-${route.query.time}`)
+        localStorage.getItem(`case-manage-fast-no-${route.query.time}`)
       );
     }
   },
@@ -495,7 +495,7 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = "none";
-      sessionStorage.setItem(
+      localStorage.setItem(
         `case-manage-fast-loading-${route.query.time}`,
         "none"
       );
@@ -504,7 +504,7 @@ function getDivisionalLoadData(data) {
     form.strategyId = undefined;
     proxy.$modal.msgWarning(data.remarks);
     stepActive.value = 0;
-    sessionStorage.setItem(
+    localStorage.setItem(
       `case-manage-fast-loading-${route.query.time}`,
       "none"
     );
@@ -517,9 +517,9 @@ function tocaseApprove() {
 }
 // 移除数据
 function removeLocalData() {
-  sessionStorage.removeItem(`case-manage-fast-loading-${route.query.time}`);
-  sessionStorage.removeItem(`case-manage-fast-no-${route.query.time}`);
-  sessionStorage.removeItem(`case-manage-fast-schedule-${route.query.time}`);
+  localStorage.removeItem(`case-manage-fast-loading-${route.query.time}`);
+  localStorage.removeItem(`case-manage-fast-no-${route.query.time}`);
+  localStorage.removeItem(`case-manage-fast-schedule-${route.query.time}`);
 }
 //返回
 const toBack = () => {

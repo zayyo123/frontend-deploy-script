@@ -112,7 +112,7 @@ const subLoading = ref(false)
 //查询表格模板
 function getList() {
   loading.value = true;
-  const sendForm = JSON.parse(sessionStorage.getItem(`/send-note`));
+  const sendForm = JSON.parse(localStorage.getItem(`/send-note`));
   let reqForm = { caseIds: String(sendForm.caseIds), allQuery: false }
   if (sendForm.queryParams?.allQuery) {
     reqForm = sendForm.queryParams
@@ -137,7 +137,7 @@ function changeRadio(index) {
 }
 
 onMounted(() => {
-  sendData.value = JSON.parse(sessionStorage.getItem(`/send-note`));
+  sendData.value = JSON.parse(localStorage.getItem(`/send-note`));
   let item = {
     count: sendData.value.count,
     relation: sendData.value.relation,
