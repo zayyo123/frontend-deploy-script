@@ -11,7 +11,7 @@
     </div>
 </template>
 
-<script setup>
+<script setup name="AgentService">
 import { checkPermi } from "@/utils/permission";
 import consumptionRecords from "../agentService/table/consumptionRecords.vue"
 import rechargeRecord from "../agentService/table/rechargeRecord.vue"

@@ -192,7 +192,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Lawsuit">
 import {
   getTeamCostsList,
   getTeamCostsCount,
