@@ -55,6 +55,10 @@
             <el-button type="warning" plain icon="Lock" :disabled="multiple || loading" @click="batchresetPwd()"
               v-hasPermi="['system:user:resetPwd']">重置密码</el-button>
           </el-col>
+          <el-col :span="1.5">
+            <el-button type="primary" plain @click="openSetDesensitize(row)" :disabled="multiple || loading"
+              v-hasPermi="['system:user:desensitization']">批量脱敏</el-button>
+          </el-col>
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
         </el-row>
 
@@ -265,6 +269,8 @@
         </div>
       </template>
     </el-dialog>
+    <!-- 批量脱敏 -->
+     <setAllDesensitize ref="setAllDesensitizeRef"/>
     <UserInfo ref="UserInfoRef" :getList="getList" />
   </div>
 </template>
@@ -281,6 +287,7 @@ import {
 } from "@/api/system/user";
 
 import { workStateEnum } from "@/utils/enum";
+import setAllDesensitize from"./profile/setAllDesensitize";
 import UserInfo from "./dialog/userInfo";
 
 const router = useRouter();
@@ -520,6 +527,19 @@ function batchresetPwd(row) {
   }
   batchHandle.title = "重置密码";
   batchHandle.open = true;
+}
+
+const tableColumn = [
+  {label:"登录账号",prop:"userName"},
+  {label:"员工姓名",prop:"nickName"},
+  {label:"部门",prop:"dept.deptName"},
+  {label:"角色",prop:"roles[0].roleName"}
+]
+//批量脱敏设置
+function openSetDesensitize(row){
+  sessionStorage.setItem("tableColumn",JSON.stringify(tableColumn));
+  sessionStorage.setItem("title",JSON.stringify("已选账号列表"));
+  proxy.$refs["setAllDesensitizeRef"].opendialog(selectedUsers.value,tableColumn);
 }
 
 //批量修改已选员工hover

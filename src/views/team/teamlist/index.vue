@@ -95,6 +95,10 @@
         <el-button type="danger" plain @click="resetTeamPassword" icon="Lock" :disabled="single"
           v-hasPermi="['team:list:resetpwd']">重置密码</el-button>
       </el-col>
+      <el-col :span="1.5">
+        <el-button type="primary" plain @click="openSetDesensitize" icon="Finished" :disabled="single"
+          v-hasPermi="['team:all:desensitization']">批量脱敏</el-button>
+      </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
 
@@ -208,6 +212,8 @@
         </div>
       </template>
     </el-dialog>
+    <!-- 批量脱敏 -->
+     <setAllDesensitize ref="setAllDesensitizeRef"/>
   </div>
 </template>
 
@@ -216,6 +222,7 @@ import vCooperation from "./dialog/cooperation";
 import vTarget from "./dialog/target";
 import editPassword from "./dialog/editPassword";
 import taskCaseRules from "./dialog/taskCaseRules";
+import setAllDesensitize from"./dialog/setAllDesensitize"
 
 import {
   selectDictData,
@@ -344,6 +351,12 @@ const changeCategory = (value) => {
   }
 };
 
+const tableColumn = [
+  {label:"机构名称",prop:"cname"},
+  {label:"机构类别",prop:"teamLevelType"},
+  {label:"类型",prop:"teamType"},
+]
+
 //创建机构
 function toaddteam() {
   const query = { path: route.path }
@@ -449,11 +462,17 @@ function toOperateMenu(row) {
 
 //打开目标设置
 function openSetTarget(row) {
-  console.log(row);
   targetRef.value.openSetTarget({
     id: row.id,
     collectionTargets: row.collectionTargets,
   });
+}
+
+//批量脱敏设置
+function openSetDesensitize(){
+  sessionStorage.setItem("tableColumn",JSON.stringify(tableColumn));
+  sessionStorage.setItem("title",JSON.stringify("已选机构列表"));
+  proxy.$refs["setAllDesensitizeRef"].opendialog(selectedArr.value);
 }
 
 provide("getList", getList);

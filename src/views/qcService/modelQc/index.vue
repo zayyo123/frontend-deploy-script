@@ -9,7 +9,7 @@
     </div>
 </template>
 
-<script setup>
+<script setup name="ModelQc">
 import seatTab from './tabPage/seatTab';
 import clientTab from './tabPage/clientTab';
 import { checkPermi } from "@/utils/permission";

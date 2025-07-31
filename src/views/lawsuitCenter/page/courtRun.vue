@@ -86,7 +86,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="CourtRun">
 import {
   getRefundRecordList,
   getRefundRecordCount,

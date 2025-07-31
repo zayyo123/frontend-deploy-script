@@ -110,7 +110,7 @@
   </div>
 </template>
 
-<script setup name="Downtask">
+<script setup name="DownTask">
 import { downloadTaskList, getTaskStatus } from '@/api/seat/downtask'
 const { proxy } = getCurrentInstance();
 

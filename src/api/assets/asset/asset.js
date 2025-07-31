@@ -57,6 +57,15 @@ export function importContact(data) {
     })
 }
 
+//导入来源下拉框
+export function getImportSource(query) {
+    return request({
+        url: '/caseManage/asset/import/selectWithImportContactOption',
+        method: 'get',
+        params: query
+    })
+}
+
 //导入还款计划(批量)
 export function planBatch(data) {
     return request({

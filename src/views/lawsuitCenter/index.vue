@@ -1,25 +1,25 @@
 <template>
   <div class="app-container">
     <lawsuitVue
-      v-if="route.meta.title == '诉讼费统计'"
+      v-show="route.meta.title == '诉讼费统计'"
       :selectPayMethod="selectPayMethod"
       ref="lawsuitRef"
     />
     <openCourtVue
-      v-if="route.meta.title == '开庭费统计'"
+      v-show="route.meta.title == '开庭费统计'"
       :selectPayMethod="selectPayMethod"
       ref="openCourtRef"
     />
     <saveMoneyVue
-      v-if="route.meta.title == '保全费统计'"
+      v-show="route.meta.title == '保全费统计'"
       :selectPayMethod="selectPayMethod"
       ref="saveMoneyRef"
     />
-    <courtRunVue v-if="route.meta.title == '法院执行回款'" ref="courtRunRef" />
+    <courtRunVue v-show="route.meta.title == '法院执行回款'" ref="courtRunRef" />
   </div>
 </template>
 
-<script setup>
+<script setup name="LawsuitCenter">
 import { getPayMethodOption } from "@/api/lawsuitCenter/common.js";
 import lawsuitVue from "./page/lawsuit";
 import openCourtVue from "./page/openCourt";
