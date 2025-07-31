@@ -113,7 +113,7 @@ directive(app)
 // 使用element-plus 并且设置全局的大小
 app.use(ElementPlus, {
   locale: locale,
-  size: Cookies.get('size') || 'default'
+  size: sessionStorage.getItem('size') || 'default'
 })
 
 app.mount('#app')

@@ -254,7 +254,7 @@ const { form, rules } = toRefs(data);
 
 onMounted(() => {
   try {
-    const { checkedType, query, queryParams } = JSON.parse(localStorage.getItem(`${route.query.time}`));
+    const { checkedType, query, queryParams } = JSON.parse(sessionStorage.getItem(`${route.query.time}`));
     let obj = {
       allQuery: false,
       caseIdArrStr: undefined,
@@ -304,10 +304,10 @@ function nextstep() {
       reqData.allocationTeamList = res;
       const req = JSON.parse(JSON.stringify(queryForm.value));
       isShowDivisionalLoad.value = 'block'
-      localStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'block')
+      sessionStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'block')
       previewAllocationResults({ ...reqData, queryParam: req })
         .then((res) => {
-          localStorage.setItem(`jointDebt-division-no-${route.query.time}`, res.data.scheduleNo)
+          sessionStorage.setItem(`jointDebt-division-no-${route.query.time}`, res.data.scheduleNo)
           proxy.$refs['divisionalLoadRef']?.pollTime(res.data.scheduleNo, '0')
           loading.value = false;
           stepActive.value++;
@@ -321,9 +321,9 @@ function nextstep() {
   });
 }
 watch(isShowDivisionalLoad.value, () => {
-  if (localStorage.getItem(`jointDebt-division-loading-${route.query.time}`) == 'block') {
+  if (sessionStorage.getItem(`jointDebt-division-loading-${route.query.time}`) == 'block') {
     stepActive.value = 1
-    proxy.$refs['divisionalLoadRef']?.pollTime(localStorage.getItem(`jointDebt-division-no-${route.query.time}`))
+    proxy.$refs['divisionalLoadRef']?.pollTime(sessionStorage.getItem(`jointDebt-division-no-${route.query.time}`))
   }
 }, { deep: true, immediate: true })
 // 获取数据
@@ -333,20 +333,20 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = 'none'
-      localStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'none')
+      sessionStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'none')
     }
   } else {
     form.strategyId = undefined
     proxy.$modal.msgWarning(data.remarks)
     stepActive.value = 0
-    localStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'none')
+    sessionStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'none')
   }
 }
 // 移除数据
 function removeLocalData() {
-  localStorage.removeItem(`jointDebt-division-loading-${route.query.time}`)
-  localStorage.removeItem(`jointDebt-division-no-${route.query.time}`)
-  localStorage.removeItem(`jointDebt-division-schedule-${route.query.time}`)
+  sessionStorage.removeItem(`jointDebt-division-loading-${route.query.time}`)
+  sessionStorage.removeItem(`jointDebt-division-no-${route.query.time}`)
+  sessionStorage.removeItem(`jointDebt-division-schedule-${route.query.time}`)
 }
 //上一步
 function prevStep() {

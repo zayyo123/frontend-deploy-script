@@ -503,7 +503,7 @@ function toDivision() {
     query: obj,
     queryParams: queryParams.value,
   };
-  localStorage.setItem(`${time}`, JSON.stringify(objStorage));
+  sessionStorage.setItem(`${time}`, JSON.stringify(objStorage));
   router.push({ path: `/assets/caseManage-outcase/jointDebt/division/343`, query: { time } });
 }
 </script>

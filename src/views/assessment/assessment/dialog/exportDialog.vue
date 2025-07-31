@@ -131,31 +131,31 @@ function submit() {
                 headers: form.value.headers,
                 type: exType.value
             }
-            localStorage.setItem('view-Report', JSON.stringify(data))
+            sessionStorage.setItem('view-Report', JSON.stringify(data))
             router.push(`/assessment/view-Report/operate/${reqId.value}`);
-        }
-    })
-}
-
-//重置
-function reset() {
-    proxy.resetForm('formRef');
-    form.value = {
-        headers: undefined,
+            }
+        })
     }
-    checkAll.value = true;
-    isIndeterminate.value = false;
-}
 
-//取消
-function cancel() {
-    reset()
-    open.value = false
-}
+    //重置
+    function reset() {
+        proxy.resetForm('formRef');
+        form.value = {
+            headers: undefined,
+        }
+        checkAll.value = true;
+        isIndeterminate.value = false;
+    }
 
-defineExpose({
-    opendialog
-})
+    //取消
+    function cancel() {
+        reset()
+        open.value = false
+    }
+
+    defineExpose({
+        opendialog
+    })
 </script>
 
 <style lang="scss" scoped>

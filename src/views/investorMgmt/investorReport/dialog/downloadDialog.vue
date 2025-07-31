@@ -53,7 +53,7 @@ function submit() {
     }
     const downloadFileName = title.value == '全局导出' ? '投资报表' : reportNameList.value[0]
     reqForm.downloadFileName = `${downloadFileName}-${getCurTime()}`
-    localStorage.setItem('reportPreview', JSON.stringify(reqForm))
+    sessionStorage.setItem('reportPreview', JSON.stringify(reqForm))
     router.push({ path: '/investorReport/reportPreview', query: { path: route.path } })
     open.value = false
 }

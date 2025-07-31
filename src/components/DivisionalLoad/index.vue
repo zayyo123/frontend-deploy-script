@@ -31,7 +31,7 @@ async function pollTime(scheduleNo, num) {
   if (num) {
     schedule.value = 0
   } else {
-    schedule.value = localStorage.getItem(props.scheduleName)
+    schedule.value = sessionStorage.getItem(props.scheduleName)
   }
   while (true) {
     if (schedule.value == 100 || !normal.value) {
@@ -47,7 +47,7 @@ function getSchedule(scheduleNo) {
   scheduleAllocation(reqForm).then(res => {
     if (res.code == 200) {
       if (res.data.normal) {
-        localStorage.setItem(props.scheduleName, res.data.schedule)
+        sessionStorage.setItem(props.scheduleName, res.data.schedule)
         schedule.value = res.data.schedule
         remarks.value = res.data.remarks
       }
