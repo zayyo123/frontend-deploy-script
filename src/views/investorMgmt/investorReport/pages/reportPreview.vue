@@ -64,7 +64,7 @@ const route = useRoute()
 const queryParams = ref({ reportNameList: [] })
 const downloadFileName = ref('')
 onMounted(() => {
-    queryParams.value = JSON.parse(sessionStorage.getItem('reportPreview'))
+    queryParams.value = JSON.parse(localStorage.getItem('reportPreview'))
     downloadFileName.value = queryParams.value.downloadFileName
     window.addEventListener("scroll", roll);
 });

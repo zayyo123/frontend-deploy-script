@@ -2,11 +2,11 @@ import Cookies from 'js-cookie'
 
 const state = {
   sidebar: {
-    opened: sessionStorage.getItem('sidebarStatus') ? !!+sessionStorage.getItem('sidebarStatus') : true,
+    opened: Cookies.get('sidebarStatus') ? !!+Cookies.get('sidebarStatus') : true,
     withoutAnimation: false
   },
   device: 'desktop',
-  size: sessionStorage.getItem('size') || "default",
+  size: Cookies.get('size') || "default",
   stampcolor: [],
 }
 
@@ -15,13 +15,13 @@ const mutations = {
     state.sidebar.opened = !state.sidebar.opened
     state.sidebar.withoutAnimation = false
     if (state.sidebar.opened) {
-      sessionStorage.setItem('sidebarStatus', 1)
+      Cookies.set('sidebarStatus', 1)
     } else {
-      sessionStorage.setItem('sidebarStatus', 0)
+      Cookies.set('sidebarStatus', 0)
     }
   },
   CLOSE_SIDEBAR: (state, withoutAnimation) => {
-    sessionStorage.setItem('sidebarStatus', 0)
+    Cookies.set('sidebarStatus', 0)
     state.sidebar.opened = false
     state.sidebar.withoutAnimation = withoutAnimation
   },
@@ -30,7 +30,7 @@ const mutations = {
   },
   SET_SIZE: (state, size) => {
     state.size = size
-    sessionStorage.setItem('size', size)
+    Cookies.set('size', size)
   },
 }
 

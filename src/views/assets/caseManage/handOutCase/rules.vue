@@ -345,7 +345,7 @@ watch(
 function goToRules() {
   try {
     const { checkedType, query } = JSON.parse(
-      sessionStorage.getItem(`${route.query.time}`)
+      localStorage.getItem(`${route.query.time}`)
     );
     let obj = {
       allQuery: false,
@@ -424,7 +424,7 @@ function nextstep() {
             item.sort = index + 1;
           });
           isShowDivisionalLoad.value = "block";
-          sessionStorage.setItem(
+          localStorage.setItem(
             `case-manage-rules-loading-${route.query.time}`,
             "block"
           );
@@ -440,7 +440,7 @@ function nextstep() {
           reqFrom.bringDiary = false;
           previewAllocationResults(reqFrom)
             .then((res) => {
-              sessionStorage.setItem(
+              localStorage.setItem(
                 `case-manage-rules-no-${route.query.time}`,
                 res.data.scheduleNo
               );
@@ -469,7 +469,7 @@ function getDivisionalLoadData(data) {
     if (data.schedule == 100) {
       previewData.value = data.originalData;
       isShowDivisionalLoad.value = "none";
-      sessionStorage.setItem(
+      localStorage.setItem(
         `case-manage-rules-loading-${route.query.time}`,
         "none"
       );
@@ -478,7 +478,7 @@ function getDivisionalLoadData(data) {
     form.strategyId = undefined;
     proxy.$modal.msgWarning(data.remarks);
     stepActive.value = 0;
-    sessionStorage.setItem(
+    localStorage.setItem(
       `case-manage-rules-loading-${route.query.time}`,
       "none"
     );
@@ -489,12 +489,12 @@ watch(
   isShowDivisionalLoad.value,
   () => {
     if (
-      sessionStorage.getItem(`case-manage-rules-loading-${route.query.time}`) ==
+      localStorage.getItem(`case-manage-rules-loading-${route.query.time}`) ==
       "block"
     ) {
       stepActive.value = 1;
       proxy.$refs["divisionalLoadRef"]?.pollTime(
-        sessionStorage.getItem(`case-manage-rules-no-${route.query.time}`)
+        localStorage.getItem(`case-manage-rules-no-${route.query.time}`)
       );
     }
   },
@@ -547,9 +547,9 @@ function tocaseApprove() {
 // 移除数据
 function removeLocalData() {
   isShowDivisionalLoad.value = "none";
-  sessionStorage.removeItem(`case-manage-rules-loading-${route.query.time}`);
-  sessionStorage.removeItem(`case-manage-rules-no-${route.query.time}`);
-  sessionStorage.removeItem(`case-manage-rules-schedule-${route.query.time}`);
+  localStorage.removeItem(`case-manage-rules-loading-${route.query.time}`);
+  localStorage.removeItem(`case-manage-rules-no-${route.query.time}`);
+  localStorage.removeItem(`case-manage-rules-schedule-${route.query.time}`);
 }
 //返回
 const toBack = () => {

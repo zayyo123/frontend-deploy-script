@@ -27,17 +27,16 @@ const cachedViews = computed(() => {
 });
 
 
-watch(()=>router,()=>{
-  if (router?.options?.history?.state?.back?.indexOf('/assessment/view-Report/operate')>-1&&isRefresh) {
+watch(() => router, () => {
+  if (router?.options?.history?.state?.back?.indexOf('/assessment/view-Report/operate') > -1 && isRefresh) {
     routeKey.value = +new Date();
     isRefresh.value = false;
-  }else{
+  } else {
     isRefresh.value = true;
   }
-},{deep:true})
+}, { deep: true })
 
 onMounted(() => {
-  // let viewTag = JSON.parse(sessionStorage.getItem(`viewTag`));
   if (window.name == "") {
     //首次加载
     window.name = "isRefresh";
@@ -46,28 +45,28 @@ onMounted(() => {
     route.path.indexOf("view-Report") > -1
   ) {
     //页面为资产评估模型
-    let data = sessionStorage.getItem(`view-Report`);
-    sessionStorage.clear();
-    sessionStorage.setItem(`view-Report`, data);
+    let data = localStorage.getItem(`view-Report`);
+    localStorage.clear();
+    localStorage.setItem(`view-Report`, data);
   } else if (
     window.name == "isRefresh" &&
     route.path.indexOf("send-note") > -1
   ) {
     //页面为资产评估模型
-    let data = sessionStorage.getItem(`/send-note`);
-    sessionStorage.clear();
-    sessionStorage.setItem(`/send-note`, data);
+    let data = localStorage.getItem(`/send-note`);
+    localStorage.clear();
+    localStorage.setItem(`/send-note`, data);
   } else if (
     window.name == "isRefresh" &&
     route.path.indexOf("caseManage-outcase") === -1
   ) {
     //刷新页面且当前页面不是 快速分案、规则分案、共债分案列表、共债分案
-    sessionStorage.clear();
+    localStorage.clear();
   } else {
     //当前页是 快速分案、规则分案、共债分案列表、共债分案 保留对应缓存
-    let data = sessionStorage.getItem(`${route.params.time}`);
-    sessionStorage.clear();
-    sessionStorage.setItem(`${route.params.time}`, data);
+    let data = localStorage.getItem(`${route.params.time}`);
+    localStorage.clear();
+    localStorage.setItem(`${route.params.time}`, data);
   }
   // addTags(viewTag);
 });
@@ -80,7 +79,7 @@ function addTags(viewTag) {
         store.dispatch("tagsView/addView", item);
       }
     });
-    sessionStorage.setItem("viewTag", JSON.stringify(viewTag));
+    localStorage.setItem("viewTag", JSON.stringify(viewTag));
   }
   return false;
 }
@@ -95,7 +94,7 @@ function addTags(viewTag) {
   overflow: hidden;
 }
 
-.fixed-header + .app-main {
+.fixed-header+.app-main {
   padding-top: 50px;
 }
 
@@ -105,7 +104,7 @@ function addTags(viewTag) {
     min-height: calc(100vh - 84px);
   }
 
-  .fixed-header + .app-main {
+  .fixed-header+.app-main {
     padding-top: 84px;
   }
 }
