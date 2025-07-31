@@ -166,7 +166,7 @@
       </el-table-column>
       <el-table-column label="操作" fixed="right" width="150px">
         <template #default="{ row }">
-          <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+          <div v-if="row.examineState != '已退案关闭' && activeTab != 8">
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stopPass'])"
               type="primary" :disabled="loading || row.authority == 0" link @click="handle(1, row)">通过</el-button>
             <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:stoppPass'])"
@@ -238,7 +238,6 @@ const props = defineProps({
   query: { type: Object, default: {} },
   code: { type: [String, Number] },
 });
-const total =ref(0)
 const router = useRouter()
 const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
 const emit = defineEmits();
@@ -247,7 +246,7 @@ const allQuery = ref(false);
 const gridData = ref([]);
 const queryForm = ref({});
 const single = ref(true);
-
+const total = ref(0)
 const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -306,7 +305,7 @@ function getList() {
   loading.value = true;
   stopUrgeList(reqForm).then((res) => {
     caseList.value = res.rows;
-    total.value = res.total;
+    total.value = res.total
     loading.value = false;
   }).finally(() => {
     selectedArr.value = [];
