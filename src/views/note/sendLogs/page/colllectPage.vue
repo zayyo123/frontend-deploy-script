@@ -61,7 +61,7 @@
       <el-table-column label="案件ID" align="center" key="caseId" prop="caseId" :width="100" show-overflow-tooltip />
       <el-table-column label="机构名称" align="center" key="departments" prop="departments" :width="120" />
       <el-table-column label="发送人" align="center" key="createdBy" prop="createdBy" :width="120" />
-      <el-table-column label="姓名" align="center" key="name" prop="name" :width="100" />
+      <el-table-column label="债务人姓名" align="center" key="name" prop="name" :width="100" />
       <el-table-column label="关系" align="center" key="relationship" prop="relationship" :width="100"
         show-overflow-tooltip />
       <el-table-column label="手机号码" align="center" key="phoneNumber" prop="phoneNumber" :width="110"
@@ -71,29 +71,9 @@
           <Tooltip :content="row.smsContent" :length="40" />
         </template>
       </el-table-column>
-      <el-table-column label="短信响应说明" align="center" key="respdesc" prop="respdesc" :min-width="180">
-        <template #default="{ row }">
-          <Tooltip :content="row.respdesc" :length="40" />
-        </template>
-      </el-table-column>
-      <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
-        :width="100" show-overflow-tooltip />
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
-      <el-table-column label="回复内容" align="center" key="replyContent" :width="130" prop="replyContent">
-        <template #default="{ row, $index }">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
-            <template #reference>
-              <el-button @click="showPopover(row)" :disabled="!row.sendNum || row.sendNum == 0" type="text">
-                {{ row.sendNum || 0 }}
-              </el-button>
-            </template>
-            <el-table :data="gridData">
-              <el-table-column property="replyContent" label="回复内容" />
-              <el-table-column width="200" property="recvtime" label="回复时间" />
-            </el-table>
-          </el-popover>
-        </template>
-      </el-table-column>
+      <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
+      :width="100" show-overflow-tooltip />
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />

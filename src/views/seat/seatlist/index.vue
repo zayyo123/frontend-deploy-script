@@ -156,7 +156,7 @@
   </div>
 </template>
 
-<script setup name="Seatlist">
+<script setup name="SeatList">
 import { sipList, sipDataSync } from '@/api/seat/seatlist'
 
 const { proxy } = getCurrentInstance();

@@ -247,7 +247,7 @@
   </div>
 </template>
 
-<script setup name="CaseManage">
+<script setup name="OpenCaseWork">
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "./dialogIndex/workorder.vue";
 import {

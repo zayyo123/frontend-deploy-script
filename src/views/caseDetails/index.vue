@@ -45,7 +45,23 @@
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="备注" prop="remarks" align="center" width="220">
+            <el-table-column label="导入来源" prop="contactPhone" width="110" align="center">
+              <!-- <template #default="{ row }">
+                <span> {{ `${row.contactPhone}` }}</span>
+                <span v-if="!imgFor()">
+                  <el-icon class="note-icon" color="#409eff" :size="18" v-if="row.phoneState == 0" @click="toNote(row)">
+                    <ChatLineSquare />
+                  </el-icon>
+                  <el-icon class="note-icon" color="#b6b4b4" v-else :size="18">
+                    <ChatLineSquare />
+                  </el-icon>
+                </span>
+                <span>{{
+                  `【${row.phoneStateInfo} | ${row.phoneLocation || "--"}】`
+                }}</span>
+              </template> -->
+            </el-table-column>
+            <el-table-column label="添加人" prop="remarks" align="center" width="220">
               <template #default="{ row }">
                 <el-dropdown trigger="hover" @command="handlesCommand">
                   <el-icon><more-filled /></el-icon>
@@ -64,9 +80,20 @@
                   </template>
                 </el-dropdown>
                 <div>
-                  {{ row.remarks }}
                 </div>
                 <div>添加人：{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remarks" align="center" width="220">
+              <template #default="{ row }">
+                <el-input
+                  v-model="row.remarks"
+                  type="textarea"
+                  :autosize="{ minRows: 1 }"
+                  placeholder="请输入备注"
+                  @input="debounceInput(row)"
+                  class="custom-input"
+                />
               </template>
             </el-table-column>
           </el-table>
@@ -131,6 +158,7 @@ import fixedBtn from "@/components/fixedBtn";
 import lawsuitAging from "./components/lawsuitAging";
 import caseLabel from "@/components/CaseLabel/index";
 import { contactList, editContact, getCaseInfo, deleteContactApi } from "@/api/details/details";
+
 const { proxy } = getCurrentInstance();
 
 const router = useRouter();
@@ -150,6 +178,32 @@ const { form, rules } = toRefs(data);
 
 const caseInfoData = ref({}); //案件所有信息
 
+//输入框事件防抖
+const createDebounce = (fn, delay = 1000) => {
+  let timer = null;
+  return (...args) => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      fn.apply(null, args);
+    }, delay);
+  };
+};
+
+// 处理输入事件
+const handleInput = async (row) => {
+  console.log("我已经发送了");
+  // try {
+  //   const res = await getRemark(row.id);
+  //   if (res.data) {
+  //     row.remarks = res.data;
+  //   }
+  // } catch (error) {
+  //   console.error('获取备注失败:', error);
+  // }
+};
+
+// 创建防抖版本的输入处理函数
+const debounceInput = createDebounce(handleInput);
 //打开编辑
 function edit(data) {
   reset();
@@ -363,5 +417,36 @@ function imgFor() {
   /* right: 12px; */
   bottom: 0px;
   width: 20px;
+}
+
+.custom-input {
+  :deep(.el-input__wrapper) {
+    box-shadow: none !important;
+    padding: 0;
+    background: transparent;
+  }
+  :deep(.el-textarea__inner) {
+    text-align: left; 
+    padding: 0;
+    resize: none;
+    border: none;
+    box-shadow: none !important;
+    background: transparent;
+
+    &:focus {
+      box-shadow: none !important;
+      border: none !important;
+      outline: none !important;
+    }
+  }
+  :deep(.el-input__count) {
+    background: transparent;
+    padding: 0;
+    height: 20px;
+    line-height: 20px;
+  }
+  :deep(.el-textarea__inner::placeholder) {
+    text-align: center;  
+  }
 }
 </style>
