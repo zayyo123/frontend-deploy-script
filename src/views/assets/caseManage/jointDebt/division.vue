@@ -255,7 +255,7 @@ const { form, rules } = toRefs(data);
 
 onMounted(() => {
   try {
-    const { checkedType, query, queryParams } = JSON.parse(localStorage.getItem(`${route.query.time}`));
+    const { checkedType, query, queryParams } = JSON.parse(sessionStorage.getItem(`${route.query.time}`));
     let obj = {
       allQuery: false,
       caseIdArrStr: undefined,

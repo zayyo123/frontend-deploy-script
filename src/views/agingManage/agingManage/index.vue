@@ -286,7 +286,7 @@ function handleSendMessage(row) {
     if (row) {
         req.queryParams.allQuery = false;
     }
-    localStorage.setItem(`/send-note`, JSON.stringify(req));
+    sessionStorage.setItem(`/send-note`, JSON.stringify(req));
     store.dispatch("tagsView/delCachedView", { name: "SendNote" });
     router.push(`/note/send-note/operate`);
 }
