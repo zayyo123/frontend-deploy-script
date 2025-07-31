@@ -115,7 +115,7 @@ const actions = {
 
   delView({ dispatch, state }, view) {
     if (view.params.time) {
-      localStorage.removeItem(`${view.params.time}`)
+      sessionStorage.removeItem(`${view.params.time}`)
     }
     return new Promise(resolve => {
       dispatch('delVisitedView', view)

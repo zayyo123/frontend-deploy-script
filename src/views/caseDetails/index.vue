@@ -309,7 +309,7 @@ function toNote(row) {
     caseId: row.caseId,
     type: 1,
   };
-  localStorage.setItem(`/send-note`, JSON.stringify(req));
+  sessionStorage.setItem(`/send-note`, JSON.stringify(req));
   router.push(`/note/send-note/operate`);
 }
 //提交
