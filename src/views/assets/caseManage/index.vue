@@ -893,7 +893,7 @@ function toFast() {
     query: obj,
     totalRemainingClaims: statistics.value.totalRemainingClaims,
   };
-  localStorage.setItem(`${time}`, JSON.stringify(objStorage));
+  sessionStorage.setItem(`${time}`, JSON.stringify(objStorage));
   router.push({ path: `/assets/caseManage-outcase/fast/${time}`, query: { time } });
 }
 
@@ -914,7 +914,7 @@ function toRules() {
     checkedType: checkedType.value[0],
     query: obj,
   };
-  localStorage.setItem(`${time}`, JSON.stringify(objStorage));
+  sessionStorage.setItem(`${time}`, JSON.stringify(objStorage));
   router.push({ path: `/assets/caseManage-outcase/rules/${time}`, query: { time } });
 }
 

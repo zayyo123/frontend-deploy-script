@@ -391,7 +391,7 @@ const { form, rules } = toRefs(data);
 onActivated(() => {
   try {
     const { checkedType, query } = JSON.parse(
-      localStorage.getItem(`${route.query.time}`)
+      sessionStorage.getItem(`${route.query.time}`)
     );
 
     let obj = {

@@ -134,7 +134,7 @@
                     headers:form.value.headers,
                     type:exType.value
                 }
-                localStorage.setItem('view-Report',JSON.stringify(data))
+                sessionStorage.setItem('view-Report',JSON.stringify(data))
                 router.push(`/assessment/view-Report/operate/${reqId.value}`);
             }
         })

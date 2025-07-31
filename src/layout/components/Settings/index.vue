@@ -172,12 +172,12 @@ function saveSetting() {
     "sideTheme": storeSettings.value.sideTheme,
     "theme": storeSettings.value.theme
   };
-  localStorage.setItem("layout-setting", JSON.stringify(layoutSetting));
+  sessionStorage.setItem("layout-setting", JSON.stringify(layoutSetting));
   setTimeout(proxy.$modal.closeLoading(), 1000)
 }
 function resetSetting() {
   proxy.$modal.loading("正在清除设置缓存并刷新，请稍候...");
-  localStorage.removeItem("layout-setting")
+  sessionStorage.removeItem("layout-setting")
   setTimeout("window.location.reload()", 1000)
 }
 function openSetting() {

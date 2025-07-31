@@ -88,7 +88,7 @@ const fixedTop = ref(0);
 //获取列表
 function getList(){
     const { type, headers} = JSON.parse(
-        localStorage.getItem(`view-Report`)
+        sessionStorage.getItem(`view-Report`)
     );
     //类型
     exType.value = type;
