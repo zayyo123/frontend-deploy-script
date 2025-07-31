@@ -16,8 +16,8 @@
                     <el-option v-for="(v, i) in sendLetterStatus1Enum" :key="v" :label="v" :value="i" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="模板类型" prop="classifyName">
-                <el-cascader :key="cascaderKey" style="width: 320px" v-model="queryParams.classifyName"
+            <el-form-item label="模板类型" prop="classifyLabel">
+                <el-cascader :key="cascaderKey" style="width: 320px" v-model="queryParams.classifyLabel"
                     :props="{ multiple: true }" :options="classifyLabelOptions" collapse-tags filterable
                     collapse-tags-tooltip placeholder="请选择模板类型" />
             </el-form-item>
@@ -106,9 +106,9 @@ const columns = ref([
 getList()
 function getList() {
     const reqForm = proxy.addFieldsRange(queryParams.value, rangFields)
-    if (queryParams.value.classifyName) {
-        const classifyIds = queryParams.value.classifyName.map((item) => item.toString().replace(",", "/"));
-        reqForm.classifyName = classifyIds.toString();
+    if (queryParams.value.classifyLabel) {
+        const classifyIds = queryParams.value.classifyLabel.map((item) => item.toString().replace(",", "/"));
+        reqForm.classifyLabel = classifyIds.toString();
     }
 
     loading.value = true
