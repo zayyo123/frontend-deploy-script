@@ -10,8 +10,8 @@
             <el-form-item label="发函人" prop="createBy">
                 <el-input v-model="queryParams.createBy" placeholder="请输入发函人" style="width: 320px;" />
             </el-form-item>
-            <el-form-item label="审核状态" prop="approveStarts">
-                <el-select v-model="queryParams.approveStarts" placeholder="请选择审核状态" clearable filterable
+            <el-form-item label="审核状态" prop="examineState">
+                <el-select v-model="queryParams.examineState" placeholder="请选择审核状态" clearable filterable
                     style="width: 320px">
                     <el-option v-for="(v, i) in sendLetterStatus3Enum" :key="v" :label="v" :value="i" />
                 </el-select>
