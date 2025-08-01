@@ -88,7 +88,6 @@ const mainSwitch = ref({
 });
 const dataList = ref([]);
 const route =useRoute();
-const desensitization= ref([]);
 
 const props= 
   defineProps({
@@ -105,17 +104,14 @@ const props=
 
 const isOrgList = ref(false);
 
-// setTimeout(()=>{
-  // isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
-  // if(JSON.parse(sessionStorage.getItem("title")) == "已选账号列表"){
-  //   desensitization.value = JSON.parse(JSON.stringify(data));
-  // }
-// },0)
+// //确保dom更新后再执行其他操作,避免数据未渲染,判断表格使用默认数据还是返回数据
 const updateIsOrgList = async () => {
-  isOrgList.value = JSON.parse(sessionStorage.getItem("title")) === "已选机构列表";
-  if(isOrgList.value){
-    desensitization.value = JSON.parse(JSON.stringify(data));
-  } 
+  setTimeout(() => {
+    isOrgList.value = JSON.parse(sessionStorage.getItem("title")) === "已选机构列表";
+    if (isOrgList.value) {
+      dataList.value = data;
+    }
+  }, 0)
   await nextTick();
 };
 
@@ -125,13 +121,7 @@ watch(()=>() => route.query.title,()=>{
 
 onActivated(()=>{
   updateIsOrgList();
-  // isOrgList.value =JSON.parse(sessionStorage.getItem("title")) == "已选机构列表";
-  // if(JSON.parse(sessionStorage.getItem("title")) == "已选机构列表"){
-  //   desensitization.value = JSON.parse(JSON.stringify(data));
-  // }
   if (!props.isOtherClick) {
-    // 重置 mainSwitch
-    mainSwitch.value.state = 1;
     getList();
   }
 })
@@ -139,24 +129,12 @@ onActivated(()=>{
 onDeactivated(()=>{
   sessionStorage.removeItem('title')
 })
-// const isOrgList = ref(false);
-// //确保dom更新后再执行其他操作
 
-// updateIsOrgList();
-// onActivated(()=>{
-//   updateIsOrgList()
-//   if (!props.isOtherClick) {
-//   // 重置 mainSwitch
-//   mainSwitch.value.state = 1;
-//   getList();
-// }
-// })
-
-//提取机构字段与对应的开关信息
+//提取机构 字段与对应的开关信息
 function getDesensitizationStatusMap() {
   const map = {};
-  desensitization.value.forEach(item => {
-    map[item.filed] = item.status;
+  dataList.value.forEach(item => {
+    map[item.filed] = item.status === 1 ? 0 : 1;
   });
   return map;
 }
@@ -174,12 +152,9 @@ watch(() => props.isOtherClick, (newVal) => {
     if(title =='已选机构列表'){
     initSelectedAccount({teamIdList: props.selectId, pageSource: 3}).then(res => { 
         mainSwitch.value.state = 0;
-        dataList.value = desensitization.value;
+        dataList.value = data;
     });
     }
-    nextTick(() => {
-      isTableReady.value = true;
-    });
   }else{
     mainSwitch.value.state = 1;
     getList();
@@ -189,7 +164,7 @@ watch(() => props.isOtherClick, (newVal) => {
 function getList() {
  if(props.isOtherClick){return}
   getInfoSecurity().then((res) => {
-    mainSwitch.value.state =1;
+    mainSwitch.value.state =res.data.mainSwitch.state;
     dataList.value = res.data.item;
   });
 }
@@ -204,24 +179,24 @@ function mainSwitchchange() {
     });
 }
 
-const isTableReady = ref(false);
 function itemChange(row) {
-  if (!isTableReady.value) return;
+  let requestData;
   const title = JSON.parse(sessionStorage.getItem("title"));
-  const requestData = title === "已选账号列表" && props.isOtherClick
-    ? { ...row, pageSource: 2, userIdList: props.selectId }
-    : title === "已选机构列表"
-      ? (() => {
-          // const { userIdList, ...rest } = row; // 移除 userIdList
-          const statusMap = getDesensitizationStatusMap();
-          return {
-            // ...rest,
-            ...statusMap,
-            pageSource: 3,
-            teamIdList: props.selectId
-          };
-        })()
-      : { ...row ,pageSource:1};
+  if ( props.isOtherClick) {
+    if (title === "已选账号列表") {
+      requestData = { ...row, pageSource: 2, userIdList: props.selectId };
+    } else if (title === "已选机构列表") {
+      const statusMap = getDesensitizationStatusMap();
+      requestData = {
+        ...statusMap,
+        pageSource: 3,
+        teamIdList: props.selectId
+      };
+    }
+  }else{
+    requestData = { ...row ,pageSource:1};
+  };
+  
 
   updaetInfoSecurityState(requestData)
     .then(() => {})

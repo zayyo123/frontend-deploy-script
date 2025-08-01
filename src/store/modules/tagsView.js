@@ -1,6 +1,6 @@
 const state = {
   visitedViews: [],
-  cachedViews: []
+  cachedViews: ["ApealInsurance","LawsuitCenter"]
 }
 
 const mutations = {
@@ -13,10 +13,8 @@ const mutations = {
     )
   },
   ADD_CACHED_VIEW: (state, view) => {
-    console.log(view.name, 'view')
     if (state.cachedViews.includes(view.name)) return
     if (!view.meta.noCache) {
-      console.log("我已经成功添加",view.name)
       state.cachedViews.push(view.name)
     }
   },
