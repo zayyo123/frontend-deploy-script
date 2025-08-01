@@ -63,7 +63,7 @@
 </template>
 
 <script setup name="AduitBatchNum">
-import { sendLetterStatus2Enum, sendLetterStatus3Enum, sendLetterStatushandleEnum } from '@/utils/enum';
+import { sendLetterStatus2Enum, sendLetterStatushandleEnum } from '@/utils/enum';
 import SendLetterAuit from '../dialog/sendLetterAuit';
 import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
 import { getProceList } from '@/api/lawyer/lawyer.js';
