@@ -74,15 +74,16 @@ const router = useRouter();
 
 const visitedViews = computed(() =>
   store.state.tagsView.visitedViews.filter((item) => {
-    if (item.name.indexOf("CaseDetails") > -1) {
+    if (item.name?.indexOf("CaseDetails") > -1) {
       item.title.indexOf(item.params.caseId) < 0 &&
         (item.title = `${item.title} ${item.params.caseId}`);
     }
-    if (item.matched && Array.isArray(item.matched)) {
-      item.matched.forEach((matched) => {
-        matched.instances = {};
-      });
-    }
+    // 代码会导致测试环境实例清楚报错
+    // if (item.matched && Array.isArray(item.matched)) {
+    //   item.matched.forEach((matched) => {
+    //     matched.instances = {};
+    //   });
+    // }
     return true;
   })
 );

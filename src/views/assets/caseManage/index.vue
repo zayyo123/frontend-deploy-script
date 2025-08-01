@@ -30,8 +30,8 @@
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="产品类型" prop="productType">
-        <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择产品类型" clearable filterable
+      <el-form-item label="产品类型" prop="productName">
+        <el-select v-model="queryParams.productName" placeholder="请输入或选择产品类型" clearable filterable
           :reserve-keyword="false" style="width: 320px" @focus ="getProductType" >
            <el-option
             v-for="item in productType"
@@ -146,7 +146,7 @@
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
         <el-form-item label="委案团队" prop="entrustingTeamId" v-show="queryParams.isFilter">
-        <el-select v-model="entrustingTeamId" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
+        <el-select v-model="queryParams.entrustingTeamId" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
           clearable filterable @focus="getCaseTeam" :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in caseTeam" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
