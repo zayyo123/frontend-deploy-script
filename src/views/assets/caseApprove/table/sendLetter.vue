@@ -13,7 +13,7 @@
             <el-form-item label="审核状态" prop="approveStarts">
                 <el-select v-model="queryParams.approveStarts" placeholder="请选择审核状态" clearable filterable
                     style="width: 320px">
-                    <el-option v-for="(v, i) in sendLetterStatus1Enum" :key="v" :label="v" :value="i" />
+                    <el-option v-for="(v, i) in sendLetterStatus3Enum" :key="v" :label="v" :value="i" />
                 </el-select>
             </el-form-item>
             <el-form-item label="模板类型" prop="classifyLabel">
@@ -45,7 +45,7 @@
             <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
             <el-table-column label="发函批次号" prop="batchNum" align="center" min-width="120" v-if="columns[0].visible" />
             <el-table-column label="审核状态" prop="examineState" align="center" width="120"
-                :formatter="row => sendLetterStatus1Enum[row.status]" v-if="columns[1].visible" />
+                :formatter="row => sendLetterStatus3Enum[row.status]" v-if="columns[1].visible" />
             <el-table-column label="模板类型" prop="classifyLabel" align="center" min-width="120"
                 v-if="columns[2].visible" />
             <el-table-column label="模板名称" prop="templateName" align="center" min-width="120"
@@ -67,7 +67,7 @@
 
 <script setup>
 import { checkPermi } from "@/utils/permission";
-import { sendLetterStatus1Enum } from "@/utils/enum";
+import { sendLetterStatus3Enum } from "@/utils/enum";
 import { getLetterListApi } from "@/api/approval/sendLetter";
 import SendLetterAuit from "../dialog/sendLetterAuit.vue";
 import { getClassifyLabelApi } from "@/api/options.js";
