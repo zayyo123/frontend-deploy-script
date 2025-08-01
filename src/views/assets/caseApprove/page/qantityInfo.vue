@@ -135,14 +135,11 @@ function showPopover(row) {
 
 // 查看详情
 async function handleDetail(row) {
-    let req = { id: row.id };
-    await getPreview(req).then((res) => {
-        const data = {
-            previewUrl: res.data.url,
-            previewPages: res.data.total
-        }
-        proxy.$refs['PreviewPdfInfoRef'].openDialog(data)
-    })
+    const data = {
+        previewUrl: row.previewUrl,
+        previewPages: row.previewPages
+    }
+    proxy.$refs['PreviewPdfInfoRef'].openDialog(data)
 }
 </script>
 
