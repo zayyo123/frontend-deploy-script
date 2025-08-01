@@ -45,23 +45,14 @@
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="导入来源" prop="contactPhone" width="110" align="center">
-              <!-- <template #default="{ row }">
-                <span> {{ `${row.contactPhone}` }}</span>
-                <span v-if="!imgFor()">
-                  <el-icon class="note-icon" color="#409eff" :size="18" v-if="row.phoneState == 0" @click="toNote(row)">
-                    <ChatLineSquare />
-                  </el-icon>
-                  <el-icon class="note-icon" color="#b6b4b4" v-else :size="18">
-                    <ChatLineSquare />
-                  </el-icon>
-                </span>
-                <span>{{
-                  `【${row.phoneStateInfo} | ${row.phoneLocation || "--"}】`
-                }}</span>
-              </template> -->
+            <el-table-column label="导入来源" prop="contactImportSource" width="110" align="center">
             </el-table-column>
-            <el-table-column label="添加人" prop="remarks" align="center" width="220">
+            <el-table-column label="添加人" prop="createBy" align="center" width="220">
+              <template #default="{ row }">
+                <div>{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="备注" prop="remarks" align="center" width="220">
               <template #default="{ row }">
                 <el-dropdown trigger="hover" @command="handlesCommand">
                   <el-icon><more-filled /></el-icon>
@@ -81,19 +72,15 @@
                 </el-dropdown>
                 <div>
                 </div>
-                <div>添加人：{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="备注" prop="remarks" align="center" width="220">
-              <template #default="{ row }">
-                <el-input
+                <div>{{ row.remarks }}</div>
+                <!-- <el-input
                   v-model="row.remarks"
                   type="textarea"
                   :autosize="{ minRows: 1 }"
                   placeholder="请输入备注"
                   @input="debounceInput(row)"
                   class="custom-input"
-                />
+                /> -->
               </template>
             </el-table-column>
           </el-table>
@@ -190,20 +177,12 @@ const createDebounce = (fn, delay = 1000) => {
 };
 
 // 处理输入事件
-const handleInput = async (row) => {
-  console.log("我已经发送了");
-  // try {
-  //   const res = await getRemark(row.id);
-  //   if (res.data) {
-  //     row.remarks = res.data;
-  //   }
-  // } catch (error) {
-  //   console.error('获取备注失败:', error);
-  // }
-};
+// const handleInput = async (row) => {
+//   console.log("发送备注");
+// };
 
 // 创建防抖版本的输入处理函数
-const debounceInput = createDebounce(handleInput);
+// const debounceInput = createDebounce(handleInput);
 //打开编辑
 function edit(data) {
   reset();
