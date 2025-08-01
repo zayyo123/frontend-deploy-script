@@ -51,10 +51,12 @@
             <el-table-column label="操作" align="center">
                 <template #default="{ row }">
                     <el-button type="text" v-if="[0, 1].includes(row.status)" @click="handleAuit(row)">审核</el-button>
+                    <el-button type="text" @click="handleDetail(row)">详情</el-button>
                 </template>
             </el-table-column>
         </el-table>
         <SendLetterAuit ref="SendLetterAuitRef" :getList="getList" />
+        <PreviewPdfInfo ref="PreviewPdfInfoRef" :getList="getList" />
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
@@ -65,6 +67,8 @@ import { sendLetterStatus2Enum, sendLetterStatus3Enum, sendLetterStatushandleEnu
 import SendLetterAuit from '../dialog/sendLetterAuit';
 import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
 import { getProceList } from '@/api/lawyer/lawyer.js';
+import PreviewPdfInfo from '../dialog/previewPdfInfo'
+import { getPreview } from "@/api/lawyer/template";
 //全局变量
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -126,6 +130,18 @@ function showPopover(row) {
     let req = { id: row.id, };
     getProceList(req).then((res) => {
         gridData.value = res.data;
+    })
+}
+
+// 查看详情
+async function handleDetail(row) {
+    let req = { id: row.id };
+    await getPreview(req).then((res) => {
+        const data = {
+            previewUrl: res.data.url,
+            previewPages: res.data.total
+        }
+        proxy.$refs['PreviewPdfInfoRef'].openDialog(data)
     })
 }
 </script>

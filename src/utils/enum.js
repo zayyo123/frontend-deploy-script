@@ -80,4 +80,4 @@ export const sendLetterStatus2Enum = { 0: "通过", 1: "不通过", 2: "待处�
 export const sendLetterStatus3Enum = { 0: "待处理", 1: "处理中", 2: "通过", 3: '不通过', }
 
 // 发函审核状态
-export const sendLetterStatushandleEnum = { 0: '待审核', 1: '审核中', 4: '业务系统已审批完', 3: '已驳回', 5: '已结束' }
+export const sendLetterStatushandleEnum = { 0: '待审核', 1: '审核中', 2: '业务系统已审批完', 3: '已驳回', 5: '已结束' }
