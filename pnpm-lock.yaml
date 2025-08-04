@@ -57,7 +57,7 @@ importers:
         specifier: ^5.3.2
         version: 5.6.0
       element-plus:
-        specifier: ^2.2.6
+        specifier: ^2.10.4
         version: 2.10.4(vue@3.3.0)
       file-saver:
         specifier: 2.0.5
