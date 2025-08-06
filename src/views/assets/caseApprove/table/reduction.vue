@@ -116,7 +116,7 @@
         <template #content>
           <div class="text-flex ml20">
             <span>案件量（件）：</span>
-            <span class="text-danger">{{ (statistics.caseNum || 0) }}</span>
+            <span class="text-danger">{{ (selectedArr.length || 0) }}</span>
           </div>
         </template>
       </SelectedAll>

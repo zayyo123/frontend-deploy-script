@@ -1,7 +1,7 @@
 export const data = [
     {
       filed: "dname",
-      fieldname: "姓名22",
+      fieldname: "姓名",
       status: 1,
       rules: "只展示姓名第一个字，例：李**",
     },

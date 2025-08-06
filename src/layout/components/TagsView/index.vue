@@ -78,12 +78,11 @@ const visitedViews = computed(() =>
       item.title.indexOf(item.params.caseId) < 0 &&
         (item.title = `${item.title} ${item.params.caseId}`);
     }
-    // 代码会导致测试环境实例清楚报错
-    // if (item.matched && Array.isArray(item.matched)) {
-    //   item.matched.forEach((matched) => {
-    //     matched.instances = {};
-    //   });
-    // }
+    if (item.matched && Array.isArray(item.matched)) {
+      item.matched.forEach((matched) => {
+        matched.instances = {};
+      });
+    }
     return true;
   })
 );
