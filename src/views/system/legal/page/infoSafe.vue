@@ -146,24 +146,25 @@ onActivated(() => {
     }
     if (route.query.title) {
       isInit.value = true;
-      initSelectedAccount(req)
-        .then((res) => {
-          if (route.query.newData !== time) {
+      if (route.query.newData !== time) {
+        initSelectedAccount(req)
+          .then((res) => {
+            console.log(123123, "123123");
             mainSwitch.value.state = 0;
             dataList.value =
               route.query.title == "已选账号列表"
                 ? res.data.item || []
                 : JSON.parse(JSON.stringify(data));
-          } else {
-            mainSwitch.value.state = 0;
-            isInit.value = false;
-          }
-        })
-        .finally(() => {
-          nextTick(() => {
-            isInit.value = false;
+          })
+          .finally(() => {
+            nextTick(() => {
+              isInit.value = false;
+            });
           });
-        });
+      } else {
+        mainSwitch.value.state = 0;
+        isInit.value = false;
+      }
     }
   }
 });
