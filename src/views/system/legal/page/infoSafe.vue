@@ -127,7 +127,6 @@ const updateIsOrgList = () => {
 };
 
 onActivated(() => {
-  isInit.value = true;
   updateIsOrgList();
   if (!props.isOtherClick) {
     getList();
@@ -181,20 +180,25 @@ watch(
         };
       }
       if (route.query.title) {
-        initSelectedAccount(req).then((res) => {
-          if (route.query.newData !== time) {
-            mainSwitch.value.state = 0;
-            dataList.value =
-              route.query.title == "已选账号列表"
-                ? res.data.item || []
-                : JSON.parse(JSON.stringify(data));
+        isInit.value = true;
+        initSelectedAccount(req)
+          .then((res) => {
+            if (route.query.newData !== time) {
+              mainSwitch.value.state = 0;
+              dataList.value =
+                route.query.title == "已选账号列表"
+                  ? res.data.item || []
+                  : JSON.parse(JSON.stringify(data));
+            } else {
+              mainSwitch.value.state = 0;
+              isInit.value = false;
+            }
+          })
+          .finally(() => {
             nextTick(() => {
               isInit.value = false;
             });
-          } else {
-            mainSwitch.value.state = 0;
-          }
-        });
+          });
       }
     } else {
       mainSwitch.value.state = 1;
