@@ -57,9 +57,9 @@
       </el-form-item>
       <el-form-item label="债权本金">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.syYhPrincipal1" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.loanPrincipal1" style="width:48%" placeholder="最低值" clearable/>
           <span>—</span>
-          <el-input v-model="queryParams.syYhPrincipal2" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.loanPrincipal2" style="width:48%" placeholder="最高值" clearable />
         </div>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
@@ -76,9 +76,9 @@
       </el-form-item>
       <el-form-item label="债权总金额">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.remainingDue1" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.entrustMoney1" style="width:48%" placeholder="最低值" clearable/>
           <span>—</span>
-          <el-input v-model="queryParams.remainingDue2" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.entrustMoney2" style="width:48%" placeholder="最高值" clearable />
         </div>
       </el-form-item>
       <el-form-item label="转让方" prop="entrustingPartyId">
@@ -115,7 +115,7 @@
       <el-form-item label="省份筛选" prop="registerList">
         <el-select v-model="queryParams.registerList" placeholder="请输入或选择省份" @focus="getProvince" clearable filterable
           multiple :reserve-keyword="false" style="width: 320px" >
-            <el-option v-for="item in provinceScreening" :key="item.code" :label="item.info" :value="item.code" />
+            <el-option v-for="item in provinceScreening" :key="item.code" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="实际逾期天数">
@@ -166,10 +166,6 @@
             <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item" />
           </el-select>
         </div>
-      </el-form-item>
-      <el-form-item label="委案时间区间" v-show="queryParams.isFilter">
-        <el-date-picker style="width: 320px" v-model="queryParams.entrustingDate" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
       <el-form-item label="退案日期" prop="returnCaseDate">
         <el-date-picker style="width: 320px" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"

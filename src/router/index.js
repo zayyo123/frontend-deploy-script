@@ -712,4 +712,11 @@ const router = createRouter({
   },
 });
 
+// 添加全局前置守卫
+router.beforeEach((to, from) => {
+    // 当路由是 /system/legal 且没有参数时，清除 title
+    if (to.path === '/system/legal' && !to.query.isOther) {
+      sessionStorage.removeItem('title')
+    }
+})
 export default router;
