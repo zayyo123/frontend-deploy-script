@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" inline
+    <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" :rules="rules" inline
       label-width="130px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
@@ -11,8 +11,8 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="结清状态" prop="settlementStatus">
-        <el-select v-model="queryParams.settlementStatus" placeholder="请输入或选择结清状态" clearable filterable
+      <el-form-item label="结清状态" prop="settleState">
+        <el-select v-model="settleState" placeholder="请输入或选择结清状态" clearable filterable
            :reserve-keyword="false" style="width: 320px" @focus="getSettlementStatus">
            <el-option
             v-for="item in settlementStatus"
@@ -37,7 +37,7 @@
             v-for="item in productType"
             :key="item.code"
             :label="item.info"
-            :value="item.code"
+            :value="item.info"
           />
         </el-select>
       </el-form-item>
@@ -145,8 +145,8 @@
         <el-date-picker style="width: 320px" v-model="queryParams.clearDate" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
       </el-form-item>
-        <el-form-item label="委案团队" prop="entrustingTeamId" v-show="queryParams.isFilter">
-        <el-select v-model="queryParams.entrustingTeamId" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
+        <el-form-item label="委案团队" prop="entrustingTeamIdList" v-show="queryParams.isFilter">
+        <el-select v-model="queryParams.entrustingTeamIdList" multiple collapse-tags collapse-tags-tooltip placeholder="请输入或选择委案团队"
           clearable filterable @focus="getCaseTeam" :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in caseTeam" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
@@ -250,13 +250,13 @@
           {{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}
         </span>
       </div>
-      <div class="top-right-btn">
-        <el-radio-group v-model="settleState" @change="settleStateChange">
+      <!-- <div class="top-right-btn"> -->
+        <!-- <el-radio-group v-model="settleState" @change="settleStateChange">
           <el-radio label="1">已结清</el-radio>
           <el-radio label="0">未结清</el-radio>
           <el-radio label="全部">全部</el-radio>
-        </el-radio-group>
-      </div>
+        </el-radio-group> -->
+      <!-- </div> -->
     </el-row>
 
     <el-row class="mb10">
@@ -523,6 +523,22 @@ const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
 
+// 表单验证规则
+const rules = {
+  entrustingTeamIdList: [
+    { 
+      validator: (rule, value, callback) => {
+        if (queryParams.value.isFilter && (!value || value.length === 0)) {
+          callback(new Error('过滤历史委案数据时，委案团队为必选项'));
+        } else {
+          callback();
+        }
+      },
+      trigger: 'change'
+    }
+  ]
+};
+
 const categoryOptions = ref([]);
 const lawyerOptions = ref([]);
 
@@ -577,7 +593,7 @@ const statistics = ref({
   residualDebtPrincipal: 0,
 });
 
-const settleState = ref("0");
+const settleState = ref();
 const activeTab = ref("0");
 
 // 列显隐信息
@@ -614,17 +630,23 @@ const columns = ref([
 
 
 //结清状态、产品类型、省份筛、委案团队选下拉框
-const settlementStatus = ([{label:"已结清",value:1},{label:"未结清",value:0}]);
+const settlementStatus = ([{label:"已结清",value:1},{label:"未结清",value:0},{label:"全部",value:"全部"},{label:"未还款",value:"未还款"}]);
 const productType = ref([]);
 const provinceScreening = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
-const filterHistoryData = [{label:"是",value:1},{label:"否",value:0}];
+const filterHistoryData = [{label:"是",value:true},{label:"否",value:false}];
 //委案时间区间
 const entrustingDate = ref([]);
 
 //获取列表数据
 function getList() {
+  // // 添加委案团队必选校验
+  // if (queryParams.value.isFilter && !queryParams.value.entrustingTeamIdList?.length) {
+  //   proxy.$modal.msgWarning("过滤历史委案数据时，委案团队为必选项");
+  //   return;
+  // }
+
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   } else {
@@ -632,12 +654,16 @@ function getList() {
   }
   queryParams.value.allocatedStateStr =
     activeTab.value == "全部" ? undefined : activeTab.value;
-  queryParams.value.settleState =
-    settleState.value == "全部" ? undefined : settleState.value;
+  // queryParams.value.settleState =
+  //   settleState.value == "全部" ? undefined : settleState.value;
+  queryParams.value.settleState = ['全部','未还款'].includes(settleState.value) ? undefined : settleState.value;
   loading.value = true;
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
+  }
+  if(settleState.value == "未还款"){
+    form.repaymentStatus = 1
   }
   caseManageList(form).then((res) => {
     caseList.value = res.rows;
@@ -645,7 +671,6 @@ function getList() {
     getStaticForQuery();
   }).finally(() => loading.value = false);
 }
-
 // 跳转详情
 function toDetails(row) {
   const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
@@ -764,12 +789,16 @@ function LabelList(val) {
 
 //搜索
 function handleQuery() {
-  caseIds.value = [];
-  selectedArr.value = [];
-  queryParams.value.pageNum = 1;
-  // queryParams.value.entrustingDate1 = entrustingDate.value[0];
-  // queryParams.value.entrustingDate2 = entrustingDate.value[1];
-  getList();
+  proxy.$refs["queryRef"].validate((valid) => {
+    if (valid) {
+      caseIds.value = [];
+      selectedArr.value = [];
+      queryParams.value.pageNum = 1;
+      // queryParams.value.entrustingDate1 = entrustingDate.value[0];
+      // queryParams.value.entrustingDate2 = entrustingDate.value[1];
+      getList();
+    }
+  });
 }
 
 //下载模板
