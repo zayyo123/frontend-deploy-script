@@ -641,12 +641,6 @@ const entrustingDate = ref([]);
 
 //获取列表数据
 function getList() {
-  // // 添加委案团队必选校验
-  // if (queryParams.value.isFilter && !queryParams.value.entrustingTeamIdList?.length) {
-  //   proxy.$modal.msgWarning("过滤历史委案数据时，委案团队为必选项");
-  //   return;
-  // }
-
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   } else {
