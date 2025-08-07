@@ -128,10 +128,53 @@ const updateIsOrgList = () => {
 
 onActivated(() => {
   updateIsOrgList();
-  if (!props.isOtherClick) {
-    getList();
+  if (route.query.isOther) {
+    const time = sessionStorage.getItem("newData") || undefined;
+    if (!time || (route.query.newData !== time && route.query.newData)) {
+      sessionStorage.setItem("newData", route.query.newData);
+    }
+    if (route.query.title == "已选账号列表") {
+      var req = {
+        userIdList: props.selectId,
+        pageSource: 2,
+      };
+    } else {
+      var req = {
+        teamIdList: props.selectId,
+        pageSource: 3,
+      };
+    }
+    if (route.query.title) {
+      isInit.value = true;
+      initSelectedAccount(req)
+        .then((res) => {
+          if (route.query.newData !== time) {
+            mainSwitch.value.state = 0;
+            dataList.value =
+              route.query.title == "已选账号列表"
+                ? res.data.item || []
+                : JSON.parse(JSON.stringify(data));
+          } else {
+            mainSwitch.value.state = 0;
+            isInit.value = false;
+          }
+        })
+        .finally(() => {
+          nextTick(() => {
+            isInit.value = false;
+          });
+        });
+    }
   }
 });
+
+watch(
+  () => route.query,
+  () => {
+    getList();
+  },
+  { deep: true }
+);
 
 //提取机构 字段与对应的开关信息
 function getDesensitizationStatusMap() {
@@ -160,59 +203,25 @@ function nativePlace() {
 nativePlace();
 
 //初始化批量脱敏的已选择账号
-watch(
-  () => props.isOtherClick,
-  (newVal) => {
-    const time = sessionStorage.getItem("newData") || undefined;
-    if (!time || (route.query.newData !== time && route.query.newData)) {
-      sessionStorage.setItem("newData", route.query.newData);
-    }
-    if (newVal) {
-      if (route.query.title == "已选账号列表") {
-        var req = {
-          userIdList: props.selectId,
-          pageSource: 2,
-        };
-      } else {
-        var req = {
-          teamIdList: props.selectId,
-          pageSource: 3,
-        };
-      }
-      if (route.query.title) {
-        isInit.value = true;
-        initSelectedAccount(req)
-          .then((res) => {
-            if (route.query.newData !== time) {
-              mainSwitch.value.state = 0;
-              dataList.value =
-                route.query.title == "已选账号列表"
-                  ? res.data.item || []
-                  : JSON.parse(JSON.stringify(data));
-            } else {
-              mainSwitch.value.state = 0;
-              isInit.value = false;
-            }
-          })
-          .finally(() => {
-            nextTick(() => {
-              isInit.value = false;
-            });
-          });
-      }
-    } else {
-      mainSwitch.value.state = 1;
-      getList();
-    }
-  },
-  { immediate: true }
-);
+// watch(
+//   () => props.isOtherClick,
+//   (newVal) => {
+//     const time = sessionStorage.getItem("newData") || undefined;
+//     if (!time || (route.query.newData !== time && route.query.newData)) {
+//       sessionStorage.setItem("newData", route.query.newData);
+//     }
+//     if (newVal) {
+//     } else {
+//       mainSwitch.value.state = 1;
+//       getList();
+//     }
+//   },
+//   { immediate: true }
+// );
 //获取列表
 function getList() {
-  if (props.isOtherClick) {
-    return;
-  }
   if (route.path == "/system/legal" && !route.query.title) {
+    // dataList.value = [];
     getInfoSecurity().then((res) => {
       mainSwitch.value.state = res.data.mainSwitch.state;
       dataList.value = res.data.item;
