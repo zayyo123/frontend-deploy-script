@@ -32,6 +32,8 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <ReductionDetails ref="ReductionDetailsRef" @getList="getList" />
+    <!-- 查看凭证 -->
+    <ReductionPreviewFile ref="ReductionPreviewFileRef" />
   </div>
 </template>
 
@@ -41,6 +43,7 @@ import { reductionWayEnum } from "@/utils/enum";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getReduction } from "@/api/details/details.js";
 import ReductionDetails from '@/components/reductionDetails/index';
+import ReductionPreviewFile from "@/components/reductionPreviewFile";
 const { proxy } = getCurrentInstance()
 const route = useRoute()
 const props = defineProps({
@@ -69,6 +72,12 @@ function handleCheckDetails(row) {
   const reqForm = { id: row.id }
   proxy.$refs['ReductionDetailsRef'].openDialog(reqForm)
 }
+
+
+function handleCheckproof(row) {
+  proxy.$refs['ReductionPreviewFileRef'].openDialog({ ...row, id: row.id })
+}
+
 //气泡框展示
 function showPopover(row) {
   let req = { applyId: row.id, code: 1 };
