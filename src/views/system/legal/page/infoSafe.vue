@@ -109,13 +109,13 @@ const updateIsOrgList = async () => {
   setTimeout(() => {
     isOrgList.value = JSON.parse(sessionStorage.getItem("title")) === "已选机构列表";
     if (isOrgList.value) {
-      dataList.value = data;
+      dataList.value = JSON.parse(JSON.stringify(data));
     }
-  }, 0)
+  }, 50)
   await nextTick();
 };
 
-watch(()=>() => route.query.title,()=>{
+watch(()=>() => route,()=>{
   updateIsOrgList();
 },{ immediate: true},{deep: true})
 
@@ -124,10 +124,6 @@ onActivated(()=>{
   if (!props.isOtherClick) {
     getList();
   }
-})
-
-onDeactivated(()=>{
-  sessionStorage.removeItem('title')
 })
 
 //提取机构 字段与对应的开关信息
@@ -152,7 +148,7 @@ watch(() => props.isOtherClick, (newVal) => {
     if(title =='已选机构列表'){
     initSelectedAccount({teamIdList: props.selectId, pageSource: 3}).then(res => { 
         mainSwitch.value.state = 0;
-        dataList.value = data;
+        dataList.value = JSON.parse(JSON.stringify(data));
     });
     }
   }else{
