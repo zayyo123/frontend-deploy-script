@@ -16,7 +16,7 @@ import caseNode from "./page/caseNode"
 import { checkPermi } from "@/utils/permission";
 const activeTab = ref(0);
 
-//检测权限
+//检测权限  分案页面
 function checkPower() {
   if (checkPermi(['workExamine:parameter:rules'])) {
     activeTab.value = 0;

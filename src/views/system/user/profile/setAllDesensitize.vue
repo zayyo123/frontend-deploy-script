@@ -22,7 +22,7 @@ let selectId = [];
 
 function confirm(){
     isOpen.value = false;
-    router.push({path:"/system/legal",query:{isOther:true,selectNum,selectId}});
+    router.push({path:"/system/legal",query:{isOther:true,selectNum,selectId},newData:new Date().getTime()});
 }
 function opendialog(_selecteds) {
     isOpen.value = true;

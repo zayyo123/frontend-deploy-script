@@ -74,7 +74,7 @@ export function getProvinces() {
 //产品类型下拉框
 export function getProductTypes() {
   return request({
-    url: "/caseManage/asset/product/getDictProductType",
+    url: "/caseManage/asset/product/selectWithProductOption",
     method: "get",
   });
 }

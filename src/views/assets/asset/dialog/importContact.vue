@@ -93,7 +93,6 @@ const importSourceOption = ref([])
 
 function _getImportSource(){
   getImportSource().then((res)=>{
-    console.log("res",res)
     importSourceOption.value=res.data
   })
 }
