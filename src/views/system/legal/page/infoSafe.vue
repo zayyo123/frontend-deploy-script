@@ -39,8 +39,8 @@
             class="myswitch"
             v-model="row.status"
             active-color="#2ECC71"
-            :active-value="0"
-            :inactive-value="1"
+            :active-value="1"
+            :inactive-value="0"
             active-text="开"
             inactive-text="关"
             :disabled="mainSwitch.status === 1"
@@ -181,7 +181,7 @@ watch(
 function getDesensitizationStatusMap() {
   const map = {};
   dataList.value.forEach((item) => {
-    map[item.filed] = item.status === 1 ? 0 : 1;
+    map[item.filed] = item.status;
   });
   return map;
 }
