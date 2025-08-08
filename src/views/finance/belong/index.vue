@@ -17,12 +17,8 @@
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
         </el-select>
-        <!-- <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
-        <!-- <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in teamOptions" :key="item" :label="item" :value="item" />
@@ -43,6 +39,10 @@
       <el-form-item label="导入时间">
         <el-date-picker v-model="queryParams.importTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="导入人员" prop="updateBy">
+        <el-input v-model="queryParams.updateBy" placeholder="请输入导入人员" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
     </el-form>
     <div class="text-center mb8">
