@@ -227,7 +227,7 @@ function getList() {
       mainSwitch.value.state = res.data.mainSwitch.state;
       dataList.value = res.data.item;
       nextTick(() => {
-        isOrgList.value = false;
+        isInit.value=false
       });
     });
   }
