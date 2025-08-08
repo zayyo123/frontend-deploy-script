@@ -149,7 +149,6 @@ onActivated(() => {
       if (route.query.newData !== time) {
         initSelectedAccount(req)
           .then((res) => {
-            console.log(123123, "123123");
             mainSwitch.value.state = 0;
             dataList.value =
               route.query.title == "已选账号列表"
@@ -268,11 +267,9 @@ function itemChange(row) {
 
   updaetInfoSecurityState(requestData)
     .then(() => {
-      console.log("接口222");
     })
     .catch((err) => {
       console.error(err);
-      console.log("接口222222");
     });
 }
 
