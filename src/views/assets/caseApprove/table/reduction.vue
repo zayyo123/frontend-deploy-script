@@ -116,7 +116,7 @@
         <template #content>
           <div class="text-flex ml20">
             <span>案件量（件）：</span>
-            <span class="text-danger">{{ (selectedArr.length || 0) }}</span>
+            <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
           </div>
         </template>
       </SelectedAll>
@@ -432,6 +432,11 @@ function toDetails(row) {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
+  if(!allQuery.value){
+    statistics.value.caseNum = selection.length;
+  }else{
+    statistics.value.caseNum = total.value;
+  }
 }
 
 //气泡框展示
