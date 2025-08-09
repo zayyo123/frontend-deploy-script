@@ -18,7 +18,9 @@
               <span>合作中</span>
             </div>
           </template>
-          <div>{{ classteamData.hezuozhong ? classteamData.hezuozhong : "--" }}个</div>
+          <div>
+            {{ classteamData.hezuozhong ? classteamData.hezuozhong : "--" }}个
+          </div>
         </el-card>
       </el-col>
       <el-col :span="6" :xs="24">
@@ -29,7 +31,9 @@
             </div>
           </template>
           <div>
-            {{ classteamData.hezuozanting ? classteamData.hezuozanting : "--" }}个
+            {{
+              classteamData.hezuozanting ? classteamData.hezuozanting : "--"
+            }}个
           </div>
         </el-card>
       </el-col>
@@ -40,66 +44,148 @@
               <span>合作关闭</span>
             </div>
           </template>
-          <div>{{ classteamData.hezuoguanbi ? classteamData.hezuoguanbi : "--" }}个</div>
+          <div>
+            {{ classteamData.hezuoguanbi ? classteamData.hezuoguanbi : "--" }}个
+          </div>
         </el-card>
       </el-col>
     </el-row>
     <!-- 统计卡片 End -->
 
-    <el-form :model="queryParams" ref="queryRef" v-show="showSearch" :inline="true">
+    <el-form
+      :model="queryParams"
+      ref="queryRef"
+      v-show="showSearch"
+      :inline="true"
+    >
       <el-form-item label="机构名称" prop="cname">
-        <el-input v-model="queryParams.cname" clearable placeholder="输入搜索关键词" @keyup.enter="handleQuery"
-          style="width: 240px"></el-input>
+        <el-input
+          v-model="queryParams.cname"
+          clearable
+          placeholder="输入搜索关键词"
+          @keyup.enter="handleQuery"
+          style="width: 240px"
+        ></el-input>
       </el-form-item>
       <el-form-item label="机构类别">
         <el-row style="width: 240px">
           <el-col :span="11">
-            <el-select v-model="queryParams.teamLevelType" placeholder="请选择" clearable @change="changeCategory">
-              <el-option v-for="(item, index) in categoryOptions" :key="index" :label="item.teamType"
-                :value="item.teamType"></el-option>
+            <el-select
+              v-model="queryParams.teamLevelType"
+              placeholder="请选择"
+              clearable
+              @change="changeCategory"
+            >
+              <el-option
+                v-for="(item, index) in categoryOptions"
+                :key="index"
+                :label="item.teamType"
+                :value="item.teamType"
+              ></el-option>
             </el-select>
           </el-col>
           <el-col :span="2"></el-col>
           <el-col :span="11">
-            <el-select v-model="queryParams.category" placeholder="请选择" clearable>
-              <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item"></el-option>
+            <el-select
+              v-model="queryParams.category"
+              placeholder="请选择"
+              clearable
+            >
+              <el-option
+                v-for="(item, index) in lawyerOptions"
+                :key="index"
+                :label="item"
+                :value="item"
+              ></el-option>
             </el-select>
           </el-col>
         </el-row>
       </el-form-item>
       <el-form-item label="创建时间" prop="time">
-        <el-date-picker v-model="queryParams.time" style="width: 240px" value-format="YYYY-MM-DD" type="daterange"
-          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+        <el-date-picker
+          v-model="queryParams.time"
+          style="width: 240px"
+          value-format="YYYY-MM-DD"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        ></el-date-picker>
       </el-form-item>
       <el-form-item label="机构类型" prop="teamType">
-        <el-select v-model="queryParams.teamType" placeholder="请选择" clearable style="width: 240px">
-          <el-option v-for="(item, index) in teamTypeList" :key="index" :label="item.info"
-            :value="item.code"></el-option>
+        <el-select
+          v-model="queryParams.teamType"
+          placeholder="请选择"
+          clearable
+          style="width: 240px"
+        >
+          <el-option
+            v-for="(item, index) in teamTypeList"
+            :key="index"
+            :label="item.info"
+            :value="item.code"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+          >搜索</el-button
+        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <el-row :gutter="10" class="mb10">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus" @click="toaddteam" v-hasPermi="['team:list:add']">创建机构</el-button>
+        <el-button
+          type="primary"
+          plain
+          icon="Plus"
+          @click="toaddteam"
+          v-hasPermi="['team:list:add']"
+          >创建机构</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="success" plain icon="Setting" :disabled="single" @click="openCooperation"
-          v-hasPermi="['team:list:setstatus']">设置状态</el-button>
+        <el-button
+          type="success"
+          plain
+          icon="Setting"
+          :disabled="single"
+          @click="openCooperation"
+          v-hasPermi="['team:list:setstatus']"
+          >设置状态</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="danger" plain @click="resetTeamPassword" icon="Lock" :disabled="single"
-          v-hasPermi="['team:list:resetpwd']">重置密码</el-button>
+        <el-button
+          type="danger"
+          plain
+          @click="resetTeamPassword"
+          icon="Lock"
+          :disabled="single"
+          v-hasPermi="['team:list:resetpwd']"
+          >重置密码</el-button
+        >
       </el-col>
       <el-col :span="1.5">
-        <el-button type="primary" plain @click="openSetDesensitize" icon="Finished" :disabled="single"
-          v-hasPermi="['team:all:desensitization']">批量脱敏</el-button>
+        <el-button
+          type="primary"
+          plain
+          @click="openSetDesensitize"
+          icon="Finished"
+          :disabled="single"
+          v-hasPermi="['team:all:desensitization']"
+          >批量脱敏</el-button
+        >
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
+      <right-toolbar
+        v-model:showSearch="showSearch"
+        @queryTable="getList"
+        :columns="columns"
+      ></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabClick">
@@ -109,19 +195,58 @@
       <el-tab-pane label="全部" name="全部"> </el-tab-pane>
     </el-tabs>
 
-    <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @select="handleSelect"
-      @select-all="handleSelectAll">
+    <el-table
+      v-loading="loading"
+      :data="dataList"
+      ref="multipleTableRef"
+      @select="handleSelect"
+      @select-all="handleSelectAll"
+    >
       <el-table-column type="selection" width="30" align="right" />
-      <el-table-column label="机构ID" align="left" key="id" prop="id" show-overflow-tooltip v-if="columns[0].visible" />
-      <el-table-column label="机构名称" align="center" key="cname" prop="cname" width="140" v-if="columns[1].visible" />
-      <el-table-column label="机构类别" align="center" :width="160" v-if="columns[2].visible">
+      <el-table-column
+        label="机构ID"
+        align="left"
+        key="id"
+        prop="id"
+        show-overflow-tooltip
+        v-if="columns[0].visible"
+      />
+      <el-table-column
+        label="机构名称"
+        align="center"
+        key="cname"
+        prop="cname"
+        width="140"
+        v-if="columns[1].visible"
+      />
+      <el-table-column
+        label="机构类别"
+        align="center"
+        :width="160"
+        v-if="columns[2].visible"
+      >
         <template #default="{ row }">
-          <span v-if="row.teamLevelType && row.category">{{ row.teamLevelType }}-{{ row.category }}</span>
+          <span v-if="row.teamLevelType && row.category"
+            >{{ row.teamLevelType }}-{{ row.category }}</span
+          >
           <span v-else>{{ row.category }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="登录账号" align="center" key="account" prop="account" width="120" v-if="columns[3].visible" />
-      <el-table-column label="机构类型" align="center" key="teamType" prop="teamType" v-if="columns[4].visible">
+      <el-table-column
+        label="登录账号"
+        align="center"
+        key="account"
+        prop="account"
+        width="120"
+        v-if="columns[3].visible"
+      />
+      <el-table-column
+        label="机构类型"
+        align="center"
+        key="teamType"
+        prop="teamType"
+        v-if="columns[4].visible"
+      >
         <template #default="{ row }">
           <span v-if="row.teamType !== null">{{
             row.teamType == 0 ? "自营" : "委外"
@@ -129,62 +254,164 @@
           <span v-else>--</span>
         </template>
       </el-table-column>
-      <el-table-column label="子账号个数" align="center" key="numbers" prop="numbers" width="120"
-        v-if="columns[5].visible" />
-      <el-table-column label="合作状态" align="center" key="cooperation" prop="cooperation" v-if="columns[6].visible">
+      <el-table-column
+        label="子账号个数"
+        align="center"
+        key="numbers"
+        prop="numbers"
+        width="120"
+        v-if="columns[5].visible"
+      />
+      <el-table-column
+        label="合作状态"
+        align="center"
+        key="cooperation"
+        prop="cooperation"
+        v-if="columns[6].visible"
+      >
         <template #default="{ row }">
-          <dict-tag :options="team_cooperation_status" :value="row.cooperation" />
+          <dict-tag
+            :options="team_cooperation_status"
+            :value="row.cooperation"
+          />
         </template>
       </el-table-column>
-      <el-table-column label="月委案金额" align="center" key="debtRepayable" prop="debtRepayable" width="120"
-        v-if="columns[7].visible">
+      <el-table-column
+        label="月委案金额"
+        align="center"
+        key="debtRepayable"
+        prop="debtRepayable"
+        width="120"
+        v-if="columns[7].visible"
+      >
         <template #default="{ row }">
           {{ proxy.numFilter(row.debtRepayable || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="月回款总额" align="center" key="totalCollection" prop="totalCollection" width="120"
-        v-if="columns[8].visible">
+      <el-table-column
+        label="月回款总额"
+        align="center"
+        key="totalCollection"
+        prop="totalCollection"
+        width="120"
+        v-if="columns[8].visible"
+      >
         <template #default="{ row }">
           {{ proxy.numFilter(row.totalCollection || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="佣金比" align="center" key="commissionRatio" prop="commissionRatio" sortable width="120"
-        v-if="columns[9].visible" />
-      <el-table-column label="佣金" align="center" key="commission" prop="commission" sortable v-if="columns[10].visible">
+      <el-table-column
+        label="佣金比"
+        align="center"
+        key="commissionRatio"
+        prop="commissionRatio"
+        sortable
+        width="120"
+        v-if="columns[9].visible"
+      />
+      <el-table-column
+        label="佣金"
+        align="center"
+        key="commission"
+        prop="commission"
+        sortable
+        v-if="columns[10].visible"
+      >
         <template #default="{ row }">
           {{ proxy.numFilter(row.commission || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="月回款率（%）" align="center" key="collectionRate" prop="collectionRate" sortable width="160"
-        v-if="columns[11].visible" />
-      <el-table-column label="月回款目标" align="center" key="collectionTargets" prop="collectionTargets" width="120"
-        v-if="columns[12].visible">
+      <el-table-column
+        label="月回款率（%）"
+        align="center"
+        key="collectionRate"
+        prop="collectionRate"
+        sortable
+        width="160"
+        v-if="columns[11].visible"
+      />
+      <el-table-column
+        label="月回款目标"
+        align="center"
+        key="collectionTargets"
+        prop="collectionTargets"
+        width="120"
+        v-if="columns[12].visible"
+      >
         <template #default="{ row }">
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible"
-        width="120" />
-      <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
-      <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" width="160"
-        show-overflow-tooltip v-if="columns[15].visible" />
+      <el-table-column
+        label="联系手机号码"
+        align="center"
+        key="contact"
+        prop="contact"
+        v-if="columns[13].visible"
+        width="120"
+      />
+      <el-table-column
+        label="创建人"
+        align="center"
+        key="founder"
+        prop="founder"
+        v-if="columns[14].visible"
+      />
+      <el-table-column
+        label="创建日期"
+        align="center"
+        key="creationtime"
+        prop="creationtime"
+        width="160"
+        show-overflow-tooltip
+        v-if="columns[15].visible"
+      />
       <el-table-column label="操作" fixed="right" width="360">
         <template #default="{ row }">
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:task']"
-            @click="takeCaseRules(row)">接案规则</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:manage']"
-            @click="toTeamManage(row)">机构管理</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:safeset']"
-            @click="toSafeset(row)">安全设置</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
-            @click="toOperateAnalyse(row)">运营分析</el-button>
+          <el-button
+            type="primary"
+            link
+            size="small"
+            v-hasPermi="['team:list:task']"
+            @click="takeCaseRules(row)"
+            >接案规则</el-button
+          >
+          <el-button
+            type="primary"
+            link
+            size="small"
+            v-hasPermi="['team:list:manage']"
+            @click="toTeamManage(row)"
+            >机构管理</el-button
+          >
+          <el-button
+            type="primary"
+            link
+            size="small"
+            v-hasPermi="['team:list:safeset']"
+            @click="toSafeset(row)"
+            >安全设置</el-button
+          >
+          <el-button
+            type="primary"
+            link
+            size="small"
+            v-hasPermi="['team:list:opAn']"
+            @click="toOperateAnalyse(row)"
+            >运营分析</el-button
+          >
           <!-- <el-button type="primary" link size="small" v-hasPermi="['team:list:menu']"
             @click="toOperateMenu(row)">菜单管理</el-button> -->
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
+    <pagination
+      v-show="total > 0"
+      :total="total"
+      v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize"
+      @pagination="getList"
+    />
 
     <!-- 设置状态 -->
     <v-cooperation ref="cooperationRef" :ids="ids" />
@@ -213,7 +440,7 @@
       </template>
     </el-dialog>
     <!-- 批量脱敏 -->
-     <setAllDesensitize ref="setAllDesensitizeRef"/>
+    <setAllDesensitize ref="setAllDesensitizeRef" />
   </div>
 </template>
 
@@ -222,7 +449,7 @@ import vCooperation from "./dialog/cooperation";
 import vTarget from "./dialog/target";
 import editPassword from "./dialog/editPassword";
 import taskCaseRules from "./dialog/taskCaseRules";
-import setAllDesensitize from"./dialog/setAllDesensitize"
+import setAllDesensitize from "./dialog/setAllDesensitize";
 
 import {
   selectDictData,
@@ -231,7 +458,7 @@ import {
   resetPassword,
   OrganizationType,
 } from "@/api/team/team";
-const route = useRoute()
+const route = useRoute();
 const { proxy } = getCurrentInstance();
 const { team_cooperation_status } = proxy.useDict("team_cooperation_status");
 const router = useRouter();
@@ -299,7 +526,8 @@ function getList() {
     query.completeTime = queryParams.value.time[1];
   }
   delete query.time;
-  query.cooperation = activeTab.value === "全部" ? undefined : parseInt(activeTab.value);
+  query.cooperation =
+    activeTab.value === "全部" ? undefined : parseInt(activeTab.value);
   loading.value = true;
   listTeam(query)
     .then((res) => {
@@ -342,7 +570,9 @@ const resetTeamTree = () => {
 const changeCategory = (value) => {
   if (value) {
     resetTeamTree();
-    const lawyerArr = categoryOptions.value.filter((item) => item.teamType == value);
+    const lawyerArr = categoryOptions.value.filter(
+      (item) => item.teamType == value
+    );
     lawyerArr.forEach((item) => {
       lawyerOptions.value = item.categoryList;
     });
@@ -352,14 +582,14 @@ const changeCategory = (value) => {
 };
 
 const tableColumn = [
-  {label:"机构名称",prop:"cname"},
-  {label:"机构类别",prop:"teamLevelType"},
-  {label:"类型",prop:"teamType"},
-]
+  { label: "机构名称", prop: "cname" },
+  { label: "机构类别", prop: "teamLevelType" },
+  { label: "类型", prop: "teamType" },
+];
 
 //创建机构
 function toaddteam() {
-  const query = { path: route.path }
+  const query = { path: route.path };
   router.push({ path: "/team/teamlist-add/addteam", query });
 }
 
@@ -469,10 +699,12 @@ function openSetTarget(row) {
 }
 
 //批量脱敏设置
-function openSetDesensitize(){
-  sessionStorage.setItem("tableColumn",JSON.stringify(tableColumn));
-  sessionStorage.setItem("title",JSON.stringify("已选机构列表"));
-  proxy.$refs["setAllDesensitizeRef"].opendialog(selectedArr.value);
+function openSetDesensitize() {
+  sessionStorage.setItem("tableColumn", JSON.stringify(tableColumn));
+  proxy.$refs["setAllDesensitizeRef"].opendialog(
+    selectedArr.value,
+    "已选机构列表"
+  );
 }
 
 provide("getList", getList);
