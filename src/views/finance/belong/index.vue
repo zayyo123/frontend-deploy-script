@@ -114,15 +114,16 @@
       <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[24].visible" prop="transferRemarks" />
       <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible"
         prop="ycEnterpriseSerialNo" />
-      <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[26].visible"
+      <el-table-column label="交易流水号" align="center" min-width="180" v-if="columns[26].visible" prop="orderNo" />
+      <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[27].visible"
         prop="amcReconciliationTime" />
-      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[27].visible" prop="lockTime" />
-      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[28].visible" prop="repaymentMonth" />
-      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[29].visible"
+      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime" />
+      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[29].visible" prop="repaymentMonth" />
+      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[30].visible"
         prop="outsourcingSettleMonth" />
-      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[30].visible" prop="remarkOne" />
-      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[31].visible" prop="remarkTwo" />
-      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[32].visible" prop="remarkThree" />
+      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[31].visible" prop="remarkOne" />
+      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[32].visible" prop="remarkTwo" />
+      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[33].visible" prop="remarkThree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
@@ -207,13 +208,14 @@ const columns = ref([
   { key: 23, label: "转账银行卡", visible: true },
   { key: 24, label: "转账备注", visible: true },
   { key: 25, label: "记账流水账号", visible: true },
-  { key: 26, label: "AMC对账时间", visible: true },
-  { key: 27, label: "锁定时间", visible: true },
-  { key: 28, label: "还款月份", visible: true },
-  { key: 29, label: "委外结算月份", visible: true },
-  { key: 30, label: "备注1", visible: true },
-  { key: 31, label: "备注2", visible: true },
-  { key: 32, label: "备注3", visible: true },
+  { key: 26, label: "交易流水号", visible: true },
+  { key: 27, label: "AMC对账时间", visible: true },
+  { key: 28, label: "锁定时间", visible: true },
+  { key: 29, label: "还款月份", visible: true },
+  { key: 30, label: "委外结算月份", visible: true },
+  { key: 31, label: "备注1", visible: true },
+  { key: 32, label: "备注2", visible: true },
+  { key: 33, label: "备注3", visible: true },
 ]);
 
 //获取列表
