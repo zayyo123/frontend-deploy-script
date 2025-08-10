@@ -57,9 +57,11 @@
       </el-form-item>
       <el-form-item label="债权本金">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.loanPrincipal1" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.loanPrincipal1" style="width:48%" placeholder="最低值" clearable
+            oninput="value=value.replace(/[^\d.]/g, '')"/>
           <span>—</span>
-          <el-input v-model="queryParams.loanPrincipal2" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.loanPrincipal2" style="width:48%" placeholder="最高值" clearable 
+            oninput="value=value.replace(/[^\d.]/g, '')"/>
         </div>
       </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
@@ -76,9 +78,11 @@
       </el-form-item>
       <el-form-item label="债权总金额">
         <div class="range-area" style="width: 320px">
-          <el-input v-model="queryParams.entrustMoney1" style="width:48%" placeholder="最低值" clearable/>
+          <el-input v-model="queryParams.entrustMoney1" style="width:48%" placeholder="最低值" clearable
+            oninput="value=value.replace(/[^\d.]/g, '')"/>
           <span>—</span>
-          <el-input v-model="queryParams.entrustMoney2" style="width:48%" placeholder="最高值" clearable />
+          <el-input v-model="queryParams.entrustMoney2" style="width:48%" placeholder="最高值" clearable
+            oninput="value=value.replace(/[^\d.]/g, '')"/>
         </div>
       </el-form-item>
       <el-form-item label="转让方" prop="entrustingPartyId">
