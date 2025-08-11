@@ -102,7 +102,11 @@
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
       <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[13].visible" prop="repaymentTime" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[14].visible" prop="entryTime" />
-      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime" />
+      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime">
+        <template #default="{ row }">
+          <span>{{ row.belongTime ? row.belongTime : '未归属' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[16].visible" prop="transferorName" />
       <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentMode" />
       <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[18].visible" prop="repaymentType" />
