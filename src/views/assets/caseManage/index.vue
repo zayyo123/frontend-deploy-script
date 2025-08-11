@@ -468,6 +468,8 @@
       </el-table-column>
       <el-table-column label="账期" width="100" align="center" key="accountPeriod" prop="accountPeriod"
         sortable="accountPeriod" v-if="columns[20].visible" />
+        <el-table-column label="账龄" width="100" align="center" key="accountPeriodNum" prop="accountPeriodNum"
+        sortable="accountPeriodNum" v-if="columns[28].visible" />
       <el-table-column label="跟进状态" min-width="120" align="center" key="followUpState" prop="followUpState"
         sortable="followUpState" width="100" v-if="columns[21].visible" />
       <el-table-column label="结清时间" align="center" key="clearDate" prop="clearDate" :width="160"
@@ -679,7 +681,8 @@ const columns = ref([
   { "key": 24, "label": "委案日期", "visible": true },
   { "key": 25, "label": "退案日期", "visible": true },
   { "key": 26, "label": "承诺客户", "visible": true},
-  { "key": 27, "label": "停催类型", "visible": true}
+  { "key": 27, "label": "停催类型", "visible": true},
+  { "key": 28, "label": "账龄", "visible": true},
 ]);
 
 
