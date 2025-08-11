@@ -282,7 +282,7 @@ function relation() {
   let form = JSON.parse(JSON.stringify(props.data));
   form.billId = billId.value;
   let row = billList.value.find((item) => item.billId === billId.value);
-  form.accountNumber = row.repaymentMoney;
+  form.accountNumber = row.bankCardNumber;
   form.orderNo = row.orderNo;
   form.repaymentDate = row.repaymentTime;
   if (repaymentType.value !== "结清还款") {
