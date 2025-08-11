@@ -36,8 +36,8 @@
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <div class="operation-revealing-area  mb8">
-            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:stopPass'])" type="primary"
-                plain @click="handleAuit()">批量审核</el-button>
+            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:sendLetterPass'])"
+                type="primary" plain @click="handleAuit()">批量审核</el-button>
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
 
@@ -55,7 +55,8 @@
             <el-table-column label="处理时间" prop="updateTime" align="center" width="160" v-if="columns[6].visible" />
             <el-table-column label="函件量" prop="quantity" align="center" width="100" v-if="columns[7].visible">
                 <template #default="{ row }">
-                    <el-button @click="toQantity(row)" type="text">{{ row.quantity }}</el-button>
+                    <el-button @click="toQantity(row)" :disabled="!checkPermi(['assets:caseApprove:quantity'])"
+                        type="text">{{ row.quantity }}</el-button>
                 </template>
             </el-table-column>
         </el-table>
