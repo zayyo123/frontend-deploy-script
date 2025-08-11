@@ -83,6 +83,9 @@ const props = defineProps({
     type: Boolean,
   },
 });
+
+const repaymentType = ref("");
+
 const emit = defineEmits(["update:checkalterOpen", "parentgetList"]);
 const open = ref(false);
 
@@ -121,7 +124,8 @@ function getList() {
 }
 
 //打开抽屉
-function openDrawer() {
+function openDrawer(type) {
+  repaymentType.value = type;
   open.value = true;
   getList();
 }
@@ -151,15 +155,19 @@ function cancel() {
 function relation() {
   let form = JSON.parse(JSON.stringify(props.data));
   form.billId = billId.value;
-  subloading.value = true;
-  relevanceNotBelong(form)
-    .then((res) => {
-      proxy.$modal.msgSuccess("关联成功！");
-      emit("update:checkalterOpen", false);
-      emit("parentgetList");
-      open.value = false;
-    })
-    .finally(() => subloading.value = false);
+  if (repaymentType.value !== '结清还款') {
+    subloading.value = true;
+    relevanceNotBelong(form)
+      .then((res) => {
+        proxy.$modal.msgSuccess("关联成功！");
+        emit("update:checkalterOpen", false);
+        emit("parentgetList");
+        open.value = false;
+      })
+      .finally(() => subloading.value = false);
+  } else {
+    proxy.$refs['associatedPromptRef'].openDialog(form);
+  }
 }
 
 defineExpose({
