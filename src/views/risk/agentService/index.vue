@@ -13,8 +13,8 @@
 
 <script setup name="AgentService">
 import { checkPermi } from "@/utils/permission";
-import consumptionRecords from "../agentService/table/consumptionRecords.vue"
-import rechargeRecord from "../agentService/table/rechargeRecord.vue"
+import consumptionRecords from "../agentService/table/consumptionRecords"
+import rechargeRecord from "../agentService/table/rechargeRecord"
 
 const activeTab = ref("0");
 
