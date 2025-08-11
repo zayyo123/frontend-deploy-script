@@ -36,8 +36,8 @@
             <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <div class="operation-revealing-area  mb8">
-            <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:sendLetterPass'])"
-                type="primary" plain @click="handleAuit()">批量审核</el-button>
+            <!-- <el-button :disabled="!selectedArr.length" v-if="checkPermi(['assets:caseApprove:sendLetterPass'])"
+                type="primary" plain @click="handleAuit()">批量审核</el-button> -->
             <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
         </div>
 
