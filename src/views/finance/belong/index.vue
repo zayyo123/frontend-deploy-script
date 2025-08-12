@@ -17,12 +17,8 @@
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
         </el-select>
-        <!-- <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
-        <!-- <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in teamOptions" :key="item" :label="item" :value="item" />
@@ -43,6 +39,10 @@
       <el-form-item label="导入时间">
         <el-date-picker v-model="queryParams.importTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="导入人员" prop="updateBy">
+        <el-input v-model="queryParams.updateBy" placeholder="请输入导入人员" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
     </el-form>
     <div class="text-center mb8">
@@ -102,7 +102,11 @@
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
       <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[13].visible" prop="repaymentTime" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[14].visible" prop="entryTime" />
-      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime" />
+      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime">
+        <template #default="{ row }">
+          <span>{{ row.belongTime ? row.belongTime : '未归属' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[16].visible" prop="transferorName" />
       <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentMode" />
       <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[18].visible" prop="repaymentType" />
