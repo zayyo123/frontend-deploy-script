@@ -92,8 +92,11 @@
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
       <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
         prop="entrustingCaseBatchNum" />
-      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible"
-        prop="outsourcingTeamName" />
+      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible" prop="outsourcingTeamName">
+        <template #default="{ row }">
+          <span>{{ row.outsourcingTeamName ? row.outsourcingTeamName : '未归属' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[8].visible" prop="debtorName" />
       <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[9].visible" prop="idNumber" />
       <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="ycContractNo" />
