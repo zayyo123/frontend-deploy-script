@@ -8,6 +8,7 @@
       <el-radio-button label="4" v-hasPermi="['assets:importLog:exportBatch']">导入批量操作</el-radio-button>
       <el-radio-button label="5" v-hasPermi="['assets:importLog:exportData']">导入资料</el-radio-button>
       <el-radio-button label="6" v-hasPermi="['assets:importLog:recordRecord']">导入录音</el-radio-button>
+      <el-radio-button label="7" v-hasPermi="['assets:importLog:imClearCertificate']">导入结清证明</el-radio-button>
     </el-radio-group>
     <!-- 导入案件列表 -->
     <imCase v-if="radioType === '0'" />
@@ -27,6 +28,8 @@
     <imData v-if="radioType === '5'" />
     <!-- 导入录音 -->
     <imReocrd v-if="radioType === '6'" />
+    <!-- 导入结清证明 -->
+    <imClearCertificate v-if="radioType === '7'" />
   </div>
 </template>
 
@@ -38,6 +41,7 @@ import imUrage from "./table/imUrge.vue";
 import imBatch from "./table/imBatch.vue";
 import imData from "./table/imData.vue";
 import imReocrd from "./table/imReocrd.vue";
+import imClearCertificate from "./table/imClearCertificate.vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const radioType = ref();
