@@ -897,6 +897,7 @@ function resetQuery() {
   };
   // entrustingDate.value = [];
   caseIds.value = [];
+  settleState.value = [];
   selectedArr.value = [];
   packageNameList.value = [];
   lawyerOptions.value = [];
