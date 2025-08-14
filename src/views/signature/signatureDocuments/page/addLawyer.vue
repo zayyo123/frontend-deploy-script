@@ -261,16 +261,16 @@ function submitData() {
 // 文件上传前的处理
 const handleFileUploadBefore = (file, fileList) => {
   let size = file.size;
-  if (size > 5 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过5MB!");
+  if (size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     return false;
   }
 };
 
 //文件列表变化
 function handleEditChange(file, fileList) {
-  if (file.size > 5 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过5MB!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     fileList.pop();
     return false;
   }
