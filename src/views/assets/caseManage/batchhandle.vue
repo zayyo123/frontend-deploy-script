@@ -32,7 +32,7 @@
               <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
               <template #tip>
                 <div class="el-upload__tip">
-                  <span>只能上传xlsx文件，且不超过10Mb</span>
+                  <span>只能上传xlsx文件，且不超过100Mb</span>
                 </div>
                 <el-button type="success" @click="submitFile">上传到服务器</el-button>
                 <el-button type="primary" plain @click="downTpl">下载模板</el-button>

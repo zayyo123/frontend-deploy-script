@@ -235,7 +235,7 @@
               上传到服务器
             </el-button>
             <template #tip>
-              <div class="el-upload__tip">只能上传xlsx文件，且不超过10Mb</div>
+              <div class="el-upload__tip">只能上传xlsx文件，且不超过100Mb</div>
             </template>
           </el-upload>
         </el-form-item>
