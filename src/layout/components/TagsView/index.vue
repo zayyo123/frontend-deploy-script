@@ -191,6 +191,8 @@ function refreshSelectedTag(view) {
   proxy.$tab.refreshPage(view);
 }
 function closeSelectedTag(view) {
+  //关闭标签卡时清除共用页面缓存的数据
+  sessionStorage.removeItem(view.path);
   proxy.$tab.closePage(view).then(({ visitedViews }) => {
     if (isActive(view)) {
       toLastView(visitedViews, view);

@@ -444,7 +444,7 @@
   </div>
 </template>
 
-<script setup name="dataList">
+<script setup name="Teamlist">
 import vCooperation from "./dialog/cooperation";
 import vTarget from "./dialog/target";
 import editPassword from "./dialog/editPassword";
