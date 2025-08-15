@@ -41,7 +41,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="Tactic">
 import handOutCase from "./tactics/handOutCase";
 import deduct from "./tactics/deduct";
 import entrust from "./tactics/entrust";

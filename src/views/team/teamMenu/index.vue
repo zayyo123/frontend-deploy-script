@@ -281,6 +281,8 @@ const inputRef = ref();
 const popoverRef = ref();
 
 const { queryParams, form, rules } = toRefs(data);
+//使用路由作为存储在sessionStorage中的key值，在closeSelectedTag中清除
+let CACHE_KEY_PREFIX =  route.path;
 
 /** 查询菜单列表 */
 function getList() {
@@ -433,5 +435,46 @@ function submitForm() {
     }
   });
 }
-resetQuery()
+
+//缓存搜索值
+function getCacheData() {
+  const key = CACHE_KEY_PREFIX;
+  if(!sessionStorage.getItem(key)) {
+    resetQuery();
+    return
+  };
+  if (sessionStorage.getItem(key)) {
+    const cacheData = JSON.parse(sessionStorage.getItem(key));
+      queryParams.value = cacheData;
+      handleQuery();
+  }
+}
+
+watch(() => route, () => {
+  CACHE_KEY_PREFIX = route.path;
+}, { deep: true })
+
+onMounted(() => {
+  nextTick(() => {
+    getCacheData();
+  });
+})
+
+let isFirst = true;
+// 监听queryParams的变化，保存到sessionStorage
+watch(
+  () => queryParams.value,
+  (newVal) => {
+    if(isFirst){
+      isFirst = false;
+      return
+    }
+    queryParams.value.pageNum = 1;
+    sessionStorage.setItem(
+      CACHE_KEY_PREFIX,
+      JSON.stringify(newVal)
+    );
+  },
+  { deep: true,immediate:false }
+);
 </script>

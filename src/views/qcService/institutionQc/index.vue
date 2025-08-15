@@ -58,7 +58,7 @@
     </div>
 </template>
 
-<script setup>
+<script setup name="InstitutionQc">
 import setInfo from './dialog/setInfo';
 import updateInfo from './dialog/updateInfo';
 import { getTeamTree } from "@/api/team/team";

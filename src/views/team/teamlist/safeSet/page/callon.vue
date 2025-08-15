@@ -23,6 +23,7 @@ const state = inject("state");
 const getTeamSafe = inject("getTeamSafe", Function, true);
 
 function change() {
+  console.log(state,"state")
   changeSafeStatus(state.value)
     .then(() => {})
     .catch(() => {

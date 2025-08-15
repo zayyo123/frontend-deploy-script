@@ -25,6 +25,7 @@ const state = inject("state");
 const getTeamSafe = inject("getTeamSafe", Function, true);
 
 function change() {
+  state.value.editAuthority=state.value.informationStatus
   changeSafeStatus(state.value)
     .then((res) => {})
     .catch(() => {

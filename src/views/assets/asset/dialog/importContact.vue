@@ -18,6 +18,13 @@
           >点击下载联系人横向模板</el-button
         >
       </el-form-item>
+      <!-- 修改点 -->
+      <el-form-item label="导入来源" prop="contactImportSource">
+        <el-select v-model="form.contactImportSource" placeholder="请输入或选择导入来源" clearable filterable :reserve-keyword="false"
+          @focus="_getImportSource" style="width: 320px">
+          <el-option v-for="item in importSourceOption" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="联系人模板">
         <el-upload
           ref="uploadRef"
@@ -56,7 +63,7 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
-import { importContactBN, importContact } from "@/api/assets/asset/asset";
+import { importContactBN, importContact,getImportSource } from "@/api/assets/asset/asset";
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["contactTplVertical", "contactTplHorizontal"]);
 const title = ref("");
@@ -81,7 +88,14 @@ const upload = reactive({
   url: import.meta.env.VITE_APP_BASE_API + "/file/upload",
 });
 const files = ref([]); //上传成功文件列表
+//修改点  导入来源
+const importSourceOption = ref([])
 
+function _getImportSource(){
+  getImportSource().then((res)=>{
+    importSourceOption.value=res.data
+  })
+}
 //打开弹窗
 function opendialog(row, prod) {
   if (product) {

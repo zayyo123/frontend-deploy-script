@@ -193,7 +193,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup name="SaveMoney">
 import {
   getPreservationFeeList,
   getPreservationFeeCount,
