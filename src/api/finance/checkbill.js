@@ -14,7 +14,8 @@ export function importBill(data) {
   return request({
     url: '/caseManage/financial/armanage/importBill',
     method: 'post',
-    data: data
+    data: data,
+    timeout: 100 * 60 * 1000 // 100分钟超时
   })
 }
 
