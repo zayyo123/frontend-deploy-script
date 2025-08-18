@@ -37,7 +37,7 @@ const props = defineProps({
   // 数量限制
   limit: { type: [String, Number], default: 1, },
   // 大小限制(MB)
-  fileSize: { type: [String, Number], default: 5, },
+  fileSize: { type: [String, Number], default: 100, },
   // 文件集合
   fileList: { type: Array, default: [] },
   drag: { type: Boolean, default: false },
