@@ -22,6 +22,13 @@
       <el-form-item class="mar0" label="开户账户" prop="accountNumber">
         <el-input v-model="form.accountNumber" placeholder="请选择开户账户" />
       </el-form-item>
+      <el-form-item class="mar0" label="关联批次号" prop="batchNumList">
+          <el-select v-model="form.batchNumList" multiple placeholder="请选择关联批次号" clearable filterable
+              :reserve-keyword="false">
+              <el-option v-for="item in batchNumOption" :key="item.info" :label="item.info"
+                  :value="item.info" />
+          </el-select>
+      </el-form-item>
       <el-form-item class="mar0" label="账户状态" prop="accountStatus">
         <el-switch
           class="myswitch"
@@ -44,6 +51,7 @@
 </template>
 <script setup>
 import { addAccount, updateAccount } from "@/api/finance/account";
+import { getBatchNums } from '@/api/assets/casemanage';
 //全局参数
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -60,15 +68,18 @@ const data = reactive({
     accountName: undefined,
     accountNumber: undefined,
     accountStatus: 0,
+    batchNumList:[]
   },
   rules: {
     bankName: [{ required: true, message: "请输入开户行名称！", trigger: "blur" }],
     accountName: [{ required: true, message: "请输入账户名称！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入开户账户！", trigger: "blur" }],
     accountStatus: [{ required: true, message: "请输入账户状态！", trigger: "blur" }],
+    batchNumList: [{ required: true, message: "请选择关联批次号！", trigger: "change" }],
   },
+  batchNumOption: [],
 });
-const { form ,rules} = toRefs(data);
+const { form ,rules, batchNumOption } = toRefs(data);
 //判断参数
 const reqId = ref(undefined)
 const exType = ref(0);
@@ -81,8 +92,17 @@ function reset() {
     accountName: undefined,
     accountNumber: undefined,
     accountStatus: 0,
+    batchNumList:[]
   };
 }
+
+function getOptions() {
+    //获取批次号
+    getBatchNums().then((res) => {
+        batchNumOption.value = res.data;
+    });
+}
+getOptions()
 
 function opendialog(type,row){
     open.value = true;
@@ -90,12 +110,14 @@ function opendialog(type,row){
     if(type == 1){
         reqId.value = row.id;
         form.value = row;
+        form.value.batchNumList = row.batchNum.split(',')
     }
 }
 
 //提交
 function submit(){
     proxy.$refs["formRef"].validate((valid) => {
+      // console.log('校验结果',form.value)
         if (valid) {
             loading.value = true;
             let req = {
@@ -104,6 +126,7 @@ function submit(){
                 accountName: form.value.accountName,
                 accountNumber: form.value.accountNumber,
                 accountStatus: form.value.accountStatus,
+                batchNumList: form.value.batchNumList
             }
             typeInfo.value[exType.value](req).then((res) =>{
                 loading.value = false;

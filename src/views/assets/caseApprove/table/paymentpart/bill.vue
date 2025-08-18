@@ -254,6 +254,7 @@ function openDrawer(type) {
   repaymentType.value = type;
   open.value = true;
   getList();
+  // billType.value = props.settleState;
 }
 
 //查询
@@ -299,6 +300,12 @@ function relation() {
     proxy.$refs["associatedPromptRef"].openDialog(form);
   }
 }
+
+const handleCloseAndRefresh = () => {
+  emit("update:checkalterOpen", false);
+  emit("parentgetList");
+  // open.value = false;
+};
 
 defineExpose({
   openDrawer,

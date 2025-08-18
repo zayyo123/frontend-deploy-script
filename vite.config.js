@@ -72,7 +72,6 @@ export default defineConfig(({ mode, command }) => {
           target: 'https://cy-stest-assets.amcmj.com/prod-api', // 测试环境 
           // target: 'http://192.168.18.85:8080', // 锡锋本地
           // target: 'http://192.168.18.66:8080',  // 博新本地
-          // target: 'http://192.168.18.66:8080',  // 博新本地
           // target: 'https://cy-assets.amcmj.com/prod-api/', // 正式环境 
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, ""),

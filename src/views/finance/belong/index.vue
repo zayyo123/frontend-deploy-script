@@ -139,17 +139,28 @@
             @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
+          <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
+            @click="handleOpenDialog('EntryTimeRef', null, row)">修正</el-button>
         </template>
       </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+
+    <PaymentInfo ref="PaymentInfoRef" :getList="getList" />
+    <EntryTime ref="EntryTimeRef" :getList="getList" />
+    <BatchEntryTime ref="BatchEntryTimeRef" :getList="getList" />
     <UpdateBelong ref="UpdateBelongRef" :getList="getList" />
     <UpdateDate ref="UpdateDateRef" :getList="getList" :query="getParamsFun()" />
   </div>
 </template>
 
 <script setup name="Belong">
+import PaymentInfo from './dialog/paymentInfo'
+import EntryTime from './dialog/entryTime'
+import BatchEntryTime from './dialog/batchEntryTime'
+import { getTeamTree } from "@/api/team/team";
+import { getBatchNums } from "@/api/assets/casemanage";
 import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
@@ -243,7 +254,7 @@ getList();
 
 //编辑
 function handleOpenDialog(refName, fileName, row) {
-  proxy.$refs[refName].openDialog({ ...row, fileName })
+  proxy.$refs[refName].openDialog({ ...row, fileName, row })
 }
 
 //删除
@@ -371,7 +382,6 @@ function resetQuery() {
   getList();
 }
 
-//tabs
 function tabChange() {
   selectedArr.value = [];
   ids.value = [];

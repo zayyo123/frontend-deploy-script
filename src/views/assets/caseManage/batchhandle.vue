@@ -32,7 +32,7 @@
               <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
               <template #tip>
                 <div class="el-upload__tip">
-                  <span>只能上传xlsx文件，且不超过10Mb</span>
+                  <span>只能上传xlsx文件，且不超过100Mb</span>
                 </div>
                 <el-button type="success" @click="submitFile">上传到服务器</el-button>
                 <el-button type="primary" plain @click="downTpl">下载模板</el-button>
@@ -192,8 +192,8 @@ function submitFile() {
 /** 文件上传前的处理*/
 const handleFileUploadBefore = (file) => {
   let size = file.size;
-  if (size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+  if (size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     return false;
   }
 };
@@ -205,8 +205,8 @@ function handleEditChange(file, list) {
     list.pop();
     return false;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     list.pop();
     return false;
   }
