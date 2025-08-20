@@ -108,7 +108,7 @@
         <el-input v-model="queryParams.area" placeholder="请输入地区" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="机构名称:" prop="name">
+      <el-form-item label="机构名称" prop="name">
         <el-select v-model="queryParams.name" placeholder="请选择机构名称" @focus="getTeamOptions" clearable filterable
           :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions" :key="group.label" :label="group.label">
@@ -263,7 +263,7 @@
       <el-button v-hasPermi="['case:manage:division:fast']" plain :disabled="single" @click="toFast">快速分案
       </el-button>
       <el-button v-hasPermi="['case:manage:division:rule']" plain :disabled="single" type="primary" @click="toRules">
-        策略分案
+        规则分案
       </el-button>
       <el-button v-hasPermi="['case:manage:division:tpl']" plain type="info" @click="openTpldivision">模板分案
       </el-button>
