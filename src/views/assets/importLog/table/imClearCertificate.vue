@@ -44,7 +44,8 @@
         </el-row>
         <el-table v-loading="loading" :data="dataList">
             <el-table-column label="ID" prop="id" key="id" width="120" align="center" v-if="columns[0].visible" />
-            <el-table-column label="导入压缩包名称" prop="fileName" key="fileName" align="center" v-if="columns[1].visible" />
+            <el-table-column label="导入压缩包名称" prop="importTypeInfo" key="importTypeInfo" align="center"
+                v-if="columns[1].visible" />
             <el-table-column label="导入类型" prop="importType" key="importType" align="center" v-if="columns[2].visible"
                 :formatter="(row) => importTypeEnum[row.importType]" />
             <el-table-column label="成功数量" prop="successNumber" width="120" key="successNumber" align="center"
@@ -56,11 +57,11 @@
                 v-if="columns[6].visible" :formatter="(row) => importStateEnum[row.importStart]" />
             <el-table-column label="描述及原因" width="180px">
                 <template #default="{ row }">
-                    <el-button type="primary" v-hasPermi="['assets:importLog:imData:source']" link
-                        @click="downSourceFile(row.id, row.fileName)">源文件下载</el-button>
+                    <el-button type="text" v-hasPermi="['assets:importLog:imData:source']" v-if="row.sourceFileUrl"
+                        @click="downSourceFile(row)">源文件下载</el-button>
                     <el-button
                         v-if="(row.importStart == 2 || row.importStart == 3) || (row.importStart == 4 && row.failFileUrl)"
-                        type="primary" link v-hasPermi="['assets:importLog:imData:fail']"
+                        type="text" v-hasPermi="['assets:importLog:imData:fail']"
                         @click="downFailFile(row.failFileUrl)">失败下载</el-button>
                 </template>
             </el-table-column>
@@ -108,12 +109,10 @@ function getList() {
 }
 
 //下载源文件
-function downSourceFile(id, fileName) {
-    // window.open(url);
-    let req = {
-        fileId: id
+function downSourceFile(row) {
+    if (row.sourceFileUrl) {
+        window.open(JSON.parse(row.sourceFileUrl)[0])
     }
-    proxy.download("/caseManage/management/retrieval/originalFile", req, fileName);
 }
 
 //下载失败文件
