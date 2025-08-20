@@ -17,12 +17,8 @@
           :loading="selectloading" @focus="BatchList" style="width: 320px">
           <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
         </el-select>
-        <!-- <el-input v-model="queryParams.batchNum" placeholder="请输入批次号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
-        <!-- <el-input v-model="queryParams.outsourcingTeamName" placeholder="请输入机构名称" clearable style="width: 320px"
-          @keyup.enter="handleQuery" /> -->
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in teamOptions" :key="item" :label="item" :value="item" />
@@ -43,6 +39,10 @@
       <el-form-item label="导入时间">
         <el-date-picker v-model="queryParams.importTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="导入人员" prop="updateBy">
+        <el-input v-model="queryParams.updateBy" placeholder="请输入导入人员" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
     </el-form>
     <div class="text-center mb8">
@@ -92,8 +92,11 @@
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
       <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
         prop="entrustingCaseBatchNum" />
-      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible"
-        prop="outsourcingTeamName" />
+      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible" prop="outsourcingTeamName">
+        <template #default="{ row }">
+          <span>{{ row.outsourcingTeamName ? row.outsourcingTeamName : '未归属' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[8].visible" prop="debtorName" />
       <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[9].visible" prop="idNumber" />
       <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="ycContractNo" />
@@ -102,7 +105,11 @@
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
       <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[13].visible" prop="repaymentTime" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[14].visible" prop="entryTime" />
-      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime" />
+      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime">
+        <template #default="{ row }">
+          <span>{{ row.belongTime ? row.belongTime : '未归属' }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[16].visible" prop="transferorName" />
       <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentMode" />
       <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[18].visible" prop="repaymentType" />
@@ -132,17 +139,28 @@
             @click="removeBelong(row)">删除</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:relieve'])" type="primary" link
             @click="disassociate(row)">解除关联</el-button>
+          <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
+            @click="handleOpenDialog('EntryTimeRef', null, row)">修正</el-button>
         </template>
       </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+
+    <PaymentInfo ref="PaymentInfoRef" :getList="getList" />
+    <EntryTime ref="EntryTimeRef" :getList="getList" />
+    <BatchEntryTime ref="BatchEntryTimeRef" :getList="getList" />
     <UpdateBelong ref="UpdateBelongRef" :getList="getList" />
     <UpdateDate ref="UpdateDateRef" :getList="getList" :query="getParamsFun()" />
   </div>
 </template>
 
 <script setup name="Belong">
+import PaymentInfo from './dialog/paymentInfo'
+import EntryTime from './dialog/entryTime'
+import BatchEntryTime from './dialog/batchEntryTime'
+import { getTeamTree } from "@/api/team/team";
+import { getBatchNums } from "@/api/assets/casemanage";
 import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
@@ -236,7 +254,7 @@ getList();
 
 //编辑
 function handleOpenDialog(refName, fileName, row) {
-  proxy.$refs[refName].openDialog({ ...row, fileName })
+  proxy.$refs[refName].openDialog({ ...row, fileName, row })
 }
 
 //删除
@@ -364,7 +382,6 @@ function resetQuery() {
   getList();
 }
 
-//tabs
 function tabChange() {
   selectedArr.value = [];
   ids.value = [];

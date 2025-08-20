@@ -59,6 +59,18 @@ onMounted(() => {
     let data = sessionStorage.getItem(`/send-note`);
     sessionStorage.clear();
     sessionStorage.setItem(`/send-note`, data);
+  }else if(
+    window.name == "isRefresh" &&
+    route.path.indexOf("/system/legal") > -1
+  ) {
+    //页面为合规页面
+    let title = sessionStorage.getItem('title');
+    let tableColumn = sessionStorage.getItem('tableColumn');
+    let selectedData = sessionStorage.getItem('selectedData');
+    sessionStorage.clear();
+    if (title) sessionStorage.setItem('title', title);
+    if (tableColumn) sessionStorage.setItem('tableColumn', tableColumn);
+    if (selectedData) sessionStorage.setItem('selectedData', selectedData);
   } else if (
     window.name == "isRefresh" &&
     route.path.indexOf("caseManage-outcase") === -1

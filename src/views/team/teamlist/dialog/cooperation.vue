@@ -2,23 +2,14 @@
   <el-dialog title="合作状态" v-model="open" width="600px" append-to-body>
     <el-form :model="form" ref="formRef" :rules="rules">
       <el-form-item label="合作状态" prop="cooperation">
-        <el-select
-          v-model="form.cooperation"
-          placeholder="请选择"
-          clearable
-          style="width: 240px"
-        >
-          <el-option label="合作中" value="0"></el-option>
-          <el-option label="合作暂停" value="1"></el-option>
-          <el-option label="合作关闭" value="2"></el-option>
+        <el-select v-model="form.cooperation" placeholder="请选择" clearable style="width: 240px">
+          <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
         </el-select>
       </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="subloading" @click="submitForm"
-          >确 定</el-button
-        >
+        <el-button type="primary" :loading="subloading" @click="submitForm">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -27,6 +18,7 @@
 
 <script setup>
 import { editTeamStatus } from "@/api/team/team";
+import { cooperationStatusEnum } from "@/utils/enum";
 const { proxy } = getCurrentInstance();
 const getList = inject("getList", Function, true);
 const getclassTeam = inject("getclassTeam", Function, true);

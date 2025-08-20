@@ -1,6 +1,6 @@
 const state = {
   visitedViews: [],
-  cachedViews: []
+  cachedViews: ["ApealInsurance","LawsuitCenter"]
 }
 
 const mutations = {

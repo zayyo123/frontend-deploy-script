@@ -78,7 +78,7 @@
   </div>
 </template>
 
-<script setup name="Foreignlog">
+<script setup name="ForeignLog">
 import { getTeamTree } from "@/api/team/team";
 import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
 import { assetOwnerTree } from "@/api/assets/assetside";

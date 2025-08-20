@@ -23,7 +23,7 @@
     <el-table :loading="loading" :data="form?.monthlyDataList?.rows || []"
       :max-height="`${isDownload ? 'auto' : '350px'}`">
       <el-table-column align="center" prop="date" width="100" label="日期" />
-      <el-table-column align="center" prop="assetPackageName" label="资产包名称" />
+      <el-table-column align="center" prop="assetPackageName" label="资产包名称" :formatter="row=>row.assetPackageName||'--'" />
       <el-table-column align="center" prop="timeOfDebtTransfer" width="140" label="债权转让时间" />
       <el-table-column align="center" prop="totalNumberOfDebtTransferAccounts" width="120" label="总债权转让户数">
         <template #default="{ row }">
@@ -200,11 +200,12 @@ function submit() {
     aggregateData: aggregateData.value,
     monthlyData: fundsDtoInfo.value,
   }
+    loading.value =true
   updateProjectManagementApi(reqForm).then(res => {
     proxy.$modal.msgSuccess('操作成功！')
     getList()
     isEdit.value = false
-  })
+    }).finally(()=>  loading.value =false)
 }
 
 defineExpose({ getList })

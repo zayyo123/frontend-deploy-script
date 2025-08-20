@@ -642,16 +642,16 @@ function nextstep() {
 // 文件上传前的处理
 const handleCoverUploadBefore = (file, fileList) => {
   let size = file.size;
-  if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
+  if (size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     return false;
   }
 };
 
 //文件列表变化
 function handleBackChange(file, fileList) {
-  if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     fileList.pop();
     return false;
   }
@@ -709,8 +709,8 @@ function handleBackRemove(file) {
 
 //文件列表变化
 function handleFootChange(file, fileList) {
-  if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20MB!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100MB!");
     fileList.pop();
     return false;
   }

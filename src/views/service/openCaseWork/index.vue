@@ -24,7 +24,7 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="案件状态" prop="caseStateStr">
-        <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择分配状态" clearable filterable
+        <el-select v-model="queryParams.caseStateStr" placeholder="请输入或选择案件状态" clearable filterable
           :reserve-keyword="false" style="width: 240px">
           <el-option label="未分配" value="未分配" />
           <el-option label="已分配" value="已分配" />
@@ -247,7 +247,7 @@
   </div>
 </template>
 
-<script setup name="CaseManage">
+<script setup name="OpenCaseWork">
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "./dialogIndex/workorder.vue";
 import {

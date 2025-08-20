@@ -1,14 +1,9 @@
 <template>
   <div class="app-container">
-    <el-form v-if="activeTab" :model="queryParams" ref="queryRef" :inline="true" @submit.native.prevent>
+    <el-form v-if="activeTab" :model="queryParams" ref="queryRef" inline @submit.native.prevent>
       <el-form-item label="策略名称" prop="strategyName">
-        <el-input
-          v-model="queryParams.strategyName"
-          placeholder="请输入策略名称"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
+        <el-input v-model="queryParams.strategyName" placeholder="请输入策略名称" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -17,31 +12,28 @@
     </el-form>
     <el-row :gutter="10" v-if="activeTab" class="mb8">
       <el-col :span="1.5">
-        <el-button type="primary" plain icon="Plus"  v-hasPermi="[`system:tactic:${activeTab}:add`]" @click="add">新建策略</el-button>
+        <el-button type="primary" plain icon="Plus" v-hasPermi="[`system:tactic:${activeTab}:add`]"
+          @click="add">新建策略</el-button>
       </el-col>
     </el-row>
     <el-tabs v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="分案策略" name="handOutCase" v-if="checkPermi(['system:tactic:handOutCase'])">
-        <handOutCase v-if="activeTab == 'handOutCase'" key="handOutCase" :queryParams="queryParams" ref="handOutCaseRef" />
+        <handOutCase v-if="activeTab == 'handOutCase'" key="handOutCase" :queryParams="queryParams"
+          ref="handOutCaseRef" />
       </el-tab-pane>
       <el-tab-pane label="减免规则" name="deduct" v-if="checkPermi(['system:tactic:deduct'])">
         <deduct v-if="activeTab == 'deduct'" key="deduct" :queryParams="queryParams" ref="deductRef" />
       </el-tab-pane>
-      <el-tab-pane label="计息方式" name="entrust"  v-if="checkPermi(['system:tactic:entrust'])">
+      <el-tab-pane label="计息方式" name="entrust" v-if="checkPermi(['system:tactic:entrust'])">
         <entrust :queryParams="queryParams" ref="entrustRef" />
       </el-tab-pane>
     </el-tabs>
-    <pagination
-      v-show="total > 0"
-      :total="total"
-      v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize"
-      @pagination="getList"
-    />
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
 </template>
 
-<script setup>
+<script setup name="Tactic">
 import handOutCase from "./tactics/handOutCase";
 import deduct from "./tactics/deduct";
 import entrust from "./tactics/entrust";
@@ -68,7 +60,7 @@ function getList() {
     let ref_name = activeTab.value + "Ref";
     proxy.$refs[ref_name].getList(queryParams.value);
   })
-  
+
 }
 provide("getList", getList);
 
@@ -79,14 +71,14 @@ function add() {
 }
 
 //检测权限
-function checkPower(){
-  if(checkPermi(['system:tactic:handOutCase'])){
+function checkPower() {
+  if (checkPermi(['system:tactic:handOutCase'])) {
     activeTab.value = "handOutCase";
-  }else if(checkPermi(['system:tactic:deduct'])){
+  } else if (checkPermi(['system:tactic:deduct'])) {
     activeTab.value = "deduct";
-  }else if(checkPermi(['system:tactic:entrust'])){
+  } else if (checkPermi(['system:tactic:entrust'])) {
     activeTab.value = "entrust";
-  }else{
+  } else {
     activeTab.value = undefined;
   }
 }

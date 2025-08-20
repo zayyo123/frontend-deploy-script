@@ -118,3 +118,10 @@ export const getRelevanceBatchNumApi = () => {
         method: 'get'
     })
 }
+// 函件模板类型下拉
+export const getClassifyLabelApi = () => {
+    return request({
+        url: '/sign/letter/message/selectClassifyLabel',
+        method: 'get'
+    })
+}

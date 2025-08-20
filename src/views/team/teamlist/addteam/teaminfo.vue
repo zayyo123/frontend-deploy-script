@@ -24,7 +24,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="机构名称" prop="cname">
-              <el-input v-model="form.cname" placeholder="请输入机构名称" style="width: 220px"></el-input>
+              <el-input v-model="form.cname" placeholder="请输入机构名称" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -37,17 +37,17 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="联系人手机号码" prop="contact">
-              <el-input v-model="form.contact" placeholder="请输入公司联系人手机号码" style="width: 220px"></el-input>
+              <el-input v-model="form.contact" placeholder="请输入公司联系人手机号码" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="登录账号" prop="account">
-              <el-input v-model="form.account" placeholder="请输入登录账号" style="width: 220px"></el-input>
+              <el-input v-model="form.account" placeholder="请输入登录账号" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="座机号码" prop="machine">
-              <el-input v-model="form.machine" placeholder="示例:1234-12345678" style="width: 220px"></el-input>
+              <el-input v-model="form.machine" placeholder="示例:1234-12345678" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -58,45 +58,49 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="联系人邮箱" prop="email">
-              <el-input v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px"></el-input>
+              <el-input v-model="form.email" placeholder="请输入联系人邮箱" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合作状态" prop="cooperation">
               <el-select v-model="form.cooperation" placeholder="请选择" size="default" style="width: 220px">
-                <el-option label="合作中" value="0"></el-option>
-                <el-option label="合作暂停" value="1"></el-option>
-                <el-option label="合作关闭" value="2"></el-option>
+                <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="保证金" prop="margin">
-              <el-input v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px"></el-input>
+              <el-input v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合作开始时间" prop="starts">
               <el-date-picker v-model="form.starts" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
-                size="default"></el-date-picker>
+                size="default" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合同到期时间" prop="complete">
               <el-date-picker v-model="form.complete" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
-                size="default"></el-date-picker>
+                size="default" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="佣金比" prop="commissionRatio">
-              <el-input v-inputMoney v-model="form.commissionRatio" placeholder="请输入" style="width: 200px"></el-input>
+              <el-input v-inputMoney v-model="form.commissionRatio" placeholder="请输入" style="width: 200px" />
               <div>%</div>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item label="机构描述" prop="describes">
               <el-input v-model="form.describes" type="textarea" maxlength="100" show-word-limit placeholder="请输入内容"
-                style="width: 600px"></el-input>
+                style="width: 600px" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="发函权限">
+              <el-switch v-model="form.lettersPermission" :active-value="0" :inactive-value="1" />
+              <LawyerInfo ref="LawyerInfoRef" v-if="form.lettersPermission == 0" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -131,7 +135,9 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
+import { cooperationStatusEnum } from "@/utils/enum";
 import { verification, selectDictData, OrganizationType } from "@/api/team/team";
+import LawyerInfo from "../components/lawyerInfo.vue";
 const { proxy } = getCurrentInstance();
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -184,14 +190,11 @@ const validateAccount = (rule, value, callback) => {
 };
 
 const categoryOptions = ref([]); //团队类型
-const lawyerOptions = ref([]);
 
 const data = reactive({
   form: {
     cooperation: "0",
-    teamType: undefined,
-    outsideAddress: "",
-    longitudeAtitudeStart: "",
+    lettersPermission: 0,
     teamLevelType: "催收类",
   },
   rules: {
@@ -343,16 +346,16 @@ function submitFile() {
 /** 文件上传前的处理*/
 const handleFileUploadBefore = (file) => {
   let size = file.size;
-  if (size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+  if (size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     return false;
   }
 };
 
 //文件列表变化
 function handleEditChange(file, fileList) {
-  if (file.size > 20 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过20M!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     fileList.pop();
     return false;
   }
@@ -399,16 +402,16 @@ const handleFileSuccess = (response, file, fileList) => {
 
 // 保存数据
 function saveTeamInfo() {
+  const lawyerInfo = proxy.$refs['LawyerInfoRef'].lawyerInfo || {}
+  const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
   return new Promise((reslove) => {
     proxy.$refs["teamRef"].validate((valid) => {
       if (valid) {
-        verification(form.value)
-          .then((res) => {
-            reslove(form.value);
-          })
-          .catch(() => {
-            reslove(false);
-          });
+        verification(reqForm).then((res) => {
+          reslove(reqForm);
+        }).catch(() => {
+          reslove(false);
+        });
       } else {
         reslove(false);
       }
