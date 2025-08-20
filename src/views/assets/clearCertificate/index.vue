@@ -13,11 +13,12 @@
             </el-form-item>
         </el-form>
         <div class="mt10 mb10">
-            <el-button plain :loading="loading" type="primary" @click="handleOpenDialog('UploadFileRef')">上传</el-button>
+            <el-button plain :loading="loading" v-hasPermi="['assets:clearCertificate:upload']" type="primary"
+                @click="handleOpenDialog('UploadFileRef')">上传</el-button>
             <el-button plain :loading="loading" :disabled="!selectArr.length" type="success"
-                @click="handleDownloadPdf()">下载</el-button>
+                v-hasPermi="['assets:clearCertificate:download']" @click="handleDownloadPdf()">下载</el-button>
             <el-button plain :loading="loading" :disabled="!selectArr.length" type="success"
-                @click="handleDownloadList()">导出明细</el-button>
+                v-hasPermi="['assets:clearCertificate:export']" @click="handleDownloadList()">导出明细</el-button>
         </div>
         <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="44px" align="right" />
@@ -31,14 +32,16 @@
             <el-table-column label="备注" prop="remark" align="center" min-width="120">
                 <template #default="{ row }">
                     <div>
-                        <el-button type="text" icon="MoreFilled" @click="handleOpenDialog('UpdateRemarksRef', row)" />
+                        <el-button v-hasPermi="['assets:clearCertificate:updateRemark']" type="text" icon="MoreFilled"
+                            @click="handleOpenDialog('UpdateRemarksRef', row)" />
                         <div>{{ row.remark || '--' }}</div>
                     </div>
                 </template>
             </el-table-column>
             <el-table-column align="center" width="120" label="操作">
                 <template #default="{ row }">
-                    <el-button type="text" @click="handleDownloadPdf(row)">下载</el-button>
+                    <el-button type="text" v-hasPermi="['assets:clearCertificate:download']"
+                        @click="handleDownloadPdf(row)">下载</el-button>
                 </template>
             </el-table-column>
         </el-table>
