@@ -57,6 +57,7 @@ import SelectedAll from "@/components/SelectedAll";
 // 审核进度
 import ApprovalProgress from "@/components/approvalProgress";
 import InputNum from '@/components/InputNum'
+import FileUpload from '@/components/FileUpload'
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -100,6 +101,7 @@ app.component('exportTip', exportTip)
 app.component('SelectedAll', SelectedAll)
 app.component('ApprovalProgress', ApprovalProgress)
 app.component('InputNum', InputNum)
+app.component('FileUpload', FileUpload)
 
 app.use(router)
 app.use(store)

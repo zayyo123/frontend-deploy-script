@@ -1,6 +1,6 @@
 <template>
     <div class="app-container">
-        <el-form :model="queryParams" ref="formRef" label-width="120px">
+        <el-form :model="queryParams" inline ref="formRef" label-width="auto">
             <el-form-item label="姓名" prop="name">
                 <el-input v-model="queryParams.name" placeholder="请输入姓名" style="width: 240px;" />
             </el-form-item>
@@ -19,20 +19,20 @@
             <el-button plain :loading="loading" :disabled="!selectArr.length" type="success"
                 @click="handleDownloadList()">导出明细</el-button>
         </div>
-        <el-table v-loading="loading" :data="dataList">
+        <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="44px" align="right" />
             <el-table-column label="姓名" prop="name" align="center" min-width="120" />
             <el-table-column label="合同号" prop="contractNo" align="center" min-width="120" />
-            <el-table-column label="资产方" prop="assetSide" align="center" min-width="120" />
-            <el-table-column label="上传人" prop="updateBy" align="center" min-width="120" />
-            <el-table-column label="上传时间" prop="updateTime" align="center" width="160" />
-            <el-table-column label="结清时间" prop="clearTime" align="center" width="160" />
-            <el-table-column label="结清金额" prop="clearMoney" align="center" width="120" />
-            <el-table-column label="备注" prop="remarks" align="center" min-width="120">
+            <el-table-column label="资产方" prop="project" align="center" min-width="120" />
+            <el-table-column label="上传人" prop="createBy" align="center" min-width="120" />
+            <el-table-column label="上传时间" prop="createTime" align="center" width="160" />
+            <el-table-column label="结清时间" prop="settlementTime" align="center" width="160" />
+            <el-table-column label="结清金额" prop="settlementAmount" align="center" width="120" />
+            <el-table-column label="备注" prop="remark" align="center" min-width="120">
                 <template #default="{ row }">
                     <div>
                         <el-button type="text" icon="MoreFilled" @click="handleOpenDialog('UpdateRemarksRef', row)" />
-                        <div>{{ row.remarks || '--' }}</div>
+                        <div>{{ row.remark || '--' }}</div>
                     </div>
                 </template>
             </el-table-column>
@@ -44,14 +44,15 @@
         </el-table>
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" />
-        <UploadFile ref="UploadFileRef" />
-        <UpdateRemarks ref="UpdateRemarksRef" />
+        <UploadFile ref="UploadFileRef" :get-list="getList" />
+        <UpdateRemarks ref="UpdateRemarksRef" :get-list="getList" />
     </div>
 </template>
 <script setup name="ClearCertificate">
+import { formatDate } from '@/utils'
 import UpdateRemarks from './dialog/updateRemarks.vue'
 import UploadFile from './dialog/uploadFile.vue'
-
+import { getClearCertificateListApi, } from '@/api/assets/clearCertificate.js'
 const { proxy } = getCurrentInstance()
 const total = ref(0)
 const dataList = ref([])
@@ -64,6 +65,15 @@ const queryParams = ref({
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    getClearCertificateListApi(reqForm).then(res => {
+        total.value = res.total
+        dataList.value = res.rows
+    })
+}
+
+// 选择列表的数据
+function handleSelectionChange(selection) {
+    selectArr.value = selection
 }
 
 // 打开弹窗
@@ -72,13 +82,25 @@ function handleOpenDialog(refName, row) {
 }
 
 // 下载
-function handleDownloadPdf() {
-
+function handleDownloadPdf(row) {
+    if (row) {
+        window.open(row.filePath)
+        return false
+    }
+    const time = formatDate(new Date())
+    const date = time.split(' ')[0]
+    const reqForm = selectArr.value.map(v => v.id)
+    const reqPath = `/caseManage/settlement/download`
+    const fileName = `${date}_${selectArr.value.length}_001.zip`
+    proxy.downloadforjson(reqPath, reqForm, fileName)
 }
 
 // 导出明细
 function handleDownloadList() {
-
+    const reqForm = { ids: selectArr.value.map(v => v.id) }
+    const reqPath = `/caseManage/settlement/export`
+    const fileName = `导出明细_${+new Date()}.xlsx`
+    proxy.downloadforjson(reqPath, reqForm, fileName)
 }
 
 function handleQuery() {
@@ -90,4 +112,5 @@ function resetQuery() {
     queryParams.value = { pageNum: 1, pageSize: 10 }
     nextTick(() => getList())
 }
+
 </script>

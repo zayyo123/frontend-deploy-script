@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { imDataList, getAllState } from "@/api/assets/importLog";
+import { selectSettleFileLog, getAllState } from "@/api/assets/importLog";
 import { getPackName } from "@/api/assets/asset/asset";
 import { importTypeEnum, importStateEnum } from "@/utils/enum";
 const route = useRoute();
@@ -101,7 +101,7 @@ const columns = ref([
 function getList() {
     loading.value = true;
     const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
-    imDataList(reqForm).then((res) => {
+    selectSettleFileLog(reqForm).then((res) => {
         dataList.value = res.rows;
         total.value = res.total;
     }).finally(() => loading.value = false);
