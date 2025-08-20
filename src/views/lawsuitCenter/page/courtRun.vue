@@ -10,13 +10,8 @@
             <span class="ml5">机构法院回款排名</span>
           </div>
           <div class="home-box">
-            <div
-              class="home-item"
-              v-for="item in assetsOptions"
-              :key="item.id"
-              :class="{ actived: item.id == queryParams.teamId }"
-              @click="clickAll(item.id)"
-            >
+            <div class="home-item" v-for="item in assetsOptions" :key="item.id"
+              :class="{ actived: item.id == queryParams.teamId }" @click="clickAll(item.id)">
               <div class="home-item-title">
                 <span>{{ item.cname }}</span>
                 <span class="home-item-count ml10">({{ item.costAmt }}元)</span>
@@ -26,72 +21,31 @@
         </div>
       </el-col>
       <el-col :span="20" :xs="24">
-        <el-form
-          class="form-content mt20"
-          :model="queryParams"
-          ref="queryRef"
-          :inline="true"
-          label-width="82px"
-        >
+        <el-form class="form-content mt20" :model="queryParams" ref="queryRef" :inline="true" label-width="82px">
           <el-form-item label="被告" prop="clientName">
-            <el-input
-              v-model="queryParams.clientName"
-              placeholder="请输入被告"
-              clearable
-              style="width: 240px"
-              @keyup.enter="handleQuery"
-            />
+            <el-input v-model="queryParams.clientName" placeholder="请输入被告" clearable style="width: 240px"
+              @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="案件ID" prop="caseId">
-            <el-input
-              v-model="queryParams.caseId"
-              onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-              oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-              placeholder="请输入案件ID"
-              clearable
-              style="width: 240px"
-              @keyup.enter="handleQuery"
-            />
+            <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+              oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
+              style="width: 240px" @keyup.enter="handleQuery" />
           </el-form-item>
           <el-form-item label="对方账号" prop="accountNumber">
-            <el-input
-              style="width: 240px"
-              v-model="queryParams.accountNumber"
-              placeholder="请输入对方账号"
-            />
+            <el-input style="width: 240px" v-model="queryParams.accountNumber" placeholder="请输入对方账号" />
           </el-form-item>
         </el-form>
         <div class="text-center">
-          <el-button
-            :loading="loading"
-            type="primary"
-            icon="Search"
-            @click="antiShake(handleQuery)"
-            >搜索</el-button
-          >
-          <el-button
-            :loading="loading"
-            icon="Refresh"
-            @click="antiShake(resetQuery)"
-            >重置</el-button
-          >
+          <el-button :loading="loading" type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
+          <el-button :loading="loading" icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         </div>
         <el-row class="mb8">
-          <el-checkbox-group
-            v-model="checkedType"
-            @change="checkedTypeChange"
-            :disabled="dataList.length === 0"
-          >
-            <el-checkbox
-              v-for="item in checkStatus"
-              :key="item.label"
-              :label="item.label"
-              :indeterminate="item.indeterminate"
-            />
+          <el-checkbox-group v-model="checkedType" @change="checkedTypeChange" :disabled="dataList.length === 0">
+            <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+              :indeterminate="item.indeterminate" />
           </el-checkbox-group>
           <el-row class="ml20 text-count">
-            <span>案件数量：</span
-            ><span class="text-danger">{{ statistics.number || 0 }}</span>
+            <span>案件数量：</span><span class="text-danger">{{ statistics.number || 0 }}</span>
             <span class="ml10">标的额：</span>
             <span class="text-danger mr5">{{
               proxy.formatAmountWithComma(statistics.remainingDueTotal) || 0
@@ -102,105 +56,37 @@
             }}</span>
           </el-row>
         </el-row>
-        <el-table
-          v-loading="loading"
-          :data="dataList"
-          ref="multipleTableRef"
-          @selection-change="handleSelectionChange"
-        >
-          <el-table-column
-            type="selection"
-            :selectable="checkSelectable"
-            width="30px"
-            align="right"
-          />
-          <el-table-column
-            label="案件ID"
-            align="left"
-            key="caseId"
-            prop="caseId"
-            :width="80"
-          >
+        <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
+          <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
+          <el-table-column label="案件ID" align="left" key="caseId" prop="caseId" :width="80">
             <template #default="{ row }">
               <el-button type="text" @click="toDetails(row)">{{
                 row.caseId
               }}</el-button>
             </template>
           </el-table-column>
-          <el-table-column
-            label="被告"
-            prop="clientName"
-            key="clientName"
-            align="center"
-          />
-          <el-table-column
-            label="对方户名"
-            prop="accountName"
-            key="accountName"
-            align="center"
-          />
-          <el-table-column
-            label="对方开户机构"
-            prop="openingInstitution"
-            key="openingInstitution"
-            align="center"
-          />
-          <el-table-column
-            label="对方账号"
-            prop="accountNumber"
-            key="accountNumber"
-            align="center"
-          />
-          <el-table-column
-            label="交易流水号"
-            prop="serialNumber"
-            key="serialNumber"
-            align="center"
-          />
-          <el-table-column
-            label="还款金额"
-            prop="refundAmount"
-            key="refundAmount"
-            align="center"
-          >
+          <el-table-column label="被告" prop="clientName" key="clientName" align="center" />
+          <el-table-column label="对方户名" prop="accountName" key="accountName" align="center" />
+          <el-table-column label="对方开户机构" prop="openingInstitution" key="openingInstitution" align="center" />
+          <el-table-column label="对方账号" prop="accountNumber" key="accountNumber" align="center" />
+          <el-table-column label="交易流水号" prop="serialNumber" key="serialNumber" align="center" />
+          <el-table-column label="还款金额" prop="refundAmount" key="refundAmount" align="center">
             <template #default="{ row }">
               <span>{{ proxy.formatAmountWithComma(row.refundAmount) }}</span>
             </template>
           </el-table-column>
-          <el-table-column
-            label="领款时间"
-            prop="refundTime"
-            key="refundTime"
-            align="center"
-            :width="180"
-          />
-          <el-table-column
-            label="跟进人员"
-            prop="createBy"
-            key="createBy"
-            align="center"
-          />
-          <el-table-column
-            label="最近一次跟进时间"
-            prop="createTime"
-            key="createTime"
-            align="center"
-            :width="180"
-          />
+          <el-table-column label="领款时间" prop="refundTime" key="refundTime" align="center" :width="180" />
+          <el-table-column label="跟进人员" prop="createBy" key="createBy" align="center" />
+          <el-table-column label="最近一次跟进时间" prop="createTime" key="createTime" align="center" :width="180" />
         </el-table>
-        <pagination
-          v-show="total > 0"
-          :total="total"
-          v-model:page="queryParams.pageNum"
-          v-model:limit="queryParams.pageSize"
-          @pagination="getList"
-        />
+        <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+          v-model:limit="queryParams.pageSize" @pagination="getList" />
       </el-col>
     </el-row>
   </div>
 </template>
 
-<script setup>
+<script setup name="CourtRun">
 import {
   getRefundRecordList,
   getRefundRecordCount,

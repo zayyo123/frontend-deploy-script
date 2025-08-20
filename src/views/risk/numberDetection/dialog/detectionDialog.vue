@@ -137,8 +137,8 @@ const handleRemove = () => {
 
 const handleFileUploadBefore = (file) => {
   let size = file.size;
-  if (size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+  if (size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     return false;
   }
   return true;
@@ -146,8 +146,8 @@ const handleFileUploadBefore = (file) => {
 
 //文件列表变化
 function handleEditChange (file, fileList) {
-  if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     fileList.pop();
     return false;
   }

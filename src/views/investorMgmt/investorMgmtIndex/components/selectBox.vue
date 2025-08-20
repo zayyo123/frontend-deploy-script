@@ -14,6 +14,9 @@
                     全选<span class="all-tip">（注：默认优先级）</span>
                 </el-checkbox>
             </template>
+            <template #footer>
+                <div class="text-right" style="font-weight: bold;">优先级、劣后级为当前投资人对应资产包的兑付顺序</div>
+            </template>
             <el-option v-for="v in selectOptions" :key="v.batchNum" :label="v" :value="v.batchNum">
                 <div class="select-info">
                     <Tooltip :content="`${v.packageName}(${v.batchNum})`" :length="20" />
@@ -116,9 +119,11 @@ defineExpose({ setSelectedList })
         max-height: 140px;
         overflow: auto;
     }
-    .el-popper{
+
+    .el-popper {
         width: 100%;
-        .el-select-dropdown{
+
+        .el-select-dropdown {
             width: 100%;
         }
     }

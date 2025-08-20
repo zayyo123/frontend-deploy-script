@@ -22,7 +22,7 @@
   </div>
 </template>
 
-<script setup name="Urgelog">
+<script setup name="UrgeLog">
 import monitorVue from "./page/monitor.vue";
 import reportVue from "./page/report.vue";
 import lawsuitVue from "./page/lawsuit.vue";

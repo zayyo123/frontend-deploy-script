@@ -235,7 +235,7 @@
               上传到服务器
             </el-button>
             <template #tip>
-              <div class="el-upload__tip">只能上传xlsx文件，且不超过10Mb</div>
+              <div class="el-upload__tip">只能上传xlsx文件，且不超过100Mb</div>
             </template>
           </el-upload>
         </el-form-item>
@@ -386,8 +386,8 @@ function beforeUpload(file) {
     proxy.$modal.msgWarning("只能上传xlsx文件,请上传xlsx文件");
     return false;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("文件大小不能超过10M,请重新选择文件后上传～");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("文件大小不能超过100M,请重新选择文件后上传～");
     return false;
   }
 }
@@ -400,8 +400,8 @@ function handleEditChange(file, fileList) {
     fileList.pop();
     return false;
   }
-  if (file.size > 10 * 1024 * 1024) {
-    proxy.$modal.msgWarning("上传的单个文件不能超过10M!");
+  if (file.size > 100 * 1024 * 1024) {
+    proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
     fileList.pop();
     return false;
   }

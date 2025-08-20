@@ -204,7 +204,6 @@ function handleSelectionChange(selection) {
   }
 }
 
-//选择的转让方
 //获取转让方
 function OwnerList() {
   getOwners().then((res) => {

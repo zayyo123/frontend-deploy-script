@@ -54,7 +54,7 @@
             <el-table-column label="登录账号" prop="account" key="account" align="center" />
             <el-table-column label="合作状态" prop="cooperation" key="cooperation" align="center">
               <template #default="{ row }">
-                {{ cooperationStatus(row.cooperation) }}
+                {{ cooperationStatusEnum[row.cooperation] }}
               </template>
             </el-table-column>
             <el-table-column label="结佣日/每月" prop="settlementDay" key="settlementDay" align="center" />
@@ -85,6 +85,7 @@
 import { updateTeam, getTeam, getTeamById, getSettlementRecord } from "@/api/finance/rateSetting";
 import { organizationList } from "@/api/analyse/business.js";
 import { checkPermi } from "@/utils/permission";
+import { cooperationStatusEnum } from "@/utils/enum";
 import CommissionDateSetting from "../dialog/commissionDateSetting.vue";
 
 
@@ -154,11 +155,6 @@ function downTplFile(row) {
 }
 
 getTreeselect();
-
-// 合作状态
-function cooperationStatus(status) {
-  return ["合作中", "暂停合作", "合作关闭"][status];
-}
 
 //气泡框展示
 function showPopover(row) {

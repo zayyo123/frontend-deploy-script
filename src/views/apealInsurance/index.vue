@@ -23,28 +23,28 @@
       <el-col :span="20" :xs="24">
         <!-- 调解案件 -->
         <mediate ref="mediateRef" @getChildCourtData="getCourtData" @downFile="exportFile" @resetTeamId="resetTeamId"
-          v-if="activeTab == '0'" />
+          v-if="activeTab == '0'" key="0"/>
         <!-- 网上立案 -->
         <onlineFiling ref="onlineFilingRef" @getChildCourtData="getCourtData" @downFile="exportFile"
-          @resetTeamId="resetTeamId" v-if="activeTab == '1'" />
+          @resetTeamId="resetTeamId" v-if="activeTab == '1'" key="1"/>
         <!-- 立案开庭 -->
         <caseTrail ref="caseTrailRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
-          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '2'" />
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '2'" key="2"/>
         <!-- 裁判结果 -->
         <judgment ref="judgmentRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
-          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '3'" />
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '3'" key="3"/>
         <!-- 诉讼执行 -->
         <litigation ref="litigationRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData"
-          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '4'" />
+          @downFile="exportFile" @resetTeamId="resetTeamId" v-if="activeTab == '4'" key="4"/>
         <!-- 诉讼保全 -->
         <save ref="saveRef" :courtSelectData="courtSelectData" @getChildCourtData="getCourtData" @downFile="exportFile"
-          @resetTeamId="resetTeamId" v-if="activeTab == '5'" />
+          @resetTeamId="resetTeamId" v-if="activeTab == '5'" key="5"/>
       </el-col>
     </el-row>
   </div>
 </template>
 
-<script setup>
+<script setup name="ApealInsurance">
 import mediate from "./page/mediate.vue";
 import onlineFiling from "./page/onlineFiling.vue";
 import caseTrail from "./page/caseTrail.vue";
@@ -67,6 +67,7 @@ import {
   exportMaterialData,
 } from "@/api/apealInsurance/downFile.js";
 import { ElLoading } from "element-plus";
+
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const route = useRoute();

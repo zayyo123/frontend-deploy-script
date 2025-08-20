@@ -26,7 +26,9 @@ function handleInput(val) {
             if (decimalsIndex > -1) {
                 const decimals = val.slice(decimalsIndex)
                 if (decimals.length > props.decimals) {
-                    newVal = (+newVal).toFixed(+props.decimals)
+                    const decimalsNum = newVal.substring(decimalsIndex, decimalsIndex + props.decimals + 1)
+                    const positiveNum = newVal.split('.')[0]
+                    newVal = `${positiveNum}${decimalsNum}`
                 }
             }
         }

@@ -698,12 +698,25 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/caseApprove',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'qantityInfo',
+        component: () => import('@/views/assets/caseApprove/page/qantityInfo'),
+        name: 'QantityInfo',
+        meta: { title: '函件量' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({
   history: createWebHistory(),
   routes: constantRoutes,
-  scrollBehavior (to, from, savedPosition) {
+  scrollBehavior(to, from, savedPosition) {
     if (savedPosition) {
       return savedPosition
     } else {
@@ -712,4 +725,11 @@ const router = createRouter({
   },
 });
 
+// 添加全局前置守卫
+router.beforeEach((to, from) => {
+    // 当路由是 /system/legal 且没有参数时，清除 title
+    if (to.path === '/system/legal' && !to.query.isOther) {
+      sessionStorage.removeItem('title')
+    }
+})
 export default router;

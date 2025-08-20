@@ -142,12 +142,13 @@
       <el-table-column label="退案日期" align="center" key="returnCaseDate" prop="returnCaseDate" width="120"
         v-if="columns[11].visible" />
       <el-table-column label="申请原因" align="center" key="reason" prop="reason" :width="160" v-if="columns[12].visible" />
+        <el-table-column label="处理人" align="center" key="reviewer" prop="reviewer" :width="120" v-if="columns[13].visible" />
       <el-table-column label="处理状态" align="center" key="approveStart" prop="approveStart"
-        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[13].visible" />
+        :formatter="row => handleStateEnum[row.approveStart]" v-if="columns[14].visible" />
       <el-table-column label="处理时间" align="center" key="approveTime" prop="approveTime" width="160"
-        v-if="columns[14].visible" />
+        v-if="columns[15].visible" />
       <el-table-column label="审核状态" align="center" width="120px" key="examineState" prop="examineState"
-        v-if="columns[15].visible">
+        v-if="columns[16].visible">
         <template #default="{ row, $index }">
           <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
@@ -217,15 +218,9 @@ import { approveStatusEnum, approveStateEnum, handleStateEnum } from "@/utils/en
 
 import { checkPermi } from "@/utils/permission";
 const store = useStore()
-const data = reactive({
-  queryParams: {
-    pageNum: 1,
-    pageSize: 10,
-    approveTime: [],
-    createTime: [],
-    entrustingCaseDate: [],
-    returnCaseDate: [],
-  },
+const queryParams = ref({
+  pageNum: 1,
+  pageSize: 10,
 });
 const batchs = ref([]);
 const ExamineOptions = ref([]);
@@ -233,7 +228,6 @@ const entrusteNumOption = ref([]);
 const teamOption = ref([]);
 const backList = ref([]);
 const packageNameList = ref([]);
-const { queryParams } = toRefs(data);
 const props = defineProps({
   query: { type: Object, default: {} },
   code: { type: [String, Number] },
@@ -246,7 +240,6 @@ const allQuery = ref(false);
 const gridData = ref([]);
 const queryForm = ref({});
 const single = ref(true);
-const total = ref(0)
 const showSearch = ref(false);
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -279,9 +272,10 @@ const columns = ref([
   { "key": 10, "label": "委案日期", "visible": true },
   { "key": 11, "label": "退案日期", "visible": true },
   { "key": 12, "label": "申请原因", "visible": true },
-  { "key": 13, "label": "处理状态", "visible": true },
-  { "key": 14, "label": "处理时间", "visible": true },
-  { "key": 15, "label": "审核状态", "visible": true }
+  { "key": 13, "label": "处理人", "visible": true },
+  { "key": 14, "label": "处理状态", "visible": true },
+  { "key": 15, "label": "处理时间", "visible": true },
+  { "key": 16, "label": "审核状态", "visible": true }
 ]);
 //获取列表
 getList()
