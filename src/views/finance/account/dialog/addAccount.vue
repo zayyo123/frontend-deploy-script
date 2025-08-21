@@ -75,7 +75,7 @@ const data = reactive({
     accountName: [{ required: true, message: "请输入账户名称！", trigger: "blur" }],
     accountNumber: [{ required: true, message: "请输入开户账户！", trigger: "blur" }],
     accountStatus: [{ required: true, message: "请输入账户状态！", trigger: "blur" }],
-    batchNumList: [{ required: true, message: "请选择关联批次号！", trigger: "change" }],
+    // batchNumList: [{ required: true, message: "请选择关联批次号！", trigger: "change" }],
   },
   batchNumOption: [],
 });
