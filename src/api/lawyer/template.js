@@ -80,6 +80,14 @@ export function getPreview(query) {
         params: query
     })
 }
+//模板-获取预览(操作栏的‘详情’按钮)
+export function getPreviewUrl(query) {
+    return request({
+        url: '/sign/letter/template/getPreviewUrl',
+        method: 'get',
+        params: query
+    })
+}
 
 //模板-获取预览(操作栏的‘详情’按钮)
 export function editStatus(data) {
