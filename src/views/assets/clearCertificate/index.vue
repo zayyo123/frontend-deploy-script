@@ -22,9 +22,9 @@
         </div>
         <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="44px" align="right" />
-            <el-table-column label="姓名" prop="name" align="center" min-width="120" />
+            <el-table-column label="姓名" prop="clientName" align="center" min-width="120" />
             <el-table-column label="合同号" prop="contractNo" align="center" min-width="120" />
-            <el-table-column label="资产方" prop="project" align="center" min-width="120" />
+            <el-table-column label="资产方" prop="ownerName" align="center" min-width="120" />
             <el-table-column label="上传人" prop="createBy" align="center" min-width="120" />
             <el-table-column label="上传时间" prop="createTime" align="center" width="160" />
             <el-table-column label="结清时间" prop="settlementTime" align="center" width="160" />
@@ -68,10 +68,11 @@ const queryParams = ref({
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    loading.value = true
     getClearCertificateListApi(reqForm).then(res => {
         total.value = res.total
         dataList.value = res.rows
-    })
+    }).finally(() => loading.value = false)
 }
 
 // 选择列表的数据
@@ -87,10 +88,10 @@ function handleOpenDialog(refName, row) {
 // 下载
 function handleDownloadPdf(row) {
     if (row) {
-        const { project, name, contractNo, filePath } = row
+        const { ownerName, clientName, contractNo, filePath } = row
         const index = filePath.lastIndexOf('.')
         const fileType = filePath.slice(index)
-        const fileName = `${project || ''}-${name || ''}-${contractNo || ''}${fileType}`
+        const fileName = `${ownerName || ''}-${clientName || ''}-${contractNo || ''}${fileType}`
         exportFile(filePath, fileName)
         return false
     }

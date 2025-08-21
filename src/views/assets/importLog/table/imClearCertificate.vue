@@ -43,18 +43,16 @@
             <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
         </el-row>
         <el-table v-loading="loading" :data="dataList">
-            <el-table-column label="ID" prop="id" key="id" width="120" align="center" v-if="columns[0].visible" />
-            <el-table-column label="导入压缩包名称" prop="importTypeInfo" key="importTypeInfo" align="center"
-                v-if="columns[1].visible" />
-            <el-table-column label="导入类型" prop="importType" key="importType" align="center" v-if="columns[2].visible"
+            <el-table-column label="ID" prop="id" width="120" align="center" v-if="columns[0].visible" />
+            <el-table-column label="导入压缩包名称" prop="originalFilename" align="center" v-if="columns[1].visible"
+                show-overflow-tooltip />
+            <el-table-column label="导入类型" prop="importType" align="center" v-if="columns[2].visible"
                 :formatter="(row) => importTypeEnum[row.importType]" />
-            <el-table-column label="成功数量" prop="successNumber" width="120" key="successNumber" align="center"
-                v-if="columns[3].visible" />
-            <el-table-column label="操作人" prop="operatorName" key="operatorName" align="center"
-                v-if="columns[4].visible" />
-            <el-table-column label="导入时间" prop="importTime" key="importTime" align="center" v-if="columns[5].visible" />
-            <el-table-column label="导入状态" prop="importStart" width="120" key="importStart" align="center"
-                v-if="columns[6].visible" :formatter="(row) => importStateEnum[row.importStart]" />
+            <el-table-column label="成功数量" prop="successNumber" width="120" align="center" v-if="columns[3].visible" />
+            <el-table-column label="操作人" prop="operatorName" align="center" v-if="columns[4].visible" />
+            <el-table-column label="导入时间" prop="importTime" align="center" v-if="columns[5].visible" />
+            <el-table-column label="导入状态" prop="importStart" width="120" align="center" v-if="columns[6].visible"
+                :formatter="(row) => importStateEnum[row.importStart]" />
             <el-table-column label="描述及原因" width="180px">
                 <template #default="{ row }">
                     <el-button type="text" v-hasPermi="['assets:importLog:imData:source']" v-if="row.sourceFileUrl"
