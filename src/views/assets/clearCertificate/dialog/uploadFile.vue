@@ -2,7 +2,7 @@
     <el-dialog title="导入结清证明" v-model="open" append-to-body :before-close="cancel" width="650px">
         <el-form :model="form" ref="formRef" :rules="rules" label-width="120px" v-if="curStep == 0">
             <el-form-item label="上传结清证明" prop="uploadParam">
-                <FileUpload drag autoUpload v-model:fileList="fileList" fileSize="5" :limit="10" :fileType="fileType"
+                <FileUpload drag autoUpload v-model:fileList="fileList" :fileSize="5" :limit="10" :fileType="fileType"
                     uploadFileUrl="/file/uploadFiles">
                     <template #drag-tip-msg>
                         <div class="tip-msg">
