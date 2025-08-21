@@ -111,10 +111,45 @@ function getList() {
 //下载源文件
 function downSourceFile(row) {
     if (row.sourceFileUrl) {
-        window.open(JSON.parse(row.sourceFileUrl)[0])
+        JSON.parse(row.sourceFileUrl).forEach(v => {
+            const arr = v.split('/')
+            const fileName = arr[arr.length - 1]
+            exportFile(v, fileName)
+        })
     }
 }
-
+function exportFile(data, fileName) {
+    // 地址不存在时，禁止操作
+    if (!data) return;
+    loading.value = true
+    proxy.$modal.notify('正在下载中...')
+    // 下载文件并保存到本地
+    const callback = (data) => {
+        // 创建a标签，使用 html5 download 属性下载，
+        const link = document.createElement('a');
+        // 创建url对象
+        const objectUrl = window.URL.createObjectURL(new Blob([data]));
+        link.style.display = 'none';
+        link.href = objectUrl;
+        // 自定义文件名称， fileName
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        // 适当释放url
+        window.URL.revokeObjectURL(objectUrl);
+    };
+    // 把接口返回的url地址转换为 blob
+    const xhr = new XMLHttpRequest();
+    xhr.open('get', data, true);
+    xhr.responseType = 'blob';
+    xhr.onload = () => {
+        // 返回文件流，进行下载处理
+        callback(xhr.response);
+        proxy.$modal.msgSuccess('操作成功！')
+        loading.value = false
+    };
+    xhr.send(); // 不要忘记发送
+};
 //下载失败文件
 function downFailFile(url) {
     if (!url || url == "") {
