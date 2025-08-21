@@ -75,6 +75,7 @@ function cancel() {
     loading.value = false
     form.value = {}
     curStep.value = 0
+    fileList.value = []
     props.getList && props.getList()
 }
 defineExpose({ openDialog })
