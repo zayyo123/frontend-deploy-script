@@ -14,7 +14,8 @@
 .el-upload__input {
   display: none;
 }
-.form-content .el-form-item__label{
+
+.form-content .el-form-item__label {
   font-weight: 700 !important;
 }
 
@@ -81,15 +82,11 @@
   box-sizing: content-box;
 }
 
-.el-menu--collapse
-  > div
-  > .el-submenu
-  > .el-submenu__title
-  .el-submenu__icon-arrow {
+.el-menu--collapse>div>.el-submenu>.el-submenu__title .el-submenu__icon-arrow {
   display: none;
 }
 
-.el-dropdown .el-dropdown-link{
+.el-dropdown .el-dropdown-link {
   color: var(--el-color-primary) !important;
 }
 
@@ -119,7 +116,7 @@
   font-weight: normal;
 }
 
-.wcc-el-steps .el-step__title.is-process{
+.wcc-el-steps .el-step__title.is-process {
   color: var(--el-color-primary);
   font-weight: normal;
 }
@@ -148,7 +145,8 @@
 .wcc-el-steps .el-step__head.is-finish .el-step__line {
   background-color: var(--theme);
 }
-.wcc-el-steps .el-step__head .el-step__line-inner{
+
+.wcc-el-steps .el-step__head .el-step__line-inner {
   border-color: unset;
 }
 
@@ -165,7 +163,7 @@
 }
 
 //嵌套表单的表格
-.el-table__row .el-form-item{
+.el-table__row .el-form-item {
   margin-bottom: 0;
 }
 
@@ -201,17 +199,25 @@
 .mytabs.el-tabs--left .el-tabs__header.is-left {
   width: 99%;
 }
+
 .mytabs.el-tabs--left .el-tabs__nav-wrap.is-left::after {
   height: 0;
 }
+
 .mytabs .el-tabs__item.is-active,
 .mytabs .el-tabs__item:hover {
   background-color: #eaf5ff;
 }
-.mytabs.el-tabs--left .el-tabs__item.is-left{
+
+.mytabs.el-tabs--left .el-tabs__item.is-left {
   text-align: left;
-  transition: all 0.3s ;
+  transition: all 0.3s;
 }
-.el-textarea__inner{
+
+.el-textarea__inner {
   padding-bottom: 20px;
+}
+
+.el-form-item--default .el-form-item__label {
+  font-weight: bold;
 }
