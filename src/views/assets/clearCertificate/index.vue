@@ -87,7 +87,11 @@ function handleOpenDialog(refName, row) {
 // 下载
 function handleDownloadPdf(row) {
     if (row) {
-        window.open(row.filePath)
+        const { project, name, contractNo, filePath } = row
+        const index = filePath.lastIndexOf('.')
+        const fileType = filePath.slice(index)
+        const fileName = `${project || ''}-${name || ''}-${contractNo || ''}${fileType}`
+        exportFile(filePath, fileName)
         return false
     }
     const time = formatDate(new Date())
@@ -97,7 +101,38 @@ function handleDownloadPdf(row) {
     const fileName = `${date}_${selectArr.value.length}_001.zip`
     proxy.downloadforjson(reqPath, reqForm, fileName)
 }
-
+function exportFile(data, fileName) {
+    // 地址不存在时，禁止操作
+    if (!data) return;
+    loading.value = true
+    proxy.$modal.notify('正在下载中...')
+    // 下载文件并保存到本地
+    const callback = (data) => {
+        // 创建a标签，使用 html5 download 属性下载，
+        const link = document.createElement('a');
+        // 创建url对象
+        const objectUrl = window.URL.createObjectURL(new Blob([data]));
+        link.style.display = 'none';
+        link.href = objectUrl;
+        // 自定义文件名称， fileName
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        // 适当释放url
+        window.URL.revokeObjectURL(objectUrl);
+    };
+    // 把接口返回的url地址转换为 blob
+    const xhr = new XMLHttpRequest();
+    xhr.open('get', data, true);
+    xhr.responseType = 'blob';
+    xhr.onload = () => {
+        // 返回文件流，进行下载处理
+        callback(xhr.response);
+        proxy.$modal.msgSuccess('操作成功！')
+        loading.value = false
+    };
+    xhr.send(); // 不要忘记发送
+};
 // 导出明细
 function handleDownloadList() {
     const reqForm = { ids: selectArr.value.map(v => v.id) }
