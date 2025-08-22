@@ -88,7 +88,7 @@ function handleOpenDialog(refName, row) {
 // 下载
 function handleDownloadPdf(row) {
     if (row) {
-        exportFile(row.filePath, row.name)
+        exportFile(row.filePath, `${row.project}_${row.name}`)
         return false
     }
     const time = formatDate(new Date())
