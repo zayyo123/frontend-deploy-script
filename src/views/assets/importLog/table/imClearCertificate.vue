@@ -5,8 +5,8 @@
                 <el-date-picker v-model="queryParams.importTime" value-format="YYYY-MM-DD" type="daterange"
                     range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" />
             </el-form-item>
-            <el-form-item label="压缩包名称" prop="fileName">
-                <el-input v-model="queryParams.fileName" placeholder="请输入压缩包名称" />
+            <el-form-item label="压缩包名称" prop="originalFilename">
+                <el-input v-model="queryParams.originalFilename" placeholder="请输入压缩包名称" />
             </el-form-item>
             <el-form-item label="导入状态" prop="importStart">
                 <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable
