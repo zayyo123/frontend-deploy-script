@@ -29,7 +29,7 @@
             <el-table-column label="上传时间" prop="createTime" align="center" width="160" />
             <el-table-column label="结清时间" prop="settlementTime" align="center" width="160" />
             <el-table-column label="结清金额" prop="settlementAmount" align="center" width="120" />
-            <el-table-column label="备注" prop="remark" align="center" min-width="120">
+            <el-table-column label="备注" prop="remark" align="center" min-width="120" show-overflow-tooltip>
                 <template #default="{ row }">
                     <div>
                         <el-button v-hasPermi="['assets:clearCertificate:updateRemark']" type="text" icon="MoreFilled"
@@ -88,11 +88,7 @@ function handleOpenDialog(refName, row) {
 // 下载
 function handleDownloadPdf(row) {
     if (row) {
-        const { ownerName, clientName, contractNo, filePath } = row
-        const index = filePath.lastIndexOf('.')
-        const fileType = filePath.slice(index)
-        const fileName = `${ownerName || ''}-${clientName || ''}-${contractNo || ''}${fileType}`
-        exportFile(filePath, fileName)
+        exportFile(row.filePath, row.name)
         return false
     }
     const time = formatDate(new Date())
