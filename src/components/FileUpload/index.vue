@@ -1,6 +1,6 @@
 <template>
   <div class="upload-file">
-    <el-upload  :multiple="multiple" :action="uploadFileUrl" :before-upload="handleBeforeUpload" :file-list="fileList"
+    <el-upload :multiple="multiple" :action="uploadFileUrl" :before-upload="handleBeforeUpload" :file-list="fileList"
       :limit="limit" :on-error="handleUploadError" :on-change="handleUploadChange" :on-exceed="handleExceed"
       :before-remove="handleBeforeRemove" :on-success="handleUploadSuccess" :headers="headers"
       class="upload-file-uploader" :drag="drag" :auto-upload="autoUpload" ref="uploadRef">
@@ -91,8 +91,8 @@ function handleUploadChange(file, fileList) {
   const fileType = file.name.slice(index + 1, file.name.length)
   const newFileList = fileList.filter(item => item.uid != file.uid)
   if (!props.fileType.includes(fileType)) {
-    console.log('fileType----->',fileType)
-    console.log('props.fileType----->',props.fileType)
+    console.log('fileType----->', fileType)
+    console.log('props.fileType----->', props.fileType)
     emit('update:fileList', newFileList)
     proxy.$modal.msgWarning(`文件上传格式不对，请上传${props.fileType.join('、')}文件格式`)
     return false
@@ -129,17 +129,7 @@ function handleBeforeRemove(file, fileList) {
     props.uploadChange()
     return false
   }
-  let name = "";
-  if (file.response && file.response.code === 200) {
-    name = file.response.data.name;
-    for (let i = 0; i < props.fileList.length; i++) {
-      if (props.fileList[i].modifyName == name) {
-        props.fileList.splice(i, 1);
-        break;
-      }
-    }
-  }
-  console.log('文件移除-----------2-->');
+  emit('update:fileList', fileList)
   props.uploadChange()
 }
 
@@ -155,7 +145,6 @@ function handleUploadSuccess(res, file, fileList) {
     emit('update:fileList', fileList)
     emit('update:fileUrl', data.url)
     emit('update:fileName', data.name)
-    console.log('文件移除---------2---->');
     props.uploadChange()
   }
 }
