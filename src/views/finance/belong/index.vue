@@ -88,7 +88,7 @@
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="项目" align="center" min-width="180" v-if="columns[4].visible" prop="packageName" />
+      <el-table-column label="资产包名称" align="center" min-width="180" v-if="columns[4].visible" prop="packageName" />
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
       <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
         prop="entrustingCaseBatchNum" />
