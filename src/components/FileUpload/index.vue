@@ -114,8 +114,12 @@ function handleExceed() {
 }
 
 // 上传失败
-function handleUploadError() {
+function handleUploadError(err, file, fileList) {
   proxy.$modal.msgError("上传文件失败");
+  // 上传失败时，从文件列表中移除失败的文件
+  const filteredFileList = fileList.filter(item => item.uid !== file.uid);
+  emit('update:fileList', filteredFileList);
+  props.uploadChange();
 }
 /* 文件移除 */
 function handleBeforeRemove(file, fileList) {
@@ -148,6 +152,10 @@ function handleUploadSuccess(res, file, fileList) {
   const { code, data } = res;
   if (code !== 200) {
     proxy.$modal.msgWarning(`文件《${file.name}》上传失败！`);
+    // 上传失败时，从文件列表中移除失败的文件
+    const filteredFileList = fileList.filter(item => item.uid !== file.uid);
+    emit('update:fileList', filteredFileList);
+    props.uploadChange();
     return false;
   } else {
     proxy.$modal.msgSuccess("文件上传成功！");
