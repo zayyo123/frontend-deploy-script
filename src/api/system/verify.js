@@ -26,3 +26,12 @@ export function editProcedure(data) {
     data: data
   })
 }
+
+// 查询审批流程修改记录
+export function getModifyRecordList(query) {
+  return request({
+    url: '/caseManage/approve/setup/modifyRecord',
+    method: 'get',
+    params: query
+  })
+}
