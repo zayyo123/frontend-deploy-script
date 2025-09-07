@@ -192,6 +192,12 @@
               <el-button type="text" v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
+              <el-button type="text" v-hasPermi="['assets:caseApprove:review']"  @click="openReview(row)">
+                复核
+              </el-button>
+              <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)">
+                复核记录
+              </el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:notpass'])"
                 type="text" @click="approveHandle(row)" :disabled="loading || row.authority == 0">不通过</el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:checkalter'])"
@@ -297,12 +303,20 @@
 
     <!-- 图片预览 -->
     <el-image-viewer ref="imageView" v-if="showImageViewer" hide-on-click-modal :url-list="[url]" @close="close" />
+
+    <!-- 复核弹框 -->
+    <Review ref="ReviewRef" :getList="getList" />
+    
+    <!-- 复核记录弹框 -->
+    <ReviewRecord ref="ReviewRecordRef" :getList="getList" />
   </div>
 </template>
 
 <script setup>
 import { ElLoading } from "element-plus";
 import billVue from "./paymentpart/bill";
+import Review from "../dialog/review.vue";
+import ReviewRecord from "../dialog/reviewRecord.vue";
 import {
   repaymentList,
   repaymentListCount,
@@ -378,6 +392,8 @@ const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCa
 const url = ref([]);
 const showImageViewer = ref(false);
 const imageView = ref(null);
+const ReviewRef = ref(null);
+const ReviewRecordRef = ref(null);
 
 /**
  * 回款审核
@@ -851,6 +867,16 @@ function openVoucher(row) {
 const close = () => {
   showImageViewer.value = false;
 };
+
+// 复核
+function openReview(row) {
+  proxy.$refs.ReviewRef.openDialog(row);
+}
+
+// 复核记录
+function openReviewRecord(row) {
+  proxy.$refs.ReviewRecordRef.openDialog(row);
+}
 
 //还款渠道选择
 function repaymentModeChoose() {

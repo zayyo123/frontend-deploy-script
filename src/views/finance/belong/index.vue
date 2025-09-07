@@ -1,12 +1,43 @@
 <template>
   <div class="app-container belong-container">
     <el-form :class="!showSearch && 'form-h50'" :model="queryParams" ref="queryRef" :inline="true" label-width="auto">
-      <el-form-item label="姓名" prop="debtorName">
+      <el-form-item label="案件ID" prop="caseId">
+        <InputNum v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="账单ID" prop="id">
+        <InputNum v-model="queryParams.id" placeholder="请输入账单ID" clearable style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="债务人姓名" prop="debtorName">
         <el-input v-model="queryParams.debtorName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="案件ID" prop="caseId">
-        <InputNum v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 320px" />
+      <el-form-item label="合同号/信用" prop="ycContractNo">
+        <el-input v-model="queryParams.ycContractNo" placeholder="请输入合同号/信用" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="借据号" prop="contractNo">
+        <el-input v-model="queryParams.contractNo" placeholder="请输入借据号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="还款金额" prop="repaymentMoney">
+        <el-input v-model="queryParams.repaymentMoney" placeholder="请输入还款金额" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="还款状态" prop="repaymentType">
+        <el-input v-model="queryParams.repaymentType" placeholder="请输入还款状态" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="转账银行卡" prop="bankCardNumber">
+        <el-input v-model="queryParams.bankCardNumber" placeholder="请输入转账银行卡" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="转账人姓名" prop="transferorName">
+        <el-input v-model="queryParams.transferorName" placeholder="请输入转账人姓名" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="转账备注" prop="transferRemarks">
+        <el-input v-model="queryParams.transferRemarks" placeholder="请输入转账备注" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="转让方" prop="ownerName">
         <el-input v-model="queryParams.ownerName" placeholder="请输入转让方" clearable style="width: 320px"
@@ -18,6 +49,10 @@
           <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
+      <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
+        <el-input v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入委案批次号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
           filterable :reserve-keyword="false" style="width: 320px">
@@ -28,12 +63,16 @@
         <el-date-picker v-model="queryParams.repaymentTimeStr" value-format="YYYY-MM-DD" type="daterange"
           range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
       </el-form-item>
-      <el-form-item label="案件关联时间">
+      <el-form-item label="入账时间">
         <el-date-picker v-model="queryParams.belongTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
       </el-form-item>
-      <el-form-item label="案件归属时间">
+      <el-form-item label="归属时间">
         <el-date-picker v-model="queryParams.createTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
+          start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
+      </el-form-item>
+      <el-form-item label="锁定时间">
+        <el-date-picker v-model="queryParams.lockTime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期" style="width: 320px" />
       </el-form-item>
       <el-form-item label="导入时间">
@@ -52,12 +91,12 @@
     <div class="mb8">
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:export'])" type="primary" plain
         @click="downTable" :disabled="single">导出</el-button>
-      <el-button v-loading="loading" v-if="checkPermi(['finance:belong:batchDelete']) && activeTab == 0" type="danger"
+      <el-button v-loading="loading" v-if="checkPermi(['finance:belong:batchDelete']) && activeTab == '0'" type="danger"
         plain @click="removeList" :disabled="single">批量删除</el-button>
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:import'])" type="success" plain
         @click="downloadTpl">下载模板</el-button>
       <FileUpload v-loading="loading" v-if="checkPermi(['finance:belong:import'])" autoUpload class="file-upload"
-        btnType="success" btnText="导入" :fileType="fileType" v-model:fileList="fileList"
+        btnType="success" btnText="更新" :fileType="fileType" v-model:fileList="fileList"
         uploadFileUrl="/caseManage/financial/bill/updateExcelData" :fileSize="100" />
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:belongTime'])" type="success" plain
         @click="handleOpenDialog('UpdateDateRef', 'belongTime')" :disabled="single">绑定归属时间</el-button>
@@ -80,9 +119,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[0].visible" prop="importTime" />
-      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[1].visible" prop="updateBy" />
-      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[2].visible" prop="id" />
+      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[2].visible" prop="billId" />
       <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[3].visible" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
@@ -90,47 +127,51 @@
       </el-table-column>
       <el-table-column label="资产包名称" align="center" min-width="180" v-if="columns[4].visible" prop="packageName" />
       <el-table-column label="产品" align="center" min-width="120" v-if="columns[5].visible" prop="productName" />
-      <el-table-column label="委案批次" align="center" min-width="220" v-if="columns[6].visible"
+      <el-table-column label="批次号" align="center" min-width="180" v-if="columns[6].visible" prop="batchNum" />
+      <el-table-column label="委案批次号" align="center" min-width="220" v-if="columns[7].visible"
         prop="entrustingCaseBatchNum" />
-      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[7].visible" prop="outsourcingTeamName">
+      <el-table-column label="归属团队" align="center" min-width="160" v-if="columns[8].visible" prop="outsourcingTeamName">
         <template #default="{ row }">
           <span>{{ row.outsourcingTeamName ? row.outsourcingTeamName : '未归属' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[8].visible" prop="debtorName" />
-      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[9].visible" prop="idNumber" />
-      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[10].visible" prop="ycContractNo" />
-      <el-table-column label="借据号" align="center" min-width="180" v-if="columns[11].visible" prop="contractNo" />
-      <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[12].visible"
+      <el-table-column label="债务人姓名" align="center" min-width="120" v-if="columns[9].visible" prop="debtorName" />
+      <el-table-column label="身份证号" align="center" min-width="180" v-if="columns[10].visible" prop="idNumber" />
+      <el-table-column label="合同编号/信用" align="center" min-width="180" v-if="columns[11].visible" prop="ycContractNo" />
+      <el-table-column label="借据号" align="center" min-width="180" v-if="columns[12].visible" prop="contractNo" />
+      <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[13].visible"
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
-      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[13].visible" prop="repaymentTime" />
-      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[14].visible" prop="entryTime" />
-      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[15].visible" prop="belongTime">
+      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[14].visible" prop="repaymentTime" />
+      <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
+      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime" />
+      <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[17].visible" prop="belongTime">
         <template #default="{ row }">
           <span>{{ row.belongTime ? row.belongTime : '未归属' }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[16].visible" prop="transferorName" />
-      <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[17].visible" prop="repaymentMode" />
-      <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[18].visible" prop="repaymentType" />
-      <el-table-column label="案件省份" align="center" min-width="180" v-if="columns[19].visible" prop="caseIdentity" />
-      <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[20].visible" prop="applyRepayment" />
-      <el-table-column label="是否申请减免" align="center" min-width="120" v-if="columns[21].visible" prop="applyReduction" />
-      <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[22].visible" prop="committeeType" />
-      <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[23].visible" prop="bankCardNumber" />
-      <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[24].visible" prop="transferRemarks" />
-      <el-table-column label="记账流水账号" align="center" min-width="180" v-if="columns[25].visible"
-        prop="ycEnterpriseSerialNo" />
+      <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[18].visible" prop="transferorName" />
+      <el-table-column label="转账银行卡" align="center" min-width="180" v-if="columns[19].visible" prop="bankCardNumber" />
+      <el-table-column label="还款方式" align="center" min-width="120" v-if="columns[20].visible" prop="repaymentMode" />
+      <el-table-column label="还款状态" align="center" min-width="120" v-if="columns[21].visible" prop="repaymentType" />
+      <el-table-column label="案件省份" align="center" min-width="180" v-if="columns[22].visible" prop="caseIdentity" />
+      <el-table-column label="是否申请减免" align="center" min-width="120" v-if="columns[23].visible" prop="applyReduction" />
+      <el-table-column label="委案类型" align="center" min-width="120" v-if="columns[24].visible" prop="committeeType" />
+      <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[25].visible" prop="transferRemarks" />
       <el-table-column label="交易流水号" align="center" min-width="180" v-if="columns[26].visible" prop="orderNo" />
       <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[27].visible"
         prop="amcReconciliationTime" />
       <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime" />
-      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[29].visible" prop="repaymentMonth" />
-      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[30].visible"
+      <el-table-column label="锁定说明" align="center" min-width="160" v-if="columns[29].visible" prop="lockRemark" />
+      <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[30].visible" prop="repaymentMonth" />
+      <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[31].visible"
         prop="outsourcingSettleMonth" />
-      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[31].visible" prop="remarkOne" />
-      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[32].visible" prop="remarkTwo" />
-      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[33].visible" prop="remarkThree" />
+      <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[32].visible" prop="createBy" />
+      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[33].visible" prop="importTime" />
+      <el-table-column label="更新人员" align="center" min-width="120" v-if="columns[34].visible" prop="updateBy" />
+      <el-table-column label="更新时间" align="center" min-width="160" v-if="columns[35].visible" prop="updateTime" />
+      <el-table-column label="备注1" align="center" min-width="120" v-if="columns[36].visible" prop="remarkOne" />
+      <el-table-column label="备注2" align="center" min-width="120" v-if="columns[37].visible" prop="remarkTwo" />
+      <el-table-column label="备注3" align="center" min-width="120" v-if="columns[38].visible" prop="remarkThree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
@@ -186,8 +227,33 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   allQuery: false,
+  caseId: undefined, // 案件ID
+  id: undefined, // 账单ID
+  debtorName: undefined, // 债务人姓名
+  ycContractNo: undefined, // 合同号/信用
+  contractNo: undefined, // 借据号
+  repaymentMoney: undefined, // 还款金额
+  repaymentType: undefined, // 还款状态
+  bankCardNumber: undefined, // 转账银行卡
+  transferorName: undefined, // 转账人姓名
+  transferRemarks: undefined, // 转账备注
+  ownerName: undefined, // 转让方
+  batchNum: undefined, // 批次号
+  entrustingCaseBatchNum: undefined, // 委案批次号
+  outsourcingTeamName: undefined, // 机构名称
+  repaymentTimeStr: undefined, // 交易时间范围
+  belongTime: undefined, // 入账时间范围
+  createTime: undefined, // 归属时间范围
+  lockTime: undefined, // 锁定时间范围
+  importTime: undefined, // 导入时间范围
+  createBy: undefined, // 导入人员
+  belong: undefined, // 归属状态 (0-未归属, 1-已归属)
+  orderBy: undefined, // 排序字段 (1-还款时间, 2-还款金额)
+  sortOrder: undefined, // 排序方式 (1-升序, 2-降序)
+  ids: [], // 选中的账单ID数组
+  originalIds: [], // 原始ID数组
 });
-const rangFields = ["repaymentTimeStr", 'belongTime', 'createTime', 'importTime',];
+const rangFields = ["repaymentTimeStr", 'belongTime', 'createTime', 'importTime', 'lockTime'];
 const teamOptions = ref([]);
 const selectloading = ref(false);
 const batchOptions = ref([]); //委案批次号
@@ -198,42 +264,47 @@ const checkStatus = ref([
 ]);
 const activeTab = ref("0");
 
-// 列显隐信息
+// 列显隐信息 - 根据接口文档返回字段定义
 const columns = ref([
   { key: 0, label: "导入时间", visible: true },
   { key: 1, label: "导入人员", visible: true },
   { key: 2, label: "账单ID", visible: true },
   { key: 3, label: "案件ID", visible: true },
-  { key: 4, label: "项目", visible: true },
+  { key: 4, label: "资产包名称", visible: true },
   { key: 5, label: "产品", visible: true },
-  { key: 6, label: "委案批次", visible: true },
-  { key: 7, label: "归属团队", visible: true },
-  { key: 8, label: "债务人姓名", visible: true },
-  { key: 9, label: "身份证号", visible: true },
-  { key: 10, label: "合同编号/信用", visible: true },
-  { key: 11, label: "借据号", visible: true },
-  { key: 12, label: "还款金额", visible: true },
-  { key: 13, label: "还款时间", visible: true },
-  { key: 14, label: "入账日期", visible: true },
-  { key: 15, label: "归属时间", visible: true },
-  { key: 16, label: "转账人姓名", visible: true },
-  { key: 17, label: "还款方式", visible: true },
-  { key: 18, label: "还款状态", visible: true },
-  { key: 19, label: "案件省份", visible: true },
-  { key: 20, label: "是否入账", visible: true },
-  { key: 21, label: "是否申请减免", visible: true },
-  { key: 22, label: "委案类型", visible: true },
-  { key: 23, label: "转账银行卡", visible: true },
-  { key: 24, label: "转账备注", visible: true },
-  { key: 25, label: "记账流水账号", visible: true },
+  { key: 6, label: "批次号", visible: true },
+  { key: 7, label: "委案批次", visible: true },
+  { key: 8, label: "归属团队", visible: true },
+  { key: 9, label: "债务人姓名", visible: true },
+  { key: 10, label: "身份证号", visible: true },
+  { key: 11, label: "合同编号/信用", visible: true },
+  { key: 12, label: "借据号", visible: true },
+  { key: 13, label: "还款金额", visible: true },
+  { key: 14, label: "还款时间", visible: true },
+  { key: 15, label: "是否入账", visible: true },
+  { key: 16, label: "入账日期", visible: true },
+  { key: 17, label: "归属时间", visible: true },
+  { key: 18, label: "转账人姓名", visible: true },
+  { key: 19, label: "转账银行卡", visible: true },
+  { key: 20, label: "还款方式", visible: true },
+  { key: 21, label: "还款状态", visible: true },
+  { key: 22, label: "案件省份", visible: true },
+  { key: 23, label: "是否申请减免", visible: true },
+  { key: 24, label: "委案类型", visible: true },
+  { key: 25, label: "转账备注", visible: true },
   { key: 26, label: "交易流水号", visible: true },
   { key: 27, label: "AMC对账时间", visible: true },
   { key: 28, label: "锁定时间", visible: true },
-  { key: 29, label: "还款月份", visible: true },
-  { key: 30, label: "委外结算月份", visible: true },
-  { key: 31, label: "备注1", visible: true },
-  { key: 32, label: "备注2", visible: true },
-  { key: 33, label: "备注3", visible: true },
+  { key: 29, label: "锁定说明", visible: true },
+  { key: 30, label: "还款月份", visible: true },
+  { key: 31, label: "委外结算月份", visible: true },
+  { key: 32, label: "导入人员", visible: true },
+  { key: 33, label: "导入时间", visible: true },
+  { key: 34, label: "更新人员", visible: true },
+  { key: 35, label: "更新时间", visible: true },
+  { key: 36, label: "备注1", visible: true },
+  { key: 37, label: "备注2", visible: true },
+  { key: 38, label: "备注3", visible: true },
 ]);
 
 //获取列表
@@ -434,10 +505,10 @@ watch(selectedArr, (newval) => {
   nextTick(() => {
     const select = newval;
     const pageIds = select.map((item) => item.billId).filter((item) => item);
-    const originalIds1 = select.map((item) => item.id).filter((item) => item);
+    const originalIds1 = select.map((item) => item.billId).filter((item) => item);
     //添加选择的数据
     const caseTableIds = dataList.value.map((item) => item.billId);
-    const originalIds2 = dataList.value.map((item) => item.id);
+    const originalIds2 = dataList.value.map((item) => item.billId);
     ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
