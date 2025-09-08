@@ -11,7 +11,7 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="还款状态" prop="repaymentStatu">
+      <el-form-item label="还款状态" prop="repaymentState">
         <el-select v-model="settleState" placeholder="请输入或选择还款状态" clearable filterable multiple
            :reserve-keyword="false" style="width: 320px" @focus="getSettlementStatus">
            <el-option
@@ -714,9 +714,9 @@ function getList() {
     activeTab.value == "全部" ? undefined : activeTab.value;
   // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
   if (settleState.value && (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)) {
-    queryParams.value.repaymentStatu = Array.isArray(settleState.value) ? settleState.value.join(',') : String(settleState.value);
+    queryParams.value.repaymentState = Array.isArray(settleState.value) ? settleState.value.join(',') : String(settleState.value);
   } else {
-    delete queryParams.value.repaymentStatu;
+    delete queryParams.value.repaymentState;
   }
   loading.value = true;
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);

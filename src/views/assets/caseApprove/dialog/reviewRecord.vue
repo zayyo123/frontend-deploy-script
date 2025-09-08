@@ -24,24 +24,17 @@
         align="center"
       >
         <template #default="{ row }">
-          <el-tooltip 
-            :content="getFullReviewContent(row.reviewContent)" 
-            placement="top" 
-            :disabled="!isContentTooLong(row.reviewContent)"
-            effect="dark"
-          >
-            <div class="review-content-wrapper">
-              <div class="review-content">
-                <div 
-                  v-for="(content, index) in parseReviewContent(row.reviewContent)" 
-                  :key="index"
-                  class="content-line"
-                >
-                  {{ content }}
-                </div>
+          <div class="review-content-wrapper">
+            <div class="review-content">
+              <div 
+                v-for="(content, index) in parseReviewContent(row.reviewContent)" 
+                :key="index"
+                class="content-line"
+              >
+                {{ content }}
               </div>
             </div>
-          </el-tooltip>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -63,7 +56,7 @@
     <!-- 底部按钮 -->
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="cancel">返回</el-button>
+        <el-button type="primary" @click="cancel">返回</el-button>
       </div>
     </template>
   </el-dialog>
@@ -161,16 +154,16 @@ function getRecordList() {
 }
 
 
-// 解析复核内容，支持多行显示
+  // 解析复核内容，支持多行显示
 function parseReviewContent(content) {
   if (!content) return [];
   
   // 使用 | 分隔符拆分内容
   const contentArray = content.split('|').filter(item => item.trim());
   
-  // 如果内容太长，只显示前两条
-  if (isContentTooLong(content)) {
-    return contentArray.slice(0, 2).concat(['...']);
+  // 如果内容太长，只显示前三条
+  if (contentArray.length > 3) {
+    return contentArray.slice(0, 3).concat(['...']);
   }
   
   return contentArray;
@@ -184,14 +177,14 @@ function getFullReviewContent(content) {
   return content.split('|').filter(item => item.trim()).join('\n');
 }
 
-// 判断内容是否太长（超过2条或单条内容超过50个字符）
+  // 判断内容是否太长（超过2条或单条内容超过30个字符）
 function isContentTooLong(content) {
   if (!content) return false;
   
   const contentArray = content.split('|').filter(item => item.trim());
   
-  // 如果有超过2条内容，或者任意一条内容超过50个字符
-  return contentArray.length > 2 || contentArray.some(item => item.length > 50);
+  // 如果有超过2条内容，或者任意一条内容超过30个字符
+  return contentArray.length > 2 || contentArray.some(item => item.length > 30);
 }
 
 // 分页大小改变
@@ -268,14 +261,17 @@ defineExpose({ openDialog });
   line-height: 1.6;
   max-height: 60px;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .content-line {
   margin-bottom: 4px;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-all;
   overflow: hidden;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .content-line:last-child {

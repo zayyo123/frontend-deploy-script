@@ -370,19 +370,42 @@ function openDialog(row) {
   open.value = true;
   loading.value = true;
   
-  // 获取下拉选项数据
-  getChannelOptions();
-  getStageOptions();
-  
   // 重置表单为默认值
   resetForm();
   
-  // 如果有传入数据，使用传入的数据初始化表单
-  if (row) {
-    // 只使用 getRepaymentInfo 获取回款记录信息
-    getRepaymentInfo(row.id).then(res => {
-      if (res.code === 200 && res.data) {
-        const repaymentData = res.data;
+  // 先获取下拉选项数据，然后再设置表单数据
+  Promise.all([
+    new Promise(resolve => {
+      channelLoading.value = true;
+      getRepaymentOptions().then(res => {
+        // 保持原始数据格式
+        channelOptions.value = res.data.map(item => ({
+          label: item.info,
+          value: item.info,
+          code: item.code
+        }));
+        resolve();
+      }).finally(() => {
+        channelLoading.value = false;
+      });
+    }),
+    new Promise(resolve => {
+      stageLoading.value = true;
+      getRepaymentStageEnumsApi().then(res => {
+        // 使用原始数据格式
+        stageOptions.value = res.data;
+        resolve();
+      }).finally(() => {
+        stageLoading.value = false;
+      });
+    })
+  ]).then(() => {
+    // 下拉选项加载完成后，再设置表单数据
+    if (row) {
+      // 只使用 getRepaymentInfo 获取回款记录信息
+      getRepaymentInfo(row.id).then(res => {
+        if (res.code === 200 && res.data) {
+          const repaymentData = res.data;
         // 使用回款记录数据填充表单
         form.value = {
           id: repaymentData.id || '',
@@ -393,6 +416,11 @@ function openDialog(row) {
           repaymentAmount: repaymentData.repaymentMoney || '', // 还款金额不可编辑
           repaymentDate: repaymentData.repaymentDate || '',
           myself: repaymentData.myself !== undefined ? repaymentData.myself : null,
+          accountNumber: repaymentData.accountNumber || '', // 转账人账号
+          alipayAccoun: repaymentData.alipayAccoun || '', // 支付宝账号
+          orderNo: repaymentData.orderNo || '', // 交易流水号
+          transferorName: repaymentData.transferorName || '', // 实际转账人姓名
+          ycAccountAgency: repaymentData.ycAccountAgency || '', // 对方开户机构
           reviewerId: '',
           reviewerName: '',
           reviewTime: '',
@@ -401,34 +429,53 @@ function openDialog(row) {
           createBy: '',
           createTime: ''
         };
-      }
-    }).catch(error => {
-      // 优先使用 error.msg 进行提示
-      proxy.$modal.msgError(error.msg || error.message || '获取数据失败');
-      // 如果获取失败，使用传入的数据
-      form.value = {
-        id: '',
-        repaymentId: row.id || '',
-        repaymentType: row.repaymentType || '',
-        repaymentMode: row.repaymentMode || '',
-        repaymentStage: row.repaymentStage || '',
-        repaymentAmount: row.repaymentMoney || row.repaymentAmount || '',
-        repaymentDate: row.repaymentDate || '',
-        myself: row.myself !== undefined ? row.myself : null,
-        reviewerId: '',
-        reviewerName: '',
-        reviewTime: '',
-        reviewContent: '',
-        delFlag: '0',
-        createBy: '',
-        createTime: ''
-      };
-    }).finally(() => {
+          
+          // 如果已选择还款渠道，获取必填字段
+          if (form.value.repaymentMode) {
+            getMustFields();
+          }
+        }
+      }).catch(error => {
+        // 优先使用 error.msg 进行提示
+        proxy.$modal.msgError(error.msg || error.message || '获取数据失败');
+        // 如果获取失败，使用传入的数据
+        form.value = {
+          id: '',
+          repaymentId: row.id || '',
+          repaymentType: row.repaymentType || '',
+          repaymentMode: row.repaymentMode || '',
+          repaymentStage: row.repaymentStage || '',
+          repaymentAmount: row.repaymentMoney || row.repaymentAmount || '',
+          repaymentDate: row.repaymentDate || '',
+          myself: row.myself !== undefined ? row.myself : null,
+          accountNumber: row.accountNumber || '', // 转账人账号
+          alipayAccoun: row.alipayAccoun || '', // 支付宝账号
+          orderNo: row.orderNo || '', // 交易流水号
+          transferorName: row.transferorName || '', // 实际转账人姓名
+          ycAccountAgency: row.ycAccountAgency || '', // 对方开户机构
+          reviewerId: '',
+          reviewerName: '',
+          reviewTime: '',
+          reviewContent: '',
+          delFlag: '0',
+          createBy: '',
+          createTime: ''
+        };
+        
+        // 如果已选择还款渠道，获取必填字段
+        if (form.value.repaymentMode) {
+          getMustFields();
+        }
+      }).finally(() => {
+        loading.value = false;
+      });
+    } else {
       loading.value = false;
-    });
-  } else {
+    }
+  }).catch(error => {
+    proxy.$modal.msgError('获取下拉选项失败');
     loading.value = false;
-  }
+  });
 }
 
 // 重置表单

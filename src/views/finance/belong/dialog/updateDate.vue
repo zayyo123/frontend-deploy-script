@@ -9,8 +9,8 @@
                     :placeholder="datePlaceholder"
                     style="width: 240px" />
             </el-form-item>
-            <el-form-item v-if="isLockTime" label="锁定备注" prop="lockRemark">
-                <el-input v-model="form.lockRemark" type="textarea" :rows="3" placeholder="请输入锁定备注" />
+            <el-form-item v-if="isLockTime" label="锁定备注" prop="lockRemarks">
+                <el-input v-model="form.lockRemarks" type="textarea" :rows="3" placeholder="请输入锁定备注" />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -41,7 +41,7 @@ const enableValidation = ref(false) // 控制是否启用验证
 // 表单数据
 const form = ref({
     date: '',
-    lockRemark: ''
+    lockRemarks: ''
 })
 
 // 验证规则 - 保持简洁，通过 enableValidation 控制验证行为
@@ -153,7 +153,7 @@ const buildRequestParams = () => {
     
     // 处理锁定备注（仅锁定时间时）
     if (isLockTime.value) {
-        reqForm.lockRemark = form.value.lockRemark?.trim() || ''
+        reqForm.lockRemarks = form.value.lockRemarks?.trim() || ''
     }
     
     // 添加更新类型标识，帮助后端识别操作类型
@@ -222,7 +222,7 @@ const resetForm = () => {
     // 重置表单数据
     form.value = {
         date: '',
-        lockRemark: ''
+        lockRemarks: ''
     }
     
     fileName.value = null

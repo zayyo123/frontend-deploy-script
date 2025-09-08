@@ -24,8 +24,15 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="还款状态" prop="repaymentType">
-        <el-input v-model="queryParams.repaymentType" placeholder="请输入还款状态" clearable style="width: 320px"
-          @keyup.enter="handleQuery" />
+        <el-select v-model="queryParams.repaymentType" placeholder="请输入或选择还款状态" clearable filterable
+          :reserve-keyword="false" style="width: 320px">
+          <el-option
+            v-for="item in settlementStatus"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="转账银行卡" prop="bankCardNumber">
         <el-input v-model="queryParams.bankCardNumber" placeholder="请输入转账银行卡" clearable style="width: 320px"
@@ -46,12 +53,14 @@
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           :loading="selectloading" @focus="BatchList" style="width: 320px">
-          <el-option v-for="item in batchOptions" :key="item" :label="item" :value="item" />
+          <el-option v-for="item in batchOptions" :key="item.batchNum" :label="item.batchNum" :value="item.batchNum" />
         </el-select>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
-        <el-input v-model="queryParams.entrustingCaseBatchNum" placeholder="请输入委案批次号" clearable style="width: 320px"
-          @keyup.enter="handleQuery" />
+        <el-select v-model="queryParams.entrustingCaseBatchNum" placeholder="请选择委案批次号" clearable filterable :reserve-keyword="false"
+          :loading="selectloading" @focus="getNewBatchOptions" style="width: 320px">
+          <el-option v-for="item in newBatchOptions" :key="item" :label="item" :value="item" />
+        </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="outsourcingTeamName">
         <el-select v-model="queryParams.outsourcingTeamName" placeholder="请选择机构名称" :loading="selectloading" clearable
@@ -141,12 +150,20 @@
       <el-table-column label="借据号" align="center" min-width="180" v-if="columns[12].visible" prop="contractNo" />
       <el-table-column label="还款金额" align="center" min-width="120" v-if="columns[13].visible"
         :formatter="row => numFilter(row.repaymentMoney)" prop="repaymentMoney" />
-      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[14].visible" prop="repaymentTime" />
+      <el-table-column label="还款时间" align="center" min-width="160" v-if="columns[14].visible" prop="repaymentTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.repaymentTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
-      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime" />
+      <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.entryTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[17].visible" prop="belongTime">
         <template #default="{ row }">
-          <span>{{ row.belongTime ? row.belongTime : '未归属' }}</span>
+          <span>{{ row.belongTime ? formatDateWithSlash(row.belongTime) : '未归属' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[18].visible" prop="transferorName" />
@@ -159,16 +176,32 @@
       <el-table-column label="转账备注" align="center" min-width="120" v-if="columns[25].visible" prop="transferRemarks" />
       <el-table-column label="交易流水号" align="center" min-width="180" v-if="columns[26].visible" prop="orderNo" />
       <el-table-column label="AMC对账时间" align="center" min-width="120" v-if="columns[27].visible"
-        prop="amcReconciliationTime" />
-      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime" />
+        prop="amcReconciliationTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.amcReconciliationTime) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.lockTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="锁定说明" align="center" min-width="160" v-if="columns[29].visible" prop="lockRemark" />
       <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[30].visible" prop="repaymentMonth" />
       <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[31].visible"
         prop="outsourcingSettleMonth" />
       <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[32].visible" prop="createBy" />
-      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[33].visible" prop="importTime" />
+      <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[33].visible" prop="createTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.createTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="更新人员" align="center" min-width="120" v-if="columns[34].visible" prop="updateBy" />
-      <el-table-column label="更新时间" align="center" min-width="160" v-if="columns[35].visible" prop="updateTime" />
+      <el-table-column label="更新时间" align="center" min-width="160" v-if="columns[35].visible" prop="updateTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.updateTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="备注1" align="center" min-width="120" v-if="columns[36].visible" prop="remarkOne" />
       <el-table-column label="备注2" align="center" min-width="120" v-if="columns[37].visible" prop="remarkTwo" />
       <el-table-column label="备注3" align="center" min-width="120" v-if="columns[38].visible" prop="remarkThree" />
@@ -205,10 +238,16 @@ import { getBatchNums } from "@/api/assets/casemanage";
 import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
+
+// 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD
+function formatDateWithSlash(dateStr) {
+  if (!dateStr) return '';
+  return dateStr.replace(/-/g, '/');
+}
 import UpdateBelong from "./dialog/updateBelong.vue";
 import UpdateDate from "./dialog/updateDate.vue";
-import { getRelevanceTeamNameApi, getRelevanceBatchNumApi } from "@/api/options";
-import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi } from "@/api/finance/belong";
+import { getRelevanceTeamNameApi,  } from "@/api/options";
+import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi, selectAllTeamNameApi, selectEntrustingCaseBatchNumApi,selectBatchNumApi } from "@/api/finance/belong";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -257,6 +296,9 @@ const rangFields = ["repaymentTimeStr", 'belongTime', 'createTime', 'importTime'
 const teamOptions = ref([]);
 const selectloading = ref(false);
 const batchOptions = ref([]); //委案批次号
+const newTeamOptions = ref([]); //新的机构名称选项
+const newBatchOptions = ref([]); //新的委案批次号选项
+const settlementStatus = ref([{label:"部分还款",value:"部分还款"},{label:"结清还款",value:"结清还款"}]);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
@@ -379,10 +421,34 @@ function getTeamOptions() {
 }
 getTeamOptions();
 
+// 初始化新的API数据
+getNewTeamOptions();
+getNewBatchOptions();
+
 //获取批次号
 function BatchList() {
-  getRelevanceBatchNumApi().then((res) => {
-    batchOptions.value = res.data.filter(v => v);
+  selectloading.value = true;
+  selectBatchNumApi().then((res) => {
+    batchOptions.value = res.data.filter(v => v && v.batchNum);
+  }).finally(() => {
+    selectloading.value = false;
+  });
+}
+
+//获取新的机构名称选项
+function getNewTeamOptions() {
+  selectloading.value = true;
+  selectAllTeamNameApi().then((res) => {
+    // 处理key-object结构，提取所有的key作为选项
+    newTeamOptions.value = res.data ? Object.keys(res.data) : [];
+  }).finally(() => selectloading.value = false);
+}
+
+//获取新的委案批次号选项
+function getNewBatchOptions() {
+  selectEntrustingCaseBatchNumApi().then((res) => {
+    // 处理数组结构，直接使用数组数据
+    newBatchOptions.value = res.data ? res.data.filter(v => v) : [];
   })
 }
 
