@@ -163,7 +163,7 @@
       </el-table-column>
       <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[17].visible" prop="belongTime">
         <template #default="{ row }">
-          <span>{{ row.belongTime ? formatDateWithSlash(row.belongTime) : '未归属' }}</span>
+          <span>{{ row.belongTime ? formatDateWithSlash(row.belongTime) :'' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[18].visible" prop="transferorName" />
