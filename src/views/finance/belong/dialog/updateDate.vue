@@ -37,6 +37,7 @@ const fileName = ref(null)
 const open = ref(false)
 const loading = ref(false)
 const enableValidation = ref(false) // 控制是否启用验证
+const selectedIds = ref([]) // 保存选中的ID数组
 
 // 表单数据
 const form = ref({
@@ -133,19 +134,27 @@ const buildRequestParams = () => {
         throw new Error(isLockTime.value ? "锁定时间不能为空" : "归属时间不能为空")
     }
     
-    if (!props.query || (!props.query.allQuery && (!props.query.originalIds || props.query.originalIds.length === 0))) {
-        throw new Error("请先选择要更新的数据")
-    }
-    
+    // 创建请求参数对象
     const reqForm = { ...props.query }
     
     // 处理批量操作参数
-    if (!reqForm.allQuery) {
-        reqForm.ids = reqForm.originalIds
+    if (selectedIds.value.length > 0) {
+        // 如果有直接传入的selectedIds，优先使用
+        reqForm.ids = selectedIds.value;
+        reqForm.allQuery = false;
+    } else if (!reqForm.allQuery) {
+        // 否则使用props.query中的originalIds
+        reqForm.ids = reqForm.originalIds;
+        
         // 确保 ids 是数组且有值
         if (!Array.isArray(reqForm.ids) || reqForm.ids.length === 0) {
             throw new Error("请先选择要更新的数据")
         }
+    }
+    
+    // 如果没有任何有效的ID，抛出错误
+    if (!reqForm.allQuery && (!Array.isArray(reqForm.ids) || reqForm.ids.length === 0)) {
+        throw new Error("请先选择要更新的数据")
     }
     
     // 设置时间字段
@@ -163,8 +172,6 @@ const buildRequestParams = () => {
     delete reqForm.pageNum
     delete reqForm.pageSize
     
-    console.log('发送的请求参数:', reqForm)
-    
     return reqForm
 }
 
@@ -173,6 +180,14 @@ const openDialog = (data = {}) => {
     if (!data.fileName) {
         console.error('openDialog: fileName 参数是必需的')
         return
+    }
+    
+    // 重置选中的IDs
+    selectedIds.value = []
+    
+    // 如果传入了selectedIds，直接保存
+    if (data.selectedIds && Array.isArray(data.selectedIds)) {
+        selectedIds.value = data.selectedIds
     }
     
     // 如果弹窗已经打开，需要先关闭避免状态混乱

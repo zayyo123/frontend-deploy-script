@@ -53,6 +53,10 @@
         <el-input v-model="form.orderNo" placeholder="请输入交易流水号" style="width: 300px" />
       </el-form-item>
       
+      <el-form-item v-if="mustfield.indexOf('对方开户机构') > -1" label="对方开户机构" prop="ycAccountAgency">
+        <el-input v-model="form.ycAccountAgency" placeholder="请输入对方开户机构" style="width: 300px" />
+      </el-form-item>
+      
       <el-form-item v-if="mustfield.indexOf('贷方发生额/元(收入)') > -1" label="还款金额" prop="repaymentAmount">
         <el-input 
           v-inputMoney 

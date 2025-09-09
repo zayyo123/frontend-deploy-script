@@ -108,9 +108,9 @@
         btnType="success" btnText="更新" :fileType="fileType" v-model:fileList="fileList"
         uploadFileUrl="/caseManage/financial/bill/updateExcelData" :fileSize="100" />
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:belongTime'])" type="success" plain
-        @click="handleOpenDialog('UpdateDateRef', 'belongTime')" :disabled="single">绑定归属时间</el-button>
+        @click="handleOpenDateDialog('belongTime')" :disabled="single">绑定归属时间</el-button>
       <el-button v-loading="loading" v-if="checkPermi(['finance:belong:lock'])" type="success" plain
-        @click="handleOpenDialog('UpdateDateRef', 'lockTime')" :disabled="single">绑定锁定时间</el-button>
+        @click="handleOpenDateDialog('lockTime')" :disabled="single">绑定锁定时间</el-button>
     </div>
     <div class="operation-revealing-area">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
@@ -128,7 +128,7 @@
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="sortChange"
       @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[2].visible" prop="billId" />
+      <el-table-column label="账单ID" align="center" min-width="160" v-if="columns[2].visible" prop="id" />
       <el-table-column label="案件ID" align="center" min-width="120" v-if="columns[3].visible" prop="caseId">
         <template #default="{ row }">
           <el-button type="text" @click="toDetails(row)">{{ row.caseId }}</el-button>
@@ -368,6 +368,31 @@ getList();
 //编辑
 function handleOpenDialog(refName, fileName, row) {
   proxy.$refs[refName].openDialog({ ...row, fileName, row })
+}
+
+// 专门处理日期弹窗的函数，传递选中行的ID
+function handleOpenDateDialog(fileName) {
+  // 获取选中的行数据
+  const selectedRows = selectedArr.value;
+  
+  if (selectedRows.length === 0) {
+    proxy.$modal.msgWarning("请先选择要操作的数据");
+    return;
+  }
+  
+  // 直接提取所有选中行的ID
+  const selectedIds = selectedRows.map(row => row.id ).filter(Boolean);
+  
+  if (selectedIds.length === 0) {
+    proxy.$modal.msgWarning("所选数据缺少有效ID");
+    return;
+  }
+  
+  // 调用子组件的openDialog方法，直接传递fileName和ids
+  proxy.$refs['UpdateDateRef'].openDialog({ 
+    fileName,
+    selectedIds // 直接传递ID数组
+  });
 }
 
 //删除
