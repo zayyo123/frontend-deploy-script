@@ -163,7 +163,7 @@
       </el-table-column>
       <el-table-column label="归属时间" align="center" min-width="120" v-if="columns[17].visible" prop="belongTime">
         <template #default="{ row }">
-          <span>{{ row.belongTime ? formatDateWithSlash(row.belongTime) :'' }}</span>
+          <span>{{ row.belongTime ? formatDateWithSlash(row.belongTime) : ' ' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="转账人姓名" align="center" min-width="120" v-if="columns[18].visible" prop="transferorName" />
@@ -239,9 +239,13 @@ import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
 
-// 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD
+// 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD，
 function formatDateWithSlash(dateStr) {
   if (!dateStr) return '';
+  // 如果日期包含时间部分，只取日期部分
+  if (dateStr.includes(' ')) {
+    dateStr = dateStr.split(' ')[0];
+  }
   return dateStr.replace(/-/g, '/');
 }
 import UpdateBelong from "./dialog/updateBelong.vue";
