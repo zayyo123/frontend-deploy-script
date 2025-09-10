@@ -242,10 +242,16 @@ import { checkPermi } from "@/utils/permission";
 // 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD，
 function formatDateWithSlash(dateStr) {
   if (!dateStr) return '';
-  // 如果日期包含时间部分，只取日期部分
-  if (dateStr.includes(' ')) {
+  
+  // 处理ISO格式日期（包含T的格式）
+  if (dateStr.includes('T')) {
+    dateStr = dateStr.split('T')[0];
+  }
+  // 处理普通的日期时间格式
+  else if (dateStr.includes(' ')) {
     dateStr = dateStr.split(' ')[0];
   }
+  
   return dateStr.replace(/-/g, '/');
 }
 import UpdateBelong from "./dialog/updateBelong.vue";
