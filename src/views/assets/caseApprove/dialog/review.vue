@@ -283,7 +283,8 @@ function submit() {
       repaymentMode: form.value.repaymentMode,
       repaymentStage: form.value.repaymentStage,
       repaymentDate: form.value.repaymentDate,
-      myself: form.value.myself !== null ? Number(form.value.myself) : undefined
+      myself: form.value.myself !== null ? Number(form.value.myself) : undefined,
+      billId: currentRow.value?.billId // 使用传入的row中的billId字段
     };
     
     // 根据必填字段添加额外参数

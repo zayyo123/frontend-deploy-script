@@ -192,7 +192,7 @@
               <el-button type="text" v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
-              <el-button type="text" v-if="activeTab == '2'" v-hasPermi="['assets:caseApprove:review']"  @click="openReview(row)">
+              <el-button type="text" v-if="row.state === '已通过'" v-hasPermi="['assets:caseApprove:review']" @click="openReview(row)">
                 复核
               </el-button>
               <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)" v-if="row.reviewFlag === 1">
