@@ -2,14 +2,14 @@
     <el-dialog title="导入结清证明" v-model="open" append-to-body :before-close="cancel" width="650px">
         <el-form :model="form" ref="formRef" :rules="rules" label-width="120px" v-if="curStep == 0">
             <el-form-item label="上传结清证明" prop="uploadParam">
-                <FileUpload drag autoUpload v-model:fileList="fileList" :fileSize="5" :limit="10" :fileType="fileType"
+                <FileUpload drag autoUpload v-model:fileList="fileList" :fileSize="300" :limit="10" :fileType="fileType"
                     uploadFileUrl="/file/uploadFiles">
                     <template #drag-tip-msg>
                         <div class="tip-msg">
-                            注意：1.单个PDF文件需小于5M.
+                            注意：1.单个文件需小于300MB.
                             <div class="sub-msg">
                                 2.上传文件仅支持ZIP、PDF格式.<br />
-                                3.结清证明需要以姓名+合同号命名，来与案件匹配.<br />
+                                3.结清证明需要以姓名+下划线+合同号命名，来与案件匹配，例如：赵六_1234567.<br />
                                 4.批量上传时可将以多个结清证明打包成zip的压缩包格式上传.<br />
                                 5.单次支持上传文件数≤10个</div>
                         </div>
@@ -19,7 +19,7 @@
         </el-form>
         <div v-if="curStep == 1" class="text-center">
             <el-button type="success" class="icon-success" size="large" link icon="SuccessFilled" />
-            <div>结清证明上传已完成，可至案件详情查看！</div>
+            <div>结清证明上传已完成，可至导入日志中查看导入结果！</div>
         </div>
         <template #footer>
             <div>
