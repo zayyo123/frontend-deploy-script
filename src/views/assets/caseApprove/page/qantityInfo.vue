@@ -68,7 +68,6 @@ import SendLetterAuit from '../dialog/sendLetterAuit';
 import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
 import { getProceList } from '@/api/lawyer/lawyer.js';
 import PreviewPdfInfo from '../dialog/previewPdfInfo'
-import { getPreview } from "@/api/lawyer/template";
 //全局变量
 const { proxy } = getCurrentInstance();
 const router = useRouter();

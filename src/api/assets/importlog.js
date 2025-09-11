@@ -77,3 +77,11 @@ export function selectCallFileLog(query) {
         params: query
     })
 }
+// 根据条件查询结清证明列表
+export function selectSettleFileLog(query) {
+    return request({
+        url: '/caseManage/asset/importLog/selectSettleFileLog',
+        method: 'get',
+        params: query
+    })
+}

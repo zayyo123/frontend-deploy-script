@@ -38,7 +38,7 @@ export const handleStateEnum = { null: '待处理', 0: "已同意", 1: "未同�
 export const handleStutasNewEnum = { null: '待处理', 0: "已同意", 1: "未同意", 2: '待处理', 4: "已退案关闭", 999: '系统已通过', 8: '已失效' }
 
 // 导入类型
-export const importTypeEnum = { 1: '导入资料' }
+export const importTypeEnum = { 1: '导入资料', 14: '结清证明' }
 
 // 导入状态
 export const importStateEnum = { 0: "导入中", 1: "导入成功", 2: "导入失败", 3: "部分成功", 4: "导入错误", }
