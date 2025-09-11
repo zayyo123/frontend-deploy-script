@@ -284,7 +284,8 @@ function submit() {
       repaymentStage: form.value.repaymentStage,
       repaymentDate: form.value.repaymentDate,
       myself: form.value.myself !== null ? Number(form.value.myself) : undefined,
-      billId: currentRow.value?.billId // 使用传入的row中的billId字段
+      billId: currentRow.value?.billId, // 使用传入的row中的billId字段
+      caseId: currentRow.value?.id // 添加caseId参数，使用父组件传入的row的id值
     };
     
     // 根据必填字段添加额外参数

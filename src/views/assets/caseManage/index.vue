@@ -694,7 +694,7 @@ const columns = ref([
 
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
-const settlementStatus = ([{label:"未还款",value:0},{label:"部分还款",value:1},{label:"结清还款",value:3}]);
+const settlementStatus = ([{label:"未还款",value:0},{label:"部分还款",value:1},{label:"结清还款",value:2}]);
 const productType = ref([]);
 const provinceScreening = ref([]);
 const caseTeam = ref([]);
@@ -1195,15 +1195,14 @@ function settlementStatusFor(row) {
 
 //还款状态
 function formatRepaymentState(state) {
-  if (!state && state !== 0) return '--';
-  
   const stateMap = {
     '0': '未还款',
     '1': '部分还款',
-    '3': '结清还款'
+    '2': '结清还款',
+    'null': '未还款'
   };
   
-  return stateMap[state] || '--';
+  return stateMap[state] || stateMap['null'];
 }
 
 //标签案件
