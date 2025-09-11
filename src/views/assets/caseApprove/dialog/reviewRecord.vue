@@ -24,17 +24,24 @@
         align="center"
       >
         <template #default="{ row }">
-          <div class="review-content-wrapper">
-            <div class="review-content">
-              <div 
-                v-for="(content, index) in parseReviewContent(row.reviewContent)" 
-                :key="index"
-                class="content-line"
-              >
-                {{ content }}
+          <el-tooltip
+            :content="getFullReviewContent(row.reviewContent)"
+            placement="top"
+            :show-after="200"
+            :enterable="false"
+          >
+            <div class="review-content-wrapper">
+              <div class="review-content">
+                <div 
+                  v-for="(content, index) in parseReviewContent(row.reviewContent)" 
+                  :key="index"
+                  class="content-line"
+                >
+                  {{ content }}
+                </div>
               </div>
             </div>
-          </div>
+          </el-tooltip>
         </template>
       </el-table-column>
     </el-table>

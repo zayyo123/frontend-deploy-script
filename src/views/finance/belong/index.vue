@@ -497,7 +497,8 @@ function downloadTpl() {
 function downTable() {
   const reqForm = JSON.parse(JSON.stringify(getParamsFun()))
   if (!reqForm.allQuery) {
-    reqForm.ids = reqForm.originalIds
+    // 使用选中行的id而不是originalIds
+    reqForm.ids = selectedArr.value.map(row => row.id).filter(Boolean)
   }
   const reqApth = "caseManage/financial/bill/existingBill"
   proxy.downloadforjson(reqApth, reqForm, `belong_list.xlsx`);
