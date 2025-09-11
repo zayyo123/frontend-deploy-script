@@ -11,8 +11,8 @@
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="结清状态" prop="settleState">
-        <el-select v-model="settleState" placeholder="请输入或选择结清状态" clearable filterable
+      <el-form-item label="还款状态" prop="repaymentState">
+        <el-select v-model="settleState" placeholder="请输入或选择还款状态" clearable filterable multiple
            :reserve-keyword="false" style="width: 320px" @focus="getSettlementStatus">
            <el-option
             v-for="item in settlementStatus"
@@ -354,6 +354,12 @@
         v-if="columns[2].visible" />
       <el-table-column label="结清状态" align="center" key="settlementStatus" prop="settlementStatus" width="120"
         :formatter="settlementStatusFor" v-if="columns[3].visible" />
+      <el-table-column label="还款状态" align="center" key="repaymentStatus" prop="repaymentStatu" width="120"
+        v-if="columns[29].visible">
+        <template #default="{ row }">
+          <span>{{ formatRepaymentState(row.repaymentStatus) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="是否分配到处置人员" min-width="160" align="center" key="caseStateStr" prop="caseStateStr"
         v-if="columns[4].visible" />
       <el-table-column label="产品类型" min-width="140" align="center" key="productName" prop="productName"
@@ -649,7 +655,7 @@ const statistics = ref({
   residualDebtPrincipal: 0,
 });
 
-const settleState = ref();
+const settleState = ref([]);
 const activeTab = ref("0");
 
 // 列显隐信息
@@ -683,11 +689,12 @@ const columns = ref([
   { "key": 26, "label": "承诺客户", "visible": true},
   { "key": 27, "label": "停催类型", "visible": true},
   { "key": 28, "label": "账龄", "visible": true},
+  { "key": 29, "label": "还款状态", "visible": true},
 ]);
 
 
-//结清状态、产品类型、省份筛、委案团队选下拉框
-const settlementStatus = ([{label:"已结清",value:1},{label:"未结清",value:0},{label:"全部",value:"全部"},{label:"未还款",value:"未还款"}]);
+//还款状态、产品类型、省份筛、委案团队选下拉框
+const settlementStatus = ([{label:"未还款",value:0},{label:"部分还款",value:1},{label:"结清还款",value:3}]);
 const productType = ref([]);
 const provinceScreening = ref([]);
 const caseTeam = ref([]);
@@ -705,16 +712,16 @@ function getList() {
   }
   queryParams.value.allocatedStateStr =
     activeTab.value == "全部" ? undefined : activeTab.value;
-  // queryParams.value.settleState =
-  //   settleState.value == "全部" ? undefined : settleState.value;
-  queryParams.value.settleState = ['全部','未还款'].includes(settleState.value) ? undefined : settleState.value;
+  // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
+  if (settleState.value && (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)) {
+    queryParams.value.repaymentState = Array.isArray(settleState.value) ? settleState.value.join(',') : String(settleState.value);
+  } else {
+    delete queryParams.value.repaymentState;
+  }
   loading.value = true;
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
-  }
-  if(settleState.value == "未还款"){
-    form.repaymentStatus = 1
   }
   caseManageList(form).then((res) => {
     caseList.value = res.rows;
@@ -762,7 +769,7 @@ function changeEntrusting() {
   queryParams.value.entrustingBatchNums = entrustingList.value?.join(",");
 }
 
-//获取结清状态
+//获取还款状态
 function getSettlementStatus(){}
 
 //获取产品类型
@@ -872,7 +879,7 @@ function downTpl() {
   );
 }
 
-//结清状态
+//还款状态变化时触发查询
 function settleStateChange() {
   handleQuery();
 }
@@ -1184,6 +1191,19 @@ function opendialog(data) {
 //结清状态
 function settlementStatusFor(row) {
   return ["未结清", "已结清"][row.settlementStatus];
+}
+
+//还款状态
+function formatRepaymentState(state) {
+  if (!state && state !== 0) return '--';
+  
+  const stateMap = {
+    '0': '未还款',
+    '1': '部分还款',
+    '3': '结清还款'
+  };
+  
+  return stateMap[state] || '--';
 }
 
 //标签案件

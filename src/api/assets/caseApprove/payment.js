@@ -106,3 +106,21 @@ export function disassociate(id) {
         data: { id: id }
     })
 }
+
+// 复核
+export function review(data) {
+    return request({
+        url: '/caseManage/approve/updateReviewInfo',
+        method: 'post',
+        data: data
+    })
+}
+
+// 查询复核记录
+export function selectReviewInfo(data) {
+    return request({
+        url: '/caseManage/approve/selectReviewInfo',
+        method: 'get',
+        params: data
+    })
+}
