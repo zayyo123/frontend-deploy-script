@@ -290,3 +290,48 @@ export function formatAmountWithComma(amount) {
   amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${amountStr}.00`;
 }
+
+// 通过url进行文件下载
+// 文件下载
+export function downloadFile(url, name) {
+  // 参数验证
+  if (!url || url.trim() === '') {
+    console.error('下载URL不能为空');
+    return;
+  }
+  
+  if (!name || name.trim() === '') {
+    console.error('文件名不能为空');
+    return;
+  }
+
+  fetch(url, {
+    method: "get",
+    mode: "cors",
+  })
+    .then((response) => {
+      // 检查响应状态
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      return response.blob();
+    })
+    .then((res) => {
+      const blob = new Blob([res]);
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.setAttribute("download", name);
+      document.body.appendChild(link);
+      link.click();
+      // 立即清理URL对象
+      window.URL.revokeObjectURL(downloadUrl);
+      link.remove();
+    })
+    .catch((error) => {
+      console.error('下载失败:', error);
+      // 回退到直接打开URL
+      const fallbackUrl = name ? `${url}?attname=${encodeURIComponent(name)}` : url;
+      window.open(fallbackUrl, "_blank");
+    });
+}
