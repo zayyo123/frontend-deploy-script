@@ -34,6 +34,17 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="回款类型" prop="collectionType">
+        <el-select v-model="queryParams.collectionType" placeholder="请选择回款类型" clearable filterable
+          :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip style="width: 320px">
+          <el-option
+            v-for="item in collectionTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="转账银行卡" prop="bankCardNumber">
         <el-input v-model="queryParams.bankCardNumber" placeholder="请输入转账银行卡" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
@@ -155,6 +166,7 @@
           {{ formatDateWithSlash(row.repaymentTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="回款类型" align="center" min-width="120" v-if="columns[39].visible" prop="collectionType" />
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
         <template #default="{ row }">
@@ -283,6 +295,7 @@ const queryParams = ref({
   contractNo: undefined, // 借据号
   repaymentMoney: undefined, // 还款金额
   repaymentType: undefined, // 还款状态
+  collectionType: undefined, // 回款类型
   bankCardNumber: undefined, // 转账银行卡
   transferorName: undefined, // 转账人姓名
   transferRemarks: undefined, // 转账备注
@@ -309,6 +322,11 @@ const batchOptions = ref([]); //委案批次号
 const newTeamOptions = ref([]); //新的机构名称选项
 const newBatchOptions = ref([]); //新的委案批次号选项
 const settlementStatus = ref([{label:"部分还款",value:"部分还款"},{label:"结清还款",value:"结清还款"}]);
+const collectionTypeOptions = ref([
+  {label:"债务人还款",value:"债务人还款"},
+  {label:"法院退费",value:"法院退费"},
+  {label:"其他",value:"其他"}
+]);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
@@ -357,6 +375,7 @@ const columns = ref([
   { key: 36, label: "备注1", visible: true },
   { key: 37, label: "备注2", visible: true },
   { key: 38, label: "备注3", visible: true },
+  { key: 39, label: "回款类型", visible: true },
 ]);
 
 //获取列表
@@ -367,6 +386,12 @@ function getList() {
   req.outsourcingTeamId =
     req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
   req.productId = req.productId && req.productId.split(":")[1];
+  
+  // 处理回款类型多选，转换为逗号分隔的字符串
+  if (req.collectionType && Array.isArray(req.collectionType)) {
+    req.collectionType = req.collectionType.join(',');
+  }
+  
   loading.value = true;
   getbelongList(req).then((res) => {
     dataList.value = res.rows;
@@ -641,6 +666,12 @@ function getParamsFun() {
   }
   query.productId = query.productId && query.productId.split(":")[1];
   query.outsourcingTeamId = undefined;
+  
+  // 处理回款类型多选，转换为逗号分隔的字符串
+  if (query.collectionType && Array.isArray(query.collectionType)) {
+    query.collectionType = query.collectionType.join(',');
+  }
+  
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
     query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }
