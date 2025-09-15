@@ -52,6 +52,7 @@
                 <template #default="{ row }">
                     <el-button type="text" v-if="[0, 1].includes(row.status)" @click="handleAuit(row)">审核</el-button>
                     <el-button type="text" @click="handleDetail(row)">详情</el-button>
+                    <el-button type="text" v-if="row.previewUrl" @click="handleDownload(row)">下载</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -68,6 +69,7 @@ import SendLetterAuit from '../dialog/sendLetterAuit';
 import { getLetterQuantityListApi } from '@/api/approval/sendLetter';
 import { getProceList } from '@/api/lawyer/lawyer.js';
 import PreviewPdfInfo from '../dialog/previewPdfInfo'
+import { downloadFile } from '@/utils/common';
 //全局变量
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -139,6 +141,16 @@ async function handleDetail(row) {
         previewPages: row.previewPages
     }
     proxy.$refs['PreviewPdfInfoRef'].openDialog(data)
+}
+
+// 下载文件
+function handleDownload(row) {
+    if (row.previewUrl) {
+        const fileName = `${row.serialNo || 'download'}_律师函.pdf`;
+        downloadFile(row.previewUrl, fileName);
+    } else {
+        proxy.$modal.msgError('下载链接不存在');
+    }
 }
 </script>
 

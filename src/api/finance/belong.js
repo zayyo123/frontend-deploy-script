@@ -86,3 +86,27 @@ export function uploadFileListApi(data) {
     data
   })
 }
+
+// 获取所有机构名称
+export function selectAllTeamNameApi() {
+  return request({
+    url: '/caseManage/financial/bill/selectAllTeamName',
+    method: 'get'
+  })
+}
+
+// 查询委案批次号
+export function selectEntrustingCaseBatchNumApi() {
+  return request({
+    url: '/caseManage/financial/bill/selectEntrustingCaseBatchNum',
+    method: 'get'
+  })
+}
+
+// 批次号
+export function selectBatchNumApi() {
+  return request({
+    url: '/caseManage/caseManage/selectBatchNum',
+    method: 'get'
+  })
+}

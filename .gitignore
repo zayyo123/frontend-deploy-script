@@ -1,6 +1,7 @@
 .DS_Store
 node_modules/
 dist/
+NEWdist/
 public/favicon.ico
 src/assets/logo/logo.png
 src/assets/logo/logo1.png
@@ -26,3 +27,6 @@ selenium-debug.log
 
 package-lock.json
 yarn.lock
+
+# MCP 配置文件（包含敏感信息）
+mcp.json
