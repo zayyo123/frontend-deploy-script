@@ -201,7 +201,11 @@
       <el-table-column label="锁定说明" align="center" min-width="160" v-if="columns[29].visible" prop="lockRemark" />
       <el-table-column label="还款月份" align="center" min-width="120" v-if="columns[30].visible" prop="repaymentMonth" />
       <el-table-column label="委外结算月份" align="center" min-width="120" v-if="columns[31].visible"
-        prop="outsourcingSettleMonth" />
+        prop="outsourcingSettleMonth">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.outsourcingSettleMonth) }}
+        </template>
+      </el-table-column>
       <el-table-column label="导入人员" align="center" min-width="120" v-if="columns[32].visible" prop="createBy" />
       <el-table-column label="导入时间" align="center" min-width="160" v-if="columns[33].visible" prop="createTime">
         <template #default="{ row }">
