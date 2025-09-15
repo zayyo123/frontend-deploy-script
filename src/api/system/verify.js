@@ -35,3 +35,12 @@ export function getModifyRecordList(query) {
     params: query
   })
 }
+
+// 查询修改审批历史记录
+export function selectWithApproveHistory(query) {
+  return request({
+    url: '/caseManage/approve/setup/selectWithApproveHistory',
+    method: 'get',
+    params: query
+  })
+}

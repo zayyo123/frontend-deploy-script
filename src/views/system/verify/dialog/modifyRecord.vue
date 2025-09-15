@@ -14,35 +14,29 @@
       max-height="500px"
     >
       <el-table-column 
-        label="序号" 
-        type="index" 
-        align="center" 
-        width="60px"
-        :index="tableIndex"
-      />
-      <el-table-column 
         label="修改时间" 
-        prop="updateTime" 
+        prop="createTime" 
         align="center" 
         width="180px"
         show-overflow-tooltip
+        :formatter="(row) => formatDate(row.createTime)"
       />
       <el-table-column 
         label="修改人" 
-        prop="updateBy" 
+        prop="createBy" 
         align="center" 
         width="120px"
         show-overflow-tooltip
       />
       <el-table-column 
         label="修改前流程" 
-        prop="beforeProcess" 
+        prop="approverBefore" 
         align="center" 
         show-overflow-tooltip
       />
       <el-table-column 
         label="修改后流程" 
-        prop="afterProcess" 
+        prop="approverAfter" 
         align="center" 
         show-overflow-tooltip
       />
@@ -66,7 +60,8 @@
 </template>
 
 <script setup name="ModifyRecord">
-import { getModifyRecordList } from "@/api/system/verify";
+import { selectWithApproveHistory } from "@/api/system/verify";
+import { formatDate } from "@/utils/index";
 
 const { proxy } = getCurrentInstance();
 
@@ -81,13 +76,13 @@ const currentRow = ref({});
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  approveId: undefined, // 审批ID
+  approveCode: undefined, // 审批类型代码
 });
 
 // 打开弹窗
 function openDialog(row) {
   currentRow.value = row;
-  queryParams.approveId = row.id;
+  queryParams.approveCode = row.approveCode;
   queryParams.pageNum = 1;
   open.value = true;
   getList();
@@ -96,44 +91,16 @@ function openDialog(row) {
 // 获取修改记录列表
 function getList() {
   loading.value = true;
-  
-  getModifyRecordList(queryParams).then((res) => {
+  selectWithApproveHistory(queryParams).then((res) => {
     recordList.value = res.rows;
     total.value = res.total;
-  }).catch(() => {
-    // 如果接口调用失败，使用模拟数据
-    recordList.value = [
-      {
-        id: 1,
-        updateTime: '2024-01-15 14:30:22',
-        updateBy: '张三',
-        beforeProcess: '提交申请 → 部门审核 → 完成',
-        afterProcess: '提交申请 → 部门审核 → 财务审核 → 完成'
-      },
-      {
-        id: 2,
-        updateTime: '2024-01-10 09:15:30',
-        updateBy: '李四',
-        beforeProcess: '提交申请 → 完成',
-        afterProcess: '提交申请 → 部门审核 → 完成'
-      },
-      {
-        id: 3,
-        updateTime: '2024-01-05 16:45:18',
-        updateBy: '王五',
-        beforeProcess: '提交申请 → 部门审核 → 财务审核 → 总经理审批 → 完成',
-        afterProcess: '提交申请 → 部门审核 → 财务审核 → 完成'
-      }
-    ];
-    total.value = 3;
+  }).catch((error) => {
+    console.error('获取审批步骤修改历史记录失败:', error);
+    const errorMsg = error?.msg || error?.message || '获取修改记录失败';
+    proxy.$modal.msgError(errorMsg);
   }).finally(() => {
     loading.value = false;
   });
-}
-
-// 表格序号计算
-function tableIndex(index) {
-  return (queryParams.pageNum - 1) * queryParams.pageSize + index + 1;
 }
 
 // 关闭弹窗
@@ -142,7 +109,7 @@ function cancel() {
   recordList.value = [];
   total.value = 0;
   currentRow.value = {};
-  queryParams.approveId = undefined;
+  queryParams.approveCode = undefined;
 }
 
 // 暴露方法给父组件调用
