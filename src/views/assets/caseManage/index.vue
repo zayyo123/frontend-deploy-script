@@ -946,6 +946,10 @@ function getStaticForQuery() {
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
     }
+    // 工单类型数组转字符串（单选和多选都传字符串）
+    if (Array.isArray(form.ticketType)) {
+      form.ticketType = form.ticketType.join(',');
+    }
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums ? String(form.entrustingBatchNums) : ''
@@ -1167,6 +1171,10 @@ async function handleExport(i) {
       if (Array.isArray(form.batchNum)) {
         form.batchNum = String(form.batchNum);
       }
+      // 工单类型数组转字符串（单选和多选都传字符串）
+      if (Array.isArray(form.ticketType)) {
+        form.ticketType = form.ticketType.join(',');
+      }
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -1244,6 +1252,10 @@ function openLabelCase() {
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
+    // 工单类型数组转字符串（单选和多选都传字符串）
+    if (Array.isArray(data.queryParams.ticketType)) {
+      data.queryParams.ticketType = data.queryParams.ticketType.join(',');
+    }
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -1269,6 +1281,10 @@ function propData(query) {
   let form = proxy.addFieldsRange(query, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
+  }
+  // 工单类型数组转字符串（单选和多选都传字符串）
+  if (Array.isArray(form.ticketType)) {
+    form.ticketType = form.ticketType.join(',');
   }
   form.entrustingBatchNums = form.entrustingBatchNums
     ? String(form.entrustingBatchNums)
