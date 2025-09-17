@@ -15,6 +15,26 @@
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="委托金额" prop="entrustMoney">
+        <el-input v-model="queryParams.entrustMoney" placeholder="请输入委托金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="债权金额" prop="yhDebtAmount">
+        <el-input v-model="queryParams.yhDebtAmount" placeholder="请输入债权金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="债权本金" prop="residualPrincipal">
+        <el-input v-model="queryParams.residualPrincipal" placeholder="请输入债权本金" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="减免金额" prop="amountDeduction">
+        <el-input v-model="queryParams.amountDeduction" placeholder="请输入减免金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
           multiple collapse-tags collapse-tags-tooltip :loading="selectLoading" @visible-change="getPackList"
@@ -361,9 +381,14 @@ const store = useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
+
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  entrustMoney: undefined, // 委托金额
+  yhDebtAmount: undefined, // 债权金额
+  residualPrincipal: undefined, // 债权本金
+  amountDeduction: undefined, // 减免金额
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],

@@ -34,6 +34,10 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="交易流水号" prop="orderNo">
+        <el-input v-model="queryParams.orderNo" placeholder="请输入交易流水号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="回款类型" prop="collectionType">
         <el-select v-model="queryParams.collectionType" placeholder="请选择回款类型" clearable filterable
           :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip style="width: 320px">
@@ -313,6 +317,7 @@ const queryParams = ref({
   lockTime: undefined, // 锁定时间范围
   importTime: undefined, // 导入时间范围
   createBy: undefined, // 导入人员
+  orderNo: undefined, // 交易流水号
   belong: undefined, // 归属状态 (0-未归属, 1-已归属)
   orderBy: undefined, // 排序字段 (1-还款时间, 2-还款金额)
   sortOrder: undefined, // 排序方式 (1-升序, 2-降序)
