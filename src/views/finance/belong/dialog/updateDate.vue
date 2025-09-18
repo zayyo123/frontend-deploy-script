@@ -38,6 +38,9 @@ const open = ref(false)
 const loading = ref(false)
 const enableValidation = ref(false) // 控制是否启用验证
 const selectedIds = ref([]) // 保存选中的ID数组
+const selectedRows = ref([]) // 保存选中的行数据
+const searchParams = ref(null) // 保存搜索条件
+const isGlobalSelection = ref(false) // 标识是否为全选模式
 
 // 表单数据
 const form = ref({
@@ -111,7 +114,11 @@ const submit = async () => {
         // 成功处理
         proxy.$modal.msgSuccess("保存成功！")
         props.getList?.()
-        cancel()
+        
+        // 提交成功后重置所有状态数据
+        resetForm(true)
+        open.value = false
+        loading.value = false
         
     } catch (error) {
         console.error('提交失败:', error)
@@ -134,27 +141,34 @@ const buildRequestParams = () => {
         throw new Error(isLockTime.value ? "锁定时间不能为空" : "归属时间不能为空")
     }
     
-    // 创建请求参数对象
-    const reqForm = { ...props.query }
+    let reqForm = {}
     
-    // 处理批量操作参数
-    if (selectedIds.value.length > 0) {
-        // 如果有直接传入的selectedIds，优先使用
-        reqForm.ids = selectedIds.value;
-        reqForm.allQuery = false;
-    } else if (!reqForm.allQuery) {
-        // 否则使用props.query中的originalIds
-        reqForm.ids = reqForm.originalIds;
+    // 根据选择模式构建请求参数
+    if (isGlobalSelection.value && searchParams.value) {
+   
+        // 搜索结果全选：使用搜索条件
+        reqForm = { ...searchParams.value }
+        reqForm.allQuery = true
+        delete reqForm.ids
+        delete reqForm.originalIds
+ 
+    } else {
+        reqForm = { ...props.query }
         
-        // 确保 ids 是数组且有值
-        if (!Array.isArray(reqForm.ids) || reqForm.ids.length === 0) {
+        // 优先使用 selectedRows，如果为空则使用 selectedIds
+        if (selectedRows.value && selectedRows.value.length > 0) {
+            reqForm.ids = selectedRows.value.map(row => row.id).filter(Boolean)
+        } else if (selectedIds.value && selectedIds.value.length > 0) {
+            reqForm.ids = selectedIds.value.filter(Boolean)
+        } else {
+            reqForm.ids = []
+        }
+
+        reqForm.allQuery = false
+        
+        if (reqForm.ids.length === 0) {
             throw new Error("请先选择要更新的数据")
         }
-    }
-    
-    // 如果没有任何有效的ID，抛出错误
-    if (!reqForm.allQuery && (!Array.isArray(reqForm.ids) || reqForm.ids.length === 0)) {
-        throw new Error("请先选择要更新的数据")
     }
     
     // 设置时间字段
@@ -171,7 +185,6 @@ const buildRequestParams = () => {
     // 清理不需要的分页参数
     delete reqForm.pageNum
     delete reqForm.pageSize
-    
     return reqForm
 }
 
@@ -182,21 +195,34 @@ const openDialog = (data = {}) => {
         return
     }
     
-    // 重置选中的IDs
-    selectedIds.value = []
-    
-    // 如果传入了selectedIds，直接保存
-    if (data.selectedIds && Array.isArray(data.selectedIds)) {
+    // 直接设置选择状态，不需要先重置
+    if (data.isGlobalSelection && data.searchParams) {
+        searchParams.value = data.searchParams
+        isGlobalSelection.value = true
+        selectedIds.value = []
+        selectedRows.value = []
+    } else if (data.selectedRows && Array.isArray(data.selectedRows)) {
+        selectedRows.value = data.selectedRows
+        isGlobalSelection.value = false
+        selectedIds.value = []
+        searchParams.value = null
+    } else if (data.selectedIds && Array.isArray(data.selectedIds)) {
         selectedIds.value = data.selectedIds
+        isGlobalSelection.value = false
+        selectedRows.value = []
+        searchParams.value = null
+    } else {
+        // 清空所有状态
+        selectedIds.value = []
+        selectedRows.value = []
+        searchParams.value = null
+        isGlobalSelection.value = false
     }
     
-    // 如果弹窗已经打开，需要先关闭避免状态混乱
+    // 如果弹窗已经打开，先关闭再重新打开
     if (open.value) {
         open.value = false
-        // 等待弹窗完全关闭后再重新打开
-        nextTick(() => {
-            openDialogInternal(data)
-        })
+        nextTick(() => openDialogInternal(data))
     } else {
         openDialogInternal(data)
     }
@@ -204,50 +230,48 @@ const openDialog = (data = {}) => {
 
 // 内部打开弹窗逻辑
 const openDialogInternal = (data) => {
-    // 先重置表单和状态
-    resetForm()
-    
-    // 设置 fileName 但不启用验证
+    resetFormInputsOnly()
     fileName.value = data.fileName
     enableValidation.value = false
-    
-    // 打开弹窗
     open.value = true
     
-    // 等待弹窗完全打开后再启用验证
     nextTick(() => {
         setTimeout(() => {
             enableValidation.value = true
-        }, 500) // 增加延迟到500ms，确保弹窗动画完成
+        }, 500)
     })
 }
 
 // 关闭弹窗
 const cancel = () => {
-    resetForm()
+    resetForm(true)
     open.value = false
     loading.value = false
 }
 
-// 重置表单
-const resetForm = () => {
-    // 禁用验证
+// 只重置表单输入数据
+const resetFormInputsOnly = () => {
     enableValidation.value = false
+    form.value = { date: '', lockRemarks: '' }
     
-    // 重置表单数据
-    form.value = {
-        date: '',
-        lockRemarks: ''
-    }
-    
-    fileName.value = null
-    
-    // 清除验证状态
     nextTick(() => {
         if (proxy.$refs['formRef']) {
             proxy.$refs['formRef'].clearValidate()
         }
     })
+}
+
+// 重置表单和所有状态数据
+const resetForm = (resetSelectionData = true) => {
+    resetFormInputsOnly()
+    fileName.value = null
+    
+    if (resetSelectionData) {
+        selectedIds.value = []
+        selectedRows.value = []
+        searchParams.value = null
+        isGlobalSelection.value = false
+    }
 }
 defineExpose({ openDialog })
 </script>

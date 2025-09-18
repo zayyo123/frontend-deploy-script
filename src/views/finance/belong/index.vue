@@ -414,29 +414,33 @@ function handleOpenDialog(refName, fileName, row) {
   proxy.$refs[refName].openDialog({ ...row, fileName, row })
 }
 
-// 专门处理日期弹窗的函数，传递选中行的ID
+// 专门处理日期弹窗的函数，根据选中状态传递不同的数据
 function handleOpenDateDialog(fileName) {
-  // 获取选中的行数据
-  const selectedRows = selectedArr.value;
-  
-  if (selectedRows.length === 0) {
-    proxy.$modal.msgWarning("请先选择要操作的数据");
-    return;
+  // 根据选中类型决定传递的数据
+  if (checkedType.value[0] === "搜索结果全选") {
+    // 搜索结果全选：传递搜索条件
+    const searchParams = getParamsFun();
+    proxy.$refs['UpdateDateRef'].openDialog({ 
+      fileName,
+      searchParams,
+      isGlobalSelection: true
+    });
+  } else {
+    // 获取当前实际选中的行数据
+    const currentSelection = multipleTableRef.value?.getSelectionRows() || [];
+    const rowsToUse = currentSelection.length > 0 ? currentSelection : selectedArr.value;
+    
+    if (rowsToUse.length === 0) {
+      proxy.$modal.msgWarning("请先选择要操作的数据");
+      return;
+    }
+    
+    proxy.$refs['UpdateDateRef'].openDialog({ 
+      fileName,
+      selectedRows: rowsToUse,
+      isGlobalSelection: false
+    });
   }
-  
-  // 直接提取所有选中行的ID
-  const selectedIds = selectedRows.map(row => row.id ).filter(Boolean);
-  
-  if (selectedIds.length === 0) {
-    proxy.$modal.msgWarning("所选数据缺少有效ID");
-    return;
-  }
-  
-  // 调用子组件的openDialog方法，直接传递fileName和ids
-  proxy.$refs['UpdateDateRef'].openDialog({ 
-    fileName,
-    selectedIds // 直接传递ID数组
-  });
 }
 
 //删除
@@ -572,6 +576,7 @@ function sortChange({ prop, order }) {
 function handleQuery() {
   selectedArr.value = [];
   originalIds.value = [];
+  ids.value = []; // 清空ids，避免携带旧数据
   queryParams.value.pageNum = 1;
   getList();
 }
@@ -586,6 +591,7 @@ function resetQuery() {
   };
   selectedArr.value = [];
   originalIds.value = [];
+  ids.value = []; // 清空ids，避免携带旧数据
   getList();
 }
 
