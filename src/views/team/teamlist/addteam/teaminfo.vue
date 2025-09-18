@@ -402,7 +402,7 @@ const handleFileSuccess = (response, file, fileList) => {
 
 // 保存数据
 function saveTeamInfo() {
-  const lawyerInfo = proxy.$refs['LawyerInfoRef'].lawyerInfo || {}
+  const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
   const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
   return new Promise((reslove) => {
     proxy.$refs["teamRef"].validate((valid) => {
