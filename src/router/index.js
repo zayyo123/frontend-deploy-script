@@ -171,6 +171,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/assets/monthly-case',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'detail/:id',
+        component: () => import('@/views/assets/monthlyCase/page/detail'),
+        name: 'MonthlyDetail',
+        meta: { title: '月度分案详情' }
+      }
+    ]
+  },
+  {
     path: '/assets/caseManage-outcase',
     component: Layout,
     hidden: true,
