@@ -602,7 +602,6 @@ function batchDownload() {
   if (checkedType.value[0] === "搜索结果全选") {
     // 搜索结果全选
     params.allQuery = true;
-    // 将搜索条件直接合并到params中，与allQuery同级
     Object.assign(params, transformApplyMonth(queryParams.value));
   } else {
     // 本页选中 - 只传递父数据ID
@@ -611,7 +610,12 @@ function batchDownload() {
   }
   
   // 使用项目封装的下载方法
-  const filename = `催收名单_${new Date().getTime()}.zip`;
+  const now = new Date();
+  const dateStr = now.getFullYear() + 
+    String(now.getMonth() + 1).padStart(2, '0') + 
+    String(now.getDate()).padStart(2, '0');
+  const randomNum = Math.floor(Math.random() * 900000) + 100000; // 生成6位随机数
+  const filename = `${dateStr} 催员名单${randomNum}.zip`;
   downloadforjson('/caseManage/monthlyCaseAllocation/collectors', params, filename);
 }
 
