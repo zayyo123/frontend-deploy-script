@@ -323,6 +323,7 @@ function getList() {
   queryParams.value.status = activeTab.value == "all" ? undefined : activeTab.value;
   
   loading.value = true;
+  monthlyList.value = [];
   let form = transformApplyMonth(queryParams.value);
   
   getMonthlyList(form).then((res) => {
@@ -414,6 +415,8 @@ function tabChange() {
   selectedArr.value = [];
   selectedIds.value = [];
   checkedType.value = [];
+  monthlyList.value = [];
+  total.value = 0;
   queryParams.value.allQuery = false;
   single.value = true;
   nextTick(() => {
