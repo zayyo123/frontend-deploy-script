@@ -386,6 +386,9 @@ function resetQuery() {
 function tabChange() {
   selectedArr.value = [];
   selectedIds.value = [];
+  checkedType.value = [];
+  queryParams.value.allQuery = false;
+  single.value = true;
   nextTick(() => {
     getList();
   });
@@ -400,22 +403,46 @@ function sortChange({ prop, order }) {
 
 //全选类型
 function checkedTypeChange(val) {
-  checkedType.value.length > 1 && checkedType.value.shift(); //单选
+  // 保持单选：如果选择了多个，保留最后选择的
+  if (checkedType.value.length > 1) {
+    const lastSelected = checkedType.value[checkedType.value.length - 1];
+    checkedType.value = [lastSelected];
+  }
+  
   if (checkedType.value.length === 0) {
     //全不选
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
-  } else {
-    monthlyList.value.length > 0 &&
-      monthlyList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
-  }
-  if (checkedType.value[0] == "搜索结果全选") {
-    checkStatus.value[0].indeterminate = false;
-    queryParams.value.allQuery = true;
-  } else {
     queryParams.value.allQuery = false;
+  } else {
+    // 根据选择类型执行相应操作
+    const selectedType = checkedType.value[0];
+    
+    if (selectedType === "搜索结果全选") {
+      // 搜索结果全选：设置allQuery标志，但保持视觉反馈
+      queryParams.value.allQuery = true;
+      checkStatus.value[0].indeterminate = false;
+      // 不清除选择，而是全选当前页以提供视觉反馈
+      if (monthlyList.value.length > 0) {
+        monthlyList.value.forEach((item) => {
+          // 选择所有父节点以提供视觉反馈
+          if (!item.parentId && item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0) {
+            multipleTableRef.value.toggleRowSelection(item, true);
+          }
+        });
+      }
+    } else if (selectedType === "本页选中") {
+      // 本页选中：选中当前页面所有可选择的行
+      queryParams.value.allQuery = false;
+      if (monthlyList.value.length > 0) {
+        monthlyList.value.forEach((item) => {
+          // 只选择可选择的行（父节点）
+          if (!item.parentId && (item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0)) {
+            multipleTableRef.value.toggleRowSelection(item, true);
+          }
+        });
+      }
+    }
   }
 }
 
@@ -423,23 +450,41 @@ function checkedTypeChange(val) {
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
   selectedIds.value = selection.map(item => item.id);
-  single.value = !(selectedIds.value?.length > 0);
   
+  // 在搜索结果全选模式下，即使有选中项也要考虑整体状态
+  if (checkedType.value[0] === "搜索结果全选") {
+    // 搜索结果全选模式：只要选中了复选框，就认为有数据可操作
+    single.value = false;
+  } else {
+    // 普通模式：根据实际选中的数量判断
+    single.value = !(selectedIds.value?.length > 0);
+  }
+  
+  // 只有在非"搜索结果全选"模式下才自动更新复选框状态
   if (checkedType.value[0] != "搜索结果全选") {
-    if (selectedArr.value.length == monthlyList.value?.length) {
-      checkedType.value[0] = "本页选中";
-    } else {
+    // 计算当前页可选择的行数（只有父节点可以选择）
+    const selectableRows = monthlyList.value.filter(item => 
+      !item.parentId && (item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0)
+    );
+    const selectableCount = selectableRows.length;
+    
+    if (selectedArr.value.length === selectableCount && selectableCount > 0) {
+      // 如果选中了所有可选择的行，设置为"本页选中"
+      checkedType.value = ["本页选中"];
+    } else if (selectedArr.value.length === 0) {
+      // 如果没有选中任何行，清空复选框
       checkedType.value = [];
+    } else {
+      // 部分选中的情况，保持当前状态或清空
+      if (checkedType.value[0] !== "本页选中") {
+        checkedType.value = [];
+      }
     }
   }
 }
 
 //表格行能否选择 - 只有父节点可以选择
 function checkSelectable(row, index) {
-  // 如果是搜索结果全选模式，禁用选择
-  if (queryParams.value.allQuery) {
-    return false;
-  }
   // 只有父节点（没有父级ID或者有子节点）可以选择
   return !row.parentId && (row.monthlyCaseAllocations && row.monthlyCaseAllocations.length > 0);
 }
