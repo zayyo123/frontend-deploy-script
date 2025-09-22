@@ -353,6 +353,15 @@ function getList() {
     
     monthlyList.value = processedData;
     total.value = res.total || 0;
+    
+    // 如果数据为空，清除复选框状态
+    if (processedData.length === 0) {
+      checkedType.value = [];
+      queryParams.value.allQuery = false;
+      selectedIds.value = [];
+      selectedArr.value = [];
+      single.value = true;
+    }
   }).finally(() => loading.value = false);
 }
 
@@ -374,7 +383,10 @@ function getProductType() {
 function handleQuery() {
   selectedIds.value = [];
   selectedArr.value = [];
+  checkedType.value = []; // 清除复选框选中状态
   queryParams.value.pageNum = 1;
+  queryParams.value.allQuery = false; // 清除搜索结果全选状态
+  single.value = true; // 重置操作按钮状态
   getList();
 }
 
@@ -388,10 +400,12 @@ function resetQuery() {
     pageSize: 10,
     productName: [],
     teamId: [],
-    allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
+    allQuery: false, // 重置时应该清除搜索结果全选状态
   };
   selectedIds.value = [];
   selectedArr.value = [];
+  checkedType.value = []; // 重置时清除复选框选中状态
+  single.value = true; // 重置操作按钮状态
   getList();
 }
 
