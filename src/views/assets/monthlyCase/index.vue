@@ -331,10 +331,21 @@ function getList() {
       return {
         ...item,
         // 为子节点添加父级标识，用于选择控制
-        monthlyCaseAllocations: item.monthlyCaseAllocations?.map(child => ({
-          ...child,
-          parentId: item.id, // 标记父级ID
-        })) || [],
+        monthlyCaseAllocations: item.monthlyCaseAllocations?.map(child => {
+          // 创建一个干净的子对象，移除所有可能导致展开按钮的字段
+          const cleanChild = { ...child };
+          // 删除可能存在的子数据相关字段
+          delete cleanChild.monthlyCaseAllocations;
+          delete cleanChild.children;
+          delete cleanChild.hasChildren;
+          
+          return {
+            ...cleanChild,
+            parentId: item.id, // 标记父级ID
+            hasChildren: false, // 明确标记子数据没有子节点
+            monthlyCaseAllocations: undefined, // 确保子数据没有子数据数组
+          };
+        }) || [],
         // 标识是否有子节点
         hasChildren: item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0
       };
@@ -816,6 +827,36 @@ onMounted(() => {
 /* 确保禁用状态的勾选框也被隐藏 */
 :deep(.el-table__row .el-table__cell:first-child .el-checkbox.is-disabled) {
   visibility: hidden;
+}
+
+/* 隐藏子级数据行的展开/收起按钮 - 使用更高权重的选择器 */
+.el-table :deep(.el-table__row.child-row .el-table__expand-icon) {
+  display: none;
+}
+
+.el-table :deep(.el-table__row.child-row .el-table__cell .el-table__expand-icon) {
+  display: none;
+}
+
+.el-table :deep(.el-table__row.child-row .el-table__indent) {
+  display: none;
+}
+
+.el-table :deep(.el-table__row.child-row .el-icon) {
+  display: none;
+}
+
+.el-table :deep(.el-table__row.child-row [class*="expand"]) {
+  display: none;
+}
+
+/* 如果上面的样式权重不够，使用更具体的选择器 */
+.app-container .el-table :deep(.el-table__row.child-row .el-table__expand-icon),
+.app-container .el-table :deep(.el-table__row.child-row .el-table__cell .el-table__expand-icon),
+.app-container .el-table :deep(.el-table__row.child-row .el-table__indent),
+.app-container .el-table :deep(.el-table__row.child-row .el-icon),
+.app-container .el-table :deep(.el-table__row.child-row [class*="expand"]) {
+  display: none;
 }
 
 .top-right-btn {
