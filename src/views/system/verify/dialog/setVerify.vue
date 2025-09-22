@@ -122,6 +122,8 @@ function submit() {
             req_form.procedures.map((item, index) => {
                 item.sort = index + 1;
                 item.approveCode = approveCode.value;
+                // 设置 roleId 为 roleIds 数组的第一个值
+                item.roleId = item.roleIds && item.roleIds.length > 0 ? item.roleIds[0] : null;
                 delete item.verifymans;
                 delete item.userName;
                 verifyroles.value.forEach((roleItem) => {
