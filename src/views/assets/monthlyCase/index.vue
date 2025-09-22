@@ -223,6 +223,7 @@ const checkStatus = ref([
 const selectedIds = ref([]); //列表选中id集合
 const single = ref(true); //是否可操作
 const selectedArr = ref([]); //列表选中集合
+const isUpdatingSelection = ref(false); // 标志位：是否正在程序性更新选择状态
 
 // 表格列控制
 const columns = ref([
@@ -411,9 +412,11 @@ function checkedTypeChange(val) {
   
   if (checkedType.value.length === 0) {
     //全不选
+    isUpdatingSelection.value = true;
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = false;
+    isUpdatingSelection.value = false;
   } else {
     // 根据选择类型执行相应操作
     const selectedType = checkedType.value[0];
@@ -424,23 +427,27 @@ function checkedTypeChange(val) {
       checkStatus.value[0].indeterminate = false;
       // 不清除选择，而是全选当前页以提供视觉反馈
       if (monthlyList.value.length > 0) {
+        isUpdatingSelection.value = true;
         monthlyList.value.forEach((item) => {
           // 选择所有父节点以提供视觉反馈
           if (!item.parentId && item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0) {
             multipleTableRef.value.toggleRowSelection(item, true);
           }
         });
+        isUpdatingSelection.value = false;
       }
     } else if (selectedType === "本页选中") {
       // 本页选中：选中当前页面所有可选择的行
       queryParams.value.allQuery = false;
       if (monthlyList.value.length > 0) {
+        isUpdatingSelection.value = true;
         monthlyList.value.forEach((item) => {
           // 只选择可选择的行（父节点）
           if (!item.parentId && (item.monthlyCaseAllocations && item.monthlyCaseAllocations.length > 0)) {
             multipleTableRef.value.toggleRowSelection(item, true);
           }
         });
+        isUpdatingSelection.value = false;
       }
     }
   }
@@ -460,7 +467,7 @@ function handleSelectionChange(selection) {
     single.value = !(selectedIds.value?.length > 0);
   }
   
-  // 只有在非"搜索结果全选"模式下才自动更新复选框状态
+  // 在非"搜索结果全选"模式下自动更新复选框状态
   if (checkedType.value[0] != "搜索结果全选") {
     // 计算当前页可选择的行数（只有父节点可以选择）
     const selectableRows = monthlyList.value.filter(item => 
@@ -470,13 +477,17 @@ function handleSelectionChange(selection) {
     
     if (selectedArr.value.length === selectableCount && selectableCount > 0) {
       // 如果选中了所有可选择的行，设置为"本页选中"
-      checkedType.value = ["本页选中"];
+      if (!isUpdatingSelection.value) {
+        checkedType.value = ["本页选中"];
+      }
     } else if (selectedArr.value.length === 0) {
       // 如果没有选中任何行，清空复选框
-      checkedType.value = [];
+      if (!isUpdatingSelection.value) {
+        checkedType.value = [];
+      }
     } else {
-      // 部分选中的情况，保持当前状态或清空
-      if (checkedType.value[0] !== "本页选中") {
+      // 部分选中的情况，清空复选框状态（但只在非程序性更新时）
+      if (!isUpdatingSelection.value) {
         checkedType.value = [];
       }
     }
