@@ -192,6 +192,13 @@
           </el-option>
         </el-select>
       </el-form-item>
+
+      <el-form-item label="工单类型" prop="ticketType">
+        <el-select v-model="queryParams.ticketType" placeholder="请输入或选择工单类型" clearable filterable multiple
+          :reserve-keyword="false" collapse-tags collapse-tags-tooltip @focus="getWorkOrderTypes" style="width: 320px">
+          <el-option v-for="item in workOrderTypeOptions" :key="item.code" :label="item.info" :value="item.code" />
+        </el-select>
+      </el-form-item>
     </el-form>
 
     <div class="text-center">
@@ -340,6 +347,8 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="工单类型" align="center" key="ticketType" prop="ticketType" width="120px"
+        v-if="columns[29].visible" show-overflow-tooltip />
       <el-table-column label="承诺客户" align="center" key="promiseCustomers" prop="promiseCustomers" width="80px"
         v-if="columns[26].visible" >
         <template #default="{ row }">
@@ -572,7 +581,8 @@ import {
   getProvinces,
   getProductTypes,
   getTeam,
-  getStopType
+  getStopType,
+  getQuestionTypeStates
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -608,6 +618,7 @@ const data = reactive({
     pageNum: 1,
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
+    ticketType: [], // 工单类型列表
   },
 });
 const rangfiles = [
@@ -632,6 +643,7 @@ const packageNameList = ref([]);
 const entrustingList = ref([]);
 const batchOption = ref([]);
 const stopUrgingTypeOption = ref([]);
+const workOrderTypeOptions = ref([]);
 
 const showSearch = ref(false);
 
@@ -661,6 +673,7 @@ const activeTab = ref("0");
 // 列显隐信息
 const columns = ref([
   { "key": 0, "label": "案件ID", "visible": true },
+  { "key": 29, "label": "工单类型", "visible": true },
   { "key": 1, "label": "借据号", "visible": true },
   { "key": 2, "label": "分配状态", "visible": true },
   { "key": 3, "label": "结清状态", "visible": true },
@@ -722,6 +735,10 @@ function getList() {
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
+  }
+  // 工单类型数组转字符串（单选和多选都传字符串）
+  if (Array.isArray(form.ticketType)) {
+    form.ticketType = form.ticketType.join(',');
   }
   caseManageList(form).then((res) => {
     caseList.value = res.rows;
@@ -856,6 +873,13 @@ function GetStopTypeList() {
 }
 GetStopTypeList()
 
+// 获取工单类型
+function getWorkOrderTypes() {
+  getQuestionTypeStates().then((res) => {
+    workOrderTypeOptions.value = res.data;
+  });
+}
+
 //搜索
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
@@ -921,6 +945,10 @@ function getStaticForQuery() {
     let form = JSON.parse(JSON.stringify(queryParams.value));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
+    }
+    // 工单类型数组转字符串（单选和多选都传字符串）
+    if (Array.isArray(form.ticketType)) {
+      form.ticketType = form.ticketType.join(',');
     }
     delete form.pageNum;
     delete form.pageSize;
@@ -1143,6 +1171,10 @@ async function handleExport(i) {
       if (Array.isArray(form.batchNum)) {
         form.batchNum = String(form.batchNum);
       }
+      // 工单类型数组转字符串（单选和多选都传字符串）
+      if (Array.isArray(form.ticketType)) {
+        form.ticketType = form.ticketType.join(',');
+      }
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -1219,6 +1251,10 @@ function openLabelCase() {
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
+    // 工单类型数组转字符串（单选和多选都传字符串）
+    if (Array.isArray(data.queryParams.ticketType)) {
+      data.queryParams.ticketType = data.queryParams.ticketType.join(',');
+    }
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -1244,6 +1280,10 @@ function propData(query) {
   let form = proxy.addFieldsRange(query, rangfiles);
   if (Array.isArray(form.batchNum)) {
     form.batchNum = String(form.batchNum);
+  }
+  // 工单类型数组转字符串（单选和多选都传字符串）
+  if (Array.isArray(form.ticketType)) {
+    form.ticketType = form.ticketType.join(',');
   }
   form.entrustingBatchNums = form.entrustingBatchNums
     ? String(form.entrustingBatchNums)

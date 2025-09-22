@@ -34,6 +34,21 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="交易流水号" prop="orderNo">
+        <el-input v-model="queryParams.orderNo" placeholder="请输入交易流水号" clearable style="width: 320px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="回款类型" prop="collectionType">
+        <el-select v-model="queryParams.collectionType" placeholder="请选择回款类型" clearable filterable
+          :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip style="width: 320px">
+          <el-option
+            v-for="item in collectionTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="转账银行卡" prop="bankCardNumber">
         <el-input v-model="queryParams.bankCardNumber" placeholder="请输入转账银行卡" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
@@ -155,6 +170,7 @@
           {{ formatDateWithSlash(row.repaymentTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="回款类型" align="center" min-width="120" v-if="columns[39].visible" prop="collectionType" />
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
         <template #default="{ row }">
@@ -287,6 +303,7 @@ const queryParams = ref({
   contractNo: undefined, // 借据号
   repaymentMoney: undefined, // 还款金额
   repaymentType: undefined, // 还款状态
+  collectionType: undefined, // 回款类型
   bankCardNumber: undefined, // 转账银行卡
   transferorName: undefined, // 转账人姓名
   transferRemarks: undefined, // 转账备注
@@ -300,6 +317,7 @@ const queryParams = ref({
   lockTime: undefined, // 锁定时间范围
   importTime: undefined, // 导入时间范围
   createBy: undefined, // 导入人员
+  orderNo: undefined, // 交易流水号
   belong: undefined, // 归属状态 (0-未归属, 1-已归属)
   orderBy: undefined, // 排序字段 (1-还款时间, 2-还款金额)
   sortOrder: undefined, // 排序方式 (1-升序, 2-降序)
@@ -313,6 +331,11 @@ const batchOptions = ref([]); //委案批次号
 const newTeamOptions = ref([]); //新的机构名称选项
 const newBatchOptions = ref([]); //新的委案批次号选项
 const settlementStatus = ref([{label:"部分还款",value:"部分还款"},{label:"结清还款",value:"结清还款"}]);
+const collectionTypeOptions = ref([
+  {label:"债务人还款",value:"债务人还款"},
+  {label:"法院退费",value:"法院退费"},
+  {label:"其他",value:"其他"}
+]);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
@@ -361,6 +384,7 @@ const columns = ref([
   { key: 36, label: "备注1", visible: true },
   { key: 37, label: "备注2", visible: true },
   { key: 38, label: "备注3", visible: true },
+  { key: 39, label: "回款类型", visible: true },
 ]);
 
 //获取列表
@@ -371,6 +395,12 @@ function getList() {
   req.outsourcingTeamId =
     req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
   req.productId = req.productId && req.productId.split(":")[1];
+  
+  // 处理回款类型多选，转换为逗号分隔的字符串
+  if (req.collectionType && Array.isArray(req.collectionType)) {
+    req.collectionType = req.collectionType.join(',');
+  }
+  
   loading.value = true;
   getbelongList(req).then((res) => {
     dataList.value = res.rows;
@@ -384,29 +414,33 @@ function handleOpenDialog(refName, fileName, row) {
   proxy.$refs[refName].openDialog({ ...row, fileName, row })
 }
 
-// 专门处理日期弹窗的函数，传递选中行的ID
+// 专门处理日期弹窗的函数，根据选中状态传递不同的数据
 function handleOpenDateDialog(fileName) {
-  // 获取选中的行数据
-  const selectedRows = selectedArr.value;
-  
-  if (selectedRows.length === 0) {
-    proxy.$modal.msgWarning("请先选择要操作的数据");
-    return;
+  // 根据选中类型决定传递的数据
+  if (checkedType.value[0] === "搜索结果全选") {
+    // 搜索结果全选：传递搜索条件
+    const searchParams = getParamsFun();
+    proxy.$refs['UpdateDateRef'].openDialog({ 
+      fileName,
+      searchParams,
+      isGlobalSelection: true
+    });
+  } else {
+    // 获取当前实际选中的行数据
+    const currentSelection = multipleTableRef.value?.getSelectionRows() || [];
+    const rowsToUse = currentSelection.length > 0 ? currentSelection : selectedArr.value;
+    
+    if (rowsToUse.length === 0) {
+      proxy.$modal.msgWarning("请先选择要操作的数据");
+      return;
+    }
+    
+    proxy.$refs['UpdateDateRef'].openDialog({ 
+      fileName,
+      selectedRows: rowsToUse,
+      isGlobalSelection: false
+    });
   }
-  
-  // 直接提取所有选中行的ID
-  const selectedIds = selectedRows.map(row => row.id ).filter(Boolean);
-  
-  if (selectedIds.length === 0) {
-    proxy.$modal.msgWarning("所选数据缺少有效ID");
-    return;
-  }
-  
-  // 调用子组件的openDialog方法，直接传递fileName和ids
-  proxy.$refs['UpdateDateRef'].openDialog({ 
-    fileName,
-    selectedIds // 直接传递ID数组
-  });
 }
 
 //删除
@@ -542,6 +576,7 @@ function sortChange({ prop, order }) {
 function handleQuery() {
   selectedArr.value = [];
   originalIds.value = [];
+  ids.value = []; // 清空ids，避免携带旧数据
   queryParams.value.pageNum = 1;
   getList();
 }
@@ -556,6 +591,7 @@ function resetQuery() {
   };
   selectedArr.value = [];
   originalIds.value = [];
+  ids.value = []; // 清空ids，避免携带旧数据
   getList();
 }
 
@@ -645,6 +681,12 @@ function getParamsFun() {
   }
   query.productId = query.productId && query.productId.split(":")[1];
   query.outsourcingTeamId = undefined;
+  
+  // 处理回款类型多选，转换为逗号分隔的字符串
+  if (query.collectionType && Array.isArray(query.collectionType)) {
+    query.collectionType = query.collectionType.join(',');
+  }
+  
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
     query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }

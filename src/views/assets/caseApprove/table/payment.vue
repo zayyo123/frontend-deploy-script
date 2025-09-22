@@ -15,6 +15,26 @@
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="委托金额" prop="entrustMoney">
+        <el-input v-model="queryParams.entrustMoney" placeholder="请输入委托金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="债权金额" prop="yhDebtAmount">
+        <el-input v-model="queryParams.yhDebtAmount" placeholder="请输入债权金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="债权本金" prop="residualPrincipal">
+        <el-input v-model="queryParams.residualPrincipal" placeholder="请输入债权本金" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="减免金额" prop="amountDeduction">
+        <el-input v-model="queryParams.amountDeduction" placeholder="请输入减免金额" clearable style="width: 320px"
+          oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
       <el-form-item label="资产包名称" prop="packageNameList">
         <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
           multiple collapse-tags collapse-tags-tooltip :loading="selectLoading" @visible-change="getPackList"
@@ -133,6 +153,18 @@
         v-if="columns[2].visible" />
       <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[3].visible" />
+      <el-table-column label="委托金额" width="120" align="center" key="entrustMoney" prop="entrustMoney" v-if="columns[21].visible">
+        <template #default="{ row }"> {{ numFilter(row.entrustMoney || 0) }} </template>
+      </el-table-column>
+      <el-table-column label="债权金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount" v-if="columns[22].visible">
+        <template #default="{ row }"> {{ numFilter(row.yhDebtAmount || 0) }} </template>
+      </el-table-column>
+      <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal" v-if="columns[28].visible">
+        <template #default="{ row }"> {{ numFilter(row.residualPrincipal || 0) }} </template>
+      </el-table-column>
+      <el-table-column label="减免金额" width="120" align="center" key="amountDeduction" prop="amountDeduction" v-if="columns[24].visible">
+        <template #default="{ row }"> {{ numFilter(row.amountDeduction || 0) }} </template>
+      </el-table-column>
       <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney"
         sortable="repaymentMoney" v-if="columns[4].visible">
         <template #default="{ row }"> {{ numFilter(row.repaymentMoney || 0) }} </template>
@@ -349,9 +381,14 @@ const store = useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
+
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  entrustMoney: undefined, // 委托金额
+  yhDebtAmount: undefined, // 债权金额
+  residualPrincipal: undefined, // 债权本金
+  amountDeduction: undefined, // 减免金额
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],
@@ -480,7 +517,15 @@ const columns = ref([
   { "key": 17, "label": "处理状态", "visible": true },
   { "key": 18, "label": "处理人", "visible": true },
   { "key": 19, "label": "处理时间", "visible": true },
-  { "key": 20, "label": "审核状态", "visible": true }
+  { "key": 20, "label": "审核状态", "visible": true },
+  { "key": 21, "label": "委托金额", "visible": true },
+  { "key": 22, "label": "债权总金额", "visible": true },
+  { "key": 23, "label": "债权本金", "visible": true },
+  { "key": 24, "label": "减免金额", "visible": true },
+  { "key": 25, "label": "扣除金额", "visible": true },
+  { "key": 26, "label": "YH债务金额", "visible": true },
+  { "key": 27, "label": "委托金额", "visible": true },
+  { "key": 28, "label": "债权本金", "visible": true }
 ]);
 
 //获取列表
