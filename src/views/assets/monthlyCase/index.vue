@@ -80,6 +80,7 @@
       @selection-change="handleSelectionChange" 
       row-key="id" 
       :tree-props="{ children: 'monthlyCaseAllocations', hasChildren: 'hasChildren' }"
+      :row-class-name="getRowClassName"
       default-expand-all>
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" v-if="columns[0].visible" />
       <el-table-column label="分案月份" align="center" prop="allocationMonth" width="120" key="allocationMonth" v-if="columns[1].visible">
@@ -496,8 +497,21 @@ function handleSelectionChange(selection) {
 
 //表格行能否选择 - 只有父节点可以选择
 function checkSelectable(row, index) {
-  // 只有父节点（没有父级ID或者有子节点）可以选择
-  return !row.parentId && (row.monthlyCaseAllocations && row.monthlyCaseAllocations.length > 0);
+  // 子级数据（有parentId的）不可选择
+  if (row.parentId) {
+    return false;
+  }
+  // 只有父节点（有子节点）可以选择
+  return row.monthlyCaseAllocations && row.monthlyCaseAllocations.length > 0;
+}
+
+// 获取表格行的CSS类名
+function getRowClassName({ row, rowIndex }) {
+  // 为子级数据添加特殊类名
+  if (row.parentId) {
+    return 'child-row';
+  }
+  return '';
 }
 
 // 批量已查阅
@@ -783,6 +797,21 @@ onMounted(() => {
 
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
+}
+
+/* 隐藏子级数据行的勾选框 */
+:deep(.el-table__row.child-row .el-table__cell:first-child .el-checkbox) {
+  display: none !important;
+}
+
+/* 隐藏子级数据行的整个选择列 */
+:deep(.el-table__row.child-row .el-table__cell:first-child) {
+  border: none;
+}
+
+/* 确保禁用状态的勾选框也被隐藏 */
+:deep(.el-table__row .el-table__cell:first-child .el-checkbox.is-disabled) {
+  visibility: hidden;
 }
 
 .top-right-btn {
