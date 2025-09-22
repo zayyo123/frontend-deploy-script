@@ -79,21 +79,42 @@ const formRef = ref();
 function transformApplyMonth(params) {
   const result = { ...params };
   
+  // 处理申请月份范围
   if (params.applyMonth && Array.isArray(params.applyMonth) && params.applyMonth.length === 2) {
     result.applicationMonth1 = params.applyMonth[0];
     result.applicationMonth2 = params.applyMonth[1];
     delete result.applyMonth;
+  } else {
+    // 如果没有选择月份范围，删除相关字段
+    delete result.applyMonth;
+    delete result.applicationMonth1;
+    delete result.applicationMonth2;
   }
   
-  // 将teamId数组转换为逗号拼接的字符串
+  // 处理机构ID数组
   if (params.teamId && Array.isArray(params.teamId) && params.teamId.length > 0) {
     result.teamId = params.teamId.join(',');
+  } else {
+    // 如果没有选择机构，删除该字段
+    delete result.teamId;
   }
   
-  // 将productName数组转换为逗号拼接的字符串
+  // 处理产品名称数组
   if (params.productName && Array.isArray(params.productName) && params.productName.length > 0) {
     result.productName = params.productName.join(',');
+  } else {
+    // 如果没有选择产品，删除该字段
+    delete result.productName;
   }
+  
+  // 删除其他可能的空值字段
+  Object.keys(result).forEach(key => {
+    const value = result[key];
+    if (value === null || value === undefined || value === '' || 
+        (Array.isArray(value) && value.length === 0)) {
+      delete result[key];
+    }
+  });
   
   return result;
 }
