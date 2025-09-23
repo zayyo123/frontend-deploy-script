@@ -681,15 +681,30 @@ function downloadList(row) {
     return;
   }
   
-  // 直接循环遍历下载所有文件
-  row.monthlyAllocationFile.forEach((file, index) => {
-    setTimeout(() => {
-      const fileName = `催员名单_${row.allocationMonth}_${index + 1}.xlsx`;
-      downloadFile(file.fileUrl, fileName);
-    }, index * 300); // 间隔300ms下载，避免浏览器限制
-  });
+  // 生成统一的文件名（不含扩展名）
+  const now = new Date();
+  const dateStr = now.getFullYear() + 
+    String(now.getMonth() + 1).padStart(2, '0') + 
+    String(now.getDate()).padStart(2, '0');
+  const randomNum = Math.floor(Math.random() * 900000) + 100000; // 生成6位随机数
+  const baseFilename = `${dateStr} 催员名单${randomNum}`;
   
-  proxy.$modal.msgSuccess(`开始下载 ${row.monthlyAllocationFile.length} 个催员名单文件`);
+  // 根据文件数量决定下载方式
+  if (row.monthlyAllocationFile.length === 1) {
+    // 单个文件：直接使用原来的下载方式
+    const file = row.monthlyAllocationFile[0];
+    const fileName = `${baseFilename}.xlsx`;
+    downloadFile(file.fileUrl, fileName);
+  } else {
+    // 多个文件：使用批量接口
+    let params = {
+      allQuery: false,
+      ids: [row.id] // 将当前行的id放到ids数组中
+    };
+    
+    const filename = `${baseFilename}.zip`;
+    downloadforjson('/caseManage/monthlyCaseAllocation/collectors', params, filename);
+  }
 }
 
 // 已查阅
