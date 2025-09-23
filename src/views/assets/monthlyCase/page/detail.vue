@@ -16,26 +16,20 @@
         <el-table-column label="案件量" prop="requiredCaseCount" width="120" align="center" />
         <el-table-column label="地区" prop="region" min-width="150" align="center" />
         <el-table-column label="剩余本金（件均）" prop="remainingPrincipalAvg" width="150" align="center">
-          <template #default="{ row }">
-            {{ numFilter(row.remainingPrincipalAvg || 0) }}
-          </template>
         </el-table-column>
         <el-table-column label="委托金额（件均）" prop="entrustAmountAvg" width="150" align="center">
-          <template #default="{ row }">
-            {{ numFilter(row.entrustAmountAvg || 0) }}
-          </template>
         </el-table-column>
         <el-table-column label="备注" prop="remark" min-width="200" align="center" show-overflow-tooltip />
       </el-table>
     </div>
 
-    <!-- 催员名单上传区 -->
+    <!-- 催员名 -->
     <div class="upload-section">
       <h3 class="section-title">催员名单</h3>
       <div class="upload-content">
         <div v-if="uploadedFiles.length > 0" class="uploaded-file">
           <div class="file-row">
-            <span class="file-label">上传催员名单表格：</span>
+            <span class="file-label">上传的催员名单表格：</span>
             <div class="file-buttons">
               <el-button v-for="(file, index) in uploadedFiles" :key="file.id" 
                          type="primary" link 
@@ -66,7 +60,6 @@
 <script setup name="MonthlyDetail">
 import { ref, onMounted, getCurrentInstance } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { Document, UploadFilled } from '@element-plus/icons-vue';
 import { getMonthlyCaseAllocationById ,getOpenDateRange} from "@/api/assets/casemanage/monthly.js";
 import { numFilter, downloadFile } from "@/utils/common";
 
@@ -98,10 +91,8 @@ onMounted(() => {
     // 处理月份格式，如2024-09 或 202409
     const monthStr = route.query.month.toString();
     if (monthStr.includes('-')) {
-      // 格式如 2024-09
       monthInfo.value.month = monthStr.split('-')[1];
     } else if (monthStr.length >= 6) {
-      // 格式如 202409
       monthInfo.value.month = monthStr.substring(4, 6);
     } else {
       // 直接是月份数字
@@ -128,7 +119,6 @@ function loadOpenDateRange() {
 // 加载详情数据
 async function loadDetailData(id) {
   try {
-    console.log('加载详情数据, ID:', id);
     
     // 调用真实API获取详情数据
     const response = await getMonthlyCaseAllocationById({ id: id });
@@ -147,7 +137,7 @@ async function loadDetailData(id) {
         }
       }
       
-      console.log('详情数据加载成功:', response.data);
+   
     } else {
       console.error('获取详情数据失败:', response.msg);
       // 如果获取失败，设置默认值
@@ -173,25 +163,7 @@ function handleDownloadFile(file) {
   }
 }
 
-// 状态映射函数
-function getStatusText(status) {
-  const statusMap = {
-    0: '待查阅',
-    1: '已查阅',
-    2: '不通过',
-  };
-  return statusMap[status] || '-';
-}
 
-// 状态标签类型映射
-function getStatusType(status) {
-  const typeMap = {
-    0: 'warning',  // 待查阅 - 橙色
-    1: 'success',  // 已查阅 - 绿色
-    2: 'danger',   // 不通过 - 红色
-  };
-  return typeMap[status] || 'info';
-}
 
 // 取消操作
 function handleCancel() {

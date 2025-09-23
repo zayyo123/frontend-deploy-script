@@ -81,6 +81,7 @@
       row-key="id" 
       :tree-props="{ children: 'monthlyCaseAllocations', hasChildren: 'hasChildren' }"
       :row-class-name="getRowClassName"
+      :default-sort="{ prop: 'applyTime', order: 'descending' }"
       default-expand-all>
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" v-if="columns[0].visible" />
       <el-table-column label="分案月份" align="center" prop="allocationMonth" width="120" key="allocationMonth" v-if="columns[1].visible">
@@ -99,15 +100,27 @@
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
       <el-table-column label="产品" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
-      <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible" />
+      <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible">
+        <template #default="{ row }">
+          <span v-if="!row.region">-</span>
+          <el-tooltip 
+            v-else-if="getRegionArray(row.region).length > 4" 
+            effect="dark" 
+            :content="row.region" 
+            placement="top">
+            <span>{{ getRegionDisplay(row.region) }}</span>
+          </el-tooltip>
+          <span v-else>{{ row.region }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="委托金额（件均）" align="center" prop="entrustAmountAvg" width="150" key="entrustAmountAvg" v-if="columns[6].visible">
         <template #default="{ row }">
-          {{ row.entrustAmountAvg || 0 }}
+          {{ row.entrustAmountAvg || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="剩余本金（件均）" align="center" prop="remainingPrincipalAvg" width="150" key="remainingPrincipalAvg" v-if="columns[7].visible">
         <template #default="{ row }">
-          {{ row.remainingPrincipalAvg || 0 }}
+          {{ row.remainingPrincipalAvg || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="备注" align="center" prop="remark" min-width="120" show-overflow-tooltip key="remark" v-if="columns[8].visible" />
@@ -127,7 +140,7 @@
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="申请时间" align="center" prop="applyTime" width="160" key="applyTime" v-if="columns[10].visible">
+      <el-table-column label="申请时间" align="center" prop="applyTime" width="160" key="applyTime" sortable="custom" v-if="columns[10].visible">
         <template #default="{ row }">
           {{ parseTime(row.applyTime, '{y}-{m}-{d} {h}:{i}:{s}') || '-' }}
         </template>
@@ -183,7 +196,7 @@
 </template>
 
 <script setup name="MonthlyCase">
-import { numFilter, downloadFile } from "@/utils/common";
+import { downloadFile } from "@/utils/common";
 import { parseTime } from "@/utils/ruoyi";
 import { downloadforjson } from "@/utils/request";
 import { getMonthlyList,  getAllProduct, updateReviewed, getOrganizationName } from "@/api/assets/casemanage/monthly.js";
@@ -206,6 +219,8 @@ const data = reactive({
     productName: [], // 产品名称数组，支持多选
     teamId: [], // 机构ID数组，支持多选
     allQuery: false, // 是否搜索结果全选
+    sortOrder: 2, // 默认降序排列
+    orderBy: 'applyTime', // 默认按申请时间排序
   },
 });
 
@@ -402,6 +417,8 @@ function resetQuery() {
     productName: [],
     teamId: [],
     allQuery: false, // 重置时应该清除搜索结果全选状态
+    sortOrder: 2, // 默认降序排列
+    orderBy: 'applyTime', // 默认按申请时间排序
   };
   selectedIds.value = [];
   selectedArr.value = [];
@@ -770,6 +787,21 @@ function getStatusType(status) {
     2: 'danger',   // 不通过 - 红色
   };
   return typeMap[status] || 'info';
+}
+
+// 获取地区数组
+function getRegionArray(regionStr) {
+  if (!regionStr) return [];
+  return regionStr.split(',').filter(item => item.trim());
+}
+
+// 获取地区显示文本（超过4个时显示前4个+省略号）
+function getRegionDisplay(regionStr) {
+  const regions = getRegionArray(regionStr);
+  if (regions.length <= 4) {
+    return regionStr;
+  }
+  return regions.slice(0, 4).join(',') + '...';
 }
 
 // 初始化
