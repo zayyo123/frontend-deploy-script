@@ -522,6 +522,7 @@ function handle(type, row) {
   }
 
   if (type) {
+    req.approveState = activeTab.value;
     reductionDetermine(req).then((res) => {
       if (res.data.state == 0) {
         proxy.$refs["PassReuctionRef"]?.openDialog(req, caseInfo);
@@ -532,6 +533,7 @@ function handle(type, row) {
     });
   } else {
     reset();
+    req.approveState = activeTab.value;
     Object.assign(form.value, req);
     open.value = true;
   }

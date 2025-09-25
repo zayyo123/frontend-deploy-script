@@ -575,12 +575,13 @@ function handle(type, row) {
   }
   if (type) {
     //通过
+    req.approveState = activeTab.value;
     openPass.value = true;
     getPassFile(req.ids)
     Object.assign(passForm.value, req);
   } else {
     reset();
-
+    req.approveState = activeTab.value;
     Object.assign(form.value, req);
     open.value = true;
   }
@@ -616,7 +617,8 @@ function passAprove() {
       let req = {
         ids: passForm.value.ids,
         queryParam: passForm.value.queryParam,
-        checkFileId: checkFileId.filter(Boolean).toString()
+        checkFileId: checkFileId.filter(Boolean).toString(),
+        approveState: passForm.value.approveState
       }
       dataRetrievalPass(req).then((res) => {
         passLoading.value = false;

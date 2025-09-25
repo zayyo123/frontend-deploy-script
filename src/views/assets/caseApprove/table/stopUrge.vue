@@ -434,6 +434,7 @@ function handle(type, row) {
 
   if (type) {
     //通过
+    req.approveState = activeTab.value;
     stopUrgingDetermine(req).then((res) => {
       if (res.data.state == 0) {
         //通过
@@ -450,6 +451,7 @@ function handle(type, row) {
     });
   } else {
     reset();
+    req.approveState = activeTab.value;
     Object.assign(form.value, req);
     open.value = true;
   }

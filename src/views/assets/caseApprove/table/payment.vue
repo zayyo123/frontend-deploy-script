@@ -779,6 +779,7 @@ async function approveHandle(row) {
   if (row.id) {
     //单个
     form.value.ids = [row.id];
+    form.value.approveState = activeTab.value; 
   } else {
     //批量
     if (selectedArr.value.length === 0) {
@@ -806,6 +807,7 @@ async function approveHandle(row) {
       }
     }
   }
+  form.value.approveState = activeTab.value;
   open.value = true;
 }
 
@@ -834,6 +836,12 @@ function submit() {
     if (valid) {
       const reqForm = JSON.parse(JSON.stringify(form.value))
       const queryParam = reqForm.queryParam
+      
+      // 确保 approveState 字段存在
+      if (!reqForm.approveState) {
+        reqForm.approveState = activeTab.value;
+      }
+      
       if (queryParam) {
         queryParam.entrustingBatchNums = queryParam.entrustingBatchNums ? String(queryParam.entrustingBatchNums) : ''
         queryParam.outsourcingTeamId = queryParam.outsourcingTeamId ? String(queryParam.outsourcingTeamId.map(item => item.split(':')[1])) : ''
