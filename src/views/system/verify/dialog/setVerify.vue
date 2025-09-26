@@ -192,7 +192,10 @@ function roleChange(roleIds, index) {
             const newSelectedUserList = selectedUserList.filter(v => {
                 const obj = res.data.find(v1 => v1.code == v)
                 if (obj) {
-                    userInfos.push(obj)
+                    userInfos.push({
+                        userId: obj.code,  
+                        userName: obj.info  
+                    })
                 }
                 return obj
             })
