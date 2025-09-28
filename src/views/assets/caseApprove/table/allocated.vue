@@ -413,8 +413,8 @@ function downloadDetails(row) {
     req = JSON.parse(
       JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields))
     );
-    req.entrustingBatchNum = req.entrustingBatchNum.length > 0 ? req.entrustingBatchNum.join(",") : undefined;
-    req.examineState = req.examineState.length > 0 ? req.examineState.join(",") : undefined;
+    req.entrustingBatchNum = req.entrustingBatchNum && req.entrustingBatchNum.length > 0 ? req.entrustingBatchNum.join(",") : undefined;
+    req.examineState = req.examineState && req.examineState.length > 0 ? req.examineState.join(",") : undefined;
     if (req.outsourcingTeamId) {
       req.outsourcingTeamId = req.outsourcingTeamId.map(
         (item) => item.split(":")[1]
@@ -458,10 +458,10 @@ function handle(type, row) {
         req.queryParam = JSON.parse(JSON.stringify(queryParams.value));
         req.queryParam.pageNum = undefined;
         req.queryParam.pageSize = undefined;
-        req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum.length
+        req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length
           ? String(queryParams.value.entrustingBatchNum)
           : undefined;
-        req.queryParam.examineState = queryParams.value.examineState.length
+        req.queryParam.examineState = queryParams.value.examineState && queryParams.value.examineState.length
           ? String(queryParams.value.examineState)
           : undefined;
         if (req.queryParam.outsourcingTeamId) {
