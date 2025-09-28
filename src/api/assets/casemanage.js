@@ -322,4 +322,81 @@ export function restoreCaseSubmit(data) {
 }
 
 
+// 查询减免原因
+export const getReductionReasonApi = () => {
+  return request({
+      url: '/dispose/collection/selectReductionReason',
+      method: 'get'
+  })
+}
+
+
+//催收管理-申请分期-查询初始还款计划
+export function initialRepaymentPlanApi(data) {
+  return request({
+      url: '/caseManage/case/manage/initialRepaymentPlan',
+      method: 'post',
+     data
+  })
+}
+
+// 写入减免申请表并保存上传文件信息
+export function insertReduction(data) {
+  return request({
+      url: '/caseManage/case/manage/insertReduction',
+      method: 'post',
+      data: data
+  })
+}
+
+// 查询还款阶段枚举
+export const getRepaymentStageEnumsApi = () => {
+  return request({
+      url: '/dispose/collection/selectRepaymentStageEnums',
+      method: 'get'
+  })
+}
+
+//获取还款渠道下拉
+export function selectRepaymentSetup(query) {
+  return request({
+    url: '/dispose/collection/selectRepaymentSetup',
+    method: 'get'
+  })
+}
+
+// 写入回款申请表
+export function insertPayment(data) {
+  return request({
+      url: '/caseManage/case/manage/insertPayment',
+      method: 'post',
+      data: data
+  })
+}
+
+// 写入资料调取申请表
+export function applyCaseData(data) {
+  return request({
+      url: '/caseManage/case/manage/insertRetrievalRecord',
+      method: 'post',
+      data: data
+  })
+}
+
+// 回款金额提示
+export function determineTheAmount(query) {
+  return request({
+      url: '/caseManage/case/manage/determineTheAmount',
+      method: 'get',
+      params: query
+  })
+}
+
+export function getRegisterPayment(id) {
+  return request({
+    url: '/caseManage/case/manage/getRegisterPayment',
+    method: 'get',
+    params: {id: id}
+  })
+}
 

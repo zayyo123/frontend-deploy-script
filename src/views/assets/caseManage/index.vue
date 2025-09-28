@@ -233,6 +233,19 @@
         @click="opendialog({ type: 4 })">恢复案件</el-button> -->
       <el-button v-hasPermi="['case:manage:tag']" plain :disabled="single" type="danger" @click="openLabelCase">标签案件
       </el-button>
+      <el-dropdown v-hasPermi="['case:manage:single:operation']" class="ml10" @command="handleSingleCaseCommand">
+        <el-button type="primary" :disabled="singleCaseDisabled">
+          单案自主操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="payment" :disabled="singleCaseDisabled">回款登记</el-dropdown-item>
+            <el-dropdown-item command="reduction" :disabled="reductionDisabled">减免登记</el-dropdown-item>
+            <el-dropdown-item command="material" :disabled="singleCaseDisabled">资料申请</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+      
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -555,6 +568,15 @@
 
     <!-- 模版恢复 -->
     <templateRestoration ref="templateRestorationRef" @querylist="getList"/>
+
+    <!-- 回款登记 -->
+    <payment ref="paymentRef" @getcaseDetailInfo="getList" />
+
+    <!-- 减免申请 -->
+    <reduction ref="reductionRef" :infoLoan="selectedCaseInfo" @getDetails="getList" />
+
+    <!-- 资料申请 -->
+    <applyData ref="applyDataRef" />
   </div>
 </template>
 
@@ -570,6 +592,9 @@ import tplDivision from "./dialogIndex/tplDivision.vue";
 import batchStopurging from "./dialogIndex/batchStopurging.vue";
 import templateStopped from "./dialogIndex/templateStopped.vue";
 import templateRestoration from "./dialogIndex/templateRestoration.vue";
+import payment from "./dialogIndex/payment.vue";
+import reduction from "./dialogIndex/reduction.vue";
+import applyData from "./dialogIndex/applyData.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -658,6 +683,16 @@ const caseIds = ref([]); //列表选中id集合
 const single = ref(true); //是否可操作
 const selectedArr = ref([]); //列表选中集合
 
+// 单案操作是否禁用（只有选中1条数据时才可用）
+const singleCaseDisabled = computed(() => {
+  return caseIds.value.length !== 1;
+});
+
+// 减免登记是否禁用（需要选中1条数据且reductionFlag为true）
+const reductionDisabled = computed(() => {
+  return caseIds.value.length !== 1 || !selectedArr.value[0]?.reductionFlag;
+});
+
 const timer = ref(null); //计时器
 
 const statistics = ref({
@@ -666,6 +701,9 @@ const statistics = ref({
   totalRemainingClaims: 0,
   residualDebtPrincipal: 0,
 });
+
+// 选中的案件信息（用于减免申请弹框）
+const selectedCaseInfo = ref({});
 
 const settleState = ref([]);
 const activeTab = ref("0");
@@ -1331,6 +1369,45 @@ const handleCommand = (v) => {
 
   const action = actions[v];
   if (action) action();
+};
+
+// 单案自主操作下拉菜单处理函数
+const handleSingleCaseCommand = (command) => {
+  // 检查是否只选中了一条数据
+  if (caseIds.value.length !== 1) {
+    proxy.$modal.msgWarning('请选择一条案件数据进行操作');
+    return;
+  }
+  
+  const selectedCaseId = caseIds.value[0];
+  const selectedCase = selectedArr.value[0];
+  
+  switch (command) {
+    case 'payment':
+      // 回款登记弹框
+      const paymentData = {
+        caseId: selectedCaseId,
+        clientName: selectedCase.clientName,
+        // 添加其他需要的字段
+      };
+      proxy.$refs["paymentRef"].opendialog(paymentData);
+      break;
+    case 'reduction':
+      // 检查减免标志位
+      if (!selectedCase || !selectedCase.reductionFlag) {
+        proxy.$modal.msgWarning('当前案件不支持减免登记操作');
+        return;
+      }
+      // 减免申请弹框，只传入caseId，弹框组件通过getCaseInfo接口获取所有数据
+      proxy.$refs["reductionRef"].opendialog(selectedCaseId);
+      break;
+    case 'material':
+      // 资料申请弹框
+      proxy.$refs["applyDataRef"].opendialog(selectedCaseId);
+      break;
+    default:
+      break;
+  }
 };
 </script>
 
