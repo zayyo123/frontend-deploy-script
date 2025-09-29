@@ -253,6 +253,7 @@ const activeTab = ref("2");
 
 const caseList = ref([]);
 const loading = ref(false);
+const total = ref(0);
 const open = ref(false);
 const form = ref({});
 const subloading = ref(false);
@@ -278,7 +279,6 @@ const columns = ref([
   { "key": 16, "label": "审核状态", "visible": true }
 ]);
 //获取列表
-getList()
 function getList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   if (reqForm.allQuery === undefined) {
@@ -434,6 +434,7 @@ function handle(type, row) {
 
   if (type) {
     //通过
+    req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
     stopUrgingDetermine(req).then((res) => {
       if (res.data.state == 0) {
         //通过
@@ -450,6 +451,7 @@ function handle(type, row) {
     });
   } else {
     reset();
+    req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
     Object.assign(form.value, req);
     open.value = true;
   }
@@ -572,6 +574,12 @@ function selectTable() {
 }
 
 const isAdmin = computed(() => store.getters.isAdmin)
+
+// 组件挂载后获取数据
+onMounted(() => {
+  getList();
+});
+
 defineExpose({
   getList,
   resetIds

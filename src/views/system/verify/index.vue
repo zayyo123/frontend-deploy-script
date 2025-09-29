@@ -24,6 +24,15 @@
       <el-table-column label="操作" align="center">
         <template #default="{ row }">
           <el-button type="primary" link v-hasPermi="['system:verify:edit']" @click="edit(row)">修改</el-button>
+          <el-button 
+            type="primary" 
+            link 
+            v-if="isShowModifyRecord(row.approveName)"
+            v-hasPermi="['system:verify:record']" 
+            @click="showModifyRecord(row)"
+          >
+            修改记录
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -32,11 +41,15 @@
 
     <!-- 设置审批流程 -->
     <SetVerify ref="SetVerifyRef" />
+    
+    <!-- 修改记录弹窗 -->
+    <ModifyRecord ref="ModifyRecordRef" />
   </div>
 </template>
 
 <script setup name="Verify">
 import SetVerify from './dialog/setVerify';
+import ModifyRecord from './dialog/modifyRecord';
 import { listapprove } from "@/api/system/verify";
 const { proxy } = getCurrentInstance();
 
@@ -66,6 +79,26 @@ getList();
 //修改
 function edit(row) {
   proxy.$refs['SetVerifyRef'].openDialog(row)
+}
+
+//查看修改记录
+function showModifyRecord(row) {
+  proxy.$refs['ModifyRecordRef'].openDialog(row)
+}
+
+//判断是否显示修改记录按钮
+function isShowModifyRecord(approveName) {
+  const allowedApproveNames = [
+    '回款审批',
+    '减免审批', 
+    '留案审批',
+    '停催审批',
+    '退案审批',
+    '委案审批',
+    '资料申请审批',
+    '外访审批'
+  ];
+  return allowedApproveNames.includes(approveName);
 }
 
 //搜索
