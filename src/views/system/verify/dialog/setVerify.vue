@@ -187,8 +187,10 @@ function openDialog(row) {
  * 用于在重新计算禁用状态前清除之前的状态
  */
 function resetDisabledState() {
+    if (!form.value.procedures || form.value.procedures.length === 0) return;
+    
     form.value.procedures.forEach((procedure) => {
-        if (procedure.verifymans) {
+        if (procedure.verifymans && procedure.verifymans.length > 0) {
             procedure.verifymans.forEach((verifyman) => {
                 verifyman.disabled = false;
             });
@@ -197,29 +199,59 @@ function resetDisabledState() {
 }
 
 /**
+ * 创建一个新的审批步骤对象
+ * 统一的审批步骤初始化函数，确保数据结构一致性
+ */
+function createProcedureObject() {
+    return {
+        roleIds: [], 
+        userId: "",
+        verifymans: totalVerifymans.value ? totalVerifymans.value.map(man => ({ ...man, disabled: false })) : [],
+        selectedUserList: [],
+        cacheList: [],
+        userName: "",
+        infoList: []
+    };
+}
+
+/**
+ * 刷新所有审批步骤的禁用状态
+ * 统一的禁用状态刷新函数，避免代码重复
+ */
+function refreshDisabledState() {
+    nextTick(() => {
+        resetDisabledState();
+        initializeDisabledState();
+    });
+}
+
+/**
  * 初始化审批人的禁用状态
  * 遍历所有审批步骤，将已被选择的审批人在其他步骤中标记为禁用
  * 确保同一个审批人不会在多个审批步骤中重复出现
  * 
- * 逻辑：
- * 1. 遍历每个审批步骤（currentIndex）
- * 2. 如果当前步骤已选择了审批人（selectedUserList不为空）
- * 3. 遍历其他所有步骤（otherIndex !== currentIndex）
- * 4. 在其他步骤的审批人列表中，将已被当前步骤选择的审批人标记为disabled
+ * 1. 先收集所有已选择的审批人ID
+ * 2. 然后统一设置禁用状态，避免重复查找
  */
 function initializeDisabledState() {
+    if (!form.value.procedures || form.value.procedures.length === 0) return;
+    
+    // 收集每个步骤的已选择审批人ID
+    const selectedUsersByStep = form.value.procedures.map(procedure => 
+        new Set(procedure.selectedUserList || [])
+    );
+    
+    // 为每个步骤设置禁用状态
     form.value.procedures.forEach((procedure, currentIndex) => {
-        if (procedure.selectedUserList && procedure.selectedUserList.length > 0) {
-            form.value.procedures.forEach((otherProcedure, otherIndex) => {
-                if (currentIndex !== otherIndex && otherProcedure.verifymans) {
-                    otherProcedure.verifymans.forEach((verifyman) => {
-                        if (procedure.selectedUserList.includes(+verifyman.code)) {
-                            verifyman.disabled = true;
-                        }
-                    });
-                }
-            });
-        }
+        if (!procedure.verifymans) return;
+
+        procedure.verifymans.forEach((verifyman) => {
+            const userId = +verifyman.code;
+            // 检查是否在其他步骤中被选择
+            verifyman.disabled = selectedUsersByStep.some((selectedUsers, stepIndex) => 
+                stepIndex !== currentIndex && selectedUsers.has(userId)
+            );
+        });
     });
 }
 
@@ -258,7 +290,9 @@ function roleChange(roleIds, index) {
             form.value.procedures[index].infoList = userInfos
             
             // 角色变更后重新计算所有步骤的审批人禁用状态
-            initializeDisabledState();
+            nextTick(() => {
+                initializeDisabledState();
+            });
         }).finally(() => selectLoading.value = false);
     })
 }
@@ -269,25 +303,48 @@ function remove(row, index) {
         deleteds.value.push(row);
     }
     form.value.procedures.splice(index, 1);
+    
+    // 删除后重新计算禁用状态
+    refreshDisabledState();
 }
 
 //新增审批流程
 function add() {
-    const obj = { roleIds: [], userId: "" };
+    // if (!totalVerifymans.value || totalVerifymans.value.length === 0) {
+    //     proxy.$modal.msgError("请先加载审批人数据");
+    //     return;
+    // }
+    
+    const obj = createProcedureObject();
     form.value.procedures.push(obj);
+    
+    // 新增后立即计算禁用状态
+    nextTick(() => {
+        initializeDisabledState();
+    });
 }
 //上移
 function moveUp(index) {
+    if (index <= 0 || index >= form.value.procedures.length) return;
+    
     let upData = form.value.procedures[index - 1];
     form.value.procedures.splice(index - 1, 1);
     form.value.procedures.splice(index, 0, upData);
+    
+    // 移动后重新计算禁用状态
+    refreshDisabledState();
 }
 
 //下移
 function moveDown(index) {
+    if (index < 0 || index >= form.value.procedures.length - 1) return;
+    
     let downData = form.value.procedures[index + 1];
     form.value.procedures.splice(index + 1, 1);
     form.value.procedures.splice(index, 0, downData);
+    
+    // 移动后重新计算禁用状态
+    refreshDisabledState();
 }
 
 //显示审批人下拉
@@ -327,8 +384,7 @@ function approvalChange(selectedUserList, index) {
     }
     
     // 审批人选择变化后，重新计算所有步骤的禁用状态
-    resetDisabledState();  // 先重置所有禁用状态
-    initializeDisabledState();  // 再根据当前选择重新计算禁用状态
+    refreshDisabledState();
 }
 /**
  * 取消配置对话框
