@@ -779,7 +779,7 @@ async function approveHandle(row) {
   if (row.id) {
     //单个
     form.value.ids = [row.id];
-    form.value.approveState = activeTab.value; 
+    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value; 
   } else {
     //批量
     if (selectedArr.value.length === 0) {
@@ -806,8 +806,9 @@ async function approveHandle(row) {
         form.value.queryParam.examineState = String(form.value.queryParam.examineState)
       }
     }
+    // 为批量操作设置approveState
+    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   }
-  form.value.approveState = activeTab.value;
   open.value = true;
 }
 
@@ -839,7 +840,7 @@ function submit() {
       
       // 确保 approveState 字段存在
       if (!reqForm.approveState) {
-        reqForm.approveState = activeTab.value;
+        reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
       }
       
       if (queryParam) {

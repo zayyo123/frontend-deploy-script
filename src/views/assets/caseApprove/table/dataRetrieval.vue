@@ -575,13 +575,13 @@ function handle(type, row) {
   }
   if (type) {
     //通过
-    req.approveState = activeTab.value;
+    req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
     openPass.value = true;
     getPassFile(req.ids)
     Object.assign(passForm.value, req);
   } else {
     reset();
-    req.approveState = activeTab.value;
+    req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
     Object.assign(form.value, req);
     open.value = true;
   }

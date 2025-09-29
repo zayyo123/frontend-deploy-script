@@ -475,7 +475,7 @@ function handle(type, row) {
     }
     if (type) {
       //通过
-      req.approveState = activeTab.value;
+      req.approveState = activeTab.value == "全部" ? undefined : activeTab.value ;
       proxy.$modal.confirm("此操作将通过选中的申请, 是否继续?").then(() => {
         return allocatedPass(req);
       }).then(() => {
@@ -484,7 +484,7 @@ function handle(type, row) {
       })
     } else {
       reset();
-      req.approveState = activeTab.value;
+      req.approveState = activeTab.value == "全部" ? undefined : activeTab.value; ;
       Object.assign(form.value, req);
       open.value = true;
     }
