@@ -43,12 +43,14 @@
                     <template #default="{ row, $index }">
                         <el-form-item :prop="`procedures.${$index}.selectedUserList`" :rules="rules.selectedUserList">
                             <!-- userId 需要使用 数组的形式将值存起来 -->
+                            <!-- 审批人多选下拉框 -->
                             <el-select multiple collapse-tags collapse-tags-tooltip v-model="row.selectedUserList"
                                 style="width: 90%" class="tupot-select"
                                 @visible-change="(val) => openapproval(val, row.roleIds, $index, val)"
                                 @change="approvalChange(row.selectedUserList, $index)"
                                 :disabled="!row.roleIds || ($index === 0 && row.approveCode != undefined && !unpassCollect.includes(row.approveCode))"
                                 :loading="selectLoading">
+                                <!-- item.disabled 控制选项是否禁用，防止重复选择 -->
                                 <el-option v-for="item in row.verifymans" :key="item.code" :label="item.info"
                                     :value="+item.code" :disabled="item.disabled" />
                             </el-select>
@@ -103,9 +105,9 @@ const verifyroles = ref([]); //审批角色下拉
 const verifymans = ref([]); //审批人下拉
 const approveCode = ref(); //审批类型
 const totalVerifymans = ref([]);
-//级数
+//级数中文映射
 const CNnumber = ["一", "二", "三", "四", "五", "六", "七"];
-//不通过催收端审批
+//不通过催收端审批的类型代码（这些类型的第一步审批可以被修改）
 const unpassCollect = ref([6, 10]);
 
 const { form, rules } = toRefs(data);
@@ -152,13 +154,16 @@ function openDialog(row) {
             totalVerifymans.value = res[1].data;
             form.value.procedures = res[2].rows;
             form.value.procedures.map((item) => {
-                item.verifymans = res[1].data;
+                // 为每个审批步骤初始化审批人列表，并为每个审批人添加disabled属性（默认为false）
+                item.verifymans = res[1].data.map(man => ({ ...man, disabled: false }));
                 item.selectedUserList = [];
                 item.cacheList = [];
                 item.userName = "";
+                // 如果已有选中的审批人信息，恢复到界面上
                 item.userInfos?.forEach((user, index) => {
                     item.selectedUserList.push(user.userId);
                     item.cacheList.push(user.userId);
+                    // 只显示前4个审批人的名字，超过4个显示省略号
                     if (index <= 3) {
                         item.userName += user.userName + " ";
                     }
@@ -168,10 +173,56 @@ function openDialog(row) {
                 }
                 item.infoList = item.userInfos;
             });
+            
+            // 初始化时就计算并设置审批人的禁用状态，避免重复选择
+            initializeDisabledState();
+            
             open.value = true
         }
     );
 }
+/**
+ * 重置所有审批人的禁用状态
+ * 将所有审批步骤中的审批人选项的disabled属性设置为false
+ * 用于在重新计算禁用状态前清除之前的状态
+ */
+function resetDisabledState() {
+    form.value.procedures.forEach((procedure) => {
+        if (procedure.verifymans) {
+            procedure.verifymans.forEach((verifyman) => {
+                verifyman.disabled = false;
+            });
+        }
+    });
+}
+
+/**
+ * 初始化审批人的禁用状态
+ * 遍历所有审批步骤，将已被选择的审批人在其他步骤中标记为禁用
+ * 确保同一个审批人不会在多个审批步骤中重复出现
+ * 
+ * 逻辑：
+ * 1. 遍历每个审批步骤（currentIndex）
+ * 2. 如果当前步骤已选择了审批人（selectedUserList不为空）
+ * 3. 遍历其他所有步骤（otherIndex !== currentIndex）
+ * 4. 在其他步骤的审批人列表中，将已被当前步骤选择的审批人标记为disabled
+ */
+function initializeDisabledState() {
+    form.value.procedures.forEach((procedure, currentIndex) => {
+        if (procedure.selectedUserList && procedure.selectedUserList.length > 0) {
+            form.value.procedures.forEach((otherProcedure, otherIndex) => {
+                if (currentIndex !== otherIndex && otherProcedure.verifymans) {
+                    otherProcedure.verifymans.forEach((verifyman) => {
+                        if (procedure.selectedUserList.includes(+verifyman.code)) {
+                            verifyman.disabled = true;
+                        }
+                    });
+                }
+            });
+        }
+    });
+}
+
 //选择角色
 function roleChange(roleIds, index) {
     nextTick(() => {
@@ -186,7 +237,10 @@ function roleChange(roleIds, index) {
         form.value.procedures[index].verifymans = [];
         userOptions(reqForm).then((res) => {
             verifymans.value = res.data;
-            form.value.procedures[index].verifymans = res.data;
+            // 为当前步骤重新加载审批人列表，并初始化disabled状态为false
+            form.value.procedures[index].verifymans = res.data.map(man => ({ ...man, disabled: false }));
+            
+            // 过滤已选择的审批人，保留在新角色范围内的选择
             const selectedUserList = form.value.procedures[index].selectedUserList
             const userInfos = []
             const newSelectedUserList = selectedUserList.filter(v => {
@@ -202,15 +256,9 @@ function roleChange(roleIds, index) {
             form.value.procedures[index].selectedUserList = newSelectedUserList
             form.value.procedures[index].userInfos = userInfos
             form.value.procedures[index].infoList = userInfos
-            form.value.procedures.forEach((item, i) => {
-                if (i != index) {
-                    verifymans.value.forEach((verifyman) => {
-                        if (item.selectedUserList.includes(+verifyman.code)) {
-                            verifyman.disabled = true;
-                        }
-                    });
-                }
-            });
+            
+            // 角色变更后重新计算所有步骤的审批人禁用状态
+            initializeDisabledState();
         }).finally(() => selectLoading.value = false);
     })
 }
@@ -248,8 +296,16 @@ function openapproval(val, roleIds, index) {
     roleChange(roleIds, index);
 }
 
+/**
+ * 审批人选择变化时的处理函数
+ * @param {Array} selectedUserList 当前步骤选中的审批人ID列表
+ * @param {Number} index 当前审批步骤的索引
+ */
 function approvalChange(selectedUserList, index) {
+    // 清空当前步骤的审批人信息列表
     form.value.procedures[index].infoList = [];
+    
+    // 根据选中的审批人ID，构建审批人信息列表
     for (let i = 0; i < verifymans.value.length; i++) {
         const item = verifymans.value[i];
         if (selectedUserList.includes(+item.code)) {
@@ -257,6 +313,7 @@ function approvalChange(selectedUserList, index) {
                 userId: item.code,
                 userName: item.info,
             });
+            // 更新显示的审批人姓名字符串（最多显示4个，超过显示省略号）
             form.value.procedures[index].userName = "";
             form.value.procedures[index].infoList?.forEach((user, i) => {
                 if (i < 4) {
@@ -268,18 +325,15 @@ function approvalChange(selectedUserList, index) {
             }
         }
     }
-    form.value.procedures.forEach((item, i) => {
-        if (i != index) {
-            verifymans.value.forEach((verifyman) => {
-                if (item.selectedUserList.includes(+verifyman.code)) {
-                    console.log(verifyman);
-                    verifyman.disabled = true;
-                }
-            });
-        }
-    });
+    
+    // 审批人选择变化后，重新计算所有步骤的禁用状态
+    resetDisabledState();  // 先重置所有禁用状态
+    initializeDisabledState();  // 再根据当前选择重新计算禁用状态
 }
-//取消配置
+/**
+ * 取消配置对话框
+ * 重置表单数据和各种状态
+ */
 function cancel() {
     proxy.resetForm("formRef");
     open.value = false;
@@ -287,6 +341,10 @@ function cancel() {
         procedures: [],
     };
     deleteds.value = [];
+    // 重置全局审批人列表的禁用状态，避免状态残留影响下次打开
+    verifymans.value.forEach((verifyman) => {
+        verifyman.disabled = false;
+    });
 }
 defineExpose({ openDialog })
 </script>
