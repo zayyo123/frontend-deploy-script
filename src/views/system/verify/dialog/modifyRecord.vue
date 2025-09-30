@@ -107,7 +107,6 @@ function getList() {
 function cancel() {
   open.value = false;
   recordList.value = [];
-  total.value = 0;
   currentRow.value = {};
   queryParams.approveCode = undefined;
 }
