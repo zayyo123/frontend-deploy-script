@@ -1,6 +1,25 @@
 <template>
   <el-dialog :title="exType == 0 ? '添加模板' : '编辑模板'" v-model="open" width="800px" :before-close="cancel" append-to-body>
     <el-form :model="form" class="mt10" label-width="180px" :rules="rules" ref="formRef">
+      <el-form-item class="mar0" label="配置类型" prop="configurationType">
+        <el-radio-group v-model="form.configurationType" @change="handleConfigTypeChange">
+          <el-radio :label="1">按机构配置</el-radio>
+          <el-radio :label="2">按资产包配置</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item class="mar0" label="机构名称" prop="teamStr" v-if="form.configurationType === 1">
+        <el-select v-model="form.teamStr" style="width:90%;" placeholder="请选择机构名称" clearable filterable
+          :reserve-keyword="false">
+          <el-option v-for="item in orgList" :key="item.id" :label="item.cname" :value="item.id" />
+        </el-select>
+      </el-form-item>
+      <el-form-item class="mar0" label="资产包名称" prop="assetBatchNums">
+        <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产包名称" clearable multiple
+          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false">
+          <el-option v-for="item in assetBatchOption" :key="item.batchNum" :label="item.packageName"
+            :value="item.batchNum" />
+        </el-select>
+      </el-form-item>
       <el-form-item class="mar0" label="模板类型" prop="smsType">
         <el-select v-model="form.smsType" style="width:90%;" placeholder="请选择模板类型"
           :disabled="exType == 0 ? false : true" clearable filterable :reserve-keyword="false">
@@ -18,13 +37,6 @@
         <el-select v-model="form.smsChannel" style="width:90%;" placeholder="请选择短信通道" clearable filterable
           :reserve-keyword="false" @focus="getAutograph">
           <el-option v-for="item in autographList" :key="item.info" :label="item.code" :value="item.info" />
-        </el-select>
-      </el-form-item>
-      <el-form-item class="mar0" label="资产包名称" prop="assetBatchNums">
-        <el-select v-model="form.assetBatchNums" style="width:90%;" placeholder="请输入或选择资产包名称" clearable multiple
-          collapse-tags collapse-tags-tooltip filterable :reserve-keyword="false">
-          <el-option v-for="item in assetBatchOption" :key="item.batchNum" :label="item.packageName"
-            :value="item.batchNum" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="每天允许最多发送次数" prop="allowMaxNum">
@@ -82,6 +94,7 @@ import {
   getSelectChannel,
   addTemplate,
   updateTemplate,
+  selectAllTeam
 } from "@/api/note/template";
 import { selectBatchNumOptionApi } from "@/api/options";
 //全局配置
@@ -91,7 +104,8 @@ const emit = defineEmits(["getList"]);
 const templateList = ref([]);
 const signatureList = ref([]);
 const autographList = ref([]);
-const assetBatchOption = ref([])
+const assetBatchOption = ref([]);
+const orgList = ref([]); // 机构列表
 //表单属性
 const open = ref(false);
 const loading = ref(false);
@@ -101,12 +115,39 @@ const reqId = ref(undefined);
 const data = reactive({
   form: {
     status: 0,
+    configurationType: 1, // 默认按机构配置
   },
   rules: {
+    configurationType: [{ required: true, message: "请选择配置类型！", trigger: "change" }],
+    teamStr: [
+      { 
+        required: false, 
+        validator: (rule, value, callback) => {
+          if (form.value.configurationType === 1 && !value) {
+            callback(new Error('请选择机构名称！'));
+          } else {
+            callback();
+          }
+        }, 
+        trigger: "blur" 
+      }
+    ],
     smsType: [{ required: true, message: "请选择模板类型！", trigger: "change" }],
     autographName: [{ required: true, message: "请选择签名名称！", trigger: "change" }],
     smsChannel: [{ required: true, message: "请选择短信通道！", trigger: "blur" }],
-    assetBatchNums: [{ required: true, message: "请选择请选择资产包名称！", trigger: "blur" }],
+    assetBatchNums: [
+      { 
+        required: false, 
+        validator: (rule, value, callback) => {
+          if (form.value.configurationType === 2 && (!value || value.length === 0)) {
+            callback(new Error('请选择资产包名称！'));
+          } else {
+            callback();
+          }
+        }, 
+        trigger: "blur" 
+      }
+    ],
     templateContent: [{ required: true, message: "请输入模板内容！", trigger: "blur" }],
     allowMaxNum: [
       { required: true, message: "请输入每天允许最多发送次数！", trigger: "blur" },
@@ -122,20 +163,24 @@ async function opendialog(type, row) {
   getTemplate();
   getAutograph();
   await getSignature(type);
+  getOrgList(); // 等待机构列表加载完成
+  selectBatchNumOptionFun()
   open.value = true;
   exType.value = type;
   reqId.value = type == 1 ? row.id : undefined;
   form.value.templateContent = type == 1 ? row.templateContent : undefined;
   form.value.smsChannel = type == 1 ? row.smsChannel : undefined;
-  if (row.assetBatchNums) {
+  if (row && row.assetBatchNums) {
     form.value.assetBatchNums = row.assetBatchNums.split(',')
   }
-  if (type == 1) {
+  if (type == 1 && row) {
     form.value.autographId = row.autographId;
     form.value.autographName = row.autographName;
     form.value.smsType = row.smsType;
     form.value.allowMaxNum = row.allowMaxNum;
     form.value.status = row.status;
+    form.value.configurationType = row.configurationType !== undefined ? parseInt(row.configurationType) : 1;
+    form.value.teamStr = row.teamStr ? parseInt(row.teamStr) : null;
   }
 }
 
@@ -144,10 +189,11 @@ function reset() {
   proxy.resetForm("formRef");
   form.value = {
     status: 0,
+    configurationType: 1, // 重置时设置默认值
   };
 }
 //获取资产包名称
-selectBatchNumOptionFun()
+
 function selectBatchNumOptionFun() {
   selectBatchNumOptionApi().then((res) => {
     assetBatchOption.value = res.data;
@@ -215,6 +261,23 @@ async function getSignature(type) {
   });
 }
 
+//配置类型改变处理
+function handleConfigTypeChange() {
+  // 清空相关字段
+  form.value.teamStr = null;
+  form.value.assetBatchNums = [];
+}
+
+//获取机构列表
+function getOrgList() {
+  return selectAllTeam().then((res) => {
+    orgList.value = res.data || [];
+  }).catch((error) => {
+    console.error('获取机构列表失败:', error);
+    orgList.value = [];
+  });
+}
+
 //提交
 function submit() {
   proxy.$refs["formRef"].validate((valid) => {
@@ -226,6 +289,9 @@ function submit() {
       }
       if (reqForm.assetBatchNums) {
         reqForm.assetBatchNums = String(reqForm.assetBatchNums)
+      }
+      if (reqForm.teamStr) {
+        reqForm.teamStr = String(reqForm.teamStr);
       }
       typeInfo.value[exType.value](reqForm).then((res) => {
         loading.value = false;

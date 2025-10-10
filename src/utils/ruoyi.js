@@ -332,6 +332,176 @@ export async function antiShake(fn) {
     return false;
   }
 }
+
+/**
+ * 节流函数 - 在指定时间间隔内只执行一次函数
+ * @param {Function} func 需要节流的函数
+ * @param {number} wait 节流时间间隔(毫秒)，默认500ms
+ * @param {Object} options 配置选项
+ * @param {boolean} options.leading 是否在开始时立即执行，默认true
+ * @param {boolean} options.trailing 是否在结束时执行，默认true
+ * @param {boolean} options.showMessage 是否显示频繁操作提示，默认false
+ * @param {string} options.message 自定义提示消息
+ * @returns {Function} 节流后的函数
+ */
+export function throttle(func, wait = 500, options = {}) {
+  // 参数验证
+  if (typeof func !== 'function') {
+    throw new TypeError('Expected a function')
+  }
+  
+  if (typeof wait !== 'number' || wait < 0) {
+    throw new TypeError('Expected wait to be a positive number')
+  }
+
+  // 默认配置
+  const {
+    leading = true,
+    trailing = true,
+    showMessage = false,
+    message = '操作过于频繁，请稍后再试！'
+  } = options
+
+  // 内部状态
+  let lastCallTime = 0
+  let lastInvokeTime = 0
+  let timerId = null
+  let lastArgs = null
+  let lastThis = null
+  let result = null
+
+  // 调用函数
+  function invokeFunc(time) {
+    const args = lastArgs
+    const thisArg = lastThis
+    
+    lastArgs = lastThis = null
+    lastInvokeTime = time
+    
+    try {
+      result = func.apply(thisArg, args)
+      return result
+    } catch (error) {
+      console.error('Throttled function execution error:', error)
+      throw error
+    }
+  }
+
+  // 开始时的调用
+  function leadingEdge(time) {
+    lastInvokeTime = time
+    timerId = setTimeout(timerExpired, wait)
+    return leading ? invokeFunc(time) : result
+  }
+
+  // 计算剩余等待时间
+  function remainingWait(time) {
+    const timeSinceLastCall = time - lastCallTime
+    const timeSinceLastInvoke = time - lastInvokeTime
+    const timeWaiting = wait - timeSinceLastCall
+    
+    return trailing ? Math.min(timeWaiting, wait - timeSinceLastInvoke) : timeWaiting
+  }
+
+  // 判断是否应该调用函数
+  function shouldInvoke(time) {
+    const timeSinceLastCall = time - lastCallTime
+    const timeSinceLastInvoke = time - lastInvokeTime
+    
+    return (
+      lastCallTime === 0 ||
+      timeSinceLastCall >= wait ||
+      timeSinceLastCall < 0 ||
+      timeSinceLastInvoke >= wait
+    )
+  }
+
+  // 定时器到期处理
+  function timerExpired() {
+    const time = Date.now()
+    if (shouldInvoke(time)) {
+      return trailingEdge(time)
+    }
+    timerId = setTimeout(timerExpired, remainingWait(time))
+  }
+
+  // 结束时的调用
+  function trailingEdge(time) {
+    timerId = null
+    
+    if (trailing && lastArgs) {
+      return invokeFunc(time)
+    }
+    lastArgs = lastThis = null
+    return result
+  }
+
+  // 取消节流
+  function cancel() {
+    if (timerId !== null) {
+      clearTimeout(timerId)
+      timerId = null
+    }
+    lastInvokeTime = 0
+    lastArgs = lastCallTime = lastThis = null
+  }
+
+  // 立即执行
+  function flush() {
+    return timerId === null ? result : trailingEdge(Date.now())
+  }
+
+  // 检查是否处于等待状态
+  function pending() {
+    return timerId !== null
+  }
+
+  // 主函数
+  function throttled(...args) {
+    const time = Date.now()
+    const isInvoking = shouldInvoke(time)
+    
+    lastArgs = args
+    lastThis = this
+    lastCallTime = time
+    
+    if (isInvoking) {
+      if (timerId === null) {
+        return leadingEdge(lastCallTime)
+      }
+      if (trailing) {
+        timerId = setTimeout(timerExpired, wait)
+        return invokeFunc(lastCallTime)
+      }
+    }
+    
+    if (timerId === null) {
+      timerId = setTimeout(timerExpired, wait)
+    }
+    
+    // 显示频繁操作提示
+    if (showMessage && !isInvoking) {
+      ElMessage({
+        message,
+        type: 'warning',
+        grouping: true,
+        repeatNum: 1,
+        duration: 1000
+      })
+    }
+    
+    return result
+  }
+
+  // 添加辅助方法
+  throttled.cancel = cancel
+  throttled.flush = flush
+  throttled.pending = pending
+
+  return throttled
+}
+
+
 // 格式化多选字段
 export function formatMultipleField(form, multipleField) {
   const reqForm = JSON.parse(JSON.stringify(form))

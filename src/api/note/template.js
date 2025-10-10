@@ -162,3 +162,12 @@ export function getSendNoteAging(data) {
     data: data
   })
 }
+
+// 机构名称下拉
+export function selectAllTeam(query) {
+  return request({
+    url: '/caseManage/management/selectAllTeam',
+    method: 'get',
+    params: query
+  })
+}

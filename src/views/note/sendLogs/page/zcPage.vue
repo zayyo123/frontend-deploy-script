@@ -45,6 +45,26 @@
         <el-date-picker v-model="queryParams.recvtime" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
+      <el-form-item label="发送状态" prop="sendState">
+        <el-select v-model="queryParams.sendState" placeholder="请选择发送状态" clearable filterable :reserve-keyword="false"
+          style="width: 240px" multiple collapse-tags collapse-tags-tooltip>
+          <el-option label="发送成功" :value="2" />
+          <el-option label="发送失败" :value="1" />
+          <el-option label="发送中" :value="0" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="短信条数" prop="smsCount">
+        <el-select v-model="queryParams.smsCount" placeholder="请选择短信条数" clearable filterable :reserve-keyword="false"
+          style="width: 240px">
+          <el-option label="1" :value="1" />
+          <el-option label="2" :value="2" />
+          <el-option label="3" :value="3" />
+          <el-option label="4" :value="4" />
+          <el-option label="5" :value="5" />
+          <el-option label="6" :value="6" />
+          <el-option label="7" :value="7" />
+        </el-select>
+      </el-form-item>
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -74,6 +94,7 @@
           <Tooltip :content="row.smsContent" :length="40" />
         </template>
       </el-table-column>
+      <el-table-column label="短信条数" align="center" key="smsCount" prop="smsCount" :width="100" show-overflow-tooltip />
       <el-table-column label="发送时间" align="center" key="sendTime" prop="sendTime" :width="160" show-overflow-tooltip />
       <el-table-column label="发送状态" align="center" key="sendStatus" prop="sendStatus" :formatter="sendStatusFor"
         :width="100" show-overflow-tooltip />
@@ -97,6 +118,7 @@ const data = reactive({
     pageNum: 1,
     pageSize: 10,
     sendIp: 2,
+    sendState: [],
   },
   rules: {
     createdBy: [
@@ -130,6 +152,10 @@ function getList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   reqForm.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
+  // 处理多选发送状态
+  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
+    reqForm.sendState = queryParams.value.sendState.join(',');
+  }
   selectSendRecords(JSON.parse(JSON.stringify(reqForm)))
     .then((res) => {
       loading.value = false;
@@ -147,6 +173,10 @@ getList();
 function getContactsList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
+  // 处理多选发送状态
+  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
+    reqForm.sendState = queryParams.value.sendState.join(',');
+  }
   delete reqForm.pageNum
   delete reqForm.pageSize
   selectRecordNumber(reqForm).then((res) => {
@@ -180,6 +210,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     sendIp: 2,
+    sendState: [],
   };
   getList();
   getContactsList()
@@ -211,6 +242,10 @@ function exportData() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   req.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   req.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
+  // 处理多选发送状态
+  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
+    req.sendState = queryParams.value.sendState.join(',');
+  }
   exportZcPage(req).then((res) => {
     proxy.$modal.closeLoading();
     proxy.$refs['exportTipRef'].opendialog(res.data);
