@@ -2,7 +2,7 @@
   <el-dialog :title="exType == 0 ? '添加模板' : '编辑模板'" v-model="open" width="800px" :before-close="cancel" append-to-body>
     <el-form :model="form" class="mt10" label-width="180px" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label="配置类型" prop="configurationType">
-        <el-radio-group v-model="form.configurationType" >
+        <el-radio-group v-model="form.configurationType" @change="handleConfigTypeChange">
           <el-radio :label="1">按机构配置</el-radio>
           <el-radio :label="2">按资产包配置</el-radio>
         </el-radio-group>
@@ -117,6 +117,12 @@ const data = reactive({
     status: 0,
     configurationType: 1, // 默认按机构配置
   },
+  // 保存原始编辑数据，用于配置类型切换时的数据恢复
+  originalEditData: {
+    teamStr: null,
+    assetBatchNums: [],
+    configurationType: null
+  },
   rules: {
     configurationType: [{ required: true, message: "请选择配置类型！", trigger: "change" }],
     teamStr: [
@@ -156,7 +162,7 @@ const data = reactive({
     status: [{ required: true, message: "请选择状态！", trigger: "change" }],
   },
 });
-const { form, rules } = toRefs(data);
+const { form, rules, originalEditData } = toRefs(data);
 const typeInfo = ref([addTemplate, updateTemplate]);
 
 async function opendialog(type, row) {
@@ -181,6 +187,11 @@ async function opendialog(type, row) {
     form.value.status = row.status;
     form.value.configurationType = row.configurationType !== undefined ? parseInt(row.configurationType) : 1;
     form.value.teamStr = row.teamStr ? parseInt(row.teamStr) : null;
+    
+    // 保存原始编辑数据，用于配置类型切换时恢复
+    originalEditData.value.configurationType = form.value.configurationType;
+    originalEditData.value.teamStr = form.value.teamStr;
+    originalEditData.value.assetBatchNums = form.value.assetBatchNums ? [...form.value.assetBatchNums] : [];
   }
 }
 
@@ -190,6 +201,12 @@ function reset() {
   form.value = {
     status: 0,
     configurationType: 1, // 重置时设置默认值
+  };
+  // 重置原始编辑数据
+  originalEditData.value = {
+    teamStr: null,
+    assetBatchNums: [],
+    configurationType: null
   };
 }
 //获取资产包名称
@@ -261,6 +278,25 @@ async function getSignature(type) {
   });
 }
 
+//配置类型改变处理
+function handleConfigTypeChange() {
+  // 如果是编辑模式且有原始数据
+  if (exType.value === 1 && originalEditData.value.configurationType !== null) {
+    if (form.value.configurationType === originalEditData.value.configurationType) {
+      // 切换回原始配置类型，恢复原始数据
+      form.value.teamStr = originalEditData.value.teamStr;
+      form.value.assetBatchNums = [...originalEditData.value.assetBatchNums];
+    } else {
+      // 切换到其他配置类型，清空机构名称和资产包名称
+      form.value.teamStr = null;
+      form.value.assetBatchNums = [];
+    }
+  } else {
+    // 新增模式，清空机构名称和资产包名称
+    form.value.teamStr = null;
+    form.value.assetBatchNums = [];
+  }
+}
 
 //获取机构列表
 function getOrgList() {
@@ -281,11 +317,20 @@ function submit() {
       if (exType.value == 1) {
         reqForm.id = reqId.value;
       }
+      
+      // 根据配置类型处理数据
+      if (reqForm.configurationType === 2) {
+        // 按资产包配置时，不传机构名称
+        delete reqForm.teamStr;
+      } else if (reqForm.configurationType === 1) {
+        // 按机构配置时，转换机构名称为字符串
+        if (reqForm.teamStr) {
+          reqForm.teamStr = String(reqForm.teamStr);
+        }
+      }
+      
       if (reqForm.assetBatchNums) {
         reqForm.assetBatchNums = String(reqForm.assetBatchNums)
-      }
-      if (reqForm.teamStr) {
-        reqForm.teamStr = String(reqForm.teamStr);
       }
       typeInfo.value[exType.value](reqForm).then((res) => {
         loading.value = false;
