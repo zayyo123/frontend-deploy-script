@@ -431,7 +431,7 @@ const loadHistoryData = async () => {
   historyLoading.value = true
   try {
     const response = await selectWithEditHistory({ caseId })
-    historyData.value = response.data || []
+    historyData.value = response.rows || []
   } catch (error) {
     console.error('Error loading history data:', error)
     historyData.value = []
