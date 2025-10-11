@@ -2,7 +2,7 @@
   <el-dialog :title="exType == 0 ? '添加模板' : '编辑模板'" v-model="open" width="800px" :before-close="cancel" append-to-body>
     <el-form :model="form" class="mt10" label-width="180px" :rules="rules" ref="formRef">
       <el-form-item class="mar0" label="配置类型" prop="configurationType">
-        <el-radio-group v-model="form.configurationType" @change="handleConfigTypeChange">
+        <el-radio-group v-model="form.configurationType" >
           <el-radio :label="1">按机构配置</el-radio>
           <el-radio :label="2">按资产包配置</el-radio>
         </el-radio-group>
@@ -121,7 +121,7 @@ const data = reactive({
     configurationType: [{ required: true, message: "请选择配置类型！", trigger: "change" }],
     teamStr: [
       { 
-        required: false, 
+        required: true, 
         validator: (rule, value, callback) => {
           if (form.value.configurationType === 1 && !value) {
             callback(new Error('请选择机构名称！'));
@@ -137,9 +137,9 @@ const data = reactive({
     smsChannel: [{ required: true, message: "请选择短信通道！", trigger: "blur" }],
     assetBatchNums: [
       { 
-        required: false, 
+        required: true, 
         validator: (rule, value, callback) => {
-          if (form.value.configurationType === 2 && (!value || value.length === 0)) {
+          if ( !value || value.length === 0) {
             callback(new Error('请选择资产包名称！'));
           } else {
             callback();
@@ -261,12 +261,6 @@ async function getSignature(type) {
   });
 }
 
-//配置类型改变处理
-function handleConfigTypeChange() {
-  // 清空相关字段
-  form.value.teamStr = null;
-  form.value.assetBatchNums = [];
-}
 
 //获取机构列表
 function getOrgList() {
