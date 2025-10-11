@@ -155,6 +155,16 @@ const gridData = ref([]);
 const loading = ref(false);
 const total = ref(0);
 const activeStatus = ref("all");
+// 处理发送状态的公共函数
+function processSendState(reqForm, sendState) {
+  // 处理多选发送状态 - 为空时不传
+  if (sendState && sendState.length > 0) {
+    reqForm.sendState = sendState.join(',');
+  } else {
+    delete reqForm.sendState;
+  }
+}
+
 //获取发送状态数据总和
 function getContactsList() {
   const reqForm = JSON.parse(
@@ -164,10 +174,7 @@ function getContactsList() {
   delete reqForm.pageSize;
   reqForm.sendNum =
     queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    reqForm.sendState = queryParams.value.sendState.join(',');
-  }
+  processSendState(reqForm, queryParams.value.sendState);
   selectRecordNumber(reqForm).then((res) => {
     statusList.value = res.data;
     const sum = res.data.reduce((s, item) => (s += item.numbers), 0);
@@ -185,10 +192,7 @@ function getList() {
   reqForm.sendNum =
     queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   reqForm.sendStatus = activeStatus.value == "all" ? undefined : activeStatus.value;
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    reqForm.sendState = queryParams.value.sendState.join(',');
-  }
+  processSendState(reqForm, queryParams.value.sendState);
   selectSendRecords(reqForm)
     .then((res) => {
       loading.value = false;
@@ -270,10 +274,7 @@ function exportData() {
   req.sendNum =
     queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   req.sendStatus = activeStatus.value == "all" ? undefined : activeStatus.value;
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    req.sendState = queryParams.value.sendState.join(',');
-  }
+  processSendState(req, queryParams.value.sendState);
   exportCsPage(req)
     .then((res) => {
       proxy.$modal.closeLoading();

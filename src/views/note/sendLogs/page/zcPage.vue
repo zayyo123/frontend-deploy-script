@@ -146,17 +146,24 @@ const loading = ref(false);
 const total = ref(0)
 const activeStatus = ref('all')
 
+// 处理发送状态的公共函数
+function processSendState(reqForm, sendState) {
+  // 处理多选发送状态 - 为空时不传
+  if (sendState && sendState.length > 0) {
+    reqForm.sendState = sendState.join(',');
+  } else {
+    delete reqForm.sendState;
+  }
+}
+
 //获取列表
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   reqForm.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    reqForm.sendState = queryParams.value.sendState.join(',');
-  }
-  selectSendRecords(JSON.parse(JSON.stringify(reqForm)))
+  processSendState(reqForm, queryParams.value.sendState);
+  selectSendRecords(reqForm)
     .then((res) => {
       loading.value = false;
       dataList.value = res.rows;
@@ -173,10 +180,7 @@ getList();
 function getContactsList() {
   const reqForm = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   reqForm.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    reqForm.sendState = queryParams.value.sendState.join(',');
-  }
+  processSendState(reqForm, queryParams.value.sendState);
   delete reqForm.pageNum
   delete reqForm.pageSize
   selectRecordNumber(reqForm).then((res) => {
@@ -242,10 +246,7 @@ function exportData() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangfiles)))
   req.sendNum = queryParams.value.sendNum == "all" ? undefined : queryParams.value.sendNum;
   req.sendStatus = activeStatus.value == 'all' ? undefined : activeStatus.value
-  // 处理多选发送状态
-  if (queryParams.value.sendState && queryParams.value.sendState.length > 0) {
-    req.sendState = queryParams.value.sendState.join(',');
-  }
+  processSendState(req, queryParams.value.sendState);
   exportZcPage(req).then((res) => {
     proxy.$modal.closeLoading();
     proxy.$refs['exportTipRef'].opendialog(res.data);
