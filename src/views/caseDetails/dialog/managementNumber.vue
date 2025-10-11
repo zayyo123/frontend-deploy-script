@@ -211,14 +211,12 @@ const editForm = reactive({
 })
 
 
-
-
 // 联系方式验证函数
 const validatePhoneNumber = (rule, value, callback) => {
   if (!value) {
     return callback();
   }
-  
+
   // 允许填入 "—" 或 "-"
   if (value === '—' || value === '-') {
     return callback();
@@ -227,12 +225,6 @@ const validatePhoneNumber = (rule, value, callback) => {
   // 验证手机号码格式
   const phoneRegex = /^1[3-9]\d{9}$/;
   if (phoneRegex.test(value)) {
-    return callback();
-  }
-  
-  // 验证加密手机号格式（如：173****5508）
-  const encryptedPhoneRegex = /^1[3-9]\d\*{4}\d{4}$/;
-  if (encryptedPhoneRegex.test(value)) {
     return callback();
   }
   
