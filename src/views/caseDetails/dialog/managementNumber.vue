@@ -89,13 +89,13 @@
               </template>
             </el-table-column>
 
-            <el-table-column label="是否前端展示" min-width="200" align="center">
+            <el-table-column label="是否隐藏展示" min-width="200" align="center">
               <template #header>
                 <div class="header-with-tooltip">
                   <el-icon class="warning-icon">
                     <Warning />
                   </el-icon>
-                  <span>是否前端展示</span><span class="required-star">*</span>
+                  <span>是否隐藏展示</span><span class="required-star">*</span>
                   <el-tooltip effect="dark" placement="top">
                     <div class="tooltip-trigger"></div>
                     <template #content>
@@ -107,7 +107,7 @@
               <template #default="{ row, $index }">
                 <el-form-item 
                   :prop="`contactList.${$index}.isShow`" 
-                  :rules="[{ required: true, message: '请选择是否前端展示', trigger: 'change' }]" 
+                  :rules="[{ required: true, message: '请选择是否隐藏展示', trigger: 'change' }]" 
                   class="mb-0"
                 >
                   <el-select 
