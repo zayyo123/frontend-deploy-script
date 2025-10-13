@@ -177,7 +177,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch, nextTick } from 'vue'
+import { ref, reactive, watch, nextTick, getCurrentInstance } from 'vue'
 import { Warning } from '@element-plus/icons-vue'
 import {editWithContact , selectWithEditHistory, contactList} from "@/api/details/details";
 
@@ -195,6 +195,8 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'confirm'])
 
+// 获取当前实例
+const { proxy } = getCurrentInstance()
 
 // 响应式数据
 const visible = ref(false)
@@ -358,6 +360,12 @@ const handleConfirm = async () => {
   
   editFormRef.value.validate(async (valid) => {
     if (valid) {
+      // 检查是否有数据变更
+      if (!hasDataChanged()) {
+        proxy.$modal.msgWarning('请先修改数据后再提交')
+        return
+      }
+      
       confirmLoading.value = true
       
       try {
@@ -410,6 +418,50 @@ const handleConfirm = async () => {
       }
     }
   })
+}
+
+// 检查数据是否有变更
+const hasDataChanged = () => {
+  // 检查备注是否有变更
+  if (editForm.remark && editForm.remark.trim() !== '') {
+    return true;
+  }
+  
+  // 检查联系人数据是否有变更
+  if (editForm.contactList.length !== originalContactData.value.length) {
+    return true;
+  }
+  
+  // 逐一对比每个联系人的数据
+  for (let i = 0; i < editForm.contactList.length; i++) {
+    const currentContact = editForm.contactList[i];
+    const originalContact = originalContactData.value[i];
+    
+    if (!originalContact) {
+      return true; // 新增的联系人
+    }
+    
+    // 对比各个字段
+    if (currentContact.contactName !== (originalContact.contactName || '')) {
+      return true;
+    }
+    
+    if (currentContact.contactRelation !== (originalContact.contactRelation || '')) {
+      return true;
+    }
+    
+    if (currentContact.contactPhone !== (originalContact.contactPhone || '')) {
+      return true;
+    }
+    
+    // 对比是否隐藏展示字段
+    const originalIsShow = originalContact.hideSign === true ? '0' : '1';
+    if (currentContact.isShow !== originalIsShow) {
+      return true;
+    }
+  }
+  
+  return false;
 }
 
 // 加载修改记录数据
