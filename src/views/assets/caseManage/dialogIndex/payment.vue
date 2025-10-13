@@ -25,8 +25,8 @@
         <el-form-item v-if="mustfield.indexOf('对方开户机构') > -1" label="对方开户机构  " prop="ycAccountAgency">
           <el-input style="width:90%;" v-model="form.ycAccountAgency" placeholder="请输入对方开户机构  " />
         </el-form-item>
-        <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="bankCardNumber">
-          <el-input style="width:90%;" v-model="form.bankCardNumber" onkeyup="value=value.replace(/[^0-9\*]|\s/g, '')"
+        <el-form-item v-if="mustfield.indexOf('转账人账号') > -1" label="转账人账号" prop="accountNumber">
+          <el-input style="width:90%;" v-model="form.accountNumber" onkeyup="value=value.replace(/[^0-9\*]|\s/g, '')"
             oninput="value=value.replace(/[^0-9\*]|\s/g, '')" placeholder="请输入转账人账号" />
         </el-form-item>
         <el-form-item v-if="mustfield.indexOf('支付宝账号') > -1" label="支付宝账号" prop="alipayAccount">
@@ -125,7 +125,7 @@ const data = reactive({
       { required: true, message: "请输入实际转账人姓名！", trigger: "blur" },
       { required: true, pattern: /^\S*$/, message: "请不要输入空格", trigger: "blur", },
     ],
-    bankCardNumber: [
+    accountNumber: [
       { required: true, message: "请输入转账人账号！", trigger: "blur" },
       { pattern: /^[0-9\*]+$/, message: "请输入数字和*的符号", trigger: "blur", },
     ],
