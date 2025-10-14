@@ -38,8 +38,8 @@
         <el-form-item v-if="mustfield.indexOf('贷方发生额/元(收入)') > -1" label="还款金额" prop="repaymentMoney">
           <el-input style="width:90%;" type="number" v-model="form.repaymentMoney" placeholder="请输入贷方发生额/元(收入)" />
         </el-form-item>
-        <el-form-item v-if="mustfield.indexOf('交易时间') > -1" label="交易时间" prop="repaymentTime">
-          <el-date-picker v-model="form.repaymentTime" type="date" value-format="YYYY-MM-DD" placeholder="请选择交易时间" />
+        <el-form-item v-if="mustfield.indexOf('交易时间') > -1" label="交易时间" prop="repaymentDate">
+          <el-date-picker v-model="form.repaymentDate" type="date" value-format="YYYY-MM-DD" placeholder="请选择交易时间" />
         </el-form-item>
         <el-form-item v-if="mustfield.indexOf('还款期数') > -1" label="请填写还款期数" prop="pepaymentPeriod">
           <el-input style="width:90%;" type="number" v-model="form.pepaymentPeriod" placeholder="请填写还款期数"
@@ -149,7 +149,7 @@ const data = reactive({
       { required: true, message: "请输入贷方发生额/元(收入)！", trigger: "blur" },
       { pattern: /(^[1-9]([0-9]+)?(\.[0-9]{1,2})?$)|(^(0){1}$)|(^[0-9]\.[0-9]([0-9])?$)/, message: '请输⼊正确的格式,可保留两位⼩数' }
     ],
-    repaymentTime: [{ required: true, message: "请选择交易时间！", trigger: "change" }],
+    repaymentDate: [{ required: true, message: "请选择交易时间！", trigger: "change" }],
     repaymentProof: [{ required: true, message: "请上传回款凭证！", trigger: "blur" }],
   },
 });

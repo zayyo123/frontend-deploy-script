@@ -762,24 +762,39 @@ watch(caseList, (newval, preval) => {
   }
 });
 
+/**
+ * 监听选中数据和选择类型的变化，实时更新案件量统计
+ * 支持两种选择模式：
+ * 1. 搜索结果全选：显示搜索结果总数
+ * 2. 本页选中：显示实际选中的案件数量（支持跨页选择）
+ */
 watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
-    let type = newval[1][0];
-    let select = newval[0];
-    let pageIds = select.map((item) => item.id).filter((item => item));
-    //添加选择的数据
-    let caseTableIds = caseList.value.map(item => item.id)
-    ids.value = ids.value.filter(item => !caseTableIds.includes(item));
-    ids.value = [...new Set([...ids.value, ...pageIds])];
-    single.value = !(ids.value?.length > 0);
-    if (type === "本页选中" || ids.value?.length > 0) {
-      statistics.value.caseNum = ids.value?.length;
-    } else if (type === "搜索结果全选") {
+    let type = newval[1][0];    // 获取当前选择类型：'本页选中' 或 '搜索结果全选'
+    let select = newval[0];     // 获取当前页面选中的数据数组
+    
+    if (type === "搜索结果全选") {
+      // 直接使用接口返回的total值作为案件量，不维护具体的ID数组
       statistics.value.caseNum = total.value;
+      single.value = !(total.value > 0);  // 控制批量操作按钮的禁用状态
     } else {
-      statistics.value = {
-        caseNum: 0,
-      };
+      // 【本页选中模式 或 未选中状态】需要维护跨页选择的ID数组，支持用户在不同页面间进行多选操作
+      // 1. 提取当前页选中行的ID
+      let pageIds = select.map((item) => item.id).filter((item => item));
+      // 2. 获取当前页所有案件的ID，用于清理之前页面的选择状态
+      let caseTableIds = caseList.value.map(item => item.id);
+      // 3. 从全局选中ID数组中移除当前页的所有ID，避免重复计算
+      ids.value = ids.value.filter(item => !caseTableIds.includes(item));
+      // 4. 将当前页新选中的ID合并到全局ID数组中，使用Set去重
+      ids.value = [...new Set([...ids.value, ...pageIds])];
+      // 5. 更新批量操作按钮的状态
+      single.value = !(ids.value?.length > 0)
+      // 6. 根据实际选中的ID数量更新案件量统计
+      if (ids.value?.length > 0) {
+        statistics.value.caseNum = ids.value?.length;  // 显示实际选中的案件数量
+      } else {
+        statistics.value.caseNum = 0;                  // 未选中任何案件时显示0
+      }
     }
   });
 });
