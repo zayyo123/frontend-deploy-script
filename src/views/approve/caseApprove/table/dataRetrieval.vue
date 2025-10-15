@@ -769,8 +769,8 @@ watch(caseList, (newval, preval) => {
 
 watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
-    let type = newval[1][0];
-    let select = newval[0];
+    let type = newval[1][0]; // 获取选择类型
+    let select = newval[0]; // 获取选中的数据
     let pageIds = select.map((item) => item.id).filter((item => item));
     //添加选择的数据
     let caseTableIds = caseList.value.map(item => item.id)

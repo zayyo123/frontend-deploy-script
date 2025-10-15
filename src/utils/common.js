@@ -335,3 +335,38 @@ export function downloadFile(url, name) {
       window.open(fallbackUrl, "_blank");
     });
 }
+
+export function thousandsSeparator(amount) {
+  // 验证输入是否为字符串或数字类型
+  if (typeof amount !== 'string' && typeof amount !== 'number') {
+    // console.error("错误: 输入必须是字符串或数字.");
+    return '--';
+  }
+
+  // 将输入金额转换为字符串
+  let amountStr = typeof amount === 'string' ? amount : amount.toString();
+
+  // 验证金额格式是否正确
+  if (!/^\d+(\.\d+)?$|^(-\d+)(\.\d+)?/.test(amountStr)) {
+    console.error("错误: 金额格式无效。请提供有效的号码.");
+    return '--';
+  }
+
+  // 判断是否含有小数位
+  const hasDecimal = /\.\d+$/.test(amountStr);
+
+  // 处理小数部分
+  if (hasDecimal) {
+    const decimalIndex = amountStr.indexOf('.');
+    let integerPart = amountStr.slice(0, decimalIndex);
+    let decimalPart = amountStr.slice(decimalIndex);
+    integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    if (decimalPart.length < 2) {
+      decimalPart += '0'
+    }
+    return integerPart + decimalPart;
+  }
+  // 将整数部分按每三位添加逗号
+  amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${amountStr}.00`;
+}
