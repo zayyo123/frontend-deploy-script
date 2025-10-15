@@ -171,9 +171,9 @@ function reset() {
 function submit() {
   form.value.reductionFile = fileList.value.map(v => {
     return {
-      firstName: v.response?.data?.Name?.[0] || '',
-      modifyName: v.response?.data?.originalFilename?.[0] || '',
-      fileUrl: v.response?.data?.url?.[0] || '',
+      firstName: v.response?.data?.name || '',
+      modifyName: v.response?.data?.originalFilename || '',
+      fileUrl: v.response?.data?.url || '',
     };
   });
   proxy.$refs["formRef"].validate((valid) => {
