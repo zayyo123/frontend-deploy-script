@@ -84,6 +84,9 @@
               </template>
             </el-table-column>
           </el-table>
+          <div style="text-align: center; margin-top: 20px;">
+            <el-button v-hasPermi="['case:details:manage:number']" type="text" @click="openManagementNumber">管理号码</el-button>
+          </div>
         </div>
       </el-col>
       <el-col :span="18">
@@ -128,6 +131,11 @@
       </template>
     </el-dialog>
     <lawsuitAging ref="lawsuitAgingRef" />
+    <managementNumber 
+      v-model="managementNumberVisible" 
+      :caseId="route.params.caseId"
+      @confirm="handleManagementNumberConfirm"
+    />
     <fixedBtn>
       <div class="fixed-operation-btn">
         <el-button type="primary" @click="openLawsuit">诉讼时效</el-button>
@@ -144,6 +152,7 @@ import caseRecord from "./caseRecord";
 import fixedBtn from "@/components/fixedBtn";
 import lawsuitAging from "./components/lawsuitAging";
 import caseLabel from "@/components/CaseLabel/index";
+import managementNumber from "./dialog/managementNumber.vue";
 import { contactList, editContact, getCaseInfo, deleteContactApi } from "@/api/details/details";
 
 const { proxy } = getCurrentInstance();
@@ -165,6 +174,9 @@ const { form, rules } = toRefs(data);
 
 const caseInfoData = ref({}); //案件所有信息
 
+// 管理号码弹窗相关
+const managementNumberVisible = ref(false);
+
 //输入框事件防抖
 const createDebounce = (fn, delay = 1000) => {
   let timer = null;
@@ -178,7 +190,6 @@ const createDebounce = (fn, delay = 1000) => {
 
 // 处理输入事件
 // const handleInput = async (row) => {
-//   console.log("发送备注");
 // };
 
 // 创建防抖版本的输入处理函数
@@ -313,6 +324,20 @@ function imgFor() {
   const imgObj = { 2: discontinuation, 6: settle };
   const state = caseInfoData.value.settleState == 1 ? 6 : caseInfoData.value.caseState;
   return imgObj[state];
+}
+
+// 打开管理号码弹窗
+function openManagementNumber() {
+  managementNumberVisible.value = true;
+}
+
+// 处理管理号码弹窗确认事件
+function handleManagementNumberConfirm(data) {
+  // 保存成功后刷新联系人列表
+  getContactList();
+
+  // 显示成功消息
+  proxy.$modal.msgSuccess('联系人信息保存成功！');
 }
 </script>
 

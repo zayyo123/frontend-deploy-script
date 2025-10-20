@@ -206,3 +206,21 @@ export function getWorkRecord(query) {
     params: query
   })
 }
+
+// 管理号码-编辑提交
+export function editWithContact(data) {
+  return request({
+    url: '/caseManage/case/info/contact/editWithContact',
+    method: 'post',
+    data: data
+  })
+}
+
+// 管理号码-查询联系人修改历史
+export function selectWithEditHistory(data) {
+  return request({
+    url: '/caseManage/case/info/contact/selectWithEditHistory',
+    method: 'get',
+    params: data
+  })
+}
