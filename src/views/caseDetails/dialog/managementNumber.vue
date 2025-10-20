@@ -157,6 +157,13 @@
           <el-table-column prop="afterInfo" label="修改后数据" width="250" show-overflow-tooltip />
           <el-table-column prop="remark" label="备注" show-overflow-tooltip />
         </el-table>
+        <pagination 
+          v-show="historyTotal > 0" 
+          :total="historyTotal" 
+          v-model:page="historyQueryParams.pageNum" 
+          v-model:limit="historyQueryParams.pageSize"
+          @pagination="handleHistoryPagination" 
+        />
       </el-tab-pane>
     </el-tabs>
     
@@ -247,6 +254,11 @@ const validatePhoneNumber = (rule, value, callback) => {
 
 // 修改记录数据
 const historyData = ref([])
+const historyTotal = ref(0)
+const historyQueryParams = reactive({
+  pageNum: 1,
+  pageSize: 10
+})
 
 // 监听弹框显示状态
 watch(() => props.modelValue, (newVal) => {
@@ -332,6 +344,11 @@ const resetForm = () => {
   editForm.contactList = [];
   editForm.remark = '';
   originalContactData.value = [];
+  // 重置分页参数
+  historyQueryParams.pageNum = 1;
+  historyQueryParams.pageSize = 10;
+  historyData.value = [];
+  historyTotal.value = 0;
   nextTick(() => {
     if (editFormRef.value) {
       editFormRef.value.clearValidate()
@@ -474,14 +491,26 @@ const loadHistoryData = async () => {
   
   historyLoading.value = true
   try {
-    const response = await selectWithEditHistory({ caseId })
+    const params = {
+      caseId,
+      pageNum: historyQueryParams.pageNum,
+      pageSize: historyQueryParams.pageSize
+    }
+    const response = await selectWithEditHistory(params)
     historyData.value = response.rows || []
+    historyTotal.value = response.total || 0
   } catch (error) {
     console.error('Error loading history data:', error)
     historyData.value = []
+    historyTotal.value = 0
   } finally {
     historyLoading.value = false
   }
+}
+
+// 处理修改记录分页事件
+const handleHistoryPagination = () => {
+  loadHistoryData()
 }
 
 // 暴露给父组件的方法
