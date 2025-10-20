@@ -15,6 +15,8 @@
       </el-table-column>
       <el-table-column label="通道字段" align="center" width="100px" key="smsChannel" prop="smsChannel"
         show-overflow-tooltip />
+      <el-table-column label="配置类型" align="center" width="130px" key="configurationType" prop="configurationType" :formatter="configurationTypeFor"
+        show-overflow-tooltip />
       <el-table-column label="模板类型" align="center" width="100px" key="smsType" prop="smsType" :formatter="smsTypeFor"
         show-overflow-tooltip />
       <el-table-column label="状态" align="center" width="150px" key="status" prop="status">
@@ -128,7 +130,6 @@ function setContent(text) {
   keyWordList.value.forEach((item, index) => {
     if (formatterText.indexOf(item.code) > -1) {
       let code = item.code.replace(/\[/g, ``).replace(/\]/g, ``);
-      console.log();
       formatterText = formatterText.replace(
         new RegExp(code, "g"),
         `<span style="color:red">${item.code}</span>`
@@ -142,6 +143,11 @@ function setContent(text) {
 //模板类型
 function smsTypeFor(row) {
   return ["轻催模板", "重催模板", "通知模板"][row.smsType];
+}
+
+//配置类型
+function configurationTypeFor(row) {
+  return ["", "按机构配置", "按资产包配置"][row.configurationType];
 }
 
 //状态修改
