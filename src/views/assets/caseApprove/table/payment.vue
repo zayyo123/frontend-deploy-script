@@ -2,7 +2,7 @@
   <div class="mt20">
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="96px">
-      <el-form-item label="案件IDaaa" prop="caseId">
+      <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
           style="width: 320px" @keyup.enter="handleQuery" />
