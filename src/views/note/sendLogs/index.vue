@@ -22,8 +22,11 @@
       </el-tab-pane>
       <el-tab-pane label="调诉端" name="2"> </el-tab-pane>
     </el-tabs>
+    <!-- 资产端 -->
     <zcPage v-if="activeTab == 0 && checkPermi(['note:sendLogs:zcPage'])" />
+    <!-- 催收端 -->
     <colllectPage v-if="activeTab == 1 && checkPermi(['note:sendLogs:colllectPage'])" />
+    <!-- 调诉端 -->
     <mediationpage v-if="activeTab == 2" />
   </div>
 </template>

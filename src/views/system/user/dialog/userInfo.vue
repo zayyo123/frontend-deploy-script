@@ -105,6 +105,7 @@
 import { workStateEnum } from "@/utils/enum";
 import { treeselect } from "@/api/system/dept";
 import { getUser, updateUser, addUser, } from "@/api/system/user";
+import { throttle } from "@/utils/ruoyi";
 const { proxy } = getCurrentInstance();
 const props = defineProps({
     getList: { type: Function, default: () => { } }
@@ -173,7 +174,7 @@ const data = reactive({
 const { form, rules } = toRefs(data);
 
 /** 提交按钮 */
-function submitForm() {
+const submitForm = throttle(function() {
     proxy.$refs["userRef"].validate((valid) => {
         if (valid) {
             const reqForm = JSON.parse(JSON.stringify(form.value))
@@ -185,7 +186,7 @@ function submitForm() {
             });
         }
     });
-}
+}, 3000);
 function openDialog(data) {
     initTreeData()
     title.value = data.title;
