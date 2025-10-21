@@ -15,13 +15,13 @@
         <el-input v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="委托金额" prop="entrustMoney">
-        <el-input v-model="queryParams.entrustMoney" placeholder="请输入委托金额" clearable style="width: 320px"
+      <el-form-item label="委托金额" prop="yhDebtAmount">
+        <el-input v-model="queryParams.yhDebtAmount" placeholder="请输入委托金额" clearable style="width: 320px"
           oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="债权金额" prop="yhDebtAmount">
-        <el-input v-model="queryParams.yhDebtAmount" placeholder="请输入债权金额" clearable style="width: 320px"
+      <el-form-item label="债权金额" prop="entrustMoney">
+        <el-input v-model="queryParams.entrustMoney" placeholder="请输入债权金额" clearable style="width: 320px"
           oninput="value=value.replace(/[^\d.]/g, '').replace(/\.{2,}/g, '.').replace(/(\..*)\./g, '$1')"
           @keyup.enter="handleQuery" />
       </el-form-item>
@@ -153,11 +153,11 @@
         v-if="columns[2].visible" />
       <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[3].visible" />
-      <el-table-column label="委托金额" width="120" align="center" key="entrustMoney" prop="entrustMoney" v-if="columns[21].visible">
-        <template #default="{ row }"> {{ numFilter(row.entrustMoney || 0) }} </template>
-      </el-table-column>
-      <el-table-column label="债权金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount" v-if="columns[22].visible">
+      <el-table-column label="委托金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount" v-if="columns[21].visible">
         <template #default="{ row }"> {{ numFilter(row.yhDebtAmount || 0) }} </template>
+      </el-table-column>
+      <el-table-column label="债权金额" width="120" align="center" key="entrustMoney" prop="entrustMoney" v-if="columns[22].visible">
+        <template #default="{ row }"> {{ numFilter(row.entrustMoney || 0) }} </template>
       </el-table-column>
       <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal" v-if="columns[28].visible">
         <template #default="{ row }"> {{ numFilter(row.residualPrincipal || 0) }} </template>
@@ -519,7 +519,7 @@ const columns = ref([
   { "key": 19, "label": "处理时间", "visible": true },
   { "key": 20, "label": "审核状态", "visible": true },
   { "key": 21, "label": "委托金额", "visible": true },
-  { "key": 22, "label": "债权总金额", "visible": true },
+  { "key": 22, "label": "债权金额", "visible": true },
   { "key": 23, "label": "债权本金", "visible": true },
   { "key": 24, "label": "减免金额", "visible": true },
   { "key": 25, "label": "扣除金额", "visible": true },

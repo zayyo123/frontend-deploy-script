@@ -76,7 +76,7 @@
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="loading" @click="submit">确定</el-button>
+        <el-button type="primary" :loading="loading" @click="antiShake(submit)">确定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -92,7 +92,7 @@
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" @click="confirmSubmit">继续提交</el-button>
+        <el-button type="primary" :loading="loading" @click="antiShake(confirmSubmit)">继续提交</el-button>
         <el-button @click="cancelConfirm">返回修改</el-button>
       </div>
     </template>
@@ -103,6 +103,7 @@
 import { Warning } from '@element-plus/icons-vue';
 import { selectRepaymentSetup,getRepaymentStageEnumsApi,insertPayment,determineTheAmount,getRegisterPayment } from "@/api/assets/casemanage.js"
 import { isNoEnum } from "@/utils/enum";
+import { antiShake } from "@/utils/ruoyi";
 
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["getcaseDetailInfo"]);
