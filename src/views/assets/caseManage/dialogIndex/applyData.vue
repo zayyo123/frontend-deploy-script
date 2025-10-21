@@ -21,7 +21,7 @@
     </el-form>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="loading" @click="submit">确 定</el-button>
+        <el-button type="primary" :loading="loading" @click="antiShake(submit)">确 定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -29,6 +29,7 @@
 </template>
 <script setup>
 import { applyCaseData } from "@/api/assets/casemanage.js"
+import { antiShake } from "@/utils/ruoyi";
 //传输数据
 //全局配置
 const { proxy } = getCurrentInstance();

@@ -86,7 +86,7 @@
     </div>
     <template #footer>
       <div class="dialog-footer">
-        <el-button type="primary" :loading="loading" @click="submit">确定</el-button>
+        <el-button type="primary" :loading="loading" @click="antiShake(submit)">确定</el-button>
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
@@ -98,6 +98,7 @@ import {  getCaseInfo } from "@/api/details/details";
 import { getReductionReasonApi,initialRepaymentPlanApi,insertReduction } from "@/api/assets/casemanage.js"
 import { reductionWayEnum } from "@/utils/enum";
 import { thousandsSeparator } from "@/utils/common"
+import { antiShake } from "@/utils/ruoyi";
 const { proxy } = getCurrentInstance();
 const props = defineProps({
   infoLoan: { type: Object, default: {} }
