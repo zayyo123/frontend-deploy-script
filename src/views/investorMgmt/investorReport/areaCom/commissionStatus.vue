@@ -1,5 +1,5 @@
 <template>
-    <div class="mb20">
+    <!-- <div class="mb20">
         <div class="title two-sided-layout">
             <h3>委案情况报表 <span>注：数据实时更新，每天23:00保存一份当天数据，每月底保存一份当月数据</span></h3>
         </div>
@@ -35,12 +35,12 @@
             </el-form-item>
         </el-form>
         <CommissionStatusInfo :queryParams="queryParams" ref="CommissionStatusInfoRef" />
-    </div>
+    </div> -->
 </template>
 
 <script setup>
 import { getOwners } from "@/api/assets/casemanage.js";
-import CommissionStatusInfo from '../components/commissionStatusInfo';
+// import CommissionStatusInfo from '../components/commissionStatusInfo';
 const props = defineProps({
     backOption: { type: Array, default: [] },
     investorOption: { type: Array, default: [] },
