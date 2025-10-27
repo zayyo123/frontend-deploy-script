@@ -135,7 +135,10 @@ const data = reactive({
       { required: true, message: "请选择减免后还款日！", trigger: "change" },
     ],
     reliefReason: [{ required: true, message: "请选择减免原因！", trigger: "blur" }],
-    stagingNum: [{ required: true, message: "请输入分期期数！", trigger: "blur" }],
+    stagingNum: [
+      { required: true, message: "请输入分期期数！", trigger: "blur" },
+      { pattern: /^[1-9]\d*$/, message: "分期期数必须是大于0的整数！", trigger: "blur" }
+    ],
   },
 });
 const { form, rules } = toRefs(data);
@@ -202,28 +205,42 @@ function submit() {
 
 // 获取分期计划表
 function handleChangePaymentPlan() {
-  // 使用从接口获取的债权信息
-  const loanInfo = caseInfoData.value.infoLoan || {};
-  const reqForm = {
-    amountDeduction: ((loanInfo.yhDebtAmount || 0) - (form.value.amountAfterDeduction || 0)).toFixed(2),
-    amountAfterDeduction: form.value.amountAfterDeduction,
-    amountCalledBack: loanInfo.amountCalledBack || 0,
-    yhDebtAmount: loanInfo.yhDebtAmount || 0,
-    afterReductionDate: form.value.afterReductionDate,
-    reliefValidity: form.value.reliefValidity,
-    reliefReason: String(form.value.reliefReason),
-    stagingNum: form.value.stagingNum,
-    recordType: form.value.recordType,
+  // 先验证表单字段，验证不通过则不触发API
+  const fieldsToValidate = ['amountAfterDeduction', 'afterReductionDate'];
+  if (form.value.recordType == '1') {
+    fieldsToValidate.push('stagingNum');
   }
-  if (reqForm.recordType == 0) {
-    reqForm.stagingNum = 1
-  }
-  nextTick(() => {
-    if (reqForm.stagingNum) {
-      initialRepaymentPlanApi(reqForm).then(res => {
-        dataList.value = res.data
+  
+  proxy.$refs["formRef"].validateField(fieldsToValidate, (valid) => {
+    // 如果验证通过，才调用API生成还款计划
+    if (valid) {
+      // 使用从接口获取的债权信息
+      const loanInfo = caseInfoData.value.infoLoan || {};
+      const reqForm = {
+        amountDeduction: ((loanInfo.yhDebtAmount || 0) - (form.value.amountAfterDeduction || 0)).toFixed(2),
+        amountAfterDeduction: form.value.amountAfterDeduction,
+        amountCalledBack: loanInfo.amountCalledBack || 0,
+        yhDebtAmount: loanInfo.yhDebtAmount || 0,
+        afterReductionDate: form.value.afterReductionDate,
+        reliefValidity: form.value.reliefValidity,
+        reliefReason: String(form.value.reliefReason),
+        stagingNum: form.value.stagingNum,
+        recordType: form.value.recordType,
+      }
+      if (reqForm.recordType == 0) {
+        reqForm.stagingNum = 1
+      }
+      nextTick(() => {
+        if (reqForm.stagingNum) {
+          initialRepaymentPlanApi(reqForm).then(res => {
+            dataList.value = res.data
+          })
+        } else {
+          dataList.value = []
+        }
       })
     } else {
+      // 验证不通过，清空还款计划表
       dataList.value = []
     }
   })
