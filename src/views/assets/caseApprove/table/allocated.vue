@@ -306,21 +306,36 @@ function toEntrustingBatchNum(row) {
 
 // 导出
 function handleDownload() {
-  let req = { ids: selectedArr.value.map((item) => item.id) };
+  let req = {};
   if (queryParams.value.allQuery) {
-    req = { queryParam: { allQuery: false } };
-    req.queryParam = JSON.parse(
+    // 搜索结果全选：将 queryParam 的所有字段提升到 req 根级别，不传 ids
+    const queryData = JSON.parse(
       JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields))
     );
-    if (
-      req.queryParam.entrustingBatchNum &&
-      req.queryParam.entrustingBatchNum.length > 0
-    ) {
-      req.queryParam.entrustingBatchNum = String(req.queryParam.entrustingBatchNum);
+    
+    // 处理 entrustingBatchNum
+    if (queryData.entrustingBatchNum && queryData.entrustingBatchNum.length > 0) {
+      queryData.entrustingBatchNum = String(queryData.entrustingBatchNum);
     }
-    if (req.queryParam.examineState && req.queryParam.examineState.length > 0) {
-      req.queryParam.examineState = String(req.queryParam.examineState);
+    
+    // 处理 examineState
+    if (queryData.examineState && queryData.examineState.length > 0) {
+      queryData.examineState = String(queryData.examineState);
     }
+    
+    // 处理 outsourcingTeamId 改为 outsourcingTeamIds，值改为数字数组
+    if (queryData.outsourcingTeamId && queryData.outsourcingTeamId.length > 0) {
+      queryData.outsourcingTeamIds = queryData.outsourcingTeamId.map((item) => 
+        Number(item.split(":")[1])
+      );
+      delete queryData.outsourcingTeamId;
+    }
+    
+    // 将所有字段合并到 req 根级别
+    Object.assign(req, queryData);
+  } else {
+    // 本页选中：只传 ids
+    req.ids = selectedArr.value.map((item) => item.id);
   }
   req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   proxy.downloadforjson(

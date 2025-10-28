@@ -390,21 +390,41 @@ getList();
 
 // 导出
 function handleDownload() {
-  let reqForm = {}
-  reqForm.queryParam = JSON.parse(JSON.stringify(queryParams.value));
-  reqForm.queryParam.pageNum = undefined;
-  reqForm.queryParam.pageSize = undefined;
-  reqForm.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum?.length
-    ? String(queryParams.value.entrustingBatchNum)
-    : undefined;
-  reqForm.queryParam.examineState = queryParams.value.examineState?.length
-    ? String(queryParams.value.examineState)
-    : undefined;
-  reqForm.queryParam = proxy.addFieldsRange(reqForm.queryParam, rangFields);
-  reqForm.queryParam.cnameArr = reqForm?.cnameArr?.length > 0 ? reqForm.cnameArr?.split(",") : undefined
-  if (!reqForm.allQuery) {
-    reqForm = { ids: ids.value }
+  let reqForm = {};
+  
+  if (queryParams.value.allQuery) {
+    // 搜索结果全选：将所有字段提升到 reqForm 根级别
+    reqForm = JSON.parse(JSON.stringify(queryParams.value));
+    reqForm.pageNum = undefined;
+    reqForm.pageSize = undefined;
+    
+    // 处理 entrustingBatchNum
+    if (reqForm.entrustingBatchNum?.length) {
+      reqForm.entrustingBatchNum = String(reqForm.entrustingBatchNum);
+    }
+    
+    // 处理 examineState
+    if (reqForm.examineState?.length) {
+      reqForm.examineState = String(reqForm.examineState);
+    }
+    
+    // 处理范围字段
+    reqForm = proxy.addFieldsRange(reqForm, rangFields);
+    
+    // 处理 cnameArr
+    if (outsourcingTeamNameList.value?.length > 0) {
+      reqForm.cnameArr = outsourcingTeamNameList.value;
+    }
+    
+    // 处理其他字段
+    reqForm.examineState = examineStateStr.value == "全部" ? undefined : examineStateStr.value;
+    reqForm.canDownload = canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
+    reqForm.matchingResults = matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
+  } else {
+    // 本页选中：只传 ids
+    reqForm.ids = ids.value;
   }
+  
   reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', reqForm, `资料申请审批列表_${+new Date()}.xlsx`)
 }
