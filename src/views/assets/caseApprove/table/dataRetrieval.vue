@@ -405,6 +405,7 @@ function handleDownload() {
   if (!reqForm.allQuery) {
     reqForm = { ids: ids.value }
   }
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   proxy.downloadforjson('/caseManage/approve/retrieval/exportRetrieval', reqForm, `资料申请审批列表_${+new Date()}.xlsx`)
 }
 // 跳转详情

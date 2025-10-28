@@ -655,7 +655,6 @@ async function download() {
     req.queryParam.pageNum = undefined;
     req.queryParam.pageSize = undefined;
     req.queryParam.allQuery = true;
-    req.queryParam.approveState = activeTab.value == "-1" ? activeTab.value : undefined; // 只有待主管审批带tab状态
     req.queryParam.approveTime2 = req.queryParam?.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     req.queryParam.createTime2 = req.queryParam?.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     if (req.queryParam.outsourcingTeamId) {
@@ -667,6 +666,7 @@ async function download() {
     }
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
   }
+  req.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
   blobToOriginalData(result).then(array => {
     proxy.$modal.alertWarning(

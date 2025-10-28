@@ -322,6 +322,7 @@ function handleDownload() {
       req.queryParam.examineState = String(req.queryParam.examineState);
     }
   }
+  req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   proxy.downloadforjson(
     "/caseManage/approve/allocated/exportAllocated",
     req,

@@ -462,6 +462,7 @@ function handleDownload() {
   if (!reqForm.allQuery) {
     reqForm = { ids: selectedArr.value.map(item => item.id), allQuery: false }
   }
+  reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   proxy.downloadforjson('/caseManage/approve/reduction/exportReduction', reqForm, `减免审批列表_${+new Date()}.xlsx`)
 }
 //查看凭证
