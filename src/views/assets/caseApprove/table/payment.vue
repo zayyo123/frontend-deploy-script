@@ -649,6 +649,7 @@ async function download() {
     //本页选中
     req.ids = ids.value;
     req.queryParam = {}
+    req.queryParam.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
   } else {
     //搜索结果全选
     req.queryParam = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
@@ -664,6 +665,7 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
+    req.queryParam.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
   }
   req.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
