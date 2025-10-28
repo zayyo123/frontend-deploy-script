@@ -10,7 +10,7 @@
         <el-row :gutter="24">
           <el-col :span="24">
             <el-form-item prop="recordType" label="减免方案">
-              <el-radio-group v-model="form.recordType">
+              <el-radio-group v-model="form.recordType" @change="handleChangePaymentPlan">
                 <el-radio v-for="(v, i) in reductionWayEnum" :key="v" :label="i" :name="i">{{ v }}</el-radio>
               </el-radio-group>
             </el-form-item>
@@ -49,7 +49,7 @@
           <el-col :span="12">
             <el-form-item prop="reliefReason" label="减免申请原因">
               <el-select v-model="form.reliefReason" multiple collapse-tags collapse-tags-tooltip
-                placeholder="请选择减免申请原因" style="width: 90%">
+                placeholder="请选择减免申请原因" style="width: 90%" @change="handleChangePaymentPlan">
                 <el-option v-for="v in reasonOptions" :key="v" :label="v.info" :value="v.code" />
               </el-select>
             </el-form-item>
@@ -134,7 +134,10 @@ const data = reactive({
     afterReductionDate: [
       { required: true, message: "请选择减免后还款日！", trigger: "change" },
     ],
-    reliefReason: [{ required: true, message: "请选择减免原因！", trigger: "blur" }],
+    reliefReason: [
+      { required: true, message: "请选择减免原因！", trigger: "change" },
+      { type: 'array', min: 1, message: "请至少选择一个减免原因！", trigger: "change" }
+    ],
     stagingNum: [
       { required: true, message: "请输入分期期数！", trigger: "blur" },
       { pattern: /^[1-9]\d*$/, message: "分期期数必须是大于0的整数！", trigger: "blur" }
@@ -206,12 +209,7 @@ function submit() {
 // 获取分期计划表
 function handleChangePaymentPlan() {
   // 先验证表单字段，验证不通过则不触发API
-  const fieldsToValidate = ['amountAfterDeduction', 'afterReductionDate'];
-  if (form.value.recordType == '1') {
-    fieldsToValidate.push('stagingNum');
-  }
-  
-  proxy.$refs["formRef"].validateField(fieldsToValidate, (valid) => {
+  proxy.$refs["formRef"].validate((valid) => {
     // 如果验证通过，才调用API生成还款计划
     if (valid) {
       // 使用从接口获取的债权信息
