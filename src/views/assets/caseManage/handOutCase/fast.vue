@@ -402,6 +402,10 @@ function nextstep() {
       reqFrom = JSON.parse(JSON.stringify(reqFrom));
       reqFrom.aiDringDiary = true;
       reqFrom.bringDiary = false;
+      // 处理 queryParam 中的 ticketType 数组转字符串
+      if (reqFrom.queryParam && Array.isArray(reqFrom.queryParam.ticketType)) {
+        reqFrom.queryParam.ticketType = reqFrom.queryParam.ticketType.join(',');
+      }
       isShowDivisionalLoad.value = "block";
       localStorage.setItem(
         `case-manage-fast-loading-${route.query.time}`,
@@ -479,6 +483,10 @@ function submit() {
   reqFrom = JSON.parse(JSON.stringify(reqFrom));
   reqFrom.aiDringDiary = true;
   reqFrom.bringDiary = false;
+  // 处理 queryParam 中的 ticketType 数组转字符串
+  if (reqFrom.queryParam && Array.isArray(reqFrom.queryParam.ticketType)) {
+    reqFrom.queryParam.ticketType = reqFrom.queryParam.ticketType.join(',');
+  }
   fastAllocation(reqFrom)
     .then((res) => {
       stepActive.value++;
