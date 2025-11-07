@@ -2,24 +2,23 @@
   <div>
     <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" inline
       label-width="120px">
-      <el-form-item label="任务批次号" prop="batchNo">
-        <el-input v-model="queryParams.batchNo" placeholder="请输入任务批次号" clearable style="width: 320px"
+      <el-form-item label="任务批次号" prop="batchNumber">
+        <el-input v-model="queryParams.batchNumber" placeholder="请输入任务批次号" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="审批状态" prop="approveStatus">
-        <el-select v-model="queryParams.approveStatus" multiple collapse-tags collapse-tags-tooltip
-          placeholder="请选择审批状态" clearable filterable style="width: 320px">
-          <el-option label="待处理" value="2" />
-          <el-option label="已同意" value="0" />
-          <el-option label="未同意" value="1" />
+      <el-form-item label="审批状态" prop="examineState">
+        <el-select v-model="queryParams.examineState" placeholder="请选择审批状态" clearable filterable style="width: 320px">
+          <el-option label="待处理" value="待处理" />
+          <el-option label="已同意" value="已同意" />
+          <el-option label="未同意" value="未同意" />
         </el-select>
       </el-form-item>
-      <el-form-item label="发起人" prop="initiator">
-        <el-input v-model="queryParams.initiator" placeholder="请输入发起人" clearable style="width: 320px"
+      <el-form-item label="发起人" prop="createBy">
+        <el-input v-model="queryParams.createBy" placeholder="请输入发起人" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="模板类型" prop="templateType">
-        <el-select v-model="queryParams.templateType" placeholder="请选择模板类型" clearable filterable
+      <el-form-item label="模板类型" prop="templateClassify">
+        <el-select v-model="queryParams.templateClassify" placeholder="请选择模板类型" clearable filterable
           :reserve-keyword="false" @visible-change="loadTemplateTypeOptions" style="width: 320px">
           <el-option v-for="item in templateTypeOptions" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
@@ -30,12 +29,12 @@
           <el-option v-for="item in templateNameOptions" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
-      <el-form-item label="使用签章名称" prop="sealName">
-        <el-input v-model="queryParams.sealName" placeholder="请输入使用签章名称" clearable style="width: 320px"
+      <el-form-item label="使用签章名称" prop="officialSignName">
+        <el-input v-model="queryParams.officialSignName" placeholder="请输入使用签章名称" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="使用签章类型" prop="sealType">
-        <el-select v-model="queryParams.sealType" placeholder="请选择使用签章类型" clearable filterable
+      <el-form-item label="使用签章类型" prop="signType">
+        <el-select v-model="queryParams.signType" placeholder="请选择使用签章类型" clearable filterable
           :reserve-keyword="false" @visible-change="loadSealTypeOptions" style="width: 320px">
           <el-option v-for="item in sealTypeOptions" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
@@ -68,12 +67,12 @@
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
-      <el-table-column label="任务批次号" align="center" key="batchNo" prop="batchNo" show-overflow-tooltip
+      <el-table-column label="任务批次号" align="center" key="batchNumber" prop="batchNumber" show-overflow-tooltip
         min-width="150" v-if="columns[0].visible" />
-      <el-table-column label="文书数" align="center" prop="docCount" width="100" key="docCount" v-if="columns[1].visible">
+      <el-table-column label="文书数" align="center" prop="documentTotal" width="100" key="documentTotal" v-if="columns[1].visible">
         <template #default="scope">
           <el-link type="primary" :underline="false" @click="handlePreview(scope.row)">
-            {{ scope.row.docCount }}
+            {{ scope.row.documentTotal }}
           </el-link>
         </template>
       </el-table-column>
@@ -82,23 +81,27 @@
           <ApprovalProgress :gridData="gridData" isSequence :key="$index">
             <template #default>
               <el-button type="text" @click="showPopover(row)">
-                {{ row.state }}
+                {{ row.examineState }}
               </el-button>
             </template>
           </ApprovalProgress>
         </template>
       </el-table-column>
-      <el-table-column label="发起人" align="center" key="initiator" prop="initiator" show-overflow-tooltip
+      <el-table-column label="发起人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
         v-if="columns[3].visible" />
-      <el-table-column label="模板类型" align="center" key="templateType" prop="templateType" show-overflow-tooltip
+      <el-table-column label="模板类型" align="center" key="templateClassify" prop="templateClassify" show-overflow-tooltip
         min-width="120" v-if="columns[4].visible" />
       <el-table-column label="模板名称" align="center" key="templateName" prop="templateName" show-overflow-tooltip
         min-width="150" v-if="columns[5].visible" />
-      <el-table-column label="使用签章名称" align="center" key="sealName" prop="sealName" show-overflow-tooltip
-        min-width="120" v-if="columns[6].visible" />
-      <el-table-column label="使用签章类型" align="center" key="sealType" prop="sealType" show-overflow-tooltip
+      <el-table-column label="使用签章名称" align="center" key="sealName" show-overflow-tooltip
+        min-width="120" v-if="columns[6].visible">
+        <template #default="scope">
+          {{ [scope.row.officialSignName, scope.row.personSignName].filter(Boolean).join('+') || '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="使用签章类型" align="center" key="signType" prop="signType" show-overflow-tooltip
         width="120" v-if="columns[7].visible" />
-      <el-table-column label="案件来源" align="center" key="caseSource" prop="caseSource" show-overflow-tooltip
+      <el-table-column label="案件来源" align="center" key="dataType" prop="dataType" show-overflow-tooltip
         width="120" v-if="columns[8].visible" />
       <el-table-column label="任务创建人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
         v-if="columns[9].visible" />
@@ -151,8 +154,7 @@ import {
   getDocumentSealList,
   documentSealPass,
   documentSealNotPass,
-  getSealTypeOptions,
-  getCaseSourceOptions
+  getSealTypeOptions
 } from "@/api/assets/caseApprove/documentSeal";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { 
@@ -166,6 +168,7 @@ const props = defineProps({
 });
 
 const { proxy } = getCurrentInstance();
+const activeTab = ref(props.code);  // 使用父组件传递的 code 作为审批状态标识
 const allQuery = ref(false);
 const gridData = ref([]);
 const showSearch = ref(false);
@@ -179,6 +182,13 @@ const queryForm = ref({});
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+  batchNumber: undefined,        // 任务批次号
+  examineState: undefined,       // 审核状态
+  createBy: undefined,           // 发起人
+  templateClassify: undefined,   // 模板类型
+  templateName: undefined,       // 模板名称
+  officialSignName: undefined,   // 使用签章名称
+  signType: undefined,           // 用印类型
 });
 const total = ref(0);
 
@@ -186,7 +196,6 @@ const total = ref(0);
 const templateTypeOptions = ref([]);
 const templateNameOptions = ref([]);
 const sealTypeOptions = ref([]);
-const caseSourceOptions = ref([]);
 
 // 列显示/隐藏
 const columns = ref([
@@ -207,9 +216,6 @@ const columns = ref([
 getList();
 function getList() {
   const reqForm = JSON.parse(JSON.stringify(queryParams.value));
-  if (reqForm.approveStatus) {
-    reqForm.approveStatus = String(reqForm.approveStatus);
-  }
   queryForm.value = reqForm;
   loading.value = true;
   getDocumentSealList(reqForm).then((res) => {
@@ -228,7 +234,14 @@ function handleQuery() {
 function resetQuery() {
   queryParams.value = {
     pageNum: 1,
-    pageSize: 10
+    pageSize: 10,
+    batchNumber: undefined,
+    examineState: undefined,
+    createBy: undefined,
+    templateClassify: undefined,
+    templateName: undefined,
+    officialSignName: undefined,
+    signType: undefined,
   };
   handleQuery();
 }
@@ -282,7 +295,10 @@ function loadSealTypeOptions(val) {
 
 // 审批操作
 function handleApprove(type, row) {
-  let req = { allQuery: false };
+  let req = { 
+    allQuery: false,
+    approveState: activeTab.value  // 添加审批状态标识
+  };
   
   if (row) {
     // 操作栏
@@ -330,6 +346,12 @@ function cancel() {
 // 提交审核不通过
 function notPass() {
   form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
+  
+  // 确保 approveState 字段存在
+  if (!form.value.approveState) {
+    form.value.approveState = activeTab.value;
+  }
+  
   subloading.value = true;
   documentSealNotPass(form.value).then(() => {
     proxy.$modal.msgSuccess("操作成功！");

@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 文书用印审批-获取列表（分页）
 export function getDocumentSealList(query) {
     return request({
-        url: '/sign/caseManage/approve/documentSeal/list',
+        url: '/caseManage/approve/document/list',
         method: 'get',
         params: query
     })
@@ -12,7 +12,7 @@ export function getDocumentSealList(query) {
 // 文书用印审批-通过审批
 export function documentSealPass(data) {
     return request({
-        url: '/sign/caseManage/approve/documentSeal/pass',
+        url: '/caseManage/approve/document/documentApprove/pass',
         method: 'post',
         data: data
     })
@@ -21,7 +21,7 @@ export function documentSealPass(data) {
 // 文书用印审批-不通过审批
 export function documentSealNotPass(data) {
     return request({
-        url: '/sign/caseManage/approve/documentSeal/notPass',
+        url: '/caseManage/approve/document/documentApprove/notPass',
         method: 'post',
         data: data
     })
