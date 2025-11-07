@@ -9,6 +9,7 @@
       <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
       <el-radio-button label="8" name="8" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
       <el-radio-button label="10" name="10" v-hasPermi="['assets:caseApprove:sendLetter']">发函申请审批</el-radio-button>
+      <el-radio-button label="11" name="11" v-hasPermi="['assets:caseApprove:documentSealApprove']">文书用印(资产端)审批</el-radio-button>
     </el-radio-group>
 
     <!-- 回款审批 -->
@@ -29,6 +30,8 @@
     <backcaseVue :code="radioType" v-if="radioType === '5' && checkPermi(['assets:caseApprove:returnApprove'])" />
     <!-- 发函申请审批 -->
     <SendLetter :code="radioType" v-if="radioType === '10' && checkPermi(['assets:caseApprove:sendLetter'])" />
+    <!-- 文书用印(资产端)审批 -->
+    <documentSealVue :code="radioType" v-if="radioType === '11' && checkPermi(['assets:caseApprove:documentSealApprove'])" />
   </div>
 </template>
 
@@ -44,6 +47,7 @@ import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
 import signurateVue from "./table/signurate";
 import SendLetter from "./table/sendLetter";
+import documentSealVue from "./table/documentSeal";
 import { checkPermi } from "@/utils/permission";
 const radioType = ref('0')
 </script>

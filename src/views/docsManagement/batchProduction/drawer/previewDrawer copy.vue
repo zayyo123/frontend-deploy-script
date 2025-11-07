@@ -1,0 +1,580 @@
+<template>
+  <el-drawer 
+    v-model="drawerVisible" 
+    title="文书数" 
+    :size="1000"
+    :before-close="handleClose"
+    destroy-on-close
+  >
+    <div class="preview-drawer-content">
+      <!-- 导航按钮 -->
+      <div class="batch-navigation">
+        <el-button 
+          link
+          :disabled="!canGoPrev" 
+          @click="handlePrevItem">
+          上一份
+        </el-button>
+        <span class="batch-count">第{{ currentIndex + 1 }}/{{ totalCount }}份 提交含{{ currentCaseCount }}个案件</span>
+        <el-button 
+          link
+          :disabled="!canGoNext" 
+          @click="handleNextItem">
+          下一份
+        </el-button>
+      </div>
+
+      <!-- PDF预览和签章编辑区域 -->
+      <div class="pdf-preview-wrapper">
+        <!-- PDF预览容器 -->
+        <div class="template-preview">
+          <div ref="previewContentRef" class="template-preview-content">
+            <previewPdf 
+              v-if="currentPdfUrl && currentPdfUrl.length > 0" 
+              :key="currentPdfUrl" 
+              :pdfSrc="currentPdfUrl" 
+              :total="currentPdfTotal" 
+            />
+            <div v-else class="no-pdf-tip">
+              <el-empty description="暂无PDF预览" />
+            </div>
+          </div>
+          <!-- 签章拖拽层 -->
+          <div 
+            v-if="isEditMode"
+            ref="previewRef" 
+            class="template-preview-sign-area" 
+            @dragover="handleDragover"
+            @drop="handleDrop"
+          />
+          <!-- 已放置的签章 -->
+          <div 
+            v-for="(seal, index) in placedSeals" 
+            :key="index"
+            class="placed-seal-item"
+            draggable="true"
+            @dragstart="handleDragstart(seal.index, $event)"
+            @mousedown="getMouse"
+            :style="`position: absolute; left: ${seal.left}px; top: ${seal.top}px; z-index: ${index + 3};`"
+          >
+            <img class="seal-img" :src="seal.signPic" alt="" />
+          </div>
+        </div>
+        
+        <!-- 签章编辑面板 -->
+        <div class="seal-edit-panel">
+          <div class="panel-header">
+            <div class="panel-title">纠正预签章位置</div>
+            <el-button v-if="!isEditMode" type="primary" size="small" @click="handleStartEdit">
+              编辑
+            </el-button>
+          </div>
+          
+          <!-- 签章列表区域（编辑模式显示） -->
+          <div v-if="isEditMode" class="seal-list">
+            <div v-for="(seal, index) in editingSeals" :key="index" class="seal-item-wrapper">
+              <div class="seal-item" draggable="true" @dragstart="handleDragstart(index, $event)" @mousedown="getMouse">
+                <img class="seal-img" :src="seal.signPic" alt="" />
+              </div>
+              <div class="seal-actions">
+                <el-button 
+                  :type="seal.saved ? 'success' : 'primary'" 
+                  size="small" 
+                  :disabled="seal.saved"
+                  @click="handleSaveSeal(index)">
+                  {{ seal.saved ? '已保存' : '保存' }}
+                </el-button>
+                <el-button type="default" size="small" @click="handleCancelEdit">
+                  取消
+                </el-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </el-drawer>
+</template>
+
+<script setup name="PreviewDrawer">
+import previewPdf from "@/components/PreviewPdf/previewPdf.vue";
+import { getTaskDetails, saveSealPosition, getDocumentSeals } from "@/api/docsManagement/batchProduction";
+
+const { proxy } = getCurrentInstance();
+
+const drawerVisible = ref(false);
+const currentIndex = ref(0);
+const totalCount = ref(0);
+const currentCaseCount = ref(0);
+const currentPdfUrl = ref('');
+const currentPdfTotal = ref(1);
+
+// 任务数据列表
+const taskList = ref([]);
+const currentTask = ref(null);
+
+// 签章编辑相关状态
+const isEditMode = ref(false); // 是否处于编辑模式
+const originalSeals = ref([]); // 原始签章位置数据
+const editingSeals = ref([]); // 右侧待拖动的签章列表
+const placedSeals = ref([]); // 已放置在PDF上的签章
+const currentDocumentSeals = ref(null); // 当前文档的签章数据
+
+// 拖拽相关变量
+let mouseX = 0;
+let mouseY = 0;
+let signImg = null;
+let currentDragIndex = 0;
+let zIndex = 3;
+const pageLength = 1123; // PDF页面高度
+
+// 计算是否可以上一份/下一份
+const canGoPrev = computed(() => currentIndex.value > 0);
+const canGoNext = computed(() => currentIndex.value < totalCount.value - 1);
+
+// 打开抽屉
+function openDrawer(row) {
+  if (!row) return;
+  
+  drawerVisible.value = true;
+  
+  // 如果传入的是任务行数据
+  if (row.id) {
+    // 加载任务详情
+    loadTaskDetails(row.id);
+  }
+}
+
+// 加载任务详情
+function loadTaskDetails(taskId) {
+  getTaskDetails({ id: taskId }).then(res => {
+    if (res.data) {
+      currentTask.value = res.data;
+      
+      // 假设返回的数据结构中有 documents 数组
+      taskList.value = res.data.documents || [];
+      totalCount.value = taskList.value.length;
+      currentCaseCount.value = res.data.caseCount || 0;
+      
+      // 重置到第一份
+      currentIndex.value = 0;
+      
+      // 加载第一份PDF
+      if (taskList.value.length > 0) {
+        loadPdfByIndex(0);
+      }
+    }
+  }).catch(err => {
+    proxy.$modal.msgError("加载任务详情失败");
+    console.error('加载任务详情失败:', err);
+  });
+}
+
+// 根据索引加载PDF
+function loadPdfByIndex(index) {
+  if (index < 0 || index >= taskList.value.length) return;
+  
+  const document = taskList.value[index];
+  currentPdfUrl.value = document.pdfUrl || '';
+  currentPdfTotal.value = document.pageCount || 1;
+  currentCaseCount.value = document.caseCount || currentTask.value?.caseCount || 0;
+  
+  // 加载签章位置数据
+  if (document.id) {
+    getDocumentSeals({ documentId: document.id }).then(res => {
+      currentDocumentSeals.value = res.data || [];
+      placedSeals.value = currentDocumentSeals.value.map((seal, idx) => ({
+        ...seal,
+        index: idx,
+        location: 'left'
+      }));
+    }).catch(() => {
+      currentDocumentSeals.value = [];
+      placedSeals.value = [];
+    });
+  }
+}
+
+// 上一份
+function handlePrevItem() {
+  if (canGoPrev.value) {
+    currentIndex.value--;
+    loadPdfByIndex(currentIndex.value);
+  }
+}
+
+// 下一份
+function handleNextItem() {
+  if (canGoNext.value) {
+    currentIndex.value++;
+    loadPdfByIndex(currentIndex.value);
+  }
+}
+
+// 关闭抽屉
+function handleClose() {
+  drawerVisible.value = false;
+  // 重置数据
+  currentIndex.value = 0;
+  totalCount.value = 0;
+  currentCaseCount.value = 0;
+  currentPdfUrl.value = '';
+  currentPdfTotal.value = 1;
+  taskList.value = [];
+  currentTask.value = null;
+  
+  // 重置签章编辑状态
+  isEditMode.value = false;
+  originalSeals.value = [];
+  editingSeals.value = [];
+  placedSeals.value = [];
+  currentDocumentSeals.value = null;
+}
+
+// 开始编辑签章
+function handleStartEdit() {
+  if (!currentDocumentSeals.value || currentDocumentSeals.value.length === 0) {
+    proxy.$modal.msgWarning('当前文档没有签章数据');
+    return;
+  }
+  
+  isEditMode.value = true;
+  
+  // 保存原始位置
+  originalSeals.value = JSON.parse(JSON.stringify(currentDocumentSeals.value));
+  
+  // 清除PDF上的签章显示，移到右侧编辑区
+  editingSeals.value = currentDocumentSeals.value.map((seal, index) => ({
+    ...seal,
+    index,
+    location: 'right',
+    saved: false
+  }));
+  
+  placedSeals.value = [];
+}
+
+// 获取鼠标在图片的位置
+function getMouse(e) {
+  mouseX = e.offsetX;
+  mouseY = e.offsetY;
+}
+
+// 开始拖动签章
+function handleDragstart(index, e) {
+  signImg = e.target.parentNode;
+  currentDragIndex = index;
+  if (signImg.style['z-index'] !== '') {
+    signImg.style['zIndex'] = 1000;
+    ++zIndex;
+    if (proxy.$refs['previewRef']) {
+      proxy.$refs['previewRef'].style['zIndex'] = 999;
+    }
+  }
+}
+
+// 拖动元素在目标元素区域中拖动
+function handleDragover(e) {
+  e.preventDefault();
+}
+
+// 鼠标放下的事件
+function handleDrop(e) {
+  e.preventDefault();
+  
+  let top = e.offsetY - mouseY;
+  let left = e.offsetX - mouseX;
+  
+  // 计算页码和页内位置
+  let pageNum = Math.ceil(top / pageLength < 1 ? 1 : top / pageLength);
+  let bottom = pageNum > 1 ? top % pageLength : top;
+  
+  // 更新签章位置
+  const seal = editingSeals.value[currentDragIndex];
+  const placedSeal = {
+    ...seal,
+    top,
+    left,
+    pageNum,
+    bottom,
+    location: 'left',
+    index: currentDragIndex
+  };
+  
+  // 添加到已放置列表
+  const existingIndex = placedSeals.value.findIndex(s => s.index === currentDragIndex);
+  if (existingIndex >= 0) {
+    placedSeals.value[existingIndex] = placedSeal;
+  } else {
+    placedSeals.value.push(placedSeal);
+  }
+  
+  // 更新编辑列表中的位置
+  editingSeals.value[currentDragIndex] = placedSeal;
+  
+  if (proxy.$refs['previewRef']) {
+    proxy.$refs['previewRef'].style['zIndex'] = 2;
+  }
+}
+
+// 保存单个签章位置
+function handleSaveSeal(index) {
+  const seal = editingSeals.value[index];
+  
+  if (!seal.left && seal.left !== 0 || !seal.top && seal.top !== 0) {
+    proxy.$modal.msgWarning('请先将签章拖动到PDF上');
+    return;
+  }
+  
+  // 调用后端API保存签章位置
+  const req = {
+    documentId: taskList.value[currentIndex.value]?.id,
+    sealIndex: index,
+    position: {
+      left: seal.left,
+      top: seal.top,
+      pageNum: seal.pageNum,
+      bottom: seal.bottom
+    }
+  };
+  
+  saveSealPosition(req).then(res => {
+    seal.saved = true;
+    proxy.$modal.msgSuccess('签章位置已保存');
+    
+    // 更新当前文档的签章数据
+    if (currentDocumentSeals.value[index]) {
+      currentDocumentSeals.value[index] = { ...seal };
+    }
+  }).catch(err => {
+    proxy.$modal.msgError('保存失败');
+  });
+}
+
+// 取消编辑
+function handleCancelEdit() {
+  proxy.$modal.confirm('确认取消编辑？签章将恢复到原始位置').then(() => {
+    isEditMode.value = false;
+    
+    // 恢复原始位置
+    currentDocumentSeals.value = JSON.parse(JSON.stringify(originalSeals.value));
+    placedSeals.value = originalSeals.value.map((seal, index) => ({
+      ...seal,
+      index,
+      location: 'left'
+    }));
+    
+    editingSeals.value = [];
+    
+    proxy.$modal.msgInfo('已取消编辑');
+  }).catch(() => {
+    // 用户取消了确认对话框
+  });
+}
+
+// 键盘事件支持（可选）
+function handleKeyPress(event) {
+  if (!drawerVisible.value) return;
+  
+  if (event.key === 'ArrowLeft') {
+    handlePrevItem();
+  } else if (event.key === 'ArrowRight') {
+    handleNextItem();
+  }
+}
+
+onMounted(() => {
+  // 添加键盘事件监听
+  window.addEventListener('keydown', handleKeyPress);
+});
+
+onBeforeUnmount(() => {
+  // 移除键盘事件监听
+  window.removeEventListener('keydown', handleKeyPress);
+});
+
+defineExpose({
+  openDrawer
+});
+</script>
+
+<style lang="scss" scoped>
+.preview-drawer-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 20px 20px;
+}
+
+.batch-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 40px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e4e7ed;
+  
+  :deep(.el-button) {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 14px;
+    
+    &:hover,
+    &:focus,
+    &:active {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    
+    &.is-disabled,
+    &[disabled] {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      opacity: 0.4;
+    }
+  }
+  
+  .batch-count {
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+    margin: 0 20px;
+  }
+}
+
+.pdf-preview-wrapper {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.template-preview {
+  position: relative;
+  width: 794px;
+  min-height: 1123px;
+  
+  .template-preview-content {
+    width: 794px;
+    min-height: 1123px;
+  }
+  
+  .template-preview-sign-area {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: auto;
+  }
+  
+  .placed-seal-item {
+    width: 157px;
+    height: 158px;
+    cursor: move;
+    
+    .seal-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+}
+
+.no-pdf-tip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+:deep(.el-drawer__header) {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+:deep(.el-drawer__body) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.seal-edit-panel {
+  width: 250px;
+  flex-shrink: 0;
+  
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e4e7ed;
+    
+    .panel-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #303133;
+    }
+  }
+  
+  .seal-list {
+    .seal-item-wrapper {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid #e4e7ed;
+      border-radius: 4px;
+      background-color: #f5f7fa;
+      
+      .seal-item {
+        width: 157px;
+        height: 158px;
+        cursor: move;
+        margin-bottom: 10px;
+        background-color: #fff;
+        border: 1px dashed #dcdfe6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        &:hover {
+          border-color: #409eff;
+        }
+        
+        .seal-img {
+          max-width: 100%;
+          max-height: 100%;
+          display: block;
+        }
+      }
+      
+      .seal-actions {
+        display: flex;
+        gap: 10px;
+        width: 100%;
+        justify-content: center;
+        
+        .el-button {
+          flex: 1;
+          max-width: 80px;
+        }
+      }
+    }
+  }
+}
+</style>
+

@@ -21,6 +21,27 @@
           <el-radio :label="1">个人章</el-radio>
         </el-radio-group>
       </el-form-item>
+      <el-form-item label="导入批次" prop="importBatch">
+        <el-select
+          v-model="importBatchList"
+          placeholder="请选择导入批次"
+          clearable
+          filterable
+          :reserve-keyword="false"
+          collapse-tags-tooltip
+          multiple
+          collapse-tags
+          style="width: 320px"
+          @change="changeImportBatch"
+        >
+          <el-option
+            v-for="item in importBatchOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
       <el-form-item label="签章ID" prop="signCode">
         <el-input
           v-model="queryParams.signCode"
@@ -111,7 +132,7 @@
 
 <script setup>
 import { getAppealTeam } from "@/api/team/team";
-import { addSignList, editSignList } from "@/api/system/signatureManage";
+import { addSignList, editSignList, getImportBatchList } from "@/api/system/signatureManage";
 import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
 
@@ -139,6 +160,7 @@ const data = reactive({
     signCode: undefined,
     status: 0,
     teamIds: undefined,
+    importBatch: undefined,
     signPic: undefined,
   },
 
@@ -152,10 +174,21 @@ const teamOptions = ref([]);
 
 const teamIdsList = ref([]);
 
+const importBatchOptions = ref([]);
+
+const importBatchList = ref([]);
+
 const { queryParams, rules } = toRefs(data);
 
 getAppealTeam().then((res) => {
   teamOptions.value = res.data;
+});
+
+// 获取导入批次列表
+getImportBatchList().then((res) => {
+  if (res.code === 200) {
+    importBatchOptions.value = res.data;
+  }
 });
 
 const openDialog = (value, row) => {
@@ -165,6 +198,9 @@ const openDialog = (value, row) => {
     if (queryParams.value.teamIds) {
       teamIdsList.value = queryParams.value.teamIds.split(",");
       teamIdsList.value = teamIdsList.value.map((item) => `temd:${item}`);
+    }
+    if (queryParams.value.importBatch) {
+      importBatchList.value = queryParams.value.importBatch.split(",");
     }
   } else {
     changeSelectAll();
@@ -199,9 +235,11 @@ const reset = () => {
     signCode: undefined,
     status: 0,
     teamIds: undefined,
+    importBatch: undefined,
     signPic: undefined,
   };
   teamIdsList.value = [];
+  importBatchList.value = [];
   // emit("getList");
 };
 
@@ -227,6 +265,10 @@ const changeSuccess = () => {
 const changeTeam = () => {
   let teamString = teamIdsList.value?.toString();
   queryParams.value.teamIds = teamString.replace(/temd:/g, "");
+};
+
+const changeImportBatch = () => {
+  queryParams.value.importBatch = importBatchList.value?.toString();
 };
 
 //上传案件文件

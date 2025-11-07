@@ -1,0 +1,244 @@
+<template>
+  <el-drawer 
+    v-model="drawerVisible" 
+    title="文书数" 
+    :size="1000"
+    :before-close="handleClose"
+    destroy-on-close
+  >
+    <div class="preview-drawer-content">
+      <!-- 导航按钮 -->
+      <div class="batch-navigation">
+        <el-button 
+          link
+          :disabled="!canGoPrev" 
+          @click="handlePrevItem">
+          上一份
+        </el-button>
+        <span class="batch-count">第{{ currentPageNumber }}/{{ totalCount }}份 提交含{{ currentCaseCount }}个案件</span>
+        <el-button 
+          link
+          :disabled="!canGoNext" 
+          @click="handleNextItem">
+          下一份
+        </el-button>
+      </div>
+
+     
+      <div class="pdf-preview-wrapper">
+        <div class="pdf-preview-container">
+          <previewPdf 
+            v-if="currentPdfUrl && currentPdfUrl.length > 0" 
+            :key="currentPdfUrl" 
+            :pdfSrc="currentPdfUrl" 
+            :total="currentPdfTotal" 
+          />
+          <div v-else class="no-pdf-tip">
+            <el-empty description="暂无PDF预览" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </el-drawer>
+</template>
+
+<script setup name="PreviewDrawer">
+import previewPdf from "@/components/PreviewPdf/previewPdf.vue";
+import { selectWithDocumentAssets } from "@/api/docsManagement/batchProduction";
+
+const { proxy } = getCurrentInstance();
+
+const drawerVisible = ref(false);
+const currentPageNumber = ref(1);
+const totalCount = ref(0);
+const currentCaseCount = ref(0);
+const currentPdfUrl = ref('');
+const currentPdfTotal = ref(1);
+
+// 任务ID
+const taskId = ref(null);
+
+// 计算是否可以上一份/下一份
+const canGoPrev = computed(() => currentPageNumber.value > 1);
+const canGoNext = computed(() => currentPageNumber.value < totalCount.value);
+
+// 打开抽屉
+function openDrawer(row) {
+  if (!row) return;
+  
+  drawerVisible.value = true;
+  
+  // 如果传入的是任务行数据
+  if (row.id) {
+    // 存储任务ID和总文书数
+    taskId.value = row.id;
+    totalCount.value = row.documentTotal || 0;
+    currentCaseCount.value = row.documentTotal || 0;
+    
+    // 重置到第一页
+    currentPageNumber.value = 1;
+    
+    // 加载第一份文档
+    loadDocument();
+  }
+}
+
+// 加载文档
+function loadDocument() {
+  if (!taskId.value) return;
+  
+  selectWithDocumentAssets({
+    batchId: taskId.value,
+    pageSize: 1,
+    pageNumber: currentPageNumber.value
+  }).then(res => {
+    if (res.data) {
+      currentPdfUrl.value = res.data.previewUrl || '';
+      currentPdfTotal.value = res.data.previewPages || 1;
+    }
+  }).catch(err => {
+    proxy.$modal.msgError("加载文档失败");
+    console.error('加载文档失败:', err);
+  });
+}
+
+// 上一份
+function handlePrevItem() {
+  if (canGoPrev.value) {
+    currentPageNumber.value--;
+    loadDocument();
+  }
+}
+
+// 下一份
+function handleNextItem() {
+  if (canGoNext.value) {
+    currentPageNumber.value++;
+    loadDocument();
+  }
+}
+
+// 关闭抽屉
+function handleClose() {
+  drawerVisible.value = false;
+  // 重置数据
+  currentPageNumber.value = 1;
+  totalCount.value = 0;
+  currentCaseCount.value = 0;
+  currentPdfUrl.value = '';
+  currentPdfTotal.value = 1;
+  taskId.value = null;
+}
+
+// 键盘事件支持（可选）
+function handleKeyPress(event) {
+  if (!drawerVisible.value) return;
+  
+  if (event.key === 'ArrowLeft') {
+    handlePrevItem();
+  } else if (event.key === 'ArrowRight') {
+    handleNextItem();
+  }
+}
+
+onMounted(() => {
+  // 添加键盘事件监听
+  window.addEventListener('keydown', handleKeyPress);
+});
+
+onBeforeUnmount(() => {
+  // 移除键盘事件监听
+  window.removeEventListener('keydown', handleKeyPress);
+});
+
+defineExpose({
+  openDrawer
+});
+</script>
+
+<style lang="scss" scoped>
+.preview-drawer-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 20px 20px;
+}
+
+.batch-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 40px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e4e7ed;
+  
+  :deep(.el-button) {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 14px;
+    
+    &:hover,
+    &:focus,
+    &:active {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+    
+    &.is-disabled,
+    &[disabled] {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      opacity: 0.4;
+    }
+  }
+  
+  .batch-count {
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+    margin: 0 20px;
+  }
+}
+
+.pdf-preview-wrapper {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.pdf-preview-container {
+  width: 794px;
+  min-height: 1123px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.no-pdf-tip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+:deep(.el-drawer__header) {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+:deep(.el-drawer__body) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+</style>
+
