@@ -590,7 +590,9 @@ function batchQuery() {
       proxy.$modal.msgSuccess("操作成功");
       getList();
     }).catch((error) => {
-      proxy.$modal.msgError("操作失败，请重试");
+      // 优先显示接口返回的错误信息
+      const errorMsg = error?.msg || error?.message || "操作失败，请重试";
+      proxy.$modal.msgWarning(errorMsg);
       console.error('批量已查阅失败:', error);
     });
   });
@@ -736,7 +738,9 @@ function markViewed(row) {
       proxy.$modal.msgSuccess("操作成功");
       getList();
     }).catch((error) => {
-      proxy.$modal.msgError("操作失败，请重试");
+      // 优先显示接口返回的错误信息
+      const errorMsg = error?.msg || error?.message || "操作失败，请重试";
+      proxy.$modal.msgWarning(errorMsg);
       console.error('已查阅失败:', error);
     });
   });

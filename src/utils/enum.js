@@ -72,8 +72,23 @@ export const seatTypeEnum = { 1: "普通坐席", 2: "预测式外呼坐席", }
 // 合作状态
 export const cooperationStatusEnum = { 0: "合作中", 1: "合作暂停", 2: "合作关闭", }
 
-// 发函审核状态
-export const sendLetterStatus1Enum = { 0: "待审核", 1: "审核中", 2: "已审核", }
+// 发函审核状态（默认配置）
+export const sendLetterStatus1Enum = {
+    0: { label: '生成中', type: 'warning' },
+    1: { label: '生成失败', type: 'danger' },
+    2: { label: '待初审', type: 'info' },
+    3: { label: '初审通过', type: 'success' },
+    4: { label: '初审不通过', type: 'danger' },
+    5: { label: '待终审', type: 'info' },
+    6: { label: '终审通过', type: 'success' },
+    7: { label: '终审不通过', type: 'danger' },
+    8: { label: '待签章', type: 'warning' },
+    9: { label: '部分已签章', type: 'warning' },
+    10: { label: '签章不通过', type: 'danger' },
+    11: { label: '已签章', type: 'success' },
+    12: { label: '初审部分通过', type: 'warning' },
+    13: { label: '终审部分通过', type: 'warning' },
+}
 
 // 发函审核状态
 export const sendLetterStatus2Enum = { 0: "通过", 1: "不通过", 2: "待处理", }

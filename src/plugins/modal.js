@@ -70,8 +70,9 @@ export default {
     ElNotification.warning(content)
   },
   // 确认窗体
-  confirm(content, title = "系统提示") {
-    return ElMessageBox.confirm(content, title, {
+  confirm(content, title = "系统提示", options = {}) {
+    // 默认配置
+    const defaultOptions = {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: "warning",
@@ -91,7 +92,17 @@ export default {
           done()
         }
       },
-    })
+    };
+    
+    // 合并自定义配置，自定义配置会覆盖默认配置
+    const finalOptions = { ...defaultOptions, ...options };
+    
+    // 如果用户指定了 showCancelButton: false，则移除 beforeClose 中的加载逻辑
+    if (options.showCancelButton === false) {
+      delete finalOptions.beforeClose;
+    }
+    
+    return ElMessageBox.confirm(content, title, finalOptions)
   },
   // 提交内容
   prompt(content) {
