@@ -174,10 +174,15 @@ const SIGN_TYPE_MAP = {
 
 // 状态配置映射
 const STATUS_CONFIG_MAP = {
-  0: { label: '待处理', type: 'info' },
-  1: { label: '处理中', type: 'warning' },
-  2: { label: '已完成', type: 'success' },
-  3: { label: '失败', type: 'danger' }
+  1: { label: '待生成', type: 'info' },
+  2: { label: '已生成', type: 'success' },
+  3: { label: '生成失败', type: 'danger' },
+  4: { label: '用印审批中', type: 'warning' },
+  5: { label: '用印审批通过', type: 'success' },
+  6: { label: '用印审批不通过', type: 'danger' },
+  7: { label: '电子用印中', type: 'warning' },
+  8: { label: '电子用印失败', type: 'danger' },
+  9: { label: '电子用印完成', type: 'success' },
 };
 
 // ==================== 响应式数据 ====================
@@ -252,7 +257,7 @@ function getList() {
   loading.value = true;
   getTaskList(queryParams.value)
     .then(res => {
-      dataList.value = res.data || [];
+      dataList.value = res.rows || [];
       total.value = res.total || 0;
       loading.value = false;
     })
@@ -375,10 +380,14 @@ function handleDownload(row) {
   //   proxy.$modal.msgWarning('该任务暂无文书可下载');
   //   return;
 
+  // 优先使用后端返回的压缩包地址 zipUrl 下载
+  if (!row?.zipUrl) {
+    proxy.$modal.msgWarning('当前任务暂无可下载的压缩包');
+    return;
+  }
   proxy.$modal.confirm('是否确认下载该任务的文书？').then(() => {
-    const randomNum = Math.floor(Math.random() * 900000) + 100000;
-    const filename = `${row.taskName || '文书任务'}_${row.createTime || ''}_${randomNum}.zip`;
-    downloadforjson('/sign/document/manage/downloadDocumentAssets', { batchId: row.id }, filename);
+    // 直接打开 zipUrl 进行下载（文件名由服务端响应头决定）
+    window.open(row.zipUrl, '_blank');
   }).catch(() => {
     // 用户取消操作，不做处理
   });

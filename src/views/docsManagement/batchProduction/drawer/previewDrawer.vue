@@ -90,7 +90,7 @@ function loadDocument() {
   selectWithDocumentAssets({
     batchId: taskId.value,
     pageSize: 1,
-    pageNumber: currentPageNumber.value
+    pageNum: currentPageNumber.value
   }).then(res => {
     if (res.data) {
       currentPdfUrl.value = res.data.previewUrl || '';

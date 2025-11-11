@@ -183,7 +183,7 @@ export function getListNotPaging(params) {
 //文书管理查询已开启的参数信息
 export function getOpenOptions(query) {
     return request({
-        url: '/sign/document/manage-template/getOptions',
+        url: '/sign/document/template/getOptions',
         method: 'get',
         params: query
     })

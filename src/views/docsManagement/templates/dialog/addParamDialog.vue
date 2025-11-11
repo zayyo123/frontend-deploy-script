@@ -29,7 +29,7 @@
             v-for="item in mappingOptions"
             :key="item.code"
             :label="item.info"
-            :value="item.code"
+            :value="item.info"
           />
         </el-select>
       </el-form-item>
