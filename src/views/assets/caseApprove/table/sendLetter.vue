@@ -534,7 +534,7 @@ function exportData() {
     
     // 调用导出接口
     proxy.downloadforjson('/sign/letter/message/existingLetter', params, fileName).then(() => {
-        proxy.$modal.confirm('导出操作已成功提交,请前往导出日志查看导出结果!', '提示', {
+        proxy.$modal.confirm('导出操作成功!', '提示', {
             confirmButtonText: '确定',
             showCancelButton: false,
             type: 'success'
