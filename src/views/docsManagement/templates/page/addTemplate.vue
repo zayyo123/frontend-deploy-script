@@ -20,7 +20,7 @@
               @blur="checkTemplateName" maxlength="100" show-word-limit />
           </el-form-item>
           
-          <el-form-item prop="dataSource" class="data-source-item">
+          <el-form-item prop="assetsDataSource" class="data-source-item">
             <template #label>
               <span>文书模板数据来源</span>
               <IconTooltip 
@@ -37,20 +37,20 @@
                 </template>
               </IconTooltip>
             </template>
-            <el-radio-group v-model="form.dataSource" @change="handleDataSourceChange">
-              <el-radio value="system">系统案件</el-radio>
-              <el-radio value="import">创建时导入</el-radio>
+            <el-radio-group v-model="form.assetsDataSource" @change="handleDataSourceChange">
+              <el-radio :value="0">系统来源</el-radio>
+              <el-radio :value="1">创建时导入</el-radio>
             </el-radio-group>
           </el-form-item>
           
           <el-form-item 
-            v-if="form.dataSource === 'system'" 
+            v-if="form.assetsDataSource === 0" 
             label="案件批次" 
-            prop="caseBatch"
+            prop="bindBatch"
             class="case-batch-item"
           >
             <el-select 
-              v-model="form.caseBatch" 
+              v-model="form.bindBatch" 
               placeholder="请选择案件批次" 
               clearable 
               filterable 
@@ -260,8 +260,8 @@ const data = reactive({
   form: {
     classifyIds: undefined,
     templateName: undefined,
-    dataSource: 'system', // 默认选择系统案件
-    caseBatch: [], // 案件批次
+    assetsDataSource: 0, // 0 系统来源、1 创建时导入
+    bindBatch: [], // 案件批次
     bodyContent: undefined,
     lawyer: [
       {
@@ -284,7 +284,7 @@ const data = reactive({
     templateName: [
       { required: true, message: "请选择模板名称！", trigger: "blur" },
     ],
-    dataSource: [
+    assetsDataSource: [
       { required: true, message: "请选择文书模板数据来源！", trigger: "change" },
     ],
     bodyContent: [
@@ -340,9 +340,9 @@ function getCaseBatchOptions() {
 
 //处理数据来源变化
 function handleDataSourceChange(value) {
-  if (value === 'import') {
+  if (value === 1) {
     // 选择"创建时导入"时，清空案件批次选择
-    form.value.caseBatch = [];
+    form.value.bindBatch = [];
   }
 }
 
@@ -575,6 +575,8 @@ function nextstep() {
               req.pageFooter = req.pageFooter || "";
               req.scaleHeader = req.scaleHeader || "";
               req.scaleFooter = req.scaleFooter || "";
+              delete req.assetsDataSource;
+              delete req.bindBatch;
               createTemplatePdf(req)
                 .then((res) => {
                   if (res.code == 200) {
@@ -582,8 +584,10 @@ function nextstep() {
                     totalNotSign.value = res.data.total;
                     if (stepActive.value == 0) {
                       stepActive.value++;
-                      // 进入签章步骤，获取签章数据
-                      getSealList();
+                      // 进入签章步骤，创建模式下获取签章数据（编辑模式不获取）
+                      if (!route.params.id) {
+                        getSealList();
+                      }
                     }
                     const height = pageLength * res.data.total + res.data.total
                     proxy.$refs["previewContentRef"].style.height = `${height}px`;
@@ -597,9 +601,11 @@ function nextstep() {
                 });
             } else {
               if (stepActive.value == 0) {
-                stepActive.value++;
-                // 进入签章步骤，获取签章数据
-                getSealList();
+                stepActive.value++;getDetails
+                // 进入签章步骤，创建模式下获取签章数据（编辑模式不获取）
+                if (!route.params.id) {
+                  getSealList();
+                }
                 pdfLoading.value = false;
                 flag = false;
                 pdfSrcNotSign.value = detailSrc.value;
@@ -651,6 +657,8 @@ function nextstep() {
         req.originalUrl = detailSrc.value;
         req.previewUrl = detailSrc.value;
         req.sourceFileType = isCompress.value ? 1 : 0;
+        delete req.assetsDataSource;
+        delete req.bindBatch;
         const request = isCompress.value
           ? creatPreviewPDF
           : createTemplatePreview;
@@ -797,6 +805,10 @@ function submitInfo() {
     req.previewUrl = pdfSrc.value;
     req.originalUrl = detailSrc.value;
     req.sourceFileType = isCompress.value ? 1 : 0;
+    // bindBatch 需以字符串提交给 addTemplate
+    if (Array.isArray(req.bindBatch)) {
+      req.bindBatch = req.bindBatch.toString();
+    }
     req.positionList = req.positionList.filter((sign, index) => {
       if (sign) {
         sign.lawyerInfo = req.lawyer[index];

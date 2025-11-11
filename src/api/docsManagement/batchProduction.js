@@ -39,7 +39,7 @@ export function getTemplateTypeOptions(query) {
 // 批量生产-创建任务
 export function createTask(data) {
     return request({
-        url: '/document/manage/batchInitialDocument',
+        url: '/sign/document/manage/batchInitialDocument',
         method: 'post',
         data: data
     })

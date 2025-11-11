@@ -46,14 +46,14 @@
               <FileUpload 
                 v-model:fileList="form.fileList"
                 :limit="1"
-                :fileType="['.xlsx', '.xls']"
+                :fileType="fileType"
                 :fileSize="20"
                 uploadFileUrl="/file/upload" 
                 gateway=""
                 :auto-upload="false"
               />
               <div class="upload-tip">
-                支持扩展名：.xlsx、.xls
+                支持扩展名：{{ fileType.map(ext => '.' + ext).join('、') }}
                 <el-button type="primary" link @click="handleDownloadTemplate">下载模板</el-button>
               </div>
             </template>
@@ -99,16 +99,21 @@
         </el-form-item>
         
         <el-form-item label="模板名称" prop="templateId">
-          <el-select 
-            v-model="form.templateId" 
-            placeholder="请选择模板名称" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadTemplateOptions"
-          >
-            <el-option v-for="item in templateOptions" :key="item" :label="item.info" :value="item.code" />
-          </el-select>
+          <template v-if="isViewMode">
+            <el-input v-model="form.templateName" disabled placeholder="-" style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-select 
+              v-model="form.templateId" 
+              placeholder="请选择模板名称" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadTemplateOptions"
+            >
+              <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.code" />
+            </el-select>
+          </template>
         </el-form-item>
         
         <el-form-item label="用印类型" prop="signType">
@@ -234,6 +239,8 @@ const templateTypeOptions = ref([]);
 const sealOptions = ref([]);
 const officialSealOptions = ref([]);
 const legalSealOptions = ref([]);
+// 上传文件类型限制
+const fileType = ref(['xlsx', 'xls']);
 
 // 表单数据 - 使用后端字段名
 const form = ref({
@@ -253,6 +260,8 @@ const form = ref({
 
 // 自动获取模板名称
 watch(() => form.value.templateId, (newVal) => {
+  // 查看模式下不根据 templateId 派生 templateName，避免覆盖传入值
+  if (isViewMode.value) return;
   if (newVal) {
     const template = templateOptions.value.find(item => item.code === newVal);
     form.value.templateName = template?.info || '';
@@ -380,6 +389,26 @@ function extractFileName(url) {
   return parts[parts.length - 1] || '已上传文件';
 }
 
+// 通用：按类型加载印章选项（带简单缓存与容错）
+const sealOptionsLoaded = reactive({ 0: false, 1: false });
+function loadSealOptionsByType(signType, targetRef) {
+  try {
+    if (sealOptionsLoaded[signType] && Array.isArray(targetRef.value) && targetRef.value.length > 0) {
+      return;
+    }
+    getSignOptions({ signType })
+      .then((res) => {
+        targetRef.value = res.data || [];
+        sealOptionsLoaded[signType] = true;
+      })
+      .catch((err) => {
+        console.error(`加载印章选项失败 signType=${signType}:`, err);
+      });
+  } catch (e) {
+    console.error(`加载印章选项异常 signType=${signType}:`, e);
+  }
+}
+
 // 数据来源变化处理
 function handleDataTypeChange(value) {
   // 清空相关字段
@@ -437,22 +466,12 @@ function loadSealOptions() {
 
 // 加载公章选项
 function loadOfficialSealOptions() {
-  if (officialSealOptions.value.length > 0) return;
-  getSignOptions({ signType: 0 }).then(res => {
-    officialSealOptions.value = res.data || [];
-  }).catch(err => {
-    console.error('加载公章选项失败:', err);
-  });
+  loadSealOptionsByType(0, officialSealOptions);
 }
 
 // 加载法人章选项
 function loadLegalSealOptions() {
-  if (legalSealOptions.value.length > 0) return;
-  getSignOptions({ signType: 1 }).then(res => {
-    legalSealOptions.value = res.data || [];
-  }).catch(err => {
-    console.error('加载法人章选项失败:', err);
-  });
+  loadSealOptionsByType(1, legalSealOptions);
 }
 
 // 关闭抽屉

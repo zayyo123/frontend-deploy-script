@@ -46,18 +46,14 @@
       <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
-    <div class="handle-div mt20 mb8">
-      <div class="left">
-        <el-button v-hasPermi="['assets:caseApprove:documentSealPass']" type="success" plain
-          :disabled="!selectedArr.length" @click="handleApprove(1)">
-          通过
-        </el-button>
-        <el-button v-hasPermi="['assets:caseApprove:documentSealNotPass']" type="warning" plain
-          :disabled="!selectedArr.length" @click="handleApprove(0)">
-          不通过
-        </el-button>
-      </div>
-    </div>
+    
+
+    <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
+      <el-tab-pane label="待处理" name="待处理" />
+      <el-tab-pane label="已同意" name="已同意" />
+      <el-tab-pane label="未同意" name="未同意" />
+      <el-tab-pane label="全部" name="全部" />
+    </el-tabs>
 
     <div class="operation-revealing-area">
       <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
@@ -168,7 +164,7 @@ const props = defineProps({
 });
 
 const { proxy } = getCurrentInstance();
-const activeTab = ref(props.code);  // 使用父组件传递的 code 作为审批状态标识
+const activeTab = ref("待处理");  // 审批状态标签：待处理/已同意/未同意/全部
 const allQuery = ref(false);
 const gridData = ref([]);
 const showSearch = ref(false);
@@ -215,6 +211,8 @@ const columns = ref([
 // 获取列表
 getList();
 function getList() {
+  // 由标签控制审批状态筛选；“全部”不带条件
+  queryParams.value.examineState = activeTab.value === "全部" ? undefined : activeTab.value;
   const reqForm = JSON.parse(JSON.stringify(queryParams.value));
   queryForm.value = reqForm;
   loading.value = true;
@@ -222,6 +220,13 @@ function getList() {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => loading.value = false);
+}
+
+// 标签切换
+function tabChange() {
+  selectedArr.value = [];
+  allQuery.value = false;
+  nextTick(() => getList());
 }
 
 // 搜索
