@@ -183,7 +183,9 @@ function handleSingleReject() {
     handleClose();
     emit('success');
   }).catch((error) => {
-    proxy.$modal.msgError("操作失败，请重试");
+    // 优先显示接口返回的错误信息
+    const errorMsg = error?.msg || error?.message || "操作失败，请重试";
+    proxy.$modal.msgWarning(errorMsg);
     console.error('单个不通过失败:', error);
   }).finally(() => {
     loading.value = false;
@@ -215,7 +217,9 @@ function handleBatchReject() {
     handleClose();
     emit('success');
   }).catch((error) => {
-    proxy.$modal.msgError("操作失败，请重试");
+    // 优先显示接口返回的错误信息
+    const errorMsg = error?.msg || error?.message || "操作失败，请重试";
+    proxy.$modal.msgWarning(errorMsg);
     console.error('批量不通过失败:', error);
   }).finally(() => {
     loading.value = false;

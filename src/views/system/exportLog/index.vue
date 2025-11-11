@@ -124,6 +124,12 @@ const exportTypeList = ref([
       { code: '导出回款记录', info: '导出回款记录' },
     ]
   },
+  {
+    code: 'system:exportLog:sendLetter', info: '批量下载发函', children: [
+      { code: '批量下载函件', info: '批量下载函件' },
+      { code: '导出发函数据', info: '导出发函数据' },
+    ]
+  },
 ])
 //获取列表
 function getList() {
@@ -156,16 +162,29 @@ function downloadExport(row) {
   })
     .then((response) => response.blob())
     .then((res) => {
+      // 根据当前标签页判断文件类型
+      const isZipFile = activeTab.value === '批量下载发函';
+      const fileExtension = isZipFile ? 'zip' : 'xlsx';
+      const contentType = isZipFile ? 'application/zip' : 'application/vnd.ms-excel';
+      
+      // 生成文件名
+      let fileName = row.fileName;
+      if (isZipFile && row.createTime) {
+        // 格式化时间为 yyyyMMddHHmmss
+        const timeStr = row.createTime.replace(/[-:\s]/g, '');
+        fileName = `${timeStr}_批量下载函件`;
+      }
+      
       const downloadUrl = window.URL.createObjectURL(
         //new Blob() 对后端返回文件流类型处理
         new Blob([res], {
-          type: "application/vnd.ms-excel",
+          type: contentType,
         })
       );
       //word文档为msword,pdf文档为pdf
       const link = document.createElement("a");
       link.href = downloadUrl;
-      link.setAttribute("download", `${row.fileName}.xlsx`);
+      link.setAttribute("download", `${fileName}.${fileExtension}`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -209,7 +228,7 @@ const exportTypeOption = computed(() => {
 const exportTypeTab = computed(() => exportTypeList.value.filter(item => checkPermi([item.code])))
 
 // 是否多选
-const isMultiple = computed(() => ['催记导出', '案件导出'].includes(activeTab?.value))
+const isMultiple = computed(() => ['催记导出', '案件导出', '批量下载发函'].includes(activeTab?.value))
 
 // 禁用当前日期之后的日期
 function disabledDate(time) { return time.getTime() >= Date.now() }
