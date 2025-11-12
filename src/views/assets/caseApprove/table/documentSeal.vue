@@ -19,14 +19,14 @@
       </el-form-item>
       <el-form-item label="模板类型" prop="templateClassify">
         <el-select v-model="queryParams.templateClassify" placeholder="请选择模板类型" clearable filterable
-          :reserve-keyword="false" @visible-change="loadTemplateTypeOptions" style="width: 320px">
-          <el-option v-for="item in templateTypeOptions" :key="item.code" :label="item.info" :value="item.code" />
+          @focus="loadTemplateTypeOptions" style="width: 320px">
+          <el-option v-for="item in classifyList" :key="item.code" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
       <el-form-item label="模板名称" prop="templateName">
         <el-select v-model="queryParams.templateName" placeholder="请选择模板名称" clearable filterable
-          :reserve-keyword="false" @visible-change="loadTemplateNameOptions" style="width: 320px">
-          <el-option v-for="item in templateNameOptions" :key="item.code" :label="item.info" :value="item.code" />
+          @focus="loadTemplateNameOptions" style="width: 320px">
+          <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
       <el-form-item label="使用签章名称" prop="officialSignName">
@@ -35,8 +35,8 @@
       </el-form-item>
       <el-form-item label="使用签章类型" prop="signType">
         <el-select v-model="queryParams.signType" placeholder="请选择使用签章类型" clearable filterable
-          :reserve-keyword="false" @visible-change="loadSealTypeOptions" style="width: 320px">
-          <el-option v-for="item in sealTypeOptions" :key="item.code" :label="item.info" :value="item.code" />
+          style="width: 320px">
+          <el-option v-for="opt in SIGN_TYPE_OPTIONS" :key="opt.value" :label="opt.label" :value="opt.value" />
         </el-select>
       </el-form-item>
     </el-form>
@@ -46,7 +46,12 @@
       <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
-    
+    <el-row>
+      <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
+      </SelectedAll>
+
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+    </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane label="待处理" name="待处理" />
@@ -55,19 +60,18 @@
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
-    <div class="operation-revealing-area">
-      <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
-      </SelectedAll>
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
-    </div>
-
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
       <el-table-column label="任务批次号" align="center" key="batchNumber" prop="batchNumber" show-overflow-tooltip
         min-width="150" v-if="columns[0].visible" />
       <el-table-column label="文书数" align="center" prop="documentTotal" width="100" key="documentTotal" v-if="columns[1].visible">
         <template #default="scope">
-          <el-link type="primary" :underline="false" @click="handlePreview(scope.row)">
+          <!-- 当状态为待生成(1)或生成失败(3)时，显示为普通文本，不可点击 -->
+          <span v-if="isDocumentDisabled(scope.row)" class="disabled-text">
+            {{ scope.row.documentTotal }}
+          </span>
+          <!-- 其他状态可点击 -->
+          <el-link v-else type="primary" :underline="false" @click="handlePreview(scope.row)">
             {{ scope.row.documentTotal }}
           </el-link>
         </template>
@@ -83,8 +87,8 @@
           </ApprovalProgress>
         </template>
       </el-table-column>
-      <el-table-column label="发起人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
-        v-if="columns[3].visible" />
+      <!-- <el-table-column label="发起人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
+        v-if="columns[3].visible" /> -->
       <el-table-column label="模板类型" align="center" key="templateClassify" prop="templateClassify" show-overflow-tooltip
         min-width="120" v-if="columns[4].visible" />
       <el-table-column label="模板名称" align="center" key="templateName" prop="templateName" show-overflow-tooltip
@@ -95,8 +99,12 @@
           {{ [scope.row.officialSignName, scope.row.personSignName].filter(Boolean).join('+') || '-' }}
         </template>
       </el-table-column>
-      <el-table-column label="使用签章类型" align="center" key="signType" prop="signType" show-overflow-tooltip
-        width="120" v-if="columns[7].visible" />
+      <el-table-column label="使用签章类型" align="center" key="signType" show-overflow-tooltip
+        width="120" v-if="columns[7].visible">
+        <template #default="scope">
+          {{ SIGN_TYPE_MAP[scope.row.signType] || '-' }}
+        </template>
+      </el-table-column>
       <el-table-column label="案件来源" align="center" key="dataType" prop="dataType" show-overflow-tooltip
         width="120" v-if="columns[8].visible" />
       <el-table-column label="任务创建人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
@@ -150,14 +158,14 @@ import {
   getDocumentSealList,
   documentSealPass,
   documentSealNotPass,
-  getSealTypeOptions
 } from "@/api/assets/caseApprove/documentSeal";
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { 
-  getTemplateOptions,
-  getTemplateTypeOptions
-} from "@/api/docsManagement/batchProduction";
-import previewDrawer from "@/views/docsManagement/batchProduction/drawer/previewDrawer copy";
+  getOpenOptions,
+  getClassifyList
+} from "@/api/docsManagement/templates";
+import previewDrawer from "@/views/docsManagement/batchProduction/drawer/previewDrawerEdit";
+import { SIGN_TYPE_MAP, SIGN_TYPE_OPTIONS } from "@/utils/enum";
 
 const props = defineProps({
   code: { type: [String, Number] },
@@ -188,10 +196,12 @@ const queryParams = ref({
 });
 const total = ref(0);
 
+// 文书数不可点击的状态：待生成(1)、生成失败(3)
+const DISABLED_STATUSES = [1, 3];
+
 // 下拉选项
-const templateTypeOptions = ref([]);
-const templateNameOptions = ref([]);
-const sealTypeOptions = ref([]);
+const classifyList = ref([]);
+const templateOptions = ref([]);
 
 // 列显示/隐藏
 const columns = ref([
@@ -269,32 +279,29 @@ function checkSelectable() {
   return !allQuery.value;
 }
 
+// 判断文书数是否不可点击
+function isDocumentDisabled(row) {
+  return DISABLED_STATUSES.includes(row?.status);
+}
+
 // 预览文书
 function handlePreview(row) {
   proxy.$refs.previewDrawerRef.openDrawer(row);
 }
 
 // 加载模板类型选项
-function loadTemplateTypeOptions(val) {
-  if (!val || templateTypeOptions.value.length > 0) return;
-  getTemplateTypeOptions().then(res => {
-    templateTypeOptions.value = res.data || [];
+function loadTemplateTypeOptions() {
+  if (classifyList.value.length > 0) return;
+  getClassifyList().then(res => {
+    classifyList.value = res.data || [];
   });
 }
 
 // 加载模板名称选项
-function loadTemplateNameOptions(val) {
-  if (!val || templateNameOptions.value.length > 0) return;
-  getTemplateOptions().then(res => {
-    templateNameOptions.value = res.data || [];
-  });
-}
-
-// 加载签章类型选项
-function loadSealTypeOptions(val) {
-  if (!val || sealTypeOptions.value.length > 0) return;
-  getSealTypeOptions().then(res => {
-    sealTypeOptions.value = res.data || [];
+function loadTemplateNameOptions() {
+  if (templateOptions.value.length > 0) return;
+  getOpenOptions().then(res => {
+    templateOptions.value = res.data || [];
   });
 }
 
@@ -383,6 +390,11 @@ defineExpose({ getList });
 
 :deep(.el-table__header-wrapper .el-checkbox) {
   display: none;
+}
+
+.disabled-text {
+  color: #c0c4cc;
+  cursor: not-allowed;
 }
 </style>
 

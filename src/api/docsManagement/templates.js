@@ -189,6 +189,15 @@ export function getOpenOptions(query) {
     })
 }
 
+//文书管理查询已开启的参数信息
+export function getManageOpenOptions(query) {
+    return request({
+        url: '/sign/document/manage-template/getOptions',
+        method: 'get',
+        params: query
+    })
+}
+
 //获取映射字段选项
 export function getVariableOptions(query) {
     return request({

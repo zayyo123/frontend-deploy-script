@@ -222,7 +222,7 @@ import {
   getClassifyList,
   getLawOption,
   getAttorneyOption,
-  getOpenOptions,
+  getManageOpenOptions,
   checkUniqueName,
   getDetails,
   addTemplate,
@@ -387,7 +387,7 @@ function getAttorneyList(index, lawId) {
 
 //选项-获取模板变量
 function getParamsList() {
-  getOpenOptions().then((res) => {
+  getManageOpenOptions().then((res) => {
     paramsList.value = res.data;
   });
 }
