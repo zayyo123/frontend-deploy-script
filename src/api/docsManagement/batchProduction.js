@@ -85,7 +85,7 @@ export function getDocumentSeals(query) {
 // 批量生产-查询文书资产(分页)
 export function selectWithDocumentAssets(query) {
     return request({
-        url: '/document/manage/selectWithDocumentAssets',
+        url: '/sign/document/manage/selectWithDocumentAssets',
         method: 'get',
         params: query
     })

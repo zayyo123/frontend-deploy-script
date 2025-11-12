@@ -894,7 +894,7 @@ onMounted(() => {
     //   attorneyList.value = res.data;
     // });
     getDetails(req).then((res) => {
-      const { originalUrl, previewPages, sourceFileType, classifyLabel, bodyContent, pageHeader, pageFooter, lawId } = res.data
+      const { originalUrl, previewPages, sourceFileType, classifyLabel, bodyContent, pageHeader, pageFooter, lawId, assetsDataSource, bindBatch } = res.data
       form.value = res.data;
       type.value = 1;
       const positionList = JSON.parse(res.data?.positionData || '[]')
@@ -910,6 +910,14 @@ onMounted(() => {
       form.value.lawyer = newPositionList.map((sign) => ({ lawId: +sign.lawId }));
       if (newPositionList.length == 0) {
         form.value.lawyer = [{ lawId: undefined },];
+      }
+      // 回显文书模板数据来源
+      form.value.assetsDataSource = assetsDataSource !== undefined ? assetsDataSource : 0;
+      // 回显案件批次，将字符串转换为数组
+      if (bindBatch) {
+        form.value.bindBatch = typeof bindBatch === 'string' ? bindBatch.split(',').filter(item => item.trim()) : (Array.isArray(bindBatch) ? bindBatch : []);
+      } else {
+        form.value.bindBatch = [];
       }
       fileHeaderList.value = pageHeader ? [{ url: pageHeader }] : [];
       fileFooterList.value = pageFooter ? [{ url: pageFooter }] : [];
