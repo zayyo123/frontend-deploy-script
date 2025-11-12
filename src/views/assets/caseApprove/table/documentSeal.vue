@@ -47,9 +47,10 @@
     </div>
 
     <el-row>
+      <!-- 本页选中与搜索结果全选功能
       <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
       </SelectedAll>
-
+      -->
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
     </el-row>
 
@@ -60,8 +61,13 @@
       <el-tab-pane label="全部" name="全部" />
     </el-tabs>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
+      <!-- 本页选中与搜索结果全选功能
+      @selection-change="handleSelectionChange"
+      -->
+      <!-- 本页选中与搜索结果全选功能
       <el-table-column type="selection" :selectable="checkSelectable" width="50" align="center" />
+      -->
       <el-table-column label="任务批次号" align="center" key="batchNumber" prop="batchNumber" show-overflow-tooltip
         min-width="150" v-if="columns[0].visible" />
       <el-table-column label="文书数" align="center" prop="documentTotal" width="100" key="documentTotal" v-if="columns[1].visible">
@@ -130,7 +136,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 审核不通过对话框 -->
+    <!-- 不通过对话框已取消：无需原因，改为确认提交
     <el-dialog title="审核不通过" v-model="open" width="600px" append-to-body :before-close="cancel"
       :close-on-click-modal="false">
       <el-form :model="form" ref="formRef">
@@ -147,6 +153,7 @@
         </div>
       </template>
     </el-dialog>
+    -->
 
     <!-- PDF预览抽屉 -->
     <previewDrawer ref="previewDrawerRef" />
@@ -173,15 +180,16 @@ const props = defineProps({
 
 const { proxy } = getCurrentInstance();
 const activeTab = ref("待处理");  // 审批状态标签：待处理/已同意/未同意/全部
-const allQuery = ref(false);
+// const allQuery = ref(false);
 const gridData = ref([]);
 const showSearch = ref(false);
-const selectedArr = ref([]);
+// const selectedArr = ref([]);
 const dataList = ref([]);
 const loading = ref(false);
-const open = ref(false);
-const form = ref({});
-const subloading = ref(false);
+// 不通过改为确认提交：下列与原因弹框相关的状态注释
+// const open = ref(false);
+// const form = ref({});
+// const subloading = ref(false);
 const queryForm = ref({});
 const queryParams = ref({
   pageNum: 1,
@@ -198,6 +206,16 @@ const total = ref(0);
 
 // 文书数不可点击的状态：待生成(1)、生成失败(3)
 const DISABLED_STATUSES = [1, 3];
+
+const TAB_APPROVE_STATE_MAP = {
+  "待处理": 2,
+  "已同意": 0,
+  "未同意": 1,
+};
+
+// 本页选中与搜索结果全选功能
+// const allQuery = ref(false);
+// const selectedArr = ref([]);
 
 // 下拉选项
 const classifyList = ref([]);
@@ -234,8 +252,9 @@ function getList() {
 
 // 标签切换
 function tabChange() {
-  selectedArr.value = [];
-  allQuery.value = false;
+  // 本页选中与搜索结果全选功能
+  // selectedArr.value = [];
+  // allQuery.value = false;
   nextTick(() => getList());
 }
 
@@ -262,9 +281,9 @@ function resetQuery() {
 }
 
 // 选择列表
-function handleSelectionChange(selection) {
-  selectedArr.value = selection;
-}
+// function handleSelectionChange(selection) {
+//   selectedArr.value = selection;
+// }
 
 // 气泡框展示
 function showPopover(row) {
@@ -274,10 +293,17 @@ function showPopover(row) {
   });
 }
 
-// 表格行能否选择
-function checkSelectable() {
-  return !allQuery.value;
-}
+// 本页选中与搜索结果全选功能
+// // 选择列表
+// function handleSelectionChange(selection) {
+//   selectedArr.value = selection;
+// }
+
+// 本页选中与搜索结果全选功能
+// // 表格行能否选择
+// function checkSelectable() {
+//   return !allQuery.value;
+// }
 
 // 判断文书数是否不可点击
 function isDocumentDisabled(row) {
@@ -308,23 +334,21 @@ function loadTemplateNameOptions() {
 // 审批操作
 function handleApprove(type, row) {
   let req = { 
-    allQuery: false,
-    approveState: activeTab.value  // 添加审批状态标识
+    approveState: TAB_APPROVE_STATE_MAP[activeTab.value]
   };
   
-  if (row) {
-    // 操作栏
-    req.ids = [row.id];
-  } else {
-    if (!allQuery.value) {
-      req.ids = selectedArr.value.map(item => item.id);
-    } else {
-      req.queryParam = JSON.parse(JSON.stringify(queryForm.value));
-      req.queryParam.pageNum = undefined;
-      req.queryParam.pageSize = undefined;
-      req.allQuery = true;
-    }
-  }
+  if (!row) return;
+  req.ids = [row.id];
+
+  // 本页选中与搜索结果全选功能
+  // if (!allQuery.value) {
+  //   req.ids = selectedArr.value.map(item => item.id);
+  // } else {
+  //   req.queryParam = JSON.parse(JSON.stringify(queryForm.value));
+  //   req.queryParam.pageNum = undefined;
+  //   req.queryParam.pageSize = undefined;
+  //   req.allQuery = true;
+  // }
 
   if (type) {
     // 通过审批
@@ -335,42 +359,38 @@ function handleApprove(type, row) {
       });
     });
   } else {
-    // 不通过审批
-    reset();
-    Object.assign(form.value, req);
-    open.value = true;
+    // 不通过审批：与通过一致，确认后直接提交
+    proxy.$modal.confirm('确认不通过选中的审批申请吗？').then(() => {
+      documentSealNotPass(req).then(() => {
+        proxy.$modal.msgSuccess("操作成功！");
+        getList();
+      });
+    });
   }
 }
 
-// 重置取消审核表单
-function reset() {
-  proxy.resetForm("formRef");
-  form.value = {};
-}
-
-// 取消审核不通过
-function cancel() {
-  reset();
-  loading.value = false;
-  open.value = false;
-}
-
-// 提交审核不通过
-function notPass() {
-  form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
-  
-  // 确保 approveState 字段存在
-  if (!form.value.approveState) {
-    form.value.approveState = activeTab.value;
-  }
-  
-  subloading.value = true;
-  documentSealNotPass(form.value).then(() => {
-    proxy.$modal.msgSuccess("操作成功！");
-    cancel();
-    getList();
-  }).finally(() => subloading.value = false);
-}
+// 下列与不通过原因弹框相关的方法已取消：保留注释以便回退
+// function reset() {
+//   proxy.resetForm("formRef");
+//   form.value = {};
+// }
+// function cancel() {
+//   reset();
+//   loading.value = false;
+//   open.value = false;
+// }
+// function notPass() {
+//   form.value.reason = form.value.reason == "" ? undefined : form.value.reason;
+//   if (form.value.approveState === undefined) {
+//     form.value.approveState = TAB_APPROVE_STATE_MAP[activeTab.value];
+//   }
+//   subloading.value = true;
+//   documentSealNotPass(form.value).then(() => {
+//     proxy.$modal.msgSuccess("操作成功！");
+//     cancel();
+//     getList();
+//   }).finally(() => subloading.value = false);
+// }
 
 defineExpose({ getList });
 </script>
