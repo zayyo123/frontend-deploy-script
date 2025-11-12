@@ -170,6 +170,7 @@ function handleChangeMySelf() {
 //打开弹窗
 function opendialog(data) {
   form.value = { ...form.value, ...data, myself: '1' }
+  handleChangeMySelf()
   getRepaymentStageEnumsFun()
   selectRepaymentSetup().then((res) => {
     repayOptions.value = res.data;
