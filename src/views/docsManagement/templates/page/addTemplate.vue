@@ -4,7 +4,7 @@
       <div class="wcc-el-steps">
         <el-steps :active="stepActive" align-center>
           <el-step :title="`${isCompress ? '导入' : '创建'}模板`" :description="`编辑模板${isCompress ? '相关' : '正文'}内容`" />
-          <el-step title="签章" description="选择签章机构及律师"></el-step>
+          <el-step title="签章" description="选择签章机构"></el-step>
           <el-step title="预览完成" description="完成模板创建"></el-step>
         </el-steps>
       </div>
@@ -628,13 +628,13 @@ function nextstep() {
       break;
     case 1:
       if (!flag) {
-        // 验证是否已拖动两个章
+        // 验证是否已拖动印章
         const validPositions = form.value.positionList.filter(sign => 
           sign && sign.top !== undefined && sign.left !== undefined
         );
         
-        if (validPositions.length < 2) {
-          proxy.$modal.msgWarning("请拖动公章和法人章到文档预览区域，设置印章加盖位置！");
+        if (validPositions.length < 1) {
+          proxy.$modal.msgWarning("请至少拖动一个印章到文档预览区域，设置印章加盖位置！");
           return;
         }
         

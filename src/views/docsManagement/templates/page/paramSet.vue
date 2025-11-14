@@ -4,7 +4,7 @@
       <el-form-item prop="variableNames">
         <el-select v-model="queryParams.variableNames" clearable filterable @focus="getVariableNames" multiple collapse-tags
             collapse-tags-tooltip placeholder="请选择参数名称" style="width: 240px">
-            <el-option v-for="(item, index) in variableNamesOption" :key="index" :label="item.code" :value="item.code" />
+            <el-option v-for="(item, index) in variableNamesOption" :key="index" :label="item.info" :value="item.code" />
           </el-select>
       </el-form-item>
       <el-form-item prop="status">
@@ -37,7 +37,9 @@
       <el-table-column label="创建时间" align="center" prop="createTime" />
       <el-table-column label="操作" align="center">
         <template #default="{ row }">
-          <el-button type="text" link v-hasPermi="['docsManagement:paramSet:delete']" @click="handleDelete(row)">
+          <el-switch v-model="row.status" :active-value="0" :disabled="!checkPermi(['docsManagement:paramSet:switch'])"
+            @change="setStatus(row)" :inactive-value="1" style="--el-switch-on-color: #409eff" />
+          <el-button type="text" link v-hasPermi="['docsManagement:paramSet:delete']" @click="handleDelete(row)" style="margin-left: 10px;">
             删除
           </el-button>
         </template>
@@ -55,6 +57,7 @@
 </template>
 
 <script setup name="docsManagement-parametric">
+import { checkPermi } from "@/utils/permission";
 import addParamsBox from "../dialog/addParams";
 import addParamDialog from "../dialog/addParamDialog";
 import { getOpenOptions } from "@/api/docsManagement/templates";
@@ -156,19 +159,19 @@ function resetQuery() {
 }
 
 //停用
-// function setStatus(row) {
-//   let req = { status: row.status, id: row.id };
-//   const statusInfo = row.status == 1 ? "停用" : "启用"
-//   const content = `是否确认${statusInfo}是否确认${statusInfo}？<br/>此操作将${statusInfo}该参数，是否确认？`
-//   proxy.$modal.confirm(content,"系统提示", { dangerouslyUseHTMLString: true }).then(() => {
-//     editVariableStatus(req).then((res) => {
-//       proxy.$modal.msgSuccess('操作成功！')
-//       getList();
-//     });
-//   }).catch(() => {
-//     getList();
-//   });
-// }
+function setStatus(row) {
+  let req = { status: row.status, id: row.id };
+  const statusInfo = row.status == 1 ? "停用" : "启用"
+  const content = `是否确认${statusInfo}是否确认${statusInfo}？<br/>此操作将${statusInfo}该参数，是否确认？`
+  proxy.$modal.confirm(content,"系统提示", { dangerouslyUseHTMLString: true }).then(() => {
+    editVariableStatus(req).then((res) => {
+      proxy.$modal.msgSuccess('操作成功！')
+      getList();
+    });
+  }).catch(() => {
+    getList();
+  });
+}
 
 //删除
 function handleDelete(row) {

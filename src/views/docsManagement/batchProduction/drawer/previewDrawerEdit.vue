@@ -2,7 +2,7 @@
   <el-drawer 
     v-model="drawerVisible" 
     title="文书数" 
-    :size="1000"
+    :size="1200"
     :before-close="handleClose"
     destroy-on-close
   >
@@ -15,7 +15,7 @@
           @click="handlePrevItem">
           上一份
         </el-button>
-        <span class="batch-count">第{{ currentIndex + 1 }}/{{ totalCount }}份 提交含{{ currentCaseCount }}个案件</span>
+        <span class="batch-count">第{{ currentIndex + 1 }}/{{ totalCount }}份 提交含{{ totalCount }}个案件</span>
         <el-button 
           link
           :disabled="!canGoNext" 
@@ -29,7 +29,7 @@
         <!-- PDF预览容器 -->
         <div class="template-preview">
           <div ref="previewContentRef" class="template-preview-content">
-            <previewPdf 
+            <viewPdf 
               v-if="currentPdfUrl && currentPdfUrl.length > 0" 
               :key="currentPdfUrl" 
               :pdfSrc="currentPdfUrl" 
@@ -48,43 +48,65 @@
             @drop="handleDrop"
           />
           <!-- 已放置的签章 -->
-          <div 
-            v-for="(seal, index) in placedSeals" 
-            :key="index"
-            class="placed-seal-item"
-            draggable="true"
-            @dragstart="handleDragstart(seal.index, $event)"
-            @mousedown="getMouse"
-            :style="`position: absolute; left: ${seal.left}px; top: ${seal.top}px; z-index: ${index + 3};`"
-          >
-            <img class="seal-img" :src="seal.signPic" alt="" />
-          </div>
+          <!-- 非编辑模式：显示 placedSeals -->
+          <template v-if="!isEditMode">
+            <div 
+              v-for="(seal, index) in placedSeals" 
+              :key="index"
+              class="placed-seal-item"
+              :style="`position: absolute; left: ${seal.left}px; top: ${seal.top}px; z-index: ${index + 3};`"
+            >
+              <img class="seal-img" :src="seal.signPic" alt="" />
+            </div>
+          </template>
+          <!-- 编辑模式：显示 location === 'left' 的章 -->
+          <template v-else>
+            <div 
+              v-for="(seal, index) in editingSeals.filter(s => s.location === 'left')" 
+              :key="seal.uniqueId"
+              class="placed-seal-item"
+              draggable="true"
+              @dragstart="handleDragstart(seal.index, $event)"
+              @mousedown="getMouse"
+              :style="`position: absolute; left: ${seal.left}px; top: ${seal.top}px; z-index: ${index + 3};`"
+            >
+              <img class="seal-img" :src="seal.signPic" alt="" />
+            </div>
+          </template>
         </div>
         
         <!-- 签章编辑面板 -->
         <div class="seal-edit-panel">
           <div class="panel-header">
             <div class="panel-title">纠正预签章位置</div>
-            <el-button v-if="!isEditMode" type="primary" size="small" @click="handleStartEdit">
+          </div>
+          
+          <!-- 编辑按钮 -->
+          <div v-if="!isEditMode" class="edit-button-wrapper">
+            <el-button type="primary" size="small" @click="handleStartEdit">
               编辑
             </el-button>
           </div>
           
           <!-- 签章列表区域（编辑模式显示） -->
           <div v-if="isEditMode" class="seal-list">
-            <div v-for="(seal, index) in editingSeals" :key="index" class="seal-item-wrapper">
-              <div class="seal-item" draggable="true" @dragstart="handleDragstart(index, $event)" @mousedown="getMouse">
+            <!-- 右侧可拖动的章（location === 'right'） -->
+            <div v-for="(seal, index) in editingSeals.filter(s => s.location === 'right')" :key="seal.uniqueId" class="seal-item-wrapper">
+              <div class="seal-item" draggable="true" @dragstart="handleDragstart(seal.index, $event)" @mousedown="getMouse">
                 <img class="seal-img" :src="seal.signPic" alt="" />
               </div>
+            </div>
+            <!-- 已放置在PDF上的章（location === 'left'），显示保存按钮 -->
+            <div v-for="(seal, index) in editingSeals.filter(s => s.location === 'left')" :key="seal.uniqueId" class="seal-item-wrapper">
               <div class="seal-actions">
                 <el-button 
                   :type="seal.saved ? 'success' : 'primary'" 
                   size="small" 
                   :disabled="seal.saved"
-                  @click="handleSaveSeal(index)">
+                  @click="handleSaveSeal(seal.index)">
                   {{ seal.saved ? '已保存' : '保存' }}
                 </el-button>
-                <el-button type="default" size="small" @click="handleCancelEdit">
+                <el-button type="default" size="small" @click="handleCancelSeal(seal.index)">
                   取消
                 </el-button>
               </div>
@@ -97,8 +119,9 @@
 </template>
 
 <script setup name="PreviewDrawer">
-import previewPdf from "@/components/PreviewPdf/previewPdf.vue";
+import viewPdf from "@/components/viewPdf/index.vue";
 import { getTaskDetails, saveSealPosition, getDocumentSeals } from "@/api/docsManagement/batchProduction";
+import { selectWithDocumentAssets, updateWithCoordinate } from "@/api/assets/caseApprove/documentSeal";
 
 const { proxy } = getCurrentInstance();
 
@@ -134,15 +157,35 @@ const canGoNext = computed(() => currentIndex.value < totalCount.value - 1);
 
 // 打开抽屉
 function openDrawer(row) {
-  if (!row) return;
+  if (!row?.id) return;
   
   drawerVisible.value = true;
   
-  // 如果传入的是任务行数据
-  if (row.id) {
-    // 加载任务详情
-    loadTaskDetails(row.id);
-  }
+  // 立即请求接口加载文档列表
+  selectWithDocumentAssets({ batchId: row.id }).then(res => {
+    let resultRows = [];
+    resultRows = res.data;
+
+    // 初始化文档列表
+    taskList.value = resultRows;
+    totalCount.value = resultRows.length;
+    currentCaseCount.value = row.documentTotal || 0;
+    
+    // 重置到第一份
+    currentIndex.value = 0;
+    
+    // 加载第一份PDF
+    if (resultRows.length > 0) {
+      loadPdfByIndex(0);
+    } else {
+      currentPdfUrl.value = '';
+      currentPdfTotal.value = 1;
+      proxy.$modal.msgWarning('暂无文档数据');
+    }
+  }).catch(err => {
+    proxy.$modal.msgError("加载文档列表失败");
+    console.error('加载文档列表失败:', err);
+  });
 }
 
 // 加载任务详情
@@ -172,26 +215,64 @@ function loadTaskDetails(taskId) {
 
 // 根据索引加载PDF
 function loadPdfByIndex(index) {
-  if (index < 0 || index >= taskList.value.length) return;
+  if (index < 0 || index >= taskList.value.length) {
+    return;
+  }
+  
+  // 切换文档时，退出编辑模式并清空编辑相关状态
+  if (isEditMode.value) {
+    isEditMode.value = false;
+    editingSeals.value = [];
+    originalSeals.value = [];
+  }
   
   const document = taskList.value[index];
-  currentPdfUrl.value = document.pdfUrl || '';
-  currentPdfTotal.value = document.pageCount || 1;
-  currentCaseCount.value = document.caseCount || currentTask.value?.caseCount || 0;
+
+  // 使用接口返回的 previewUrl 和 previewPages
+  currentPdfUrl.value = document?.previewUrl || '';
+  currentPdfTotal.value = Number(document?.previewPages) || 1;
   
-  // 加载签章位置数据
-  if (document.id) {
-    getDocumentSeals({ documentId: document.id }).then(res => {
-      currentDocumentSeals.value = res.data || [];
-      placedSeals.value = currentDocumentSeals.value.map((seal, idx) => ({
-        ...seal,
-        index: idx,
-        location: 'left'
-      }));
-    }).catch(() => {
+
+  
+  // 解析 positionData（JSON字符串）并回显签章位置
+  if (document?.positionData) {
+    try {
+      const positionDataArray = JSON.parse(document.positionData);
+      if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
+        // 将 positionData 转换为 placedSeals 格式（非编辑模式）
+        placedSeals.value = positionDataArray.map((item, idx) => ({
+          ...item,
+          index: idx,
+          location: 'left',
+          left: item.left || 0,
+          top: item.top || 0,
+          signPic: item.signPic || '',
+          pageNum: item.pageNum || 1,
+          bottom: item.bottom || 0
+        }));
+        currentDocumentSeals.value = positionDataArray;
+      } else {
+        currentDocumentSeals.value = [];
+        placedSeals.value = [];
+      }
+    } catch (e) {
+      console.error('解析 positionData 失败:', e);
       currentDocumentSeals.value = [];
       placedSeals.value = [];
-    });
+    }
+  } else {
+    currentDocumentSeals.value = [];
+    placedSeals.value = [];
+  }
+  
+  // 如果处于编辑模式，需要同步到 editingSeals
+  if (isEditMode.value && currentDocumentSeals.value && currentDocumentSeals.value.length > 0) {
+    editingSeals.value = currentDocumentSeals.value.map((item, idx) => ({
+      ...item,
+      index: idx,
+      location: 'right',
+      saved: false
+    }));
   }
 }
 
@@ -231,6 +312,11 @@ function handleClose() {
   currentDocumentSeals.value = null;
 }
 
+// 生成唯一ID
+function generateUniqueId() {
+  return `seal_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
 // 开始编辑签章
 function handleStartEdit() {
   if (!currentDocumentSeals.value || currentDocumentSeals.value.length === 0) {
@@ -243,10 +329,11 @@ function handleStartEdit() {
   // 保存原始位置
   originalSeals.value = JSON.parse(JSON.stringify(currentDocumentSeals.value));
   
-  // 清除PDF上的签章显示，移到右侧编辑区
+  // 将所有章移到右侧编辑区（location 设为 'right'），并添加唯一ID
   editingSeals.value = currentDocumentSeals.value.map((seal, index) => ({
     ...seal,
     index,
+    uniqueId: seal.uniqueId || generateUniqueId(), // 确保每个章都有唯一ID
     location: 'right',
     saved: false
   }));
@@ -264,6 +351,8 @@ function getMouse(e) {
 function handleDragstart(index, e) {
   signImg = e.target.parentNode;
   currentDragIndex = index;
+  
+  
   if (signImg.style['z-index'] !== '') {
     signImg.style['zIndex'] = 1000;
     ++zIndex;
@@ -289,66 +378,170 @@ function handleDrop(e) {
   let pageNum = Math.ceil(top / pageLength < 1 ? 1 : top / pageLength);
   let bottom = pageNum > 1 ? top % pageLength : top;
   
-  // 更新签章位置
-  const seal = editingSeals.value[currentDragIndex];
-  const placedSeal = {
-    ...seal,
+  // 找到当前拖动的章 - 使用更精确的查找方式
+  const sealIndex = editingSeals.value.findIndex(s => s.index === currentDragIndex);
+  if (sealIndex === -1) {
+    console.error('未找到拖动的章，currentDragIndex:', currentDragIndex);
+    return;
+  }
+  
+  
+  // 参考 batchLastTrial.vue：直接更新DOM元素的样式
+  const style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${zIndex < 3 ? 3 : zIndex};`;
+  if (signImg) {
+    signImg.style = style;
+  }
+  
+  // 更新章的位置信息，并将 location 改为 'left'（移动到PDF上）
+  // 使用Vue.set或直接替换对象来确保响应式更新
+  const updatedSeal = {
+    ...editingSeals.value[sealIndex],
     top,
     left,
     pageNum,
     bottom,
     location: 'left',
-    index: currentDragIndex
+    saved: false // 位置改变后需要重新保存
   };
   
-  // 添加到已放置列表
-  const existingIndex = placedSeals.value.findIndex(s => s.index === currentDragIndex);
-  if (existingIndex >= 0) {
-    placedSeals.value[existingIndex] = placedSeal;
-  } else {
-    placedSeals.value.push(placedSeal);
-  }
+  // 直接替换数组中的对象，确保Vue能正确检测到变化
+  editingSeals.value.splice(sealIndex, 1, updatedSeal);
   
-  // 更新编辑列表中的位置
-  editingSeals.value[currentDragIndex] = placedSeal;
+
   
+  // 重置拖拽层的z-index
   if (proxy.$refs['previewRef']) {
     proxy.$refs['previewRef'].style['zIndex'] = 2;
+  }
+  
+  // 重置signImg的z-index，避免层级问题
+  if (signImg) {
+    signImg.style['zIndex'] = zIndex < 3 ? 3 : zIndex;
   }
 }
 
 // 保存单个签章位置
-function handleSaveSeal(index) {
-  const seal = editingSeals.value[index];
+function handleSaveSeal(sealIndex) {
+  // 找到当前保存的章
+  const seal = editingSeals.value.find(s => s.index === sealIndex);
+  if (!seal) {
+    proxy.$modal.msgWarning('章信息不存在');
+    return;
+  }
   
-  if (!seal.left && seal.left !== 0 || !seal.top && seal.top !== 0) {
+  // 检查章是否已放置在PDF上
+  if (seal.location !== 'left') {
     proxy.$modal.msgWarning('请先将签章拖动到PDF上');
     return;
   }
   
-  // 调用后端API保存签章位置
-  const req = {
-    documentId: taskList.value[currentIndex.value]?.id,
-    sealIndex: index,
-    position: {
-      left: seal.left,
-      top: seal.top,
-      pageNum: seal.pageNum,
-      bottom: seal.bottom
+  if ((!seal.left && seal.left !== 0) || (!seal.top && seal.top !== 0)) {
+    proxy.$modal.msgWarning('请先将签章拖动到PDF上');
+    return;
+  }
+  
+  // 获取当前文档的 positionData（所有章的数组）
+  const currentDocument = taskList.value[currentIndex.value];
+  if (!currentDocument || !currentDocument.id) {
+    proxy.$modal.msgError('文档信息不存在');
+    return;
+  }
+  
+  // 解析现有的 positionData
+  let positionDataArray = [];
+  if (currentDocument.positionData) {
+    try {
+      positionDataArray = JSON.parse(currentDocument.positionData);
+    } catch (e) {
+      console.error('解析 positionData 失败:', e);
+      positionDataArray = [];
     }
+  }
+  
+  // 如果 positionData 为空，使用 currentDocumentSeals
+  if (positionDataArray.length === 0 && currentDocumentSeals.value) {
+    positionDataArray = JSON.parse(JSON.stringify(currentDocumentSeals.value));
+  }
+  
+  // 找到当前保存的章在数组中的位置
+  // 通常 positionData 数组的索引对应章的 index，直接使用 sealIndex
+  // 但如果数组中有 index 属性，优先匹配 index
+  let targetIndex = sealIndex;
+  const sealArrayIndex = positionDataArray.findIndex((item, idx) => {
+    if (item.index !== undefined) {
+      return item.index === sealIndex;
+    }
+    return idx === sealIndex;
+  });
+  
+  if (sealArrayIndex !== -1) {
+    targetIndex = sealArrayIndex;
+  }
+  
+  // 确保数组有足够的长度
+  while (positionDataArray.length <= targetIndex) {
+    positionDataArray.push({});
+  }
+  
+  // 更新该章的位置信息，保留其他字段不变
+  const updatedSeal = {
+    ...positionDataArray[targetIndex],
+    left: seal.left,
+    top: seal.top,
+    pageNum: seal.pageNum,
+    bottom: seal.bottom,
+    signPic: seal.signPic || positionDataArray[targetIndex].signPic,
+    // 保留其他原有字段
   };
   
-  saveSealPosition(req).then(res => {
+  positionDataArray[targetIndex] = updatedSeal;
+  
+  // 调用接口保存
+  const req = {
+    id: currentDocument.id,
+    positionData: JSON.stringify(positionDataArray)
+  };
+  
+  updateWithCoordinate(req).then(res => {
     seal.saved = true;
     proxy.$modal.msgSuccess('签章位置已保存');
     
-    // 更新当前文档的签章数据
-    if (currentDocumentSeals.value[index]) {
-      currentDocumentSeals.value[index] = { ...seal };
+    // 更新 currentDocumentSeals 中对应章的数据
+    if (currentDocumentSeals.value && currentDocumentSeals.value[targetIndex]) {
+      currentDocumentSeals.value[targetIndex] = { ...updatedSeal };
     }
+    
+    // 更新 taskList 中对应文档的 positionData
+    taskList.value[currentIndex.value].positionData = JSON.stringify(positionDataArray);
   }).catch(err => {
     proxy.$modal.msgError('保存失败');
+    console.error('保存失败:', err);
   });
+}
+
+// 取消单个签章（将PDF上的章移回右侧）
+function handleCancelSeal(sealIndex) {
+  const sealIndexInArray = editingSeals.value.findIndex(s => s.index === sealIndex);
+  if (sealIndexInArray === -1) {
+    proxy.$modal.msgWarning('章信息不存在');
+    return;
+  }
+  
+  const seal = editingSeals.value[sealIndexInArray];
+  
+  // 如果章在PDF上（location === 'left'），将其移回右侧
+  if (seal.location === 'left') {
+    editingSeals.value[sealIndexInArray] = {
+      ...seal,
+      location: 'right',
+      saved: false,
+      // 清除位置信息
+      left: undefined,
+      top: undefined,
+      pageNum: undefined,
+      bottom: undefined
+    };
+  } 
 }
 
 // 取消编辑
@@ -358,13 +551,22 @@ function handleCancelEdit() {
     
     // 恢复原始位置
     currentDocumentSeals.value = JSON.parse(JSON.stringify(originalSeals.value));
+    
+    // 重新解析 positionData，更新 placedSeals（章回到PDF上的原始位置）
     placedSeals.value = originalSeals.value.map((seal, index) => ({
       ...seal,
       index,
-      location: 'left'
+      location: 'left',
+      left: seal.left || 0,
+      top: seal.top || 0,
+      signPic: seal.signPic || '',
+      pageNum: seal.pageNum || 1,
+      bottom: seal.bottom || 0
     }));
     
+    // 清空编辑相关状态
     editingSeals.value = [];
+    originalSeals.value = [];
     
     proxy.$modal.msgInfo('已取消编辑');
   }).catch(() => {
@@ -527,6 +729,10 @@ defineExpose({
       font-weight: bold;
       color: #303133;
     }
+  }
+  
+  .edit-button-wrapper {
+    margin-bottom: 15px;
   }
   
   .seal-list {

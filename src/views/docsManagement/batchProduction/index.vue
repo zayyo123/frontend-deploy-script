@@ -83,7 +83,7 @@
 
     <!-- 操作按钮区 -->
     <el-row class="mb10 mt10">
-      <el-button type="primary" v-hasPermi="['docsManagement:batchProduction:add']" plain icon="Plus" @click="handleCreateTask">创建生产任务</el-button>
+      <el-button type="primary" v-hasPermi="['docsManagement:batchProduction:add']" plain icon="Plus" @click="handleCreateTask">创建生成任务</el-button>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>
     

@@ -27,7 +27,7 @@
      
       <div class="pdf-preview-wrapper">
         <div class="pdf-preview-container">
-          <previewPdf 
+          <viewPdf 
             v-if="currentPdfUrl && currentPdfUrl.length > 0" 
             :key="currentPdfUrl" 
             :pdfSrc="currentPdfUrl" 
@@ -43,7 +43,7 @@
 </template>
 
 <script setup name="PreviewDrawer">
-import previewPdf from "@/components/PreviewPdf/previewPdf.vue";
+import viewPdf from "@/components/viewPdf/index.vue";
 import { selectWithDocumentAssets } from "@/api/docsManagement/batchProduction";
 
 const { proxy } = getCurrentInstance();
@@ -92,9 +92,23 @@ function loadDocument() {
     pageSize: 1,
     pageNum: currentPageNumber.value
   }).then(res => {
-    if (res.data) {
-      currentPdfUrl.value = res.data.previewUrl || '';
-      currentPdfTotal.value = res.data.previewPages || 1;
+    const resultRows = Array.isArray(res)
+      ? res
+      : (Array.isArray(res?.rows) ? res.rows : []);
+
+    if (!resultRows.length) {
+      currentPdfUrl.value = '';
+      currentPdfTotal.value = 1;
+      return;
+    }
+
+    const currentDoc = resultRows[0] || {};
+    currentPdfUrl.value = currentDoc.previewUrl || '';
+    currentPdfTotal.value = Number(currentDoc.previewPages) || 1;
+
+    // 如果接口返回 total，则以服务端数据同步总份数
+    if (typeof res?.total === 'number') {
+      totalCount.value = res.total;
     }
   }).catch(err => {
     proxy.$modal.msgError("加载文档失败");

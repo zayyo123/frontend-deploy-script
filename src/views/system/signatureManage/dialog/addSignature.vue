@@ -21,7 +21,7 @@
           <el-radio :label="1">个人章</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="导入批次" prop="importBatch">
+      <el-form-item label="导入批次" prop="relatedBatches">
         <el-select
           v-model="importBatchList"
           placeholder="请选择导入批次"
@@ -36,9 +36,9 @@
         >
           <el-option
             v-for="item in importBatchOptions"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
+            :key="item.info"
+            :label="item.info"
+            :value="item.info"
           />
         </el-select>
       </el-form-item>
@@ -132,7 +132,8 @@
 
 <script setup>
 import { getAppealTeam } from "@/api/team/team";
-import { addSignList, editSignList, getImportBatchList } from "@/api/system/signatureManage";
+import { addSignList, editSignList } from "@/api/system/signatureManage";
+import { getBatchNums } from "@/api/assets/casemanage";
 import { getToken } from "@/utils/auth";
 const { proxy } = getCurrentInstance();
 
@@ -160,7 +161,7 @@ const data = reactive({
     signCode: undefined,
     status: 0,
     teamIds: undefined,
-    importBatch: undefined,
+    relatedBatches: undefined,
     signPic: undefined,
   },
 
@@ -185,10 +186,8 @@ getAppealTeam().then((res) => {
 });
 
 // 获取导入批次列表
-getImportBatchList().then((res) => {
-  if (res.code === 200) {
-    importBatchOptions.value = res.data;
-  }
+getBatchNums().then((res) => {
+  importBatchOptions.value = Array.isArray(res?.data) ? res.data : [];
 });
 
 const openDialog = (value, row) => {
@@ -198,11 +197,17 @@ const openDialog = (value, row) => {
     if (queryParams.value.teamIds) {
       teamIdsList.value = queryParams.value.teamIds.split(",");
       teamIdsList.value = teamIdsList.value.map((item) => `temd:${item}`);
+    } else {
+      teamIdsList.value = [];
     }
-    if (queryParams.value.importBatch) {
-      importBatchList.value = queryParams.value.importBatch.split(",");
+    if (queryParams.value.relatedBatches) {
+      importBatchList.value = queryParams.value.relatedBatches.split(",");
+    } else {
+      importBatchList.value = [];
     }
   } else {
+    // 新增模式：重置数据并设置默认值
+    reset();
     changeSelectAll();
     changeTeam();
   }
@@ -235,7 +240,7 @@ const reset = () => {
     signCode: undefined,
     status: 0,
     teamIds: undefined,
-    importBatch: undefined,
+    relatedBatches: undefined,
     signPic: undefined,
   };
   teamIdsList.value = [];
@@ -268,7 +273,7 @@ const changeTeam = () => {
 };
 
 const changeImportBatch = () => {
-  queryParams.value.importBatch = importBatchList.value?.toString();
+  queryParams.value.relatedBatches = importBatchList.value?.toString();
 };
 
 //上传案件文件

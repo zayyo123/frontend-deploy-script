@@ -51,6 +51,7 @@
                 uploadFileUrl="/file/upload" 
                 gateway=""
                 :auto-upload="false"
+                @success="handleUploadSuccess"
               />
               <div class="upload-tip">
                 支持扩展名：{{ fileType.map(ext => '.' + ext).join('、') }}
@@ -270,6 +271,16 @@ watch(() => form.value.templateId, (newVal) => {
   }
 });
 
+// 监听文件列表变化，触发校验
+watch(() => form.value.fileList, (newList) => {
+  if (newList && newList.length > 0) {
+    // 文件上传成功后，清除该字段的校验错误
+    nextTick(() => {
+      proxy.$refs.formRef?.clearValidate('fileList');
+    });
+  }
+}, { deep: true });
+
 // 动态验证规则
 const rules = computed(() => {
   const baseRules = {
@@ -336,7 +347,7 @@ const rules = computed(() => {
 
 // 计算抽屉标题
 const drawerTitle = computed(() => {
-  return isViewMode.value ? '查看任务' : '创建生产任务';
+  return isViewMode.value ? '查看任务' : '创建生成任务';
 });
 
 // 打开抽屉 - 创建模式
@@ -522,6 +533,14 @@ function handleDownloadTemplate() {
   downloadforjson('/sign/document/manage/exportTemplate', { dataType }, filename);
 }
 
+// 文件上传成功回调
+function handleUploadSuccess(response, file, fileList) {
+  // 文件上传成功后，清除校验错误
+  nextTick(() => {
+    proxy.$refs.formRef?.clearValidate('fileList');
+  });
+}
+
 // 下载已上传的文件
 function handleDownloadFile(file) {
   if (!file.url) {
@@ -554,6 +573,14 @@ function handleSubmit() {
         ? fileList[0].response?.data?.url || ''
         : '';
 
+      // 获取公章和法人章的info值
+      const officialSignName = officialSignId 
+        ? officialSealOptions.value.find(item => item.code === officialSignId)?.info || ''
+        : '';
+      const personSignName = personSignId 
+        ? legalSealOptions.value.find(item => item.code === personSignId)?.info || ''
+        : '';
+
       // 构建提交数据
       const submitData = {
         taskName,
@@ -566,7 +593,9 @@ function handleSubmit() {
         ...(batchNo && { batchNo }),
         ...(fileUrl && { fileUrl }),
         ...(officialSignId && { officialSignId }),
-        ...(personSignId && { personSignId })
+        ...(personSignId && { personSignId }),
+        ...(officialSignName && { officialSignName }),
+        ...(personSignName && { personSignName })
       };
 
       createTask(submitData)

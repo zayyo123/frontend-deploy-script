@@ -52,4 +52,22 @@ export function getDocumentSealDetails(query) {
     })
 }
 
+// 文书用印审批-查询文书资产
+export function selectWithDocumentAssets(query) {
+    return request({
+        url: '/caseManage/approve/document/selectWithDocumentAssets',
+        method: 'get',
+        params: query
+    })
+}
+
+// 文书用印审批-更新签章位置
+export function updateWithCoordinate(data) {
+    return request({
+        url: '/caseManage/approve/document/updateWithCoordinate',
+        method: 'post',
+        data: data
+    })
+}
+
 

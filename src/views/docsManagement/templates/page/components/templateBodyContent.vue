@@ -67,8 +67,7 @@
 </template>
 <script setup>
 import { getToken } from "@/utils/auth";
-import { getOpenOptions } from "@/api/docsManagement/parametric";
-import { getClassifyList, checkUniqueName, createTemplatePdf } from "@/api/docsManagement/templates";
+import { getClassifyList, checkUniqueName, createTemplatePdf, getOpenOptions } from "@/api/docsManagement/templates";
 // 全局变量
 const { proxy } = getCurrentInstance();
 const route = useRoute();
