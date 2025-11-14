@@ -46,7 +46,7 @@
       <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
-    <el-row>
+    <el-row class="mt20 mb8">
       <!-- 本页选中与搜索结果全选功能
       <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
       </SelectedAll>
@@ -444,6 +444,26 @@ defineExpose({ getList });
 .disabled-text {
   color: #c0c4cc;
   cursor: not-allowed;
+}
+
+// 修复 RightToolbar 被 el-tabs 覆盖的问题
+:deep(.right-toolbar) {
+  position: relative;
+  z-index: 10;
+  margin-bottom: 10px;
+}
+
+// 确保 el-row 有足够的高度和间距
+.mt20.mb8 {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+// 降低 el-tabs 导航的层级
+:deep(.el-tabs__nav-scroll) {
+  z-index: 1;
 }
 </style>
 
