@@ -8,9 +8,9 @@
       </el-form-item>
       <el-form-item label="审批状态" prop="examineState">
         <el-select v-model="queryParams.examineState" placeholder="请选择审批状态" clearable filterable style="width: 320px">
-          <el-option label="待处理" value="待处理" />
-          <el-option label="已同意" value="已同意" />
-          <el-option label="未同意" value="未同意" />
+          <el-option label="待审核" value="待审核" />
+          <el-option label="已通过" value="已通过" />
+          <el-option label="未通过" value="未通过" />
         </el-select>
       </el-form-item>
       <el-form-item label="发起人" prop="createBy">

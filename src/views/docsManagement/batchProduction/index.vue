@@ -11,7 +11,7 @@
           style="width: 240px"
           @focus="loadBatchOptions"
         >
-          <el-option v-for="item in batchOptions" :key="item.code" :label="item.info" :value="item.code" />
+          <el-option v-for="item in batchOptions" :key="item.code" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       

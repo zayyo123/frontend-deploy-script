@@ -194,6 +194,10 @@ const openDialog = (value, row) => {
   apiType.value = value;
   if (apiType.value == 1) {
     queryParams.value = JSON.parse(JSON.stringify(row));
+    // 处理signCode空值，如果为空字符串则设为undefined
+    if (queryParams.value.signCode === '' || queryParams.value.signCode === null) {
+      queryParams.value.signCode = undefined;
+    }
     if (queryParams.value.teamIds) {
       teamIdsList.value = queryParams.value.teamIds.split(",");
       teamIdsList.value = teamIdsList.value.map((item) => `temd:${item}`);
@@ -252,7 +256,16 @@ const changeSuccess = () => {
   proxy.$refs["queryRef"].validate((valid) => {
     if (valid) {
       loading.value = true;
-      apiInfo.value[apiType.value](queryParams.value)
+      // 过滤掉空值参数，特别是signCode为空字符串时不传递
+      const params = { ...queryParams.value };
+      // 处理signCode：如果为空、null、undefined或只包含空格，则不传递该字段
+      if (!params.signCode || 
+          params.signCode === null || 
+          params.signCode === undefined || 
+          (typeof params.signCode === 'string' && params.signCode.trim() === '')) {
+        delete params.signCode;
+      }
+      apiInfo.value[apiType.value](params)
         .then((res) => {
           proxy.$modal.msgSuccess("操作成功");
           cancel();

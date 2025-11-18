@@ -60,7 +60,7 @@
 import { checkPermi } from "@/utils/permission";
 import addParamsBox from "../dialog/addParams";
 import addParamDialog from "../dialog/addParamDialog";
-import { getOpenOptions } from "@/api/docsManagement/templates";
+import { getVariableOptionsForParam } from "@/api/docsManagement/templates";
 import { getVariableList, editVariableStatus, removeVariable } from "@/api/docsManagement/parametric";
 //props传值
 const props = defineProps({
@@ -134,7 +134,7 @@ function handleParamCancel() {
 
 // 获取参数名称下拉
 function getVariableNames() {
-  getOpenOptions().then(res => {
+  getVariableOptionsForParam().then(res => {
     variableNamesOption.value = res.data;
   })
 }

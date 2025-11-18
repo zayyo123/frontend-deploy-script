@@ -281,6 +281,43 @@ watch(() => form.value.fileList, (newList) => {
   }
 }, { deep: true });
 
+// 监听批次号变化，重新加载模板相关选项和印章选项
+watch(() => form.value.batchNo, (newBatchNo, oldBatchNo) => {
+  // 只有在数据来源为按批次生成且批次号确实发生变化时才重新加载
+  if (form.value.dataType === 1 && newBatchNo !== oldBatchNo) {
+    // 清空相关表单字段
+    form.value.templateClassify = [];
+    form.value.templateId = '';
+    form.value.templateName = '';
+    form.value.officialSignId = '';
+    form.value.personSignId = '';
+    
+    // 如果选择了批次，强制重新加载选项
+    if (newBatchNo) {
+      loadTemplateTypeOptions(true);
+      loadTemplateOptions(true);
+      // 重新加载印章选项，清除缓存状态
+      sealOptionsLoaded[0] = false;
+      sealOptionsLoaded[1] = false;
+      // 根据当前用印类型重新加载对应的印章选项
+      if (form.value.signType === 1 || form.value.signType === 3) {
+        loadSealOptionsByType(0, officialSealOptions, true);
+      }
+      if (form.value.signType === 2 || form.value.signType === 3) {
+        loadSealOptionsByType(1, legalSealOptions, true);
+      }
+    } else {
+      // 如果清空了批次，也清空选项
+      templateTypeOptions.value = [];
+      templateOptions.value = [];
+      officialSealOptions.value = [];
+      legalSealOptions.value = [];
+      sealOptionsLoaded[0] = false;
+      sealOptionsLoaded[1] = false;
+    }
+  }
+});
+
 // 动态验证规则
 const rules = computed(() => {
   const baseRules = {
@@ -400,14 +437,19 @@ function extractFileName(url) {
   return parts[parts.length - 1] || '已上传文件';
 }
 
-// 通用：按类型加载印章选项（带简单缓存与容错）
+// 通用：按类型加载印章选项
 const sealOptionsLoaded = reactive({ 0: false, 1: false });
-function loadSealOptionsByType(signType, targetRef) {
+function loadSealOptionsByType(signType, targetRef, forceReload = false) {
   try {
-    if (sealOptionsLoaded[signType] && Array.isArray(targetRef.value) && targetRef.value.length > 0) {
+    if (!forceReload && sealOptionsLoaded[signType] && Array.isArray(targetRef.value) && targetRef.value.length > 0) {
       return;
     }
-    getSignOptions({ signType })
+    const params = { signType };
+    // 添加 relatedBatches 参数，取值当前选中的导入批次
+    if (form.value.batchNo) {
+      params.relatedBatches = form.value.batchNo;
+    }
+    getSignOptions(params)
       .then((res) => {
         targetRef.value = res.data || [];
         sealOptionsLoaded[signType] = true;
@@ -426,6 +468,21 @@ function handleDataTypeChange(value) {
   form.value.batchNo = '';
   form.value.fileList = [];
   form.value.fileUrl = '';
+  
+  // 清空模板相关字段和选项
+  form.value.templateClassify = [];
+  form.value.templateId = '';
+  form.value.templateName = '';
+  templateTypeOptions.value = [];
+  templateOptions.value = [];
+  
+  // 清空印章相关字段和选项
+  form.value.officialSignId = '';
+  form.value.personSignId = '';
+  officialSealOptions.value = [];
+  legalSealOptions.value = [];
+  sealOptionsLoaded[0] = false;
+  sealOptionsLoaded[1] = false;
 }
 
 // 用印类型变化处理
@@ -433,6 +490,16 @@ function handleSignTypeChange(value) {
   // 清空相关字段
   form.value.officialSignId = '';
   form.value.personSignId = '';
+  
+  // 根据新的用印类型加载对应的印章选项
+  if (value === 1 || value === 3) {
+    // 需要公章
+    loadSealOptionsByType(0, officialSealOptions, true);
+  }
+  if (value === 2 || value === 3) {
+    // 需要法人章
+    loadSealOptionsByType(1, legalSealOptions, true);
+  }
 }
 
 // 加载批次号选项
@@ -446,9 +513,14 @@ function loadBatchOptions() {
 }
 
 // 加载模板类型选项
-function loadTemplateTypeOptions() {
-  if (templateTypeOptions.value.length > 0) return;
-  getClassifyList().then(res => {
+function loadTemplateTypeOptions(forceReload = false) {
+  if (!forceReload && templateTypeOptions.value.length > 0) return;
+  const params = {};
+  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
+  if (form.value.dataType === 1 && form.value.batchNo) {
+    params.bindBatch = form.value.batchNo;
+  }
+  getClassifyList(params).then(res => {
     templateTypeOptions.value = res.data || [];
   }).catch(err => {
     console.error('加载模板类型选项失败:', err);
@@ -456,9 +528,14 @@ function loadTemplateTypeOptions() {
 }
 
 // 加载模板选项
-function loadTemplateOptions() {
-  if (templateOptions.value.length > 0) return;
-  getOpenOptions().then(res => {
+function loadTemplateOptions(forceReload = false) {
+  if (!forceReload && templateOptions.value.length > 0) return;
+  const params = {};
+  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
+  if (form.value.dataType === 1 && form.value.batchNo) {
+    params.bindBatch = form.value.batchNo;
+  }
+  getOpenOptions(params).then(res => {
     templateOptions.value = res.data || [];
   }).catch(err => {
     console.error('加载模板选项失败:', err);
@@ -476,13 +553,13 @@ function loadSealOptions() {
 }
 
 // 加载公章选项
-function loadOfficialSealOptions() {
-  loadSealOptionsByType(0, officialSealOptions);
+function loadOfficialSealOptions(forceReload = false) {
+  loadSealOptionsByType(0, officialSealOptions, forceReload);
 }
 
 // 加载法人章选项
-function loadLegalSealOptions() {
-  loadSealOptionsByType(1, legalSealOptions);
+function loadLegalSealOptions(forceReload = false) {
+  loadSealOptionsByType(1, legalSealOptions, forceReload);
 }
 
 // 关闭抽屉

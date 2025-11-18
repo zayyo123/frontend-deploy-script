@@ -207,6 +207,15 @@ export function getVariableOptions(query) {
     })
 }
 
+//获取参数选项（参数设置页面使用）
+export function getVariableOptionsForParam(query) {
+    return request({
+        url: '/sign/document/template/variable/getOptions',
+        method: 'get',
+        params: query
+    })
+}
+
 //新增参数
 export function addVariable(data) {
     return request({
