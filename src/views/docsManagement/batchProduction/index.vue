@@ -24,30 +24,24 @@
         />
       </el-form-item>
       
-      <el-form-item label="模板名称" prop="templateId">
+      <el-form-item label="模板名称" prop="templateName">
         <el-select 
-          v-model="templateIdsList" 
+          v-model="queryParams.templateName" 
           clearable 
           filterable 
-          multiple
-          collapse-tags
-          collapse-tags-tooltip
           placeholder="请选择模板名称" 
           style="width: 240px"
           @focus="loadTemplateOptions"
         >
-          <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.code" />
+          <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       
       <el-form-item label="模板类型" prop="templateClassify">
         <el-cascader 
-          v-model="classifyIdsList" 
-          :props="{ multiple: true }" 
+          v-model="classifyIds" 
           :options="classifyList"
-          collapse-tags 
           filterable 
-          collapse-tags-tooltip 
           placeholder="请选择模板类型" 
           style="width: 240px"
           @focus="loadTemplateTypeOptions"
@@ -190,9 +184,8 @@ const loading = ref(false);
 const showSearch = ref(false);
 const dateRange = ref([]);
 
-// 多选数据
-const classifyIdsList = ref([]);
-const templateIdsList = ref([]);
+// 模板类型选择数据
+const classifyIds = ref([]);
 
 // 下拉选项
 const batchOptions = ref([]);
@@ -220,7 +213,7 @@ const queryParams = ref({
   pageSize: 10,
   batchNumber: undefined,
   taskName: undefined,
-  templateId: undefined,
+  templateName: undefined,
   templateClassify: undefined,
   createBy: undefined,
   startTime: undefined,
@@ -233,17 +226,12 @@ const total = ref(0);
 
 // 获取列表
 function getList() {
-  // 处理模板类型多选数据
-  let formatterIdsList = classifyIdsList.value.map((item) => {
+  // 处理模板类型数据
+  let formatterIdsList = classifyIds.value.map((item) => {
     let text = item.toString().replace(",", "/");
     return text;
   });
-  queryParams.value.templateClassify = formatterIdsList.toString() || undefined;
-  
-  // 处理模板名称多选数据
-  queryParams.value.templateId = templateIdsList.value.length === 0 
-    ? undefined 
-    : templateIdsList.value.toString();
+  queryParams.value.templateClassify = formatterIdsList.join("/") || undefined;
   
   // 处理时间范围
   if (dateRange.value && dateRange.value.length === 2) {
@@ -303,14 +291,13 @@ function handleQuery() {
 function resetQuery() {
   proxy.$refs.queryRef?.resetFields();
   dateRange.value = [];
-  classifyIdsList.value = [];
-  templateIdsList.value = [];
+  classifyIds.value = [];
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
     batchNumber: undefined,
     taskName: undefined,
-    templateId: undefined,
+    templateName: undefined,
     templateClassify: undefined,
     createBy: undefined,
     startTime: undefined,

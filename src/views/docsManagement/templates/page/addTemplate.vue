@@ -473,8 +473,37 @@ let pageLength = 1123;
 
 // 鼠标放下的事件
 function handleDrop(e) {
+  // 印章尺寸
+  const sealWidth = 157;
+  const sealHeight = 158;
+  // PDF页面尺寸
+  const pageWidth = 794;
+  const pageHeight = 1123;
+  
+  // 计算拖拽位置
   let top = e.offsetY - mouseY;
   let left = e.offsetX - mouseX;
+  
+  // 边界检测和修正
+  // 左边界检测
+  if (left < 0) {
+    left = 0;
+  }
+  // 右边界检测
+  if (left + sealWidth > pageWidth) {
+    left = pageWidth - sealWidth;
+  }
+  // 上边界检测
+  if (top < 0) {
+    top = 0;
+  }
+  // 下边界检测 - 需要考虑多页情况
+  const currentPage = Math.ceil((top + sealHeight) / pageHeight);
+  const pageBottom = currentPage * pageHeight;
+  if (top + sealHeight > pageBottom) {
+    top = pageBottom - sealHeight;
+  }
+  
   const newZIndex = zIndex < 3 ? 3 : zIndex
   signImg.style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${newZIndex};`;
   
@@ -487,11 +516,14 @@ function handleDrop(e) {
   data.form.positionList[index].left = left;
   const location = data.form.positionList[index].signPic ? "right" : "left";
   data.form.positionList[index].location = location;
-  let pageNum = Math.ceil(top / pageLength < 1 ? 1 : top / pageLength);
+  
+  // 使用修正后的top值计算页码
+  let pageNum = Math.ceil((top + 1) / pageHeight);
+  if (pageNum < 1) pageNum = 1;
 
   let bottom = 0;
   if (pageNum > 1) {
-    bottom = top % 1123;
+    bottom = top % pageHeight;
   } else {
     bottom = top;
   }
@@ -505,16 +537,26 @@ function handleDrop(e) {
     data.form.positionList[index].signPic = sealData.signPic;
     data.form.positionList[index].signCode = sealData.signCode;
     data.form.positionList[index].signerId = sealData.signCode;  // 使用章的signCode作为signerId
+    data.form.positionList[index].signType = sealData.signType;  // 保存signType用于判断
+    data.form.positionList[index].whetherOfficialSeal = sealData.signType === 0;  // 公章为true，个人章为false
     // 保留接口返回的其他字段
     data.form.positionList[index].originalSignName = sealData.signName;
   } else {
     // 兼容编辑模式
-    const { code, info, signName, signPic } = data.form.positionList[index];
+    const { code, info, signName, signPic, signType } = data.form.positionList[index];
     data.form.positionList[index].signName = code || signName || (index === 0 ? '公章' : '法人章');
     data.form.positionList[index].signPic = info || signPic;
+    // 编辑模式下根据index推断signType和whetherOfficialSeal
+    if (signType !== undefined) {
+      data.form.positionList[index].signType = signType;
+      data.form.positionList[index].whetherOfficialSeal = signType === 0;
+    } else {
+      // 如果没有signType，根据index推断（0为公章，1为个人章）
+      data.form.positionList[index].signType = index === 0 ? 0 : 1;
+      data.form.positionList[index].whetherOfficialSeal = index === 0;
+    }
   }
   data.form.positionList[index].index = index;
-  data.form.positionList[index].signType = 1;
   data.form.positionList[index].location = "left";
   
   proxy.$refs["previewRef"].style["zIndex"] = 2;
@@ -644,6 +686,13 @@ function nextstep() {
           if (sign) {
             sign.signPic = sign.info || sign.signPic;
             sign.lawyerInfo = req.lawyer[index];
+            // 确保whetherOfficialSeal字段存在
+            if (sign.signType !== undefined) {
+              sign.whetherOfficialSeal = sign.signType === 0;
+            } else if (sign.whetherOfficialSeal === undefined) {
+              // 如果都没有，根据index推断
+              sign.whetherOfficialSeal = index === 0;
+            }
           }
           return sign;
         });
@@ -813,6 +862,13 @@ function submitInfo() {
       if (sign) {
         sign.lawyerInfo = req.lawyer[index];
         sign.signPic = sign.info || sign.signPic;
+        // 确保whetherOfficialSeal字段存在
+        if (sign.signType !== undefined) {
+          sign.whetherOfficialSeal = sign.signType === 0;
+        } else if (sign.whetherOfficialSeal === undefined) {
+          // 如果都没有，根据index推断
+          sign.whetherOfficialSeal = index === 0;
+        }
       }
       return sign;
     });

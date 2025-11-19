@@ -96,6 +96,7 @@
             filterable 
             style="width: 100%"
             @focus="loadTemplateTypeOptions"
+            @change="handleTemplateClassifyChange"
           />
         </el-form-item>
         
@@ -318,6 +319,24 @@ watch(() => form.value.batchNo, (newBatchNo, oldBatchNo) => {
   }
 });
 
+// 监听模板类型变化，重新加载模板名称选项
+watch(() => form.value.templateClassify, (newClassify, oldClassify) => {
+  // 只有在模板类型确实发生变化时才重新加载
+  if (JSON.stringify(newClassify) !== JSON.stringify(oldClassify)) {
+    // 清空模板名称相关字段
+    form.value.templateId = '';
+    form.value.templateName = '';
+    
+    // 如果选择了模板类型，重新加载模板名称选项
+    if (newClassify && newClassify.length > 0) {
+      loadTemplateOptions(true);
+    } else {
+      // 如果清空了模板类型，也清空模板名称选项
+      templateOptions.value = [];
+    }
+  }
+}, { deep: true });
+
 // 动态验证规则
 const rules = computed(() => {
   const baseRules = {
@@ -483,6 +502,27 @@ function handleDataTypeChange(value) {
   legalSealOptions.value = [];
   sealOptionsLoaded[0] = false;
   sealOptionsLoaded[1] = false;
+  
+  // 数据来源变化后，重新请求模板类型和模板选项
+  nextTick(() => {
+    loadTemplateTypeOptions(true);
+    loadTemplateOptions(true);
+  });
+}
+
+// 模板类型变化处理
+function handleTemplateClassifyChange(value) {
+  // 清空模板名称相关字段
+  form.value.templateId = '';
+  form.value.templateName = '';
+  
+  // 如果选择了模板类型，重新加载模板名称选项
+  if (value && value.length > 0) {
+    loadTemplateOptions(true);
+  } else {
+    // 如果清空了模板类型，也清空模板名称选项
+    templateOptions.value = [];
+  }
 }
 
 // 用印类型变化处理
@@ -520,6 +560,10 @@ function loadTemplateTypeOptions(forceReload = false) {
   if (form.value.dataType === 1 && form.value.batchNo) {
     params.bindBatch = form.value.batchNo;
   }
+  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
+  if (form.value.dataType === 3) {
+    params.assetsDataSource = 1;
+  }
   getClassifyList(params).then(res => {
     templateTypeOptions.value = res.data || [];
   }).catch(err => {
@@ -534,6 +578,14 @@ function loadTemplateOptions(forceReload = false) {
   // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
   if (form.value.dataType === 1 && form.value.batchNo) {
     params.bindBatch = form.value.batchNo;
+  }
+  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
+  if (form.value.dataType === 3) {
+    params.assetsDataSource = 1;
+  }
+  // 添加 classifyLabel 参数，取值模板类型的选中值
+  if (form.value.templateClassify && form.value.templateClassify.length > 0) {
+    params.classifyLabel = form.value.templateClassify.join('/');
   }
   getOpenOptions(params).then(res => {
     templateOptions.value = res.data || [];

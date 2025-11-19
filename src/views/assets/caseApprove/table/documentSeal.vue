@@ -336,7 +336,15 @@ function showPopover(row) {
 
 // 判断文书数是否不可点击
 function isDocumentDisabled(row) {
-  return DISABLED_STATUSES.includes(row?.status);
+  // 当状态为待生成(1)或生成失败(3)时不可点击
+  if (DISABLED_STATUSES.includes(row?.status)) {
+    return true;
+  }
+  // 当tab选择"已同意"时也不可点击
+  if (activeTab.value === "已同意") {
+    return true;
+  }
+  return false;
 }
 
 // 预览文书
