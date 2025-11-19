@@ -271,7 +271,6 @@ onBeforeUnmount(() => {
 
 //变化浏览器高度
 function updateScrollPDFPosition(){
-  console.log(1111)
   let scrollTop = window.scrollY;
   if(scrollTop > signBoxPosition.value){
     paddingPosition.value = scrollTop - signBoxPosition.value;
@@ -552,7 +551,6 @@ function nextstep() {
                     }
                   })
                   .catch((err) => {
-                    console.log(err)
                     pdfLoading.value = false;
                     flag = false;
                   });

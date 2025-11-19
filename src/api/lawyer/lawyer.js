@@ -127,7 +127,6 @@ export function addByExcel(data) {
 }
 // 校验导入物流excel
 export function logisticsVerifyFile(params) {
-	console.log(130);
 	return request({
 		url: '/sign/letter/item/verifyFile',
 		method: 'get',

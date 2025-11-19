@@ -261,8 +261,6 @@ function handleState(row) {
 
 //减免政策切换
 function reductionModeChange(val) {
-  console.log(val)
-  console.log(editCurrent.value.reductionMode)
   if (val == editCurrent.value.reductionMode) { //当选择旧的减免政策 恢复旧的填写数据
     form.value = JSON.parse(JSON.stringify(editCurrent.value))
     form.value.reductionMode = String(form.value.reductionMode)

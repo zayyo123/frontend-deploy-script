@@ -132,16 +132,21 @@
           label="选择公章" 
           prop="officialSignId"
         >
-          <el-select 
-            v-model="form.officialSignId" 
-            placeholder="请选择公章" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadOfficialSealOptions"
-          >
-            <el-option v-for="item in officialSealOptions" :key="item.code" :label="item.info" :value="item.code" />
-          </el-select>
+          <template v-if="isViewMode">
+            <el-input v-model="form.officialSignName" disabled placeholder="-" style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-select 
+              v-model="form.officialSignId" 
+              placeholder="请选择公章" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadOfficialSealOptions"
+            >
+              <el-option v-for="item in officialSealOptions" :key="item.code" :label="item.info" :value="item.code" />
+            </el-select>
+          </template>
         </el-form-item>
         
         <el-form-item 
@@ -149,16 +154,21 @@
           label="选择法人章" 
           prop="personSignId"
         >
-          <el-select 
-            v-model="form.personSignId" 
-            placeholder="请选择法人章" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadLegalSealOptions"
-          >
-            <el-option v-for="item in legalSealOptions" :key="item.code" :label="item.info" :value="item.code" />
-          </el-select>
+          <template v-if="isViewMode">
+            <el-input v-model="form.personSignName" disabled placeholder="-" style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-select 
+              v-model="form.personSignId" 
+              placeholder="请选择法人章" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadLegalSealOptions"
+            >
+              <el-option v-for="item in legalSealOptions" :key="item.code" :label="item.info" :value="item.code" />
+            </el-select>
+          </template>
         </el-form-item>
         
         <el-form-item 
@@ -166,16 +176,21 @@
           label="选择公章" 
           prop="officialSignId"
         >
-          <el-select 
-            v-model="form.officialSignId" 
-            placeholder="请选择公章" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadOfficialSealOptions"
-          >
-            <el-option v-for="item in officialSealOptions" :key="item.code" :label="item.info" :value="item.code" />
-          </el-select>
+          <template v-if="isViewMode">
+            <el-input v-model="form.officialSignName" disabled placeholder="-" style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-select 
+              v-model="form.officialSignId" 
+              placeholder="请选择公章" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadOfficialSealOptions"
+            >
+              <el-option v-for="item in officialSealOptions" :key="item.code" :label="item.info" :value="item.code" />
+            </el-select>
+          </template>
         </el-form-item>
         
         <el-form-item 
@@ -183,16 +198,21 @@
           label="选择法人章" 
           prop="personSignId"
         >
-          <el-select 
-            v-model="form.personSignId" 
-            placeholder="请选择法人章" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadLegalSealOptions"
-          >
-            <el-option v-for="item in legalSealOptions" :key="item.code" :label="item.info" :value="item.code" />
-          </el-select>
+          <template v-if="isViewMode">
+            <el-input v-model="form.personSignName" disabled placeholder="-" style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-select 
+              v-model="form.personSignId" 
+              placeholder="请选择法人章" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadLegalSealOptions"
+            >
+              <el-option v-for="item in legalSealOptions" :key="item.code" :label="item.info" :value="item.code" />
+            </el-select>
+          </template>
         </el-form-item>
         
         <el-form-item label="是否增加骑缝章" prop="sewingSeal">
@@ -247,7 +267,7 @@ const fileType = ref(['xlsx', 'xls']);
 // 表单数据 - 使用后端字段名
 const form = ref({
   dataType: 1,           // 数据来源: 1=按批次生成, 2=上传案件, 3=上传数据源
-  batchNo: '',
+  batchNo: '',           // 导入批次
   fileList: [],          // 临时字段，用于文件上传
   taskName: '',
   templateClassify: [],  // 模板类型改为数组，配合级联选择器
@@ -256,6 +276,8 @@ const form = ref({
   signType: 0,           // 用印类型: 0=无需用印, 1=公章, 2=法人章, 3=公章+法人章
   officialSignId: '',    // 公章ID
   personSignId: '',      // 法人章ID
+  officialSignName: '',  // 公章名称（查看模式显示用）
+  personSignName: '',    // 法人章名称（查看模式显示用）
   sewingSeal: false,     // 是否增加骑缝章
   fileUrl: ''            // 文件URL
 });
@@ -423,8 +445,14 @@ function openViewDrawer(row) {
     form.value = {
       ...row,  // 直接展开 row 的所有属性
       fileList: [],  // 重置 fileList
-      templateClassify: row.templateClassify ? row.templateClassify.split('/') : []  // 转换为数组
+      templateClassify: row.templateClassify ? row.templateClassify.split('/') : [],  // 转换为数组
     };
+    
+    // 查看模式下，确保名称字段正确设置（在展开后单独设置，确保不被覆盖）
+    form.value.templateName = row.templateName || '';
+    form.value.officialSignName = row.officialSignName || '';
+    form.value.personSignName = row.personSignName || '';
+    
     
     // 如果有文件URL，设置已上传文件列表用于显示
     if (row.fileUrl) {
@@ -434,18 +462,25 @@ function openViewDrawer(row) {
       }];
     }
     
-    // 预加载下拉选项
+    // 预加载下拉选项（查看模式下主要用于显示）
     loadBatchOptions();
     loadTemplateTypeOptions();
     loadTemplateOptions();
     
-    // 根据用印类型加载对应的印章选项
-    if (row.signType === 1 || row.signType === 3) {
+    // 根据用印类型加载对应的印章选项（但不覆盖已设置的显示名称）
+    if ((row.signType === 1 || row.signType === 3) && !row.officialSignName) {
       loadOfficialSealOptions();
     }
-    if (row.signType === 2 || row.signType === 3) {
+    if ((row.signType === 2 || row.signType === 3) && !row.personSignName) {
       loadLegalSealOptions();
     }
+    
+    // 确保在异步操作后重新设置名称字段（防止被覆盖）
+    nextTick(() => {
+      form.value.templateName = row.templateName || '';
+      form.value.officialSignName = row.officialSignName || '';
+      form.value.personSignName = row.personSignName || '';
+    });
   }
 }
 
@@ -631,6 +666,8 @@ function handleClose() {
     signType: 0,
     officialSignId: '',
     personSignId: '',
+    officialSignName: '',
+    personSignName: '',
     sewingSeal: false,
     fileUrl: ''
   };
@@ -677,8 +714,7 @@ function handleDownloadFile(file) {
     return;
   }
   
-  // TODO: 实现文件下载
-  console.log('下载文件:', file);
+
   // proxy.$download.resource(file.url, file.name);
   
   // 临时方案：直接打开链接

@@ -159,7 +159,6 @@ onMounted(() => {
   if (ticket && smsUid) {
     verificationCode({ smsUid })
       .then((res) => {
-        console.log(224, res);
         if (res.data == 0) {
           openPhone.value = 0;
           finUsernameCheck.value = true;
@@ -334,7 +333,6 @@ function getCookieSecond() {
 getCookieSecond();
 
 function getCode() {
-  console.log(vLogin.value);
   codeloading.value = true;
   getCodeImg().then((res) => {
     codeloading.value = false;

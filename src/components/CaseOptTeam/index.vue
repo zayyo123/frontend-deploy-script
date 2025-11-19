@@ -276,8 +276,6 @@ function validate() {
         }
         if (props.isjointDebt) {
           joinPeople += Number(item.jointDebNumber) || 0;
-          console.log(item.jointDebNumber);
-          console.log(joinPeople);
           if (joinPeople > totalData.value) {
             proxy.$modal.msgWarning("填写的共债人数大于总共债人数！");
             reslove(false);
