@@ -90,8 +90,8 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="还款日所属账龄" prop="repayAgeing" >
-        <el-select v-model="queryParams.repayAgeing" multiple collapse-tags collapse-tags-tooltip
+      <el-form-item label="还款日所属账龄" prop="repayAgeingList" >
+        <el-select v-model="queryParams.repayAgeingList" multiple collapse-tags collapse-tags-tooltip
           placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectLoading"
           style="width: 320px" @visible-change="getAgeRangeOptions">
           <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
@@ -399,7 +399,7 @@ const queryParams = ref({
   yhDebtAmount: undefined, // 债权金额
   residualPrincipal: undefined, // 债权本金
   amountDeduction: undefined, // 减免金额
-  repayAgeing: [], // 还款日所属账龄
+  repayAgeingList: [], // 还款日所属账龄
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],
@@ -557,8 +557,8 @@ function getList() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
-  // if (req.repayAgeing && req.repayAgeing.length > 0) {
-  //   req.repayAgeing = req.repayAgeing.join(',')
+  // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
+  //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
   repaymentList(req).then((res) => {
     caseList.value = res.rows;
@@ -681,9 +681,9 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
-    if (req.queryParam.repayAgeing && req.queryParam.repayAgeing.length > 0) {
-      req.queryParam.repayAgeing = req.queryParam.repayAgeing.join(',')
-    }
+    // if (req.queryParam.repayAgeingList && req.queryParam.repayAgeingList.length > 0) {
+    //   req.queryParam.repayAgeingList = req.queryParam.repayAgeingList.join(',')
+    // }
     req.queryParam.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
   }
@@ -709,9 +709,9 @@ async function getListCount() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
-  if (req.repayAgeing && req.repayAgeing.length > 0) {
-    req.repayAgeing = req.repayAgeing.join(',')
-  }
+  // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
+  //   req.repayAgeingList = req.repayAgeingList.join(',')
+  // }
   if (!allQuery.value) {
     req.ids = ids.value;
   }
@@ -767,9 +767,9 @@ function createSettleProve(row, type) {
         if (obj.examineState) {
           obj.examineState = String(obj.examineState)
         }
-        if (obj.repayAgeing && obj.repayAgeing.length > 0) {
-          obj.repayAgeing = obj.repayAgeing.join(',')
-        }
+        // if (obj.repayAgeingList && obj.repayAgeingList.length > 0) {
+        //   obj.repayAgeingList = obj.repayAgeingList.join(',')
+        // }
         Object.assign(query.queryParam, obj);
       }
     }
@@ -876,8 +876,8 @@ function submit() {
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
         }
-        // if (queryParam.repayAgeing && queryParam.repayAgeing.length > 0) {
-        //   queryParam.repayAgeing = queryParam.repayAgeing.join(',')
+        // if (queryParam.repayAgeingList && queryParam.repayAgeingList.length > 0) {
+        //   queryParam.repayAgeingList = queryParam.repayAgeingList.join(',')
         // }
         for (const key in queryParam) {
           if (Object.prototype.hasOwnProperty.call(queryParam, key) && Array.isArray(queryParam[key])) {
@@ -1099,7 +1099,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     entrustingCaseDate: [],
-    repayAgeing: [], // 重置账龄筛选
+    repayAgeingList: [], // 重置账龄筛选
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];

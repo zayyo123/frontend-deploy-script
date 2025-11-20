@@ -107,8 +107,8 @@
         <el-input v-model="queryParams.updateBy" placeholder="请输入导入人员" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="还款日所属账龄" prop="repayAgeing">
-        <el-select v-model="queryParams.repayAgeing" multiple collapse-tags collapse-tags-tooltip
+      <el-form-item label="还款日所属账龄" prop="repayAgeingList">
+        <el-select v-model="queryParams.repayAgeingList" multiple collapse-tags collapse-tags-tooltip
           placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectloading"
           style="width: 320px" @visible-change="getAgeRangeOptions">
           <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
@@ -177,7 +177,7 @@
           {{ formatDateWithSlash(row.repaymentTime) }}
         </template>
       </el-table-column>
-      <el-table-column label="还款日所属账龄" align="center" min-width="140" v-if="columns[40].visible" prop="repayAgeing" />
+      <el-table-column label="还款日所属账龄" align="center" min-width="140" v-if="columns[40].visible" prop="repayAgeingList" />
       <el-table-column label="回款类型" align="center" min-width="120" v-if="columns[39].visible" prop="collectionType" />
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
@@ -328,7 +328,7 @@ const queryParams = ref({
   createBy: undefined, // 导入人员
   orderNo: undefined, // 交易流水号
   belong: undefined, // 归属状态 (0-未归属, 1-已归属)
-  repayAgeing: [], // 还款日所属账龄
+  repayAgeingList: [], // 还款日所属账龄
   orderBy: undefined, // 排序字段 (1-还款时间, 2-还款金额)
   sortOrder: undefined, // 排序方式 (1-升序, 2-降序)
   ids: [], // 选中的账单ID数组
@@ -414,7 +414,7 @@ function getList() {
   }
   
   // 还款日所属账龄保持数组格式传参
-  // repayAgeing 参数保持数组格式，不转换为逗号分隔字符串
+  // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
   
   loading.value = true;
   getbelongList(req).then((res) => {
@@ -703,7 +703,7 @@ function getParamsFun() {
   }
   
   // 还款日所属账龄保持数组格式传参
-  // repayAgeing 参数保持数组格式，不转换为逗号分隔字符串
+  // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
   
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
     query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
