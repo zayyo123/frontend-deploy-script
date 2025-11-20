@@ -7,6 +7,12 @@
             <el-form-item label="合同号" prop="contractNo">
                 <el-input v-model="queryParams.contractNo" placeholder="请输入合同号" style="width: 240px;" />
             </el-form-item>
+            <el-form-item label="批次号" prop="batchNum">
+                <el-select v-model="batchNumList" placeholder="请输入或选择批次号" clearable multiple filterable
+                    :reserve-keyword="false" collapse-tags @visible-change="getBatchNumOptions" @change="handleBatchNumChange" style="width: 320px;">
+                    <el-option v-for="item in batchNumOptions" :key="item.info" :label="item.info" :value="item.info" />
+                </el-select>
+            </el-form-item>
             <el-form-item>
                 <el-button type="primary" @click="antiShake(handleQuery)">搜索 </el-button>
                 <el-button @click="antiShake(resetQuery)">重置</el-button>
@@ -25,6 +31,7 @@
             <el-table-column label="姓名" prop="clientName" align="center" min-width="120" />
             <el-table-column label="合同号" prop="contractNo" align="center" min-width="120" />
             <el-table-column label="资产方" prop="ownerName" align="center" min-width="120" />
+            <el-table-column label="批次号" prop="batchNum" align="center" min-width="120" />
             <el-table-column label="上传人" prop="createBy" align="center" min-width="120" />
             <el-table-column label="上传时间" prop="createTime" align="center" width="160" />
             <el-table-column label="结清时间" prop="settlementTime" align="center" width="160" />
@@ -56,11 +63,14 @@ import { formatDate } from '@/utils'
 import UpdateRemarks from './dialog/updateRemarks.vue'
 import UploadFile from './dialog/uploadFile.vue'
 import { getClearCertificateListApi, } from '@/api/assets/clearCertificate.js'
+import { getBatchNums } from '@/api/assets/casemanage';
 const { proxy } = getCurrentInstance()
 const total = ref(0)
 const dataList = ref([])
 const selectArr = ref([])
 const loading = ref(false)
+const batchNumList = ref([])
+const batchNumOptions = ref([])
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
@@ -68,6 +78,10 @@ const queryParams = ref({
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
+    // 处理批次号参数，将数组转为逗号拼接的字符串
+    if (batchNumList.value && batchNumList.value.length > 0) {
+        reqForm.batchNum = batchNumList.value.join(',')
+    }
     loading.value = true
     getClearCertificateListApi(reqForm).then(res => {
         total.value = res.total
@@ -130,6 +144,7 @@ function exportFile(data, fileName) {
     };
     xhr.send(); // 不要忘记发送
 };
+
 // 导出明细
 function handleDownloadList() {
     const reqForm = { ids: selectArr.value.map(v => v.id) }
@@ -145,7 +160,23 @@ function handleQuery() {
 
 function resetQuery() {
     queryParams.value = { pageNum: 1, pageSize: 10 }
+    batchNumList.value = []
     nextTick(() => getList())
 }
 
+// 获取批次号选项
+function getBatchNumOptions(visible) {
+    if (visible && batchNumOptions.value.length === 0) {
+        getBatchNums().then(res => {
+            batchNumOptions.value = res.data || []
+        }).catch(() => {
+            batchNumOptions.value = []
+        })
+    }
+}
+
+// 处理批次号选择变化
+function handleBatchNumChange() {
+    queryParams.value.pageNum = 1
+}
 </script>

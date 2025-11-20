@@ -1,7 +1,7 @@
 <template>
   <div class="mt20">
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }" label-width="96px">
+      :class="{ 'h-auto': showSearch }" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
         <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
           oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
@@ -90,6 +90,13 @@
           </el-option-group>
         </el-select>
       </el-form-item>
+      <el-form-item label="还款日所属账龄" prop="repayAgeing" >
+        <el-select v-model="queryParams.repayAgeing" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectLoading"
+          style="width: 320px" @visible-change="getAgeRangeOptions">
+          <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -173,6 +180,8 @@
         v-if="columns[5].visible" />
       <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate"
         sortable="repaymentDate" v-if="columns[6].visible" />
+      <el-table-column label="还款日所属账龄" width="140" align="center" key="repayAgeing" prop="repayAgeing"
+        v-if="columns[29].visible" />
       <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName"
         v-if="columns[7].visible" />
       <el-table-column label="转账人账号" width="120" align="center" key="accountNumber" prop="accountNumber"
@@ -362,6 +371,7 @@ import {
   getRepaymentInfo,
   settleCertificate,
   relevanceDetermine,
+  getRepayAgeingOption
 } from "@/api/assets/caseApprove/payment";
 import { getRepaymentStageEnumsApi } from "@/api/options";
 import { getProceIndex } from "@/api/assets/caseApprove";
@@ -389,6 +399,7 @@ const queryParams = ref({
   yhDebtAmount: undefined, // 债权金额
   residualPrincipal: undefined, // 债权本金
   amountDeduction: undefined, // 减免金额
+  repayAgeing: [], // 还款日所属账龄
   approveTime: [],
   createTime: [],
   entrustingCaseDate: [],
@@ -421,6 +432,7 @@ const batchs = ref([]);
 const entrusteNumOption = ref([]);
 const teamOption = ref([]);
 const ExamineOptions = ref([]);
+const ageRangeOptions = ref([]);
 
 const caseList = ref([]);
 const loading = ref(false);
@@ -525,7 +537,8 @@ const columns = ref([
   { "key": 25, "label": "扣除金额", "visible": true },
   { "key": 26, "label": "YH债务金额", "visible": true },
   { "key": 27, "label": "委托金额", "visible": true },
-  { "key": 28, "label": "债权本金", "visible": true }
+  { "key": 28, "label": "债权本金", "visible": true },
+  { "key": 29, "label": "还款日所属账龄", "visible": true }
 ]);
 
 //获取列表
@@ -543,6 +556,9 @@ function getList() {
   }
   if (req.examineState) {
     req.examineState = String(req.examineState)
+  }
+  if (req.repayAgeing && req.repayAgeing.length > 0) {
+    req.repayAgeing = req.repayAgeing.join(',')
   }
   repaymentList(req).then((res) => {
     caseList.value = res.rows;
@@ -665,6 +681,9 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
+    if (req.queryParam.repayAgeing && req.queryParam.repayAgeing.length > 0) {
+      req.queryParam.repayAgeing = req.queryParam.repayAgeing.join(',')
+    }
     req.queryParam.approveState = activeTab.value == "全部" ? undefined : activeTab.value; // 只有全部时不传，其他都要传
     req.queryParam.entrustingBatchNums = req.queryParam.entrustingBatchNums ? String(req.queryParam.entrustingBatchNums) : ''
   }
@@ -689,6 +708,9 @@ async function getListCount() {
   req.outsourcingTeamId = req.outsourcingTeamId ? String(req.outsourcingTeamId.map(item => item.split(':')[1])) : ''
   if (req.examineState) {
     req.examineState = String(req.examineState)
+  }
+  if (req.repayAgeing && req.repayAgeing.length > 0) {
+    req.repayAgeing = req.repayAgeing.join(',')
   }
   if (!allQuery.value) {
     req.ids = ids.value;
@@ -742,8 +764,11 @@ function createSettleProve(row, type) {
         let obj = JSON.parse(JSON.stringify(queryParams.value));
         obj.pageNum = undefined;
         obj.pageSize = undefined;
-        if (query.queryParam.examineState) {
-          query.queryParam.examineState = String(query.queryParam.examineState)
+        if (obj.examineState) {
+          obj.examineState = String(obj.examineState)
+        }
+        if (obj.repayAgeing && obj.repayAgeing.length > 0) {
+          obj.repayAgeing = obj.repayAgeing.join(',')
         }
         Object.assign(query.queryParam, obj);
       }
@@ -850,6 +875,9 @@ function submit() {
         queryParam.outsourcingTeamId = queryParam.outsourcingTeamId ? String(queryParam.outsourcingTeamId.map(item => item.split(':')[1])) : ''
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
+        }
+        if (queryParam.repayAgeing && queryParam.repayAgeing.length > 0) {
+          queryParam.repayAgeing = queryParam.repayAgeing.join(',')
         }
         for (const key in queryParam) {
           if (Object.prototype.hasOwnProperty.call(queryParam, key) && Array.isArray(queryParam[key])) {
@@ -1071,6 +1099,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     entrustingCaseDate: [],
+    repayAgeing: [], // 重置账龄筛选
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];
@@ -1155,6 +1184,17 @@ function getEntrustingCaseBatchNumsFunc() {
 getTeamTree().then((res) => {
   teamOption.value = res.data;
 })
+//获取账龄选项
+function getAgeRangeOptions(val) {
+  if (!val) return;
+  // selectLoading.value = true;
+  // 这里可以调用实际的API获取账龄选项，暂时使用模拟数据
+  getRepayAgeingOption().then((res)=>{
+    ageRangeOptions.value = res.data
+    
+  })
+
+}
 const isAdmin = computed(() => store.getters.isAdmin)
 defineExpose({
   getList,

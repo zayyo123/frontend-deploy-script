@@ -107,6 +107,13 @@
         <el-input v-model="queryParams.updateBy" placeholder="请输入导入人员" clearable style="width: 320px"
           @keyup.enter="handleQuery" />
       </el-form-item>
+      <el-form-item label="还款日所属账龄" prop="repayAgeing">
+        <el-select v-model="queryParams.repayAgeing" multiple collapse-tags collapse-tags-tooltip
+          placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectloading"
+          style="width: 320px" @visible-change="getAgeRangeOptions">
+          <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
+        </el-select>
+      </el-form-item>
     </el-form>
     <div class="text-center mb8">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -170,6 +177,7 @@
           {{ formatDateWithSlash(row.repaymentTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="还款日所属账龄" align="center" min-width="140" v-if="columns[40].visible" prop="repayAgeing" />
       <el-table-column label="回款类型" align="center" min-width="120" v-if="columns[39].visible" prop="collectionType" />
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
@@ -258,6 +266,7 @@ import { getBatchNums } from "@/api/assets/casemanage";
 import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
+import {  getRepayAgeingOption } from "@/api/assets/caseApprove/payment";
 
 // 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD，
 function formatDateWithSlash(dateStr) {
@@ -319,6 +328,7 @@ const queryParams = ref({
   createBy: undefined, // 导入人员
   orderNo: undefined, // 交易流水号
   belong: undefined, // 归属状态 (0-未归属, 1-已归属)
+  repayAgeing: [], // 还款日所属账龄
   orderBy: undefined, // 排序字段 (1-还款时间, 2-还款金额)
   sortOrder: undefined, // 排序方式 (1-升序, 2-降序)
   ids: [], // 选中的账单ID数组
@@ -336,6 +346,7 @@ const collectionTypeOptions = ref([
   {label:"法院退费",value:"法院退费"},
   {label:"其他",value:"其他"}
 ]);
+const ageRangeOptions = ref([]);
 const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
@@ -385,6 +396,7 @@ const columns = ref([
   { key: 37, label: "备注2", visible: true },
   { key: 38, label: "备注3", visible: true },
   { key: 39, label: "回款类型", visible: true },
+  { key: 40, label: "还款日所属账龄", visible: true },
 ]);
 
 //获取列表
@@ -399,6 +411,11 @@ function getList() {
   // 处理回款类型多选，转换为逗号分隔的字符串
   if (req.collectionType && Array.isArray(req.collectionType)) {
     req.collectionType = req.collectionType.join(',');
+  }
+  
+  // 处理还款日所属账龄多选，转换为逗号分隔的字符串
+  if (req.repayAgeing && Array.isArray(req.repayAgeing)) {
+    req.repayAgeing = req.repayAgeing.join(',');
   }
   
   loading.value = true;
@@ -687,6 +704,11 @@ function getParamsFun() {
     query.collectionType = query.collectionType.join(',');
   }
   
+  // 处理还款日所属账龄多选，转换为逗号分隔的字符串
+  if (query.repayAgeing && Array.isArray(query.repayAgeing)) {
+    query.repayAgeing = query.repayAgeing.join(',');
+  }
+  
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
     query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }
@@ -710,6 +732,14 @@ watch(() => fileList.value, () => {
     }
   })
 }, { deep: true })
+
+// 获取账龄选项
+function getAgeRangeOptions(visible) {
+  if (!visible || ageRangeOptions.value.length > 0) return;
+  getRepayAgeingOption().then((res)=>{
+    ageRangeOptions.value = res.data
+  })
+}
 </script>
 
 <style scoped>

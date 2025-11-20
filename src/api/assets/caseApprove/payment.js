@@ -124,3 +124,13 @@ export function selectReviewInfo(data) {
         params: data
     })
 }
+
+
+// 获取还款日归属下拉框
+export function getRepayAgeingOption(data) {
+    return request({
+        url: '/caseManage/case/start/getRepayAgeingOption',
+        method: 'get',
+        params: data
+    })
+}
