@@ -80,7 +80,7 @@ function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
     // 处理批次号参数，保持数组格式传参
     if (batchNumList.value && batchNumList.value.length > 0) {
-        reqForm.batchNum = batchNumList.value
+        reqForm.batchNumArr = batchNumList.value
     }
     loading.value = true
     getClearCertificateListApi(reqForm).then(res => {
