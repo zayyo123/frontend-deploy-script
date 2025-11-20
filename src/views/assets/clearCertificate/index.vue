@@ -78,9 +78,9 @@ const queryParams = ref({
 getList()
 function getList() {
     const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-    // 处理批次号参数，将数组转为逗号拼接的字符串
+    // 处理批次号参数，保持数组格式传参
     if (batchNumList.value && batchNumList.value.length > 0) {
-        reqForm.batchNum = batchNumList.value.join(',')
+        reqForm.batchNum = batchNumList.value
     }
     loading.value = true
     getClearCertificateListApi(reqForm).then(res => {

@@ -413,10 +413,8 @@ function getList() {
     req.collectionType = req.collectionType.join(',');
   }
   
-  // 处理还款日所属账龄多选，转换为逗号分隔的字符串
-  if (req.repayAgeing && Array.isArray(req.repayAgeing)) {
-    req.repayAgeing = req.repayAgeing.join(',');
-  }
+  // 还款日所属账龄保持数组格式传参
+  // repayAgeing 参数保持数组格式，不转换为逗号分隔字符串
   
   loading.value = true;
   getbelongList(req).then((res) => {
@@ -704,10 +702,8 @@ function getParamsFun() {
     query.collectionType = query.collectionType.join(',');
   }
   
-  // 处理还款日所属账龄多选，转换为逗号分隔的字符串
-  if (query.repayAgeing && Array.isArray(query.repayAgeing)) {
-    query.repayAgeing = query.repayAgeing.join(',');
-  }
+  // 还款日所属账龄保持数组格式传参
+  // repayAgeing 参数保持数组格式，不转换为逗号分隔字符串
   
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
     query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };

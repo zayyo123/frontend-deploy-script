@@ -557,9 +557,9 @@ function getList() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
-  if (req.repayAgeing && req.repayAgeing.length > 0) {
-    req.repayAgeing = req.repayAgeing.join(',')
-  }
+  // if (req.repayAgeing && req.repayAgeing.length > 0) {
+  //   req.repayAgeing = req.repayAgeing.join(',')
+  // }
   repaymentList(req).then((res) => {
     caseList.value = res.rows;
     total.value = res.total;
@@ -876,9 +876,9 @@ function submit() {
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
         }
-        if (queryParam.repayAgeing && queryParam.repayAgeing.length > 0) {
-          queryParam.repayAgeing = queryParam.repayAgeing.join(',')
-        }
+        // if (queryParam.repayAgeing && queryParam.repayAgeing.length > 0) {
+        //   queryParam.repayAgeing = queryParam.repayAgeing.join(',')
+        // }
         for (const key in queryParam) {
           if (Object.prototype.hasOwnProperty.call(queryParam, key) && Array.isArray(queryParam[key])) {
             if (queryParam[key].length > 0) {
