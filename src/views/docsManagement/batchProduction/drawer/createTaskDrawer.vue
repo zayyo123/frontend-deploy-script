@@ -88,16 +88,21 @@
         </el-form-item>
         
         <el-form-item label="模板类型" prop="templateClassify">
-          <el-cascader 
-            v-model="form.templateClassify" 
-            :options="templateTypeOptions" 
-            placeholder="请选择模板类型" 
-            clearable 
-            filterable 
-            style="width: 100%"
-            @focus="loadTemplateTypeOptions"
-            @change="handleTemplateClassifyChange"
-          />
+          <template v-if="isViewMode">
+            <el-input v-model="form.templateClassifyDisplay" placeholder="-" disabled  style="width: 100%" />
+          </template>
+          <template v-else>
+            <el-cascader 
+              v-model="form.templateClassify" 
+              :options="templateTypeOptions" 
+              placeholder="请选择模板类型" 
+              clearable 
+              filterable 
+              style="width: 100%"
+              @focus="loadTemplateTypeOptions"
+              @change="handleTemplateClassifyChange"
+            />
+          </template>
         </el-form-item>
         
         <el-form-item label="模板名称" prop="templateId">
@@ -271,6 +276,7 @@ const form = ref({
   fileList: [],          // 临时字段，用于文件上传
   taskName: '',
   templateClassify: [],  // 模板类型改为数组，配合级联选择器
+  templateClassifyDisplay: '', // 查看模式下模板类型的显示字段
   templateId: '',
   templateName: '',      // 后端必填字段
   signType: 0,           // 用印类型: 0=无需用印, 1=公章, 2=法人章, 3=公章+法人章
@@ -343,6 +349,9 @@ watch(() => form.value.batchNo, (newBatchNo, oldBatchNo) => {
 
 // 监听模板类型变化，重新加载模板名称选项
 watch(() => form.value.templateClassify, (newClassify, oldClassify) => {
+  // 查看模式下直接返回，不执行任何操作
+  if (isViewMode.value) return;
+
   // 只有在模板类型确实发生变化时才重新加载
   if (JSON.stringify(newClassify) !== JSON.stringify(oldClassify)) {
     // 清空模板名称相关字段
@@ -435,24 +444,76 @@ function openDrawer() {
   drawerVisible.value = true;
 }
 
+// 加载模板选项
+function loadTemplateOptions(forceReload = false) {
+  // 查看模式下直接返回，不执行后续逻辑
+  if (isViewMode.value) return;
+
+  if (!forceReload && templateOptions.value.length > 0) return;
+  const params = {};
+  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
+  if (form.value.dataType === 1 && form.value.batchNo) {
+    params.bindBatch = form.value.batchNo;
+  }
+  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
+  if (form.value.dataType === 3) {
+    params.assetsDataSource = 1;
+  }
+  // 添加 classifyLabel 参数，取值模板类型的选中值
+  if (form.value.templateClassify && 
+      Array.isArray(form.value.templateClassify) && 
+      form.value.templateClassify.length > 0) {
+    params.classifyLabel = form.value.templateClassify.join('/');
+  }
+  getOpenOptions(params).then(res => {
+    templateOptions.value = res.data || [];
+  }).catch(err => {
+    console.error('加载模板选项失败:', err);
+  });
+}
+
+// 加载模板类型选项
+function loadTemplateTypeOptions(forceReload = false) {
+  // 查看模式下直接返回，不执行后续逻辑
+  if (isViewMode.value) return;
+
+  if (!forceReload && templateTypeOptions.value.length > 0) return;
+  const params = {};
+  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
+  if (form.value.dataType === 1 && form.value.batchNo) {
+    params.bindBatch = form.value.batchNo;
+  }
+  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
+  if (form.value.dataType === 3) {
+    params.assetsDataSource = 1;
+  }
+  getClassifyList(params).then(res => {
+    templateTypeOptions.value = res.data || [];
+  }).catch(err => {
+    console.error('加载模板类型选项失败:', err);
+  });
+}
+
 // 打开抽屉 - 查看模式
 function openViewDrawer(row) {
   isViewMode.value = true;
   drawerVisible.value = true;
   
   if (row) {
-    // 直接复用 row 数据，只处理特殊字段
+    
     form.value = {
-      ...row,  // 直接展开 row 的所有属性
-      fileList: [],  // 重置 fileList
-      templateClassify: row.templateClassify ? row.templateClassify.split('/') : [],  // 转换为数组
+      ...row,
+      fileList: [],
+      // 查看模式下，templateClassify 保持为数组格式（用于提交），templateClassifyDisplay 用于显示
+      templateClassify: row.templateClassify ? row.templateClassify.split('/') : [],
+      templateClassifyDisplay: row.templateClassify || '',
     };
+    
     
     // 查看模式下，确保名称字段正确设置（在展开后单独设置，确保不被覆盖）
     form.value.templateName = row.templateName || '';
     form.value.officialSignName = row.officialSignName || '';
     form.value.personSignName = row.personSignName || '';
-    
     
     // 如果有文件URL，设置已上传文件列表用于显示
     if (row.fileUrl) {
@@ -460,19 +521,6 @@ function openViewDrawer(row) {
         name: extractFileName(row.fileUrl) || '已上传文件',
         url: row.fileUrl
       }];
-    }
-    
-    // 预加载下拉选项（查看模式下主要用于显示）
-    loadBatchOptions();
-    loadTemplateTypeOptions();
-    loadTemplateOptions();
-    
-    // 根据用印类型加载对应的印章选项（但不覆盖已设置的显示名称）
-    if ((row.signType === 1 || row.signType === 3) && !row.officialSignName) {
-      loadOfficialSealOptions();
-    }
-    if ((row.signType === 2 || row.signType === 3) && !row.personSignName) {
-      loadLegalSealOptions();
     }
     
     // 确保在异步操作后重新设置名称字段（防止被覆盖）
@@ -540,8 +588,10 @@ function handleDataTypeChange(value) {
   
   // 数据来源变化后，重新请求模板类型和模板选项
   nextTick(() => {
-    loadTemplateTypeOptions(true);
-    loadTemplateOptions(true);
+    if(!isViewMode.value){
+      loadTemplateTypeOptions(true);
+      loadTemplateOptions(true);
+    }
   });
 }
 
@@ -587,48 +637,6 @@ function loadBatchOptions() {
   });
 }
 
-// 加载模板类型选项
-function loadTemplateTypeOptions(forceReload = false) {
-  if (!forceReload && templateTypeOptions.value.length > 0) return;
-  const params = {};
-  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
-  if (form.value.dataType === 1 && form.value.batchNo) {
-    params.bindBatch = form.value.batchNo;
-  }
-  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
-  if (form.value.dataType === 3) {
-    params.assetsDataSource = 1;
-  }
-  getClassifyList(params).then(res => {
-    templateTypeOptions.value = res.data || [];
-  }).catch(err => {
-    console.error('加载模板类型选项失败:', err);
-  });
-}
-
-// 加载模板选项
-function loadTemplateOptions(forceReload = false) {
-  if (!forceReload && templateOptions.value.length > 0) return;
-  const params = {};
-  // 当数据来源为按批次生成且已选择批次时，添加 bindBatch 参数
-  if (form.value.dataType === 1 && form.value.batchNo) {
-    params.bindBatch = form.value.batchNo;
-  }
-  // 当数据来源为上传数据源时，添加 assetsDataSource 参数
-  if (form.value.dataType === 3) {
-    params.assetsDataSource = 1;
-  }
-  // 添加 classifyLabel 参数，取值模板类型的选中值
-  if (form.value.templateClassify && form.value.templateClassify.length > 0) {
-    params.classifyLabel = form.value.templateClassify.join('/');
-  }
-  getOpenOptions(params).then(res => {
-    templateOptions.value = res.data || [];
-  }).catch(err => {
-    console.error('加载模板选项失败:', err);
-  });
-}
-
 // 加载签章选项
 function loadSealOptions() {
   if (sealOptions.value.length > 0) return;
@@ -661,6 +669,7 @@ function handleClose() {
     fileList: [],
     taskName: '',
     templateClassify: [],
+    templateClassifyDisplay: '',
     templateId: '',
     templateName: '',
     signType: 0,
