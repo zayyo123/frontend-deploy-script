@@ -177,7 +177,7 @@
           {{ formatDateWithSlash(row.repaymentTime) }}
         </template>
       </el-table-column>
-      <el-table-column label="还款日所属账龄" align="center" min-width="140" v-if="columns[40].visible" prop="repayAgeingList" />
+      <el-table-column label="还款日所属账龄" align="center" min-width="140" v-if="columns[40].visible" prop="repayAgeing" />
       <el-table-column label="回款类型" align="center" min-width="120" v-if="columns[39].visible" prop="collectionType" />
       <el-table-column label="是否入账" align="center" min-width="120" v-if="columns[15].visible" prop="applyRepayment" />
       <el-table-column label="入账日期" align="center" min-width="120" v-if="columns[16].visible" prop="entryTime">
