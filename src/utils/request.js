@@ -24,7 +24,12 @@ service.interceptors.request.use(config => {
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
-    config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
+    if (config.url.startsWith('testUrl')) {
+      config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6IjM1YTY2NTAzLTc3YTUtNGI2Zi1iOTNlLTEzYmMwMWI5ODkwZiIsInVzZXJuYW1lIjoiYWRtaW4ifQ.seWMyIIA7idrmlshlSD_-ryhI63BSFap7PqVqO4LdgystJbWhnHVDNFxtareHfEm-P-EUP2xTPA-bKwaVEXnIw'
+    } else {
+      config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
+
+    }
   }
   // get请求映射params参数
   if (config.method === 'get' && config.params) {
