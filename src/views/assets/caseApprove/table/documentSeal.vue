@@ -72,12 +72,7 @@
         min-width="150" v-if="columns[0].visible" />
       <el-table-column label="文书数" align="center" prop="documentTotal" width="100" key="documentTotal" v-if="columns[1].visible">
         <template #default="scope">
-          <!-- 当状态为待生成(1)或生成失败(3)时，显示为普通文本，不可点击 -->
-          <span v-if="isDocumentDisabled(scope.row)" class="disabled-text">
-            {{ scope.row.documentTotal }}
-          </span>
-          <!-- 其他状态可点击 -->
-          <el-link v-else type="primary" :underline="false" @click="handlePreview(scope.row)">
+          <el-link type="primary" :underline="false" @click="handlePreview(scope.row)">
             {{ scope.row.documentTotal }}
           </el-link>
         </template>
@@ -334,18 +329,6 @@ function showPopover(row) {
 //   return !allQuery.value;
 // }
 
-// 判断文书数是否不可点击
-function isDocumentDisabled(row) {
-  // 当状态为待生成(1)或生成失败(3)时不可点击
-  if (DISABLED_STATUSES.includes(row?.status)) {
-    return true;
-  }
-  // 当tab选择"已同意"时也不可点击
-  if (activeTab.value === "已同意") {
-    return true;
-  }
-  return false;
-}
 
 // 预览文书
 function handlePreview(row) {

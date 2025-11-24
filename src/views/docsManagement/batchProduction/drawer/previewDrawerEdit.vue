@@ -75,8 +75,8 @@
           </template>
         </div>
         
-        <!-- 签章编辑面板 -->
-        <div class="seal-edit-panel">
+        <!-- 签章编辑面板 - 当examineState为已通过或未通过时隐藏 -->
+        <div v-if="shouldShowSealEditPanel" class="seal-edit-panel">
           <div class="panel-header">
             <div class="panel-title">纠正预签章位置</div>
           </div>
@@ -135,6 +135,7 @@ const currentPdfTotal = ref(1);
 // 任务数据列表
 const taskList = ref([]);
 const currentTask = ref(null);
+const currentExamineState = ref(''); // 当前审批状态
 
 // 签章编辑相关状态
 const isEditMode = ref(false); // 是否处于编辑模式
@@ -155,11 +156,19 @@ const pageLength = 1123; // PDF页面高度
 const canGoPrev = computed(() => currentIndex.value > 0);
 const canGoNext = computed(() => currentIndex.value < totalCount.value - 1);
 
+// 计算是否应该显示签章编辑面板
+const shouldShowSealEditPanel = computed(() => {
+  // 当examineState为"已通过"或"未通过"时，不显示签章编辑面板
+  return !['已通过', '未通过'].includes(currentExamineState.value);
+});
+
 // 打开抽屉
 function openDrawer(row) {
   if (!row?.id) return;
   
   drawerVisible.value = true;
+  // 保存当前审批状态
+  currentExamineState.value = row.examineState || '';
   
   // 立即请求接口加载文档列表
   selectWithDocumentAssets({ batchId: row.id }).then(res => {
@@ -310,6 +319,7 @@ function handleClose() {
   editingSeals.value = [];
   placedSeals.value = [];
   currentDocumentSeals.value = null;
+  currentExamineState.value = '';
 }
 
 // 生成唯一ID

@@ -27,14 +27,27 @@
      
       <div class="pdf-preview-wrapper">
         <div class="pdf-preview-container">
-          <viewPdf 
-            v-if="currentPdfUrl && currentPdfUrl.length > 0" 
-            :key="currentPdfUrl" 
-            :pdfSrc="currentPdfUrl" 
-            :total="currentPdfTotal" 
-          />
-          <div v-else class="no-pdf-tip">
-            <el-empty description="暂无PDF预览" />
+          <div class="template-preview">
+            <div class="template-preview-content">
+              <viewPdf 
+                v-if="currentPdfUrl && currentPdfUrl.length > 0" 
+                :key="currentPdfUrl" 
+                :pdfSrc="currentPdfUrl" 
+                :total="currentPdfTotal" 
+              />
+              <div v-else class="no-pdf-tip">
+                <el-empty description="暂无PDF预览" />
+              </div>
+            </div>
+            <!-- 印章显示层 -->
+            <div 
+              v-for="(seal, index) in placedSeals" 
+              :key="index"
+              class="placed-seal-item"
+              :style="`position: absolute; left: ${seal.left}px; top: ${seal.top}px; z-index: ${index + 3};`"
+            >
+              <img class="seal-img" :src="seal.signPic" alt="" />
+            </div>
           </div>
         </div>
       </div>
@@ -57,6 +70,9 @@ const currentPdfTotal = ref(1);
 
 // 任务ID
 const taskId = ref(null);
+
+// 印章数据
+const placedSeals = ref([]);
 
 // 计算是否可以上一份/下一份
 const canGoPrev = computed(() => currentPageNumber.value > 1);
@@ -106,6 +122,31 @@ function loadDocument() {
     currentPdfUrl.value = currentDoc.previewUrl || '';
     currentPdfTotal.value = Number(currentDoc.previewPages) || 1;
 
+    // 解析并回显印章位置
+    if (currentDoc.positionData) {
+      try {
+        const positionDataArray = JSON.parse(currentDoc.positionData);
+        if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
+          placedSeals.value = positionDataArray.map((item, idx) => ({
+            ...item,
+            index: idx,
+            left: item.left || 0,
+            top: item.top || 0,
+            signPic: item.signPic || '',
+            pageNum: item.pageNum || 1,
+            bottom: item.bottom || 0
+          }));
+        } else {
+          placedSeals.value = [];
+        }
+      } catch (e) {
+        console.error('解析 positionData 失败:', e);
+        placedSeals.value = [];
+      }
+    } else {
+      placedSeals.value = [];
+    }
+
     // 如果接口返回 total，则以服务端数据同步总份数
     if (typeof res?.total === 'number') {
       totalCount.value = res.total;
@@ -142,6 +183,7 @@ function handleClose() {
   currentPdfUrl.value = '';
   currentPdfTotal.value = 1;
   taskId.value = null;
+  placedSeals.value = [];
 }
 
 // 键盘事件支持（可选）
@@ -234,6 +276,26 @@ defineExpose({
   min-height: 1123px;
   background-color: #fff;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.template-preview {
+  position: relative;
+  width: 100%;
+}
+
+.template-preview-content {
+  position: relative;
+  z-index: 1;
+}
+
+.placed-seal-item {
+  cursor: pointer;
+  
+  .seal-img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+  }
 }
 
 .no-pdf-tip {
