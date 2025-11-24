@@ -25,7 +25,7 @@ service.interceptors.request.use(config => {
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
     if (config.url.startsWith('testUrl')) {
-      config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6IjM1YTY2NTAzLTc3YTUtNGI2Zi1iOTNlLTEzYmMwMWI5ODkwZiIsInVzZXJuYW1lIjoiYWRtaW4ifQ.seWMyIIA7idrmlshlSD_-ryhI63BSFap7PqVqO4LdgystJbWhnHVDNFxtareHfEm-P-EUP2xTPA-bKwaVEXnIw'
+      config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6ImI3MTI3NDc5LTE5NDctNDg0Yi1iNjUyLWFlNGUzNzYzODY0OCIsInVzZXJuYW1lIjoiYWRtaW4ifQ.qbwtRqut-BN9ADNmzy1q7S2X-PPv4Ejt-_DXK8QTIRZV99pZpUrRtvKeYQz6n6ygBnuFzIaMFZHJ9XTe1cG_iQ'
     } else {
       config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
 
