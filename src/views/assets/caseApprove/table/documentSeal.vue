@@ -18,15 +18,19 @@
           @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="模板类型" prop="templateClassify">
-        <el-select v-model="queryParams.templateClassify" placeholder="请选择模板类型" clearable filterable
-          @focus="loadTemplateTypeOptions" style="width: 320px">
-          <el-option v-for="item in classifyList" :key="item.code" :label="item.label" :value="item.value" />
-        </el-select>
+        <el-cascader 
+          v-model="classifyIds" 
+          :options="classifyList"
+          filterable 
+          placeholder="请选择模板类型" 
+          style="width: 320px"
+          @focus="loadTemplateTypeOptions"
+        />
       </el-form-item>
       <el-form-item label="模板名称" prop="templateName">
         <el-select v-model="queryParams.templateName" placeholder="请选择模板名称" clearable filterable
           @focus="loadTemplateNameOptions" style="width: 320px">
-          <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.code" />
+          <el-option v-for="item in templateOptions" :key="item.code" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
       <el-form-item label="使用签章名称" prop="officialSignName">
@@ -231,6 +235,9 @@ const TAB_APPROVE_STATE_MAP = {
 // const allQuery = ref(false);
 // const selectedArr = ref([]);
 
+// 模板类型级联选择数据
+const classifyIds = ref([]);
+
 // 下拉选项
 const classifyList = ref([]);
 const templateOptions = ref([]);
@@ -261,6 +268,13 @@ function getList() {
     delete reqForm.approveState;
   }
   
+  // 处理模板类型级联选择数据
+  let formatterIdsList = classifyIds.value.map((item) => {
+    let text = item.toString().replace(",", "/");
+    return text;
+  });
+  reqForm.templateClassify = formatterIdsList.join("/") || undefined;
+  
   // 处理筛选条件的审核状态（examineState字段）- 保持原值，传中文字符串
   if (reqForm.examineState === undefined || reqForm.examineState === null || reqForm.examineState === '') {
     delete reqForm.examineState;
@@ -290,6 +304,7 @@ function handleQuery() {
 
 // 重置
 function resetQuery() {
+  classifyIds.value = [];
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
