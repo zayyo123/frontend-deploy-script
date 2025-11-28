@@ -2,7 +2,7 @@ import request from '@/utils/request'
 
 export const selectListContract = (query) => {
   return request({
-    url: 'testUrl/caseManage/acquisition/selectListContract',
+    url: '/caseManage/acquisition/selectListContract',
     method: 'get',
     params: query
   })
@@ -10,7 +10,7 @@ export const selectListContract = (query) => {
 
 export const zcAddApprove = (data) => {
   return request({
-    url: 'testUrl/caseManage/zws_zc_approve/zcAddApprove',
+    url: '/caseManage/zws_zc_approve/zcAddApprove',
     method: 'post',
     data
   })

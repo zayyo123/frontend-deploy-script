@@ -2,21 +2,21 @@ import request from '@/utils/request'
 
 export function selectApprovalList(query) {
   return request({
-    url: 'testUrl/caseManage/projInitiation/selectApprovalList',
+    url: '/caseManage/projInitiation/selectApprovalList',
     method: 'get',
     params: query
   })
 }
 export function selectApprovalCount(query) {
   return request({
-    url: 'testUrl/caseManage/projInitiation/selectApprovalCount',
+    url: '/caseManage/projInitiation/selectApprovalCount',
     method: 'get',
     params: query
   })
 }
 export function groupStatisticsState(query) {
   return request({
-    url: 'testUrl/caseManage/projInitiation/groupStatisticsState',
+    url: '/caseManage/projInitiation/groupStatisticsState',
     method: 'get',
     params: query
   })
@@ -24,7 +24,7 @@ export function groupStatisticsState(query) {
 
 export function revokeProjectApproval(data) {
   return request({
-    url: 'testUrl/caseManage/projInitiation/revokeProjectApproval',
+    url: '/caseManage/projInitiation/revokeProjectApproval',
     method: 'post',
     data: data
   })

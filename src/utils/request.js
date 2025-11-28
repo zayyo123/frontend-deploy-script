@@ -24,12 +24,12 @@ service.interceptors.request.use(config => {
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
-    if (config.url.startsWith('testUrl')) {
-      config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6ImI3MTI3NDc5LTE5NDctNDg0Yi1iNjUyLWFlNGUzNzYzODY0OCIsInVzZXJuYW1lIjoiYWRtaW4ifQ.qbwtRqut-BN9ADNmzy1q7S2X-PPv4Ejt-_DXK8QTIRZV99pZpUrRtvKeYQz6n6ygBnuFzIaMFZHJ9XTe1cG_iQ'
-    } else {
-      config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
-
-    }
+    // if (config.url.startsWith('')) {
+    //   config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6ImI3MTI3NDc5LTE5NDctNDg0Yi1iNjUyLWFlNGUzNzYzODY0OCIsInVzZXJuYW1lIjoiYWRtaW4ifQ.qbwtRqut-BN9ADNmzy1q7S2X-PPv4Ejt-_DXK8QTIRZV99pZpUrRtvKeYQz6n6ygBnuFzIaMFZHJ9XTe1cG_iQ'
+    // } else {
+    //   config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
+    // }
+    config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
   // get请求映射params参数
   if (config.method === 'get' && config.params) {

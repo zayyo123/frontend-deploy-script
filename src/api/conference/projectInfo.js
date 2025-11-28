@@ -67,7 +67,7 @@ export function formatAllDates(data) {
 //合同列表
 export function getContractList(query) {
   return request({
-    url: "testUrl/caseManage/acquisition/selectListContract",
+    url: "/caseManage/acquisition/selectListContract",
     method: "get",
     params: query,
   });
@@ -76,7 +76,7 @@ export function getContractList(query) {
 //竞价列表
 export function getBiddingList(query) {
   return request({
-    url: "testUrl/caseManage/acquisition/selectListBiddingAcquisition",
+    url: "/caseManage/acquisition/selectListBiddingAcquisition",
     method: "get",
     params: query,
   });
@@ -85,7 +85,7 @@ export function getBiddingList(query) {
 //添加会议决策
 export function addMeetingDecision(data) {
   return request({
-    url: "testUrl/caseManage/acquisition/addMeetingDecision2",
+    url: "/caseManage/acquisition/addMeetingDecision2",
     method: "post",
     data: data,
   });
@@ -94,7 +94,7 @@ export function addMeetingDecision(data) {
 //添加竞价收购、合同
 export function addBiddingAcquisition(data) {
   return request({
-    url: "testUrl/zws_zc_approve/zcAddApprove",
+    url: "/zws_zc_approve/zcAddApprove",
     method: "post",
     data: data,
   });
@@ -103,7 +103,7 @@ export function addBiddingAcquisition(data) {
 //决策文号下拉框
 export function getDecisionNumberList() {
   return request({
-    url: "testUrl/caseManage/acquisition/selectDecisionNumber",
+    url: "/caseManage/acquisition/selectDecisionNumber",
     method: "get",
   });
 }
@@ -111,7 +111,7 @@ export function getDecisionNumberList() {
 //详情请求
 export function getDetailList(url, id) {
   return request({
-    url: `testUrl/caseManage/acquisition/${url}/${id}`,
+    url: `/caseManage/acquisition/${url}/${id}`,
     method: "get",
   });
 }
@@ -119,7 +119,7 @@ export function getDetailList(url, id) {
 //查询审批进度
 export function approvalProcess(data, url) {
   return request({
-    url: `testUrl/caseManage/acquisition/${url}`,
+    url: `/caseManage/acquisition/${url}`,
     method: 'post',
     data: data
   })
@@ -128,7 +128,7 @@ export function approvalProcess(data, url) {
 //项目流程状态查询
 export function selectProjectStatus(projectId) {
   return request({
-    url: `testUrl/caseManage/acquisition/selectProjectStatus/${projectId}`,
+    url: `/caseManage/acquisition/selectProjectStatus/${projectId}`,
     method: "get",
   });
 }
@@ -136,7 +136,7 @@ export function selectProjectStatus(projectId) {
 //详情页面tab切换的其他详情数据
 export function selectProjectId(projectId) {
   return request({
-    url: `testUrl/caseManage/acquisition/selectId/${projectId}`,
+    url: `/caseManage/acquisition/selectId/${projectId}`,
     method: "get",
   });
 }

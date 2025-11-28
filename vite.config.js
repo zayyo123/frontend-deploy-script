@@ -68,15 +68,16 @@ export default defineConfig(({ mode, command }) => {
       port: 4020,
       open: true,
       proxy: {
-        '/dev-api/testUrl': {
-          target: "https://assest.amcmj.com/prod-api/", // 个贷测试环境
-          changeOrigin: true,
-          rewrite: (p) => p.replace(/^\/dev-api\/testUrl/, ""),
-        },
+        // '/dev-api/': {
+        //   target: "https://assest.amcmj.com/prod-api/", // 个贷测试环境
+        //   changeOrigin: true,
+        //   rewrite: (p) => p.replace(/^\/dev-api\//, ""),
+        // },
         '/dev-api': {
-          target: 'https://cy-stest-assets.amcmj.com/prod-api', // 测试环境
+          // target: 'https://cy-stest-assets.amcmj.com/prod-api', // 测试环境
           // target: 'http://192.168.18.85:8080', // 锡锋本地
           // target: 'http://192.168.18.67:8080',  // 广蓉本地
+          target: 'http://192.168.18.124:8080',  // 钟明君本地
           // target: 'https://cy-assets.amcmj.com/prod-api/', // 正式环境 
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, ""),
