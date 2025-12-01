@@ -23,34 +23,20 @@
       <el-table-column label="创建人" prop="updateBy" align="center" />
       <el-table-column label="操作" align="center">
         <template #default="{ row }">
-          <el-button type="primary" link v-hasPermi="['system:verify:edit']" @click="edit(row)">修改</el-button>
-          <el-button 
-            type="primary" 
-            link 
-            v-if="isShowModifyRecord(row.approveName)"
-            v-hasPermi="['system:verify:record']" 
-            @click="showModifyRecord(row)"
-          >
-            修改记录
-          </el-button>
+          <el-button type="primary" link v-hasPermi="['system:newVerify:edit']" @click="edit(row)">修改</el-button>
         </template>
       </el-table-column>
     </el-table>
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <!-- 设置审批流程 -->
-    <SetVerify ref="SetVerifyRef" />
-    
-    <!-- 修改记录弹窗 -->
-    <ModifyRecord ref="ModifyRecordRef" />
+    <editVue ref="editVueRef" @getList="getList" />
   </div>
 </template>
 
 <script setup name="Verify">
-import SetVerify from './dialog/setVerify';
-import ModifyRecord from './dialog/modifyRecord';
-import { listapprove } from "@/api/system/verify";
+import { zcGetApprovalType } from "@/api/system/verify";
+import editVue from "./dialog/edit.vue";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
@@ -62,43 +48,25 @@ const data = reactive({
     pageSize: 10,
     approveName: undefined,
   },
-
 });
-const { queryParams, } = toRefs(data);
+const { queryParams } = toRefs(data);
 
 //获取列表
 function getList() {
   loading.value = true;
-  listapprove(queryParams.value).then((res) => {
-    dataList.value = res.rows;
-    total.value = res.total;
-  }).finally(() => loading.value = false);
+  zcGetApprovalType(queryParams.value)
+    .then((res) => {
+      dataList.value = res.data;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
 
 //修改
 function edit(row) {
-  proxy.$refs['SetVerifyRef'].openDialog(row)
-}
-
-//查看修改记录
-function showModifyRecord(row) {
-  proxy.$refs['ModifyRecordRef'].openDialog(row)
-}
-
-//判断是否显示修改记录按钮
-function isShowModifyRecord(approveName) {
-  const allowedApproveNames = [
-    '回款审批',
-    '减免审批', 
-    '留案审批',
-    '停催审批',
-    '退案审批',
-    '委案审批',
-    '资料申请审批',
-    '外访审批'
-  ];
-  return allowedApproveNames.includes(approveName);
+  proxy.$refs["editVueRef"].openDialog(row);
 }
 
 //搜索
@@ -113,11 +81,59 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
+    approveName: undefined,
   };
   getList();
 }
-
 </script>
 
 <style lang="scss" scoped>
+.dispostWin {
+  width: 100%;
+  text-align: center;
+  overflow: hidden;
+}
+
+.dispostWin .item {
+  line-height: 20px;
+  display: inline-block;
+}
+
+.dispostWin .item .icon {
+  margin: 0 auto 10px;
+  width: 30px;
+  color: #ffffff;
+  text-align: center;
+  line-height: 30px;
+  border-radius: 50%;
+  background: var(--theme);
+}
+
+.item-tit {
+  color: #3f3f3f;
+  font-size: 14px;
+}
+
+.item-content {
+  font-size: 12px;
+  color: var(--theme);
+}
+
+.dispostWin .item-line {
+  margin-bottom: 60px;
+  display: inline-block;
+  width: 100px;
+  height: 1px;
+  background: #e8e8e8;
+}
+
+:deep(.el-popper .el-select-dropdown__wrap) {
+  max-height: 180px;
+  height: 180px;
+}
+</style>
+<style>
+.el-select-dropdown__wrap {
+  max-height: 180px;
+}
 </style>
