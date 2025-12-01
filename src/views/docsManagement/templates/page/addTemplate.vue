@@ -481,8 +481,10 @@ function handleDrop(e) {
   const pageHeight = 1123;
   
   // 计算拖拽位置
-  let top = e.offsetY - mouseY;
-  let left = e.offsetX - mouseX;
+  // 使用 getBoundingClientRect 获取容器相对于视口的坐标，确保计算基准始终是容器左上角
+  const rect = proxy.$refs["previewRef"].getBoundingClientRect();
+  let top = e.clientY - rect.top - mouseY;
+  let left = e.clientX - rect.left - mouseX;
   
   // 边界检测和修正
   // 左边界检测
@@ -950,20 +952,40 @@ onMounted(() => {
     //   attorneyList.value = res.data;
     // });
     getDetails(req).then((res) => {
-      const { originalUrl, previewPages, sourceFileType, classifyLabel, bodyContent, pageHeader, pageFooter, lawId, assetsDataSource, bindBatch } = res.data
+      const { originalUrl, previewPages, sourceFileType, classifyLabel, bodyContent, pageHeader, pageFooter, lawId, assetsDataSource, bindBatch } = res.data;
       form.value = res.data;
       type.value = 1;
-      const positionList = JSON.parse(res.data?.positionData || '[]')
-      detailSrc.value = originalUrl;
-      totalNotSign.value = previewPages;
-      isCompress.value = sourceFileType != 0;
-      const newPositionList = positionList
-      newPositionList?.forEach((sign) => sign.location = "left");
+      
+      // 解析章的位置数据
+      const positionList = JSON.parse(res.data?.positionData || '[]');
+      
+      detailSrc.value = originalUrl;           // 原始PDF URL
+      totalNotSign.value = previewPages;       // 总页数
+      isCompress.value = sourceFileType != 0;  // 是否为压缩模板
+      
+      // 设置章的位置为"left"（已拖动到PDF上）
+      const newPositionList = positionList;
+      const pageHeight = 1123; // PDF页面高度
+      newPositionList?.forEach((sign) => {
+        sign.location = "left";
+        // 编辑模式：根据页码正确计算bottom值
+        if (sign.top !== undefined && sign.pageNum !== undefined) {
+          // 如果在第1页，bottom = top
+          // 如果在第2页及以后，bottom = top % pageHeight（页内位置）
+          if (sign.pageNum > 1) {
+            sign.bottom = sign.top % pageHeight;
+          } else {
+            sign.bottom = sign.top;
+          }
+        }
+      });
+      
       form.value.classifyIds = classifyLabel?.split("/");
       form.value.lawId = lawId?.toString();
-      form.value.bodyContent = bodyContent
-      form.value.positionList = newPositionList
+      form.value.bodyContent = bodyContent;
+      form.value.positionList = newPositionList;
       form.value.lawyer = newPositionList.map((sign) => ({ lawId: +sign.lawId }));
+      
       if (newPositionList.length == 0) {
         form.value.lawyer = [{ lawId: undefined },];
       }
