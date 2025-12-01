@@ -117,9 +117,11 @@
                     <div class="file-item" v-for="v in form[v.prop] || []" :key="v">
                       <div class="file-item-name" style="cursor:pointer;" @click="openFile(v.fileUrl)">{{ v.firstName }}
                       </div>
-                      <el-link v-if="isImageFile(v.modifyName)" type="primary" underline="never" :href="v.fileUrl"
+                      <el-link type="primary" underline="never" :href="v.fileUrl"
                         @click.prevent="handleDownload(v.fileUrl)">下载</el-link>
-                      <el-link v-else type="primary" underline="never" :href="v.fileUrl">下载</el-link>
+                      <!-- <el-link v-if="isImageFile(v.modifyName)" type="primary" underline="never" :href="v.fileUrl"
+                        @click.prevent="handleDownload(v.fileUrl)">下载</el-link>
+                      <el-link v-else type="primary" underline="never" :href="v.fileUrl">下载</el-link> -->
                     </div>
                   </div>
                 </el-form-item>
