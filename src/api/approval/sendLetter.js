@@ -32,3 +32,24 @@ export function getAuitApi(data) {
         data
     })
 }
+// 查询所有流程状态
+export function selectAllPoceStatusApi() {
+    return request({
+        url: '/sign/letter/item/selectAllPoceStatus',
+        method: 'get',
+    })
+}
+// 查询所有机构
+export function selectAllTeamApi() {
+    return request({
+        url: '/caseManage/approve/selectAllTeam',
+        method: 'get',
+    })
+}
+// 查询所有模板类型
+export function selectAllClassifyLabelApi() {
+    return request({
+        url: '/sign/letter/item/selectAllClassifyLabel',
+        method: 'get',
+    })
+}

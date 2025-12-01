@@ -13,6 +13,7 @@
           v-model="queryParams.repaymentMoney"
           placeholder="请输入"
           clearable
+          @input="filterNumberInput"
           @keyup.enter="handleQuery"
           style="width: 240px"
         />
@@ -285,6 +286,24 @@ function getrepaymentModes() {
   getRepaymentOptions().then((res) => {
     repayOptions.value = res.data;
   });
+}
+
+//过滤数字输入
+function filterNumberInput(value) {
+  if (!value) {
+    queryParams.value.repaymentMoney = '';
+    return;
+  }
+  // 清除非数字和小数点的字符
+  let newVal = value.replace(/[^\d.]/g, '');
+  // 确保不以小数点开头
+  newVal = newVal.replace(/^\./g, '');
+  // 确保只有一个小数点
+  const parts = newVal.split('.');
+  if (parts.length > 2) {
+    newVal = parts[0] + '.' + parts.slice(1).join('');
+  }
+  queryParams.value.repaymentMoney = newVal;
 }
 
 //查询
