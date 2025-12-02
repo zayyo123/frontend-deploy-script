@@ -247,7 +247,7 @@ const upload = reactive({
   // 设置上传的请求头部
   headers: { Authorization: "Bearer " + getToken() },
   // 上传的地址
-  url: import.meta.env.VITE_APP_BASE_API + "/file/upload",
+  url: import.meta.env.VITE_APP_BASE_API + "sign/letter/template/upload",
 });
 const loading = ref(false);
 const pdfLoading = ref(false);
@@ -789,9 +789,9 @@ const handleBackFileSuccess = (response, file, fileList) => {
     return false;
   } else {
     proxy.$modal.msgSuccess("文件上传成功！");
-    form.value.pageHeader = data.fileUrl;
-    form.value.scaleHeader = data.scaleFileUrl;
-    fileHeaderList.value = [{ url: data.fileUrl }]
+    // 对齐调诉项目，使用数组下标 0
+    form.value.pageHeader = data.fileUrl[0];
+    form.value.scaleHeader = data.scaleFileUrl[0];
   }
 };
 
@@ -832,9 +832,9 @@ const handleFootFileSuccess = (response, file, fileList) => {
     return false;
   } else {
     proxy.$modal.msgSuccess("文件上传成功！");
-    form.value.pageFooter = data.fileUrl;
-    fileFooterList.value = [{ url: data.fileUrl }];
-    form.value.scaleFooter = data.scaleFileUrl;
+    // 对齐调诉项目，使用数组下标 0
+    form.value.pageFooter = data.fileUrl[0];
+    form.value.scaleFooter = data.scaleFileUrl[0];
   }
 };
 
