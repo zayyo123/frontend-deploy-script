@@ -44,3 +44,29 @@ export function selectWithApproveHistory(query) {
     params: query
   })
 }
+
+// 查询新审批列表
+export function zcGetApprovalType(query) {
+  return request({
+    url: '/caseManage/zws_zc_approve/zcGetApprovalType',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询新审批流程列表
+export function getNewProcedures(data) {
+  return request({
+    url: '/caseManage/zws_zc_approve/zcGetApprovalSettings',
+    method: 'post',
+    data: data
+  })
+}
+// 编辑新审批流程
+export function editNewProcedure(data) {
+  return request({
+    url: '/caseManage/zws_zc_approve/zcSaveApproveSetUp',
+    method: 'post',
+    data: data
+  })
+}

@@ -43,9 +43,8 @@
 </template>
 
 <script setup name="Verify">
-import SetVerify from './dialog/setVerify';
-import ModifyRecord from './dialog/modifyRecord';
-import { listapprove } from "@/api/system/verify";
+import { zcGetApprovalType } from "@/api/system/verify";
+import editVue from "./dialog/edit.vue";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
@@ -57,17 +56,19 @@ const data = reactive({
     pageSize: 10,
     approveName: undefined,
   },
-
 });
-const { queryParams, } = toRefs(data);
+const { queryParams } = toRefs(data);
 
 //获取列表
 function getList() {
   loading.value = true;
-  listapprove(queryParams.value).then((res) => {
-    dataList.value = res.rows;
-    total.value = res.total;
-  }).finally(() => loading.value = false);
+  zcGetApprovalType(queryParams.value)
+    .then((res) => {
+      dataList.value = res.data;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
 
@@ -108,10 +109,10 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
+    approveName: undefined,
   };
   getList();
 }
-
 </script>
 
 <style lang="scss" scoped></style>
