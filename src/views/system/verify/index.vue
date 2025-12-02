@@ -62,7 +62,7 @@ const { queryParams } = toRefs(data);
 function getList() {
   loading.value = true;
   listapprove(queryParams.value).then((res) => {
-    dataList.value = res.data;
+    dataList.value = res.rows;
   }).finally(() => loading.value = false);
 }
 getList();
