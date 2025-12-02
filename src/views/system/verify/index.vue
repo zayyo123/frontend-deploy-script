@@ -31,8 +31,6 @@
         </template>
       </el-table-column>
     </el-table>
-    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
-      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 设置审批流程 -->
     <SetVerify ref="SetVerifyRef" />
@@ -43,12 +41,12 @@
 </template>
 
 <script setup name="Verify">
-import { zcGetApprovalType } from "@/api/system/verify";
-import editVue from "./dialog/edit.vue";
+import SetVerify from './dialog/setVerify';
+import ModifyRecord from './dialog/modifyRecord';
+import { listapprove } from "@/api/system/verify";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
-const total = ref(0);
 const dataList = ref([]);
 const data = reactive({
   queryParams: {
@@ -56,19 +54,16 @@ const data = reactive({
     pageSize: 10,
     approveName: undefined,
   },
+
 });
 const { queryParams } = toRefs(data);
 
 //获取列表
 function getList() {
   loading.value = true;
-  zcGetApprovalType(queryParams.value)
-    .then((res) => {
-      dataList.value = res.data;
-    })
-    .finally(() => {
-      loading.value = false;
-    });
+  listapprove(queryParams.value).then((res) => {
+    dataList.value = res.data;
+  }).finally(() => loading.value = false);
 }
 getList();
 
@@ -109,10 +104,10 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    approveName: undefined,
   };
   getList();
 }
+
 </script>
 
 <style lang="scss" scoped></style>
