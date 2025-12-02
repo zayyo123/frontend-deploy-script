@@ -106,7 +106,7 @@
           </el-link>
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" prop="status" width="100" key="status" v-if="columns[9].visible">
+      <el-table-column label="状态" align="center" prop="status" width="120" key="status" v-if="columns[9].visible">
         <template #default="scope">
           <el-tag :type="getStatusConfig(scope.row.status).type">
             {{ getStatusConfig(scope.row.status).label }}
