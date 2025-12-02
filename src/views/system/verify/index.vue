@@ -31,6 +31,8 @@
         </template>
       </el-table-column>
     </el-table>
+    <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+      v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 设置审批流程 -->
     <SetVerify ref="SetVerifyRef" />
@@ -47,6 +49,7 @@ import { listapprove } from "@/api/system/verify";
 const { proxy } = getCurrentInstance();
 
 const loading = ref(false);
+const total = ref(0);
 const dataList = ref([]);
 const data = reactive({
   queryParams: {
@@ -56,13 +59,14 @@ const data = reactive({
   },
 
 });
-const { queryParams } = toRefs(data);
+const { queryParams, } = toRefs(data);
 
 //获取列表
 function getList() {
   loading.value = true;
   listapprove(queryParams.value).then((res) => {
     dataList.value = res.rows;
+    total.value = res.total;
   }).finally(() => loading.value = false);
 }
 getList();
