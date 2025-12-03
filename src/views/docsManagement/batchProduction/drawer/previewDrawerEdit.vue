@@ -249,16 +249,18 @@ function loadPdfByIndex(index) {
       const positionDataArray = JSON.parse(document.positionData);
       if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
         // 将 positionData 转换为 placedSeals 格式（非编辑模式）
-        placedSeals.value = positionDataArray.map((item, idx) => ({
-          ...item,
-          index: idx,
-          location: 'left',
-          left: item.left || 0,
-          top: item.top || 0,
-          signPic: item.signPic || '',
-          pageNum: item.pageNum || 1,
-          bottom: item.bottom || 0
-        }));
+        placedSeals.value = positionDataArray.map((item, idx) => {
+          return {
+            ...item,
+            index: idx,
+            location: 'left',
+            left: item.left || 0,
+            top: item.top || 0,
+            signPic: item.signPic || '',
+            pageNum: item.pageNum || 1,
+            bottom: item.bottom || 0  // 直接使用已保存的 bottom 值
+          };
+        });
         currentDocumentSeals.value = positionDataArray;
       } else {
         currentDocumentSeals.value = [];
@@ -381,12 +383,38 @@ function handleDragover(e) {
 function handleDrop(e) {
   e.preventDefault();
   
-  let top = e.offsetY - mouseY;
-  let left = e.offsetX - mouseX;
+  // 印章尺寸
+  const sealWidth = 157;
+  const sealHeight = 158;
+  // PDF页面尺寸
+  const pageWidth = 794;
+  const pageHeight = 1123;
   
-  // 计算页码和页内位置
-  let pageNum = Math.ceil(top / pageLength < 1 ? 1 : top / pageLength);
-  let bottom = pageNum > 1 ? top % pageLength : top;
+  // 计算拖拽位置
+  // 使用 getBoundingClientRect 获取容器相对于视口的坐标，确保计算基准始终是容器左上角
+  const rect = proxy.$refs['previewRef'].getBoundingClientRect();
+  let top = e.clientY - rect.top - mouseY;
+  let left = e.clientX - rect.left - mouseX;
+  
+  // 边界检测和修正
+  // 左边界检测
+  if (left < 0) {
+    left = 0;
+  }
+  // 右边界检测
+  if (left + sealWidth > pageWidth) {
+    left = pageWidth - sealWidth;
+  }
+  // 上边界检测
+  if (top < 0) {
+    top = 0;
+  }
+  // 下边界检测 - 需要考虑多页情况
+  const currentPage = Math.ceil((top + sealHeight) / pageHeight);
+  const pageBottom = currentPage * pageHeight;
+  if (top + sealHeight > pageBottom) {
+    top = pageBottom - sealHeight;
+  }
   
   // 找到当前拖动的章 - 使用更精确的查找方式
   const sealIndex = editingSeals.value.findIndex(s => s.index === currentDragIndex);
@@ -395,12 +423,27 @@ function handleDrop(e) {
     return;
   }
   
-  
-  // 参考 batchLastTrial.vue：直接更新DOM元素的样式
-  const style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${zIndex < 3 ? 3 : zIndex};`;
+  // 更新DOM元素的样式
+  const newZIndex = zIndex < 3 ? 3 : zIndex;
+  const style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${newZIndex};`;
   if (signImg) {
     signImg.style = style;
   }
+  
+  // 使用修正后的top值计算页码
+  let pageNum = Math.ceil((top + 1) / pageHeight);
+  if (pageNum < 1) pageNum = 1;
+  
+  // 计算 bottom: 章在当前页面内距离底部的距离
+  let pageTopOffset = 0;  // 章在当前页内距离顶部的偏移
+  if (pageNum > 1) {
+    pageTopOffset = top % pageHeight;  // 第2页及以后: 页内偏移
+  } else {
+    pageTopOffset = top;  // 第1页: 就是top值
+  }
+  let bottom = pageHeight - pageTopOffset;  // 距离底部 = 页面高度 - 距离顶部
+  
+  
   
   // 更新章的位置信息，并将 location 改为 'left'（移动到PDF上）
   // 使用Vue.set或直接替换对象来确保响应式更新
@@ -417,8 +460,6 @@ function handleDrop(e) {
   // 直接替换数组中的对象，确保Vue能正确检测到变化
   editingSeals.value.splice(sealIndex, 1, updatedSeal);
   
-
-  
   // 重置拖拽层的z-index
   if (proxy.$refs['previewRef']) {
     proxy.$refs['previewRef'].style['zIndex'] = 2;
@@ -426,7 +467,7 @@ function handleDrop(e) {
   
   // 重置signImg的z-index，避免层级问题
   if (signImg) {
-    signImg.style['zIndex'] = zIndex < 3 ? 3 : zIndex;
+    signImg.style['zIndex'] = newZIndex;
   }
 }
 
