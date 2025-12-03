@@ -15,7 +15,7 @@
           @click="handlePrevItem">
           上一份
         </el-button>
-        <span class="batch-count">第{{ currentIndex + 1 }}/{{ totalCount }}份 提交含{{ totalCount }}个案件</span>
+        <span class="batch-count">第{{ currentPageNum }}/{{ totalCount }}份 提交含{{ totalCount }}个案件</span>
         <el-button 
           link
           :disabled="!canGoNext" 
@@ -131,11 +131,13 @@ const totalCount = ref(0);
 const currentCaseCount = ref(0);
 const currentPdfUrl = ref('');
 const currentPdfTotal = ref(1);
+const currentPageNum = ref(1); // 当前页码,用于分页请求
 
 // 任务数据列表
 const taskList = ref([]);
 const currentTask = ref(null);
 const currentExamineState = ref(''); // 当前审批状态
+const currentBatchId = ref(null); // 当前批次ID,用于分页请求
 
 // 签章编辑相关状态
 const isEditMode = ref(false); // 是否处于编辑模式
@@ -153,8 +155,8 @@ let zIndex = 3;
 const pageLength = 1123; // PDF页面高度
 
 // 计算是否可以上一份/下一份
-const canGoPrev = computed(() => currentIndex.value > 0);
-const canGoNext = computed(() => currentIndex.value < totalCount.value - 1);
+const canGoPrev = computed(() => currentPageNum.value > 1);
+const canGoNext = computed(() => currentPageNum.value < totalCount.value);
 
 // 计算是否应该显示签章编辑面板
 const shouldShowSealEditPanel = computed(() => {
@@ -170,57 +172,88 @@ function openDrawer(row) {
   // 保存当前审批状态
   currentExamineState.value = row.examineState || '';
   
-  // 立即请求接口加载文档列表
-  selectWithDocumentAssets({ batchId: row.id }).then(res => {
-    let resultRows = [];
-    resultRows = res.data;
+  // 从 row 中获取文书总数
+  totalCount.value = row.documentTotal || 0;
+  currentCaseCount.value = row.documentTotal || 0;
+  
+  // 保存 batchId
+  currentBatchId.value = row.id;
+  
+  // 重置到第一页
+  currentPageNum.value = 1;
+  currentIndex.value = 0;
+  
+  // 加载第一页数据
+  loadDocumentByPage(row.id, 1);
+}
 
-    // 初始化文档列表
-    taskList.value = resultRows;
-    totalCount.value = resultRows.length;
-    currentCaseCount.value = row.documentTotal || 0;
+// 根据页码加载文书数据(分页模式)
+function loadDocumentByPage(batchId, pageNum) {
+  // 调用接口,添加分页参数
+  selectWithDocumentAssets({ 
+    batchId: batchId,
+    pageSize: 1,
+    pageNum: pageNum
+  }).then(res => {
+    let resultRows = res.data || [];
     
-    // 重置到第一份
-    currentIndex.value = 0;
-    
-    // 加载第一份PDF
     if (resultRows.length > 0) {
-      loadPdfByIndex(0);
+      // 接口返回数组只有一个对象,取第一个
+      const document = resultRows[0];
+      
+      // 更新当前文档数据
+      currentPdfUrl.value = document?.previewUrl || '';
+      currentPdfTotal.value = Number(document?.previewPages) || 1;
+      
+      // 解析并显示签章位置
+      if (document?.positionData) {
+        try {
+          const positionDataArray = JSON.parse(document.positionData);
+          if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
+            placedSeals.value = positionDataArray.map((item, idx) => {
+              return {
+                ...item,
+                index: idx,
+                location: 'left',
+                left: item.left || 0,
+                top: item.top || 0,
+                signPic: item.signPic || '',
+                pageNum: item.pageNum || 1,
+                bottom: item.bottom || 0
+              };
+            });
+            currentDocumentSeals.value = positionDataArray;
+          } else {
+            currentDocumentSeals.value = [];
+            placedSeals.value = [];
+          }
+        } catch (e) {
+          console.error('解析 positionData 失败:', e);
+          currentDocumentSeals.value = [];
+          placedSeals.value = [];
+        }
+      } else {
+        currentDocumentSeals.value = [];
+        placedSeals.value = [];
+      }
+      
+      // 保存当前文档信息到 taskList,用于后续保存签章位置
+      taskList.value = [document];
+      currentIndex.value = 0;
+      
     } else {
       currentPdfUrl.value = '';
       currentPdfTotal.value = 1;
+      placedSeals.value = [];
+      currentDocumentSeals.value = [];
       proxy.$modal.msgWarning('暂无文档数据');
     }
   }).catch(err => {
-    proxy.$modal.msgError("加载文档列表失败");
-    console.error('加载文档列表失败:', err);
+    proxy.$modal.msgError("加载文档失败");
+    console.error('加载文档失败:', err);
   });
 }
 
-// 加载任务详情
-function loadTaskDetails(taskId) {
-  getTaskDetails({ id: taskId }).then(res => {
-    if (res.data) {
-      currentTask.value = res.data;
-      
-      // 假设返回的数据结构中有 documents 数组
-      taskList.value = res.data.documents || [];
-      totalCount.value = taskList.value.length;
-      currentCaseCount.value = res.data.caseCount || 0;
-      
-      // 重置到第一份
-      currentIndex.value = 0;
-      
-      // 加载第一份PDF
-      if (taskList.value.length > 0) {
-        loadPdfByIndex(0);
-      }
-    }
-  }).catch(err => {
-    proxy.$modal.msgError("加载任务详情失败");
-    console.error('加载任务详情失败:', err);
-  });
-}
 
 // 根据索引加载PDF
 function loadPdfByIndex(index) {
@@ -289,17 +322,41 @@ function loadPdfByIndex(index) {
 
 // 上一份
 function handlePrevItem() {
-  if (canGoPrev.value) {
-    currentIndex.value--;
-    loadPdfByIndex(currentIndex.value);
+  if (currentPageNum.value > 1) {
+    // 退出编辑模式
+    if (isEditMode.value) {
+      isEditMode.value = false;
+      editingSeals.value = [];
+      originalSeals.value = [];
+    }
+    
+    currentPageNum.value--;
+    currentIndex.value = currentPageNum.value - 1;
+    
+    // 使用保存的 batchId
+    if (currentBatchId.value) {
+      loadDocumentByPage(currentBatchId.value, currentPageNum.value);
+    }
   }
 }
 
 // 下一份
 function handleNextItem() {
-  if (canGoNext.value) {
-    currentIndex.value++;
-    loadPdfByIndex(currentIndex.value);
+  if (currentPageNum.value < totalCount.value) {
+    // 退出编辑模式
+    if (isEditMode.value) {
+      isEditMode.value = false;
+      editingSeals.value = [];
+      originalSeals.value = [];
+    }
+    
+    currentPageNum.value++;
+    currentIndex.value = currentPageNum.value - 1;
+    
+    // 使用保存的 batchId
+    if (currentBatchId.value) {
+      loadDocumentByPage(currentBatchId.value, currentPageNum.value);
+    }
   }
 }
 
@@ -312,6 +369,8 @@ function handleClose() {
   currentCaseCount.value = 0;
   currentPdfUrl.value = '';
   currentPdfTotal.value = 1;
+  currentPageNum.value = 1; // 重置页码
+  currentBatchId.value = null; // 重置批次ID
   taskList.value = [];
   currentTask.value = null;
   
@@ -434,14 +493,13 @@ function handleDrop(e) {
   let pageNum = Math.ceil((top + 1) / pageHeight);
   if (pageNum < 1) pageNum = 1;
   
-  // 计算 bottom: 章在当前页面内距离底部的距离
-  let pageTopOffset = 0;  // 章在当前页内距离顶部的偏移
+  // 计算 bottom: 章在当前页内距离页面顶部的距离
+  let bottom = 0;
   if (pageNum > 1) {
-    pageTopOffset = top % pageHeight;  // 第2页及以后: 页内偏移
+    bottom = top % pageHeight;  // 第2页及以后: 页内偏移(距离当前页顶部)
   } else {
-    pageTopOffset = top;  // 第1页: 就是top值
+    bottom = top;  // 第1页: 就是top值(距离第1页顶部)
   }
-  let bottom = pageHeight - pageTopOffset;  // 距离底部 = 页面高度 - 距离顶部
   
   
   
