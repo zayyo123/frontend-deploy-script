@@ -179,6 +179,8 @@ const importBatchOptions = ref([]);
 
 const importBatchList = ref([]);
 
+const fileList = ref([]);
+
 const { queryParams, rules } = toRefs(data);
 
 getAppealTeam().then((res) => {
@@ -249,6 +251,7 @@ const reset = () => {
   };
   teamIdsList.value = [];
   importBatchList.value = [];
+  fileList.value = []; // 清空上传的文件列表
   // emit("getList");
 };
 
