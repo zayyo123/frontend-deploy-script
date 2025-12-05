@@ -61,3 +61,12 @@ export function getAssetBatchNumsByIdApi(query) {
         params: query
     })
 }
+
+// 根据资产回款日报表接口查询资产包批次及名称
+export function selectBatchNumPackage(query) {
+    return request({
+        url: '/caseManage/assetRepaymentDaily/selectBatchNumPackage',
+        method: 'get',
+        params: query
+    })
+}

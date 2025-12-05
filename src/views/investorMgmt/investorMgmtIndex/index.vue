@@ -17,9 +17,9 @@
       </el-form-item>
     </el-form>
     <div class="mb20">
-      <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
-        :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
-      <el-button @click="handleAddStaff()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
+      <!-- <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
+        :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button> -->
+      <el-button @click="handleAdd()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
         :loading="loading">新增</el-button>
     </div>
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
@@ -45,6 +45,7 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <bindAnAssetPack ref="bindAnAssetPacRef" @parentgetList="getList" />
     <UserInfo ref="UserInfoRef" :getList="getList" />
+    <addInvestorDrawer ref="addInvestorDrawerRef" @refresh="getList" />
   </div>
 </template>
 
@@ -55,6 +56,7 @@ import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'
 import UserInfo from "@/views/system/user/dialog/userInfo.vue";
+import addInvestorDrawer from './drawer/addInvestorDrawer.vue';
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -101,9 +103,9 @@ function changePackageName() {
   queryParams.value.assetBatchNums = packageNameList.value?.toString();
 }
 
-// 绑定资产包
+// 绑定资产包(编辑投资人)
 function addTemplate(row) {
-  proxy.$refs["bindAnAssetPacRef"].opendialog(row);
+  proxy.$refs["addInvestorDrawerRef"].openDrawer(row);
 }
 
 //查询操作
@@ -126,6 +128,11 @@ function resetQuery() {
 function handleAddStaff() {
   const data = { title: '添加用户', roles: [{ roleId: 9 }], isInvestor: true }
   proxy.$refs['UserInfoRef'].openDialog(data)
+}
+
+// 新增投资人（打开抽屉）
+function handleAdd() {
+  proxy.$refs.addInvestorDrawerRef.openDrawer([]);
 }
 
 //停用
