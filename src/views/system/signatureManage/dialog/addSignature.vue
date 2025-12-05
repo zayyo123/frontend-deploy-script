@@ -211,6 +211,15 @@ const openDialog = (value, row) => {
     } else {
       importBatchList.value = [];
     }
+    // 回显签章图片
+    if (queryParams.value.signPic) {
+      fileList.value = [{
+        name: '签章图片',
+        url: queryParams.value.signPic
+      }];
+    } else {
+      fileList.value = [];
+    }
   } else {
     // 新增模式：重置数据并设置默认值
     reset();
