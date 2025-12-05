@@ -213,8 +213,17 @@ const openDialog = (value, row) => {
     }
     // 回显签章图片
     if (queryParams.value.signPic) {
+      // 从 URL 中提取文件名，格式：[ID]_[真实文件名].[扩展名]
+      const fullFileName = queryParams.value.signPic.split('/').pop() || '';
+      // 去掉扩展名
+      const nameWithoutExt = fullFileName.substring(0, fullFileName.lastIndexOf('.')) || fullFileName;
+      // 提取第一个下划线后的部分作为真实文件名
+      const fileName = nameWithoutExt.includes('_') 
+        ? nameWithoutExt.substring(nameWithoutExt.indexOf('_') + 1) 
+        : nameWithoutExt;
+      
       fileList.value = [{
-        name: '签章图片',
+        name: fileName || '签章图片',
         url: queryParams.value.signPic
       }];
     } else {
