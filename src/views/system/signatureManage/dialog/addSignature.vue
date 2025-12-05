@@ -103,7 +103,7 @@
           :action="upload.url"
           :before-upload="handleFileUploadBefore"
           :on-change="handleEditChange"
-          :before-remove="handleContractRemove"
+          :on-remove="handleContractRemove"
           :on-success="handleFileSuccess"
           :file-list="fileList"
           :disabled="isedit"
@@ -210,6 +210,24 @@ const openDialog = (value, row) => {
       importBatchList.value = queryParams.value.relatedBatches.split(",");
     } else {
       importBatchList.value = [];
+    }
+    // 回显签章图片
+    if (queryParams.value.signPic) {
+      // 从 URL 中提取文件名，格式：[ID]_[真实文件名].[扩展名]
+      const fullFileName = queryParams.value.signPic.split('/').pop() || '';
+      // 去掉扩展名
+      const nameWithoutExt = fullFileName.substring(0, fullFileName.lastIndexOf('.')) || fullFileName;
+      // 提取第一个下划线后的部分作为真实文件名
+      const fileName = nameWithoutExt.includes('_') 
+        ? nameWithoutExt.substring(nameWithoutExt.indexOf('_') + 1) 
+        : nameWithoutExt;
+      
+      fileList.value = [{
+        name: fileName || '签章图片',
+        url: queryParams.value.signPic
+      }];
+    } else {
+      fileList.value = [];
     }
     // 回显签章图片
     if (queryParams.value.signPic) {
@@ -379,6 +397,9 @@ const handleFileSuccess = (response, file, fileList) => {
 
 //上传文件移除
 function handleContractRemove(file, fileList) {
+  // 清空签章图片字段
+  queryParams.value.signPic = undefined;
+  
   if (file.response && file.response.code === 200) {
     let id = file.response.data;
     // let index = form.value.contractIds.indexOf(id);
