@@ -346,7 +346,7 @@ function submit() {
         // 过滤出与已选资产包对应的资产包信息
         const filteredList = packageNameOptions.value.filter(item => form.value.packageNameList.includes(item.batchNum))
         // 拼接 packageName 和 batchNum，并用逗号分隔，生成 assetBatchNames
-        const assetBatchNames = filteredList.map(item => `${item.packageName}(${item.batchNum})`).join(', ')
+        const assetBatchNames = filteredList.map(item => item.packageBatchNum).join(', ')
 
         // 构建请求参数对象
         const reqFrom = {
