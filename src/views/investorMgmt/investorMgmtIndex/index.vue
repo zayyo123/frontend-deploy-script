@@ -5,9 +5,21 @@
         <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
       </el-form-item>
       <el-form-item label="资产包" prop="classifyLabel">
-        <el-select v-model="packageNameList" style="width: 240px" clearable filterable multiple collapse-tags
-          max-collapse-tags @change="changePackageName" placeholder="请选择资产包">
-          <el-option v-for="item in classifyList" :key="item.batchNum" :label="`${item.packageName}(${item.batchNum})`"
+        <el-select 
+          v-model="packageNameList" 
+          style="width: 240px" 
+          clearable 
+          filterable 
+          multiple 
+          collapse-tags
+          collapse-tags-tooltip
+          max-collapse-tags="1"
+          @change="changePackageName" 
+          placeholder="请选择资产包">
+          <el-option 
+            v-for="item in classifyList" 
+            :key="item.batchNum" 
+            :label="`${item.packageName}(${item.batchNum})`"
             :value="item.batchNum" />
         </el-select>
       </el-form-item>
