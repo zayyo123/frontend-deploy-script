@@ -78,6 +78,7 @@ const data = reactive({
     packageNameList: [],
     authorizationDetails: '1',
   },
+  configId: null,
   rules: {
     userId: [{ required: true, message: '请选择人员', trigger: 'change' }],
     reportDisplayDto: [{ required: true, message: '请选择报表', trigger: 'blur' }],
@@ -85,7 +86,7 @@ const data = reactive({
     authorizationDetails: [{ required: true, message: '请选择授权案件详情', trigger: 'blur' }],
   }
 })
-const { form, rules } = toRefs(data);
+const { form, rules, configId } = toRefs(data);
 const reportList = ref({
   batchRecoveryRateDto: {
     label: '批次回收率情况表 ',
@@ -258,6 +259,11 @@ function getAssetBatchNumsByIdFun(data) {
   getAssetBatchNumsByIdApi(data).then(res => {
     const responseData = res.data
     
+    // 保存id值，用于编辑模式提交
+    if (responseData.id) {
+      configId.value = responseData.id
+    }
+    
     // 回显已选人员 - 从接口返回的userId设置
     if (responseData.userId) {
       form.value.userId = responseData.userId
@@ -357,6 +363,11 @@ function submit() {
           assetBatchNames,
         }
         
+        // 编辑模式下添加id字段
+        if (isEditMode.value && configId.value) {
+          reqFrom.id = configId.value
+        }
+        
         loading.value = true
         // 根据模式选择不同的接口
         const apiFunction = isEditMode.value ? updateInvestorConfig : addInvestorConfig
@@ -409,6 +420,7 @@ function reset() {
     packageNameList: [],
     authorizationDetails: '1',
   }
+  configId.value = null
   dataInit()
   proxy.resetForm('formRef');
 }
