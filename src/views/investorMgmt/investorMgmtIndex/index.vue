@@ -51,7 +51,7 @@
 
 <script setup name="investorMgmtIndex">
 import { checkPermi } from "@/utils/permission";
-import { gitInvestorList, gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
+import { selectAllInfo, gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'
@@ -83,7 +83,7 @@ const total = ref(0);
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-  gitInvestorList(reqForm).then((res) => {
+  selectAllInfo(reqForm).then((res) => {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => loading.value = false);

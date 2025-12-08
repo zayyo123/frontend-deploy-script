@@ -67,7 +67,7 @@
 import { isNoEnum } from "@/utils/enum";
 import reportOptions from "../popover/reportOptions";
 import { getDictRedemptionOrderApi } from "@/api/options";
-import { updateInvestorConfig, getAssetBatchNumsByIdApi, gitInvestorList, selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtIndex";
+import { updateInvestorConfig, getAssetBatchNumsByIdApi, gitInvestorList, selectBatchNumPackage,addInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);
@@ -358,7 +358,9 @@ function submit() {
         }
         
         loading.value = true
-        updateInvestorConfig(reqFrom).then(() => {
+        // 根据模式选择不同的接口
+        const apiFunction = isEditMode.value ? updateInvestorConfig : addInvestorConfig
+        apiFunction(reqFrom).then(() => {
           emit("parentgetList")
           proxy.$modal.msgSuccess("操作成功")
         }).finally(() => {
