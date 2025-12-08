@@ -700,7 +700,7 @@ function submitConference() {
       DetailData(rowData)
     })
     .catch((err) => {
-      proxy.$modal.msgError(err.msg);
+      proxy.$modal.msgError(err.message);
     })
     .finally(() => {
       loading.value = false;

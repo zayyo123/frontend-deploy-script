@@ -66,7 +66,7 @@
       </template>
     </el-form>
     <div class="text-center">
-      <el-button @click="antiShake(resetQuery)">重置</el-button>
+      <el-button @click="resetQuery">重置</el-button>
       <el-button type="primary" @click="handleQuery">搜索</el-button>
     </div>
     <div class="operation-revealing-area mb20">
@@ -81,7 +81,7 @@
       </div>
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
-    <el-tabs v-model="activeName" @tab-change="antiShake(tabChangeList)">
+    <el-tabs v-model="activeName" @tab-change="tabChangeList">
       <el-tab-pane v-for="(item, index) in erectNapeEnum" :key="index" :label="item.info" :name="index" />
     </el-tabs>
     <div class="table-box">
@@ -171,8 +171,15 @@ import { watch } from "vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const router = useRouter();
+const initQueryParams = () => {
+  return {
+    pageNum: 1,
+    pageSize: 10,
+    status:''
+  }
+}
 const data = reactive({
-  queryParams: { pageNum: 1, pageSize: 10 },
+  queryParams: initQueryParams(),
 });
 const createTime = ref([]);
 const reviewTime = ref([]);
@@ -365,14 +372,16 @@ function getList() {
     });
 }
 function resetQuery() {
-  queryParams.value = { pageNum: 1, pageSize: 10 };
-  // queryParams.pageNum = 1;
-  // queryParams.pageSize = 10;
+  queryParams.value = initQueryParams();
+  activeName.value = 6;
   createTime.value = [];
   reviewTime.value = [];
   checkedType.value = [];
   proxy.$refs["multipleTableRef"]?.clearSelection();
   getList();
+  getCountStatus(queryParams.value).then((res) => {
+    countStatus.value = res.data;
+  });
 }
 //搜索查询
 function handleQuery() {

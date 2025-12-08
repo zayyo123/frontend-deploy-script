@@ -12,7 +12,6 @@
         <el-icon :size="20" color="#409EFF"><Warning /></el-icon>
       </div>
       <div style="display: flex; flex-direction: column; gap: 5px">
-        <span>{{ title }}</span>
         <span>该操作将{{ title }}当前所选申请，是否继续。</span>
       </div>
     </div>

@@ -55,8 +55,8 @@
     </el-form>
     <!-- 过滤按钮 -->
     <div class="text-center">
-      <el-button @click="antiShake(resetQuery)">重置</el-button>
-      <el-button type="primary" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button @click="resetQuery">重置</el-button>
+      <el-button type="primary" @click="handleQuery">搜索</el-button>
     </div>
     <!-- 新增按钮 -->
     <div class="operation-revealing-area mb20">
@@ -299,6 +299,7 @@ function resetQuery() {
     baseDate: "",
     planBiddingDate: "",
   });
+  tabActive.value = 5;
 
   // 重新获取数据
   getList();

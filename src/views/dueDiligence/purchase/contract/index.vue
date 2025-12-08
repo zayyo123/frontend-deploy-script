@@ -72,8 +72,8 @@
       </template>
     </el-form>
     <div class="text-center">
-      <el-button @click="antiShake(resetQuery)">重置</el-button>
-      <el-button type="primary" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button @click="resetQuery">重置</el-button>
+      <el-button type="primary" @click="handleQuery">搜索</el-button>
     </div>
     <div class="operation-revealing-area mb20">
       <el-button type="primary" @click="handleRevoke()">撤销</el-button>
@@ -88,7 +88,7 @@
 
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
-    <el-tabs v-model="activeName" @tab-change="antiShake(tabChangeList)">
+    <el-tabs v-model="activeName" @tab-change="tabChangeList">
       <el-tab-pane v-for="(item, index) in erectNapeEnum" :key="index" :label="item.info" :name="index" />
     </el-tabs>
     <div class="table-box">
@@ -196,8 +196,15 @@ import { fillEmptyToDash } from "@/utils";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const router = useRouter();
+const initQueryParams = () => {
+  return {
+    pageNum: 1,
+    pageSize: 10,
+    status:''
+  }
+}
 const data = reactive({
-  queryParams: { pageNum: 1, pageSize: 10 },
+  queryParams: initQueryParams(),
 });
 
 const activeName = ref(5);
@@ -416,14 +423,13 @@ function handleSelectionChange(selection) {
 }
 
 function resetQuery() {
-  // queryParams.pageNum = 1;
-  // queryParams.pageSize = 10;
-  queryParams.value = { pageNum: 2, pageSize: 10 };
-
+  queryParams.value = initQueryParams();
+  activeName.value = 5;
   createTime.value = [];
   checkedType.value = [];
   proxy.$refs["multipleTableRef"]?.clearSelection();
   getList();
+
 }
 
 //tab切换数据变换

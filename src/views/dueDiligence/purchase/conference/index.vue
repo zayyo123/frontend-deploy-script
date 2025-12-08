@@ -49,13 +49,13 @@
       </template>
     </el-form>
     <div class="text-center">
-      <el-button @click="antiShake(resetQuery)">重置</el-button>
-      <el-button type="primary" @click="antiShake(handleQuery)">搜索</el-button>
+      <el-button @click="resetQuery">重置</el-button>
+      <el-button type="primary" @click="handleQuery">搜索</el-button>
     </div>
     <div class="operation-revealing-area mb20">
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
-    <el-tabs v-model="activeName" @tab-change="antiShake(tabChangeList)">
+    <el-tabs v-model="activeName" @tab-change="tabChangeList">
       <el-tab-pane v-for="(item, index) in tabList" :key="index" :label="item.info" :name="index">
         <div class="table-box">
           <el-table :data="dataList" :loading="loading">
@@ -167,7 +167,6 @@ import {
   getCreateByList,
   getCountStatus,
 } from "@/api/conference/conference";
-import { status } from "nprogress";
 import { fillEmptyToDash } from "@/utils";
 
 import dayjs from "dayjs";
@@ -177,10 +176,14 @@ const checkFileRef = ref(null);
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const router = useRouter();
-const queryParams = ref({
-  pageNum: 1,
-  pageSize: 10,
-});
+const initQueryParams = () => {
+  return {
+    pageNum: 1,
+    pageSize: 10,
+    status:''
+  }
+}
+const queryParams = ref(initQueryParams());
 
 const options = ref([]);
 const projectIdOptions = ref([]);
@@ -345,12 +348,13 @@ function tabChangeList() {
 }
 //重置表单
 function resetQuery() {
-  queryParams.value = {
-    pageNum: 1,
-    pageSize: 10,
-  };
+  queryParams.value = initQueryParams();
+  activeName.value = 3;
   meetingDate.value = [];
   createTime.value = [];
+  getCountStatus(queryParams.value).then((res) => {
+    countStatus.value = res.data;
+  });
   getList();
 }
 //搜索查询
