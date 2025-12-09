@@ -84,7 +84,7 @@
       </el-form-item>
       
       <!-- 费率设置 -->
-      <el-form-item label="费率设置" prop="investCostSettings" required>
+      <el-form-item label="费率设置" prop="investCostSettings">
         <div class="dynamic-rows">
           <div 
             v-for="(item, index) in form.investCostSettings" 
@@ -197,12 +197,21 @@ const validateInvestmentCostSettings = (rule, value, callback) => {
 
 // 自定义验证规则 - 费率设置
 const validateInvestCostSettings = (rule, value, callback) => {
+  // 费率设置为非必填,如果没有数据或为空,直接通过验证
   if (!value || value.length === 0) {
-    callback(new Error('请至少添加一条费率设置'));
+    callback();
     return;
   }
   
+  // 如果有数据,检查每行的完整性
   for (let i = 0; i < value.length; i++) {
+    // 检查是否为空行(两个字段都为空)
+    const isEmpty = !value[i].rateCategory && !value[i].rate;
+    if (isEmpty) {
+      continue; // 跳过空行
+    }
+    
+    // 如果填了一个字段,则另一个字段也必须填写
     if (!value[i].rateCategory) {
       callback(new Error(`第 ${i + 1} 行：请输入费用名称`));
       return;
@@ -225,7 +234,7 @@ const rules = {
     { required: true, validator: validateInvestmentCostSettings, trigger: "blur" }
   ],
   investCostSettings: [
-    { required: true, validator: validateInvestCostSettings, trigger: "blur" }
+    { required: false, validator: validateInvestCostSettings, trigger: "blur" }
   ]
 };
 
