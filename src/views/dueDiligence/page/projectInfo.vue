@@ -73,6 +73,7 @@
                     <span v-if="v.label == '是否需要保证金'">
                       {{ ["否", "是"][form[v.prop]] }}
                     </span>
+                    <span v-else-if="v.prop == 'meetingDate'">{{ dayjs(form[v.prop]).format("YYYY-MM-DD") }}</span>
                     <span v-else>
                       {{
                         v.isNum ? proxy.numFilter(form[v.prop]) : form[v.prop]
@@ -164,15 +165,6 @@
                 <div v-if="v.prop.includes('attachment') || v.prop.includes('file')">
                   <el-button type="text" @click="handleCheckFile(row)">查看</el-button>
                 </div>
-                <!-- <template
-                  v-else-if="(v.prop.includes('meetingTitle') || v.prop.includes('decisionNumber')) && pageType === 'conference'">
-                  <el-tooltip effect="dark" :content="row[v.prop]" placement="top">
-                    <span>
-                      {{ typeof row[v.prop] }}-{{ row[v.prop] ? row[v.prop].slice(0, 20) + (row[v.prop].length > 20 ?
-                      '...' : '') : '' }}
-                    </span>
-                  </el-tooltip>
-                </template> -->
                 <template v-else-if="['conference', 'contract', 'bidding'].includes(pageType)">
                   <el-tooltip effect="dark" :content="row[v.prop]" placement="top"
                     :disabled="!(row[v.prop] && row[v.prop].length > 20)">
@@ -308,7 +300,7 @@ import { getCheckFileContract } from "@/api/conference/contract";
 import { rawFileInfo, handleFileList, formDeployInfo, getRules, buildBaseSubmitData } from './logic/common';
 import { SNSubmitData } from './logic/startNapeList'
 // import { PASubmitData } from './logic/projectAccounting'
-
+import dayjs from 'dayjs';
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const router = useRouter();
@@ -799,12 +791,16 @@ const filteredDataList = computed(() => {
   // 当前表格需要的字段
   const props = (showFormInfo.value.tableList || []).map((item) => item.prop);
   // 过滤掉所有相关字段都为空/不存在的对象
-  return dataList.value.filter((row) =>
+  const filteredList = dataList.value.filter((row) =>
     props.some(
       (prop) =>
         row[prop] !== undefined && row[prop] !== null && row[prop] !== ""
     )
   );
+  filteredList.forEach(item => {
+    item.meetingDate = dayjs(item.meetingDate).format("YYYY-MM-DD");
+  });
+  return filteredList
 });
 
 // 文件上传

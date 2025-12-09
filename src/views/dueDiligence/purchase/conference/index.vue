@@ -98,7 +98,7 @@
               <template #default="{ row }">
                 {{
                   row.meetingDate
-                    ? dayjs(row.meetingDate).format("YYYY-MM-DD HH:mm:ss")
+                    ? dayjs(row.meetingDate).format("YYYY-MM-DD")
                     : "--"
                 }}
               </template>
