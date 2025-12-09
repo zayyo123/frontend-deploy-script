@@ -112,7 +112,7 @@ getInvestorConfigList()
 
 //切换资产包
 function changePackageName() {
-  queryParams.value.assetBatchNums = packageNameList.value?.toString();
+  queryParams.value.assetBatchNames = packageNameList.value?.toString();
 }
 
 // 绑定资产包(编辑投资人)
