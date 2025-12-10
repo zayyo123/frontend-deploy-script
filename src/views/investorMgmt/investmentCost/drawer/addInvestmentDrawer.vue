@@ -425,7 +425,9 @@ function handleSubmit() {
             batchNo: item.batchNo,
             packageName: item.packageName
           })),
-          investmentAmount: form.value.investmentAmount ? parseFloat(form.value.investmentAmount) : undefined,
+          investmentAmount: form.value.investmentAmount === '' || form.value.investmentAmount == null
+            ? null
+            : parseFloat(form.value.investmentAmount),
           investmentCostSettingResponses: form.value.investmentCostSettingResponses.map(item => ({
             startMonth: item.monthRange[0],
             endMonth: item.monthRange[1],
@@ -459,7 +461,9 @@ function handleSubmit() {
             batchNo: item.batchNo,
             packageName: item.packageName
           })),
-          investmentAmount: form.value.investmentAmount ? parseFloat(form.value.investmentAmount) : undefined,
+          investmentAmount: form.value.investmentAmount === '' || form.value.investmentAmount == null
+            ? null
+            : parseFloat(form.value.investmentAmount),
           investmentCostSettingResponses: form.value.investmentCostSettingResponses.map(item => ({
             startMonth: item.monthRange[0],
             endMonth: item.monthRange[1],
