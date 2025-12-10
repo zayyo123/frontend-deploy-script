@@ -151,7 +151,7 @@ const drawerVisible = ref(false);
 const loading = ref(false);
 const isEditMode = ref(false);
 const editId = ref(null);
-const drawerTitle = computed(() => isEditMode.value ? '编辑投资成本' : '新增投资成本');
+const drawerTitle = computed(() => isEditMode.value ? '编辑' : '新增');
 
 // 下拉选项数据
 const batchOptions = ref([]);
@@ -416,6 +416,9 @@ function handleSubmit() {
       
       if (isEditMode.value) {
         // 编辑模式 - 构建更新数据
+        const validInvestCostSettingsForUpdate = form.value.investCostSettings
+          ? form.value.investCostSettings.filter(item => item.rateCategory || item.rate)
+          : [];
         const updateData = {
           id: editId.value,
           batchNos: form.value.batchNos.map(item => ({
@@ -428,10 +431,12 @@ function handleSubmit() {
             endMonth: item.monthRange[1],
             repaymentTarget: parseFloat(item.repaymentTarget)
           })),
-          investCostSettings: form.value.investCostSettings.map(item => ({
-            rateCategory: item.rateCategory,
-            rate: parseFloat(item.rate)
-          }))
+          investCostSettings: validInvestCostSettingsForUpdate.length > 0
+            ? validInvestCostSettingsForUpdate.map(item => ({
+              rateCategory: item.rateCategory,
+              rate: parseFloat(item.rate)
+            }))
+            : []
         };
         
         // 调用更新API
@@ -446,6 +451,9 @@ function handleSubmit() {
           });
       } else {
         // 新增模式 - 构建提交数据
+        const validInvestCostSettingsForSubmit = form.value.investCostSettings
+          ? form.value.investCostSettings.filter(item => item.rateCategory || item.rate)
+          : [];
         const submitData = {
           batchNos: form.value.batchNos.map(item => ({
             batchNo: item.batchNo,
@@ -457,10 +465,12 @@ function handleSubmit() {
             endMonth: item.monthRange[1],
             repaymentTarget: parseFloat(item.repaymentTarget)
           })),
-          investCostSettings: form.value.investCostSettings.map(item => ({
-            rateCategory: item.rateCategory,
-            rate: parseFloat(item.rate)
-          }))
+          investCostSettings: validInvestCostSettingsForSubmit.length > 0
+            ? validInvestCostSettingsForSubmit.map(item => ({
+              rateCategory: item.rateCategory,
+              rate: parseFloat(item.rate)
+            }))
+            : []
         };
         
         // 调用新增API

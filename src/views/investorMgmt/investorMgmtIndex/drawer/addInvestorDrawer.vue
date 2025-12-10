@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="open" title="新增" :size="900" :before-close="cancel" destroy-on-close>
+  <el-drawer v-model="open" :title="isEditMode ? '编辑' : '新增'" :size="900" :before-close="cancel" destroy-on-close>
     <el-form :model="form" v-loading="loading" :rules="rules" ref="formRef" label-width="120px">
       <el-form-item label="已选人员" prop="userId">
         <el-select v-model="form.userId" placeholder="请输入或选择已选人员" clearable filterable :reserve-keyword="false" 
