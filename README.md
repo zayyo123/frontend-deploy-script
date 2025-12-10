@@ -77,7 +77,5 @@ com.ruoyi
 - 安装 npm install -D vite-plugin-inspect
 - 通过 localhost:3000/\_\_inspect/ 查看模块信息
 
-## 粤财修改
-
 
 

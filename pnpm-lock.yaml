@@ -4026,8 +4026,8 @@ importers:
         version: 7.10.1
     devDependencies:
       '@vitejs/plugin-vue':
-        specifier: 1.9.4
-        version: 1.9.4(vite@2.9.18(sass@1.45.0))
+        specifier: ^1.10.2
+        version: 1.10.2(vite@2.9.18(sass@1.45.0))
       '@vue/compiler-sfc':
         specifier: 3.2.22
         version: 3.2.22
@@ -4038,7 +4038,7 @@ importers:
         specifier: 0.5.3
         version: 0.5.3(@vueuse/core@10.11.1(vue@3.3.0))(rollup@2.77.3)(vite@2.9.18(sass@1.45.0))
       vite:
-        specifier: ^2.6.14
+        specifier: ^2.9.18
         version: 2.9.18(sass@1.45.0)
       vite-plugin-compression:
         specifier: 0.3.6
@@ -4208,8 +4208,8 @@ packages:
   '@types/web-bluetooth@0.0.20':
     resolution: {integrity: sha512-g9gZnnXVq7gM7v3tJCWV/qw7w+KeOlSHAhgF9RytFyifW6AF61hdT2ucrYhPq9hLs5JIryeupHV3qGk95dH9ow==}
 
-  '@vitejs/plugin-vue@1.9.4':
-    resolution: {integrity: sha512-0CZqaCoChriPTTtGkERy1LGPcYjGFpi2uYRhBPIkqJqUGV5JnJFhQAgh6oH9j5XZHfrRaisX8W0xSpO4T7S78A==}
+  '@vitejs/plugin-vue@1.10.2':
+    resolution: {integrity: sha512-/QJ0Z9qfhAFtKRY+r57ziY4BSbGUTGsPRMpB/Ron3QPwBZM4OZAZHdTa4a8PafCwU5DTatXG8TMDoP8z+oDqJw==}
     engines: {node: '>=12.0.0'}
     peerDependencies:
       vite: ^2.5.10
@@ -5941,7 +5941,7 @@ snapshots:
 
   '@types/web-bluetooth@0.0.20': {}
 
-  '@vitejs/plugin-vue@1.9.4(vite@2.9.18(sass@1.45.0))':
+  '@vitejs/plugin-vue@1.10.2(vite@2.9.18(sass@1.45.0))':
     dependencies:
       vite: 2.9.18(sass@1.45.0)
 
