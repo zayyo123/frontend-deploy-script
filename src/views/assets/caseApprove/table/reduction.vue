@@ -100,7 +100,7 @@
           :disabled="!selectedArr.length" @click="handle(0)">
           不通过
         </el-button>
-        <el-button v-if="checkPermi(['assets:caseApprove:cancellation']) && ['0', ' 2'].includes(activeTab)"
+        <el-button v-if="checkPermi(['assets:caseApprove:cancellation']) && activeTab == 0"
           type="primary" plain :disabled="!selectedArr.length" @click="handleCancellation()">
           作废
         </el-button>
@@ -210,7 +210,7 @@
               查看凭证
             </el-button>
             <el-button type="text" :disabled="row.authority == 0"
-              v-if="[null, 0, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:cancellation'])"
+              v-if="[null, 0, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:cancellation']) && activeTab != 2"
               @click="handleCancellation(row)">
               作废
             </el-button>
