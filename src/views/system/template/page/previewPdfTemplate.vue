@@ -49,11 +49,9 @@ function scaleFun(index) {
 function getTotalList() {
   let totalList = [];
   let num = state.numPages;
-  console.log(state.numPages);
   for (var i = 1; i <= num; i++) {
     totalList.push(i);
   }
-  console.log(totalList);
   return totalList;
 }
 

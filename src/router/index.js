@@ -658,6 +658,25 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/docsManagement-template',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'addTemplate',
+        component: () => import('@/views/docsManagement/templates/page/addTemplate'),
+        name: 'docsManagement-addTemplate',
+        meta: { title: '创建模板', activeMenu: '/docsManagement/templates' }
+      },
+      {
+        path: 'editTemplate/:id(\\d+)',
+        component: () => import('@/views/docsManagement/templates/page/addTemplate'),
+        name: 'docsManagement-editTemplate',
+        meta: { title: '编辑模板', activeMenu: '/docsManagement/templates' }
+      },
+    ]
+  },
+  {
     path: '/signature',
     component: Layout,
     hidden: true,

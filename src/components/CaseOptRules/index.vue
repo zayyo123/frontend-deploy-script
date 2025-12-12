@@ -121,7 +121,6 @@ function autoWrite(newval) {
         leftover--;
       }
     });
-    console.log(tableList.value);
   }
 }
 
@@ -245,7 +244,6 @@ function getChecked(node, ischecked) {
 
 //选择节点
 function checkedNode(decisionNodeTeams) {
-  console.log(decisionNodeTeams);
   if (decisionNodeTeams?.length > 0) {
     let checkedList = decisionNodeTeams.map((item) => `temd:${item.teamId}`);
     proxy.$refs["treeRef"].setCheckedKeys(checkedList, true);
@@ -273,7 +271,6 @@ function validate() {
           reslove(false);
           throw new Error("请填写大于0的整数！");
         }
-        console.log(item);
         if (!item[key]) {
           proxy.$modal.msgWarning("请将表格数据填写完整！");
           reslove(false);
