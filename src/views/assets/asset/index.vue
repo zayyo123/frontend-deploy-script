@@ -411,6 +411,7 @@ function getTreeselect() {
             productId: route.query.productId,
             productName: currentNode.data.label,
           };
+          single.value = false;
           queryParams.value.productId = route.query.productId;
           getList();
         });
