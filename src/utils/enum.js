@@ -98,3 +98,12 @@ export const sendLetterStatus3Enum = { 0: "待审核", 1: "审核中", 2: "已�
 
 // 发函审核状态
 export const sendLetterStatushandleEnum = { 0: '待审核', 1: '审核中', 2: '业务系统已审批完', 3: '已驳回', 5: '已结束' }
+
+//申请状态
+export const approveEnum = { 0:"待审核",1:"审核中",2:"已通过",3:"未通过",4:"已撤销",5:"已作废", }
+
+//审核状态
+export const examineStateEnum = { 0:"waitingForApproval",1:"approvin",2:"approved",3:"notApproved",4:"revoked"}
+
+// 立项类型
+export const erectNapeEnum = { 0: '项目立项', 1: '尽调方案', 2: '尽调实施', 3: '资产估值', 4: '初步评估', 5: '处置预案', 6: '尽调报告', }

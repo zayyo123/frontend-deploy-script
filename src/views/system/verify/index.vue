@@ -24,13 +24,8 @@
       <el-table-column label="操作" align="center">
         <template #default="{ row }">
           <el-button type="primary" link v-hasPermi="['system:verify:edit']" @click="edit(row)">修改</el-button>
-          <el-button 
-            type="primary" 
-            link 
-            v-if="isShowModifyRecord(row.approveName)"
-            v-hasPermi="['system:verify:record']" 
-            @click="showModifyRecord(row)"
-          >
+          <el-button type="primary" link v-if="isShowModifyRecord(row.approveName)"
+            v-hasPermi="['system:verify:record']" @click="showModifyRecord(row)">
             修改记录
           </el-button>
         </template>
@@ -41,7 +36,7 @@
 
     <!-- 设置审批流程 -->
     <SetVerify ref="SetVerifyRef" />
-    
+
     <!-- 修改记录弹窗 -->
     <ModifyRecord ref="ModifyRecordRef" />
   </div>
@@ -90,7 +85,7 @@ function showModifyRecord(row) {
 function isShowModifyRecord(approveName) {
   const allowedApproveNames = [
     '回款审批',
-    '减免审批', 
+    '减免审批',
     '留案审批',
     '停催审批',
     '退案审批',
@@ -119,5 +114,4 @@ function resetQuery() {
 
 </script>
 
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

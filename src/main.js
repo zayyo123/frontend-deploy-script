@@ -58,6 +58,8 @@ import SelectedAll from "@/components/SelectedAll";
 import ApprovalProgress from "@/components/approvalProgress";
 import InputNum from '@/components/InputNum'
 import FileUpload from '@/components/FileUpload'
+// 多选模糊匹配下拉框
+import MultiSelect from '@/components/MultiSelect'
 import { handleSelectedAll, handleSelected } from './utils/tool'
 
 const app = createApp(App)
@@ -102,6 +104,7 @@ app.component('SelectedAll', SelectedAll)
 app.component('ApprovalProgress', ApprovalProgress)
 app.component('InputNum', InputNum)
 app.component('FileUpload', FileUpload)
+app.component('MultiSelect', MultiSelect)
 
 app.use(router)
 app.use(store)
