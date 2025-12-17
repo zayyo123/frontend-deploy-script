@@ -57,6 +57,14 @@ const user = {
 
       return new Promise((resolve, reject) => {
         login({ ...userInfo, username }).then(res => {
+          // res = {
+          //   "code": 200,
+          //   "msg": null,
+          //   "data": {
+          //     "access_token": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6IjM1YTY2NTAzLTc3YTUtNGI2Zi1iOTNlLTEzYmMwMWI5ODkwZiIsInVzZXJuYW1lIjoiYWRtaW4ifQ.seWMyIIA7idrmlshlSD_-ryhI63BSFap7PqVqO4LdgystJbWhnHVDNFxtareHfEm-P-EUP2xTPA-bKwaVEXnIw",
+          //     "expires_in": 1440
+          //   }
+          // }
           let data = res.data
           if (!data?.securityVerification && data?.access_token) {
             setToken(data.access_token)
