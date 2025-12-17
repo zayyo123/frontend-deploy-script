@@ -121,7 +121,7 @@
           </div>
         </el-form>
 
-        <div class="text-center mt20">
+        <div class="fixed-bottom-buttons">
           <el-button @click="toBack">返回</el-button>
           <el-button class="ml10" type="primary" :loading="loading" plain @click="nextstep">下一步</el-button>
         </div>
@@ -186,7 +186,7 @@
           </div>
         </div>
 
-        <div class="text-center mt20">
+        <div class="fixed-bottom-buttons">
           <el-button @click="backstep">上一步</el-button>
           <el-button class="ml10" @click="toBack">取消</el-button>
           <el-button class="ml10" type="primary" :loading="loading" plain @click="nextstep">下一步</el-button>
@@ -200,7 +200,7 @@
             :total="total">
           </previewPdf>
         </div>
-        <div class="text-center mt20">
+        <div class="fixed-bottom-buttons">
           <el-button @click="backFootStrp">返回上一步</el-button>
           <el-button class="ml10" type="primary" :loading="loading" plain @click="submitInfo(form.value)"> 保存
           </el-button>
@@ -1036,12 +1036,22 @@ img.chapter-img {
 }
 </style>
 <style lang="scss" scoped>
-.case-pdf {
-  width: 794px;
-  height: 500px;
-  margin: 30px auto 60px auto;
-  overflow: auto;
-  overflow-x: hidden;
+.add-template {
+  padding-bottom: 80px;
+  position: relative;
+}
+
+.fixed-bottom-buttons {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fff;
+  padding: 10px;
+  text-align: center;
+  border-top: 1px solid #e4e7ed;
+  z-index: 1000;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .sign-name {
