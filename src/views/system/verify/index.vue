@@ -96,7 +96,8 @@ function isShowModifyRecord(approveName) {
     '退案审批',
     '委案审批',
     '资料申请审批',
-    '外访审批'
+    '外访审批',
+    '文书用印(资产端)审批'
   ];
   return allowedApproveNames.includes(approveName);
 }
