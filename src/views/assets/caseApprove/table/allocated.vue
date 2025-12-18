@@ -314,9 +314,9 @@ function handleDownload() {
     );
     
     // 处理 entrustingBatchNum
-    if (queryData.entrustingBatchNum && queryData.entrustingBatchNum.length > 0) {
-      queryData.entrustingBatchNum = String(queryData.entrustingBatchNum);
-    }
+    // if (queryData.entrustingBatchNum && queryData.entrustingBatchNum.length > 0) {
+    //   queryData.entrustingBatchNum = String(queryData.entrustingBatchNum);
+    // }
     
     // 处理 examineState
     if (queryData.examineState && queryData.examineState.length > 0) {
