@@ -119,33 +119,40 @@ function loadDocument() {
     }
 
     const currentDoc = resultRows[0] || {};
-    currentPdfUrl.value = currentDoc.previewUrl || '';
-    currentPdfTotal.value = Number(currentDoc.previewPages) || 1;
-
-    // 解析并回显印章位置
-    if (currentDoc.positionData) {
-      try {
-        const positionDataArray = JSON.parse(currentDoc.positionData);
-        if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
-          placedSeals.value = positionDataArray.map((item, idx) => ({
-            ...item,
-            index: idx,
-            left: item.left || 0,
-            top: item.top || 0,
-            signPic: item.signPic || '',
-            pageNum: item.pageNum || 1,
-            bottom: item.bottom || 0
-          }));
-        } else {
+    
+    // 如果 signPreviewUrl 有值，直接使用 signPreviewUrl，显示 pdf 即可不用回显章
+    if (currentDoc.signPreviewUrl) {
+      currentPdfUrl.value = currentDoc.signPreviewUrl;
+      placedSeals.value = [];
+    } else {
+      currentPdfUrl.value = currentDoc.previewUrl || '';
+      // 解析并回显印章位置
+      if (currentDoc.positionData) {
+        try {
+          const positionDataArray = JSON.parse(currentDoc.positionData);
+          if (Array.isArray(positionDataArray) && positionDataArray.length > 0) {
+            placedSeals.value = positionDataArray.map((item, idx) => ({
+              ...item,
+              index: idx,
+              left: item.left || 0,
+              top: item.top || 0,
+              signPic: item.signPic || '',
+              pageNum: item.pageNum || 1,
+              bottom: item.bottom || 0
+            }));
+          } else {
+            placedSeals.value = [];
+          }
+        } catch (e) {
+          console.error('解析 positionData 失败:', e);
           placedSeals.value = [];
         }
-      } catch (e) {
-        console.error('解析 positionData 失败:', e);
+      } else {
         placedSeals.value = [];
       }
-    } else {
-      placedSeals.value = [];
     }
+    
+    currentPdfTotal.value = Number(currentDoc.previewPages) || 1;
 
     // 如果接口返回 total，则以服务端数据同步总份数
     if (typeof res?.total === 'number') {
