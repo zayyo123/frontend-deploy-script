@@ -400,12 +400,13 @@ function handleStartEdit() {
   // 保存原始位置
   originalSeals.value = JSON.parse(JSON.stringify(currentDocumentSeals.value));
   
-  // 将所有章移到右侧编辑区（location 设为 'right'），并添加唯一ID
+  // 将所有章默认留在 PDF 上（location 设为 'left'），并添加唯一ID和编辑标志
   editingSeals.value = currentDocumentSeals.value.map((seal, index) => ({
     ...seal,
     index,
     uniqueId: seal.uniqueId || generateUniqueId(), // 确保每个章都有唯一ID
-    location: 'right',
+    location: 'right', // 必须设为 left 才能在不拖动的情况下点击保存
+    isEditedCoordinates: false, // 初始化编辑标志为 false
     saved: false
   }));
   
@@ -512,6 +513,7 @@ function handleDrop(e) {
     pageNum,
     bottom,
     location: 'left',
+    isEditedCoordinates: true, // 拖动后设为 true
     saved: false // 位置改变后需要重新保存
   };
   
@@ -604,6 +606,22 @@ function handleSaveSeal(sealIndex) {
   };
   
   positionDataArray[targetIndex] = updatedSeal;
+  
+  // 重要：同步所有章的 isEditedCoordinates 状态到 positionDataArray 中
+  // 逻辑：(是当前正在保存的章 OR 之前已经保存过的章) AND 确实拖动过
+  editingSeals.value.forEach(s => {
+    let tIdx = positionDataArray.findIndex((item, idx) => {
+      if (item.index !== undefined) return item.index === s.index;
+      return idx === s.index;
+    });
+    if (tIdx !== -1) {
+      const isCurrentSaving = s.index === sealIndex;
+      const wasSaved = s.saved === true;
+      const wasDragged = s.isEditedCoordinates === true;
+      
+      positionDataArray[tIdx].isEditedCoordinates = (isCurrentSaving || wasSaved) && wasDragged;
+    }
+  });
   
   // 调用接口保存
   const req = {
