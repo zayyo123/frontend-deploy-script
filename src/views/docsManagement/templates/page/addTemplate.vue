@@ -69,7 +69,7 @@
           <div v-if="!isCompress">
             <el-form-item label="正文内容" prop="bodyContent">
               <div class="template-item" v-if="stepActive === 0">
-                <myEditor v-model:modelValue="form.bodyContent" ref="myEditorRef" :imgUploadUrl="upload.url" :tinymceOptions="{ forced_root_block: '' }" />
+                <myEditor v-model:modelValue="form.bodyContent" ref="myEditorRef" :imgUploadUrl="upload.url" :tinymceOptions="{ forced_root_block: false, force_p_newlines: false, force_br_newlines: true }" />
               </div>
               <div class="template-botton-wrap">
                 <div class="template-botton">
