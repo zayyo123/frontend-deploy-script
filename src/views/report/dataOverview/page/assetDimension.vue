@@ -4,7 +4,7 @@
       <div class="dot"></div>
       <span class="title-icon">资产批次维度</span>
     </div>
-    <div class="explain ml20">注：数据每日凌晨更新</div>
+    <div class="explain ml20">注：数据实时进行更新</div>
     <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="100px">
       <el-form-item class="mar0 ml20" label="资产批次号" prop="assetBatchArr">
         <el-tree-select v-model="queryParams.assetBatchArr" :data="assetBatchList" placeholder="请输入或选择资产批次号"
@@ -18,6 +18,19 @@
           <el-option v-for="item in transferorList" :key="item.info" :label="item.label" :value="item.info" />
         </el-select>
       </el-form-item>
+      <el-form-item class="mar0" label="日期" prop="dateRange">
+        <el-date-picker
+          v-model="queryParams.dateRange"
+          type="monthrange"
+          range-separator="至"
+          start-placeholder="开始月份"
+          end-placeholder="结束月份"
+          format="YYYY-MM"
+          value-format="YYYY-MM"
+          style="width: 260px"
+          clearable
+        />
+      </el-form-item>
       <el-form-item>
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -25,9 +38,14 @@
     </el-form>
 
     <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="handleSortChange">
-      <el-table-column label="资产批次号" :width="180" align="center" key="assetBatch" prop="assetBatch">
+      <el-table-column label="序号" :width="80" align="center" key="serialNumber" prop="serialNumber">
+        <template #default="{ row, $index }">
+          {{ $index === dataList.length - 1 ? '汇总数据' : $index + 1 }}
+        </template>
+      </el-table-column>
+      <el-table-column label="资产批次号" :width="200" align="center" key="batchNum" prop="batchNum">
         <template #default="{ row }">
-          {{ row.assetBatch ? row.assetBatch : "--" }}
+          {{ row.batchNum ? row.batchNum : "--" }}
         </template>
       </el-table-column>
       <el-table-column label="转让方" align="center" key="transferor" prop="transferor">
@@ -35,49 +53,76 @@
           {{ row.transferor ? row.transferor : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="初始本金规模" prop="initialPrincipal" sortable="initialPrincipal" key="initialPrincipal"
-        align="center">
+      <el-table-column label="日期" align="center" key="date" prop="date">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.initialPrincipal || 0) }}
+          {{ row.date ? row.date : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="初始债权" prop="initialDebt" sortable="initialDebt" key="initialDebt" align="center">
+      <el-table-column label="初始债权总金额" prop="initialDebtTotalAsset" key="initialDebtTotalAsset" 
+        align="center" selectable="initialDebtTotalAsset">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.initialDebt || 0) }}
+          {{ row.initialDebtTotalAsset ? row.initialDebtTotalAsset : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收金额" prop="recoveryAmount" sortable="recoveryAmount" key="recoveryAmount" align="center">
+      <el-table-column label="初始债权本金" prop="initialDebtPrincipal" key="initialDebtPrincipal" 
+        align="center" selectable="initialDebtPrincipal">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.recoveryAmount || 0) }}
+          {{ row.initialDebtPrincipal ? row.initialDebtPrincipal : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收率" prop="recoveryRate" sortable="recoveryRate" key="recoveryRate" align="center">
+      <el-table-column label="总户数" prop="householdsTotalAsset" key="householdsTotalAsset" 
+        align="center" selectable="householdsTotalAsset">
         <template #default="{ row }">
-          {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
+          {{ row.householdsTotalAsset ? row.householdsTotalAsset : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="回款目标" prop="paymentTarget" key="paymentTarget" align="center">
+      <el-table-column label="累计还款金额" prop="cumulativeRepayment" key="cumulativeRepayment" 
+         align="center" selectable="cumulativeRepayment">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.paymentTarget || 0) }}
+          {{ row.cumulativeRepayment ? row.cumulativeRepayment : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="目标回收周期" prop="recyclingCycle" key="recyclingCycle" align="center" :width="220">
+      <el-table-column label="累计本金回收率" prop="cumulativePrincipalRecoveryRate" key="cumulativePrincipalRecoveryRate" 
+        align="center" selectable="cumulativePrincipalRecoveryRate">
         <template #default="{ row }">
-          {{ row.recyclingCycle ? row.recyclingCycle : "--" }}
+          {{ row.cumulativePrincipalRecoveryRate ? `${row.cumulativePrincipalRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column label="回收进度" align="center" sortable="recyclingProgress" :width="250">
+      <el-table-column label="累计账款回收率" prop="cumulativeDebtRecoveryRate" key="cumulativeDebtRecoveryRate" 
+        align="center" selectable="cumulativeDebtRecoveryRate">
         <template #default="{ row }">
-          <div class="recoery-box">
-            <div class="recoery-back">
-              <div class="recoery-sch" :style="`width:${row.recyclingProgress ? row.recyclingProgress : 0
-                }%`"></div>
-            </div>
-          </div>
-          <div class="recoery-data">{{ row.recyclingProgress }}%</div>
+          {{ row.cumulativeDebtRecoveryRate ? `${row.cumulativeDebtRecoveryRate}%` : "0%" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="已结清户数" prop="settledHouseholds" key="settledHouseholds" 
+        align="center" selectable="settledHouseholds">
+        <template #default="{ row }">
+          {{ row.settledHouseholds ? row.settledHouseholds : "--" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="停催户数" prop="stoppedHouseholds" key="stoppedHouseholds" 
+         align="center" selectable="stoppedHouseholds">
+        <template #default="{ row }">
+          {{ row.stoppedHouseholds ? row.stoppedHouseholds : "--" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="未结清户数" prop="unsettledHouseholds" key="unsettledHouseholds" 
+        align="center" selectable="unsettledHouseholds">
+        <template #default="{ row }">
+          {{ row.unsettledHouseholds ? row.unsettledHouseholds : "--" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="月均本金回收率" prop="monthlyPrincipalRecoveryRate" key="monthlyPrincipalRecoveryRate" 
+        align="center" selectable="monthlyPrincipalRecoveryRate">
+        <template #default="{ row }">
+          {{ row.monthlyPrincipalRecoveryRate ? `${row.monthlyPrincipalRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
     </el-table>
+     <div class="explain ml20 mt20">数据统计说明：<br>
+（1）月均本金回收率：= 累计本金回收率 / 月份跨度数；<br>
+（2）未结清户数：= 资产总户数-已结清户数；<br>
+（3）已结清/已停催户数 数据说明：统计从资产入库至选择日期的结束日期的累计户数；</div>
     <pagination v-show="total > 0" :total="total" :autoScroll="false" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
   </div>
@@ -86,7 +131,7 @@
 <script setup>
 import { getOwners } from "@/api/assets/casemanage.js";
 import { getTreeMenu } from "@/api/assets/zccasemanage.js";
-import { selectCensusBatch } from "@/api/report/dataOverview.js";
+import { selectAssetBatch } from "@/api/report/dataOverview.js";
 const transferorList = ref([]);
 const assetBatchList = ref([]);
 const { proxy } = getCurrentInstance();
@@ -98,6 +143,7 @@ const queryParams = ref({
   pageSize: 10,
   assetBatchArr: undefined,
   transferorArr: undefined,
+  dateRange: undefined,
 });
 //表单参数
 const dataList = ref([]);
@@ -107,14 +153,21 @@ function getList() {
   let req = JSON.parse(JSON.stringify(queryParams.value));
   if (req.assetBatchArr && Array.isArray(req.assetBatchArr)) {
     req.assetBatchList = req.assetBatchArr
-      .map((item) => item.split(":")[1])
-      .join(",");
+      .map((item) => item.split(":")[1]);
   }
   if (req.transferorArr && Array.isArray(req.transferorArr)) {
-    req.transferorList = req.transferorArr.join(",");
+    req.transferorList = req.transferorArr;
   }
+  if (req.dateRange && Array.isArray(req.dateRange)) {
+    //  YYYYmm
+    req.startDate = req.dateRange[0].replace('-', '');
+    req.endDate = req.dateRange[1].replace('-', '');
+  }
+  delete req.dateRange;
+  delete req.assetBatchArr;
+  delete req.transferorArr;
 
-  selectCensusBatch(req)
+  selectAssetBatch(req)
     .then((res) => {
       loading.value = false;
       total.value = res.total;
@@ -158,8 +211,9 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    assetBatch: undefined,
-    transferor: undefined,
+    assetBatchArr: undefined,
+    transferorArr: undefined,
+    dateRange: undefined,
   };
   getList();
 }
