@@ -85,13 +85,13 @@
       <el-table-column label="累计本金回收率" prop="cumulativePrincipalRecoveryRate" key="cumulativePrincipalRecoveryRate" 
         align="center" selectable="cumulativePrincipalRecoveryRate">
         <template #default="{ row }">
-          {{ row.cumulativePrincipalRecoveryRate ? `${row.cumulativePrincipalRecoveryRate}%` : "0%" }}
+          {{ row.cumulativePrincipalRecoveryRate ? `${(row.cumulativePrincipalRecoveryRate * 100).toFixed(2)}%` : "0%" }}
         </template>
       </el-table-column>
       <el-table-column label="累计账款回收率" prop="cumulativeDebtRecoveryRate" key="cumulativeDebtRecoveryRate" 
         align="center" selectable="cumulativeDebtRecoveryRate">
         <template #default="{ row }">
-          {{ row.cumulativeDebtRecoveryRate ? `${row.cumulativeDebtRecoveryRate}%` : "0%" }}
+          {{ row.cumulativeDebtRecoveryRate ? `${(row.cumulativeDebtRecoveryRate * 100).toFixed(2)}%` : "0%" }}
         </template>
       </el-table-column>
       <el-table-column label="已结清户数" prop="settledHouseholds" key="settledHouseholds" 
@@ -115,7 +115,7 @@
       <el-table-column label="月均本金回收率" prop="monthlyPrincipalRecoveryRate" key="monthlyPrincipalRecoveryRate" 
         align="center" selectable="monthlyPrincipalRecoveryRate">
         <template #default="{ row }">
-          {{ row.monthlyPrincipalRecoveryRate ? `${row.monthlyPrincipalRecoveryRate}%` : "0%" }}
+          {{ row.monthlyPrincipalRecoveryRate ? `${(row.monthlyPrincipalRecoveryRate * 100).toFixed(2)}%` : "0%" }}
         </template>
       </el-table-column>
     </el-table>

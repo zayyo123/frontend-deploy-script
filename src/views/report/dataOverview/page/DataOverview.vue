@@ -50,12 +50,12 @@
             </el-table-column>
             <el-table-column label="累计本金回收率" prop="cumulativePrincipalRecoveryRate" min-width="160">
               <template #default="{ row }">
-                {{ zeroizeTwo(row.cumulativePrincipalRecoveryRate || 0) }}%
+                {{ zeroizeTwo((row.cumulativePrincipalRecoveryRate * 100) || 0) }}%
               </template>
             </el-table-column>
             <el-table-column label="累计账款回收率" prop="cumulativeDebtRecoveryRate" min-width="160">
               <template #default="{ row }">
-                {{ zeroizeTwo(row.cumulativeDebtRecoveryRate || 0) }}%
+                {{ zeroizeTwo((row.cumulativeDebtRecoveryRate * 100) || 0) }}%
               </template>
             </el-table-column>
             <el-table-column label="已结清户数" prop="settledHouseholds" min-width="120">

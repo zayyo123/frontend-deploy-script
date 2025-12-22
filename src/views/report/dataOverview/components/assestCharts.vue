@@ -63,7 +63,7 @@ function getMap(mapData) {
       left: "6%",
       right: "12%",
       bottom: "8%",
-      containLabel: false,
+      containLabel: true,
     },
 
     xAxis: {
