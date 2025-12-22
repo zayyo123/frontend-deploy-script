@@ -1,6 +1,6 @@
 .DS_Store
 node_modules/
-*dist*
+/*dist*/
 public/favicon.ico
 src/assets/logo/logo.png
 src/assets/logo/logo1.png
