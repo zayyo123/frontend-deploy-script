@@ -115,7 +115,7 @@
       <el-table-column label="月均本金回收率" prop="monthlyPrincipalRecoveryRate" key="monthlyPrincipalRecoveryRate" 
         align="center" selectable="monthlyPrincipalRecoveryRate">
         <template #default="{ row }">
-          {{ row.monthlyPrincipalRecoveryRate ? `${(row.monthlyPrincipalRecoveryRate * 100).toFixed(2)}%` : "0%" }}
+          {{ row.monthlyPrincipalRecoveryRate ? `${(row.monthlyPrincipalRecoveryRate * 100).toFixed(2)}%` : "--" }}
         </template>
       </el-table-column>
     </el-table>
