@@ -92,6 +92,15 @@ function getMap(mapData) {
         align: "right",
       },
       splitNumber:10,
+      axisLabel: {
+        formatter: function(value) {
+          if (value >= 10000) {
+            return (value / 10000).toFixed(1) + '万';
+          }
+          return value;
+        },
+        margin: 10,
+      },
     },
     series: [
       {
@@ -131,7 +140,7 @@ function getMap(mapData) {
       left: "6%",
       right: "12%",
       bottom: "8%",
-      containLabel: false,
+      containLabel: true,
     },
 
     xAxis: {
@@ -160,6 +169,15 @@ function getMap(mapData) {
         align: "right",
       },
       splitNumber:10,
+      axisLabel: {
+        formatter: function(value) {
+          if (value >= 10000) {
+            return (value / 10000).toFixed(1) + '万';
+          }
+          return value;
+        },
+        margin: 10,
+      },
     },
     series: [
       {
