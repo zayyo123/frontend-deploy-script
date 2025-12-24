@@ -402,7 +402,7 @@ const columns = ref([
   { key: 14, label: "还款时间", visible: true },
   { key: 15, label: "是否入账", visible: true },
   { key: 16, label: "入账日期", visible: true },
-  { key: 17, label: "归属时间", visible: true },
+  { key: 17, label: "归属团队", visible: true },
   { key: 18, label: "转账人姓名", visible: true },
   { key: 19, label: "转账银行卡", visible: true },
   { key: 20, label: "还款方式", visible: true },
@@ -430,7 +430,16 @@ const columns = ref([
 ]);
 
 //获取列表
-function getList() {
+function getList(pagination) {
+  // 当切换分页操作时，如果勾选了本页选中，清除本页选中
+  if (pagination && checkedType.value[0] === "本页选中") {
+    checkedType.value = [];
+    selectedArr.value = [];
+    ids.value = [];
+    originalIds.value = [];
+    multipleTableRef.value.clearSelection();
+  }
+  
   queryParams.value.belong =
     activeTab.value == "全部" ? undefined : activeTab.value;
   let req = proxy.addFieldsRange(queryParams.value, rangFields);
@@ -442,34 +451,66 @@ function getList() {
   if (req.collectionType && Array.isArray(req.collectionType)) {
     req.collectionType = req.collectionType.join(',');
   }
-  
-  // 如果勾选了本页选中，添加ids字段
-  if (checkedType.value[0] === "本页选中") {
-    // 如果selectedArr为空，使用dataList的所有数据
-    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
-    if (itemsToUse.length > 0) {
-      req.idsStr = itemsToUse.map(item => item.id).join(',');
-    }
+
+  // 处理 ids 为 idsStr
+  if (req.ids && Array.isArray(req.ids) && req.ids.length > 0) {
+    req.idsStr = req.ids.join(',');
+    delete req.ids;
   }
+  
   loading.value = true;
   Promise.allSettled([
     getbelongList(req),
-    countBill(req)
+    getListCount()
   ]).then(([listResult, countResult]) => {
     if (listResult.status === 'fulfilled') {
       dataList.value = listResult.value.rows;
       total.value = listResult.value.total;
     }
-    
-    if (countResult.status === 'fulfilled' && countResult.value.data) {
-      statistics.value.caseNum = countResult.value.data.numberOftReference || 0;
-      statistics.value.payMoney = countResult.value.data.repayAmount || 0;
-    }
   }).finally(() => loading.value = false);
 }
+
+//获取统计数据
+async function getListCount() {
+  let req = proxy.addFieldsRange(queryParams.value, rangFields);
+  req.outsourcingTeamId =
+    req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
+  req.productId = req.productId && req.productId.split(":")[1];
+  
+  // 处理回款类型多选，转换为逗号分隔的字符串
+  if (req.collectionType && Array.isArray(req.collectionType)) {
+    req.collectionType = req.collectionType.join(',');
+  }
+  
+  // 如果勾选了本页选中，添加idsStr字段
+  if (checkedType.value[0] === "本页选中") {
+    req.idsStr = ids.value.join(',');
+  } else if (checkedType.value[0] === "搜索结果全选") {
+    req.allQuery = true;
+  } else if (ids.value.length > 0) {
+    req.idsStr = ids.value.join(',');
+  }
+
+  delete req.pageNum;
+  delete req.pageSize;
+  
+  return new Promise((resolve, reject) => {
+    countBill(req)
+      .then((res) => {
+        if (res.data) {
+          statistics.value.caseNum = res.data.numberOftReference || 0;
+          statistics.value.payMoney = res.data.repayAmount || 0;
+        }
+        resolve(true);
+      })
+      .catch(() => {
+        statistics.value.caseNum = 0;
+        statistics.value.payMoney = 0;
+        reject();
+      });
+  });
+}
 getList();
-
-
 
 //编辑
 function handleOpenDialog(refName, fileName, row) {
@@ -633,30 +674,8 @@ function checkedTypeChange(val) {
   // 重置批量选择标志
   isBatchSelecting.value = false;
   
-  // 触发countBill更新统计数据
-  let req = proxy.addFieldsRange(queryParams.value, rangFields);
-  req.outsourcingTeamId = req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
-  req.productId = req.productId && req.productId.split(":")[1];
-  
-  // 处理回款类型多选
-  if (req.collectionType && Array.isArray(req.collectionType)) {
-    req.collectionType = req.collectionType.join(',');
-  }
-  
-  // 如果勾选了本页选中,添加ids字段
-  if (checkedType.value[0] === "本页选中") {
-    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
-    if (itemsToUse.length > 0) {
-      req.idsStr = itemsToUse.map(item => item.id).join(',');
-    }
-  }
-  
-  countBill(req).then((res) => {
-    if (res.data) {
-      statistics.value.caseNum = res.data.numberOftReference || 0;
-      statistics.value.payMoney = res.data.repayAmount || 0;
-    }
-  });
+  // 触发getListCount更新统计数据
+  getListCount();
 }
 
 // 排序
@@ -720,47 +739,13 @@ function selectTable() {
   });
 }
 
-watch(dataList, (newval, preval) => {
-  if (newval.length > 0) {
-    //处理禁用表格复选框时无法选中的情况
-    if (queryParams.value.allQuery) {
-      queryParams.value.allQuery = false;
-      nextTick(() => {
-        selectTable().finally(() => queryParams.value.allQuery = true)
-      });
-    } else {
-      nextTick(() => {
-        dataList.value?.forEach((item) => {
-          if (ids.value?.includes(item.billId)) {
-            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-          }
-        });
-      });
-    }
-  }
-});
-
-watch(selectedArr, (newval) => {
-  nextTick(() => {
-    const select = newval;
-    const pageIds = select.map((item) => item.billId).filter((item) => item);
-    const originalIds1 = select.map((item) => item.billId).filter((item) => item);
-    //添加选择的数据
-    const caseTableIds = dataList.value.map((item) => item.billId);
-    const originalIds2 = dataList.value.map((item) => item.billId);
-    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
-    ids.value = [...new Set([...ids.value, ...pageIds])];
-    originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
-    originalIds.value = [...new Set([...originalIds.value, ...originalIds1])];
-    single.value = !(ids.value?.length > 0);
-  });
-});
-
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
+  ids.value = selection.map(item => item.id).filter(item => item);
+  
   if (checkedType.value[0] != "搜索结果全选") {
-    if (selectedArr.value.length == dataList.value?.length) {
+    if (selectedArr.value.length == dataList.value?.length && dataList.value?.length > 0) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
@@ -772,30 +757,8 @@ function handleSelectionChange(selection) {
     return;
   }
   
-  // 触发countBill更新统计数据
-  let req = proxy.addFieldsRange(queryParams.value, rangFields);
-  req.outsourcingTeamId = req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
-  req.productId = req.productId && req.productId.split(":")[1];
-  
-  // 处理回款类型多选
-  if (req.collectionType && Array.isArray(req.collectionType)) {
-    req.collectionType = req.collectionType.join(',');
-  }
-  
-  // 如果勾选了本页选中,添加ids字段
-  if (checkedType.value[0] === "本页选中") {
-    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
-    if (itemsToUse.length > 0) {
-      req.idsStr = itemsToUse.map(item => item.id).join(',');
-    }
-  }
-  
-  countBill(req).then((res) => {
-    if (res.data) {
-      statistics.value.caseNum = res.data.numberOftReference || 0;
-      statistics.value.payMoney = res.data.repayAmount || 0;
-    }
-  });
+  // 触发getListCount更新统计数据
+  getListCount();
 }
 
 function getParamsFun() {
@@ -818,7 +781,7 @@ function getParamsFun() {
   // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
   
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
+    query = { idsStr: ids.value.join(','), allQuery: false, originalIds: originalIds.value };
   }
   return query
 }
