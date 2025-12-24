@@ -114,6 +114,17 @@
           <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
+      <el-form-item label="是否有备注" prop="remarkFlag">
+        <el-select v-model="queryParams.remarkFlag" placeholder="请选择是否有备注" clearable filterable
+          :reserve-keyword="false" style="width: 320px">
+          <el-option
+            v-for="(label, value) in isNoEnum"
+            :key="value"
+            :label="label"
+            :value="value"
+          />
+        </el-select>
+      </el-form-item>
     </el-form>
     <div class="text-center mb8">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -135,10 +146,21 @@
         @click="handleOpenDateDialog('lockTime')" :disabled="single">绑定锁定时间</el-button>
     </div>
     <div class="operation-revealing-area">
-      <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
-        <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
-          :indeterminate="item.indeterminate" :disabled="dataList.length === 0" />
-      </el-checkbox-group>
+      <el-row>
+        <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
+          <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
+            :indeterminate="item.indeterminate" :disabled="dataList.length === 0" />
+        </el-checkbox-group>
+
+        <div class="text-flex ml20">
+          <span>还款笔数：</span>
+          <span class="text-danger">
+            {{ (statistics.caseNum || 0) }}</span>
+          <span class="ml10">合计还款金额（元）：</span>
+          <span class="text-danger">
+            {{  proxy.numFilter(statistics.payMoney || 0) }}</span>
+        </div>
+      </el-row>
       <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
     </div>
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -230,12 +252,13 @@
           {{ formatDateWithSlash(row.updateTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="备注" align="center" min-width="120" v-if="columns[41].visible" prop="remark" />
       <el-table-column label="备注1" align="center" min-width="120" v-if="columns[36].visible" prop="remarkOne" />
       <el-table-column label="备注2" align="center" min-width="120" v-if="columns[37].visible" prop="remarkTwo" />
       <el-table-column label="备注3" align="center" min-width="120" v-if="columns[38].visible" prop="remarkThree" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
-          <el-button v-if="!row.caseId && checkPermi(['finance:belong:edit'])" type="primary" link
+          <el-button v-if="checkPermi(['finance:belong:edit'])" type="primary" link
             @click="handleOpenDialog('UpdateBelongRef', null, row)">编辑</el-button>
           <el-button type="primary" link v-if="checkPermi(['finance:belong:del'])"
             @click="removeBelong(row)">删除</el-button>
@@ -267,6 +290,7 @@ import FileUpload from "@/components/FileUpload/index";
 import { numFilter } from "@/utils/common";
 import { checkPermi } from "@/utils/permission";
 import {  getRepayAgeingOption } from "@/api/assets/caseApprove/payment";
+import { isNoEnum } from "@/utils/enum";
 
 // 日期格式化函数：将 YYYY-MM-DD 格式转换为 YYYY/MM/DD，
 function formatDateWithSlash(dateStr) {
@@ -286,7 +310,7 @@ function formatDateWithSlash(dateStr) {
 import UpdateBelong from "./dialog/updateBelong.vue";
 import UpdateDate from "./dialog/updateDate.vue";
 import { getRelevanceTeamNameApi,  } from "@/api/options";
-import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi, selectAllTeamNameApi, selectEntrustingCaseBatchNumApi,selectBatchNumApi } from "@/api/finance/belong";
+import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi, selectAllTeamNameApi, selectEntrustingCaseBatchNumApi,selectBatchNumApi, countBill } from "@/api/finance/belong";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -348,11 +372,16 @@ const collectionTypeOptions = ref([
 ]);
 const ageRangeOptions = ref([]);
 const checkedType = ref([]);
+const isBatchSelecting = ref(false); // 标记是否正在批量选择，避免重复触发countBill
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 const activeTab = ref("0");
+const statistics = ref({
+  caseNum: 0,
+  payMoney: 0,
+});
 
 // 列显隐信息 - 根据接口文档返回字段定义
 const columns = ref([
@@ -397,6 +426,7 @@ const columns = ref([
   { key: 38, label: "备注3", visible: true },
   { key: 39, label: "回款类型", visible: true },
   { key: 40, label: "还款日所属账龄", visible: true },
+  { key: 41, label: "备注", visible: true },
 ]);
 
 //获取列表
@@ -413,16 +443,33 @@ function getList() {
     req.collectionType = req.collectionType.join(',');
   }
   
-  // 还款日所属账龄保持数组格式传参
-  // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
-  
+  // 如果勾选了本页选中，添加ids字段
+  if (checkedType.value[0] === "本页选中") {
+    // 如果selectedArr为空，使用dataList的所有数据
+    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
+    if (itemsToUse.length > 0) {
+      req.idsStr = itemsToUse.map(item => item.id).join(',');
+    }
+  }
   loading.value = true;
-  getbelongList(req).then((res) => {
-    dataList.value = res.rows;
-    total.value = res.total;
+  Promise.allSettled([
+    getbelongList(req),
+    countBill(req)
+  ]).then(([listResult, countResult]) => {
+    if (listResult.status === 'fulfilled') {
+      dataList.value = listResult.value.rows;
+      total.value = listResult.value.total;
+    }
+    
+    if (countResult.status === 'fulfilled' && countResult.value.data) {
+      statistics.value.caseNum = countResult.value.data.numberOftReference || 0;
+      statistics.value.payMoney = countResult.value.data.repayAmount || 0;
+    }
   }).finally(() => loading.value = false);
 }
 getList();
+
+
 
 //编辑
 function handleOpenDialog(refName, fileName, row) {
@@ -560,6 +607,10 @@ function downTable() {
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
+  
+  // 设置批量选择标志，防止handleSelectionChange中重复触发countBill
+  isBatchSelecting.value = true;
+  
   if (checkedType.value.length === 0) {
     //全不选
     multipleTableRef.value.clearSelection();
@@ -569,6 +620,8 @@ function checkedTypeChange(val) {
       dataList.value.map((item) => {
         multipleTableRef.value.toggleRowSelection(item, true);
       });
+    // 显式更新selectedArr
+    selectedArr.value = [...dataList.value];
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
@@ -576,6 +629,34 @@ function checkedTypeChange(val) {
   } else {
     queryParams.value.allQuery = false;
   }
+  
+  // 重置批量选择标志
+  isBatchSelecting.value = false;
+  
+  // 触发countBill更新统计数据
+  let req = proxy.addFieldsRange(queryParams.value, rangFields);
+  req.outsourcingTeamId = req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
+  req.productId = req.productId && req.productId.split(":")[1];
+  
+  // 处理回款类型多选
+  if (req.collectionType && Array.isArray(req.collectionType)) {
+    req.collectionType = req.collectionType.join(',');
+  }
+  
+  // 如果勾选了本页选中,添加ids字段
+  if (checkedType.value[0] === "本页选中") {
+    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
+    if (itemsToUse.length > 0) {
+      req.idsStr = itemsToUse.map(item => item.id).join(',');
+    }
+  }
+  
+  countBill(req).then((res) => {
+    if (res.data) {
+      statistics.value.caseNum = res.data.numberOftReference || 0;
+      statistics.value.payMoney = res.data.repayAmount || 0;
+    }
+  });
 }
 
 // 排序
@@ -599,10 +680,11 @@ function handleQuery() {
 //重置
 function resetQuery() {
   proxy.resetForm("queryRef");
+  checkedType.value = []; // 重置选中类型
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
+    allQuery: false,
   };
   selectedArr.value = [];
   originalIds.value = [];
@@ -684,6 +766,36 @@ function handleSelectionChange(selection) {
       checkedType.value = [];
     }
   }
+  
+  // 如果正在批量选择中，不触发countBill（由checkedTypeChange统一触发）
+  if (isBatchSelecting.value) {
+    return;
+  }
+  
+  // 触发countBill更新统计数据
+  let req = proxy.addFieldsRange(queryParams.value, rangFields);
+  req.outsourcingTeamId = req.outsourcingTeamId && req.outsourcingTeamId.split(":")[1];
+  req.productId = req.productId && req.productId.split(":")[1];
+  
+  // 处理回款类型多选
+  if (req.collectionType && Array.isArray(req.collectionType)) {
+    req.collectionType = req.collectionType.join(',');
+  }
+  
+  // 如果勾选了本页选中,添加ids字段
+  if (checkedType.value[0] === "本页选中") {
+    const itemsToUse = selectedArr.value.length > 0 ? selectedArr.value : dataList.value;
+    if (itemsToUse.length > 0) {
+      req.idsStr = itemsToUse.map(item => item.id).join(',');
+    }
+  }
+  
+  countBill(req).then((res) => {
+    if (res.data) {
+      statistics.value.caseNum = res.data.numberOftReference || 0;
+      statistics.value.payMoney = res.data.repayAmount || 0;
+    }
+  });
 }
 
 function getParamsFun() {
@@ -753,5 +865,19 @@ function getAgeRangeOptions(visible) {
       display: none;
     }
   }
+}
+
+.text-flex {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.text-flex .text-danger {
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 20px;
 }
 </style>
