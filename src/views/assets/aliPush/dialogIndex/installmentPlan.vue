@@ -1,5 +1,11 @@
 <template>
-  <el-dialog title="分期还款计划" v-model="open" width="1000px" append-to-body>
+  <el-drawer
+    title="分期还款计划"
+    v-model="open"
+    size="1000px"
+    append-to-body
+    direction="rtl"
+  >
     <el-table v-loading="loading" :data="dataList" max-height="500">
       <el-table-column label="还款期数" prop="hkPeriodsNumber" align="center" />
       <el-table-column label="应还日期" prop="yhDate" align="center" />
@@ -27,7 +33,7 @@
         <el-button @click="open = false">关 闭</el-button>
       </div>
     </template>
-  </el-dialog>
+  </el-drawer>
 </template>
 
 <script setup>

@@ -1,10 +1,11 @@
 <template>
-  <el-dialog
+  <el-drawer
     title="推送历史"
     v-model="open"
-    width="900px"
+    size="900px"
     :before-close="cancel"
     append-to-body
+    direction="rtl"
   >
     <el-table v-loading="loading" :data="dataList">
       <el-table-column label="操作" prop="operation" align="center" />
@@ -28,7 +29,7 @@
         <el-button @click="cancel">取 消</el-button>
       </div>
     </template>
-  </el-dialog>
+  </el-drawer>
 </template>
 
 <script setup>
