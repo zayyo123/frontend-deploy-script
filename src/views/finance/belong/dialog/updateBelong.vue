@@ -1,22 +1,24 @@
 <template>
     <el-dialog title="编辑" v-model="open" width="950px" append-to-body :before-close="cancel">
         <el-form :model="form" :inline="true" :rules="rules" ref="formRef" label-width="180px">
-            <el-form-item label="还款金额" prop="repaymentMoney">
-                <el-input v-model="form.repaymentMoney" v-inputMoney placeholder="请输入还款金额" style="width: 240px" />
-            </el-form-item>
-            <el-form-item label="交易时间" prop="repaymentTime">
-                <el-date-picker v-model="form.repaymentTime" value-format="YYYY-MM-DD" type="date" placeholder="请选择交易时间"
-                    style="width: 240px" />
-            </el-form-item>
-            <el-form-item label="转账人账号" prop="bankCardNumber">
-                <el-input v-model="form.bankCardNumber" placeholder="请输入转账人账号" clearable style="width: 240px" />
-            </el-form-item>
-            <el-form-item label="转账人姓名" prop="transferorName">
-                <el-input v-model="form.transferorName" placeholder="请输入转账人姓名" clearable style="width: 240px" />
-            </el-form-item>
-            <el-form-item label="交易流水号" prop="orderNo">
-                <el-input v-model="form.orderNo" placeholder="请输入交易流水号" clearable style="width: 240px" />
-            </el-form-item>
+            <template v-if="!form.caseId">
+                <el-form-item label="还款金额" prop="repaymentMoney">
+                    <el-input v-model="form.repaymentMoney" v-inputMoney placeholder="请输入还款金额" style="width: 240px" />
+                </el-form-item>
+                <el-form-item label="交易时间" prop="repaymentTime">
+                    <el-date-picker v-model="form.repaymentTime" value-format="YYYY-MM-DD" type="date" placeholder="请选择交易时间"
+                        style="width: 240px" />
+                </el-form-item>
+                <el-form-item label="转账人账号" prop="bankCardNumber">
+                    <el-input v-model="form.bankCardNumber" placeholder="请输入转账人账号" clearable style="width: 240px" />
+                </el-form-item>
+                <el-form-item label="转账人姓名" prop="transferorName">
+                    <el-input v-model="form.transferorName" placeholder="请输入转账人姓名" clearable style="width: 240px" />
+                </el-form-item>
+                <el-form-item label="交易流水号" prop="orderNo">
+                    <el-input v-model="form.orderNo" placeholder="请输入交易流水号" clearable style="width: 240px" />
+                </el-form-item>
+            </template>
             <div>
                 <el-form-item label="备注" prop="remark" style="width: 850px">
                     <el-input type="textarea" v-model="form.remark" placeholder="请输入" show-word-limit maxlength="255"
