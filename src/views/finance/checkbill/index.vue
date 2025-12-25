@@ -65,7 +65,7 @@
         v-if="columns[2].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.importNum || 0) }}
+          {{ (row.importNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -134,7 +134,7 @@
         v-if="columns[7].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.arSuccessNum || 0) }}
+          {{ (row.arSuccessNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -146,7 +146,7 @@
         v-if="columns[8].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.arFailNum || 0) }}
+          {{ (row.arFailNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
