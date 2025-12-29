@@ -455,7 +455,7 @@ function getList(pagination) {
   // 处理 ids 为 idsStr
   if (req.ids && Array.isArray(req.ids) && req.ids.length > 0) {
     req.idsStr = req.ids.join(',');
-    delete req.ids;
+
   }
   
   loading.value = true;
@@ -485,10 +485,12 @@ async function getListCount() {
   // 如果勾选了本页选中，添加idsStr字段
   if (checkedType.value[0] === "本页选中") {
     req.idsStr = ids.value.join(',');
+    req.ids = ids.value;
   } else if (checkedType.value[0] === "搜索结果全选") {
     req.allQuery = true;
   } else if (ids.value.length > 0) {
     req.idsStr = ids.value.join(',');
+    req.ids = ids.value;
   }
 
   delete req.pageNum;
@@ -742,7 +744,7 @@ function selectTable() {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
-  ids.value = selection.map(item => item.id).filter(item => item);
+
   
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == dataList.value?.length && dataList.value?.length > 0) {
@@ -758,7 +760,7 @@ function handleSelectionChange(selection) {
   }
   
   // 触发getListCount更新统计数据
-  getListCount();
+
 }
 
 function getParamsFun() {
@@ -781,7 +783,7 @@ function getParamsFun() {
   // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
   
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query = { idsStr: ids.value.join(','), allQuery: false, originalIds: originalIds.value };
+    query = { idsStr: ids.value.join(','), ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }
   return query
 }
@@ -811,6 +813,43 @@ function getAgeRangeOptions(visible) {
     ageRangeOptions.value = res.data
   })
 }
+
+watch(selectedArr, (newval) => {
+  nextTick(() => {
+    const select = newval;
+    const pageIds = select.map((item) => item.billId).filter((item) => item);
+    const originalIds1 = select.map((item) => item.billId).filter((item) => item);
+    //添加选择的数据
+    const caseTableIds = dataList.value.map((item) => item.billId);
+    const originalIds2 = dataList.value.map((item) => item.billId);
+    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
+    ids.value = [...new Set([...ids.value, ...pageIds])];
+    originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
+    originalIds.value = [...new Set([...originalIds.value, ...originalIds1])];
+    single.value = !(ids.value?.length > 0);
+    getListCount();
+  });
+});
+
+watch(dataList, (newval, preval) => {
+  if (newval.length > 0) {
+    //处理禁用表格复选框时无法选中的情况
+    if (queryParams.value.allQuery) {
+      queryParams.value.allQuery = false;
+      nextTick(() => {
+        selectTable().finally(() => queryParams.value.allQuery = true)
+      });
+    } else {
+      nextTick(() => {
+        dataList.value?.forEach((item) => {
+          if (ids.value?.includes(item.billId)) {
+            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+          }
+        });
+      });
+    }
+  }
+});
 </script>
 
 <style scoped>
