@@ -110,3 +110,12 @@ export function selectBatchNumApi() {
     method: 'get'
   })
 }
+
+//获取统计数据
+export function countBill(params) {
+  return request({
+    url: '/caseManage/financial/bill/countBill',
+    method: 'get',
+    params
+  })
+}

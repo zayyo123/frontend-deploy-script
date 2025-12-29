@@ -45,3 +45,21 @@ export function closeAutoApproval(id) {
     data: {id: id}
   })
 }
+
+//获取自动对账开关状态
+export function getAutoReconciliationSwitch(query) {
+  return request({
+    url: '/caseManage/financial/armanage/selectAutoReconciliationSwitch',
+    method: 'get',
+    params: query
+  })
+}
+
+//更新自动对账开关状态
+export function updateAutoReconciliationSwitch(data) {
+  return request({
+    url: '/caseManage/financial/armanage/updateAutoReconciliationSwitch',
+    method: 'post',
+    data: data
+  })
+}
