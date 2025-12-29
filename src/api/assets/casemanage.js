@@ -400,3 +400,26 @@ export function getRegisterPayment(id) {
   })
 }
 
+export function externalPushToAli(data) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAl',
+    method: 'post',
+    data: data
+  })
+}
+
+export function selectExternalPushHistoryList(params) {
+  return request({
+    url: '/caseManage/external/selectExternalPushHistoryList',
+    method: 'get',
+    params: params
+  })
+}
+
+export function selectExternalPlanList(params) {
+  return request({
+    url: '/caseManage/external/selectExternalPlanList',
+    method: 'get',
+    params: params
+  })
+}
