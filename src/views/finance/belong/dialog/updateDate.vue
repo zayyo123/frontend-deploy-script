@@ -185,6 +185,7 @@ const buildRequestParams = () => {
     // 清理不需要的分页参数
     delete reqForm.pageNum
     delete reqForm.pageSize
+    delete reqForm.idsStr // 确保没有 idsStr
     return reqForm
 }
 

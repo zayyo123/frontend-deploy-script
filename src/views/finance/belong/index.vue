@@ -322,6 +322,7 @@ const dataList = ref([]);
 const multipleTableRef = ref();
 const total = ref(0);
 const ids = ref([]);
+const selectedRowIds = ref([]);
 const originalIds = ref([]);
 const selectedArr = ref([]);
 const single = ref(true);
@@ -436,6 +437,7 @@ function getList(pagination) {
     checkedType.value = [];
     selectedArr.value = [];
     ids.value = [];
+    selectedRowIds.value = [];
     originalIds.value = [];
     multipleTableRef.value.clearSelection();
   }
@@ -481,20 +483,19 @@ async function getListCount() {
   if (req.collectionType && Array.isArray(req.collectionType)) {
     req.collectionType = req.collectionType.join(',');
   }
-  
-  // 如果勾选了本页选中，添加idsStr字段
+
+  // 统计时使用 id（selectedRowIds），而不是 billId
   if (checkedType.value[0] === "本页选中") {
-    req.idsStr = ids.value.join(',');
-    req.ids = ids.value;
+    req.idsStr = selectedRowIds.value.join(',');
   } else if (checkedType.value[0] === "搜索结果全选") {
     req.allQuery = true;
-  } else if (ids.value.length > 0) {
-    req.idsStr = ids.value.join(',');
-    req.ids = ids.value;
+  } else if (selectedRowIds.value.length > 0) {
+    req.idsStr = selectedRowIds.value.join(',');
   }
 
   delete req.pageNum;
   delete req.pageSize;
+  delete req.ids;
   
   return new Promise((resolve, reject) => {
     countBill(req)
@@ -658,6 +659,10 @@ function checkedTypeChange(val) {
     //全不选
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
+    // 清空所有选中数据
+    ids.value = [];
+    selectedRowIds.value = [];
+    originalIds.value = [];
   } else {
     dataList.value.length > 0 &&
       dataList.value.map((item) => {
@@ -669,6 +674,10 @@ function checkedTypeChange(val) {
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
+    // 搜索结果全选时，清空ids和selectedRowIds，避免累积
+    ids.value = [];
+    selectedRowIds.value = [];
+    originalIds.value = [];
   } else {
     queryParams.value.allQuery = false;
   }
@@ -676,8 +685,8 @@ function checkedTypeChange(val) {
   // 重置批量选择标志
   isBatchSelecting.value = false;
   
-  // 触发getListCount更新统计数据
-  getListCount();
+  // 注释掉这里的 getListCount()，由 watch(selectedArr) 统一触发
+  // getListCount();
 }
 
 // 排序
@@ -693,7 +702,8 @@ function sortChange({ prop, order }) {
 function handleQuery() {
   selectedArr.value = [];
   originalIds.value = [];
-  ids.value = []; // 清空ids，避免携带旧数据
+  ids.value = []; // 清空 billId
+  selectedRowIds.value = []; // 清空 id
   queryParams.value.pageNum = 1;
   getList();
 }
@@ -709,13 +719,15 @@ function resetQuery() {
   };
   selectedArr.value = [];
   originalIds.value = [];
-  ids.value = []; // 清空ids，避免携带旧数据
+  ids.value = []; // 清空 billId
+  selectedRowIds.value = []; // 清空 id
   getList();
 }
 
 function tabChange() {
   selectedArr.value = [];
   ids.value = [];
+    selectedRowIds.value = [];
   originalIds.value = [];
   nextTick(() => {
     handleQuery();
@@ -783,7 +795,7 @@ function getParamsFun() {
   // repayAgeingList 参数保持数组格式，不转换为逗号分隔字符串
   
   if (checkedType.value.length === 0 || checkedType.value[0] == "本页选中") {
-    query = { idsStr: ids.value.join(','), ids: ids.value, allQuery: false, originalIds: originalIds.value };
+    query = { ids: ids.value, allQuery: false, originalIds: originalIds.value };
   }
   return query
 }
@@ -817,15 +829,34 @@ function getAgeRangeOptions(visible) {
 watch(selectedArr, (newval) => {
   nextTick(() => {
     const select = newval;
-    const pageIds = select.map((item) => item.billId).filter((item) => item);
+    const pageBillIds = select.map((item) => item.billId).filter((item) => item);
+    const pageRowIds = select.map((item) => item.id).filter((item) => item);
     const originalIds1 = select.map((item) => item.billId).filter((item) => item);
-    //添加选择的数据
-    const caseTableIds = dataList.value.map((item) => item.billId);
+    
+    // 添加选择的数据
+    const caseTableBillIds = dataList.value.map((item) => item.billId);
+    const caseTableRowIds = dataList.value.map((item) => item.id);
     const originalIds2 = dataList.value.map((item) => item.billId);
-    ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
-    ids.value = [...new Set([...ids.value, ...pageIds])];
-    originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
-    originalIds.value = [...new Set([...originalIds.value, ...originalIds1])];
+    
+    // 如果是"本页选中"模式，只保留当前页的数据
+    if (checkedType.value[0] === "本页选中") {
+      ids.value = [...pageBillIds];
+      selectedRowIds.value = [...pageRowIds];
+      originalIds.value = [...originalIds1];
+    } else {
+      // 跨页选择模式：累积多页数据
+      // 更新 ids (billId) - 用于删除和回显
+      ids.value = ids.value.filter((item) => !caseTableBillIds.includes(item));
+      ids.value = [...new Set([...ids.value, ...pageBillIds])];
+      
+      // 更新 selectedRowIds (id) - 用于统计和导出
+      selectedRowIds.value = selectedRowIds.value.filter((item) => !caseTableRowIds.includes(item));
+      selectedRowIds.value = [...new Set([...selectedRowIds.value, ...pageRowIds])];
+      
+      originalIds.value = originalIds.value.filter((item) => !originalIds2.includes(item));
+      originalIds.value = [...new Set([...originalIds.value, ...originalIds1])];
+    }
+    
     single.value = !(ids.value?.length > 0);
     getListCount();
   });
