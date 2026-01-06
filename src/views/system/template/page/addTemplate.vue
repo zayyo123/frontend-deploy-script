@@ -4,7 +4,7 @@
       <div class="wcc-el-steps">
         <el-steps :active="stepActive" align-center>
           <el-step :title="`${isCompress ? '导入' : '创建'}模板`" :description="`编辑模板${isCompress ? '相关' : '正文'}内容`" />
-          <el-step title="签章" description="选择签章机构及律师"></el-step>
+          <el-step title="签章" description="选择签章机构"></el-step>
           <el-step title="预览完成" description="完成模板创建"></el-step>
         </el-steps>
       </div>
@@ -402,7 +402,6 @@ let pageLength = 1123;
 
 // 鼠标放下的事件
 function handleDrop(e) {
-  console.log(signImg.classList)
   let top = e.offsetY - mouseY;
   let left = e.offsetX - mouseX;
   if (!signImg.classList.contains("template-chapter-list") && !signImg.classList.contains("ml10")) {
@@ -540,7 +539,6 @@ function nextstep() {
       break;
     case 1:
       if (!flag) {
-        console.log(form.value.positionList)
         proxy.$refs["signFormRef"].validate((valid) => {
           if (valid) {
             flag = true;
@@ -798,9 +796,6 @@ watch(() => form.value.positionList, () => {
     form.value.positionList?.filter((sign) => sign.location == "left")
   positionListRight.value = form.value.positionList &&
     form.value.positionList?.filter((sign) => sign.location == "right")
-
-  console.log('positionListLeft编辑', positionListLeft.value);
-  console.log('positionListRight新增  ', positionListRight.value);
 }, { deep: true })
 
 // 去空格

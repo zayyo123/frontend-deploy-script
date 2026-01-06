@@ -38,22 +38,12 @@
             :indeterminate="item.indeterminate" :disabled="monthlyList.length === 0" />
         </el-checkbox-group>
 
-         <el-tooltip effect="light" placement="bottom-start" class="hint-tooltip">
-          <div>
-            <svg-icon class="hint-item text-warning" icon-class="question" />
-          </div>
-          <template #content>
-            <div class="info-tip">
-              <el-icon class="info-tip-icon" :size="16">
-                <warning-filled />
-              </el-icon>
-              <div>
-                <p>本页选中：数据范围是当前结果页选中的数据；</p>
-                <p>搜索结果全选：数据范围是当前列表的所有数据或者是当前搜索结果的全部数据合集；</p>
-              </div>
-            </div>
-          </template>
-        </el-tooltip> 
+         <IconTooltip 
+           icon-class="question"
+           :content="['本页选中：数据范围是当前结果页选中的数据', '搜索结果全选：数据范围是当前列表的所有数据或者是当前搜索结果的全部数据合集']"
+           placement="bottom-start"
+           class="hint-tooltip"
+         /> 
       </div>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
     </el-row>

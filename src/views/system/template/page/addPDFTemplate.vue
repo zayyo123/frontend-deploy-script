@@ -4,7 +4,7 @@
       <div class="wcc-el-steps">
         <el-steps :active="stepActive" align-center>
           <el-step :title="`${isCompress ? '导入' : '创建'}模板`" :description="`编辑模板${isCompress ? '相关' : '正文'}内容`" />
-          <el-step title="签章" description="选择签章机构及律师"></el-step>
+          <el-step title="签章" description="选择签章机构"></el-step>
           <el-step title="预览完成" description="完成模板创建"></el-step>
         </el-steps>
       </div>
@@ -271,7 +271,6 @@ onBeforeUnmount(() => {
 
 //变化浏览器高度
 function updateScrollPDFPosition(){
-  console.log(1111)
   let scrollTop = window.scrollY;
   if(scrollTop > signBoxPosition.value){
     paddingPosition.value = scrollTop - signBoxPosition.value;
@@ -552,7 +551,6 @@ function nextstep() {
                     }
                   })
                   .catch((err) => {
-                    console.log(err)
                     pdfLoading.value = false;
                     flag = false;
                   });

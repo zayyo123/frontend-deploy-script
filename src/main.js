@@ -46,6 +46,8 @@ import myconfirm from '@/components/MessageBox/index.js'
 import ToolTipBoxDialog from '@/components/ToolTipBoxDialog/index.vue'
 // 气泡弹窗框组件
 import Tooltip from '@/components/Tooltip/index.vue'
+// 图标提示组件
+import IconTooltip from '@/components/IconTooltip/index.vue'
 // 富文本组件
 import myEditor from "@/components/myEditor";
 //导出弹窗
@@ -97,6 +99,7 @@ app.component('TreeSelect', TreeSelect)
 app.component('RightToolbar', RightToolbar)
 app.component('ToolTipBoxDialog', ToolTipBoxDialog)
 app.component('Tooltip', Tooltip)
+app.component('IconTooltip', IconTooltip)
 app.component('myEditor', myEditor)
 app.component('divisionalLoad', divisionalLoad)
 app.component('exportTip', exportTip)

@@ -91,8 +91,6 @@ function handleUploadChange(file, fileList) {
   const fileType = file.name.slice(index + 1, file.name.length)
   const newFileList = fileList.filter(item => item.uid != file.uid)
   if (!props.fileType.includes(fileType)) {
-    console.log('fileType----->', fileType)
-    console.log('props.fileType----->', props.fileType)
     emit('update:fileList', newFileList)
     proxy.$modal.msgWarning(`文件上传格式不对，请上传${props.fileType.join('、')}文件格式`)
     return false
@@ -103,7 +101,6 @@ function handleUploadChange(file, fileList) {
     return false;
   }
   // props.autoUpload && handleSubimt()
-  console.log('文件列表变化---------->');
 
   props.uploadChange()
 }
@@ -128,7 +125,6 @@ function handleBeforeRemove(file, fileList) {
     emit('update:fileList', [])
     emit('update:fileUrl', '')
     emit('update:fileName', '')
-    console.log('文件移除---------1---->');
 
     props.uploadChange()
     return false

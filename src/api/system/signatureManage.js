@@ -45,3 +45,12 @@ export function exportSignList(data) {
     responseType: "blob"
   })
 }
+
+// 获取导入批次列表
+export function getImportBatchList(query) {
+  return request({
+    url: '/sign/law/sign/importBatch',
+    method: 'get',
+    params: query
+  })
+}
