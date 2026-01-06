@@ -17,7 +17,7 @@
           <el-option 
             v-for="item in batchOptions" 
             :key="item.batchNo" 
-            :label="item.batchNo" 
+            :label="item.displayLabel" 
             :value="item" 
           />
         </el-select>
@@ -310,10 +310,11 @@ function loadBatchOptions() {
   if (batchOptions.value.length > 0) return;
   
   selectBatchNumPackage().then(res => {
-    // 将数据转换为包含 batchNo 和 packageName 的对象数组
+    // 将数据转换为包含 batchNo、packageName 和 displayLabel 的对象数组
     batchOptions.value = (res.data || []).map(item => ({
       batchNo: item.batchNum,
-      packageName: item.assetPackage
+      packageName: item.assetPackage,      // 用于存储到后端
+      displayLabel: item.packageBatchNum   // 用于下拉框显示
     }));
   }).catch(err => {
     console.error('加载资产批次号选项失败:', err);
