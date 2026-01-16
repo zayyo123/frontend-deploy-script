@@ -7,6 +7,7 @@ import { tansParams, blobValidate } from '@/utils/ruoyi'
 import { saveAs } from 'file-saver'
 
 import mymessage from '../plugins/modal'
+import { encryptCBC, decryptCBC } from '@/utils/jsencrypt'
 
 let downloadLoadingInstance;
 
@@ -33,11 +34,17 @@ service.interceptors.request.use(config => {
   }
   // get请求映射params参数
   if (config.method === 'get' && config.params) {
-    let url = config.url + '?' + tansParams(config.params);
+    let url = config.url + '?' + tansParams(encryptCBC(config.params));
     url = url.slice(0, -1);
     config.params = {};
     config.url = url;
   }
+  
+  // Encrypt request body if present && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url)
+  if (config.data  && (config.responseType !== 'blob') && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url)) {
+     config.data = encryptCBC(config.data)
+  }
+
   return config
 }, error => {
   Promise.reject(error)
@@ -45,6 +52,11 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
+  // Check if response is encrypted
+  if (res.data && res.data.encrypted) {
+    res.data = decryptCBC(res.data)
+  }
+
   // 未设置状态码则默认成功状态
   const code = res.data?.code;
   // 获取错误信息
