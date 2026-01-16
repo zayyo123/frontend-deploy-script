@@ -5,9 +5,10 @@ import { getToken, removeToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/ruoyi'
 import { saveAs } from 'file-saver'
+import cryptoJs from 'crypto-js'
+import { encrypt } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
-import { encryptCBC, decryptCBC } from '@/utils/jsencrypt'
 
 let downloadLoadingInstance;
 
@@ -20,65 +21,146 @@ const service = axios.create({
   timeout: 300000
 })
 
+function isNumeric(value) {
+  return /^[+-]?\d+(\.\d+)?$/.test(value);
+}
+
+function changeEncryption(data, status) {
+  var jsonStr = status ? JSON.stringify(data) : data;
+  const key = cryptoJs.lib.WordArray.random(32);
+  const iv = cryptoJs.lib.WordArray.random(16);
+  const keys = cryptoJs.enc.Base64.stringify(key)
+  const ivs = cryptoJs.enc.Base64.stringify(iv)
+  let req = {
+    key: keys,
+    ivs: ivs,
+    time: +new Date(),
+    userId: store.state.user.userId
+  }
+  const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
+    iv: iv,
+    mode: cryptoJs.mode.CBC,
+    padding: cryptoJs.pad.Pkcs7
+  }).toString();
+  const en2 = encrypt(JSON.stringify(req), true);
+  return { encryptedData: encryptedData, en2: en2 }
+}
+
 // request拦截器
 service.interceptors.request.use(config => {
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
-    // if (config.url.startsWith('')) {
-    //   config.headers['Authorization'] = 'Bearer ' + 'eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6ImI3MTI3NDc5LTE5NDctNDg0Yi1iNjUyLWFlNGUzNzYzODY0OCIsInVzZXJuYW1lIjoiYWRtaW4ifQ.qbwtRqut-BN9ADNmzy1q7S2X-PPv4Ejt-_DXK8QTIRZV99pZpUrRtvKeYQz6n6ygBnuFzIaMFZHJ9XTe1cG_iQ'
-    // } else {
-    //   config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
-    // }
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
-  // get请求映射params参数
-  if (config.method === 'get' && config.params) {
-    let url = config.url + '?' + tansParams(encryptCBC(config.params));
-    url = url.slice(0, -1);
-    config.params = {};
-    config.url = url;
+
+//  && store.state.user.isCrypto
+  if (import.meta.env.VITE_APP_ENV == 'development') {
+    const formStatus = config.data instanceof FormData;
+    if (config.method === 'post' && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+      let urlReq = changeEncryption(config.data, true);
+      config.data = urlReq.encryptedData;
+      config.headers['X-Encrypted-Key'] = urlReq.en2;
+    }
+
+    const key = cryptoJs.lib.WordArray.random(32);
+    const iv = cryptoJs.lib.WordArray.random(16);
+    const keys = cryptoJs.enc.Base64.stringify(key)
+    const ivs = cryptoJs.enc.Base64.stringify(iv)
+    let req = {
+      key: keys,
+      ivs: ivs,
+      time: +new Date(),
+      userId: store.state.user.userId
+    }
+
+    let urlSlash = config.url;
+    var index = urlSlash.lastIndexOf("\/");
+    const numberParams = urlSlash.substring(index + 1, urlSlash.length);
+    if (config.method === 'get' && numberParams) {
+      if (isNumeric(numberParams)) {
+        let encryptedData2 = cryptoJs.AES.encrypt(numberParams, key, {
+          iv: iv,
+          mode: cryptoJs.mode.CBC,
+          padding: cryptoJs.pad.Pkcs7
+        }).toString();
+        if (encryptedData2.includes('/')) {
+          encryptedData2 = encryptedData2.replace(/\//g, "*");
+        }
+        const en2 = encrypt(JSON.stringify(req), true);
+        config.url = config.url.replace(numberParams, encryptedData2);
+        config.headers['paramsFlag'] = true;
+        config.headers['X-Encrypted-Key'] = en2;
+      }
+    }
+    // get请求映射params参数
+    if (config.method === 'get' && config.params && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
+      let jsonStr = tansParams(config.params).slice(0, -1);
+      const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
+        iv: iv,
+        mode: cryptoJs.mode.CBC,
+        padding: cryptoJs.pad.Pkcs7
+      }).toString();
+
+      const en2 = encrypt(JSON.stringify(req), true);
+      let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
+      config.url = url;
+      config.params = {};
+      config.headers['X-Encrypted-Key'] = en2;
+    }
+  } else {
+    if (config.method === 'get' && config.params) {
+      let url = config.url + '?' + tansParams(config.params);
+      url = url.slice(0, -1);
+      config.params = {};
+      config.url = url;
+    }
   }
-  
-  // Encrypt request body if present && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url)
-  if (config.data  && (config.responseType !== 'blob') && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url)) {
-     config.data = encryptCBC(config.data)
-  }
+
 
   return config
 }, error => {
+  console.log(error)
   Promise.reject(error)
 })
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-  // Check if response is encrypted
-  if (res.data && res.data.encrypted) {
-    res.data = decryptCBC(res.data)
-  }
-
   // 未设置状态码则默认成功状态
   const code = res.data?.code;
-  // 获取错误信息
+  // 获取错误信息  
   const msg = errorCode[code] || res.data.msg || errorCode['default']
   // 二进制数据则直接返回
   if (res.request.responseType === 'blob' || res.request.responseType === 'arraybuffer') {
     return res.data
   }
   if (code === 401) {
-    removeToken()
-    ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
-      confirmButtonText: '重新登录',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }
-    ).finally(() => {
-      store.dispatch('LogOut').then(() => {
-        location.href = '/index';
+    if (res.config.url !== '/caseManage/logout') {
+      ElMessageBox.confirm('登录状态已过期，您可以继续留在该页面，或者重新登录', '系统提示', {
+        confirmButtonText: '重新登录',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+      ).finally(() => {
+        store.dispatch('LogOut').then(() => {
+          location.href = '/login';
+        })
       })
-    })
+    }
     return true;
     // return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
+  } else if (code === 413) {
+    mymessage.msgError({
+      message: '查询内容太多，请减少查询内容或分多次查询！',
+      //type: 'error'
+    })
+    return Promise.reject(new Error('查询内容太多，请减少查询内容或分多次查询！'))
+  } else if (code === 414) {
+    mymessage.msgError({
+      message: '查询内容太多，请减少查询内容或分多次查询！',
+      //type: 'error'
+    })
+    return Promise.reject(new Error('查询内容太多，请减少查询内容或分多次查询！'))
   } else if (code === 500) {
     mymessage.msgError({
       message: msg,
@@ -100,12 +182,22 @@ service.interceptors.response.use(res => {
   }
 },
   error => {
+    console.log('err' + error)
     let { message } = error;
     if (message == "Network Error") {
       message = "网络异常，请检测网络设置！";
     }
+    else if (message.includes('504')) {
+      message = '查询内容太多，请减少查询内容或分多次查询！'
+    }
     else if (message.includes("timeout")) {
-      message = "连接网络失败，请检查网络或稍候再试!";
+      message = "您的网络太慢，建议切换网络后操作！";
+      mymessage.msgWarning({
+        message: message,
+        //type: 'error',
+        duration: 5 * 1000
+      })
+      return Promise.reject(error)
     }
     else if (message.includes("Request failed with status code")) {
       message = "系统接口" + message.substr(message.length - 3) + "异常";
