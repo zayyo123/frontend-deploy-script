@@ -364,6 +364,12 @@ function goToRules() {
         "returnCaseDate",
         "allocatedTime",
       ]);
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (obj.caseId) {
+        obj.caseIdsArr = obj.caseId.split(',').filter(id => id.trim()).join(',');
+        delete obj.caseId;
+      }
     }
     reqQuery.value = obj;
   } catch (error) {
@@ -415,6 +421,13 @@ function nextstep() {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.value.queryParam.caseId) {
+        form.value.queryParam.caseIdsArr = form.value.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+        delete form.value.queryParam.caseId;
+      }
+      
       let reqFrom = form.value;
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {

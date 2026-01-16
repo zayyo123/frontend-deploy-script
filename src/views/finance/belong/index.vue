@@ -2,7 +2,8 @@
   <div class="app-container belong-container">
     <el-form :class="!showSearch && 'form-h50'" :model="queryParams" ref="queryRef" :inline="true" label-width="auto">
       <el-form-item label="案件ID" prop="caseId">
-        <InputNum v-model="queryParams.caseId" placeholder="请输入案件ID" clearable style="width: 320px" />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable style="width: 320px"
+          @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="账单ID" prop="id">
         <InputNum v-model="queryParams.id" placeholder="请输入账单ID" clearable style="width: 320px" />
@@ -454,6 +455,12 @@ function getList(pagination) {
     req.collectionType = req.collectionType.join(',');
   }
 
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   if (req.ids && Array.isArray(req.ids) && req.ids.length > 0) {
     req.idsStr = req.ids.join(',');
 
@@ -481,6 +488,12 @@ async function getListCount() {
   // 处理回款类型多选，转换为逗号分隔的字符串
   if (req.collectionType && Array.isArray(req.collectionType)) {
     req.collectionType = req.collectionType.join(',');
+  }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
   }
 
   // 统计时使用 id（selectedRowIds），而不是 billId
@@ -697,6 +710,16 @@ function sortChange({ prop, order }) {
   getList();
 }
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
+}
+
 //搜索
 function handleQuery() {
   selectedArr.value = [];
@@ -788,6 +811,12 @@ function getParamsFun() {
   // 处理回款类型多选，转换为逗号分隔的字符串
   if (query.collectionType && Array.isArray(query.collectionType)) {
     query.collectionType = query.collectionType.join(',');
+  }
+  
+  // 处理案件ID，将逗号分隔的字符串转换为数组
+  if (query.caseId) {
+    query.caseIdsArr = query.caseId.split(',').filter(id => id.trim());
+    delete query.caseId;
   }
   
   // 还款日所属账龄保持数组格式传参

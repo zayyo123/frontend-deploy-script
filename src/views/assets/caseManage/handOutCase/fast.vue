@@ -367,6 +367,13 @@ onActivated(() => {
       query.pageSize = undefined;
       query.pageNum = undefined;
       obj = JSON.parse(JSON.stringify(query));
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (obj.caseId) {
+        obj.caseIdsArr = obj.caseId.split(',').filter(id => id.trim()).join(',');
+        delete obj.caseId;
+      }
+      
       form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
     }
     getFastAllocationQuery(obj).then((res) => {

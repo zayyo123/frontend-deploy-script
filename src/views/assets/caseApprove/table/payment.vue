@@ -3,9 +3,8 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 320px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable
+          style="width: 320px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="借款人" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 320px"
@@ -557,6 +556,13 @@ function getList() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
@@ -609,6 +615,16 @@ function showPopover(row) {
 //不通过取消
 function listCancel() {
   getList()
+}
+
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
 }
 
 //搜索
@@ -681,6 +697,13 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (req.queryParam.caseId) {
+      req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      delete req.queryParam.caseId;
+    }
+    
     // if (req.queryParam.repayAgeingList && req.queryParam.repayAgeingList.length > 0) {
     //   req.queryParam.repayAgeingList = req.queryParam.repayAgeingList.join(',')
     // }
@@ -709,6 +732,13 @@ async function getListCount() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
@@ -876,6 +906,13 @@ function submit() {
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
         }
+        
+        // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+        if (queryParam.caseId) {
+          queryParam.caseIdsArr = queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+          delete queryParam.caseId;
+        }
+        
         // if (queryParam.repayAgeingList && queryParam.repayAgeingList.length > 0) {
         //   queryParam.repayAgeingList = queryParam.repayAgeingList.join(',')
         // }

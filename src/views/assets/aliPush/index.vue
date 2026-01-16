@@ -12,11 +12,10 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input
           v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          placeholder="请输入案件ID"
+          placeholder="请输入案件ID，多个用英文逗号分隔"
           clearable
           style="width: 320px"
+          @blur="handleCaseIdInput"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
@@ -1258,6 +1257,13 @@ function getList() {
   if (Array.isArray(form.ticketType)) {
     form.ticketType = form.ticketType.join(",");
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (form.caseId) {
+    form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+    delete form.caseId;
+  }
+
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1399,6 +1405,16 @@ function getWorkOrderTypes() {
   });
 }
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
+}
+
 //搜索
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
@@ -1468,6 +1484,12 @@ function getStaticForQuery() {
     // 工单类型数组转字符串（单选和多选都传字符串）
     if (Array.isArray(form.ticketType)) {
       form.ticketType = form.ticketType.join(",");
+    }
+
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (form.caseId) {
+      form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+      delete form.caseId;
     }
     delete form.pageNum;
     delete form.pageSize;
