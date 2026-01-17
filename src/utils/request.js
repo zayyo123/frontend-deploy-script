@@ -10,6 +10,8 @@ import { encrypt,decrypt,decryptResponse } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
 
+let arr = ['/auth/login', '/caseManage/logout', '/auth/logout','/caseManage/case/download/casesSource']
+
 let downloadLoadingInstance;
 
 axios.defaults.headers['Content-Type'] = 'application/json;charset=utf-8'
@@ -53,11 +55,11 @@ service.interceptors.request.use(config => {
   if (getToken() && !isToken) {
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
-
+  
 //  && store.state.user.isCrypto
   if (import.meta.env.VITE_APP_ENV !== 'development') {
     const formStatus = config.data instanceof FormData;
-    if (config.method === 'post' && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+    if (config.method === 'post' && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
       let urlReq = changeEncryption(config.data, true);
       config.data = urlReq.encryptedData;
       config.headers['X-Encrypted-Key'] = urlReq.en2;
@@ -137,6 +139,7 @@ service.interceptors.response.use(res => {
       
       // 解密
       const decryptedData = decryptResponse(encryptedBodyBase64, encryptedHeader)
+      console.log(decryptedData,'decryptedData');
       
       if (decryptedData) {
         res.data = decryptedData
@@ -144,6 +147,7 @@ service.interceptors.response.use(res => {
         return Promise.reject(new Error('响应解密失败'))
       }
     }
+    
   // 未设置状态码则默认成功状态
   const code = res.data?.code;
   // 获取错误信息  
@@ -232,12 +236,27 @@ service.interceptors.response.use(res => {
 // 通用下载方法
 export function download(url, params, filename) {
   downloadLoadingInstance = ElLoading.service({ text: "正在下载数据，请稍候", background: "rgba(0, 0, 0, 0.7)", })
-  return service.post(url, params, {
-    transformRequest: [(params) => { return tansParams(params) }],
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+
+  let requestData = params;
+  let requestHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  let transformRequest = [(params) => { return tansParams(params) }];
+
+  if (import.meta.env.VITE_APP_ENV !== 'development') {
+    let urlReq = changeEncryption(params, true);
+    requestData = urlReq.encryptedData;
+    requestHeaders['X-Encrypted-Key'] = urlReq.en2;
+    requestHeaders['Content-Type'] = 'application/json;charset=utf-8';
+    transformRequest = [];
+  }
+
+  return service.post(url, requestData, {
+    transformRequest: transformRequest,
+    headers: requestHeaders,
     responseType: 'blob',
     timeout: 30 * 60 * 1000
   }).then(async (data) => {
+    console.log(data,'222');
+    
     const isLogin = await blobValidate(data);
     if (isLogin) {
       const blob = new Blob([data])

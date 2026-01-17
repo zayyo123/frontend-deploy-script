@@ -64,7 +64,6 @@ export function decryptResponse(encryptedBodyBase64, encryptedHeader) {
     if (!decryptedHeader) {
       return null
     }
-
     // 2. 解析JSON获取key和ivs
     const { key, ivs } = JSON.parse(decryptedHeader)
     
