@@ -6,7 +6,7 @@ import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/ruoyi'
 import { saveAs } from 'file-saver'
 import cryptoJs from 'crypto-js'
-import { encrypt } from "@/utils/jsencrypt";
+import { encrypt,decrypt,decryptResponse } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
 
@@ -55,7 +55,7 @@ service.interceptors.request.use(config => {
   }
 
 //  && store.state.user.isCrypto
-  if (import.meta.env.VITE_APP_ENV == 'development') {
+  if (import.meta.env.VITE_APP_ENV !== 'development') {
     const formStatus = config.data instanceof FormData;
     if (config.method === 'post' && !['/auth/login', '/caseManage/logout', '/auth/logout'].includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
       let urlReq = changeEncryption(config.data, true);
@@ -126,6 +126,24 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
+  const encryptedHeader = res.headers['x-encrypted-key']
+
+// decrypt(res.data)
+ if (encryptedHeader && res.data) {
+      // 注意：axios可能已经将响应体解析为对象，需要转回字符串
+      const encryptedBodyBase64 = typeof res.data === 'string' 
+        ? res.data 
+        : JSON.stringify(res.data)
+      
+      // 解密
+      const decryptedData = decryptResponse(encryptedBodyBase64, encryptedHeader)
+      
+      if (decryptedData) {
+        res.data = decryptedData
+      } else {
+        return Promise.reject(new Error('响应解密失败'))
+      }
+    }
   // 未设置状态码则默认成功状态
   const code = res.data?.code;
   // 获取错误信息  
