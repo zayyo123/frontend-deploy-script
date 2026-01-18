@@ -59,6 +59,7 @@
                 name="8"
                 v-if="checkPermi(['system:legal:baiduMapKey'])"
               ></el-tab-pane>
+              <el-tab-pane label="白名单访问" name="9"></el-tab-pane>
             </template>
           </el-tabs>
         </div>
@@ -79,6 +80,10 @@
         <safetyCheck v-if="tabActive == 6" />
         <linkValidity v-if="tabActive == 7" />
         <baiduMapKey v-if="tabActive == 8" />
+        <whiteVue
+          v-if="tabActive == 9"
+          v-model:status="states.whitelistStatus"
+        />
       </el-col>
     </el-row>
   </div>
@@ -95,8 +100,12 @@ import safetyCheck from "./page/safetyCheck";
 import baiduMapKey from "./page/baiduMapKey";
 import { checkPermi } from "@/utils/permission";
 import linkValidity from "./page/linkValidity";
+import whiteVue from "./page/white.vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const states = reactive({
+  whitelistStatus: false,
+});
 const isOtherClick = ref(false);
 const selectNum = ref(0);
 const selectId = ref([]);
@@ -137,8 +146,8 @@ function getRoute() {
       selectId.value = Array.isArray(route.query.selectId)
         ? route.query.selectId
         : route.query.selectId
-        ? [route.query.selectId]
-        : [];
+          ? [route.query.selectId]
+          : [];
       selectNum.value = selectId.value.length;
     } else {
       isOtherClick.value = false;
@@ -156,7 +165,7 @@ watch(
   () => {
     getRoute();
   },
-  { deep: true }
+  { deep: true },
 );
 </script>
 
