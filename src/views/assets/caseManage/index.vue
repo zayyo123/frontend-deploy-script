@@ -9,14 +9,13 @@
       inline
       label-width="130px"
     >
-      <el-form-item label="案件ID" prop="caseId">
+      <el-form-item label="案件ID" prop="caseIdsStr">
         <el-input
-          v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
+          v-model="queryParams.caseIdsStr"
           placeholder="请输入案件ID"
           clearable
           style="width: 320px"
+          @input="onCaseIdInput"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
@@ -270,7 +269,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="省份筛选" prop="registerList">
-        <el-select
+        <!-- <el-select
           v-model="queryParams.registerList"
           placeholder="请输入或选择省份"
           @focus="getProvince"
@@ -286,7 +285,15 @@
             :label="item.info"
             :value="item.info"
           />
-        </el-select>
+        </el-select> -->
+        <el-cascader
+          v-model="queryParams.registerList"
+          :options="areaOptions"
+          :props="cascaderProps"
+          clearable
+          placeholder="请选择省 / 市 / 区"
+          style="width: 320px"
+        />
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -676,6 +683,25 @@
     </el-row>
 
     <el-row class="mb10">
+      <el-dropdown
+        v-hasPermi="['case:manage:division:pre']"
+        class="mr10"
+        @command="handlePreDivisionCommand"
+      >
+        <el-button type="primary" plain>
+          放入预分案池<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="pre" :disabled="single"
+              >放入预分案池</el-dropdown-item
+            >
+            <el-dropdown-item command="preTemplate"
+              >模板导入预分案池</el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-button
         v-hasPermi="['case:manage:division:fast']"
         plain
@@ -1241,6 +1267,9 @@
 
     <!-- 资料申请 -->
     <applyData ref="applyDataRef" />
+    <!-- 模板导入预分案池抽屉 -->
+    <templateImportPreDivision ref="templateImportPreDivisionRef" />
+
   </div>
 </template>
 
@@ -1259,6 +1288,7 @@ import templateRestoration from "./dialogIndex/templateRestoration.vue";
 import payment from "./dialogIndex/payment.vue";
 import reduction from "./dialogIndex/reduction.vue";
 import applyData from "./dialogIndex/applyData.vue";
+import templateImportPreDivision from "./dialogIndex/templateImportPreDivision.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -1272,17 +1302,21 @@ import {
   getTeam,
   getStopType,
   getQuestionTypeStates,
+  addPool,
+  importPreAllocation,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
+import { ElMessageBox } from "element-plus";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
-
+let ruleResult = false;//是否存在规则
+let isRuleOk = false;//是否执行放入预分案池接口
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -1414,7 +1448,60 @@ const settlementStatus = [
   { label: "结清还款", value: 2 },
 ];
 const productType = ref([]);
-const provinceScreening = ref([]);
+
+const cascaderProps = {
+  checkStrictly: true, // 允许选任意层级
+  emitPath: true, // 返回完整路径 [省, 市, 区]
+  multiple: true,
+};
+// 省市区三级联动假数据（后续可替换为接口返回的数据）
+const areaOptions = ref([
+  {
+    label: "浙江省",
+    value: "浙江省",
+    children: [
+      {
+        label: "杭州市",
+        value: "杭州市",
+        children: [
+          { label: "西湖区", value: "西湖区" },
+          { label: "上城区", value: "上城区" },
+          { label: "滨江区", value: "滨江区" },
+        ],
+      },
+      {
+        label: "宁波市",
+        value: "宁波市",
+        children: [
+          { label: "海曙区", value: "海曙区" },
+          { label: "江北区", value: "江北区" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "江苏省",
+    value: "江苏省",
+    children: [
+      {
+        label: "南京市",
+        value: "南京市",
+        children: [
+          { label: "玄武区", value: "玄武区" },
+          { label: "秦淮区", value: "秦淮区" },
+        ],
+      },
+      {
+        label: "苏州市",
+        value: "苏州市",
+        children: [
+          { label: "姑苏区", value: "姑苏区" },
+          { label: "吴中区", value: "吴中区" },
+        ],
+      },
+    ],
+  },
+]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
 const filterHistoryData = [
@@ -1593,6 +1680,19 @@ function getWorkOrderTypes() {
   getQuestionTypeStates().then((res) => {
     workOrderTypeOptions.value = res.data;
   });
+}
+
+// 案件ID输入仅保留数字与中/英文逗号
+function onCaseIdInput(val) {
+  if(queryParams.value.caseIdsStr){
+    queryParams.value.caseIdsStr = String(val || "")
+    .replace(/[^\d,，]/g, "")
+    .replace(/\s+/g, "");
+// 将中文逗号统一为英文逗号
+
+  queryParams.value.caseIdsStr = String(queryParams.value.caseIdsStr).replace(/，/g, ",");
+  }
+
 }
 
 //搜索
@@ -2115,6 +2215,151 @@ const handleSingleCaseCommand = (command) => {
       break;
   }
 };
+
+// 放入预分案池
+const handlePreDivisionCommand = (command) => {
+  switch (command) {
+    case "pre":
+      toPreDivision();
+      break;
+    case "preTemplate":
+      toPreDivisionTemplate();
+      break;
+    default:
+      break;
+  }
+};
+
+//是否放入预分案池弹窗
+const openPreDivisionDialog =  () => {
+  return new Promise((resolve) => {
+    ElMessageBox.confirm(
+    `
+  <div>
+    <div style="color:#303133;font-size:14px;">
+      此操作将对案件放入预分案池，是否继续？
+    </div>
+    <div style="color:#909399;font-size:12px;margin-top:6px;">
+      将会按照预分案规则的案件别除设置进行案件剔除
+    </div>
+  </div>
+  `,
+    "提示",
+    {
+      dangerouslyUseHTMLString: true,
+      type: "warning",
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+    }
+  )
+    .then(async () => {
+      console.log("确定放入预分案池子");
+      await checkRule();//是否存在规则
+      console.log(ruleResult, 'checkRule');
+      if (ruleResult) {
+        console.log("存在规则执行放入预分案池接口");
+        isRuleOk = true;
+        resolve(true);
+      } else {
+        console.log("没有可用规则");
+        ElMessageBox.confirm(
+          `
+          <div>
+            <div style="color:#303133;font-size:14px;">
+              请先开启人工类型的预分案规则设置
+            </div>
+            <div style="color:#909399;font-size:12px;margin-top:6px;">
+              需要先开启规则再操作放入预分案池
+            </div>
+          </div>
+          `,
+          "提示",
+          {
+            dangerouslyUseHTMLString: true,
+            type: "warning",
+            confirmButtonText: "前往设置",
+            cancelButtonText: "关闭",
+          }
+        )
+          .then(() => {
+            console.log("返回true执行对应操作");
+            isRuleOk = true;
+          })
+          .catch(() => {
+            console.log("关闭弹窗");
+            isRuleOk = false;
+          })
+          .finally(() => {
+            resolve(isRuleOk);
+          });
+      }
+    })
+    .catch(() => {
+      console.log("取消放入预分案池子");
+      isRuleOk = false;
+    })
+    .finally(() => {
+      resolve(isRuleOk);
+    });
+  });
+};
+
+// 放入预分案池
+const toPreDivision = async () => {
+  await openPreDivisionDialog();
+  console.log("放入预分案池");
+  if (isRuleOk) {
+    let obj = {};
+  if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+    obj.caseIdsStr = caseIds.value.join(',');
+    obj.allQuery = false;
+  } else {
+    obj = proxy.addFieldsRange(queryParams.value, rangfiles);
+    if (Array.isArray(obj.batchNum)) {
+      obj.batchNum = String(obj.batchNum);
+    }
+    obj.entrustingBatchNums = obj.entrustingBatchNums
+      ? String(obj.entrustingBatchNums)
+      : "";
+    obj.allQuery = true;
+    obj.queryParams = obj;
+    delete obj.pageSize;
+    delete obj.pageNum;
+  }
+  console.log(obj, 'obj');
+    addPool(obj).then(()=>{
+
+    })
+    console.log("执行放入预分案池接口");
+
+  } else {
+    console.log("不执行放入预分案池接口");
+  }
+};
+
+// 模板导入放入预分案池
+const toPreDivisionTemplate = async () => {
+  await openPreDivisionDialog();
+  console.log("模板导入放入预分案池");
+ if(isRuleOk) {
+  console.log("执行放入预分案池接口");
+  // 打开模板导入预分案池抽屉
+  proxy.$refs["templateImportPreDivisionRef"].opendialog();
+ } else {
+  console.log("不执行放入预分案池接口");
+ }
+};
+
+//发送请求后判断是否有可用规则，做相应提示
+async function checkRule() {
+  // 模拟接口返回 true
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      ruleResult = true;
+      resolve(true);
+    }, 100);
+  });
+}
 </script>
 
 <style lang="scss" scoped>

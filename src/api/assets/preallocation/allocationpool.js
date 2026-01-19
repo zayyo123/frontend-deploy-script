@@ -1,0 +1,119 @@
+import request from "@/utils/request";
+
+//预分案池列表
+export function getAllocationList(query) {
+    return request({
+        url: '/caseManage/allocation/list',
+        method: 'get',
+        params: query
+    });
+}
+
+//案件预分配池统计数量
+export function getAllocationCount(query) {
+    return request({
+        url: '/caseManage/allocation/count',
+        method: 'get',
+        params: query
+    });
+}
+
+//预分案按钮页面获取
+export function previewAllocation(query) {
+    return request({
+        url: '/caseManage/allocation/assignedMoney',
+        method: 'get',
+        params: query
+    });
+}
+
+//预分案按钮页面下一步预览
+export function previewAllocationResults(data) {
+    return request({
+        url: '/caseManage/allocation/previewAllocationResults',
+        method: 'post',
+        data
+    });
+}
+//提交预分案
+
+export function submitAllocation(data) {
+    return request({
+        url: '/caseManage/allocation/preDivisionCase',
+        method: 'post',
+        data
+    });
+}
+
+//模板解除锁定
+export function importUnlock(data) {
+    return request({
+        url: '/caseManage/preAllocation/importUnlock',
+        method: 'post',
+        data
+       
+    })
+}
+
+//手动解除锁定
+export function unlock(data) {
+    return request({
+        url: '/caseManage/preAllocation/unlock',
+        method: 'post',
+        data
+    })
+}
+
+//锁定预分案池数量展示
+export function lockCount(data) {
+    return request({
+        url: '/caseManage/preAllocation/lockCasePoolNum',
+        method: 'post',
+        data
+    })
+}
+
+//下载预分案模板
+export function downloadTemplate() {
+    return request({
+        url: '/caseManage/preAllocation/export',
+        method: 'post',
+        responseType: 'blob',
+    })
+}
+
+//提交预分案模板导入
+export function submitPreAllocation(data) {
+    return request({
+        url: '/caseManage/preAllocation/templatePreAssignment',
+        method: 'post',
+        data
+    })
+}
+
+//移出预分案
+export function removeCasePool(data) {
+    return request({
+        url: '/caseManage/preAllocation/removeCasePool',
+        method: 'post',
+        data
+    })
+}
+
+//模板移出预分案
+export function importRemoveCasePool(data) {
+    return request({
+        url: '/caseManage/preAllocation/importRemoveCasePool',
+        method: 'post',
+        data
+    })
+}
+
+//模板锁定
+export function importLock(data) {
+    return request({
+        url: '/caseManage/preAllocation/importLockCasePool',
+        method: 'post',
+        data
+    })
+}

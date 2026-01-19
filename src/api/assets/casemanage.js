@@ -423,3 +423,82 @@ export function selectExternalPlanList(params) {
     params: params
   })
 }
+
+//放入预分案池
+export function addPool(data) {
+  return request({
+      url: '/caseManage/allocation/addPool',
+      method: 'get',
+      params: data
+  })
+}
+
+//导入模板预分案
+export function importPreAllocation(data) {
+  return request({
+      url: '/caseManage/preAllocation/importPreAllocation',
+      method: 'post',
+      data: data
+  })
+}
+
+//下载模板
+export function downloadExport() {
+  return request({
+      url: '/caseManage/preAllocation/export',
+      method: 'post',
+      responseType: 'blob',
+  })
+}
+
+//查询案件池剔除列表
+export function queryRuleList(query) {
+  return request({
+      url: '/caseManage/casePoolExcludeRule/list',
+      method: 'get',
+      params: query
+  })
+}
+
+//添加剔除规则
+export function addRule(data) {
+  return request({
+      url: '/caseManage/casePoolExcludeRule/add',
+      method: 'post',
+      data: data
+  })
+}
+
+//更新案件池剔除规则
+export function updateRule(data) { 
+  return request({
+      url: '/caseManage/casePoolExcludeRule/update',
+      method: 'post',
+      data: data
+  })
+}
+
+//删除案件池剔除规则
+export function deleteRule(ruleId) {
+  return request({
+      url: `/caseManage/casePoolExcludeRule/delete/${ruleId}`,
+      method: 'post',
+  })
+}
+
+//开启、关闭剔除规则
+export function openOrCloseRule(data) {
+  return request({
+      url: '/caseManage/casePoolExcludeRule/enable',
+      method: 'post',
+      data: data
+  })
+}
+
+//查询剔除规则详情
+export function queryRuleDetail(ruleId) {
+  return request({
+      url: `/caseManage/casePoolExcludeRule/getInfo/${ruleId}`,
+      method: 'get',
+  })
+}

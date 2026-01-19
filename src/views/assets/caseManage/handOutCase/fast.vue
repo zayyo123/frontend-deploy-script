@@ -350,6 +350,7 @@ const previewData = ref({
 const { form, rules } = toRefs(data);
 
 onActivated(() => {
+  console.log('触发了onActivated')
   try {
     const { checkedType, query } = JSON.parse(
       localStorage.getItem(`${route.query.time}`)
