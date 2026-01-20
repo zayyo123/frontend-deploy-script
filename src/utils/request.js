@@ -57,9 +57,9 @@ service.interceptors.request.use(config => {
   }
   
 //  && store.state.user.isCrypto
-  if (import.meta.env.VITE_APP_ENV !== 'development') {
+  if (import.meta.env.VITE_APP_ENV !== 'staging') {
     const formStatus = config.data instanceof FormData;
-    if (config.method === 'post' && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+    if (['post','put','delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
       let urlReq = changeEncryption(config.data, true);
       config.data = urlReq.encryptedData;
       config.headers['X-Encrypted-Key'] = urlReq.en2;
@@ -110,12 +110,34 @@ service.interceptors.request.use(config => {
       config.params = {};
       config.headers['X-Encrypted-Key'] = en2;
     }
+    
+    // 为所有请求（除了排除的URL）添加加密请求头
+    if (!arr.includes(config.url)) {
+      const en2 = encrypt(JSON.stringify(req), true);
+      config.headers['X-Encrypted-Key'] = en2;
+    }
   } else {
     if (config.method === 'get' && config.params) {
       let url = config.url + '?' + tansParams(config.params);
       url = url.slice(0, -1);
       config.params = {};
       config.url = url;
+    }
+    
+    // 开发环境下为所有请求（除了排除的URL）添加加密请求头
+    if (!arr.includes(config.url) && import.meta.env.VITE_APP_ENV === 'development') {
+      const key = cryptoJs.lib.WordArray.random(32);
+      const iv = cryptoJs.lib.WordArray.random(16);
+      const keys = cryptoJs.enc.Base64.stringify(key)
+      const ivs = cryptoJs.enc.Base64.stringify(iv)
+      let req = {
+        key: keys,
+        ivs: ivs,
+        time: +new Date(),
+        userId: store.state.user.userId
+      }
+      const en2 = encrypt(JSON.stringify(req), true);
+      config.headers['X-Encrypted-Key'] = en2;
     }
   }
 
