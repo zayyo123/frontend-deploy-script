@@ -73,6 +73,15 @@ export function lockCount(data) {
     })
 }
 
+//锁定
+export function lock(data) {
+    return request({
+        url: '/caseManage/preAllocation/lockCasePool',
+        method: 'post',
+        data
+    })
+}
+
 //下载预分案模板
 export function downloadTemplate() {
     return request({

@@ -1354,7 +1354,7 @@ import {
   removeCasePool,
   importRemoveCasePool,
   importLock,
-  importUnlock
+  importUnlock,
 } from "@/api/assets/preallocation/allocationpool.js";
 
 const router = useRouter();
@@ -2142,7 +2142,6 @@ const preCase = (command) => {
   }
 };
 
-
 //移出预分案池
 const remove = (command) => {
   if (command == "1") {
@@ -2195,17 +2194,32 @@ const remove = (command) => {
         console.log("取消移出预分案池");
       });
   } else {
-    proxy.$refs["telementPreComRef"].opendialog("模板移出预分案池", importRemoveCasePool);
+    proxy.$refs["telementPreComRef"].opendialog(
+      "模板移出预分案池",
+      importRemoveCasePool
+    );
   }
 };
 
 //锁定
 const lock = (command) => {
   if (command == "1") {
-    proxy.$refs["handLockRef"].openDialog();
+    let data = {
+      allQuery: false,
+    };
+    // proxy.$refs["handLockRef"].openDialog();
+    if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+      data.caseIds = caseIds.value;
+      proxy.$refs["handLockRef"].openDialog(data);
+    } else {
+      obj = queryParamsHandle();
+      delete obj.pageSize;
+      delete obj.pageNum;
+      obj.allQuery = true;
+    }
   } else {
     console.log("模板锁定");
-    proxy.$refs["telementPreComRef"].opendialog("模板锁定",importLock);
+    proxy.$refs["telementPreComRef"].opendialog("模板锁定", importLock);
   }
 };
 
@@ -2240,7 +2254,7 @@ const unlock = (command) => {
       });
   } else {
     console.log("模板解除锁定");
-    proxy.$refs["telementPreComRef"].opendialog("模板解除锁定",importUnlock);
+    proxy.$refs["telementPreComRef"].opendialog("模板解除锁定", importUnlock);
   }
 };
 </script>

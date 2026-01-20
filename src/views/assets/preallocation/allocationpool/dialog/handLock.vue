@@ -10,7 +10,7 @@
       <el-table-column type="index" width="50" label="锁定结果预览">
         <el-table-column label="所选案件总量" prop="totalNum" />
         <el-table-column prop="successNum" label="">
-          <template #header="{ row }">
+          <template #header>
             <div style="display: flex;align-items: center;">
               <span class="mr10">预计锁定成功数量</span>
               <el-tooltip effect="light" placement="bottom-start">
@@ -51,20 +51,19 @@
   </el-dialog>
 </template>
 <script setup>
-const data = ref([
-  {
-    totalNum: 1,
-    successNum: 2,
-    failNum: 3,
-  },
-]);
+import { lockCount, lock } from "@/api/assets/preallocation/allocationpool.js";
+const data = ref([]);
 const open = ref(false);
 const cancel = () => {
   open.value = false;
 };
 
-const openDialog = () => {
+const openDialog = (params) => {
   open.value = true;
+  lockCount(params).then(res => {
+    // API 返回的是对象，需要包装成数组给表格使用
+    data.value = [res.data];
+  });
 };
 
 defineExpose({
@@ -72,7 +71,9 @@ defineExpose({
 });
 
 const confirm = () => {
-  console.log("确认");
+  lock(data.value).then(res => {
+    console.log(res);
+  });
 };
 </script>
 <style scoped>
