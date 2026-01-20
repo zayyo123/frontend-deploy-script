@@ -10,7 +10,7 @@ import { encrypt,decrypt,decryptResponse } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
 
-let arr = ['/auth/login', '/caseManage/logout', '/auth/logout','/caseManage/case/download/casesSource']
+let arr = ['/caseManage/case/download/casesSource']
 
 let downloadLoadingInstance;
 
@@ -241,13 +241,13 @@ export function download(url, params, filename) {
   let requestHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
   let transformRequest = [(params) => { return tansParams(params) }];
 
-  if (import.meta.env.VITE_APP_ENV !== 'development') {
-    let urlReq = changeEncryption(params, true);
-    requestData = urlReq.encryptedData;
-    requestHeaders['X-Encrypted-Key'] = urlReq.en2;
-    requestHeaders['Content-Type'] = 'application/json;charset=utf-8';
-    transformRequest = [];
-  }
+  // if (import.meta.env.VITE_APP_ENV !== 'development') {
+  //   let urlReq = changeEncryption(params, true);
+  //   requestData = urlReq.encryptedData;
+  //   requestHeaders['X-Encrypted-Key'] = urlReq.en2;
+  //   requestHeaders['Content-Type'] = 'application/json;charset=utf-8';
+  //   transformRequest = [];
+  // }
 
   return service.post(url, requestData, {
     transformRequest: transformRequest,
