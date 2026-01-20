@@ -1699,8 +1699,10 @@ function getStaticForQuery() {
       caseIds.value.length > 0  // 只有在有选中案件时才传递caseIds
     ) {
       // 本页选中：只传递当前页的案件ID，不传递筛选条件
+      // 获取当前页实际选中的案件ID（不包括其他页面的选中项）
+      const currentPageIds = selectedArr.value.map((item) => item.caseId).filter((item) => item);
       req = {
-        caseIds: caseIds.value.toString()
+        caseIds: currentPageIds.toString()
       };
     }
     form.entrustingBatchNums = form.entrustingBatchNums
