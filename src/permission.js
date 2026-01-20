@@ -15,6 +15,7 @@ const fileDownLoad = '/case/checkFilelist';
 let flag = 0;
 router.beforeEach((to, from, next) => {
   NProgress.start()
+  // store.dispatch("gitIsCrypto")
   if (getParameterByName('operationAssets')) {
     setToken(getParameterByName('operationAssets'))
     store.commit('SET_TOKEN', getParameterByName('operationAssets'))
