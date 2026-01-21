@@ -139,3 +139,20 @@ export function updateAuthRole(data) {
     params: data
   })
 }
+// 初始化页面限制开关
+export function updatePageLimit(data) {
+  return request({
+    url: '/caseManage/setup/legal/updatePageLimit',
+    method: 'post',
+    data: data
+  })
+}
+
+// 更改页面限制开关
+export function initializePageLimit(data) {
+  return request({
+    url: '/caseManage/setup/legal/initializePageLimit',
+    method: 'post',
+    data: data
+  })
+}
