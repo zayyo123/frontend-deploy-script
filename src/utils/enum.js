@@ -99,6 +99,9 @@ export const sendLetterStatus3Enum = { 0: "待审核", 1: "审核中", 2: "已�
 // 发函审核状态
 export const sendLetterStatushandleEnum = { 0: '待审核', 1: '审核中', 2: '业务系统已审批完', 3: '已驳回', 5: '已结束' }
 
+// 用印类型
+export const SIGN_TYPE_MAP = { 0: '无需用印', 1: '公章', 2: '法人章', 3: '公章+法人章' }
+export const SIGN_TYPE_OPTIONS = Object.entries(SIGN_TYPE_MAP).map(([value, label]) => ({ label, value: Number(value) }))
 //申请状态
 export const approveEnum = { 0:"待审核",1:"审核中",2:"已通过",3:"未通过",4:"已撤销",5:"已作废", }
 

@@ -81,7 +81,6 @@ export function setNumberToFixedThree(num) {
     if (xsd[1].length < 2) {
       value = value.toString() + "00";
     }
-    console.log(xsd[1].length)
     if (xsd[1].length == 2) {
       value = value.toString() + "0";
     }

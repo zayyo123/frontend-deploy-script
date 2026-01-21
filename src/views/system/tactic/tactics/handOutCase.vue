@@ -293,7 +293,6 @@ async function opendialog(tit) {
 //限制字段能够选取的操作符
 function operatorChange(item, index) {
   form.value.dataRulesList[index].operatorType = item.type;
-  console.log(item.type)
   if (item.type == 2) {
     provinces.value = item.arr;
   }

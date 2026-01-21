@@ -186,7 +186,6 @@ async function initWaveSurfer(url) {
   //   }),
   // ],
   // }
-  // console.log('getActivePlugins', wavesurfer.getActivePlugins())
 }
 
 function updateSurfer() {
@@ -267,7 +266,6 @@ function showWsRegion(regions) {
 function addWsRegion() {
   wsRegions.value.enableDragSelection({ color: randomColor() });
   wsRegions.value.on("region-created", (region) => {
-    console.log("region-created", region);
     activeRegion.value = region;
     region.play();
   });
@@ -279,7 +277,6 @@ function playActiveRegion() {
     e.stopPropagation();
     region.play();
     activeRegion.value = region;
-    console.log("region-clicked", region);
   });
   autoPause();
 }

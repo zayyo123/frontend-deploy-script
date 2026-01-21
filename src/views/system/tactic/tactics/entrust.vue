@@ -18,7 +18,7 @@
       </template>
     </el-table-column>
   </el-table>
-  <el-dialog :title="title" v-model="open" width="850px" append-to-body :before-close="cancel">
+  <el-dialog :title="title" v-model="open" width="900px" append-to-body :before-close="cancel">
     <el-form :model="form" :rules="rules" inline ref="entrustRef" label-width="120px">
       <el-row :gutter="20">
         <el-col :span="12">

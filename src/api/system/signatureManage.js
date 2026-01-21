@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 签章管理-查询列表
 export function getSignList(query) {
   return request({
-    url: '/sign/law/sign/',
+    url: '/sign/law/sign/list',
     method: 'get',
     params: query
   })
@@ -43,5 +43,14 @@ export function exportSignList(data) {
     method: 'post',
     data: data,
     responseType: "blob"
+  })
+}
+
+// 获取导入批次列表
+export function getImportBatchList(query) {
+  return request({
+    url: '/sign/law/sign/importBatch',
+    method: 'get',
+    params: query
   })
 }

@@ -454,7 +454,6 @@ function getList(pagination) {
     req.collectionType = req.collectionType.join(',');
   }
 
-  // 处理 ids 为 idsStr
   if (req.ids && Array.isArray(req.ids) && req.ids.length > 0) {
     req.idsStr = req.ids.join(',');
 
