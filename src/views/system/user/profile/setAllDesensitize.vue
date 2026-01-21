@@ -71,16 +71,14 @@ function opendialog(_selecteds, type = 'desensitize') {
   // 存储数据到sessionStorage（只在首次或数据变化时存储）
   sessionStorage.setItem("selectedData", JSON.stringify(_selecteds));
   
-  // 表格列配置只存储一次
-  if (!sessionStorage.getItem("tableColumn")) {
-    sessionStorage.setItem("tableColumn", JSON.stringify([
-      { label: "用户名", prop: "userName" },
-      { label: "账号", prop: "nickName" },
-      { label: "部门", prop: "dept.deptName" },
-      { label: "角色", prop: "roles[0].roleName" }
-    ]));
-    sessionStorage.setItem("title", JSON.stringify("已选账号列表"));
-  }
+  // 表格列配置每次都更新，确保使用最新的配置
+  sessionStorage.setItem("tableColumn", JSON.stringify([
+      { label: "登录账号", prop: "userName" },
+      { label: "员工姓名", prop: "nickName" },
+    { label: "部门", prop: "dept.deptName" },
+    { label: "角色", prop: "roles[0].roleName" }
+  ]));
+  sessionStorage.setItem("title", JSON.stringify("已选账号列表"));
 }
 
 defineExpose({

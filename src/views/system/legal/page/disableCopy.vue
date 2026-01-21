@@ -37,7 +37,7 @@ const { proxy } = getCurrentInstance();
 import { data } from "../data/index";
 
 const mainSwitch = ref({
-  state: 0,
+  state: 1,
 });
 
 const dataList = ref([]);
@@ -82,7 +82,7 @@ onActivated(() => {
       if (route.query.newData !== time) {
         initSelectedAccount(req)
           .then((res) => {
-            mainSwitch.value.state = 0;
+            mainSwitch.value.state = 1;
             dataList.value = res.data.item || [];
           })
           .finally(() => {
@@ -91,7 +91,7 @@ onActivated(() => {
             });
           });
       } else {
-        mainSwitch.value.state = 0;
+        mainSwitch.value.state = 1;
         isInit.value = false;
       }
     }

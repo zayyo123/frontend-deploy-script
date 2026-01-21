@@ -158,7 +158,12 @@ function checkPower() {
     tabActive.value = undefined;
   }
 }
-checkPower();
+
+onMounted(() => {
+  nextTick(() => {
+    checkPower();
+  });
+});
 
 function getRoute() {
   try {
@@ -200,7 +205,9 @@ watch(
   () => route.query,
   () => {
     getRoute();
-    checkPower(); // 添加权限检查，确保正确设置tabActive
+    nextTick(() => {
+      checkPower(); // 添加权限检查，确保正确设置tabActive
+    });
   },
   { deep: true },
 );
