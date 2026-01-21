@@ -455,6 +455,15 @@ function handleSelectionChange(selection) {
   }
 }
 
+// 监听allQuery变化，处理从搜索结果全选切换到本页选中的统计显示
+watch(allQuery, (newVal, oldVal) => {
+  if (oldVal === true && newVal === false) {
+    const currentPageIds = dataList.value.map(item => item.id);
+    const currentPageSelection = selectedArr.value.filter(item => currentPageIds.includes(item.id));
+    statistics.value.caseNum = currentPageSelection.length;
+  }
+});
+
 //气泡框展示
 function showPopover(row) {
   let req = { applyId: row.id, code: props.code };
