@@ -363,7 +363,7 @@ function redirectToBeian() {
 }
 
 getCode();
-getCookie();
+// getCookie();
 
 onBeforeUnmount(() => {
   Cookies.remove("loginSecond");
