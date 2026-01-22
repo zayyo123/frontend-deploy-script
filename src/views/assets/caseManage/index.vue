@@ -686,7 +686,7 @@
       <el-dropdown
         v-hasPermi="['case:manage:division:pre']"
         class="mr10"
-        @command="handlePreDivisionCommand"
+        @command="openPreDivisionDialog"
       >
         <el-button type="primary" plain>
           放入预分案池<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -1269,7 +1269,6 @@
     <applyData ref="applyDataRef" />
     <!-- 模板导入预分案池抽屉 -->
     <templateImportPreDivision ref="templateImportPreDivisionRef" />
-
   </div>
 </template>
 
@@ -1309,14 +1308,13 @@ import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
-import { ElMessageBox } from "element-plus";
+import { ElMessageBox, ElMessage } from "element-plus";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
-let ruleResult = false;//是否存在规则
-let isRuleOk = false;//是否执行放入预分案池接口
+let ruleResult = false; //是否存在规则
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -1684,15 +1682,17 @@ function getWorkOrderTypes() {
 
 // 案件ID输入仅保留数字与中/英文逗号
 function onCaseIdInput(val) {
-  if(queryParams.value.caseIdsStr){
+  if (queryParams.value.caseIdsStr) {
     queryParams.value.caseIdsStr = String(val || "")
-    .replace(/[^\d,，]/g, "")
-    .replace(/\s+/g, "");
-// 将中文逗号统一为英文逗号
+      .replace(/[^\d,，]/g, "")
+      .replace(/\s+/g, "");
+    // 将中文逗号统一为英文逗号
 
-  queryParams.value.caseIdsStr = String(queryParams.value.caseIdsStr).replace(/，/g, ",");
+    queryParams.value.caseIdsStr = String(queryParams.value.caseIdsStr).replace(
+      /，/g,
+      ","
+    );
   }
-
 }
 
 //搜索
@@ -2216,24 +2216,9 @@ const handleSingleCaseCommand = (command) => {
   }
 };
 
-// 放入预分案池
-const handlePreDivisionCommand = (command) => {
-  switch (command) {
-    case "pre":
-      toPreDivision();
-      break;
-    case "preTemplate":
-      toPreDivisionTemplate();
-      break;
-    default:
-      break;
-  }
-};
-
 //是否放入预分案池弹窗
-const openPreDivisionDialog =  () => {
-  return new Promise((resolve) => {
-    ElMessageBox.confirm(
+const openPreDivisionDialog = (command) => {
+  ElMessageBox.confirm(
     `
   <div>
     <div style="color:#303133;font-size:14px;">
@@ -2250,116 +2235,118 @@ const openPreDivisionDialog =  () => {
       type: "warning",
       confirmButtonText: "确定",
       cancelButtonText: "取消",
-    }
-  )
-    .then(async () => {
-      console.log("确定放入预分案池子");
-      await checkRule();//是否存在规则
-      console.log(ruleResult, 'checkRule');
-      if (ruleResult) {
-        console.log("存在规则执行放入预分案池接口");
-        isRuleOk = true;
-        resolve(true);
-      } else {
-        console.log("没有可用规则");
-        ElMessageBox.confirm(
-          `
-          <div>
-            <div style="color:#303133;font-size:14px;">
-              请先开启人工类型的预分案规则设置
-            </div>
-            <div style="color:#909399;font-size:12px;margin-top:6px;">
-              需要先开启规则再操作放入预分案池
-            </div>
-          </div>
-          `,
-          "提示",
-          {
-            dangerouslyUseHTMLString: true,
-            type: "warning",
-            confirmButtonText: "前往设置",
-            cancelButtonText: "关闭",
+      beforeClose: async (action, instance, done) => {
+        if (action === "confirm") {
+          // 点击确定时，不立即关闭，显示 loading
+          instance.confirmButtonLoading = true;
+          try {
+            if (command === "pre") {
+              toPreDivision()
+                .then(() => {
+                  done();
+                })
+                .catch((err) => {
+                  done();
+                  // 从 Error 对象的 message 属性中获取错误信息
+                  const errorMessage = err?.message || String(err) || "";
+
+                  // 只有当错误信息包含"【人工操作】预分案规则未开启！"时才弹出弹窗
+                  if (errorMessage.includes("【人工操作】预分案规则未开启！")) {
+                    // 关闭 request.js 中统一弹出的 message 提示
+                    ElMessage.closeAll();
+                    // 使用 nextTick 确保消息已关闭后再显示弹窗
+                    nextTick(() => {
+                      ElMessageBox.confirm(
+                        `
+                        <div>
+                          <div style="color:#303133;font-size:14px;">
+                            请先开启人工类型的预分案规则设置
+                          </div>
+                          <div style="color:#909399;font-size:12px;margin-top:6px;">
+                            需要先开启规则再操作放入预分案池
+                          </div>
+                        </div>
+                        `,
+                        "提示",
+                        {
+                          dangerouslyUseHTMLString: true,
+                          type: "error",
+                          confirmButtonText: "前往设置",
+                          cancelButtonText: "关闭",
+                        }
+                      )
+                        .then(() => {
+                          router.push("/assets/preallocation/rulesSetting");
+                        })
+                        .catch(() => {
+                          // 用户点击关闭，不做任何操作
+                        });
+                    });
+                  }
+                })
+                .finally(() => {
+                  instance.confirmButtonLoading = false;
+                });
+            } else {
+              toPreDivisionTemplate();
+              done(); //关闭弹窗
+            }
+          } catch (error) {
+            instance.confirmButtonLoading = false;
+            // 请求失败关闭弹窗
+            done();
           }
-        )
-          .then(() => {
-            console.log("返回true执行对应操作");
-            isRuleOk = true;
-          })
-          .catch(() => {
-            console.log("关闭弹窗");
-            isRuleOk = false;
-          })
-          .finally(() => {
-            resolve(isRuleOk);
-          });
-      }
-    })
-    .catch(() => {
-      console.log("取消放入预分案池子");
-      isRuleOk = false;
-    })
-    .finally(() => {
-      resolve(isRuleOk);
-    });
+        } else {
+          // 点击取消时直接关闭
+          done();
+        }
+      },
+    }
+  ).catch(() => {
+    // 用户点击关闭按钮或取消按钮
   });
 };
 
 // 放入预分案池
 const toPreDivision = async () => {
-  await openPreDivisionDialog();
-  console.log("放入预分案池");
-  if (isRuleOk) {
+  try {
     let obj = {};
-  if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
-    obj.caseIdsStr = caseIds.value.join(',');
-    obj.allQuery = false;
-  } else {
-    obj = proxy.addFieldsRange(queryParams.value, rangfiles);
-    if (Array.isArray(obj.batchNum)) {
-      obj.batchNum = String(obj.batchNum);
+    if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+      obj.caseIdsStr = caseIds.value.join(",");
+      obj.allQuery = false;
+    } else {
+      obj = proxy.addFieldsRange(queryParams.value, rangfiles);
+      if (Array.isArray(obj.batchNum)) {
+        obj.batchNum = String(obj.batchNum);
+      }
+      obj.entrustingBatchNums = obj.entrustingBatchNums
+        ? String(obj.entrustingBatchNums)
+        : "";
+      obj.allQuery = true;
+      obj.queryParams = obj;
+      delete obj.pageSize;
+      delete obj.pageNum;
     }
-    obj.entrustingBatchNums = obj.entrustingBatchNums
-      ? String(obj.entrustingBatchNums)
-      : "";
-    obj.allQuery = true;
-    obj.queryParams = obj;
-    delete obj.pageSize;
-    delete obj.pageNum;
-  }
-  console.log(obj, 'obj');
-    addPool(obj).then(()=>{
-
-    })
-    console.log("执行放入预分案池接口");
-
-  } else {
-    console.log("不执行放入预分案池接口");
+    // return Promise，让 await 等待请求完成
+    return addPool(obj)
+      .then(() => {
+        proxy.$modal.msgSuccess("放入预分案池成功");
+      })
+      .catch((err) => {
+        proxy.$modal.msgError(err.message);
+        throw err; // 重新抛出错误，让调用方知道请求失败
+      });
+  } catch (error) {
+    console.error("-------调式-------:", error);
+    throw error;
   }
 };
 
 // 模板导入放入预分案池
 const toPreDivisionTemplate = async () => {
-  await openPreDivisionDialog();
-  console.log("模板导入放入预分案池");
- if(isRuleOk) {
-  console.log("执行放入预分案池接口");
   // 打开模板导入预分案池抽屉
   proxy.$refs["templateImportPreDivisionRef"].opendialog();
- } else {
-  console.log("不执行放入预分案池接口");
- }
 };
-
-//发送请求后判断是否有可用规则，做相应提示
-async function checkRule() {
-  // 模拟接口返回 true
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      ruleResult = true;
-      resolve(true);
-    }, 100);
-  });
-}
 </script>
 
 <style lang="scss" scoped>

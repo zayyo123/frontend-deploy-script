@@ -542,11 +542,6 @@ function getDivisionalLoadData(data) {
     );
   }
 }
-//跳转案件审核
-function tocaseApprove() {
-  const obj = { path: "/assets/caseApprove", query: { type: 6 } };
-  proxy.$tab.closeOpenPage(obj);
-}
 // 移除数据
 function removeLocalData() {
   localStorage.removeItem(`case-manage-fast-loading-${route.query.time}`);
@@ -555,7 +550,7 @@ function removeLocalData() {
 }
 //返回
 const toBack = () => {
-  const obj = { path: "/assets/caseManage" };
+  const obj = { path: "/assets/preallocation/allocationpool" };
   removeLocalData();
   proxy.$tab.closeOpenPage(obj);
 };

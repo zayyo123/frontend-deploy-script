@@ -8,7 +8,7 @@
     >
       <el-form-item label="任务创建时间" prop="taskCreateTime">
         <el-date-picker
-          v-model="taskCreateTime"
+          v-model="queryParams.taskCreateTime"
           value-format="YYYY-MM-DD"
           type="daterange"
           range-separator="-"
@@ -19,7 +19,7 @@
       </el-form-item>
       <el-form-item label="执行分案时间" prop="taskStartTime">
         <el-date-picker
-          v-model="taskStartTime"
+          v-model="queryParams.taskStartTime"
           value-format="YYYY-MM-DD"
           type="daterange"
           range-separator="-"
@@ -104,7 +104,7 @@
       </el-form-item>
       <el-form-item label="机构名称" prop="name">
         <el-select
-          v-model="queryParams.name"
+          v-model="teamName"
           placeholder="请选择机构名称"
           @focus="getTeamOptions"
           clearable
@@ -137,13 +137,13 @@
       </el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
-   <el-row>
-    <right-toolbar
-      v-model:showSearch="showSearch"
-      :columns="columns"
-      @queryTable="getList"
-    ></right-toolbar>
-   </el-row>
+    <el-row>
+      <right-toolbar
+        v-model:showSearch="showSearch"
+        :columns="columns"
+        @queryTable="getList"
+      ></right-toolbar>
+    </el-row>
 
     <el-row class="mb10 hint mt20">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
@@ -176,11 +176,13 @@
     </el-row>
 
     <el-row class="mb10">
-      <el-button
+      <div style="height: 20px;">
+        <el-button
         type="danger"
         plain
-        @click="startTask"
+        @click="startTaskFun"
         v-if="activeTab == '待启动'"
+        :disabled="single"
       >
         启动任务
       </el-button>
@@ -189,9 +191,11 @@
         plain
         @click="revokeTaskFun"
         v-if="activeTab == '待启动'"
+        :disabled="single"
       >
         撤销任务
       </el-button>
+      </div>
 
       <div class="top-right-btn">
         <el-dropdown
@@ -242,17 +246,17 @@
       <el-table-column
         label="任务ID"
         align="left"
-        key="caseId"
-        prop="caseId"
+        key="taskId"
+        prop="taskId"
         v-if="columns[0].visible"
-        :width="getWidth('caseId', caseList)"
+        :width="getWidth('taskId', caseList)"
       >
       </el-table-column>
       <el-table-column
         label="机构名称"
         align="center"
-        key="outsourcingTeamName"
-        prop="outsourcingTeamName"
+        key="orgName"
+        prop="orgName"
         width="120px"
         v-if="columns[1].visible"
         show-overflow-tooltip
@@ -260,49 +264,56 @@
       <el-table-column
         label="委案批次号"
         align="center"
-        key="entrustingCaseBatchNum"
-        prop="entrustingCaseBatchNum"
-        width="80px"
+        key="entrustBatchNo"
+        prop="entrustBatchNo"
+        width="160px"
         v-if="columns[2].visible"
       >
       </el-table-column>
       <el-table-column
         label="预分案案件量"
         align="center"
-        key="allocatedStateStr"
-        prop="allocatedStateStr"
-        width="100px"
+        key="preAllocationCaseCount"
+        prop="preAllocationCaseCount"
+        width="120px"
         v-if="columns[3].visible"
       />
       <el-table-column
         label="成功数量"
         min-width="160"
         align="center"
-        key="caseStateStr"
-        prop="caseStateStr"
+        key="successCount"
+        prop="successCount"
         v-if="columns[4].visible"
-      />
+      >
+        <template #default="{ row }"> {{ row.successCount ?? 0 }} </template>
+      </el-table-column>
       <el-table-column
         label="失败数量"
         align="center"
-        key="operationType"
-        prop="operationType"
+        key="failCount"
+        prop="failCount"
         width="100px"
         v-if="columns[5].visible"
-      />
+      >
+        <template #default="{ row }"> {{ row.failCount ?? 0 }} </template>
+      </el-table-column>
       <el-table-column
         label="成功率"
         align="center"
-        key="allocatedStateStr"
-        prop="allocatedStateStr"
+        key="successRate"
+        prop="successRate"
         width="100px"
         v-if="columns[6].visible"
-      />
+      >
+        <template #default="{ row }"> {{ row.successRate ?? 0 }}% </template>
+      </el-table-column>
+
       <el-table-column
         label="委托总金额"
         align="center"
-        key="entrustingPartyId"
-        prop="entrustingPartyId"
+        key="totalEntrustAmount"
+        prop="totalEntrustAmount"
         width="100px"
         v-if="columns[7].visible"
       />
@@ -310,31 +321,31 @@
         label="剩余本金"
         min-width="120"
         align="center"
-        key="clientName"
-        prop="clientName"
+        key="remainingPrincipal"
+        prop="remainingPrincipal"
         v-if="columns[8].visible"
       />
       <el-table-column
         label="件均委托金额"
         align="center"
-        key="stopUrgingType"
-        prop="stopUrgingType"
+        key="avgEntrustAmount"
+        prop="avgEntrustAmount"
         width="180px"
         v-if="columns[9].visible"
       />
       <el-table-column
         label="件均剩余本金"
         align="center"
-        key="contractNo"
-        prop="contractNo"
+        key="avgRemainingPrincipal"
+        prop="avgRemainingPrincipal"
         width="170px"
         v-if="columns[10].visible"
       />
       <el-table-column
         label="回款目标"
         align="center"
-        key="settlementStatus"
-        prop="settlementStatus"
+        key="repaymentTarget"
+        prop="repaymentTarget"
         width="120"
         :formatter="settlementStatusFor"
         v-if="columns[11].visible"
@@ -342,8 +353,8 @@
       <el-table-column
         label="回款目标金额"
         align="center"
-        key="repaymentStatus"
-        prop="repaymentStatu"
+        key="repaymentTargetAmount"
+        prop="repaymentTargetAmount"
         width="120"
         v-if="columns[12].visible"
       >
@@ -356,78 +367,84 @@
         label="转让方"
         min-width="140"
         align="center"
-        key="productName"
-        prop="productName"
+        key="transferors"
+        prop="transferors"
         v-if="columns[13].visible"
         show-overflow-tooltip
       />
       <el-table-column
         label="分案成功委托总金额"
         align="center"
-        key="packageName"
-        prop="packageName"
+        key="successEntrustAmount"
+        prop="successEntrustAmount"
         width="180px"
         v-if="columns[14].visible"
       />
       <el-table-column
         label="分案成功剩余本金"
         align="center"
-        key="entrustingCaseBatchNum"
-        prop="entrustingCaseBatchNum"
+        key="successRemainingPrincipal"
+        prop="successRemainingPrincipal"
         v-if="columns[15].visible"
         width="160"
       />
       <el-table-column
         label="任务状态"
         align="center"
+        key="taskStatus"
+        prop="taskStatus"
         :width="160"
         v-if="columns[16].visible"
       >
       </el-table-column>
       <el-table-column
         label="任务启动时间"
-        min-width="120"
+        width="200"
         align="center"
-        key="outsourcingTeamName"
-        prop="outsourcingTeamName"
+        key="taskStartTime"
+        prop="taskStartTime"
         v-if="columns[17].visible"
         show-overflow-tooltip
       />
       <el-table-column
         label="任务创建时间"
-        min-width="120"
+        width="180"
         align="center"
-        key="employeeId"
-        prop="employeeId"
+        key="taskCreateTime"
+        prop="taskCreateTime"
         v-if="columns[18].visible"
         show-overflow-tooltip
-        width="120"
       />
 
-      <el-table-column label="操作" width="280" fixed="right">
+      <el-table-column
+        label="操作"
+        width="280"
+        fixed="right"
+        v-if="activeTab !== '全部'"
+      >
         <template #default="{ row }">
           <el-button
             type="primary"
             link
-            @click="failureReason(row)"
+            @click="failureReason(row.failReason)"
             v-if="activeTab == '执行失败'"
             >失败原因</el-button
           >
           <el-button
             type="primary"
             link
-            @click="downloadResult(row)"
+            @click="downloadResultFun(row)"
             v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab)"
             >分案结果下载</el-button
           >
           <template v-if="activeTab == '待启动'">
-            <el-button type="primary" link @click="download(row)"
+            <el-button type="primary" link @click="downloadDetails(row)"
               >预分案明细下载</el-button
             >
-            <el-button type="primary" link @click="startTask(row)"
+            <el-button type="primary" link @click="startTaskFun(_, row.taskId)"
               >启动任务</el-button
             >
-            <el-button type="primary" link @click="revokeTaskFun(row)"
+            <el-button type="primary" link @click="revokeTaskFun(_, row.taskId)"
               >撤销任务</el-button
             >
           </template>
@@ -451,6 +468,7 @@ import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
 import { caseManageList, getOwners } from "@/api/assets/casemanage.js";
 import {
   startTaskNum,
+  startTask,
   getTaskList,
   revokeTask,
   exportPreCase,
@@ -466,11 +484,10 @@ const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
 let rangfiles = ["taskCreateTime", "taskStartTime"];
-const taskCreateTime = ref([]);
-const taskStartTime = ref([]);
 
 const categoryOptions = ref([]);
 const lawyerOptions = ref([]);
+const teamName = ref([]);
 
 const data = reactive({
   queryParams: {
@@ -498,7 +515,7 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
-const caseIds = ref([]); //列表选中id集合
+const taskIds = ref([]); //列表选中id集合
 const single = ref(true); //是否可操作
 const selectedArr = ref([]); //列表选中集合
 
@@ -534,14 +551,31 @@ const columns = ref([
   { key: 17, label: "任务启动时间", visible: true },
   { key: 18, label: "任务创建时间", visible: true },
 ]);
+//统一处理参数
+function queryParamsHandle() {
+  queryParams.value.taskStatus =
+  activeTab.value == "全部" ? undefined : activeTab.value;
+  let req = proxy.addFieldsRange(
+    JSON.parse(JSON.stringify(queryParams.value)),
+    rangfiles
+  );
+  req.ownerId =
+    ownerIds.value.length > 0 ? ownerIds.value?.join(",") : undefined;
+  req.teamId =
+    teamName.value.length > 0
+      ? teamName.value
+          .map((item) => {
+            return item.replace(/^temd:/, "");
+          })
+          .join(",")
+      : undefined;
+  return req;
+}
 //获取列表数据
 function getList() {
   loading.value = true;
-  queryParams.value.allocatedStateStr =
-    activeTab.value == "全部" ? undefined : activeTab.value;
-  let req = proxy.addFieldsRange(queryParams.value, rangfiles);
-  req.ownerId = ownerIds.value?.join(",");
-  req.teamId = teamIds.value?.join(",");
+  let req = queryParamsHandle();
+
   getTaskList(req)
     .then((res) => {
       caseList.value = res.rows;
@@ -553,7 +587,7 @@ function getList() {
 }
 // 跳转详情
 function toDetails(row) {
-  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
+  const path = `/assets/caseManage-details/caseDetails/${row.taskId}`;
   router.push({ path });
 }
 
@@ -562,7 +596,7 @@ getList();
 
 // 处理委案批次号
 function changeEntrusting() {
-  queryParams.value.entrustingBatchNums = entrustingList.value?.join(",");
+  queryParams.value.entrustBatchNo = entrustingList.value?.join(",");
 }
 
 //获取转让方
@@ -608,11 +642,9 @@ function sortChange({ prop, order }) {
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
     if (valid) {
-      caseIds.value = [];
+      taskIds.value = [];
       selectedArr.value = [];
       queryParams.value.pageNum = 1;
-      // queryParams.value.entrustingDate1 = entrustingDate.value[0];
-      // queryParams.value.entrustingDate2 = entrustingDate.value[1];
       getList();
     }
   });
@@ -627,12 +659,13 @@ function resetQuery() {
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   // entrustingDate.value = [];
-  caseIds.value = [];
+  taskIds.value = [];
   selectedArr.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
   ownerIds.value = [];
   teamIds.value = [];
+  teamName.value = [];
   getList();
 }
 
@@ -656,7 +689,7 @@ watch(caseList, (newval, preval) => {
     } else {
       nextTick(() => {
         caseList.value?.forEach((item, index) => {
-          if (caseIds.value?.includes(item.caseId)) {
+          if (taskIds.value?.includes(item.taskId)) {
             proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
           }
         });
@@ -669,14 +702,14 @@ watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
-    let pageIds = select.map((item) => item.caseId).filter((item) => item);
+    let pageIds = select.map((item) => item.taskId).filter((item) => item);
     //添加选择的数据
-    let caseTableIds = caseList.value.map((item) => item.caseId);
-    caseIds.value = caseIds.value.filter(
+    let caseTableIds = caseList.value.map((item) => item.taskId);
+    taskIds.value = taskIds.value.filter(
       (item) => !caseTableIds.includes(item)
     );
-    caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
-    single.value = !(caseIds.value?.length > 0);
+    taskIds.value = [...new Set([...taskIds.value, ...pageIds])];
+    single.value = !(taskIds.value?.length > 0);
     if (!(type === "本页选中" || type === "搜索结果全选")) {
       return;
     }
@@ -770,57 +803,6 @@ function getTextWidth(str) {
   return width;
 }
 
-//导出操作
-async function handleExport(i) {
-  if (i !== "2") {
-    proxy.$refs["exportdialogRef"].opendialog(i);
-  } else {
-    //导出分案历史
-    let form = {};
-    if (caseIds.value.length === 0) {
-      proxy.$modal.msgWarning("请选择案件后再进行操作～");
-      return false;
-    } else if (
-      checkedType.value[0] === "本页选中" ||
-      checkedType.value.length === 0
-    ) {
-      form = {
-        caseIds: caseIds.value,
-      };
-    } else if (checkedType.value[0] === "搜索结果全选") {
-      form = proxy.addFieldsRange(queryParams.value, rangfiles);
-      if (Array.isArray(form.batchNum)) {
-        form.batchNum = String(form.batchNum);
-      }
-      // 工单类型数组转字符串（单选和多选都传字符串）
-      if (Array.isArray(form.ticketType)) {
-        form.ticketType = form.ticketType.join(",");
-      }
-      form.pageNum = undefined;
-      form.pageSize = undefined;
-      form.entrustingBatchNums = form.entrustingBatchNums
-        ? String(form.entrustingBatchNums)
-        : "";
-    }
-    const result = await proxy.download(
-      "caseManage/case/download/exportAllocationHistory",
-      form,
-      `tpl_分案历史.xlsx`
-    );
-
-    blobToOriginalData(result)
-      .then((array) => {
-        proxy.$modal.alertWarning(
-          `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-             任务文件名称：${array.data}`
-        );
-      })
-      .catch((error) => {
-        console.error("转换出错：", error);
-      });
-  }
-}
-
 //结清状态
 function settlementStatusFor(row) {
   return ["未结清", "已结清"][row.settlementStatus];
@@ -866,7 +848,7 @@ const changeCategory = (value) => {
 //tab选择
 function tabChange() {
   selectedArr.value = [];
-  caseIds.value = [];
+  taskIds.value = [];
   // entrustingList.value = [];
   nextTick(() => {
     getList();
@@ -874,24 +856,35 @@ function tabChange() {
 }
 
 //启动任务
-function startTask(e, id = undefined) {
+async function startTaskFun(e, id = undefined) {
   if (id) {
     // 行内启动
-    console.log("行内启动", id, num);
+    let req = {
+      allQuery: false,
+      idsList: [id],
+    };
+    startTask(req)
+      .then((res) => {
+        proxy.$modal.msgSuccess("任务启动成功");
+        getList();
+      })
+      .finally(() => {});
   } else {
-    let req = JSON.parse(JSON.stringify(queryParams.value));
-    delete req.pageNum;
-    delete req.pageSize;
+    let req = {};
     let num = 0;
     //搜索结果全选
-    if (queryParams.value.allQuery) {
-      startTaskNum(req).then((res) => {
-        num = res.data;
-      });
+    if (checkedType.value[0] === "搜索结果全选") {
+      num = (await startTaskNum(req)).data;
+      req = queryParamsHandle();
+      delete req.pageNum;
+      delete req.pageSize;
+      req.allQuery = true;
     } else {
       num = selectedArr.value.length;
+      req.idsList = taskIds.value;
+      console.log(taskIds.value, "taskIds.value");
+      req.allQuery = false;
     }
-    console.log("按钮启动", num);
     //按钮启动
     ElMessageBox.confirm(
       `
@@ -913,35 +906,34 @@ function startTask(e, id = undefined) {
       }
     )
       .then(() => {
-        console.log("确定撤销任务");
+        startTask(req).then((res) => {
+          getList();
+          proxy.$modal.msgSuccess("任务启动成功");
+        });
       })
       .catch(() => {
-        console.log("取消撤销任务");
+        //取消
       });
   }
 }
 
 //撤销任务
-function revokeTaskFun(e, id = undefined) {
+async function revokeTaskFun(e, id = undefined) {
   if (id) {
     // 行内撤销
-    revokeTask({id}).then((res) => {
-      console.log("行内撤销任务", res);
+    revokeTask({ id }).then((res) => {
+      proxy.$modal.msgSuccess("任务撤销成功");
       getList();
     });
   } else {
-    let req = proxy.addFieldsRange(queryParams.value, rangfiles);
-    // delete req.pageNum;
-    // delete req.pageSize;
+    let req = queryParamsHandle();
     let num = 0;
     //搜索结果全选
-    if (queryParams.value.allQuery) {
-      startTaskNum(req).then((res) => {
-        num = res.data;
-      });
+    if (checkedType.value[0] === "搜索结果全选") {
+      num = (await startTaskNum(req)).data;
     } else {
       num = selectedArr.value.length;
-      req.ids = caseIds.value;
+      req.idsList = taskIds.value;
     }
     //按钮撤销
     ElMessageBox.confirm(
@@ -964,11 +956,10 @@ function revokeTaskFun(e, id = undefined) {
       }
     )
       .then(() => {
-        console.log("确定撤销任务");
         revokeTask(req).then((res) => {
-          console.log("撤销任务", res);
+          proxy.$modal.msgSuccess("任务撤销成功");
+          getList();
         });
-        getList();
       })
       .catch(() => {
         console.log("取消撤销任务");
@@ -977,18 +968,78 @@ function revokeTaskFun(e, id = undefined) {
 }
 
 //导出任务
-function exportTask() {
-  console.log("导出任务");
+function exportTask(command) {
+  if(taskIds.value.length === 0) {
+    proxy.$modal.msgWarning("请选择要导出的任务");
+    return;
+  }
+  let req ={};
+  
+  if (checkedType.value[0] === "搜索结果全选" && taskIds.value.length > 0) {
+    req = queryParamsHandle();
+    delete req.pageNum;
+    delete req.pageSize;
+    req.allQuery = true; 
+  } else {
+    req.idsList = taskIds.value;
+    req.allQuery = false;
+  }
+  if (command === "1") {
+    exportPreCase(req).then((res) => {
+      proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`
+    )
+  }).catch(error => {
+  });
+   
+  } else {
+    exportPreCaseDetail(req).then((res) => {
+      proxy.$modal.alertWarning(
+        `此导出操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`
+    )
+  }).catch(error => {
+  });
+  } 
 }
 
 //失败原因
-function failureReason(row) {
+function failureReason(failReason) {
   //弹窗
-  ElMessageBox.alert("失败是成功之母", "失败原因", {
+  ElMessageBox.alert(failReason ?? "暂无失败原因", "失败原因", {
     type: "error",
     showClose: true,
     confirmButtonText: "确定",
   });
+}
+
+//预分案明细下载
+function downloadDetails(row) {
+  downloadPreCaseDetail({ taskId: row.taskId })
+    .then((res) => {
+      proxy.$modal.alertWarning(
+        `此下载操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`
+    )
+    })
+    .catch((err) => {
+      console.error(err, "err");
+    });
+}
+
+//分案结果下载
+function downloadResultFun(row) {
+  downloadResult({ taskId: row.taskId })
+    .then((res) => {
+      proxy.$modal.alertWarning(
+        `此下载操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`
+    )
+    })
+    .catch((err) => {
+      console.error(err, "err");
+    });
 }
 </script>
     

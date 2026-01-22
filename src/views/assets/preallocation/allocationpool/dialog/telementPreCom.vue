@@ -160,7 +160,7 @@ function downTpl() {
         submitFun(params)
           .then((res) => {
             loading.value = false;
-            proxy.$modal.msgWarning(res.msg);
+            proxy.$modal.success(res.msg);
             cancel();
           })
           .catch(() => {

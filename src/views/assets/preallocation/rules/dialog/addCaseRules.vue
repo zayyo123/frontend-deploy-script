@@ -46,6 +46,7 @@
           clearable
           placeholder="请选择"
           style="width: 360px"
+          :disabled="[1,2].includes(checkData.ruleId)"
         >
           <el-option
             v-for="item in ruleTypeList"
@@ -137,6 +138,7 @@ import {
 const isEdit = ref(false);//是否编辑模式
 
 const checkData = reactive({
+  ruleId: undefined,
   ruleName: undefined,
   operationType: undefined,
   isEnable: '0',
@@ -176,6 +178,7 @@ const removeIds = ref([]);
 const { form, rules } = toRefs(data);
 
 function resetData() {
+  checkData.ruleId = undefined;
   checkData.ruleName = undefined;
   checkData.operationType = undefined;
   checkData.isEnable = '0';
@@ -195,6 +198,7 @@ function opendialog(type, id) {
   if (type) {
     ruleId.value = id;//规则id
     queryRuleDetail(id).then((res) => {
+      checkData.ruleId = res.data.ruleId;
       checkData.ruleName = res.data.ruleName;
       checkData.operationType = res.data.operationType;
       checkData.isEnable = res.data.isEnable;

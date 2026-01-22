@@ -1,9 +1,18 @@
 import request from '@/utils/request';
 //查询待启动预分案任务数量
-export function startTaskNum(data) {
+export function startTaskNum(params) {
   return request({
     url: '/caseManage/taskBatch/startTaskNum',
     method: 'get',
+    params
+  });
+}
+
+//启动任务
+export function startTask(data) {
+  return request({
+    url: '/caseManage/taskBatch/startTask',
+    method: 'post',
     data
   });
 }
@@ -13,7 +22,7 @@ export function getTaskList(data) {
   return request({
     url: '/caseManage/taskBatch/list',
     method: 'get',
-    data
+    params: data
   });
 }
 

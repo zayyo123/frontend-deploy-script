@@ -771,7 +771,7 @@
       <el-dropdown
         v-hasPermi="['case:manage:division:pre']"
         class="mr10"
-        @command="unlock"
+        @command="unlockFun"
       >
         <el-button type="" plain>
           解除锁定<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -790,14 +790,14 @@
           v-hasPermi="['case:manage:division:joint']"
           plain
           type="success"
-          @click="tojointDebt"
+          @click="updateCaseFun"
           >更新案件
         </el-button>
         <el-button
           v-hasPermi="['case:manage:batchandle']"
           plain
           type="warning"
-          @click="caseBatchHandle"
+          @click="exportCaseFun"
           >导出
         </el-button>
       </div>
@@ -1264,14 +1264,6 @@
     <!-- 案件分配历史 -->
     <history ref="historyRef" />
 
-    <!-- 导出案件 -->
-    <exportDialog
-      :query="propData(queryParams)"
-      :caseIds="caseIds"
-      :checkedType="checkedType[0]"
-      ref="exportdialogRef"
-    />
-
     <!-- 模板分案 -->
     <tplDivision ref="tpldivisionRef" @querylist="getList" />
 
@@ -1305,12 +1297,19 @@
     <applyData ref="applyDataRef" />
 
     <!-- 锁定结果预览弹窗 -->
-    <handLock ref="handLockRef" />
+    <handLock ref="handLockRef" @getList="getList" />
 
     <!-- 模板导入预分案 -->
     <telementPre ref="telementPreRef" />
     <!-- 通用模板 -->
     <telementPreCom ref="telementPreComRef" />
+    <!-- 导出案件 -->
+    <exportDialog
+      :query="queryParams"
+      :caseIds="caseIds"
+      :checkedType="checkedType[0]"
+      ref="exportdialogRef"
+    />
   </div>
 </template>
   
@@ -1320,7 +1319,7 @@ import labelCaseVue from "@/views/assets/caseManage/dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "@/views/service/openCaseWork/dialogIndex/workorder.vue";
 import history from "@/views/assets/caseManage/dialogIndex/history.vue";
-import exportDialog from "@/views/assets/caseManage/dialogIndex/exportDialog.vue";
+// import exportDialog from "@/views/assets/caseManage/dialogIndex/exportDialog.vue";
 import tplDivision from "@/views/assets/caseManage/dialogIndex/tplDivision.vue";
 import batchStopurging from "@/views/assets/caseManage/dialogIndex/batchStopurging.vue";
 import templateStopped from "@/views/assets/caseManage/dialogIndex/templateStopped.vue";
@@ -1342,6 +1341,7 @@ import {
   getTeam,
   getStopType,
   getQuestionTypeStates,
+  updateCase,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -1355,7 +1355,9 @@ import {
   importRemoveCasePool,
   importLock,
   importUnlock,
+  unlock,
 } from "@/api/assets/preallocation/allocationpool.js";
+import exportDialog from "./dialog/exportDialog.vue";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -1564,7 +1566,6 @@ function onCaseIdInput(val) {
 //搜索参数统一处理
 function queryParamsHandle() {
   queryParams.value.pageNum = 1;
-  queryParams.value.pageSize = 50;
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   } else {
@@ -1758,7 +1759,7 @@ function resetQuery() {
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
-    pageSize: 10,
+    pageSize: 50,
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   // entrustingDate.value = [];
@@ -1961,68 +1962,6 @@ function getTextWidth(str) {
   document.querySelector(".getTextWidth").remove();
   return width;
 }
-
-//导出操作
-async function handleExport(i) {
-  if (i !== "2") {
-    proxy.$refs["exportdialogRef"].opendialog(i);
-  } else {
-    //导出分案历史
-    let form = {};
-    if (caseIds.value.length === 0) {
-      proxy.$modal.msgWarning("请选择案件后再进行操作～");
-      return false;
-    } else if (
-      checkedType.value[0] === "本页选中" ||
-      checkedType.value.length === 0
-    ) {
-      form = {
-        caseIds: caseIds.value,
-      };
-    } else if (checkedType.value[0] === "搜索结果全选") {
-      form = proxy.addFieldsRange(queryParams.value, rangfiles);
-      if (Array.isArray(form.batchNum)) {
-        form.batchNum = String(form.batchNum);
-      }
-      // 工单类型数组转字符串（单选和多选都传字符串）
-      if (Array.isArray(form.ticketType)) {
-        form.ticketType = form.ticketType.join(",");
-      }
-      form.pageNum = undefined;
-      form.pageSize = undefined;
-      form.entrustingBatchNums = form.entrustingBatchNums
-        ? String(form.entrustingBatchNums)
-        : "";
-    }
-    const result = await proxy.download(
-      "caseManage/case/download/exportAllocationHistory",
-      form,
-      `tpl_分案历史.xlsx`
-    );
-
-    blobToOriginalData(result)
-      .then((array) => {
-        proxy.$modal.alertWarning(
-          `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-           任务文件名称：${array.data}`
-        );
-      })
-      .catch((error) => {
-        console.error("转换出错：", error);
-      });
-  }
-}
-
-//共债分案
-function tojointDebt() {
-  router.push("/assets/caseManage-outcase/jointDebt");
-}
-
-//案件批量操作
-function caseBatchHandle() {
-  router.push("/assets/caseManage-handle/batchHandle");
-}
-
 //结清状态
 function settlementStatusFor(row) {
   return ["未结清", "已结清"][row.settlementStatus];
@@ -2109,20 +2048,12 @@ const changeCategory = (value) => {
 };
 // 放入预分案池
 const preCase = (command) => {
-  console.log("放入预分案池");
   if (command == "1") {
     let obj = {};
     if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
       obj = caseIds.value;
     } else {
       obj = JSON.parse(JSON.stringify(queryParams.value));
-      // obj = proxy.addFieldsRange(queryParams.value, rangfiles);
-      // if (Array.isArray(obj.batchNum)) {
-      //   obj.batchNum = String(obj.batchNum);
-      // }
-      // obj.entrustingBatchNums = obj.entrustingBatchNums
-      //   ? String(obj.entrustingBatchNums)
-      //   : "";
     }
     let objStorage = {
       checkedType: checkedType.value[0] ? checkedType.value[0] : undefined,
@@ -2137,7 +2068,6 @@ const preCase = (command) => {
       query: { time },
     });
   } else {
-    console.log("模板导入预分案");
     proxy.$refs["telementPreRef"].opendialog();
   }
 };
@@ -2145,7 +2075,6 @@ const preCase = (command) => {
 //移出预分案池
 const remove = (command) => {
   if (command == "1") {
-    console.log("移出预分案池");
     ElMessageBox.confirm(
       `
     <div>
@@ -2184,7 +2113,7 @@ const remove = (command) => {
             getList();
           })
           .catch((err) => {
-            console.log(err, "err");
+            console.error(err, "err");
           })
           .finally(() => {
             loading.value = false;
@@ -2210,13 +2139,13 @@ const lock = (command) => {
     // proxy.$refs["handLockRef"].openDialog();
     if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
       data.caseIds = caseIds.value;
-      proxy.$refs["handLockRef"].openDialog(data);
     } else {
-      obj = queryParamsHandle();
-      delete obj.pageSize;
-      delete obj.pageNum;
-      obj.allQuery = true;
+      data = queryParamsHandle();
+      delete data.pageSize;
+      delete data.pageNum;
+      data.allQuery = true;
     }
+    proxy.$refs["handLockRef"].openDialog(data);
   } else {
     console.log("模板锁定");
     proxy.$refs["telementPreComRef"].opendialog("模板锁定", importLock);
@@ -2224,7 +2153,7 @@ const lock = (command) => {
 };
 
 //解除锁定
-const unlock = (command) => {
+const unlockFun = (command) => {
   if (command == "1") {
     console.log("解除锁定");
     ElMessageBox.confirm(
@@ -2248,6 +2177,27 @@ const unlock = (command) => {
     )
       .then(() => {
         console.log("确定解除锁定");
+        let obj = {};
+        if (
+          checkedType.value[0] === "本页选中" ||
+          checkedType.value.length === 0
+        ) {
+          obj.caseIds = caseIds.value;
+          obj.allQuery = false;
+        } else {
+          obj = queryParamsHandle();
+          delete obj.pageSize;
+          delete obj.pageNum;
+          obj.allQuery = true;
+        }
+        unlock(obj)
+          .then((res) => {
+            proxy.$modal.msgSuccess("解除锁定成功");
+            getList();
+          })
+          .catch((err) => {
+            console.error(err, "err");
+          });
       })
       .catch(() => {
         console.log("取消解除锁定");
@@ -2257,6 +2207,26 @@ const unlock = (command) => {
     proxy.$refs["telementPreComRef"].opendialog("模板解除锁定", importUnlock);
   }
 };
+let isUpdate = false;
+//更新案件
+function updateCaseFun() {
+  if(isUpdate) {
+    proxy.$modal.msgWarning("正在更新中，请勿重复操作");
+    return;
+  }
+  isUpdate = true;
+  updateCase().then(() => {
+    proxy.$modal.msgSuccess("更新案件成功");
+    getList();
+  }).finally(() => {
+    isUpdate = false;
+  });
+}
+
+//导出
+function exportCaseFun() {
+  proxy.$refs["exportdialogRef"].opendialog();
+}
 </script>
   
   <style lang="scss" scoped>

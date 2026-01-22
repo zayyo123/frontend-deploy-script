@@ -82,10 +82,20 @@ export function lock(data) {
     })
 }
 
+
+//模板锁定
+export function importLock(data) {
+    return request({
+        url: '/caseManage/preAllocation/importLockCasePool',
+        method: 'post',
+        data
+    })
+}
+
 //下载预分案模板
 export function downloadTemplate() {
     return request({
-        url: '/caseManage/preAllocation/export',
+        url: '/caseManage/allocation/export',
         method: 'post',
         responseType: 'blob',
     })
@@ -118,10 +128,18 @@ export function importRemoveCasePool(data) {
     })
 }
 
-//模板锁定
-export function importLock(data) {
+//获取导出预分案表头
+export function getExportCaseHeaders() {
     return request({
-        url: '/caseManage/preAllocation/importLockCasePool',
+        url: '/caseManage/allocation/getExportCaseHeaders',
+        method: 'get'
+    })
+}
+
+//导出预分案池案件
+export function exportCase(data) {
+    return request({
+        url: '/caseManage/allocation/exportCase',
         method: 'post',
         data
     })

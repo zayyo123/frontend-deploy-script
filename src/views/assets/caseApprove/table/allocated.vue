@@ -552,7 +552,7 @@ function checkSelectable() {
 
 //分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案
 function allocationWayFor(row) {
-  return ["快速分案", "规则分案", "共债分案", "模板分案"][row.allocationWay];
+  return ["快速分案", "规则分案", "共债分案", "模板分案","预分案"][row.allocationWay];
 }
 
 //分案结果 0-成功，1-失败，2-部分成功

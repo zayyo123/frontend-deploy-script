@@ -237,6 +237,8 @@ const getList = () => {
     });
 };
 
+getList();
+
 //状态修改
 function stateChange(row) {
   loading.value = true;

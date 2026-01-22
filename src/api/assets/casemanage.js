@@ -433,6 +433,15 @@ export function addPool(data) {
   })
 }
 
+//更新案件
+export function updateCase(data) {
+  return request({
+      url: '/caseManage/allocation/updatePool',
+      method: 'post',
+      data: data
+  })
+}
+
 //导入模板预分案
 export function importPreAllocation(data) {
   return request({

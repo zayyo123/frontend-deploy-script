@@ -29,25 +29,30 @@
           :file-list="fileList"
         >
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-          <div class="el-upload__text">
-            将文件拖到此处，或<em>点击上传</em>
-          </div>
+          <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
         </el-upload>
       </el-form-item>
     </el-form>
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel">取 消</el-button>
-        <el-button type="primary" :loading="loading" @click="submit">确 定</el-button>
+        <el-button type="primary" :loading="loading" @click="submit"
+          >确 定</el-button
+        >
       </div>
     </template>
   </el-drawer>
 </template>
 
 <script setup>
+import { ElMessage } from "element-plus";
 import { getToken } from "@/utils/auth";
 import { UploadFilled } from "@element-plus/icons-vue";
-import { addPool, importPreAllocation, downloadExport } from "@/api/assets/casemanage.js";
+import {
+  addPool,
+  importPreAllocation,
+  downloadExport,
+} from "@/api/assets/casemanage.js";
 
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["getList"]);
@@ -187,7 +192,42 @@ function submit() {
           cancel();
         })
         .catch(() => {
-          proxy.$modal.msgError("导入失败！");
+          // 从 Error 对象的 message 属性中获取错误信息
+          const errorMessage = err?.message || String(err) || "";
+
+          // 只有当错误信息包含"【人工操作】预分案规则未开启！"时才弹出弹窗
+          if (errorMessage.includes("【人工操作】预分案规则未开启！")) {
+            // 关闭 request.js 中统一弹出的 message 提示
+            ElMessage.closeAll();
+            // 使用 nextTick 确保消息已关闭后再显示自定义弹窗
+            nextTick(() => {
+              ElMessageBox.confirm(
+                `
+                <div>
+                  <div style="color:#303133;font-size:14px;">
+                    请先开启人工类型的预分案规则设置
+                  </div>
+                  <div style="color:#909399;font-size:12px;margin-top:6px;">
+                    需要先开启规则再操作放入预分案池
+                  </div>
+                </div>
+                `,
+                "提示",
+                {
+                  dangerouslyUseHTMLString: true,
+                  type: "error",
+                  confirmButtonText: "前往设置",
+                  cancelButtonText: "关闭",
+                }
+              )
+                .then(() => {
+                  router.push("/assets/preallocation/rulesSetting");
+                })
+                .catch(() => {
+                  // 用户点击关闭，不做任何操作
+                });
+            });
+          }
         })
         .finally(() => {
           loading.value = false;
@@ -223,7 +263,7 @@ defineExpose({
   color: #606266;
   font-size: 14px;
   margin-top: 15px;
-  
+
   em {
     color: #409eff;
     font-style: normal;
