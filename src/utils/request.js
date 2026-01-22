@@ -50,21 +50,20 @@ function changeEncryption(data, status) {
 
 // request拦截器
 service.interceptors.request.use(config => {
+  const formStatus = config.data instanceof FormData;
+
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
-  
-//  && store.state.user.isCrypto
-  if (import.meta.env.VITE_APP_ENV !== 'staging') {
-    const formStatus = config.data instanceof FormData;
-    if (['post','put','delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
-      let urlReq = changeEncryption(config.data, true);
-      config.data = urlReq.encryptedData;
-      config.headers['X-Encrypted-Key'] = urlReq.en2;
-    }
 
+
+  // 获取当前环境
+  const env = import.meta.env.VITE_APP_ENV;
+  
+  // 仅在非本地和非生产环境下执行加密
+  // if (env !== 'development' && env !== 'production') {
     const key = cryptoJs.lib.WordArray.random(32);
     const iv = cryptoJs.lib.WordArray.random(16);
     const keys = cryptoJs.enc.Base64.stringify(key)
@@ -76,6 +75,14 @@ service.interceptors.request.use(config => {
       userId: store.state.user.userId
     }
 
+    // 对POST/PUT/DELETE请求进行加密
+    if (['post','put','delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+      let urlReq = changeEncryption(config.data, true);
+      config.data = urlReq.encryptedData;
+      config.headers['X-Encrypted-Key'] = urlReq.en2;
+    }
+
+    // 对GET请求中的数字参数进行加密
     let urlSlash = config.url;
     var index = urlSlash.lastIndexOf("\/");
     const numberParams = urlSlash.substring(index + 1, urlSlash.length);
@@ -95,51 +102,27 @@ service.interceptors.request.use(config => {
         config.headers['X-Encrypted-Key'] = en2;
       }
     }
-    // get请求映射params参数
-    if (config.method === 'get' && config.params && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
-      let jsonStr = tansParams(config.params).slice(0, -1);
+    
+    // 对GET请求的params参数进行加密
+    if (config.method === 'get'  && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
+      if (config.params) {
+        let jsonStr = tansParams(config.params).slice(0, -1);
       const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
         iv: iv,
         mode: cryptoJs.mode.CBC,
         padding: cryptoJs.pad.Pkcs7
       }).toString();
 
-      const en2 = encrypt(JSON.stringify(req), true);
+     
       let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
       config.url = url;
       config.params = {};
-      config.headers['X-Encrypted-Key'] = en2;
-    }
-    
-    // 为所有请求（除了排除的URL）添加加密请求头
-    if (!arr.includes(config.url)) {
-      const en2 = encrypt(JSON.stringify(req), true);
-      config.headers['X-Encrypted-Key'] = en2;
-    }
-  } else {
-    if (config.method === 'get' && config.params) {
-      let url = config.url + '?' + tansParams(config.params);
-      url = url.slice(0, -1);
-      config.params = {};
-      config.url = url;
-    }
-    
-    // 开发环境下为所有请求（除了排除的URL）添加加密请求头
-    if (!arr.includes(config.url) && import.meta.env.VITE_APP_ENV === 'development') {
-      const key = cryptoJs.lib.WordArray.random(32);
-      const iv = cryptoJs.lib.WordArray.random(16);
-      const keys = cryptoJs.enc.Base64.stringify(key)
-      const ivs = cryptoJs.enc.Base64.stringify(iv)
-      let req = {
-        key: keys,
-        ivs: ivs,
-        time: +new Date(),
-        userId: store.state.user.userId
       }
-      const en2 = encrypt(JSON.stringify(req), true);
-      config.headers['X-Encrypted-Key'] = en2;
+       const en2 = encrypt(JSON.stringify(req), true);
+       config.headers['X-Encrypted-Key'] = en2;
+      
     }
-  }
+  // }
 
 
   return config
@@ -150,7 +133,7 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-  const encryptedHeader = res.headers['x-encrypted-key']
+    const encryptedHeader = res.headers['x-encrypted-key']
 
 // decrypt(res.data)
  if (encryptedHeader && res.data) {
