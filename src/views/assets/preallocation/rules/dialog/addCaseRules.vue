@@ -33,6 +33,7 @@
           maxlength="20"
           style="width: 360px"
           placeholder="请输入"
+          :disabled="[1,2].includes(checkData.ruleId)"
         />
       </el-form-item>
       <el-form-item
@@ -202,11 +203,11 @@ function opendialog(type, id) {
       checkData.ruleName = res.data.ruleName;
       checkData.operationType = res.data.operationType;
       checkData.isEnable = res.data.isEnable;
-      checkData.assetAllocationStatus = res.data.assetAllocationStatus.split(',');
-      checkData.caseStatus = res.data.caseStatus.split(',');
-      checkData.repaymentStatus = res.data.repaymentStatus.split(',');
-      checkData.retainReviewStatus = res.data.retainReviewStatus.split(',');
-      checkData.repaymentReviewStatus = res.data.repaymentReviewStatus.split(',');
+      checkData.assetAllocationStatus = res.data.assetAllocationStatus ? res.data.assetAllocationStatus.split(',').filter(item => item.trim()) : [];
+      checkData.caseStatus = res.data.caseStatus ? res.data.caseStatus.split(',').filter(item => item.trim()) : [];
+      checkData.repaymentStatus = res.data.repaymentStatus ? res.data.repaymentStatus.split(',').filter(item => item.trim()) : [];
+      checkData.retainReviewStatus = res.data.retainReviewStatus ? res.data.retainReviewStatus.split(',').filter(item => item.trim()) : [];
+      checkData.repaymentReviewStatus = res.data.repaymentReviewStatus ? res.data.repaymentReviewStatus.split(',').filter(item => item.trim()) : [];
     });
   }
 }
@@ -214,12 +215,12 @@ function opendialog(type, id) {
 //提交
 function submit() {
   let req = JSON.parse(JSON.stringify(checkData));
-  //数组转化为字符串拼接
-  req.assetAllocationStatus = checkData.assetAllocationStatus.join(',');
-  req.caseStatus = checkData.caseStatus.join(',');
-  req.repaymentStatus = checkData.repaymentStatus.join(',');
-  req.retainReviewStatus = checkData.retainReviewStatus.join(',');
-  req.repaymentReviewStatus = checkData.repaymentReviewStatus.join(',');
+  //数组转化为字符串拼接，过滤空值
+  req.assetAllocationStatus = checkData.assetAllocationStatus.filter(item => item && item.trim()).join(',');
+  req.caseStatus = checkData.caseStatus.filter(item => item && item.trim()).join(',');
+  req.repaymentStatus = checkData.repaymentStatus.filter(item => item && item.trim()).join(',');
+  req.retainReviewStatus = checkData.retainReviewStatus.filter(item => item && item.trim()).join(',');
+  req.repaymentReviewStatus = checkData.repaymentReviewStatus.filter(item => item && item.trim()).join(',');
   if (!isEdit.value) {
     proxy.$refs["formRef"].validate((valid) => {
       if (valid) {
