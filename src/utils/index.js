@@ -5,12 +5,12 @@ import { parseTime } from '@/utils/ruoyi'
  */
 export function formatDate(cellValue) {
   if (cellValue == null || cellValue == "") return "";
-  var date = new Date(cellValue) 
+  var date = new Date(cellValue)
   var year = date.getFullYear()
   var month = date.getMonth() + 1 < 10 ? '0' + (date.getMonth() + 1) : date.getMonth() + 1
-  var day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate() 
-  var hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours() 
-  var minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes() 
+  var day = date.getDate() < 10 ? '0' + date.getDate() : date.getDate()
+  var hours = date.getHours() < 10 ? '0' + date.getHours() : date.getHours()
+  var minutes = date.getMinutes() < 10 ? '0' + date.getMinutes() : date.getMinutes()
   var seconds = date.getSeconds() < 10 ? '0' + date.getSeconds() : date.getSeconds()
   return year + '-' + month + '-' + day + ' ' + hours + ':' + minutes + ':' + seconds
 }
@@ -218,7 +218,7 @@ export function getTime(type) {
 export function debounce(func, wait, immediate) {
   let timeout, args, context, timestamp, result
   debugger
-  const later = function() {
+  const later = function () {
     // 据上一次触发时间间隔
     const last = +new Date() - timestamp
 
@@ -235,7 +235,7 @@ export function debounce(func, wait, immediate) {
     }
   }
 
-  return function(...args) {
+  return function (...args) {
     context = this
     timestamp = +new Date()
     const callNow = immediate && !timeout
@@ -330,7 +330,7 @@ export function makeMap(str, expectsLowerCase) {
     ? val => map[val.toLowerCase()]
     : val => map[val]
 }
- 
+
 export const exportDefault = 'export default '
 
 export const beautifierConf = {
@@ -387,4 +387,65 @@ export function camelCase(str) {
 export function isNumberStr(str) {
   return /^[+-]?(0|([1-9]\d*))(\.\d+)?$/g.test(str)
 }
- 
+
+export function ArraysToStrings(obj) {
+  const rawObj = toRaw(obj);
+  const result = {};
+
+  for (const key in rawObj) {
+    if (Object.prototype.hasOwnProperty.call(rawObj, key)) {
+      const value = rawObj[key];
+
+      if (Array.isArray(value)) {
+        if (value.length > 0) {
+          if (Array.isArray(value[0])) {
+            // 拍平所有子数组
+            result[key] = value.flat().join(',');
+          } else {
+            result[key] = value.join(',');
+          }
+        }
+      } else {
+        result[key] = value;
+      }
+    }
+  }
+  return result;
+}
+
+//将所有空属性改为 -- ，除了日期
+export function fillEmptyToDash(data, keysToDash = []) {
+  if (Array.isArray(data)) {
+    return data.map(item => fillEmptyToDash(item, keysToDash));
+  } else if (data && typeof data === "object") {
+    const newObj = {};
+    for (const key in data) {
+      if (!data.hasOwnProperty(key)) continue;
+      const value = data[key];
+      // 不处理 approveId、id、approveCode 字段
+      if (["approveid", "id", "approvecode", "projectid"].includes(key.toLowerCase())) {
+        newObj[key] = value;
+        continue;
+      }
+      if (key.toLowerCase().includes('date') || key.toLowerCase().includes('time')) {
+        newObj[key] = value;
+        continue;
+      }
+      // 只对 keysToDash 中的 key 做 '--' 替换
+      if (keysToDash.includes(key)) {
+        if (value === null || value === undefined || value === "") {
+          newObj[key] = "--";
+        } else if (typeof value === "object") {
+          newObj[key] = fillEmptyToDash(value, keysToDash);
+        } else {
+          newObj[key] = value;
+        }
+      } else {
+        // 其它 key 保持原值
+        newObj[key] = value;
+      }
+    }
+    return newObj;
+  }
+  return data;
+}

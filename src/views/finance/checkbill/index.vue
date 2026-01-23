@@ -12,6 +12,17 @@
           >导入对账单</el-button
         >
       </el-col>
+      <el-col :span="1.5">
+        <el-button
+          v-hasPermi="['finance:checkbill:config']"
+          type="warning"
+          plain
+          icon="Setting"
+          @click="handleConfig"
+          :disabled="loading"
+          >自动对账配置</el-button
+        >
+      </el-col>
       <right-toolbar
         @queryTable="getList"
         :columns="columns"
@@ -54,7 +65,7 @@
         v-if="columns[2].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.importNum || 0) }}
+          {{ (row.importNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -123,7 +134,7 @@
         v-if="columns[7].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.arSuccessNum || 0) }}
+          {{ (row.arSuccessNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -135,7 +146,7 @@
         v-if="columns[8].visible"
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.arFailNum || 0) }}
+          {{ (row.arFailNum || 0) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -180,7 +191,8 @@
             v-if="
               (row.importState === 0 || row.importState === 2) &&
               (row.arState === 0 || row.arState === 3) &&
-              checkPermi(['finance:checkbill:autoApproval'])
+              checkPermi(['finance:checkbill:autoApproval']) &&
+              row.automaticReconciliationSwitch == '1'
             "
             type="primary"
             link
@@ -249,6 +261,9 @@
         </div>
       </template>
     </el-dialog>
+    
+    <!-- 自动对账配置抽屉 -->
+    <auto-reconciliation-config-drawer ref="configDrawerRef" @refresh="getList" />
   </div>
 </template>
 
@@ -262,7 +277,9 @@ import {
   openAutoApproval,
   closeAutoApproval,
 } from "@/api/finance/checkbill";
+import AutoReconciliationConfigDrawer from './drawer/autoReconciliationConfigDrawer.vue';
 const { proxy } = getCurrentInstance();
+const configDrawerRef = ref(null);
 const activeTab = ref("全部");
 const loading = ref(false);
 const total = ref(0);
@@ -491,6 +508,11 @@ function downResult(id) {
     { id: id },
     `tpl_对账单模板.xlsx`
   );
+}
+
+//打开自动对账配置
+function handleConfig() {
+  configDrawerRef.value.openDrawer();
 }
 </script>
 

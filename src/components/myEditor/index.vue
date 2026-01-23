@@ -44,19 +44,26 @@ export default {
       type: String,
       default: "",
     },
+    // tinymce 配置项
+    tinymceOptions: {
+      type: Object,
+      default: () => {
+        return {};
+      },
+    },
     myEditorFocus: {
       type: Function,
     },
   },
   setup(props, { emit }) {
     const state = reactive({
-      myInit: customer(init), // 初始化
+      myInit: customer({ ...init }), // 使用浅拷贝，避免污染原始配置
       contentValue: props.modelValue, // 绑定文本
       timeout: null,
     });
 
     onMounted(() => {
-      tinymce.init({});
+      // 移除冗余的 tinymce.init({})，由 @tinymce/tinymce-vue 组件自行管理
     });
 
     // 侦听文本变化并传给外界
@@ -64,7 +71,12 @@ export default {
       () => state.contentValue,
       (n) => {
         debounce(() => {
-          emit("update:modelValue", state.contentValue);
+          // 后处理：将 <p>&nbsp;</p> 替换为 <br />，并移除多余的 <p> 标签包裹
+          let processedContent = n || "";
+          processedContent = processedContent.replace(/<p>&nbsp;<\/p>/g, "<br />");
+          processedContent = processedContent.replace(/<p>(.*?)<\/p>/g, "$1<br />");
+          
+          emit("update:modelValue", processedContent);
         });
       }
     );
@@ -91,6 +103,23 @@ export default {
       // 允许外界传进来高度和placeholder
       init.height = props.style.heigth;
       init.placeholder = props.placeholder;
+
+      // 合并外部传入的 tinymce 配置，确保覆盖默认值
+      if (props.tinymceOptions && Object.keys(props.tinymceOptions).length > 0) {
+        Object.assign(init, props.tinymceOptions);
+      }
+
+      // 强制拦截回车键，插入 <br />
+      init.setup = (editor) => {
+        editor.on('keydown', (e) => {
+          if (e.keyCode === 13) { // Enter key
+            editor.insertContent('<br />');
+            e.preventDefault();
+            return false;
+          }
+        });
+      };
+
       // 粘贴图片 自动处理 base64
       init.urlconverter_callback = (url, node, onSave, name) => {
         if (node === "img" && url.startsWith("blob:")) {

@@ -410,7 +410,9 @@ function getTreeselect() {
           selectedProduct.value = {
             productId: route.query.productId,
             productName: currentNode.data.label,
+            ownerName: currentNode.parent.data.label
           };
+          single.value = false;
           queryParams.value.productId = route.query.productId;
           getList();
         });

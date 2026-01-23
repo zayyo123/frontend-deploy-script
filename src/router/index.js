@@ -283,6 +283,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/dueDiligence',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'projectInfo',
+        component: () => import('@/views/dueDiligence/page/projectInfo.vue'),
+        name: 'ProjectInfo',
+        meta: { title: '查看详情', activeMenu: '/dueDiligence/projectInfo' }
+      },
+    ]
+  },
+  {
     path: '/assets/oftentpl-handle',
     component: Layout,
     hidden: true,
@@ -658,6 +671,25 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/docsManagement-template',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'addTemplate',
+        component: () => import('@/views/docsManagement/templates/page/addTemplate'),
+        name: 'docsManagement-addTemplate',
+        meta: { title: '创建模板', activeMenu: '/docsManagement/templates' }
+      },
+      {
+        path: 'editTemplate/:id(\\d+)',
+        component: () => import('@/views/docsManagement/templates/page/addTemplate'),
+        name: 'docsManagement-editTemplate',
+        meta: { title: '编辑模板', activeMenu: '/docsManagement/templates' }
+      },
+    ]
+  },
+  {
     path: '/signature',
     component: Layout,
     hidden: true,
@@ -740,9 +772,9 @@ const router = createRouter({
 
 // 添加全局前置守卫
 router.beforeEach((to, from) => {
-    // 当路由是 /system/legal 且没有参数时，清除 title
-    if (to.path === '/system/legal' && !to.query.isOther) {
-      sessionStorage.removeItem('title')
-    }
+  // 当路由是 /system/legal 且没有参数时，清除 title
+  if (to.path === '/system/legal' && !to.query.isOther) {
+    sessionStorage.removeItem('title')
+  }
 })
 export default router;

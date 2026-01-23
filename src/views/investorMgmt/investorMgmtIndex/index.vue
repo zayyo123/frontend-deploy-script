@@ -5,9 +5,21 @@
         <el-input v-model="queryParams.nickName" style="width: 240px" placeholder="请输入姓名" />
       </el-form-item>
       <el-form-item label="资产包" prop="classifyLabel">
-        <el-select v-model="packageNameList" style="width: 240px" clearable filterable multiple collapse-tags
-          max-collapse-tags @change="changePackageName" placeholder="请选择资产包">
-          <el-option v-for="item in classifyList" :key="item.batchNum" :label="`${item.packageName}(${item.batchNum})`"
+        <el-select 
+          v-model="packageNameList" 
+          style="width: 240px" 
+          clearable 
+          filterable 
+          multiple 
+          collapse-tags
+          collapse-tags-tooltip
+          max-collapse-tags="1"
+          @change="changePackageName" 
+          placeholder="请选择资产包">
+          <el-option 
+            v-for="item in classifyList" 
+            :key="item.batchNum" 
+            :label="`${item.packageName}(${item.batchNum})`"
             :value="item.batchNum" />
         </el-select>
       </el-form-item>
@@ -17,9 +29,9 @@
       </el-form-item>
     </el-form>
     <div class="mb20">
-      <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
-        :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button>
-      <el-button @click="handleAddStaff()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
+      <!-- <el-button v-if="checkPermi(['investorMgmt:investorMgmtIndex:add'])" type="primary" :loading="loading"
+        :disabled="selectedArr.length == 0" plain @click="addTemplate(selectedArr)">绑定资产包</el-button> -->
+      <el-button @click="handleAdd()" v-if="checkPermi(['investorMgmt:investorMgmtIndex:addStaff'])" type="primary"
         :loading="loading">新增</el-button>
     </div>
     <el-table v-loading="loading" :data="dataList" ref="multipleTableRef" @selection-change="handleSelectionChange">
@@ -45,16 +57,18 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
     <bindAnAssetPack ref="bindAnAssetPacRef" @parentgetList="getList" />
     <UserInfo ref="UserInfoRef" :getList="getList" />
+    <addInvestorDrawer ref="addInvestorDrawerRef" @refresh="getList" />
   </div>
 </template>
 
 <script setup name="investorMgmtIndex">
 import { checkPermi } from "@/utils/permission";
-import { gitInvestorList, gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
+import { selectAllInfo, gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'
 import UserInfo from "@/views/system/user/dialog/userInfo.vue";
+import addInvestorDrawer from './drawer/addInvestorDrawer.vue';
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -81,7 +95,7 @@ const total = ref(0);
 function getList() {
   loading.value = true;
   const reqForm = JSON.parse(JSON.stringify(queryParams.value))
-  gitInvestorList(reqForm).then((res) => {
+  selectAllInfo(reqForm).then((res) => {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => loading.value = false);
@@ -98,12 +112,12 @@ getInvestorConfigList()
 
 //切换资产包
 function changePackageName() {
-  queryParams.value.assetBatchNums = packageNameList.value?.toString();
+  queryParams.value.assetBatchNames = packageNameList.value?.toString();
 }
 
-// 绑定资产包
+// 绑定资产包(编辑投资人)
 function addTemplate(row) {
-  proxy.$refs["bindAnAssetPacRef"].opendialog(row);
+  proxy.$refs["addInvestorDrawerRef"].openDrawer(row);
 }
 
 //查询操作
@@ -126,6 +140,11 @@ function resetQuery() {
 function handleAddStaff() {
   const data = { title: '添加用户', roles: [{ roleId: 9 }], isInvestor: true }
   proxy.$refs['UserInfoRef'].openDialog(data)
+}
+
+// 新增投资人（打开抽屉）
+function handleAdd() {
+  proxy.$refs.addInvestorDrawerRef.openDrawer([]);
 }
 
 //停用

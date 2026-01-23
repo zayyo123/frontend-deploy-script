@@ -1,4 +1,4 @@
-import { login, logout, getInfo, refreshToken, smsLogin } from '@/api/login'
+import { login, logout, getInfo, refreshToken, smsLogin,getIsCryptoApi } from '@/api/login'
 import { getToken, setToken, setExpiresIn, removeToken } from '@/utils/auth'
 import defAva from '@/assets/logo/logo.png'
 
@@ -13,6 +13,7 @@ const user = {
     permissions: [],
     userId: '',
     uuid: '',
+    isCrypto: false,
   },
 
   mutations: {
@@ -27,6 +28,9 @@ const user = {
     },
     SET_NICKNAME: (state, nickname) => {
       state.nickname = nickname
+    },
+     SET_ISCRYPTO: (state, isCrypto) => {
+      state.isCrypto = isCrypto
     },
     SET_USERID: (state, userId) => {
       state.userId = userId
@@ -57,6 +61,14 @@ const user = {
 
       return new Promise((resolve, reject) => {
         login({ ...userInfo, username }).then(res => {
+          // res = {
+          //   "code": 200,
+          //   "msg": null,
+          //   "data": {
+          //     "access_token": "eyJhbGciOiJIUzUxMiJ9.eyJ1c2VyX2lkIjoxLCJ1c2VyX2tleSI6IjM1YTY2NTAzLTc3YTUtNGI2Zi1iOTNlLTEzYmMwMWI5ODkwZiIsInVzZXJuYW1lIjoiYWRtaW4ifQ.seWMyIIA7idrmlshlSD_-ryhI63BSFap7PqVqO4LdgystJbWhnHVDNFxtareHfEm-P-EUP2xTPA-bKwaVEXnIw",
+          //     "expires_in": 1440
+          //   }
+          // }
           let data = res.data
           if (!data?.securityVerification && data?.access_token) {
             setToken(data.access_token)
@@ -70,7 +82,17 @@ const user = {
         })
       })
     },
-
+  // 获取是否加密
+    async gitIsCrypto({ commit }) {
+      if (getToken()) {
+        return new Promise(async (resolve) => {
+          const res = await getIsCryptoApi();
+          commit('SET_USERID', res.data.userId);
+          commit('SET_ISCRYPTO', res.data.isCrypto);
+          resolve(res);
+        })
+      }
+    },
     //验证码登录
     SmsLogin({ commit }, userInfo) {
       const uid = userInfo.uid

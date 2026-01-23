@@ -1,9 +1,9 @@
-import request from '@/utils/request'
+﻿import request from '@/utils/request'
 
 //获取列表
 export function getInvestmentCostListApi(query) {
     return request({
-        url: '/caseManage/costSetting/list',
+        url: '/caseManage/investCostSetting/selectAllList',
         method: 'get',
         params: query
     })
@@ -33,5 +33,32 @@ export function addInvestmentCostApi(data) {
         url: '/caseManage/costSetting/insert',
         method: 'post',
         data
+    })
+}
+
+//批量新增投资费用
+export function batchInsertInvestCostSettingApi(data) {
+    return request({
+        url: '/caseManage/investCostSetting/batchInsertInvestCostSetting',
+        method: 'post',
+        data
+    })
+}
+
+//更新投资费用设置
+export function updateInvestCostSettingApi(data) {
+    return request({
+        url: '/caseManage/investCostSetting/updateInvestCostSetting',
+        method: 'post',
+        data
+    })
+}
+
+//根据ID查询投资费用设置详情
+export function getInvestCostSettingByIdApi(query) {
+    return request({
+        url: '/caseManage/investCostSetting/selectById',
+        method: 'get',
+        params: query
     })
 }

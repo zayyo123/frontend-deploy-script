@@ -4,7 +4,7 @@
       <div class="wcc-el-steps">
         <el-steps :active="stepActive" align-center>
           <el-step :title="`${isCompress ? '导入' : '创建'}模板`" :description="`编辑模板${isCompress ? '相关' : '正文'}内容`" />
-          <el-step title="签章" description="选择签章机构及律师"></el-step>
+          <el-step title="签章" description="选择签章机构"></el-step>
           <el-step title="预览完成" description="完成模板创建"></el-step>
         </el-steps>
       </div>
@@ -16,8 +16,8 @@
               :options="templateTypeList" />
           </el-form-item>
           <el-form-item label="模板名称" prop="templateName">
-            <el-input v-model="form.templateName" @input="form.batchNum = removeSpaces($event)" placeholder="输入模板名称" style="width: 400px" @blur="checkTemplateName"
-              maxlength="100" show-word-limit />
+            <el-input v-model="form.templateName" @input="form.batchNum = removeSpaces($event)" placeholder="输入模板名称"
+              style="width: 400px" @blur="checkTemplateName" maxlength="100" show-word-limit />
           </el-form-item>
           <div v-if="!isCompress">
             <el-form-item label="正文内容" prop="bodyContent">
@@ -77,10 +77,8 @@
           <div v-else>
             <el-form-item label="上传模板" prop="previewUrl">
               <ImportTemplatePdf v-model:sourceFileUrl="form.previewUrl" v-model:fileName="form.fileName"
-                fileType=".pdf" @getPage="handleGetPage"
-                                 @update:sourceFileUrl="handleUpdateSourceFileUrl"
-                                 @update:firstName="handleUpdateFirstName"
-              />
+                fileType=".pdf" @getPage="handleGetPage" @update:sourceFileUrl="handleUpdateSourceFileUrl"
+                @update:firstName="handleUpdateFirstName" />
             </el-form-item>
           </div>
         </el-form>
@@ -115,8 +113,8 @@
         <div class="template-preview-chapter">
           <div class="template-preview">
             <div ref="previewContentRef" class="template-preview-content">
-              <previewPdf v-if="pdfSrcNotSign && pdfSrcNotSign.length > 0" :key="pdfSrcNotSign" :pdfSrc="pdfSrcNotSign"
-                v-loading="pdfLoading" :total="totalNotSign" />
+              <!-- <previewPdf v-if="pdfSrcNotSign && pdfSrcNotSign.length > 0" :key="pdfSrcNotSign" :pdfSrc="pdfSrcNotSign"
+                v-loading="pdfLoading" :total="totalNotSign" /> -->
             </div>
             <div ref="previewRef" class="template-preview-sign-area" @dragover="handleDragover"
               @dragleave="handleDragleave" @drop="handleDrop" />
@@ -129,9 +127,11 @@
               </div>
             </template>
           </div>
-          <div ref="chapterListRef" :key="signKey" class="template-chapter-list ml10" :style="`margin-top:${paddingPosition}px`">
+          <div ref="chapterListRef" :key="signKey" class="template-chapter-list ml10"
+            :style="`margin-top:${paddingPosition}px`">
             <template v-for="(item, index) in positionListRight" :key="index">
-              <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef" :style="item.left && item.top ? `position: absolute;left:${item.left}px; top:${item.top}px; z-index:${index + 3};` : ''"
+              <div class="template-chapter-item" draggable="true" v-if="item.info" ref="dragElRef"
+                :style="item.left && item.top ? `position: absolute;left:${item.left}px; top:${item.top}px; z-index:${index + 3};` : ''"
                 @dragstart="handleDragstart(item.index, $event)" @mousedown="getMouse" :data-chapter-info="item.index">
                 <img class="chapter-img" :src="item.info" alt="" />
               </div>
@@ -303,7 +303,7 @@ function getAttorneyList(index, lawId) {
     data.form.positionList[index] = {}
   }
   const back = JSON.parse(JSON.stringify(data.form.positionList[index]));
-  const obj ={...back,...JSON.parse(JSON.stringify(lawList.value.find((item) => item.id == lawId)))} ;
+  const obj = { ...back, ...JSON.parse(JSON.stringify(lawList.value.find((item) => item.id == lawId))) };
   obj.pid = index;
   obj.index = index;
   obj.signType = 1;
@@ -402,12 +402,11 @@ let pageLength = 1123;
 
 // 鼠标放下的事件
 function handleDrop(e) {
-  console.log(signImg.classList)
   let top = e.offsetY - mouseY;
   let left = e.offsetX - mouseX;
   if (!signImg.classList.contains("template-chapter-list") && !signImg.classList.contains("ml10")) {
     signImg.style = `position: absolute;top: ${top}px;left: ${left}px;z-index:${zIndex < 3 ? 3 : zIndex
-    };`;
+      };`;
   }
   data.form.positionList[index].top = top;
   data.form.positionList[index].left = left
@@ -540,7 +539,6 @@ function nextstep() {
       break;
     case 1:
       if (!flag) {
-        console.log(form.value.positionList)
         proxy.$refs["signFormRef"].validate((valid) => {
           if (valid) {
             flag = true;
@@ -798,22 +796,19 @@ watch(() => form.value.positionList, () => {
     form.value.positionList?.filter((sign) => sign.location == "left")
   positionListRight.value = form.value.positionList &&
     form.value.positionList?.filter((sign) => sign.location == "right")
-
-  console.log('positionListLeft编辑', positionListLeft.value);
-  console.log('positionListRight新增  ', positionListRight.value);
 }, { deep: true })
 
 // 去空格
-function  removeSpaces(value) {
+function removeSpaces(value) {
   return value.replace(/\s/g, '');
 }
 
 //变化浏览器高度
-function updateScrollPosition(){
+function updateScrollPosition() {
   let scrollTop = window.scrollY;
-  if(scrollTop > signBoxPosition.value){
+  if (scrollTop > signBoxPosition.value) {
     paddingPosition.value = scrollTop - signBoxPosition.value;
-  }else{
+  } else {
     paddingPosition.value = 0;
   }
 }
@@ -823,7 +818,7 @@ function getOffsetTop() {
   //补充距离
   const keepPosition = 316;
   //修改top距离
-  nextTick(() =>{
+  nextTick(() => {
     let distance = document.querySelector('.sign-form').offsetHeight;
     signBoxPosition.value = keepPosition + distance;
   })
@@ -846,7 +841,7 @@ onMounted(() => {
       isCompress.value = res.data.sourceFileType == 0 ? false : true;
       res.data.positionList = res.data.positionList || [];
       res.data.positionList = res.data.positionList.map(item => {
-        if(item.signCode){
+        if (item.signCode) {
           item.signerId = item.signCode;
         }
         return item;
@@ -1065,7 +1060,8 @@ img.chapter-img {
   .template-chapter-list {
     max-height: 663px;
     overflow-y: auto;
-    padding:0px;
+    padding: 0px;
+
     &>div {
       margin-bottom: 10px;
     }

@@ -16,13 +16,13 @@
             <el-tab-pane
               label="信息安全"
               name="0"
-              v-if="checkPermi(['system:legal:info'])"
+              v-if="checkPermi(['system:legal:info']) && operationType !== 'disableCopy'"
             ></el-tab-pane>
-            <template v-if="!isOtherClick">
+            <template v-if="!isOtherClick || operationType === 'disableCopy'">
               <el-tab-pane
                 label="水印设置"
                 name="1"
-                v-if="checkPermi(['system:legal:water'])"
+                v-if="checkPermi(['system:legal:water']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
               <el-tab-pane
                 label="页面限制"
@@ -32,33 +32,34 @@
               <el-tab-pane
                 label="标签管理"
                 name="3"
-                v-if="checkPermi(['system:legal:label'])"
+                v-if="checkPermi(['system:legal:label']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
               <el-tab-pane
                 label="合规宣导"
                 name="4"
-                v-if="checkPermi(['system:legal:rules'])"
+                v-if="checkPermi(['system:legal:rules']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
               <el-tab-pane
                 label="实名认证"
                 name="5"
-                v-if="checkPermi(['system:legal:name'])"
+                v-if="checkPermi(['system:legal:name']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
               <el-tab-pane
                 label="安全验证"
                 name="6"
-                v-if="checkPermi(['system:legal:safety'])"
+                v-if="checkPermi(['system:legal:safety']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
               <el-tab-pane
                 label="资料链接有效期"
                 name="7"
-                v-if="checkPermi(['system:legal:linkValidity'])"
+                v-if="checkPermi(['system:legal:linkValidity']) && operationType !== 'disableCopy'"
               />
               <el-tab-pane
                 label="百度地图密钥"
                 name="8"
-                v-if="checkPermi(['system:legal:baiduMapKey'])"
+                v-if="checkPermi(['system:legal:baiduMapKey']) && operationType !== 'disableCopy'"
               ></el-tab-pane>
+              <el-tab-pane label="白名单访问" name="9" v-if="operationType !== 'disableCopy'"></el-tab-pane>
             </template>
           </el-tabs>
         </div>
@@ -66,19 +67,31 @@
 
       <el-col :span="20" :xs="24">
         <infoSafe
-          v-if="tabActive == 0 && checkPermi(['system:legal:info'])"
+          v-if="tabActive == 0 && checkPermi(['system:legal:info']) && operationType !== 'disableCopy'"
           :selectNum="selectNum"
           :isOtherClick="isOtherClick"
           :selectId="selectId"
+          :operationType="operationType"
         />
+        <disableCopy
+          v-if="tabActive == 2 && operationType === 'disableCopy'"
+          :selectNum="selectNum"
+          :isOtherClick="isOtherClick"
+          :selectId="selectId"
+          :operationType="operationType"
+        />
+        <pageLimit v-if="tabActive == 2 && operationType !== 'disableCopy'" />
         <watermark v-if="tabActive == 1" />
-        <pageLimit v-if="tabActive == 2" />
         <labelVue v-if="tabActive == 3" />
         <propagate v-if="tabActive == 4" />
         <realname v-if="tabActive == 5" />
         <safetyCheck v-if="tabActive == 6" />
         <linkValidity v-if="tabActive == 7" />
         <baiduMapKey v-if="tabActive == 8" />
+        <whiteVue
+          v-if="tabActive == 9"
+          v-model:status="states.whitelistStatus"
+        />
       </el-col>
     </el-row>
   </div>
@@ -95,16 +108,34 @@ import safetyCheck from "./page/safetyCheck";
 import baiduMapKey from "./page/baiduMapKey";
 import { checkPermi } from "@/utils/permission";
 import linkValidity from "./page/linkValidity";
+import whiteVue from "./page/white.vue";
+import disableCopy from "./page/disableCopy";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const states = reactive({
+  whitelistStatus: false,
+});
 const isOtherClick = ref(false);
 const selectNum = ref(0);
 const selectId = ref([]);
+const operationType = ref(''); // 接收操作类型
 
 const tabActive = ref("0");
 
 //检测权限
 function checkPower() {
+  // 如果是批量禁用复制操作，跳转到页面限制
+  if (operationType.value === 'disableCopy') {
+    tabActive.value = "2";
+    return;
+  }
+  
+  // 如果是批量脱敏操作，跳转到信息安全
+  if (operationType.value === 'desensitize') {
+    tabActive.value = "0";
+    return;
+  }
+  
   if (checkPermi(["system:legal:info"])) {
     tabActive.value = "0";
   } else if (checkPermi(["system:legal:water"])) {
@@ -127,26 +158,45 @@ function checkPower() {
     tabActive.value = undefined;
   }
 }
-checkPower();
+
+onMounted(() => {
+  nextTick(() => {
+    checkPower();
+  });
+});
 
 function getRoute() {
   try {
     if (Object.keys(route.query).length > 0) {
       const isOther = JSON.parse(route.query.isOther || false);
       isOtherClick.value = !!isOther;
-      selectId.value = Array.isArray(route.query.selectId)
-        ? route.query.selectId
-        : route.query.selectId
-        ? [route.query.selectId]
-        : [];
+      
+      // 正确解析selectId：可能是JSON字符串或直接值
+      if (route.query.selectId) {
+        try {
+          selectId.value = JSON.parse(route.query.selectId);
+        } catch (e) {
+          // 如果解析失败，可能是单个值
+          selectId.value = [route.query.selectId];
+        }
+      } else {
+        selectId.value = [];
+      }
+      
       selectNum.value = selectId.value.length;
+      operationType.value = route.query.type || ''; // 接收操作类型
     } else {
       isOtherClick.value = false;
       selectNum.value = 0;
+      operationType.value = '';
+      selectId.value = [];
     }
   } catch (error) {
+    console.error('路由参数解析错误:', error);
     isOtherClick.value = false;
     selectNum.value = 0;
+    operationType.value = '';
+    selectId.value = [];
   }
 }
 getRoute();
@@ -155,8 +205,11 @@ watch(
   () => route.query,
   () => {
     getRoute();
+    nextTick(() => {
+      checkPower(); // 添加权限检查，确保正确设置tabActive
+    });
   },
-  { deep: true }
+  { deep: true },
 );
 </script>
 
