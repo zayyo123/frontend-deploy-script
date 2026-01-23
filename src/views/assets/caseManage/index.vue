@@ -287,6 +287,7 @@
           />
         </el-select> -->
         <el-cascader
+        @focus="getProvince"
           v-model="queryParams.registerList"
           :options="areaOptions"
           :props="cascaderProps"
@@ -1599,7 +1600,7 @@ function getProductType() {
 //获取省份筛选
 function getProvince() {
   getProvinces().then((res) => {
-    provinceScreening.value = res.data;
+    areaOptions.value = res.data;
   });
 }
 
