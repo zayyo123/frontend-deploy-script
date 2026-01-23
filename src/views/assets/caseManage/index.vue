@@ -288,7 +288,7 @@
         </el-select> -->
         <el-cascader
         @focus="getProvince"
-          v-model="queryParams.registerList"
+          v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
           clearable
@@ -1297,7 +1297,7 @@ import {
   getOwners,
   getLabels,
   getCaseCount,
-  getProvinces,
+  getCityOptions,
   getProductTypes,
   getTeam,
   getStopType,
@@ -1315,6 +1315,7 @@ const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
+const registerList = ref([]);
 let ruleResult = false; //是否存在规则
 // 表单验证规则
 const rules = {
@@ -1452,55 +1453,16 @@ const cascaderProps = {
   checkStrictly: true, // 允许选任意层级
   emitPath: true, // 返回完整路径 [省, 市, 区]
   multiple: true,
+  value: 'label', 
+  label: 'label',
 };
+
+const areaNameList = computed(() => {
+ return registerList.value.map(item => item.join('')).join(',')
+})
+
 // 省市区三级联动假数据（后续可替换为接口返回的数据）
-const areaOptions = ref([
-  {
-    label: "浙江省",
-    value: "浙江省",
-    children: [
-      {
-        label: "杭州市",
-        value: "杭州市",
-        children: [
-          { label: "西湖区", value: "西湖区" },
-          { label: "上城区", value: "上城区" },
-          { label: "滨江区", value: "滨江区" },
-        ],
-      },
-      {
-        label: "宁波市",
-        value: "宁波市",
-        children: [
-          { label: "海曙区", value: "海曙区" },
-          { label: "江北区", value: "江北区" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "江苏省",
-    value: "江苏省",
-    children: [
-      {
-        label: "南京市",
-        value: "南京市",
-        children: [
-          { label: "玄武区", value: "玄武区" },
-          { label: "秦淮区", value: "秦淮区" },
-        ],
-      },
-      {
-        label: "苏州市",
-        value: "苏州市",
-        children: [
-          { label: "姑苏区", value: "姑苏区" },
-          { label: "吴中区", value: "吴中区" },
-        ],
-      },
-    ],
-  },
-]);
+const areaOptions = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
 const filterHistoryData = [
@@ -1539,6 +1501,7 @@ function getList() {
   if (Array.isArray(form.ticketType)) {
     form.ticketType = form.ticketType.join(",");
   }
+  form.registerList = areaNameList.value || undefined;
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1599,7 +1562,7 @@ function getProductType() {
 
 //获取省份筛选
 function getProvince() {
-  getProvinces().then((res) => {
+  getCityOptions().then((res) => {
     areaOptions.value = res.data;
   });
 }
@@ -1749,6 +1712,7 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
+  registerList.value = [];
   getList();
 }
 
@@ -1766,6 +1730,7 @@ function getStaticForQuery() {
     if (Array.isArray(form.ticketType)) {
       form.ticketType = form.ticketType.join(",");
     }
+    form.registerList = areaNameList.value || undefined;
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -2014,6 +1979,7 @@ async function handleExport(i) {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
+      form.registerList = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -2094,6 +2060,7 @@ function openLabelCase() {
     if (Array.isArray(data.queryParams.ticketType)) {
       data.queryParams.ticketType = data.queryParams.ticketType.join(",");
     }
+    data.queryParams.registerList = areaNameList.value || undefined;
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -2131,6 +2098,7 @@ function propData(query) {
   form.entrustingBatchNums = form.entrustingBatchNums
     ? String(form.entrustingBatchNums)
     : "";
+  form.registerList = areaNameList.value || undefined;
   return form;
 }
 //获取委案批次号
@@ -2343,6 +2311,7 @@ const toPreDivision = async () => {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
+      form.registerList = areaNameList.value || undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
         ? String(form.entrustingBatchNums)
         : "";

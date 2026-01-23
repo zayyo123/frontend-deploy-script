@@ -270,7 +270,8 @@
       </el-form-item>
       <el-form-item label="省份筛选" prop="registerList">
         <el-cascader
-          v-model="queryParams.registerList"
+          @focus="getProvince"
+          v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
           clearable
@@ -1336,7 +1337,7 @@ import {
   getBatchNums,
   getOwners,
   getLabels,
-  getProvinces,
+  getCityOptions,
   getProductTypes,
   getTeam,
   getStopType,
@@ -1442,6 +1443,7 @@ const selectedCaseInfo = ref({});
 
 const settleState = ref([]);
 const teamName = ref([]);
+const registerList = ref([]);
 
 // 列显隐信息
 const columns = ref([
@@ -1493,54 +1495,16 @@ const cascaderProps = {
   checkStrictly: true, // 允许选任意层级
   emitPath: true, // 返回完整路径 [省, 市, 区]
   multiple: true,
+  value: 'label', 
+  label: 'label',
 };
+
+const areaNameList = computed(() => {
+ return registerList.value.map(item => item.join('')).join(',')
+})
+
 // 省市区三级联动假数据（后续可替换为接口返回的数据）
 const areaOptions = ref([
-  {
-    label: "浙江省",
-    value: "浙江省",
-    children: [
-      {
-        label: "杭州市",
-        value: "杭州市",
-        children: [
-          { label: "西湖区", value: "西湖区" },
-          { label: "上城区", value: "上城区" },
-          { label: "滨江区", value: "滨江区" },
-        ],
-      },
-      {
-        label: "宁波市",
-        value: "宁波市",
-        children: [
-          { label: "海曙区", value: "海曙区" },
-          { label: "江北区", value: "江北区" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "江苏省",
-    value: "江苏省",
-    children: [
-      {
-        label: "南京市",
-        value: "南京市",
-        children: [
-          { label: "玄武区", value: "玄武区" },
-          { label: "秦淮区", value: "秦淮区" },
-        ],
-      },
-      {
-        label: "苏州市",
-        value: "苏州市",
-        children: [
-          { label: "姑苏区", value: "姑苏区" },
-          { label: "吴中区", value: "吴中区" },
-        ],
-      },
-    ],
-  },
 ]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
@@ -1584,6 +1548,7 @@ function queryParamsHandle() {
     delete queryParams.value.repaymentState;
   }
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
+  form.registerList = areaNameList.value || undefined;
   form.preAllocationStatus =
     queryParams.value?.preAllocationStatus?.join(",") || undefined;
   form.previousCreate =
@@ -1663,8 +1628,8 @@ function getProductType() {
 
 //获取省份筛选
 function getProvince() {
-  getProvinces().then((res) => {
-    provinceScreening.value = res.data;
+  getCityOptions().then((res) => {
+    areaOptions.value = res.data;
   });
 }
 

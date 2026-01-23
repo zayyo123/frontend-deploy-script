@@ -511,3 +511,11 @@ export function queryRuleDetail(ruleId) {
       method: 'get',
   })
 }
+
+//获取省份筛选
+export function getCityOptions() {
+  return request({
+      url: '/caseManage/allocation/getCityOptions',
+      method: 'get'
+  })
+}
