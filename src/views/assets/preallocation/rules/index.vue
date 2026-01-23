@@ -55,8 +55,46 @@
       <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
     
-    <el-row class="mb10" :gutter="10">
-      <el-button type="primary" plain @click="addRule" v-hasPermi="['preallocation:rule:addRule']">创建规则</el-button>
+    <el-row  class="mb10 hint mt20" :gutter="10">
+      <el-button type="primary" plain @click="addRule" v-hasPermi="['preallocation:rules:add']">创建规则</el-button>
+      <el-tooltip effect="light" placement="bottom-start">
+        <div>
+          <svg-icon class="hint-item text-warning" icon-class="question" />
+        </div>
+        <template #content>
+          <div class="info-tip">
+            <el-icon class="info-tip-icon" :size="16">
+              <warning-filled />
+            </el-icon>
+            <div>
+              <p>
+                一、案件进入预分案案件池的类型分为以下两种:
+              </p>
+              <p>
+                系统操作类型：通过在预分案池页面点击"更新案件"来触发系统执行更新操作。
+              </p>
+              <p>
+                人工操作类型：
+              </p>
+              <p>
+                1. 在资产分案页面的案件列表，选择案件后点击"放入预分案案件池"。
+              </p>
+              <p>
+                2. 在资产分案页面，点击"模板导入预分案案件池"，并上传Excel文件（包含案件ID列表）。
+              </p>
+              <p>
+                二、预分案案件池中的案件不会重复,不同方式放入的相同案件,系统会自动进行数据去重,只保留最新方式加入的案件;
+              </p>
+              <p>
+                三、每个规则类型的规则只能开启一条,开启规则状态时,需要把相同规则类型的规则先关闭,再开启当前规则;
+              </p>
+              <p>
+                四、列表第一条和第二条规则,是系统默认生成两条记录作为系统操作的默认规则和扔操作的默认规则,默认开启;
+              </p>
+            </div>
+          </div>
+        </template>
+      </el-tooltip>
       <right-toolbar
       v-model:showSearch="showSearch"
       :columns="columns"
@@ -149,30 +187,31 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="创建人"
+        label="操作人"
         align="center"
-        key="createUser"
-        prop="createUser"
+        key="updateUser"
+        prop="updateUser"
         :min-width="180"
         v-if="columns[5].visible"
       />
       <el-table-column
-        label="创建时间"
+        label="操作时间"
         align="center"
-        key="createTime"
-        prop="createTime"
+        key="updateTime"
+        prop="updateTime"
         :min-width="180"
         v-if="columns[6].visible"
       />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row, $index }">
-          <el-button type="primary" link @click="editRule(row)"
+          <el-button type="primary" link @click="editRule(row)" v-hasPermi="['preallocation:rules:edit']"
             >编辑规则</el-button
           >
           <el-button
             type="primary"
             link
             @click="removeRule(row)"
+            v-hasPermi="['preallocation:rules:del']"
             v-if="$index > 1"
             >删除</el-button
           >
@@ -223,8 +262,8 @@ const columns = ref([
   { key: 2, label: "规则类型", visible: true },
   { key: 3, label: "案件剔除条件设置", visible: true },
   { key: 4, label: "状态", visible: true },
-  { key: 5, label: "创建人", visible: true },
-  { key: 6, label: "创建时间", visible: true },
+  { key: 5, label: "操作人", visible: true },
+  { key: 6, label: "操作时间", visible: true },
 ]);
 
 const getList = () => {
@@ -295,4 +334,14 @@ function resetQuery() {
 }
 </script>
 <style scoped>
+  .info-tip {
+  border: unset;
+}
+
+
+:deep(.hint .el-tooltip__trigger) {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+}
 </style>

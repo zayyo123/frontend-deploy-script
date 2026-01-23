@@ -2315,17 +2315,43 @@ const toPreDivision = async () => {
       obj.caseIdsStr = caseIds.value.join(",");
       obj.allQuery = false;
     } else {
-      obj = proxy.addFieldsRange(queryParams.value, rangfiles);
-      if (Array.isArray(obj.batchNum)) {
-        obj.batchNum = String(obj.batchNum);
+      if (queryParams.value.name) {
+        queryParams.value.outsourcingTeamId =
+          queryParams.value.name.split(":")[1];
+      } else {
+        queryParams.value.outsourcingTeamId = undefined;
       }
-      obj.entrustingBatchNums = obj.entrustingBatchNums
-        ? String(obj.entrustingBatchNums)
+      queryParams.value.allocatedStateStr =
+        activeTab.value == "全部" ? undefined : activeTab.value;
+      // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
+      if (
+        settleState.value &&
+        (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)
+      ) {
+        queryParams.value.repaymentState = Array.isArray(settleState.value)
+          ? settleState.value.join(",")
+          : String(settleState.value);
+      } else {
+        delete queryParams.value.repaymentState;
+      }
+      let form = proxy.addFieldsRange(queryParams.value, rangfiles);
+      if (Array.isArray(form.batchNum)) {
+        form.batchNum = String(form.batchNum);
+      }
+      // 工单类型数组转字符串（单选和多选都传字符串）
+      if (Array.isArray(form.ticketType)) {
+        form.ticketType = form.ticketType.join(",");
+      }
+      form.entrustingBatchNums = form.entrustingBatchNums
+        ? String(form.entrustingBatchNums)
         : "";
-      obj.allQuery = true;
-      obj.queryParams = obj;
-      delete obj.pageSize;
-      delete obj.pageNum;
+      delete form.pageSize;
+      delete form.pageNum;
+
+      obj = {
+        allQuery: true,
+        ...form,
+      };
     }
     // return Promise，让 await 等待请求完成
     return addPool(obj)
@@ -2337,7 +2363,7 @@ const toPreDivision = async () => {
         throw err; // 重新抛出错误，让调用方知道请求失败
       });
   } catch (error) {
-    console.error("-------调式-------:", error);
+    console.error("---调试---:", error);
     throw error;
   }
 };

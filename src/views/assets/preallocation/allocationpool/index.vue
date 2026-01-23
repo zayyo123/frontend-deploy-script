@@ -572,11 +572,11 @@
           <el-option
             v-for="item in [
               {
-                code: '1',
+                code: '0',
                 info: '是',
               },
               {
-                code: '0',
+                code: '1',
                 info: '否',
               },
             ]"
@@ -600,7 +600,7 @@
       </el-form-item>
       <el-form-item label="过往分案机构">
         <el-select
-          v-model="queryParams.previousCreate"
+          v-model="teamName"
           placeholder="请选择过往分案机构"
           @focus="getTeamOptions"
           clearable
@@ -718,7 +718,7 @@
 
     <el-row class="mb10">
       <el-dropdown
-        v-hasPermi="['case:manage:division:pre']"
+        v-hasPermi="['preallocation:allocationpool:pre']"
         class="mr10"
         @command="preCase"
       >
@@ -735,7 +735,7 @@
         </template>
       </el-dropdown>
       <el-dropdown
-        v-hasPermi="['case:manage:division:pre']"
+        v-hasPermi="['preallocation:allocationpool:del']"
         class="mr10"
         @command="remove"
       >
@@ -752,7 +752,7 @@
         </template>
       </el-dropdown>
       <el-dropdown
-        v-hasPermi="['case:manage:division:pre']"
+        v-hasPermi="['preallocation:allocationpool:lock']"
         class="mr10"
         @command="lock"
       >
@@ -769,7 +769,7 @@
         </template>
       </el-dropdown>
       <el-dropdown
-        v-hasPermi="['case:manage:division:pre']"
+        v-hasPermi="['preallocation:allocationpool:unlock']"
         class="mr10"
         @command="unlockFun"
       >
@@ -787,14 +787,14 @@
       </el-dropdown>
       <div class="top-right-btn">
         <el-button
-          v-hasPermi="['case:manage:division:joint']"
+          v-hasPermi="['preallocation:allocationpool:update']"
           plain
           type="success"
           @click="updateCaseFun"
           >更新案件
         </el-button>
         <el-button
-          v-hasPermi="['case:manage:batchandle']"
+          v-hasPermi="['preallocation:allocationpool:export']"
           plain
           type="warning"
           @click="exportCaseFun"
@@ -1428,7 +1428,7 @@ const caseIds = ref([]); //列表选中id集合
 const single = ref(true); //是否可操作
 const selectedArr = ref([]); //列表选中集合
 
-const timer = ref(null); //计时器
+const timer = ref(null); //计时器teamName
 
 const statistics = ref({
   totalClientMoney: 0,
@@ -1441,6 +1441,7 @@ const statistics = ref({
 const selectedCaseInfo = ref({});
 
 const settleState = ref([]);
+const teamName = ref([]);
 
 // 列显隐信息
 const columns = ref([
@@ -1593,6 +1594,19 @@ function queryParamsHandle() {
   // 工单类型数组转字符串（单选和多选都传字符串）
   if (Array.isArray(form.ticketType)) {
     form.ticketType = form.ticketType.join(",");
+  }
+  // 处理机构名称：可能是数组或单个值
+  if (teamName.value) {
+    const nameArray = Array.isArray(teamName.value) 
+      ? teamName.value 
+      : [teamName.value];
+    form.previousCreate = nameArray
+      .map((item) => {
+        return String(item).replace(/^temd:/, "");
+      })
+      .join(",");
+  } else {
+    form.previousCreate = undefined;
   }
   return form;
 }
@@ -1769,6 +1783,7 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
+  teamName.value = [];
   getList();
 }
 

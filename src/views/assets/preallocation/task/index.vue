@@ -178,6 +178,7 @@
     <el-row class="mb10">
       <div style="height: 20px;">
         <el-button
+        v-hasPermi="['preallocation:task:start']"
         type="danger"
         plain
         @click="startTaskFun"
@@ -192,6 +193,7 @@
         @click="revokeTaskFun"
         v-if="activeTab == '待启动'"
         :disabled="single"
+        v-hasPermi="['preallocation:task:revoke']"
       >
         撤销任务
       </el-button>
@@ -199,7 +201,7 @@
 
       <div class="top-right-btn">
         <el-dropdown
-          v-hasPermi="['case:manage:division:pre']"
+          v-hasPermi="['preallocation:task:export']"
           class="mr10"
           @command="exportTask"
         >
@@ -344,12 +346,13 @@
       <el-table-column
         label="回款目标"
         align="center"
-        key="repaymentTarget"
-        prop="repaymentTarget"
+        key="targetBackMoney"
+        prop="targetBackMoney"
         width="120"
-        :formatter="settlementStatusFor"
         v-if="columns[11].visible"
-      />
+      >
+        <template #default="{ row }"> {{ row.targetBackMoney ?? 0 }}% </template>
+      </el-table-column>
       <el-table-column
         label="回款目标金额"
         align="center"
@@ -434,17 +437,21 @@
             type="primary"
             link
             @click="downloadResultFun(row)"
+            v-hasPermi="['preallocation:task:export']"
             v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab)"
             >分案结果下载</el-button
           >
           <template v-if="activeTab == '待启动'">
             <el-button type="primary" link @click="downloadDetails(row)"
+              v-hasPermi="['preallocation:task:export']"
               >预分案明细下载</el-button
             >
             <el-button type="primary" link @click="startTaskFun(_, row.taskId)"
+              v-hasPermi="['preallocation:task:start']"
               >启动任务</el-button
             >
             <el-button type="primary" link @click="revokeTaskFun(_, row.taskId)"
+              v-hasPermi="['preallocation:task:revoke']"
               >撤销任务</el-button
             >
           </template>
