@@ -3,7 +3,7 @@ import request from '@/utils/request'
 // 签章管理-查询列表
 export function getSignList(query) {
   return request({
-    url: '/sign/law/sign/',
+    url: '/sign/law/sign/list',
     method: 'get',
     params: query
   })

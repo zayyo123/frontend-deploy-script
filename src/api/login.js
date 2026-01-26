@@ -88,3 +88,11 @@ export function smsLogin(data) {
     data:data
   })
 }
+
+// 获取是否加密
+export function getIsCryptoApi() {
+  return request({
+    url: '/auth/isCrypto',
+    method: 'get',
+  })
+}

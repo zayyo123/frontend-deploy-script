@@ -1,4 +1,4 @@
-import { login, logout, getInfo, refreshToken, smsLogin } from '@/api/login'
+import { login, logout, getInfo, refreshToken, smsLogin,getIsCryptoApi } from '@/api/login'
 import { getToken, setToken, setExpiresIn, removeToken } from '@/utils/auth'
 import defAva from '@/assets/logo/logo.png'
 
@@ -13,6 +13,7 @@ const user = {
     permissions: [],
     userId: '',
     uuid: '',
+    isCrypto: false,
   },
 
   mutations: {
@@ -27,6 +28,9 @@ const user = {
     },
     SET_NICKNAME: (state, nickname) => {
       state.nickname = nickname
+    },
+     SET_ISCRYPTO: (state, isCrypto) => {
+      state.isCrypto = isCrypto
     },
     SET_USERID: (state, userId) => {
       state.userId = userId
@@ -78,7 +82,17 @@ const user = {
         })
       })
     },
-
+  // 获取是否加密
+    async gitIsCrypto({ commit }) {
+      if (getToken()) {
+        return new Promise(async (resolve) => {
+          const res = await getIsCryptoApi();
+          commit('SET_USERID', res.data.userId);
+          commit('SET_ISCRYPTO', res.data.isCrypto);
+          resolve(res);
+        })
+      }
+    },
     //验证码登录
     SmsLogin({ commit }, userInfo) {
       const uid = userInfo.uid
