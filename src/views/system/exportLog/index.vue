@@ -131,7 +131,7 @@ const exportTypeList = ref([
     ]
   },
   {
-    code: 'system:exportLog:paymentRecord', info: '预分案处理导出'
+    code: 'system:exportLog:pre', info: '预分案处理导出'
   }
 ])
 //获取列表
