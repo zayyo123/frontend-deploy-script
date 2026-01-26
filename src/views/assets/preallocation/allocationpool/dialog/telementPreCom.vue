@@ -44,7 +44,7 @@
     }
   });
   const { form, rules } = toRefs(data);
-  let submitFun;
+  const submitFun = ref(null);
   
   const upload = reactive({
     // 设置上传的请求头部
@@ -58,7 +58,7 @@
   function opendialog(text,submitfun) {
     open.value = true;
     title.value = text;
-    submitFun = submitfun;
+    submitFun.value = submitfun;
   }
 
 
@@ -152,18 +152,29 @@ function downTpl() {
     form.value.originalFilename = files.value[0].originalFilename;
     proxy.$refs["formRef"].validate((valid) => {
       if (valid) {
+        if (!submitFun.value || typeof submitFun.value !== 'function') {
+          console.error('---调试---: submitFun 不是函数', submitFun.value);
+          return;
+        }
         loading.value = true;
         let params = {
           fileUrl: form.value.files,
           originalFilename: form.value.originalFilename,
         }
-        submitFun(params)
+        const promise = submitFun.value(params);
+        if (!promise || typeof promise.then !== 'function') {
+          console.error('---调试---: submitFun 返回的不是 Promise', promise);
+          loading.value = false;
+          return;
+        }
+        promise
           .then((res) => {
             loading.value = false;
-            proxy.$modal.success(res.msg);
+            proxy.$modal.msgSuccess(res.msg);
             cancel();
           })
-          .catch(() => {
+          .catch((err) => {
+            console.error('---调试---: catch 执行', err);
             loading.value = false;
           });
       }

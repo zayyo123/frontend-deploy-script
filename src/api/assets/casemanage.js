@@ -454,7 +454,7 @@ export function importPreAllocation(data) {
 //下载模板
 export function downloadExport() {
   return request({
-      url: '/caseManage/preAllocation/export',
+      url: '/caseManage/allocation/export',
       method: 'post',
       responseType: 'blob',
   })

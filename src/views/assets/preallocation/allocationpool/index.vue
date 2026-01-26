@@ -894,8 +894,8 @@
       <el-table-column
         label="转让方"
         align="center"
-        key="entrustingPartyId"
-        prop="entrustingPartyId"
+        key="entrustingPartyName"
+        prop="entrustingPartyName"
         width="100px"
         v-if="columns[7].visible"
       />
@@ -1303,7 +1303,7 @@
     <!-- 模板导入预分案 -->
     <telementPre ref="telementPreRef" />
     <!-- 通用模板 -->
-    <telementPreCom ref="telementPreComRef" />
+    <telementPreCom ref="telementPreComRef" @querylist="getList" />
     <!-- 导出案件 -->
     <exportDialog
       :query="queryParams"
