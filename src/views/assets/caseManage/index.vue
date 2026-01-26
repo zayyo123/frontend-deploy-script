@@ -445,6 +445,19 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="是否失信被执行人" prop="isDishonest">
+        <el-select
+          v-model="queryParams.isDishonest"
+          placeholder="请选择"
+          clearable
+          :reserve-keyword="false"
+          style="width: 320px"
+        >
+          <el-option label="是" value="是" />
+          <el-option label="否" value="否" />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="停案类型" prop="stopUrgingType">
         <el-select
           v-model="queryParams.stopUrgingType"
@@ -700,6 +713,13 @@
         >模板分案
       </el-button>
       <div class="top-right-btn">
+        <el-button
+          v-hasPermi="['case:manage:update:dishonest']"
+          plain
+          type="warning"
+          @click="openUpdateDishonestExecutor"
+          >更新失信执行人
+        </el-button>
         <el-button
           v-hasPermi="['case:manage:division:joint']"
           plain
@@ -1138,6 +1158,14 @@
         v-if="columns[25].visible"
         width="100"
       />
+      <el-table-column
+        label="是否失信被执行人"
+        align="center"
+        key="isDishonest"
+        prop="isDishonest"
+        v-if="columns[30].visible"
+        width="120"
+      />
       <el-table-column label="操作" width="100" fixed="right">
         <template #default="{ row }">
           <el-dropdown trigger="hover" @command="handlesCommand">
@@ -1241,6 +1269,9 @@
 
     <!-- 资料申请 -->
     <applyData ref="applyDataRef" />
+
+    <!-- 更新失信执行人 -->
+    <UpdateDishonestExecutorDrawer v-model="updateDishonestExecutorVisible" />
   </div>
 </template>
 
@@ -1259,6 +1290,7 @@ import templateRestoration from "./dialogIndex/templateRestoration.vue";
 import payment from "./dialogIndex/payment.vue";
 import reduction from "./dialogIndex/reduction.vue";
 import applyData from "./dialogIndex/applyData.vue";
+import UpdateDishonestExecutorDrawer from "./drawer/UpdateDishonestExecutorDrawer.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -1308,6 +1340,7 @@ const data = reactive({
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
     ticketType: [], // 工单类型列表
+    isDishonest: '', // 是否失信被执行人
   },
 });
 const rangfiles = [
@@ -1372,6 +1405,9 @@ const selectedCaseInfo = ref({});
 const settleState = ref([]);
 const activeTab = ref("0");
 
+// 更新失信执行人抽屉显示状态
+const updateDishonestExecutorVisible = ref(false);
+
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "案件ID", visible: true },
@@ -1405,6 +1441,7 @@ const columns = ref([
   { key: 27, label: "停催类型", visible: true },
   { key: 28, label: "账龄", visible: true },
   { key: 29, label: "还款状态", visible: true },
+  { key: 30, label: "是否失信被执行人", visible: true },
 ]);
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
@@ -1951,6 +1988,11 @@ function tojointDebt() {
 //案件批量操作
 function caseBatchHandle() {
   router.push("/assets/caseManage-handle/batchHandle");
+}
+
+//打开更新失信执行人抽屉
+function openUpdateDishonestExecutor() {
+  updateDishonestExecutorVisible.value = true;
 }
 
 //打开回收案件等案件操作
