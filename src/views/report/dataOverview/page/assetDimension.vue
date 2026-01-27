@@ -119,12 +119,14 @@
         </template>
       </el-table-column>
     </el-table>
-     <div class="explain ml20 mt20">数据统计说明：<br>
-（1）月均本金回收率：= 累计本金回收率 / 月份跨度数；<br>
-（2）未结清户数：= 资产总户数-已结清户数；<br>
-（3）已结清/已停催户数 数据说明：统计从资产入库至选择日期的结束日期的累计户数；</div>
     <pagination v-show="total > 0" :total="total" :autoScroll="false" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+     <div class="explain ml20 mt20 ">数据统计说明：<br>
+      （1）月均本金回收率：= 累计本金回收率 / 月份跨度数；<br>
+      （2）未结清户数：= 资产总户数-已结清户数；<br>
+      （3）已结清/已停催户数 数据说明：统计从资产入库至选择日期的结束日期的累计户数；
+    </div>
+
   </div>
 </template>
 
@@ -244,6 +246,7 @@ function handleSortChange({ prop, order }) {
 .asset-dimension {
   margin-top: 40px;
   box-shadow: 0 0px 4px 0 rgba(0, 0, 0, 0.2), 0 0px 3px 0 rgba(0, 0, 0, 0.19);
+  padding-bottom: 20px;
 
   .dimension-title {
     background-color: #d5d7db;
