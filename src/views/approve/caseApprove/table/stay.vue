@@ -270,7 +270,6 @@ function getList(query) {
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (queryParams.value.caseId) {
     queryParams.value.caseIdsArr = queryParams.value.caseId.split(',').filter(id => id.trim()).join(',');
-    delete queryParams.value.caseId;
   }
   
   loading.value = true;

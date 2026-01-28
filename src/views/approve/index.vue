@@ -4,7 +4,7 @@
       <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
         :inline="true" label-width="82px">
         <el-form-item label="案件ID" prop="caseId">
-          <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable
+          <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
             style="width: 240px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="姓名" prop="clientName">
@@ -132,7 +132,6 @@ function getList() {
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (req.caseId) {
     req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
-    delete req.caseId;
   }
 
   proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));

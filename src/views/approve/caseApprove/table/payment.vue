@@ -3,7 +3,7 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="96px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
           style="width: 240px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
@@ -566,7 +566,6 @@ async function download() {
     // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
     if (req.queryParam.caseId) {
       req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
-      delete req.queryParam.caseId;
     }
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
@@ -594,7 +593,6 @@ function getList() {
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (req.caseId) {
     req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
-    delete req.caseId;
   }
 
   repaymentList(req)
@@ -617,7 +615,6 @@ async function getListCount() {
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (req.caseId) {
     req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
-    delete req.caseId;
   }
 
   if (!allQuery.value) {
@@ -733,7 +730,6 @@ async function approveHandle(row) {
       // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
       if (form.value.queryParam.caseId) {
         form.value.queryParam.caseIdsArr = form.value.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
-        delete form.value.queryParam.caseId;
       }
     }
   }
