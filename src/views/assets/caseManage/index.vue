@@ -1796,16 +1796,39 @@ function checkedTypeChange(val) {
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
     caseIds.value = []; // 清空案件ID，避免传递错误的ID
+    selectedArr.value = []; // 清空选中数组
   } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
+    // 切换选择模式时，先清空之前的选择状态
+    if (checkedType.value[0] === "本页选中") {
+      // 从"搜索结果全选"切换到"本页选中"时，清空之前的选择
+      caseIds.value = [];
+      selectedArr.value = [];
+      multipleTableRef.value.clearSelection();
+      
+      // 然后选中当前页所有案件
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+        
+      // 重新收集当前页的案件ID
+      const currentPageIds = caseList.value.map(item => item.caseId);
+      caseIds.value = currentPageIds;
+      selectedArr.value = [...caseList.value];
+      
+    } else {
+      // 切换到"搜索结果全选"
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+    }
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
   } else {
+    // 切换到"本页选中"时，确保重置allQuery状态
     queryParams.value.allQuery = false;
   }
 }
@@ -1813,12 +1836,17 @@ function checkedTypeChange(val) {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
+  // 只在非"搜索结果全选"模式下处理选择状态
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
+    
+    // 重新计算 caseIds.value，确保只包含当前页实际选中的案件ID
+    const currentPageSelectedIds = selectedArr.value.map(item => item.caseId).filter(id => id);
+    caseIds.value = currentPageSelectedIds;
   }
 }
 
