@@ -69,7 +69,7 @@
       <el-table :data="failsTable">
         <el-table-column label="转让方" prop="entrustingPartyName" align="center" />
         <el-table-column label="姓名" prop="clientName" align="center" />
-        <!-- <el-table-column label="证件号码" prop="clientIdcard" align="center" /> -->
+        <el-table-column label="证件号码" prop="clientIdcard" align="center" />
         <el-table-column label="失败原因" prop="reason" align="center" />
       </el-table>
       <div class="text-center mt20">
