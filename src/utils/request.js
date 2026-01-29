@@ -10,7 +10,7 @@ import { encrypt,decrypt,decryptResponse } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
 
-let arr = ['/auth/login', '/caseManage/logout', '/auth/logout','/caseManage/case/download/casesSource']
+let arr = ['/caseManage/case/download/casesSource']
 
 let downloadLoadingInstance;
 
@@ -50,21 +50,20 @@ function changeEncryption(data, status) {
 
 // request拦截器
 service.interceptors.request.use(config => {
+  const formStatus = config.data instanceof FormData;
+
   // 是否需要设置 token
   const isToken = (config.headers || {}).isToken === false
   if (getToken() && !isToken) {
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
-  
-//  && store.state.user.isCrypto
-  if (import.meta.env.VITE_APP_ENV !== 'development') {
-    const formStatus = config.data instanceof FormData;
-    if (config.method === 'post' && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
-      let urlReq = changeEncryption(config.data, true);
-      config.data = urlReq.encryptedData;
-      config.headers['X-Encrypted-Key'] = urlReq.en2;
-    }
 
+
+  // 获取当前环境
+  const env = import.meta.env.VITE_APP_ENV;
+  
+  // 仅在非本地和非生产环境下执行加密
+  // if (env !== 'development' && env !== 'production') {
     const key = cryptoJs.lib.WordArray.random(32);
     const iv = cryptoJs.lib.WordArray.random(16);
     const keys = cryptoJs.enc.Base64.stringify(key)
@@ -76,6 +75,14 @@ service.interceptors.request.use(config => {
       userId: store.state.user.userId
     }
 
+    // 对POST/PUT/DELETE请求进行加密
+    if (['post','put','delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+      let urlReq = changeEncryption(config.data, true);
+      config.data = urlReq.encryptedData;
+      config.headers['X-Encrypted-Key'] = urlReq.en2;
+    }
+
+    // 对GET请求中的数字参数进行加密
     let urlSlash = config.url;
     var index = urlSlash.lastIndexOf("\/");
     const numberParams = urlSlash.substring(index + 1, urlSlash.length);
@@ -95,29 +102,27 @@ service.interceptors.request.use(config => {
         config.headers['X-Encrypted-Key'] = en2;
       }
     }
-    // get请求映射params参数
-    if (config.method === 'get' && config.params && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
-      let jsonStr = tansParams(config.params).slice(0, -1);
+    
+    // 对GET请求的params参数进行加密
+    if (config.method === 'get'  && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
+      if (config.params) {
+        let jsonStr = tansParams(config.params).slice(0, -1);
       const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
         iv: iv,
         mode: cryptoJs.mode.CBC,
         padding: cryptoJs.pad.Pkcs7
       }).toString();
 
-      const en2 = encrypt(JSON.stringify(req), true);
+     
       let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
       config.url = url;
       config.params = {};
-      config.headers['X-Encrypted-Key'] = en2;
+      }
+       const en2 = encrypt(JSON.stringify(req), true);
+       config.headers['X-Encrypted-Key'] = en2;
+      
     }
-  } else {
-    if (config.method === 'get' && config.params) {
-      let url = config.url + '?' + tansParams(config.params);
-      url = url.slice(0, -1);
-      config.params = {};
-      config.url = url;
-    }
-  }
+  // }
 
 
   return config
@@ -128,7 +133,7 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-  const encryptedHeader = res.headers['x-encrypted-key']
+    const encryptedHeader = res.headers['x-encrypted-key']
 
 // decrypt(res.data)
  if (encryptedHeader && res.data) {
@@ -241,13 +246,13 @@ export function download(url, params, filename) {
   let requestHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
   let transformRequest = [(params) => { return tansParams(params) }];
 
-  if (import.meta.env.VITE_APP_ENV !== 'development') {
-    let urlReq = changeEncryption(params, true);
-    requestData = urlReq.encryptedData;
-    requestHeaders['X-Encrypted-Key'] = urlReq.en2;
-    requestHeaders['Content-Type'] = 'application/json;charset=utf-8';
-    transformRequest = [];
-  }
+  // if (import.meta.env.VITE_APP_ENV !== 'development') {
+  //   let urlReq = changeEncryption(params, true);
+  //   requestData = urlReq.encryptedData;
+  //   requestHeaders['X-Encrypted-Key'] = urlReq.en2;
+  //   requestHeaders['Content-Type'] = 'application/json;charset=utf-8';
+  //   transformRequest = [];
+  // }
 
   return service.post(url, requestData, {
     transformRequest: transformRequest,

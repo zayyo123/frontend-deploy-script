@@ -136,6 +136,16 @@
               >批量脱敏</el-button
             >
           </el-col>
+          <el-col :span="1.5">
+            <el-button
+              type="primary"
+              plain
+              @click="openSetDisableCopy(row)"
+              :disabled="multiple || loading"
+              v-hasPermi="['system:user:disableCopy']"
+              >批量禁用复制</el-button
+            >
+          </el-col>
           <right-toolbar
             v-model:showSearch="showSearch"
             @queryTable="getList"
@@ -843,7 +853,15 @@ function openSetDesensitize(row) {
   sessionStorage.setItem("tableColumn", JSON.stringify(tableColumn));
   proxy.$refs["setAllDesensitizeRef"].opendialog(
     selectedUsers.value,
-    tableColumn
+    'desensitize'
+  );
+}
+
+//批量禁用复制
+function openSetDisableCopy(row) {
+  proxy.$refs["setAllDesensitizeRef"].opendialog(
+    selectedUsers.value,
+    'disableCopy'
   );
 }
 

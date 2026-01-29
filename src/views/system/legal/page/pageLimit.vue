@@ -31,8 +31,10 @@ getPageLimitInfo();
 
 //修改
 function change(val) {
-  updatePageLimit({ state: val })
-    .then(() => {})
+  updatePageLimit({ state: val, pageSource: 1 })
+    .then(() => {
+      proxy.$modal.msgSuccess("操作成功");
+    })
     .catch(() => {
       getPageLimitInfo();
     });
