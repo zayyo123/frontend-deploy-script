@@ -63,4 +63,13 @@ export function lineChartData(query) {
   })
 }
 
+// 查询机构维度统计金额
+export function selectCensusCreateCount(query) {
+  return request({
+    url: '/caseManage/data/overview/selectCensusCreateCount',
+    method: 'get',
+    params: query
+  })
+}
+
 

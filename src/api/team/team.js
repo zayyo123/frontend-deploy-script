@@ -280,3 +280,84 @@ export function getTreeNodeLevel(query) {
   })
 }
 
+// 查询机构目标列表
+export function selectTargetsList(query) {
+  return request({
+    url: '/dispose/create/selectTargetsList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 查询机构目标统计
+export function selectTargetsCount(query) {
+  return request({
+    url: '/dispose/create/selectTargetsCount',
+    method: 'get',
+    params: query
+  })
+}
+
+// 批量导出机构目标
+export function exportTargets(data) {
+  return request({
+    url: '/dispose/create/exportTargets',
+    method: 'post',
+    data: data,
+    responseType: 'blob'
+  })
+}
+
+// 批量编辑目标
+export function batchUpdateTargets(data) {
+  return request({
+    url: '/dispose/create/batchUpdateTargets',
+    method: 'put',
+    data: data
+  })
+}
+
+// 批量导入机构目标
+export function importTargets(data) {
+  return request({
+    url: '/dispose/create/importTargets',
+    method: 'post',
+    data: data
+  })
+}
+
+// 获取邮箱列表
+export function getEmailList(query) {
+  return request({
+    url: '/dispose/create/getEmailList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 获取邮件模板列表
+export function getEmailTemplateList(query) {
+  return request({
+    url: '/dispose/create/getEmailTemplateList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 获取邮件模板内容
+export function getEmailTemplateContent(query) {
+  return request({
+    url: '/dispose/create/getEmailTemplateContent',
+    method: 'get',
+    params: query
+  })
+}
+
+// 发送邮件
+export function sendEmail(data) {
+  return request({
+    url: '/dispose/create/sendEmail',
+    method: 'post',
+    data: data
+  })
+}
