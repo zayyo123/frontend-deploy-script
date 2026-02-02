@@ -195,7 +195,7 @@ import {
   selectApproveProceOne,
   getCaseCount
 } from "@/api/assets/caseApprove/agencyApply";
-import { getRepayAgeingOption } from "@/api/collection/myapply.js";
+import { getRepayAgeingOption } from "@/api/assets/caseApprove/payment";
 import { getBatchNums, getTemplateType } from "@/api/common/common";
 import { checkPermi } from "@/utils/permission";
 import { formatParamsQuery } from "@/utils/common";
