@@ -8,9 +8,6 @@
       <el-radio-button label="4" name="4" v-hasPermi="['assets:caseApprove:stopApprove']">停催审批</el-radio-button>
       <el-radio-button label="5" name="5" v-hasPermi="['assets:caseApprove:returnApprove']">退案审批</el-radio-button>
       <el-radio-button label="6" name="6" v-hasPermi="['assets:caseApprove:setApprove']">委案审批</el-radio-button>
-      <el-radio-button label="10" name="10" v-hasPermi="['assets:caseApprove:agencyApply']">
-        代还审批
-      </el-radio-button>
       <el-radio-button label="7" name="7" v-hasPermi="['assets:caseApprove:dataApprove']">资料申请审批</el-radio-button>
     </el-radio-group>
 
@@ -96,8 +93,6 @@
 
       <!-- 退案审批 -->
       <backcaseVue v-else-if="radioType === '5'" :query="queryParams" ref="backcaseRef" v-model:total="total" />
-      <!-- 代还审批 -->
-      <agencyApplyVue v-else-if="radioType === '10'" :query="queryParams" ref="agencyApplyRef" v-model:total="total" />
 
       <pagination v-show="total > 0 && (radioType !== '7' || radioType !== '8')" :total="total"
         v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
@@ -115,8 +110,6 @@ import backcaseVue from "./table/backcase";
 import allocatedVue from "./table/allocated";
 import dataRetrievalVue from "./table/dataRetrieval";
 import clearanceCertificateVue from "./table/clearanceCertificate";
-import agencyApplyVue from "./table/agencyApply";
-
 import { getBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
