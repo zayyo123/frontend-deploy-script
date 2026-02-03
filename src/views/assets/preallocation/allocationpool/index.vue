@@ -588,7 +588,7 @@
         </el-select>
       </el-form-item>
       <!-- 已分案时间 -->
-      <el-form-item label="已分案时间">
+      <!-- <el-form-item label="已分案时间">
         <el-date-picker
           style="width: 320px"
           v-model="queryParams.caseDivisionTime"
@@ -598,7 +598,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
         />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="过往分案机构">
         <el-select
           v-model="teamName"
