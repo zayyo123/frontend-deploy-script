@@ -238,9 +238,10 @@ function submit() {
   } else {
     loading.value = true;
     updateRule({ ...req, ruleId: ruleId.value }).then((res) => {
-      loading.value = false;
       cancel();
       emit("getList");
+    }).finally(() => {
+      loading.value = false;
     });
   }
 }
