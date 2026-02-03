@@ -140,12 +140,14 @@
       </el-table-column>
       <el-table-column label="操作" width="250" fixed="right">
         <template #default="{ row }">
-          <el-button v-if="row.approveStarts == 2" v-hasPermi="['assets:caseApprove:pass:agencyApply']" type="text"
-            :disabled="loading" @click="handle(0, row)">
+          <el-button v-if="row.approveStart == 2 || row.approveStart == null"
+            v-hasPermi="['assets:caseApprove:pass:agencyApply']" type="text" :disabled="loading"
+            @click="handle(0, row)">
             通过
           </el-button>
-          <el-button v-if="row.approveStarts == 2" v-hasPermi="['assets:caseApprove:unpass:agencyApply']" type="text"
-            :disabled="loading" @click="handle(1, row)">
+          <el-button v-if="row.approveStart == 2 || row.approveStart == null"
+            v-hasPermi="['assets:caseApprove:unpass:agencyApply']" type="text" :disabled="loading"
+            @click="handle(1, row)">
             不通过
           </el-button>
         </template>

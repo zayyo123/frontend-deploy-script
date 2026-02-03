@@ -202,7 +202,8 @@
         v-if="columns[13].visible" />
       <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
-      <el-table-column label="代还申请" align="center" key="1" prop="1" width="160" v-if="columns[30].visible" />
+      <el-table-column label="代还申请" align="center" key="delegatedExamineState" prop="delegatedExamineState" width="160"
+        v-if="columns[30].visible" :formatter="row => row.delegatedExamineState || '-'" />
       <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
       <el-table-column label="还款阶段" width="120" align="center" key="repaymentStage" prop="repaymentStage"
