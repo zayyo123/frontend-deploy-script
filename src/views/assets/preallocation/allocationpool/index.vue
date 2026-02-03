@@ -478,7 +478,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否有和解">
+      <!-- <el-form-item label="是否有和解">
         <el-select
           v-model="queryParams.reconcile"
           placeholder="请输入或选择"
@@ -503,7 +503,7 @@
             :value="item.code"
           />
         </el-select>
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="预分案状态">
         <el-select
           v-model="queryParams.preAllocationStatus"
