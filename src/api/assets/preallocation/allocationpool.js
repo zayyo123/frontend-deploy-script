@@ -92,10 +92,19 @@ export function importLock(data) {
     })
 }
 
-//下载预分案模板
+//下载模板--一个字段
 export function downloadTemplate() {
     return request({
         url: '/caseManage/allocation/export',
+        method: 'post',
+        responseType: 'blob',
+    })
+}
+
+//下载预分案模板--三个字段
+export function downloadTemplateThreeFields() {
+    return request({
+        url: '/caseManage/preAllocation/export',
         method: 'post',
         responseType: 'blob',
     })

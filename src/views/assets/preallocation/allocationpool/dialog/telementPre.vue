@@ -67,7 +67,7 @@
 
 <script setup>
 import { getToken } from "@/utils/auth";
-import{downloadTemplate,submitPreAllocation} from "@/api/assets/preallocation/allocationpool.js";
+import{downloadTemplateThreeFields,submitPreAllocation} from "@/api/assets/preallocation/allocationpool.js";
 const { proxy } = getCurrentInstance();
 const emits = defineEmits(["querylist"]);
 const open = ref(false);
@@ -113,7 +113,7 @@ function opendialog() {
 
 //下载模板
 function downTpl() {
-  downloadTemplate().then(res => {
+  downloadTemplateThreeFields().then(res => {
     const blob = res instanceof Blob ? res : new Blob([res]);
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
