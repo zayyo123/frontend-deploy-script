@@ -150,19 +150,19 @@
         v-if="columns[3].visible"
       >
       <template #default="{ row }">
-          <div>
+          <div v-if="row.assetAllocationStatus">
             资产分配状态：{{ row.assetAllocationStatus }}
           </div>
-          <div>
+          <div v-if="row.caseStatus">
             案件状态：{{ row.caseStatus }}
           </div>
-          <div>
+          <div v-if="row.repaymentStatus">
             还款状态：{{ row.repaymentStatus }}
           </div>
-          <div>
+          <div v-if="row.retainReviewStatus">
             留案审核状态：{{ row.retainReviewStatus }}
           </div>
-          <div>
+          <div v-if="row.repaymentReviewStatus">
             回款审核状态：{{ row.repaymentReviewStatus }}
           </div>
       </template>
