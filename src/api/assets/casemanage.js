@@ -423,3 +423,30 @@ export function selectExternalPlanList(params) {
     params: params
   })
 }
+
+// 导出失信执行人模板文件
+export function exportDishonestTemplate() {
+  return request({
+    url: '/caseManage/dishonest/export',
+    method: 'get',
+    responseType: 'blob'
+  })
+}
+
+// 获取失信执行人历史记录列表
+export function getDishonestHistoryList(query) {
+  return request({
+    url: '/caseManage/dishonest/selectList',
+    method: 'get',
+    params: query
+  })
+}
+
+// 上传失信执行人文件
+export function uploadDishonestFile(data) {
+  return request({
+    url: '/caseManage/dishonest/upload',
+    method: 'post',
+    data: data
+  })
+}

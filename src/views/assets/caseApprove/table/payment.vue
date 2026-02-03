@@ -97,6 +97,14 @@
           <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
       </el-form-item>
+      <el-form-item label="还款时间" prop="billRepaymentTime">
+        <el-date-picker v-model="queryParams.billRepaymentTime" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="锁定时间" prop="billLockTime">
+        <el-date-picker v-model="queryParams.billLockTime" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
     </el-form>
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
@@ -180,6 +188,10 @@
         v-if="columns[5].visible" />
       <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate"
         sortable="repaymentDate" v-if="columns[6].visible" />
+      <el-table-column label="还款时间" width="160" align="center" key="billRepaymentTime" prop="billRepaymentTime"
+        v-if="columns[30].visible" />
+      <el-table-column label="锁定时间" width="160" align="center" key="billLockTime" prop="billLockTime"
+        v-if="columns[31].visible" />
       <el-table-column label="还款日所属账龄" width="140" align="center" key="repayAgeing" prop="repayAgeing"
         v-if="columns[29].visible" />
       <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName"
@@ -404,6 +416,8 @@ const queryParams = ref({
   createTime: [],
   entrustingCaseDate: [],
   returnCaseDate: [],
+  billRepaymentTime: [], // 还款时间
+  billLockTime: [], // 锁定时间
 });
 const packageNameList = ref([]);
 const gridData = ref([]);
@@ -438,7 +452,7 @@ const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
 
-const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
+const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate", "billRepaymentTime", "billLockTime"]; //范围字段
 
 // 图片预览
 const url = ref([]);
@@ -538,7 +552,9 @@ const columns = ref([
   { "key": 26, "label": "YH债务金额", "visible": true },
   { "key": 27, "label": "委托金额", "visible": true },
   { "key": 28, "label": "债权本金", "visible": true },
-  { "key": 29, "label": "还款日所属账龄", "visible": true }
+  { "key": 29, "label": "还款日所属账龄", "visible": true },
+  { "key": 30, "label": "还款时间", "visible": true },
+  { "key": 31, "label": "锁定时间", "visible": true }
 ]);
 
 //获取列表
@@ -549,6 +565,8 @@ function getList() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+  req.billRepaymentTime2 = req.billRepaymentTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+  req.billLockTime2 = req.billLockTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
   if (req.outsourcingTeamId) {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
@@ -1100,6 +1118,8 @@ function resetQuery() {
     pageSize: 10,
     entrustingCaseDate: [],
     repayAgeingList: [], // 重置账龄筛选
+    billRepaymentTime: [], // 重置还款时间
+    billLockTime: [], // 重置锁定时间
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];
