@@ -429,7 +429,7 @@
           <el-button
             type="primary"
             link
-            @click="failureReason(row.failReason)"
+            @click="failureReasonFun(row.taskId)"
             v-if="activeTab == '执行失败'"
             >失败原因</el-button
           >
@@ -482,6 +482,7 @@ import {
   exportPreCaseDetail,
   downloadPreCaseDetail,
   downloadResult,
+  failureReason
 } from "@/api/assets/preallocation/task";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { ElMessageBox } from "element-plus";
@@ -1012,12 +1013,14 @@ function exportTask(command) {
 }
 
 //失败原因
-function failureReason(failReason) {
-  //弹窗
-  ElMessageBox.alert(failReason ?? "暂无失败原因", "失败原因", {
+function failureReasonFun(taskId) {
+  failureReason({ taskId }).then((res) => {
+      //弹窗
+  ElMessageBox.alert(res.data ?? "暂无失败原因", "失败原因", {
     type: "error",
     showClose: true,
     confirmButtonText: "确定",
+  });
   });
 }
 

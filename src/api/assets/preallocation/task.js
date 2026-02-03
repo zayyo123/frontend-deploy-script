@@ -70,3 +70,12 @@ export function downloadResult(data) {
     data
   });
 }
+
+//失败原因
+export function failureReason(data) {
+  return request({
+    url: '/caseManage/taskBatch/selectFailReasonByTaskId',
+    method: 'get',
+    params: data
+  });
+}
