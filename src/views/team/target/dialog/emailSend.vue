@@ -12,15 +12,18 @@
       </el-form-item>
 
       <el-form-item label="抄送人邮箱号" prop="ccEmails">
-        <el-select v-model="form.ccEmails" multiple filterable allow-create default-first-option
-          :reserve-keyword="false" placeholder="请输入抄送人邮箱号，可添加多个" style="width: 100%">
-          <el-option v-for="item in ccEmailOptions" :key="item" :label="item" :value="item" />
-        </el-select>
+        <div class="email-tags-input" @click="focusInput">
+          <el-tag v-for="(email, index) in form.ccEmails" :key="index" closable :disable-transitions="false"
+            @close="handleRemoveEmail(index)" class="email-tag" type="info">
+            {{ email }}
+          </el-tag>
+          <input ref="inputRef" v-model="inputValue" type="text" class="email-input-inner" placeholder="请输入邮箱号"
+            @keydown="handleKeydown" @paste="handlePaste" />
+        </div>
       </el-form-item>
 
       <el-form-item label="邮件发送模板" prop="templateId" required>
-        <el-select v-model="form.templateId" placeholder="请选择邮件发送模板" style="width: 100%"
-          @change="handleTemplateChange">
+        <el-select v-model="form.templateId" placeholder="请选择邮件发送模板" style="width: 100%" @change="handleTemplateChange">
           <el-option v-for="item in templateOptions" :key="item.id" :label="item.templateName" :value="item.id" />
         </el-select>
       </el-form-item>
@@ -40,6 +43,7 @@
 </template>
 
 <script setup>
+import { nextTick } from 'vue';
 import { sendEmail, getEmailList, getEmailTemplateList, getEmailTemplateContent } from "@/api/team/team";
 
 const { proxy } = getCurrentInstance();
@@ -48,6 +52,8 @@ const emit = defineEmits(["success"]);
 const open = ref(false);
 const sendLoading = ref(false);
 const formRef = ref(null);
+const inputValue = ref("");
+const inputRef = ref(null);
 
 const form = ref({
   emailName: undefined,
@@ -181,6 +187,79 @@ function cancel() {
   resetForm();
 }
 
+// 聚焦输入框
+function focusInput() {
+  nextTick(() => {
+    inputRef.value?.focus();
+  });
+}
+
+// 移除邮箱标签
+function handleRemoveEmail(index) {
+  form.value.ccEmails.splice(index, 1);
+}
+
+// 处理键盘事件
+function handleKeydown(event) {
+  // 按下回车、逗号、分号时添加邮箱
+  if (event.key === 'Enter' || event.key === ',' || event.key === ';' || event.key === '，' || event.key === '；') {
+    event.preventDefault();
+    handleInputConfirm();
+  }
+}
+
+// 确认输入
+function handleInputConfirm() {
+  const value = inputValue.value.trim();
+  if (value) {
+    // 简单的邮箱格式验证
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (emailRegex.test(value)) {
+      if (!form.value.ccEmails.includes(value)) {
+        form.value.ccEmails.push(value);
+      }
+      inputValue.value = "";
+    } else {
+      proxy.$modal.msgWarning("请输入正确的邮箱格式");
+    }
+  }
+}
+
+// 处理粘贴事件
+function handlePaste(event) {
+  event.preventDefault();
+  const pasteText = (event.clipboardData || window.clipboardData).getData('text');
+  // 支持多种分隔符：逗号、分号、换行、空格
+  const emails = pasteText.split(/[,;，；\s\n]+/).filter(email => email.trim());
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const validEmails = [];
+  const invalidEmails = [];
+
+  emails.forEach(email => {
+    const trimmedEmail = email.trim();
+    if (trimmedEmail) {
+      if (emailRegex.test(trimmedEmail)) {
+        if (!form.value.ccEmails.includes(trimmedEmail)) {
+          validEmails.push(trimmedEmail);
+        }
+      } else {
+        invalidEmails.push(trimmedEmail);
+      }
+    }
+  });
+
+  if (validEmails.length > 0) {
+    form.value.ccEmails.push(...validEmails);
+  }
+
+  if (invalidEmails.length > 0) {
+    proxy.$modal.msgWarning(`以下邮箱格式不正确：${invalidEmails.join(', ')}`);
+  }
+
+  inputValue.value = "";
+}
+
 defineExpose({
   openDialog,
 });
@@ -237,5 +316,50 @@ defineExpose({
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.email-tags-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background-color: #fff;
+  cursor: text;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.2s;
+
+  &:hover {
+    border-color: #c0c4cc;
+  }
+
+  &:focus-within {
+    border-color: #409eff;
+  }
+
+  .email-tag {
+    margin: 2px 0;
+    background-color: #f0f2f5;
+    border-color: #d9d9d9;
+  }
+
+  .email-input-inner {
+    flex: 1;
+    min-width: 120px;
+    height: 28px;
+    line-height: 28px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: #606266;
+
+    &::placeholder {
+      color: #c0c4cc;
+    }
+  }
 }
 </style>
