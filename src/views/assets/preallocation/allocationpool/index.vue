@@ -574,11 +574,11 @@
             v-for="item in [
               {
                 code: '0',
-                info: '是',
+                info: '否',
               },
               {
                 code: '1',
-                info: '否',
+                info: '是',
               },
             ]"
             :key="item.code"
