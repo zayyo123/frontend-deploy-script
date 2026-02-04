@@ -1016,7 +1016,7 @@ function exportTask(command) {
 function failureReasonFun(taskId) {
   failureReason({ taskId }).then((res) => {
       //弹窗
-  ElMessageBox.alert(res.data ?? "暂无失败原因", "失败原因", {
+  ElMessageBox.alert(res.msg ?? "暂无失败原因", "失败原因", {
     type: "error",
     showClose: true,
     confirmButtonText: "确定",
@@ -1026,7 +1026,7 @@ function failureReasonFun(taskId) {
 
 //预分案明细下载
 function downloadDetails(row) {
-  downloadPreCaseDetail({ taskId: row.taskId })
+  downloadPreCaseDetail({ ids: row.taskId })
     .then((res) => {
       proxy.$modal.alertWarning(
         `此下载操作已成功提交，请前往导出日志查看导出结果!  
@@ -1040,7 +1040,7 @@ function downloadDetails(row) {
 
 //分案结果下载
 function downloadResultFun(row) {
-  downloadResult({ taskId: row.taskId })
+  downloadResult({ ids: row.taskId })
     .then((res) => {
       proxy.$modal.alertWarning(
         `此下载操作已成功提交，请前往导出日志查看导出结果!  
