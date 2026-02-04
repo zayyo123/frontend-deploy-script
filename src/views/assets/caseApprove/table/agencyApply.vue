@@ -127,13 +127,14 @@
               </el-button>
             </template>
             <el-table :data="gridData">
-              <el-table-column width="160" align="center" property="approveTime" label="处理时间" />
+              <el-table-column width="160" align="center" property="approveTime" label="处理时间"
+                :formatter="row => row.approveTime || '--'" />
               <el-table-column width="100" align="center" property="userName" label="处理人"
                 :formatter="row => row.userName || '--'" show-overflow-tooltip />
               <el-table-column width="100" align="center" property="approveStart"
                 :formatter="row => handleStutasEnum[row.approveStart]" label="处理状态" />
-              <el-table-column min-width="100" align="center" property="refuseReason" :formatter="reasonFor"
-                label="原因" />
+              <el-table-column min-width="100" align="center" property="refuseReason"
+                :formatter="row => row.refuseReason || '--'" label="原因" />
             </el-table>
           </el-popover>
         </template>
