@@ -57,7 +57,7 @@ import SendLetter from "./table/sendLetter";
 import documentSealVue from "./table/documentSeal";
 import agencyApplyVue from "./table/agencyApply";
 import { checkPermi } from "@/utils/permission";
-const radioType = ref('11')
+const radioType = ref('0')
 </script>
 
 <style scoped>

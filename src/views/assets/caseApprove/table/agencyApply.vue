@@ -4,24 +4,24 @@
     <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams"
       label-position="right" :label-width="120" ref="queryRef" :inline="true">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input style="width: 336px" v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
+        <el-input style="width: 100%" v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
           @keyup.enter="antiShake(handleQuery)" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
-        <el-input style="width: 336px" v-model="queryParams.clientName" placeholder="请输入姓名" clearable
+        <el-input style="width: 100%" v-model="queryParams.clientName" placeholder="请输入姓名" clearable
           @keyup.enter="antiShake(handleQuery)" />
       </el-form-item>
-      <el-form-item label="证件号码" prop="clientIdcard">
-        <el-input style="width: 336px" v-model="queryParams.clientIdcard" placeholder="请输入证件号码" clearable
+      <el-form-item label="证件号码" prop="clientIdNum">
+        <el-input style="width: 100%" v-model="queryParams.clientIdNum" placeholder="请输入证件号码" clearable
           @keyup.enter="antiShake(handleQuery)" />
       </el-form-item>
       <el-form-item label="代还人姓名" prop="agentName">
-        <el-input style="width: 336px" v-model="queryParams.agentName" placeholder="请输入代还人姓名" clearable
+        <el-input style="width: 100%" v-model="queryParams.agentName" placeholder="请输入代还人姓名" clearable
           @keyup.enter="antiShake(handleQuery)" />
       </el-form-item>
 
       <el-form-item label="代还原因" prop="agentReasons">
-        <el-select style="width: 336px" v-model="queryParams.agentReasons" placeholder="请选择代还原因" clearable filterable
+        <el-select style="width: 100%" v-model="queryParams.agentReasons" placeholder="请选择代还原因" clearable filterable
           :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip>
           <el-option v-for="item in agentReasonOptions" :key="item.dictValue" :label="item.dictLabel"
             :value="item.dictValue" />
@@ -29,34 +29,34 @@
       </el-form-item>
 
       <el-form-item label="委案批次号" prop="entrustingCaseBatchNums">
-        <el-select style="width: 336px" v-model="queryParams.entrustingCaseBatchNums" placeholder="请输入或选择委案批次号"
-          clearable filterable :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip @focus="BatchList">
+        <el-select style="width: 100%" v-model="queryParams.entrustingCaseBatchNums" placeholder="请输入或选择委案批次号" clearable
+          filterable :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip @focus="BatchList">
           <el-option v-for="(item, index) in batchs" :key="index" :label="item" :value="item" />
         </el-select>
       </el-form-item>
 
       <el-form-item label="申请人" prop="applicantName">
-        <el-input style="width: 336px" v-model="queryParams.applicantName" placeholder="请输入申请人" clearable
+        <el-input style="width: 100%" v-model="queryParams.applicantName" placeholder="请输入申请人" clearable
           @keyup.enter="antiShake(handleQuery)" />
       </el-form-item>
-      <el-form-item label=" 处理时间" style="width: 336px">
-        <el-date-picker style="width: 336px" v-model="queryParams.examineTime" value-format="YYYY-MM-DD"
+      <el-form-item label="处理时间">
+        <el-date-picker style="width: 100%" v-model="queryParams.examineTime" value-format="YYYY-MM-DD" type="daterange"
+          range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="申请时间">
+        <el-date-picker style="width: 100%" v-model="queryParams.applicationTime" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <el-form-item label="申请时间" style="width: 336px">
-        <el-date-picker style="width: 336px" v-model="queryParams.applicationTime" value-format="YYYY-MM-DD"
+      <el-form-item label="委案日期">
+        <el-date-picker style="width: 100%" v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
-      <el-form-item label="委案日期" style="width: 336px">
-        <el-date-picker style="width: 336px" v-model="queryParams.entrustingCaseDate" value-format="YYYY-MM-DD"
-          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-      </el-form-item>
-      <el-form-item label="退案日期" style="width: 336px">
-        <el-date-picker style="width: 336px" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"
+      <el-form-item label="退案日期">
+        <el-date-picker style="width: 100%" v-model="queryParams.returnCaseDate" value-format="YYYY-MM-DD"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="审核状态" prop="batchNum">
-        <el-select style="width: 336px" v-model="queryParams.examineStates" placeholder="请选择审核状态" clearable filterable
+        <el-select style="width: 100%" v-model="queryParams.examineStates" placeholder="请选择审核状态" clearable filterable
           :reserve-keyword="false" multiple collapse-tags collapse-tags-tooltip>
           <el-option v-for="item in examineList" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
@@ -219,7 +219,7 @@ const data = reactive({
     selectAll: false,
     caseId: undefined,
     clientName: undefined,
-    clientIdcard: undefined,
+    clientIdNum: undefined,
     agentName: undefined,
     agentReasons: [],
     applicantName: undefined,
@@ -338,7 +338,7 @@ function resetQuery() {
     selectAll: false,
     caseId: undefined,
     clientName: undefined,
-    clientIdcard: undefined,
+    clientIdNum: undefined,
     agentName: undefined,
     agentReasons: [],
     applicantName: undefined,
@@ -391,16 +391,16 @@ function showPopover(row) {
   });
 }
 
-//通过原因
-function reasonFor(row) {
-  return row.refuseReason ? row.refuseReason : `--`;
-}
-
 //审核操作
 function handle(type, row) {
   let req = { ids: row ? [row.id] : selectedArr.value.map(v => v.id) };
   if (queryParams.value.selectAll) {
-    const queryParam = formatDateRangeParams(queryParams.value, true)
+    const queryParam = formatDateRangeParams(queryParams.value, false)
+    // 添加approveState参数
+    delete queryParam.approveState;
+    if (activeTab.value != "all") {
+      queryParam.approveState = activeTab.value;
+    }
     req = { queryParam: JSON.parse(JSON.stringify(queryParam)), ids: [] }
   }
   req.allQuery = queryParams.value.selectAll
@@ -449,6 +449,10 @@ function notPass() {
     form.value.failureReason == "" ? undefined : form.value.failureReason;
   subloading.value = true;
   form.value.approveCode = 16;
+  // 如果存在queryParam，将approveStart复制到queryParam中
+  if (form.value.queryParam) {
+    form.value.queryParam.approveStart = form.value.approveStart;
+  }
   approveDelegatedNotPass(form.value).then(() => {
     subloading.value = false;
     proxy.$modal.msgSuccess("操作成功！");
