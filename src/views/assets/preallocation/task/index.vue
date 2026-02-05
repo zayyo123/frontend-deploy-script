@@ -500,7 +500,7 @@ const teamName = ref([]);
 const data = reactive({
   queryParams: {
     pageNum: 1,
-    pageSize: 50,
+    pageSize: 10,
     allQuery: false, // 是否搜索结果全选
   },
 });

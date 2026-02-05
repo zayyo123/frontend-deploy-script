@@ -1530,7 +1530,6 @@ function onCaseIdInput(val) {
 
 //搜索参数统一处理
 function queryParamsHandle() {
-  queryParams.value.pageNum = 1;
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   } else {
