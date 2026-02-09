@@ -854,7 +854,6 @@ function handleUpdateInfo(row) {
 
 /** 工具设置按钮操作 */
 function handleToolSettings(row) {
-  selectedUsers.value = [row];
   proxy.$refs["securitySettingsRef"].opendialog([row.userId]);
 }
 
@@ -876,7 +875,34 @@ function delSelected(index) {
 //批量重置密码
 function batchresetPwd(row) {
   if (row) {
+    // For individual operations, temporarily store and restore the original selection
+    const originalSelectedUsers = [...selectedUsers.value];
     selectedUsers.value = [row];
+    batchHandle.title = "重置密码";
+    batchHandle.open = true;
+    
+    // Override the cancel function to restore selection
+    const originalBatchCancel = batchcancel;
+    batchcancel = function() {
+      selectedUsers.value = originalSelectedUsers;
+      originalBatchCancel();
+      // Restore original function
+      batchcancel = originalBatchCancel;
+    };
+    
+    // Also restore selection after successful operation
+    const originalResetPassword = resetpassword;
+    resetpassword = function() {
+      const result = originalResetPassword.apply(this, arguments);
+      // Restore selection after operation completes
+      setTimeout(() => {
+        selectedUsers.value = originalSelectedUsers;
+        resetpassword = originalResetPassword;
+      }, 100);
+      return result;
+    };
+    
+    return;
   }
   batchHandle.title = "重置密码";
   batchHandle.open = true;
@@ -911,7 +937,9 @@ function handleSecurityCommand(command) {
 //批量脱敏设置
 function openSetDesensitize(row) {
   if (row) {
-    selectedUsers.value = [row];
+    // For individual operations, pass the single user directly without overwriting global selection
+    proxy.$refs["setDesensitizeRef"].opendialog([row]);
+    return;
   }
   proxy.$refs["setDesensitizeRef"].opendialog(selectedUsers.value);
 }
@@ -919,7 +947,9 @@ function openSetDesensitize(row) {
 //批量禁用复制
 function openSetDisableCopy(row) {
   if (row) {
-    selectedUsers.value = [row];
+    // For individual operations, pass the single user directly without overwriting global selection
+    proxy.$refs["setDisableCopyRef"].opendialog([row]);
+    return;
   }
   proxy.$refs["setDisableCopyRef"].opendialog(selectedUsers.value);
 }
@@ -927,7 +957,9 @@ function openSetDisableCopy(row) {
 //批量白名单配置
 function openSetWhitelist(row) {
   if (row) {
-    selectedUsers.value = [row];
+    // For individual operations, pass the single user directly without overwriting global selection
+    proxy.$refs["setAllWhitelistRef"].opendialog([row]);
+    return;
   }
   proxy.$refs["setAllWhitelistRef"].opendialog(
     selectedUsers.value

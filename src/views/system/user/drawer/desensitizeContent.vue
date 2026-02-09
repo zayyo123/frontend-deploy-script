@@ -40,7 +40,7 @@
 import { ref, watch } from 'vue';
 import { getCurrentInstance } from 'vue';
 import { updaetInfoSecurityState } from "@/api/system/legal/infoSafe";
-import { data } from "@/views/system/legal/data/index";
+import { data } from "@/views/system/legal/data/newData";
 
 const props = defineProps({
   echoData: {
@@ -73,11 +73,11 @@ function initCurrentSettings() {
   if (selectedUsers.value.length === 0) return;
   
   // 如果有回显数据，使用回显数据设置字段状态
-  if (props.echoData) {
+  if (props.echoData && props.echoData.desensitization) {
     dataList.value.forEach(item => {
-      // 从回显数据中查找对应字段的状态
+      // 从回显数据的desensitization对象中查找对应字段的状态
       // 接口返回的字段值: 0开启,1关闭
-      const fieldValue = props.echoData[item.filed];
+      const fieldValue = props.echoData.desensitization[item.filed];
       if (fieldValue !== undefined) {
         // 接口返回值直接对应开关状态: 0=开, 1=关
         item.status = fieldValue;

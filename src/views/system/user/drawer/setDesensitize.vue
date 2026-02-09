@@ -37,8 +37,8 @@
               class="myswitch"
               v-model="row.status"
               active-color="#2ECC71"
-              :active-value="1"
-              :inactive-value="0"
+              :active-value="0"
+              :inactive-value="1"
               active-text="开"
               inactive-text="关"
               @change="itemChange(row)"
@@ -98,7 +98,7 @@
 import { ref } from 'vue';
 import { getCurrentInstance } from 'vue';
 import { updaetInfoSecurityState } from "@/api/system/legal/infoSafe";
-import { data } from "@/views/system/legal/data/index";
+import { data } from "@/views/system/legal/data/newData";
 
 const { proxy } = getCurrentInstance();
 const isOpen = ref(false);
