@@ -53,6 +53,14 @@ export function changeSafeStatusApi(data) {
   })
 }
 
+//获取白名单开关状态
+export function getWhiteSwitchApi() {
+  return request({
+    url: '/caseManage/setup/legal/infoWithWhiteSwitch',
+    method: 'get'
+  })
+}
+
 //查询资产白名单用户列表
 export function selectAllAssetsWhiteUserApi(params) {
   return request({
