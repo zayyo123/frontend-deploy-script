@@ -52,3 +52,48 @@ export function changeSafeStatusApi(data) {
     data: data
   })
 }
+
+//查询资产白名单用户列表
+export function selectAllAssetsWhiteUserApi(params) {
+  return request({
+    url: '/caseManage/setup/legal/selectAllAssetsWhiteUser',
+    method: 'get',
+    params
+  })
+}
+
+//新增资产白名单用户
+export function insertAssetsWhiteUserApi(data) {
+  return request({
+    url: '/caseManage/setup/legal/insertAssetsWhiteUser',
+    method: 'post',
+    data
+  })
+}
+
+//编辑资产白名单用户
+export function updateAssetsWhiteUserApi(data) {
+  return request({
+    url: '/caseManage/setup/legal/updateAssetsWhiteUser',
+    method: 'post',
+    data
+  })
+}
+
+//删除资产白名单用户
+export function deleteByIpIdApi(data) {
+  return request({
+    url: '/caseManage/setup/legal/deleteByIpId',
+    method: 'post',
+    data
+  })
+}
+
+//设置用户白名单开关
+export function updateStateApi(data) {
+  return request({
+    url: '/caseManage/setup/legal/updateState',
+    method: 'post',
+    data
+  })
+}

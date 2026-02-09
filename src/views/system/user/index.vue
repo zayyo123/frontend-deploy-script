@@ -127,24 +127,35 @@
             >
           </el-col>
           <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              @click="openSetDesensitize(row)"
-              :disabled="multiple || loading"
-              v-hasPermi="['system:user:desensitization']"
-              >批量脱敏</el-button
-            >
-          </el-col>
-          <el-col :span="1.5">
-            <el-button
-              type="primary"
-              plain
-              @click="openSetDisableCopy(row)"
-              :disabled="multiple || loading"
-              v-hasPermi="['system:user:disableCopy']"
-              >批量禁用复制</el-button
-            >
+            <el-dropdown @command="handleSecurityCommand">
+              <el-button
+                type="primary"
+                plain
+                :disabled="multiple || loading"
+                v-hasPermi="['system:user:desensitization']"
+              >
+                批量安全设置<el-icon class="el-icon--right"><arrow-down /></el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    command="desensitize"
+                    v-hasPermi="['system:user:desensitization']"
+                    :disabled="multiple || loading"
+                  >批量脱敏设置</el-dropdown-item>
+                  <el-dropdown-item
+                    command="disableCopy"
+                    v-hasPermi="['system:user:disableCopy']"
+                    :disabled="multiple || loading"
+                  >批量禁用复制</el-dropdown-item>
+                  <el-dropdown-item
+                    command="whitelist"
+                    v-hasPermi="['system:user:whitelist']"
+                    :disabled="multiple || loading"
+                  >批量白名单配置</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </el-col>
           <right-toolbar
             v-model:showSearch="showSearch"
@@ -276,6 +287,16 @@
                   @click="batchresetPwd(row)"
                   v-hasPermi="['system:user:resetPwd']"
                 ></el-button>
+              </el-tooltip>
+              <el-tooltip content="安全设置" placement="top">
+                <el-button
+                  type="primary"
+                  link
+                  @click="handleToolSettings(row)"
+                  v-hasPermi="['system:user:tool']"
+                  icon="Tools"
+                >
+                </el-button>
               </el-tooltip>
             </template>
           </el-table-column>
@@ -584,6 +605,14 @@
     </el-dialog>
     <!-- 批量脱敏 -->
      <setAllDesensitize ref="setAllDesensitizeRef"/>
+    <!-- 批量脱敏设置 -->
+     <setDesensitize ref="setDesensitizeRef"/>
+    <!-- 批量白名单配置 -->
+     <setAllWhitelist ref="setAllWhitelistRef"/>
+    <!-- 批量禁用复制 -->
+     <setDisableCopy ref="setDisableCopyRef"/>
+    <!-- 安全设置 -->
+     <securitySettings ref="securitySettingsRef"/>
     <UserInfo ref="UserInfoRef" :getList="getList" />
   </div>
 </template>
@@ -601,7 +630,12 @@ import {
 
 import { workStateEnum } from "@/utils/enum";
 import setAllDesensitize from"./profile/setAllDesensitize";
+import setDesensitize from"./drawer/setDesensitize";
+import setAllWhitelist from"./drawer/setAllWhitelist";
+import setDisableCopy from"./drawer/setDisableCopy";
+import securitySettings from"./drawer/securitySettings";
 import UserInfo from "./dialog/userInfo";
+import { ArrowDown, Tools } from '@element-plus/icons-vue';
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -818,6 +852,12 @@ function handleUpdateInfo(row) {
   proxy.$refs['UserInfoRef'].openDialog({ userId, title })
 }
 
+/** 工具设置按钮操作 */
+function handleToolSettings(row) {
+  selectedUsers.value = [row];
+  proxy.$refs["securitySettingsRef"].opendialog([row.userId]);
+}
+
 //所选员工所属部门及角色
 function deptandroles(row) {
   let str = "";
@@ -848,20 +888,49 @@ const tableColumn = [
   { label: "部门", prop: "dept.deptName" },
   { label: "角色", prop: "roles[0].roleName" },
 ];
+//批量安全设置下拉菜单处理函数
+function handleSecurityCommand(command) {
+  if (selectedUsers.value.length === 0) {
+    proxy.$modal.msgWarning("请选择员工数据进行操作");
+    return;
+  }
+
+  switch (command) {
+    case "desensitize":
+      openSetDesensitize();
+      break;
+    case "disableCopy":
+      openSetDisableCopy();
+      break;
+    case "whitelist":
+      openSetWhitelist();
+      break;
+  }
+}
+
 //批量脱敏设置
 function openSetDesensitize(row) {
-  sessionStorage.setItem("tableColumn", JSON.stringify(tableColumn));
-  proxy.$refs["setAllDesensitizeRef"].opendialog(
-    selectedUsers.value,
-    'desensitize'
-  );
+  if (row) {
+    selectedUsers.value = [row];
+  }
+  proxy.$refs["setDesensitizeRef"].opendialog(selectedUsers.value);
 }
 
 //批量禁用复制
 function openSetDisableCopy(row) {
-  proxy.$refs["setAllDesensitizeRef"].opendialog(
-    selectedUsers.value,
-    'disableCopy'
+  if (row) {
+    selectedUsers.value = [row];
+  }
+  proxy.$refs["setDisableCopyRef"].opendialog(selectedUsers.value);
+}
+
+//批量白名单配置
+function openSetWhitelist(row) {
+  if (row) {
+    selectedUsers.value = [row];
+  }
+  proxy.$refs["setAllWhitelistRef"].opendialog(
+    selectedUsers.value
   );
 }
 
