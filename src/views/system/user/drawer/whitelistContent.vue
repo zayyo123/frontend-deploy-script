@@ -8,8 +8,8 @@
           class="myswitch ml20"
           v-model="mainSwitch.state"
           active-color="#2ECC71"
-          :active-value="1"
-          :inactive-value="0"
+          :active-value="0"
+          :inactive-value="1"
           active-text="开"
           inactive-text="关"
         ></el-switch>
@@ -23,7 +23,7 @@
     <div class="flex-span mb20"></div>
 
     <!-- 白名单内容区域，只在主开关开启时显示 -->
-    <div v-if="mainSwitch.state === 1">
+    <div v-if="mainSwitch.state === 0">
       <!-- 搜索条件区域 -->
       <el-form 
         :model="queryParams" 
@@ -289,10 +289,12 @@ const showSearch = ref(true);
 const ids = ref([]);
 const single = ref(true);
 const multiple = ref(true);
+const isFirstLoad = ref(true);
+const isUserModified = ref(false); // 标记用户是否手动修改了开关
 
 // 主开关状态
 const mainSwitch = reactive({
-  state: 1, // 默认开启
+  state: undefined, // 不设置默认值，完全依赖接口回显
 });
 
 // 查询参数
@@ -334,24 +336,43 @@ const rules = {
 };
 
 function init(users) {
+
   selectedUsers.value = users || [];
   // 初始化时获取当前设置状态
   initCurrentSettings();
-  getList();
+  // 第一次进入页面不请求数据
+  if (!isFirstLoad.value) {
+    getList();
+  }
+  isFirstLoad.value = false;
 }
 
 function initCurrentSettings() {
   if (selectedUsers.value.length === 0) return;
   
   // 如果有回显数据，使用回显数据设置白名单状态
-  if (props.echoData && props.echoData.whitelistOpen !== undefined) {
+  if (props.echoData && props.echoData.assetsWhiteUsers && props.echoData.assetsWhiteUsers.userSwitch !== undefined) {
+    // 接口返回 userSwitch: 0是开，1是关，前端显示：0是开，1是关（不需要转换）
+    const userSwitch = props.echoData.assetsWhiteUsers.userSwitch;
+    // 只有在开关状态为undefined或者用户没有手动修改时才设置
+    if (mainSwitch.state === undefined || !isUserModified.value) {
+      mainSwitch.state = userSwitch;
+    }
+  } else if (props.echoData && props.echoData.whitelistOpen !== undefined) {
     // 接口返回 whitelistOpen: 0关闭,1开启 (或其他字段标识白名单状态)
-    mainSwitch.state = props.echoData.whitelistOpen;
+    if (mainSwitch.state === undefined || !isUserModified.value) {
+      mainSwitch.state = props.echoData.whitelistOpen;
+    }
   } else if (props.echoData && props.echoData.whiteListState !== undefined) {
-    mainSwitch.state = props.echoData.whiteListState;
-  } else {
-    // 批量用户或无回显数据时，保持默认开启状态
-    // mainSwitch.state = 0; // 注释掉这行，保持默认开启
+    if (mainSwitch.state === undefined || !isUserModified.value) {
+      mainSwitch.state = props.echoData.whiteListState;
+    }
+  }
+  
+  // 从回显数据中获取表格数据
+  if (props.echoData && props.echoData.assetsWhiteUsers) {
+    whitelistList.value = props.echoData.assetsWhiteUsers.assetsWhiteUsers || [];
+    total.value = props.echoData.assetsWhiteUsers.assetsWhiteUsers?.length || 0;
   }
 }
 
@@ -359,6 +380,14 @@ function initCurrentSettings() {
 watch(() => props.echoData, (newVal) => {
   if (newVal && selectedUsers.value.length > 0) {
     initCurrentSettings();
+  }
+}, { immediate: false });
+
+// 监听开关状态变化，标记用户手动修改
+watch(() => mainSwitch.state, (newVal, oldVal) => {
+  // 只有在状态从undefined变为具体值，或者用户手动切换时才标记
+  if (oldVal !== undefined && newVal !== oldVal) {
+    isUserModified.value = true;
   }
 }, { immediate: false });
 
@@ -374,9 +403,10 @@ function getList() {
     ...(addressIp && addressIp.trim() && { addressIp }),
     ...(founder && founder.trim() && { founder }),
     ...(selectedUsers.value.length > 0 && {
-      userIds: selectedUsers.value.map(user => user.userId || user.id)
+      userId: selectedUsers.value.map(user => user.userId || user.id).join(',')
     })
   };
+  
   selectAllAssetsWhiteUserApi(params).then(res => {
     whitelistList.value = res.rows || [];
     total.value = res.total || 0;
@@ -548,12 +578,16 @@ async function save() {
     const promises = selectedUsers.value.map(user => {
       return updateStateApi({
         ids: [user.userId || user.id],
-        userSwitch: mainSwitch.state === 1 ? 0 : 1 // 0-开，1-关
+        userSwitch: mainSwitch.state
       });
     });
     
     await Promise.all(promises);
     proxy.$modal.msgSuccess('白名单设置保存成功');
+    
+    // 保存成功后重置用户修改标记，允许后续回显数据更新开关状态
+    isUserModified.value = false;
+    
     return true;
   } catch (error) {
     proxy.$modal.msgError('保存失败');
