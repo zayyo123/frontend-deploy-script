@@ -811,6 +811,15 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="合同号"
+        align="center"
+        key="ycContractNo"
+        prop="ycContractNo"
+        width="170px"
+        v-if="columns[31].visible"
+        show-overflow-tooltip
+      />
+      <el-table-column
         label="工单类型"
         align="center"
         key="ticketType"
@@ -1411,6 +1420,7 @@ const updateDishonestExecutorVisible = ref(false);
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "案件ID", visible: true },
+  { key: 31, label: "合同号", visible: true },
   { key: 29, label: "工单类型", visible: true },
   { key: 1, label: "借据号", visible: true },
   { key: 2, label: "分配状态", visible: true },
