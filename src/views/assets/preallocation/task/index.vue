@@ -441,11 +441,13 @@
             v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab)"
             >分案结果下载</el-button
           >
-          <template v-if="activeTab == '待启动'">
-            <el-button type="primary" link @click="downloadDetails(row)"
+          <el-button type="primary" link @click="downloadDetails(row)"
               v-hasPermi="['preallocation:task:export']"
+              v-if="['待启动', '执行失败'].includes(activeTab)"
               >预分案明细下载</el-button
             >
+          <template v-if="activeTab == '待启动'">
+            
             <el-button type="primary" link @click="startTaskFun(_, row.taskId)"
               v-hasPermi="['preallocation:task:start']"
               >启动任务</el-button
@@ -882,11 +884,11 @@ async function startTaskFun(e, id = undefined) {
     let num = 0;
     //搜索结果全选
     if (checkedType.value[0] === "搜索结果全选") {
-      num = (await startTaskNum(req)).data;
       req = queryParamsHandle();
       delete req.pageNum;
       delete req.pageSize;
       req.allQuery = true;
+      num = (await startTaskNum(req)).data;
     } else {
       num = selectedArr.value.length;
       req.idsList = taskIds.value;
