@@ -40,7 +40,7 @@
 import { ref, watch } from 'vue';
 import { getCurrentInstance } from 'vue';
 import { updaetInfoSecurityState } from "@/api/system/legal/infoSafe";
-import { data } from "@/views/system/legal/data/newData";
+import { data } from "@/views/system/legal/data/index";
 
 const props = defineProps({
   echoData: {
