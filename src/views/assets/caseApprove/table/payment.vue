@@ -90,7 +90,7 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="还款日所属账龄" prop="repayAgeingList" >
+      <el-form-item label="还款日所属账龄" prop="repayAgeingList">
         <el-select v-model="queryParams.repayAgeingList" multiple collapse-tags collapse-tags-tooltip
           placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectLoading"
           style="width: 320px" @visible-change="getAgeRangeOptions">
@@ -168,16 +168,20 @@
         v-if="columns[2].visible" />
       <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[3].visible" />
-      <el-table-column label="委托金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount" v-if="columns[21].visible">
+      <el-table-column label="委托金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount"
+        v-if="columns[21].visible">
         <template #default="{ row }"> {{ numFilter(row.yhDebtAmount || 0) }} </template>
       </el-table-column>
-      <el-table-column label="债权金额" width="120" align="center" key="entrustMoney" prop="entrustMoney" v-if="columns[22].visible">
+      <el-table-column label="债权金额" width="120" align="center" key="entrustMoney" prop="entrustMoney"
+        v-if="columns[22].visible">
         <template #default="{ row }"> {{ numFilter(row.entrustMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal" v-if="columns[28].visible">
+      <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal"
+        v-if="columns[28].visible">
         <template #default="{ row }"> {{ numFilter(row.residualPrincipal || 0) }} </template>
       </el-table-column>
-      <el-table-column label="减免金额" width="120" align="center" key="amountDeduction" prop="amountDeduction" v-if="columns[24].visible">
+      <el-table-column label="减免金额" width="120" align="center" key="amountDeduction" prop="amountDeduction"
+        v-if="columns[24].visible">
         <template #default="{ row }"> {{ numFilter(row.amountDeduction || 0) }} </template>
       </el-table-column>
       <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney"
@@ -210,6 +214,8 @@
         v-if="columns[13].visible" />
       <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
+      <el-table-column label="代还申请" align="center" key="delegatedExamineState" prop="delegatedExamineState" width="160"
+        v-if="columns[32].visible" :formatter="row => row.delegatedExamineState || '-'" />
       <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
       <el-table-column label="还款阶段" width="120" align="center" key="repaymentStage" prop="repaymentStage"
@@ -241,14 +247,16 @@
         </el-table-column>
         <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
-            <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+            <div v-if="row.examineState != '已退案关闭' && activeTab != 8">
               <el-button type="text" v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
-              <el-button type="text" v-if="row.state === '已通过'" v-hasPermi="['assets:caseApprove:review']" @click="openReview(row)">
+              <el-button type="text" v-if="row.state === '已通过'" v-hasPermi="['assets:caseApprove:review']"
+                @click="openReview(row)">
                 复核
               </el-button>
-              <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)" v-if="row.reviewFlag === 1">
+              <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)"
+                v-if="row.reviewFlag === 1">
                 复核记录
               </el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:notpass'])"
@@ -355,14 +363,15 @@
       @cancel="listCancel" />
 
     <!-- 关联未归属 -->
-    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open" :settleState="settleState"/>
+    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open"
+      :settleState="settleState" />
 
     <!-- 图片预览 -->
     <el-image-viewer ref="imageView" v-if="showImageViewer" hide-on-click-modal :url-list="[url]" @close="close" />
 
     <!-- 复核弹框 -->
     <Review ref="ReviewRef" :getList="getList" />
-    
+
     <!-- 复核记录弹框 -->
     <ReviewRecord ref="ReviewRecordRef" :getList="getList" />
   </div>
@@ -554,7 +563,8 @@ const columns = ref([
   { "key": 28, "label": "债权本金", "visible": true },
   { "key": 29, "label": "还款日所属账龄", "visible": true },
   { "key": 30, "label": "还款时间", "visible": true },
-  { "key": 31, "label": "锁定时间", "visible": true }
+  { "key": 31, "label": "锁定时间", "visible": true },
+  { "key": 32, "label": "代还申请", "visible": true }
 ]);
 
 //获取列表
@@ -824,7 +834,7 @@ async function approveHandle(row) {
   if (row.id) {
     //单个
     form.value.ids = [row.id];
-    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value; 
+    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   } else {
     //批量
     if (selectedArr.value.length === 0) {
@@ -882,12 +892,12 @@ function submit() {
     if (valid) {
       const reqForm = JSON.parse(JSON.stringify(form.value))
       const queryParam = reqForm.queryParam
-      
+
       // 确保 approveState 字段存在
       if (!reqForm.approveState) {
         reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
       }
-      
+
       if (queryParam) {
         queryParam.entrustingBatchNums = queryParam.entrustingBatchNums ? String(queryParam.entrustingBatchNums) : ''
         queryParam.outsourcingTeamId = queryParam.outsourcingTeamId ? String(queryParam.outsourcingTeamId.map(item => item.split(':')[1])) : ''
@@ -1209,9 +1219,9 @@ function getAgeRangeOptions(val) {
   if (!val) return;
   // selectLoading.value = true;
   // 这里可以调用实际的API获取账龄选项，暂时使用模拟数据
-  getRepayAgeingOption().then((res)=>{
+  getRepayAgeingOption().then((res) => {
     ageRangeOptions.value = res.data
-    
+
   })
 
 }
