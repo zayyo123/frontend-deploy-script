@@ -31,7 +31,7 @@
       <div class="flex-span mb20"></div>
 
       <!-- 白名单内容区域，只在主开关开启时显示 -->
-      <div v-if="mainSwitch.state === 1">
+      <div v-if="mainSwitch.state === 0">
         <!-- 搜索条件区域 -->
         <el-form 
           :model="queryParams" 
