@@ -376,6 +376,13 @@ onActivated(() => {
       
       form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
     }
+    
+    // 处理 ticketType 字段，将字段名改为 ticketTypeList 并删除原字段
+    if (obj.ticketType !== undefined) {
+      obj.ticketTypeList = obj.ticketType;
+      delete obj.ticketType;
+    }
+    
     getFastAllocationQuery(obj).then((res) => {
       queryRes.value = res.data;
     });

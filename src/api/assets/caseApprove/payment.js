@@ -4,8 +4,8 @@ import request from '@/utils/request'
 export function repaymentList(query) {
     return request({
         url: '/caseManage/approve/repayment/list',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 
@@ -13,8 +13,8 @@ export function repaymentList(query) {
 export function repaymentListCount(query) {
     return request({
         url: '/caseManage/approve/repayment/listCount',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 

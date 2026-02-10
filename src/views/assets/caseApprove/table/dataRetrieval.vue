@@ -381,7 +381,7 @@ function getList() {
   loading.value = true;
   let req = JSON.parse(JSON.stringify(queryParams.value));
   req.examineState = examineStateStr.value == "全部" ? undefined : examineStateStr.value;
-  req.cnameArr = outsourcingTeamNameList.value.toString();
+  req.cnameArr = outsourcingTeamNameList.value;
   req.canDownload = canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
   req.matchingResults = matchingResultsStr.value == "all" ? undefined : matchingResultsStr.value;
   req.approveState = activeTab.value == "全部" ? undefined : activeTab.value;

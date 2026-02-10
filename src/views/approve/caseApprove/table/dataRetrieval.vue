@@ -467,7 +467,7 @@ function getList() {
   loading.value = true;
   queryParams.value.examineState =
     examineStateStr.value == "全部" ? undefined : examineStateStr.value;
-  queryParams.value.cnameArr = outsourcingTeamNameList.value.toString();
+  queryParams.value.cnameArr = outsourcingTeamNameList.value;
   queryParams.value.canDownload =
     canDownloadStr.value == "all" ? undefined : canDownloadStr.value;
   queryParams.value.matchingResults =

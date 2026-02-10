@@ -108,8 +108,8 @@ export function getLabels() {
 export function caseManageList(query) {
   return request({
     url: "/caseManage/case/manage/list",
-    method: "get",
-    params: query,
+    method: "post",
+    data: query,
   });
 }
 
@@ -117,16 +117,16 @@ export function caseManageList(query) {
 export function queryAllid(query) {
   return request({
     url: "/caseManage/case/manage/queryAllId",
-    method: "get",
-    params: query,
+    method: "post",
+    data: query,
   });
 }
 //案件操作搜索结果全选 -- 恢复案件
 export function queryAllIdRestore(query) {
   return request({
     url: "/caseManage/case/manage/queryAllIdRestore",
-    method: "get",
-    params: query,
+    method: "post",
+    data: query,
   });
 }
 
@@ -188,8 +188,8 @@ export function setCaseLabel(data) {
 export function getCaseCount(query) {
   return request({
     url: "/caseManage/case/manage/caseCount",
-    method: "get",
-    params: query,
+    method: "post",
+    data: query,
   });
 }
 

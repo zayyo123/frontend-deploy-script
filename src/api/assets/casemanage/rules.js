@@ -24,8 +24,8 @@ export function getStrategyRulesChinese(id) {
 export function strategyAllocationQuery(query) {
     return request({
         url: '/caseManage/case/manage/strategyAllocationQuery',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 

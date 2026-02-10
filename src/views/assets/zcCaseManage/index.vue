@@ -505,7 +505,15 @@ function getStaticForQuery() {
       req.caseIdsStr = undefined;
     }
     const reqForm = (checkedType.value[0] == "本页选中" || caseIds.value?.length > 0) ? req : form
-    getCaseCount(reqForm).then((res) => {
+    
+    // 转换 caseIds 参数为数组格式
+    const requestParams = { ...reqForm };
+    if (requestParams.caseIdsStr && typeof requestParams.caseIdsStr === 'string') {
+      requestParams.caseIds = requestParams.caseIdsStr.split(',').filter(id => id.trim());
+      delete requestParams.caseIdsStr;
+    }
+    
+    getCaseCount(requestParams).then((res) => {
       statistics.value = res.data;
     }).finally(() => {
       clearTimeout(timer.value);

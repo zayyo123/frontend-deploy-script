@@ -1491,7 +1491,14 @@ function getStaticForQuery() {
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
-    getCaseCount(req)
+    
+    // 转换 caseIds 参数为数组格式
+    const requestParams = { ...req };
+    if (requestParams.caseIds && typeof requestParams.caseIds === 'string') {
+      requestParams.caseIds = requestParams.caseIds.split(',').filter(id => id.trim());
+    }
+    
+    getCaseCount(requestParams)
       .then((res) => {
         statistics.value = res.data;
       })
