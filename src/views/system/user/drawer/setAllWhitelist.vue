@@ -363,7 +363,7 @@ function getList() {
     ...(addressIp && addressIp.trim() && { addressIp }),
     ...(founder && founder.trim() && { founder }),
     ...(selectedUsers.value.length > 0 && {
-      userIds: selectedUsers.value.map(user => user.userId || user.id)
+      userIdStr: selectedUsers.value.map(user => user.userId || user.id).join(',')
     })
   };
   selectAllAssetsWhiteUserApi(params).then(res => {

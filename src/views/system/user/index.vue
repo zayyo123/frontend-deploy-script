@@ -140,7 +140,7 @@
                 <el-dropdown-menu>
                   <el-dropdown-item
                     command="desensitize"
-                    v-hasPermi="['system:user:desensitization']"
+                    v-hasPermi="['system:user:desensitize']"
                     :disabled="multiple || loading"
                   >批量脱敏设置</el-dropdown-item>
                   <el-dropdown-item
