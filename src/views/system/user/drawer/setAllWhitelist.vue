@@ -304,7 +304,7 @@ const multiple = ref(true);
 
 // 主开关状态
 const mainSwitch = reactive({
-  state: 1, // 默认开启
+  state: 0, // 默认开启（0=开，1=关）
 });
 
 // 查询参数
@@ -537,7 +537,7 @@ function confirm() {
   const promises = selectedUsers.value.map(user => {
     return updateStateApi({
       ids: [user.userId || user.id],
-      userSwitch: mainSwitch.state === 1 ? 0 : 1 // 0-开，1-关
+      userSwitch: mainSwitch.state // 直接传递当前状态：0-开，1-关
     });
   });
   
