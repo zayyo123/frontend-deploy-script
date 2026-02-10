@@ -6,14 +6,14 @@
         class="myswitch ml20"
         v-model="whitelistStatus"
         active-color="#2ECC71"
-        :active-value="1"
-        :inactive-value="0"
+        :active-value="0"
+        :inactive-value="1"
         active-text="开"
         inactive-text="关"
         @change="change"
       ></el-switch>
     </div>
-    <div v-if="whitelistStatus">
+    <div v-if="whitelistStatus === 0">
       <el-form
         :model="queryParams"
         ref="queryRef"
@@ -67,7 +67,7 @@
             type="primary"
             plain
             icon="Plus"
-            :disabled="whitelistStatus === 0"
+            :disabled="whitelistStatus === 1"
             @click="add"
             >新增</el-button
           >
@@ -75,7 +75,7 @@
         <el-col :span="1.5">
           <el-button
             plain
-            :disabled="single || whitelistStatus === 0"
+            :disabled="single || whitelistStatus === 1"
             @click="remove()"
             >批量删除</el-button
           >
@@ -158,7 +158,7 @@
               active-text="开"
               inactive-text="关"
               @change="listStateChange(row)"
-              :disabled="whitelistStatus === 0"
+              :disabled="whitelistStatus === 1"
             ></el-switch>
           </template>
         </el-table-column>
@@ -167,14 +167,14 @@
             <el-button
               type="primary"
               link
-              :disabled="whitelistStatus === 0"
+              :disabled="whitelistStatus === 1"
               @click="edit(row)"
               >编辑</el-button
             >
             <el-button
               type="primary"
               link
-              :disabled="whitelistStatus === 0"
+              :disabled="whitelistStatus === 1"
               @click="remove(row)"
               >删除</el-button
             >
@@ -195,7 +195,7 @@
       <whiteForm
         ref="whiteRef"
         :form="form"
-        :disabled="whitelistStatus === 0"
+        :disabled="whitelistStatus === 1"
       />
       <template #footer>
         <div class="dialog-footer">
@@ -209,7 +209,6 @@
 
 <script setup>
 import whiteForm from "@/views/system/legal/whiteList/index.vue";
-import { getVerifiedSwitch } from "@/api/system/legal/realname";
 import {
   selectWhiteApi,
   addWhitesApi,
@@ -217,6 +216,7 @@ import {
   deleteWhiteApi,
   updateListWhiteStateApi,
   changeSafeStatusApi,
+  getWhiteSwitchApi,
 } from "@/api/system/legal/white";
 import { onMounted } from "vue";
 const { proxy } = getCurrentInstance();
@@ -279,7 +279,7 @@ function getList() {
 }
 
 onMounted(() => {
-  getVerifiedSwitch().then((res) => {
+  getWhiteSwitchApi().then((res) => {
     whitelistStatus.value = res.data.state;
   });
   getList();
@@ -340,7 +340,7 @@ function change(val) {
       proxy.$modal.msgSuccess("修改成功");
     })
     .catch(() => {
-      whitelistStatus.value = val === 1 ? 0 : 1;
+      whitelistStatus.value = val === 0 ? 1 : 0;
     });
 }
 
