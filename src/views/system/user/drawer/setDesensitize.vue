@@ -129,7 +129,7 @@ function initCurrentSettings() {
   // 这里可以调用API获取当前用户的脱敏设置状态
   // 暂时设置为关闭状态，所有字段默认关闭脱敏
   dataList.value.forEach(item => {
-    item.status = 0;
+    item.status = 1;
     // 保存原始状态
     originalStates.value[item.filed] = item.status;
   });
@@ -179,13 +179,10 @@ async function confirm() {
     // 构建提交数据
     const userIdList = selectedUsers.value.map(user => user.userId);
     
-    // 构建 legalMap 对象，只包含变更的项
+    // 构建 legalMap 对象，包含所有字段
     const legalMap = {};
-    changedItems.value.forEach(filed => {
-      const item = dataList.value.find(d => d.filed === filed);
-      if (item) {
-        legalMap[filed] = item.status;
-      }
+    dataList.value.forEach(item => {
+      legalMap[item.filed] = item.status;
     });
     
     // 调用更新脱敏设置接口
