@@ -285,3 +285,19 @@ i.danger {
   height: 50px;
   overflow: hidden;
 }
+
+.case-data-list {
+  font-size: 14px;
+  margin-left: 10px;
+
+  span {
+    margin-left: 10px;
+  }
+
+  i.danger {
+    color: red;
+    font-size: 18px;
+    font-weight: bold;
+    font-style: normal;
+  }
+}

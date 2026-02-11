@@ -25,6 +25,9 @@
         <el-date-picker v-model="queryParams.createTime" style="width: 240px" value-format="YYYY-MM-DD HH:mm:ss"
           type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
+      <el-form-item label="代还申请">
+
+      </el-form-item>
       <el-form-item label="批次号" prop="batchNum">
         <el-select v-model="queryParams.batchNum" placeholder="请输入或选择批次号" clearable filterable :reserve-keyword="false"
           @visible-change="BatchList" :loading="selectLoading" style="width: 240px">
@@ -83,7 +86,7 @@
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
         <span class="text-danger">{{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0
-          }}</span>
+        }}</span>
         <span class="ml10">还款总金额（元）：</span>
         <span class="text-danger">{{
           statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0
