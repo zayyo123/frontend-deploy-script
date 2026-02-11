@@ -165,7 +165,7 @@ function submit() {
       // settle
       const req = JSON.parse(JSON.stringify(form.value));
       req.openAccount = repayAccountList.value.find(item => item.code == req.accountId)?.info
-      editCaseInfo(JSON.parse(JSON.stringify(req)))
+      editCaseInfo(req)
         .then((res) => {
           emit("queryList");
           cancel();
