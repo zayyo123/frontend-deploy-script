@@ -2036,7 +2036,7 @@ async function handleExport(i) {
         ? String(form.entrustingBatchNums)
         : "";
     }
-    const result = await proxy.download(
+    const result = await proxy.downloadforjson(
       "caseManage/case/download/exportAllocationHistory",
       form,
       `tpl_分案历史.xlsx`
