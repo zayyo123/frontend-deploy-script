@@ -3,9 +3,8 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 320px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable
+          style="width: 320px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="借款人" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 320px"
@@ -585,6 +584,13 @@ function getList() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
@@ -637,6 +643,16 @@ function showPopover(row) {
 //不通过取消
 function listCancel() {
   getList()
+}
+
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
 }
 
 //搜索
@@ -709,6 +725,13 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (req.queryParam.caseId) {
+      req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      delete req.queryParam.caseId;
+    }
+    
     // if (req.queryParam.repayAgeingList && req.queryParam.repayAgeingList.length > 0) {
     //   req.queryParam.repayAgeingList = req.queryParam.repayAgeingList.join(',')
     // }
@@ -729,7 +752,7 @@ async function download() {
 }
 
 //获取案件详情
-async function getListCount() {
+async function getListCount(isCurrentPageOnly = false) {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.allQuery = allQuery.value;
   req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
@@ -737,11 +760,24 @@ async function getListCount() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
   if (!allQuery.value) {
-    req.ids = ids.value;
+    // 如果是本页选中模式，只传递当前页选中的ID
+    if (isCurrentPageOnly) {
+      const currentPageIds = selectedArr.value.map((item) => item.id).filter((item) => item);
+      req.ids = currentPageIds;
+    } else {
+      req.ids = ids.value;
+    }
   }
   delete req.pageNum;
   delete req.pageSize;
@@ -904,6 +940,13 @@ function submit() {
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
         }
+        
+        // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+        if (queryParam.caseId) {
+          queryParam.caseIdsArr = queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+          delete queryParam.caseId;
+        }
+        
         // if (queryParam.repayAgeingList && queryParam.repayAgeingList.length > 0) {
         //   queryParam.repayAgeingList = queryParam.repayAgeingList.join(',')
         // }
@@ -1170,36 +1213,57 @@ watch(caseList, (newval, preval) => {
   }
 });
 
+// 添加防抖定时器
+const statisticsTimer = ref(null);
+
+// 获取统计数据（参考案件管理页面的逻辑）
+function getStatisticsForQuery() {
+  if (statisticsTimer.value != null) {
+    clearTimeout(statisticsTimer.value);
+    statisticsTimer.value = null;
+  }
+  statisticsTimer.value = setTimeout(async () => {
+    let type = checkedType.value[0];
+    
+    // 统一处理统计逻辑
+    if (type === "搜索结果全选") {
+      statistics.value.caseNum = total.value;
+      await getListCount(false); // 搜索结果全选，使用累积的ids
+    } else if (type === "本页选中" || (type === undefined && ids.value?.length > 0)) {
+      statistics.value.caseNum = selectedArr.value?.length || ids.value?.length;
+      await getListCount(true); // 本页选中，只使用当前页选中的ids
+    } else {
+      // 清空统计数据
+      statistics.value = {
+        caseNum: 0,
+        payMoney: 0,
+      };
+    }
+  }, 500); // 500ms防抖
+}
+
 watch([selectedArr, checkedType], (newval) => {
-  nextTick(async () => {
-    let type = newval[1][0] || checkedType.value[0];
+  nextTick(() => {
     let select = newval[0];
+    let type = newval[1][0] || checkedType.value[0];
     let pageIds = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
     let caseTableIds = caseList.value.map((item) => item.id);
     ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
-    if (type === "搜索结果全选") {
-      statistics.value.caseNum = total.value;
-      getListCount();
-    } else if (type === "本页选中" && ids.value?.length > 0) {
-      statistics.value.caseNum = ids.value?.length;
-      await getListCount();
+    
+    // 简化触发条件，参考案件管理页面
+    if (type === "本页选中" || ids.value?.length > 0) {
+      getStatisticsForQuery();
+    } else if (type === "搜索结果全选") {
+      getStatisticsForQuery();
     } else {
-      setTimeout(() => {
-        if (ids.value?.length > 0) {
-          statistics.value.caseNum = ids.value?.length;
-          getListCount();
-        } else {
-          nextTick(() => {
-            statistics.value = {
-              caseNum: 0,
-              payMoney: 0,
-            };
-          });
-        }
-      });
+      // 清空统计数据
+      statistics.value = {
+        caseNum: 0,
+        payMoney: 0,
+      };
     }
   });
 });
@@ -1226,6 +1290,15 @@ function getAgeRangeOptions(val) {
 
 }
 const isAdmin = computed(() => store.getters.isAdmin)
+
+// 组件卸载时清理防抖定时器
+onBeforeUnmount(() => {
+  if (statisticsTimer.value) {
+    clearTimeout(statisticsTimer.value);
+    statisticsTimer.value = null;
+  }
+});
+
 defineExpose({
   getList,
   resetIds,

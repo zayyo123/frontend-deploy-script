@@ -4,9 +4,8 @@
       <el-form class="form-content h-50 mt20" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef"
         :inline="true" label-width="82px">
         <el-form-item label="案件ID" prop="caseId">
-          <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-            oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-            style="width: 240px" @keyup.enter="handleQuery" />
+          <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
+            style="width: 240px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="姓名" prop="clientName">
           <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
@@ -112,6 +111,16 @@ const data = reactive({
 });
 const { queryParams } = toRefs(data);
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
+}
+
 //获取列表
 function getList() {
   let refstr = refArr[radioType.value];
@@ -119,6 +128,12 @@ function getList() {
   req.examineState = queryParams.value.examineState.length
     ? String(queryParams.value.examineState)
     : undefined;
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+
   proxy.$refs[refstr].getList(proxy.addFieldsRange(req, rangFields));
 }
 //检测权限

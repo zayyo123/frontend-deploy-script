@@ -3,9 +3,8 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="96px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 240px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID" clearable
+          style="width: 240px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="姓名" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入姓名" clearable style="width: 240px"
@@ -448,6 +447,16 @@ const orderByObj = ref({
   repaymentDate: "1",
 });
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
+}
+
 //全选类型
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); //单选
@@ -556,6 +565,11 @@ async function download() {
     req.queryParam.approveTime2 = req.queryParam?.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     req.queryParam.createTime2 = req.queryParam?.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
     req.queryParam.examineState = req.queryParam.examineState ? String(req.queryParam.examineState) : ''
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (req.queryParam.caseId) {
+      req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+    }
   }
   const result = await proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
   blobToOriginalData(result).then(array => {
@@ -578,6 +592,12 @@ function getList() {
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.examineState = req.examineState ? String(req.examineState) : ''
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+
   repaymentList(req)
     .then((res) => {
       caseList.value = res.rows;
@@ -594,6 +614,12 @@ getList();
 async function getListCount() {
   let req = JSON.parse(JSON.stringify(queryParams.value));
   req.allQuery = allQuery.value;
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+
   if (!allQuery.value) {
     req.ids = ids.value;
   }
@@ -703,6 +729,11 @@ async function approveHandle(row) {
       form.value.queryParam = JSON.parse(JSON.stringify(queryParams.value));
       form.value.queryParam.examineState = form.value.queryParam.examineState ? String(form.value.queryParam.examineState) : ''
       form.value.queryParam.allQuery = allQuery.value;
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.value.queryParam.caseId) {
+        form.value.queryParam.caseIdsArr = form.value.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      }
     }
   }
   open.value = true;

@@ -12,11 +12,10 @@
       <el-form-item label="案件ID" prop="caseId">
         <el-input
           v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          placeholder="请输入案件ID"
+          placeholder="请输入案件ID，多个用英文逗号分隔"
           clearable
           style="width: 320px"
+          @blur="handleCaseIdInput"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
@@ -1500,6 +1499,13 @@ function getList() {
   if (Array.isArray(form.ticketType)) {
     form.ticketType = form.ticketType.join(",");
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (form.caseId) {
+    form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+    delete form.caseId;
+  }
+
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1642,6 +1648,16 @@ function getWorkOrderTypes() {
   });
 }
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
+}
+
 //搜索
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
@@ -1712,6 +1728,12 @@ function getStaticForQuery() {
     if (Array.isArray(form.ticketType)) {
       form.ticketType = form.ticketType.join(",");
     }
+
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (form.caseId) {
+      form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+      delete form.caseId;
+    }
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -1719,16 +1741,28 @@ function getStaticForQuery() {
       : "";
     let req = proxy.addFieldsRange(form, rangfiles);
     if (
-      checkedType.value[0] == "本页选中" ||
-      checkedType.value[0] == undefined
+      (checkedType.value[0] == "本页选中" ||
+      checkedType.value[0] == undefined) &&
+      caseIds.value.length > 0  // 只有在有选中案件时才传递caseIds
     ) {
-      req = form;
-      req.caseIds = caseIds.value.toString();
+      // 本页选中：只传递当前页的案件ID，不传递筛选条件
+      // 获取当前页实际选中的案件ID（不包括其他页面的选中项）
+      const currentPageIds = selectedArr.value.map((item) => item.caseId).filter((item) => item);
+      req = {
+        caseIds: currentPageIds.toString()
+      };
     }
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
-    getCaseCount(req)
+    
+    // 转换 caseIds 参数为数组格式
+    const requestParams = { ...req };
+    if (requestParams.caseIds && typeof requestParams.caseIds === 'string') {
+      requestParams.caseIds = requestParams.caseIds.split(',').filter(id => id.trim());
+    }
+    
+    getCaseCount(requestParams)
       .then((res) => {
         statistics.value = res.data;
       })
@@ -1815,16 +1849,40 @@ function checkedTypeChange(val) {
     //全不选
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
+    caseIds.value = []; // 清空案件ID，避免传递错误的ID
+    selectedArr.value = []; // 清空选中数组
   } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
+    // 切换选择模式时，先清空之前的选择状态
+    if (checkedType.value[0] === "本页选中") {
+      // 从"搜索结果全选"切换到"本页选中"时，清空之前的选择
+      caseIds.value = [];
+      selectedArr.value = [];
+      multipleTableRef.value.clearSelection();
+      
+      // 然后选中当前页所有案件
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+        
+      // 重新收集当前页的案件ID
+      const currentPageIds = caseList.value.map(item => item.caseId);
+      caseIds.value = currentPageIds;
+      selectedArr.value = [...caseList.value];
+      
+    } else {
+      // 切换到"搜索结果全选"
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+    }
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
   } else {
+    // 切换到"本页选中"时，确保重置allQuery状态
     queryParams.value.allQuery = false;
   }
 }
@@ -1832,12 +1890,17 @@ function checkedTypeChange(val) {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
+  // 只在非"搜索结果全选"模式下处理选择状态
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
+    
+    // 重新计算 caseIds.value，确保只包含当前页实际选中的案件ID
+    const currentPageSelectedIds = selectedArr.value.map(item => item.caseId).filter(id => id);
+    caseIds.value = currentPageSelectedIds;
   }
 }
 
@@ -1960,13 +2023,20 @@ async function handleExport(i) {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.caseId) {
+        form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+        delete form.caseId;
+      }
+      
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
         ? String(form.entrustingBatchNums)
         : "";
     }
-    const result = await proxy.download(
+    const result = await proxy.downloadforjson(
       "caseManage/case/download/exportAllocationHistory",
       form,
       `tpl_分案历史.xlsx`
@@ -2082,6 +2152,13 @@ function propData(query) {
   form.entrustingBatchNums = form.entrustingBatchNums
     ? String(form.entrustingBatchNums)
     : "";
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (form.caseId) {
+    form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+    delete form.caseId;
+  }
+
   return form;
 }
 //获取委案批次号

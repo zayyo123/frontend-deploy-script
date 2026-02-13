@@ -364,6 +364,12 @@ function goToRules() {
         "returnCaseDate",
         "allocatedTime",
       ]);
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (obj.caseId) {
+        obj.caseIdsArr = obj.caseId.split(',').filter(id => id.trim()).join(',');
+        delete obj.caseId;
+      }
     }
     reqQuery.value = obj;
   } catch (error) {
@@ -386,6 +392,13 @@ function rulesChange(val) {
     });
   });
   reqQuery.value.strategyId = val;
+  
+  // 处理 ticketType 字段，将字段名改为 ticketTypeList 并删除原字段
+  if (reqQuery.value.ticketType !== undefined) {
+    reqQuery.value.ticketTypeList = reqQuery.value.ticketType;
+    delete reqQuery.value.ticketType;
+  }
+  
   strategyAllocationQuery(reqQuery.value).then((res) => {
     queryRes.value = res.data;
   });
@@ -415,6 +428,18 @@ function nextstep() {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.value.queryParam.caseId) {
+        form.value.queryParam.caseIdsArr = form.value.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+        delete form.value.queryParam.caseId;
+      }
+      
+      // 处理 ticketType 字段，将字段名改为 ticketTypeList
+      if (form.value.queryParam.ticketType !== undefined) {
+        form.value.queryParam.ticketTypeList = form.value.queryParam.ticketType;
+      }
+      
       let reqFrom = form.value;
       loading.value = true;
       proxy.$refs["optteamRef"].exposeData().then((res) => {

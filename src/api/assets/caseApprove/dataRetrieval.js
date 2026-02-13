@@ -4,11 +4,10 @@ import request from '@/utils/request'
 export function dataRetrievalList(query) {
     return request({
         url: '/caseManage/approve/retrieval/list',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
-
 //获取审批状态下拉 
 export function getExamineStates() {
     return request({

@@ -4,8 +4,8 @@ import request from '@/utils/request'
 export function stayCaseList(query) {
     return request({
         url: '/caseManage/approve/stayCase/list',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 
