@@ -5,6 +5,8 @@
       ref="queryRef"
       :inline="true"
       label-width="96px"
+      class="form-content h-50"
+      :class="{ 'h-auto': showSearch }"
     >
       <el-form-item label="规则名称" prop="ruleName">
         <el-input

@@ -1314,7 +1314,7 @@
   </div>
 </template>
   
-  <script setup name="CaseManage">
+<script setup name="Allocationpool">
 import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
 import labelCaseVue from "@/views/assets/caseManage/dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
@@ -1767,28 +1767,14 @@ function getStaticForQuery() {
     }
     delete form.pageNum;
     delete form.pageSize;
-    form.entrustingBatchNums = form.entrustingBatchNums
-      ? String(form.entrustingBatchNums)
-      : "";
-    let req = proxy.addFieldsRange(form, rangfiles);
-
+    let req = queryParamsHandle();
     if (
       checkedType.value[0] == "本页选中" ||
       checkedType.value[0] == undefined
     ) {
-      req = form;
       req.caseIds = caseIds.value.toString();
     }
-    form.entrustingBatchNums = form.entrustingBatchNums
-      ? String(form.entrustingBatchNums)
-      : "";
 
-    req.preAllocationStatus =
-      queryParams.value?.preAllocationStatus?.join(",") || undefined;
-    req.previousCreate =
-      queryParams.value?.previousCreate?.join(",") || undefined;
-    console.log(req.preAllocationStatus, "req.preAllocationStatus");
-    console.log(req.previousCreate, "req.previousCreate");
     getAllocationCount(req)
       .then((res) => {
         statistics.value = res.data;

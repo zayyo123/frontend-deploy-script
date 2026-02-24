@@ -5,6 +5,8 @@
       ref="queryRef"
       :inline="true"
       label-width="96px"
+      class="form-content h-50"
+      :class="{ 'h-auto': showSearch }"
     >
       <el-form-item label="任务创建时间" prop="taskCreateTime">
         <el-date-picker
@@ -931,7 +933,7 @@ async function startTaskFun(e, id = undefined) {
 async function revokeTaskFun(e, id = undefined) {
   if (id) {
     // 行内撤销
-    revokeTask({ id }).then((res) => {
+    revokeTask({ idsList: [id] }).then((res) => {
       proxy.$modal.msgSuccess("任务撤销成功");
       getList();
     });

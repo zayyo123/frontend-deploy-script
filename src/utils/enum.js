@@ -14,7 +14,7 @@ export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送
 export const executionTimeEnum = { 0: '每天执行', 1: '周一至周五执行' }
 
 // 分配模式
-export const allocatWayEnum = { 0: '快速分案', 1: '规则分案', 2: '共债分案', 3: '模板分案' }
+export const allocatWayEnum = { 0: '快速分案', 1: '规则分案', 2: '共债分案', 3: '模板分案',4:'预分案' }
 
 // 处理状态模式
 export const approveStatusEnum = { 0: '通过', 1: '不通过', 4: '已退案关闭' }

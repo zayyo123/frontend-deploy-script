@@ -72,6 +72,12 @@ async function opendialog() {
       let querydata = JSON.parse(JSON.stringify(props.query));
       delete querydata.pageNum;
       delete querydata.pageSize;
+      // 工单类型：列表页 queryParams 默认带 ticketType: []，导出时为空就不传；有值则转字符串
+      if (Array.isArray(querydata.ticketType)) {
+        querydata.ticketType = querydata.ticketType.length
+          ? querydata.ticketType.join(",")
+          : undefined;
+      }
       form.value.queryParams = proxy.addFieldsRange(querydata, rangfiles);
       form.value.allQuery = true;
     }
