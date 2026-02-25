@@ -9,10 +9,12 @@
     <el-table :data="data" v-loading="loading">
       <el-table-column type="index" width="50" label="锁定结果预览">
         <el-table-column label="所选案件总量" prop="totalNum" />
-        <el-table-column prop="successNum" label="">
+        <el-table-column prop="successNum" label="预计锁定成功数量">
+        </el-table-column>
+        <el-table-column label="预计锁定失败数量" prop="failNum" >
           <template #header>
             <div style="display: flex;align-items: center;">
-              <span class="mr10">预计锁定成功数量</span>
+              <span class="mr10">预计锁定失败数量</span>
               <el-tooltip effect="light" placement="bottom-start">
                 <div>
                   <svg-icon
@@ -36,7 +38,6 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="预计锁定失败数量" prop="failNum" />
       </el-table-column>
     </el-table>
     <div class="textRed mt20">

@@ -1306,7 +1306,7 @@
     <telementPreCom ref="telementPreComRef" @querylist="getList" />
     <!-- 导出案件 -->
     <exportDialog
-      :query="queryParams"
+      :query="queryParamsHandle()"
       :caseIds="caseIds"
       :checkedType="checkedType[0]"
       ref="exportdialogRef"
@@ -1819,12 +1819,8 @@ watch([selectedArr, checkedType], (newval) => {
     let select = newval[0];
     let type = newval[1][0];
     let pageIds = select.map((item) => item.caseId).filter((item) => item);
-    //添加选择的数据
-    let caseTableIds = caseList.value.map((item) => item.caseId);
-    caseIds.value = caseIds.value.filter(
-      (item) => !caseTableIds.includes(item)
-    );
-    caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
+    // 本页选中：只保留当前页选中的 id，不累积其他页
+    caseIds.value = [...pageIds];
     single.value = !(caseIds.value?.length > 0);
     if (type === "本页选中" || caseIds.value?.length > 0) {
       getStaticForQuery();
