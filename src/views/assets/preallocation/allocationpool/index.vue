@@ -2014,7 +2014,8 @@ const preCase = (command) => {
     if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
       obj = caseIds.value;
     } else {
-      obj = JSON.parse(JSON.stringify(queryParams.value));
+      obj = queryParamsHandle();
+      // obj = JSON.parse(JSON.stringify(queryParams.value));
     }
     let objStorage = {
       checkedType: checkedType.value[0] ? checkedType.value[0] : undefined,
