@@ -425,14 +425,13 @@
         label="操作"
         width="280"
         fixed="right"
-        v-if="activeTab !== '全部'"
       >
         <template #default="{ row }">
           <el-button
             type="primary"
             link
             @click="failureReasonFun(row.taskId)"
-            v-if="activeTab == '执行失败'"
+            v-if="activeTab == '执行失败' || row.taskStatus == '执行失败'"
             >失败原因</el-button
           >
           <el-button
@@ -440,15 +439,15 @@
             link
             @click="downloadResultFun(row)"
             v-hasPermi="['preallocation:task:export']"
-            v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab)"
+            v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab) || ['执行成功', '执行中', '已启动待审核'].includes(row.taskStatus)"
             >分案结果下载</el-button
           >
           <el-button type="primary" link @click="downloadDetails(row)"
               v-hasPermi="['preallocation:task:export']"
-              v-if="['待启动', '执行失败'].includes(activeTab)"
+              v-if="['待启动', '执行失败'].includes(activeTab) || ['待启动', '执行失败'].includes(row.taskStatus)"
               >预分案明细下载</el-button
             >
-          <template v-if="activeTab == '待启动'">
+          <template v-if="activeTab == '待启动' || row.taskStatus == '待启动'">
             
             <el-button type="primary" link @click="startTaskFun(_, row.taskId)"
               v-hasPermi="['preallocation:task:start']"
