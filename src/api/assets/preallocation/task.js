@@ -79,3 +79,11 @@ export function failureReason(data) {
     params: data
   });
 }
+
+//委案批次号下拉接口
+export function selectAllPreEntrustBatchNo() {
+  return request({
+    url: '/caseManage/taskBatch/selectAllPreEntrustBatchNo',
+    method: 'get'
+  });
+}

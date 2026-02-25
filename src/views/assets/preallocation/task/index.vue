@@ -45,9 +45,9 @@
         >
           <el-option
             v-for="item in batchOption"
-            :key="item.info"
-            :label="item.info"
-            :value="item.info"
+            :key="item"
+            :label="item"
+            :value="item"
           />
         </el-select>
       </el-form-item>
@@ -474,7 +474,7 @@
     
     <script setup name="CaseManage">
 import { blobToOriginalData } from "@/utils/common";
-import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
+import { selectAllPreEntrustBatchNo } from "@/api/assets/preallocation/task";
 import { caseManageList, getOwners } from "@/api/assets/casemanage.js";
 import {
   startTaskNum,
@@ -618,7 +618,7 @@ function OwnerList() {
 }
 //获取委案批次号
 function getBatchOption() {
-  getEntrustingCaseBatchNums().then((res) => {
+  selectAllPreEntrustBatchNo().then((res) => {
     batchOption.value = res.data;
   });
 }
