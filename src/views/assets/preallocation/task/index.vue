@@ -44,8 +44,8 @@
           style="width: 320px"
         >
           <el-option
-            v-for="item in batchOption"
-            :key="item"
+            v-for="(item, index) in batchOption"
+            :key="Date.now() + '_' + index"
             :label="item"
             :value="item"
           />
@@ -320,7 +320,9 @@
         prop="totalEntrustAmount"
         width="100px"
         v-if="columns[7].visible"
-      />
+      >
+        <template #default="{ row }"> {{numFilter(row.totalEntrustAmount) }} </template>
+      </el-table-column>
       <el-table-column
         label="剩余本金"
         min-width="120"
@@ -328,7 +330,9 @@
         key="remainingPrincipal"
         prop="remainingPrincipal"
         v-if="columns[8].visible"
-      />
+      >
+        <template #default="{ row }"> {{numFilter(row.remainingPrincipal) }} </template>
+      </el-table-column>
       <el-table-column
         label="件均委托金额"
         align="center"
@@ -336,7 +340,9 @@
         prop="avgEntrustAmount"
         width="180px"
         v-if="columns[9].visible"
-      />
+      >
+        <template #default="{ row }"> {{numFilter(row.avgEntrustAmount) }} </template>
+      </el-table-column>
       <el-table-column
         label="件均剩余本金"
         align="center"
@@ -344,7 +350,9 @@
         prop="avgRemainingPrincipal"
         width="170px"
         v-if="columns[10].visible"
-      />
+      >
+        <template #default="{ row }"> {{numFilter(row.avgRemainingPrincipal) }} </template>
+      </el-table-column>
       <el-table-column
         label="回款目标"
         align="center"
@@ -364,7 +372,7 @@
         v-if="columns[12].visible"
       >
         <template #default="{ row }">
-          <span>{{ formatRepaymentState(row.repaymentStatus) }}</span>
+          <span>{{numFilter(row.repaymentTargetAmount) }}</span>
         </template>
       </el-table-column>
 
@@ -476,6 +484,7 @@
 import { blobToOriginalData } from "@/utils/common";
 import { selectAllPreEntrustBatchNo } from "@/api/assets/preallocation/task";
 import { caseManageList, getOwners } from "@/api/assets/casemanage.js";
+import {numFilter} from "@/utils/common";
 import {
   startTaskNum,
   startTask,
@@ -616,10 +625,10 @@ function OwnerList() {
     entrusts.value = res.data;
   });
 }
-//获取委案批次号
+//获取委案批次号（去重，避免 filterable 时因重复项导致错误匹配）
 function getBatchOption() {
   selectAllPreEntrustBatchNo().then((res) => {
-    batchOption.value = res.data;
+    batchOption.value = res.data ? [...new Set(res.data)] : [];
   });
 }
 getBatchOption();
@@ -682,6 +691,12 @@ function resetQuery() {
 
 watch(
   () => queryParams.value.pageSize,
+  () => {
+    selectedArr.value = [];
+  }
+);
+watch(
+  () => queryParams.value.pageNum,
   () => {
     selectedArr.value = [];
   }

@@ -1716,12 +1716,15 @@ function resetQuery() {
   getList();
 }
 
+let allocationCountReqSeq = 0; // 统计请求序号，避免旧响应覆盖新数据
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
     timer.value = null;
   }
   timer.value = setTimeout(() => {
+    timer.value = null;
+    const currentReqSeq = ++allocationCountReqSeq;
     let form = JSON.parse(JSON.stringify(queryParams.value));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
@@ -1749,12 +1752,10 @@ function getStaticForQuery() {
       : "";
     getCaseCount(req)
       .then((res) => {
-        statistics.value = res.data;
+        if (currentReqSeq === allocationCountReqSeq) {//避免旧响应覆盖新数据
+          statistics.value = res.data;
+        }
       })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
-      });
   }, 500);
 }
 watch(

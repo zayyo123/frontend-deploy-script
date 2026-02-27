@@ -299,11 +299,11 @@
           :reserve-keyword="false"
           style="width: 320px"
         >
-          <el-option
-            v-for="item in batchOption"
-            :key="item.info"
-            :label="item.info"
-            :value="item.info"
+，        <el-option
+            v-for="(item, index) in batchOption"
+            :key="Date.now() + '_' + index"
+            :label="item"
+            :value="item"
           />
         </el-select>
       </el-form-item>
@@ -1315,7 +1315,7 @@
 </template>
   
 <script setup name="Allocationpool">
-import { getEntrustingCaseBatchNums } from "@/api/assets/caseApprove/allocated";
+import { selectAllPreEntrustBatchNo } from "@/api/assets/preallocation/task";
 import labelCaseVue from "@/views/assets/caseManage/dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "@/views/service/openCaseWork/dialogIndex/workorder.vue";
@@ -1751,12 +1751,15 @@ function resetQuery() {
   getList();
 }
 
+let allocationCountReqSeq = 0; // 统计请求序号，避免旧响应覆盖新数据
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
     timer.value = null;
   }
   timer.value = setTimeout(() => {
+    timer.value = null;
+    const currentReqSeq = ++allocationCountReqSeq;
     let form = JSON.parse(JSON.stringify(queryParams.value));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
@@ -1777,14 +1780,18 @@ function getStaticForQuery() {
 
     getAllocationCount(req)
       .then((res) => {
-        statistics.value = res.data;
-      })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
+        if (currentReqSeq === allocationCountReqSeq) {//避免旧响应覆盖新数据
+          statistics.value = res.data;
+        }
       });
   }, 500);
 }
+watch(
+  () => queryParams.value.pageNum,
+  () => {
+    selectedArr.value = [];
+  }
+);
 watch(
   () => queryParams.value.pageSize,
   () => {
@@ -1815,12 +1822,16 @@ watch(caseList, (newval, preval) => {
 });
 
 watch([selectedArr, checkedType], (newval) => {
+  console.log("选择列表触发",JSON.parse(JSON.stringify(newval[0])));
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
     let pageIds = select.map((item) => item.caseId).filter((item) => item);
-    // 本页选中：只保留当前页选中的 id，不累积其他页
-    caseIds.value = [...pageIds];
+    let caseTableIds = caseList.value.map((item) => item.caseId);
+    caseIds.value = caseIds.value.filter(
+      (item) => !caseTableIds.includes(item)
+    );
+    caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
     single.value = !(caseIds.value?.length > 0);
     if (type === "本页选中" || caseIds.value?.length > 0) {
       getStaticForQuery();
@@ -1975,10 +1986,10 @@ function propData(query) {
     : "";
   return form;
 }
-//获取委案批次号
+//获取委案批次号（去重，避免 filterable 时因重复项导致错误匹配）
 function getBatchOption() {
-  getEntrustingCaseBatchNums().then((res) => {
-    batchOption.value = res.data;
+  selectAllPreEntrustBatchNo().then((res) => {
+    batchOption.value = res.data ? [...new Set(res.data)] : [];
   });
 }
 getBatchOption();
