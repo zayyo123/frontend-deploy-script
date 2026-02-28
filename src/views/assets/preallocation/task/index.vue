@@ -314,7 +314,7 @@
       </el-table-column>
 
       <el-table-column
-        label="委托总金额"
+        label="剩余应还债权总金额"
         align="center"
         key="totalEntrustAmount"
         prop="totalEntrustAmount"

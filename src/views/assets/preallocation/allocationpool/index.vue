@@ -9,9 +9,9 @@
       inline
       label-width="130px"
     >
-      <el-form-item label="案件ID" prop="caseIdsStr">
+      <el-form-item label="案件ID" prop="caseIds">
         <el-input
-          v-model="queryParams.caseIdsStr"
+          v-model="queryParams.caseIds"
           placeholder="请输入案件ID"
           clearable
           style="width: 320px"
@@ -640,10 +640,10 @@
     </el-form>
 
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+      <el-button type="primary" icon="Search" @click="handleQuery"
         >搜索
       </el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
     <el-row>
       <right-toolbar
@@ -1515,16 +1515,16 @@ const filterHistoryData = [
 
 // 案件ID输入仅保留数字与中/英文逗号
 function onCaseIdInput(val) {
-  if (queryParams.value.caseIdsStr) {
-    queryParams.value.caseIdsStr = String(val || "")
+  if (queryParams.value.caseIds) {
+    queryParams.value.caseIds = String(val || "")
       .replace(/[^\d,，]/g, "")
       .replace(/\s+/g, "");
     // 将中文逗号统一为英文逗号
 
-    queryParams.value.caseIdsStr = String(queryParams.value.caseIdsStr).replace(
+    queryParams.value.caseIds = String(queryParams.value.caseIds).replace(
       /，/g,
       ","
-    );
+    ).split(",");
   }
 }
 
@@ -1545,6 +1545,9 @@ function queryParamsHandle() {
       : String(settleState.value);
   } else {
     delete queryParams.value.repaymentState;
+  }
+  if(!queryParams.value.caseIds) {
+    delete queryParams.value.caseIds;
   }
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
   form.registerList = areaNameList.value || undefined;
@@ -1775,9 +1778,8 @@ function getStaticForQuery() {
       checkedType.value[0] == "本页选中" ||
       checkedType.value[0] == undefined
     ) {
-      req.caseIds = caseIds.value.toString();
+      req.caseIds = caseIds.value;
     }
-
     getAllocationCount(req)
       .then((res) => {
         if (currentReqSeq === allocationCountReqSeq) {//避免旧响应覆盖新数据

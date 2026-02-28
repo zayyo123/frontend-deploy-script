@@ -4,8 +4,8 @@ import request from "@/utils/request";
 export function getAllocationList(query) {
     return request({
         url: '/caseManage/allocation/list',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     });
 }
 
@@ -13,8 +13,8 @@ export function getAllocationList(query) {
 export function getAllocationCount(query) {
     return request({
         url: '/caseManage/allocation/count',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     });
 }
 
@@ -22,8 +22,8 @@ export function getAllocationCount(query) {
 export function previewAllocation(query) {
     return request({
         url: '/caseManage/allocation/assignedMoney',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     });
 }
 
