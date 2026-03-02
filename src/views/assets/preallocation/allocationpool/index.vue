@@ -299,7 +299,7 @@
           :reserve-keyword="false"
           style="width: 320px"
         >
-，        <el-option
+        <el-option
             v-for="(item, index) in batchOption"
             :key="Date.now() + '_' + index"
             :label="item"
