@@ -63,7 +63,7 @@ service.interceptors.request.use(config => {
   const env = import.meta.env.VITE_APP_ENV;
   
   // 仅在非本地和非生产环境下执行加密
-  // if (env !== 'development' && env !== 'production') {
+  if (env !== 'development' && env !== 'production') {
     const key = cryptoJs.lib.WordArray.random(32);
     const iv = cryptoJs.lib.WordArray.random(16);
     const keys = cryptoJs.enc.Base64.stringify(key)
@@ -122,7 +122,7 @@ service.interceptors.request.use(config => {
        config.headers['X-Encrypted-Key'] = en2;
       
     }
-  // }
+  }
 
 
   return config

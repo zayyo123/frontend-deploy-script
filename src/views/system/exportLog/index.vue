@@ -130,6 +130,9 @@ const exportTypeList = ref([
       { code: '导出发函数据', info: '导出发函数据' },
     ]
   },
+  {
+    code: 'system:exportLog:pre', info: '预分案处理导出'
+  }
 ])
 //获取列表
 function getList() {

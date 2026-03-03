@@ -9,7 +9,7 @@
       inline
       label-width="130px"
     >
-      <el-form-item label="案件ID" prop="caseId">
+      <el-form-item label="案件ID" prop="caseIdsStr">
         <el-input
           v-model="queryParams.caseId"
           placeholder="请输入案件ID，多个用英文逗号分隔"
@@ -269,7 +269,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="省份筛选" prop="registerList">
-        <el-select
+        <!-- <el-select
           v-model="queryParams.registerList"
           placeholder="请输入或选择省份"
           @focus="getProvince"
@@ -285,7 +285,16 @@
             :label="item.info"
             :value="item.info"
           />
-        </el-select>
+        </el-select> -->
+        <el-cascader
+        @focus="getProvince"
+          v-model="registerList"
+          :options="areaOptions"
+          :props="cascaderProps"
+          clearable
+          placeholder="请选择省 / 市 / 区"
+          style="width: 320px"
+        />
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -688,6 +697,25 @@
     </el-row>
 
     <el-row class="mb10">
+      <el-dropdown
+        v-hasPermi="['case:manage:division:pre']"
+        class="mr10"
+        @command="openPreDivisionDialog"
+      >
+        <el-button type="primary" plain>
+          放入预分案池<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="pre" :disabled="single"
+              >放入预分案池</el-dropdown-item
+            >
+            <el-dropdown-item command="preTemplate"
+              >模板导入预分案池</el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-button
         v-hasPermi="['case:manage:division:fast']"
         plain
@@ -1280,6 +1308,8 @@
 
     <!-- 更新失信执行人 -->
     <UpdateDishonestExecutorDrawer v-model="updateDishonestExecutorVisible" />
+    <!-- 模板导入预分案池抽屉 -->
+    <templateImportPreDivision ref="templateImportPreDivisionRef" />
   </div>
 </template>
 
@@ -1299,6 +1329,7 @@ import payment from "./dialogIndex/payment.vue";
 import reduction from "./dialogIndex/reduction.vue";
 import applyData from "./dialogIndex/applyData.vue";
 import UpdateDishonestExecutorDrawer from "./drawer/UpdateDishonestExecutorDrawer.vue";
+import templateImportPreDivision from "./dialogIndex/templateImportPreDivision.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -1307,22 +1338,26 @@ import {
   getOwners,
   getLabels,
   getCaseCount,
-  getProvinces,
+  getCityOptions,
   getProductTypes,
   getTeam,
   getStopType,
   getQuestionTypeStates,
+  addPool,
+  importPreAllocation,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
+import { ElMessageBox, ElMessage } from "element-plus";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
-
+const registerList = ref([]);
+let ruleResult = false; //是否存在规则
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -1460,7 +1495,21 @@ const settlementStatus = [
   { label: "结清还款", value: 2 },
 ];
 const productType = ref([]);
-const provinceScreening = ref([]);
+
+const cascaderProps = {
+  checkStrictly: true, // 允许选任意层级
+  emitPath: true, // 返回完整路径 [省, 市, 区]
+  multiple: true,
+  value: 'label', 
+  label: 'label',
+};
+
+const areaNameList = computed(() => {
+ return registerList.value.map(item => item.join('')).join(',')
+})
+
+// 省市区三级联动假数据（后续可替换为接口返回的数据）
+const areaOptions = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
 const filterHistoryData = [
@@ -1506,6 +1555,7 @@ function getList() {
     delete form.caseId;
   }
 
+  form.registerList = areaNameList.value || undefined;
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1566,8 +1616,8 @@ function getProductType() {
 
 //获取省份筛选
 function getProvince() {
-  getProvinces().then((res) => {
-    provinceScreening.value = res.data;
+  getCityOptions().then((res) => {
+    areaOptions.value = res.data;
   });
 }
 
@@ -1711,15 +1761,19 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
+  registerList.value = [];
   getList();
 }
 
+let allocationCountReqSeq = 0; // 统计请求序号，避免旧响应覆盖新数据
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
     timer.value = null;
   }
   timer.value = setTimeout(() => {
+    timer.value = null;
+    const currentReqSeq = ++allocationCountReqSeq;
     let form = JSON.parse(JSON.stringify(queryParams.value));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
@@ -1734,6 +1788,7 @@ function getStaticForQuery() {
       form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
       delete form.caseId;
     }
+    form.registerList = areaNameList.value || undefined;
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -1764,12 +1819,10 @@ function getStaticForQuery() {
     
     getCaseCount(requestParams)
       .then((res) => {
-        statistics.value = res.data;
+        if (currentReqSeq === allocationCountReqSeq) {//避免旧响应覆盖新数据
+          statistics.value = res.data;
+        }
       })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
-      });
   }, 500);
 }
 watch(
@@ -2030,6 +2083,7 @@ async function handleExport(i) {
         delete form.caseId;
       }
       
+      form.registerList = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -2115,6 +2169,7 @@ function openLabelCase() {
     if (Array.isArray(data.queryParams.ticketType)) {
       data.queryParams.ticketType = data.queryParams.ticketType.join(",");
     }
+    data.queryParams.registerList = areaNameList.value || undefined;
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -2159,6 +2214,7 @@ function propData(query) {
     delete form.caseId;
   }
 
+  form.registerList = areaNameList.value || undefined;
   return form;
 }
 //获取委案批次号
@@ -2243,6 +2299,165 @@ const handleSingleCaseCommand = (command) => {
     default:
       break;
   }
+};
+
+//是否放入预分案池弹窗
+const openPreDivisionDialog = (command) => {
+  ElMessageBox.confirm(
+    `
+  <div>
+    <div style="color:#303133;font-size:14px;">
+      此操作将对案件放入预分案池，是否继续？
+    </div>
+    <div style="color:#909399;font-size:12px;margin-top:6px;">
+      将会按照预分案规则的案件别除设置进行案件剔除
+    </div>
+  </div>
+  `,
+    "提示",
+    {
+      dangerouslyUseHTMLString: true,
+      type: "warning",
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      beforeClose: async (action, instance, done) => {
+        if (action === "confirm") {
+          // 点击确定时，不立即关闭，显示 loading
+          instance.confirmButtonLoading = true;
+          try {
+            if (command === "pre") {
+              toPreDivision()
+                .then(() => {
+                  done();
+                })
+                .catch((err) => {
+                  done();
+                  // 从 Error 对象的 message 属性中获取错误信息
+                  const errorMessage = err?.message || String(err) || "";
+
+                  // 只有当错误信息包含"【人工操作】预分案规则未开启！"时才弹出弹窗
+                  if (errorMessage.includes("【人工操作】预分案规则未开启！")) {
+                    // 关闭 request.js 中统一弹出的 message 提示
+                    ElMessage.closeAll();
+                    // 使用 nextTick 确保消息已关闭后再显示弹窗
+                    nextTick(() => {
+                      ElMessageBox.confirm(
+                        `
+                        <div>
+                          <div style="color:#303133;font-size:14px;">
+                            请先开启人工类型的预分案规则设置
+                          </div>
+                          <div style="color:#909399;font-size:12px;margin-top:6px;">
+                            需要先开启规则再操作放入预分案池
+                          </div>
+                        </div>
+                        `,
+                        "提示",
+                        {
+                          dangerouslyUseHTMLString: true,
+                          type: "error",
+                          confirmButtonText: "前往设置",
+                          cancelButtonText: "关闭",
+                        }
+                      )
+                        .then(() => {
+                          router.push("/assets/preallocation/rulesSetting");
+                        })
+                        .catch(() => {
+                          // 用户点击关闭，不做任何操作
+                        });
+                    });
+                  }
+                })
+                .finally(() => {
+                  instance.confirmButtonLoading = false;
+                });
+            } else {
+              toPreDivisionTemplate();
+              done(); //关闭弹窗
+            }
+          } catch (error) {
+            instance.confirmButtonLoading = false;
+            // 请求失败关闭弹窗
+            done();
+          }
+        } else {
+          // 点击取消时直接关闭
+          done();
+        }
+      },
+    }
+  ).catch(() => {
+    // 用户点击关闭按钮或取消按钮
+  });
+};
+
+// 放入预分案池
+const toPreDivision = async () => {
+  try {
+    let obj = {};
+    if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+      obj.caseIdsStr = caseIds.value.join(",");
+      obj.allQuery = false;
+    } else {
+      if (queryParams.value.name) {
+        queryParams.value.outsourcingTeamId =
+          queryParams.value.name.split(":")[1];
+      } else {
+        queryParams.value.outsourcingTeamId = undefined;
+      }
+      queryParams.value.allocatedStateStr =
+        activeTab.value == "全部" ? undefined : activeTab.value;
+      // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
+      if (
+        settleState.value &&
+        (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)
+      ) {
+        queryParams.value.repaymentState = Array.isArray(settleState.value)
+          ? settleState.value.join(",")
+          : String(settleState.value);
+      } else {
+        delete queryParams.value.repaymentState;
+      }
+      let form = proxy.addFieldsRange(queryParams.value, rangfiles);
+      if (Array.isArray(form.batchNum)) {
+        form.batchNum = String(form.batchNum);
+      }
+      // 工单类型数组转字符串（单选和多选都传字符串）
+      if (Array.isArray(form.ticketType)) {
+        form.ticketType = form.ticketType.join(",");
+      }
+      form.registerList = areaNameList.value || undefined;
+      form.entrustingBatchNums = form.entrustingBatchNums
+        ? String(form.entrustingBatchNums)
+        : "";
+      delete form.pageSize;
+      delete form.pageNum;
+
+      obj = {
+        allQuery: true,
+        ...form,
+      };
+    }
+    // return Promise，让 await 等待请求完成
+    return addPool(obj)
+      .then(() => {
+        proxy.$modal.msgSuccess("放入预分案池成功");
+      })
+      .catch((err) => {
+        proxy.$modal.msgError(err.message);
+        throw err; // 重新抛出错误，让调用方知道请求失败
+      });
+  } catch (error) {
+    console.error("---调试---:", error);
+    throw error;
+  }
+};
+
+// 模板导入放入预分案池
+const toPreDivisionTemplate = async () => {
+  // 打开模板导入预分案池抽屉
+  proxy.$refs["templateImportPreDivisionRef"].opendialog();
 };
 </script>
 
