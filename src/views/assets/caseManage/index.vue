@@ -115,7 +115,7 @@
             style="width: 48%"
             placeholder="最低值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
           <span>—</span>
           <el-input
@@ -123,7 +123,7 @@
             style="width: 48%"
             placeholder="最高值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
         </div>
       </el-form-item>
@@ -175,7 +175,7 @@
             style="width: 48%"
             placeholder="最低值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
           <span>—</span>
           <el-input
@@ -183,7 +183,7 @@
             style="width: 48%"
             placeholder="最高值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
         </div>
       </el-form-item>
@@ -287,7 +287,7 @@
           />
         </el-select> -->
         <el-cascader
-        @focus="getProvince"
+          @focus="getProvince"
           v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
@@ -1383,7 +1383,7 @@ const data = reactive({
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
     ticketType: [], // 工单类型列表
-    isDishonest: '', // 是否失信被执行人
+    isDishonest: "", // 是否失信被执行人
   },
 });
 const rangfiles = [
@@ -1500,13 +1500,13 @@ const cascaderProps = {
   checkStrictly: true, // 允许选任意层级
   emitPath: true, // 返回完整路径 [省, 市, 区]
   multiple: true,
-  value: 'label', 
-  label: 'label',
+  value: "label",
+  label: "label",
 };
 
 const areaNameList = computed(() => {
- return registerList.value.map(item => item.join('')).join(',')
-})
+  return registerList.value.map((item) => item.join("")).join(",");
+});
 
 // 省市区三级联动假数据（后续可替换为接口返回的数据）
 const areaOptions = ref([]);
@@ -1551,7 +1551,10 @@ function getList() {
 
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (form.caseId) {
-    form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+    form.caseIdsArr = form.caseId
+      .split(",")
+      .filter((id) => id.trim())
+      .join(",");
     delete form.caseId;
   }
 
@@ -1702,9 +1705,11 @@ function getWorkOrderTypes() {
 function handleCaseIdInput() {
   if (queryParams.value.caseId) {
     // 将中文逗号转换为英文逗号
-    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ",");
     // 去除多余的空格
-    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+    queryParams.value.caseId = queryParams.value.caseId
+      .replace(/\s*,\s*/g, ",")
+      .trim();
   }
 }
 
@@ -1727,7 +1732,7 @@ function downTpl() {
   proxy.download(
     "caseManage/case/download/batchOperationTemplate",
     {},
-    `tpl_批量操作.xlsx`
+    `tpl_批量操作.xlsx`,
   );
 }
 
@@ -1785,7 +1790,10 @@ function getStaticForQuery() {
 
     // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
     if (form.caseId) {
-      form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+      form.caseIdsArr = form.caseId
+        .split(",")
+        .filter((id) => id.trim())
+        .join(",");
       delete form.caseId;
     }
     form.registerList = areaNameList.value || undefined;
@@ -1797,39 +1805,43 @@ function getStaticForQuery() {
     let req = proxy.addFieldsRange(form, rangfiles);
     if (
       (checkedType.value[0] == "本页选中" ||
-      checkedType.value[0] == undefined) &&
-      caseIds.value.length > 0  // 只有在有选中案件时才传递caseIds
+        checkedType.value[0] == undefined) &&
+      caseIds.value.length > 0 // 只有在有选中案件时才传递caseIds
     ) {
       // 本页选中：只传递当前页的案件ID，不传递筛选条件
       // 获取当前页实际选中的案件ID（不包括其他页面的选中项）
-      const currentPageIds = selectedArr.value.map((item) => item.caseId).filter((item) => item);
+      const currentPageIds = selectedArr.value
+        .map((item) => item.caseId)
+        .filter((item) => item);
       req = {
-        caseIds: currentPageIds.toString()
+        caseIds: currentPageIds.toString(),
       };
     }
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
-    
+
     // 转换 caseIds 参数为数组格式
     const requestParams = { ...req };
-    if (requestParams.caseIds && typeof requestParams.caseIds === 'string') {
-      requestParams.caseIds = requestParams.caseIds.split(',').filter(id => id.trim());
+    if (requestParams.caseIds && typeof requestParams.caseIds === "string") {
+      requestParams.caseIds = requestParams.caseIds
+        .split(",")
+        .filter((id) => id.trim());
     }
-    
-    getCaseCount(requestParams)
-      .then((res) => {
-        if (currentReqSeq === allocationCountReqSeq) {//避免旧响应覆盖新数据
-          statistics.value = res.data;
-        }
-      })
+
+    getCaseCount(requestParams).then((res) => {
+      if (currentReqSeq === allocationCountReqSeq) {
+        //避免旧响应覆盖新数据
+        statistics.value = res.data;
+      }
+    });
   }, 500);
 }
 watch(
   () => queryParams.value.pageSize,
   () => {
     selectedArr.value = [];
-  }
+  },
 );
 
 watch(caseList, (newval, preval) => {
@@ -1862,7 +1874,7 @@ watch([selectedArr, checkedType], (newval) => {
     //添加选择的数据
     let caseTableIds = caseList.value.map((item) => item.caseId);
     caseIds.value = caseIds.value.filter(
-      (item) => !caseTableIds.includes(item)
+      (item) => !caseTableIds.includes(item),
     );
     caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
     single.value = !(caseIds.value?.length > 0);
@@ -1911,18 +1923,17 @@ function checkedTypeChange(val) {
       caseIds.value = [];
       selectedArr.value = [];
       multipleTableRef.value.clearSelection();
-      
+
       // 然后选中当前页所有案件
       caseList.value.length > 0 &&
         caseList.value.map((item) => {
           multipleTableRef.value.toggleRowSelection(item, true);
         });
-        
+
       // 重新收集当前页的案件ID
-      const currentPageIds = caseList.value.map(item => item.caseId);
+      const currentPageIds = caseList.value.map((item) => item.caseId);
       caseIds.value = currentPageIds;
       selectedArr.value = [...caseList.value];
-      
     } else {
       // 切换到"搜索结果全选"
       caseList.value.length > 0 &&
@@ -1950,9 +1961,11 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
-    
+
     // 重新计算 caseIds.value，确保只包含当前页实际选中的案件ID
-    const currentPageSelectedIds = selectedArr.value.map(item => item.caseId).filter(id => id);
+    const currentPageSelectedIds = selectedArr.value
+      .map((item) => item.caseId)
+      .filter((id) => id);
     caseIds.value = currentPageSelectedIds;
   }
 }
@@ -2010,6 +2023,7 @@ function toFast() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
+    obj.registerList = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2037,6 +2051,7 @@ function toRules() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
+    obj.registerList = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2076,13 +2091,16 @@ async function handleExport(i) {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
-      
+
       // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
       if (form.caseId) {
-        form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+        form.caseIdsArr = form.caseId
+          .split(",")
+          .filter((id) => id.trim())
+          .join(",");
         delete form.caseId;
       }
-      
+
       form.registerList = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
@@ -2093,14 +2111,14 @@ async function handleExport(i) {
     const result = await proxy.downloadforjson(
       "caseManage/case/download/exportAllocationHistory",
       form,
-      `tpl_分案历史.xlsx`
+      `tpl_分案历史.xlsx`,
     );
 
     blobToOriginalData(result)
       .then((array) => {
         proxy.$modal.alertWarning(
           `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-         任务文件名称：${array.data}`
+         任务文件名称：${array.data}`,
         );
       })
       .catch((error) => {
@@ -2210,7 +2228,10 @@ function propData(query) {
 
   // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
   if (form.caseId) {
-    form.caseIdsArr = form.caseId.split(',').filter(id => id.trim()).join(',');
+    form.caseIdsArr = form.caseId
+      .split(",")
+      .filter((id) => id.trim())
+      .join(",");
     delete form.caseId;
   }
 
@@ -2240,7 +2261,7 @@ const changeCategory = (value) => {
   if (value) {
     resetTeamTree();
     const lawyerArr = categoryOptions.value.filter(
-      (item) => item.teamType == value
+      (item) => item.teamType == value,
     );
     lawyerArr.forEach((item) => {
       lawyerOptions.value = item.categoryList;
@@ -2358,7 +2379,7 @@ const openPreDivisionDialog = (command) => {
                           type: "error",
                           confirmButtonText: "前往设置",
                           cancelButtonText: "关闭",
-                        }
+                        },
                       )
                         .then(() => {
                           router.push("/assets/preallocation/rulesSetting");
@@ -2386,7 +2407,7 @@ const openPreDivisionDialog = (command) => {
           done();
         }
       },
-    }
+    },
   ).catch(() => {
     // 用户点击关闭按钮或取消按钮
   });
