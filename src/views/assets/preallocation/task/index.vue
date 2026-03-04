@@ -178,27 +178,27 @@
     </el-row>
 
     <el-row class="mb10">
-      <div style="height: 20px;">
+      <div style="height: 20px">
         <el-button
-        v-hasPermi="['preallocation:task:start']"
-        type="danger"
-        plain
-        @click="startTaskFun"
-        v-if="activeTab == '待启动'"
-        :disabled="single"
-      >
-        启动任务
-      </el-button>
-      <el-button
-        type=""
-        plain
-        @click="revokeTaskFun"
-        v-if="activeTab == '待启动'"
-        :disabled="single"
-        v-hasPermi="['preallocation:task:revoke']"
-      >
-        撤销任务
-      </el-button>
+          v-hasPermi="['preallocation:task:start']"
+          type="danger"
+          plain
+          @click="startTaskFun"
+          v-if="activeTab == '待启动'"
+          :disabled="single"
+        >
+          启动任务
+        </el-button>
+        <el-button
+          type=""
+          plain
+          @click="revokeTaskFun"
+          v-if="activeTab == '待启动'"
+          :disabled="single"
+          v-hasPermi="['preallocation:task:revoke']"
+        >
+          撤销任务
+        </el-button>
       </div>
 
       <div class="top-right-btn">
@@ -321,7 +321,9 @@
         width="100px"
         v-if="columns[7].visible"
       >
-        <template #default="{ row }"> {{numFilter(row.totalEntrustAmount) }} </template>
+        <template #default="{ row }">
+          {{ numFilter(row.totalEntrustAmount) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="剩余本金"
@@ -331,7 +333,9 @@
         prop="remainingPrincipal"
         v-if="columns[8].visible"
       >
-        <template #default="{ row }"> {{numFilter(row.remainingPrincipal) }} </template>
+        <template #default="{ row }">
+          {{ numFilter(row.remainingPrincipal) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="件均委托金额"
@@ -341,7 +345,9 @@
         width="180px"
         v-if="columns[9].visible"
       >
-        <template #default="{ row }"> {{numFilter(row.avgEntrustAmount) }} </template>
+        <template #default="{ row }">
+          {{ numFilter(row.avgEntrustAmount) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="件均剩余本金"
@@ -351,7 +357,9 @@
         width="170px"
         v-if="columns[10].visible"
       >
-        <template #default="{ row }"> {{numFilter(row.avgRemainingPrincipal) }} </template>
+        <template #default="{ row }">
+          {{ numFilter(row.avgRemainingPrincipal) }}
+        </template>
       </el-table-column>
       <el-table-column
         label="回款目标"
@@ -361,7 +369,9 @@
         width="120"
         v-if="columns[11].visible"
       >
-        <template #default="{ row }"> {{ row.targetBackMoney ?? 0 }}% </template>
+        <template #default="{ row }">
+          {{ row.targetBackMoney ?? 0 }}%
+        </template>
       </el-table-column>
       <el-table-column
         label="回款目标金额"
@@ -372,7 +382,7 @@
         v-if="columns[12].visible"
       >
         <template #default="{ row }">
-          <span>{{numFilter(row.repaymentTargetAmount) }}</span>
+          <span>{{ numFilter(row.repaymentTargetAmount) }}</span>
         </template>
       </el-table-column>
 
@@ -429,16 +439,12 @@
         show-overflow-tooltip
       />
 
-      <el-table-column
-        label="操作"
-        width="280"
-        fixed="right"
-      >
+      <el-table-column label="操作" width="280" fixed="right">
         <template #default="{ row }">
           <el-button
             type="primary"
             link
-            @click="failureReasonFun(row.taskId)"
+            @click="failureReasonFun(row.taskFailReason)"
             v-if="activeTab == '执行失败' || row.taskStatus == '执行失败'"
             >失败原因</el-button
           >
@@ -447,21 +453,35 @@
             link
             @click="downloadResultFun(row)"
             v-hasPermi="['preallocation:task:export']"
-            v-if="['执行成功', '执行中', '已启动待审核'].includes(activeTab) || ['执行成功', '执行中', '已启动待审核'].includes(row.taskStatus)"
+            v-if="
+              ['执行成功', '执行中', '已启动待审核'].includes(activeTab) ||
+              ['执行成功', '执行中', '已启动待审核'].includes(row.taskStatus)
+            "
             >分案结果下载</el-button
           >
-          <el-button type="primary" link @click="downloadDetails(row)"
-              v-hasPermi="['preallocation:task:export']"
-              v-if="['待启动', '执行失败'].includes(activeTab) || ['待启动', '执行失败'].includes(row.taskStatus)"
-              >预分案明细下载</el-button
-            >
+          <el-button
+            type="primary"
+            link
+            @click="downloadDetails(row)"
+            v-hasPermi="['preallocation:task:export']"
+            v-if="
+              ['待启动', '执行失败'].includes(activeTab) ||
+              ['待启动', '执行失败'].includes(row.taskStatus)
+            "
+            >预分案明细下载</el-button
+          >
           <template v-if="activeTab == '待启动' || row.taskStatus == '待启动'">
-            
-            <el-button type="primary" link @click="startTaskFun(_, row.taskId)"
+            <el-button
+              type="primary"
+              link
+              @click="startTaskFun(_, row.taskId)"
               v-hasPermi="['preallocation:task:start']"
               >启动任务</el-button
             >
-            <el-button type="primary" link @click="revokeTaskFun(_, row.taskId)"
+            <el-button
+              type="primary"
+              link
+              @click="revokeTaskFun(_, row.taskId)"
               v-hasPermi="['preallocation:task:revoke']"
               >撤销任务</el-button
             >
@@ -479,12 +499,12 @@
     />
   </div>
 </template>
-    
-    <script setup name="CaseManage">
+
+<script setup name="CaseManage">
 import { blobToOriginalData } from "@/utils/common";
 import { selectAllPreEntrustBatchNo } from "@/api/assets/preallocation/task";
 import { caseManageList, getOwners } from "@/api/assets/casemanage.js";
-import {numFilter} from "@/utils/common";
+import { numFilter } from "@/utils/common";
 import {
   startTaskNum,
   startTask,
@@ -494,7 +514,7 @@ import {
   exportPreCaseDetail,
   downloadPreCaseDetail,
   downloadResult,
-  failureReason
+  failureReason,
 } from "@/api/assets/preallocation/task";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { ElMessageBox } from "element-plus";
@@ -574,10 +594,10 @@ const columns = ref([
 //统一处理参数
 function queryParamsHandle() {
   queryParams.value.taskStatus =
-  activeTab.value == "全部" ? undefined : activeTab.value;
+    activeTab.value == "全部" ? undefined : activeTab.value;
   let req = proxy.addFieldsRange(
     JSON.parse(JSON.stringify(queryParams.value)),
-    rangfiles
+    rangfiles,
   );
   req.ownerId =
     ownerIds.value.length > 0 ? ownerIds.value?.join(",") : undefined;
@@ -693,13 +713,13 @@ watch(
   () => queryParams.value.pageSize,
   () => {
     selectedArr.value = [];
-  }
+  },
 );
 watch(
   () => queryParams.value.pageNum,
   () => {
     selectedArr.value = [];
-  }
+  },
 );
 
 watch(caseList, (newval, preval) => {
@@ -732,7 +752,7 @@ watch([selectedArr, checkedType], (newval) => {
     //添加选择的数据
     let caseTableIds = caseList.value.map((item) => item.taskId);
     taskIds.value = taskIds.value.filter(
-      (item) => !caseTableIds.includes(item)
+      (item) => !caseTableIds.includes(item),
     );
     taskIds.value = [...new Set([...taskIds.value, ...pageIds])];
     single.value = !(taskIds.value?.length > 0);
@@ -861,7 +881,7 @@ const changeCategory = (value) => {
   if (value) {
     resetTeamTree();
     const lawyerArr = categoryOptions.value.filter(
-      (item) => item.teamType == value
+      (item) => item.teamType == value,
     );
     lawyerArr.forEach((item) => {
       lawyerOptions.value = item.categoryList;
@@ -929,7 +949,7 @@ async function startTaskFun(e, id = undefined) {
         type: "warning",
         confirmButtonText: "确定",
         cancelButtonText: "取消",
-      }
+      },
     )
       .then(() => {
         startTask(req).then((res) => {
@@ -979,7 +999,7 @@ async function revokeTaskFun(e, id = undefined) {
         type: "warning",
         confirmButtonText: "确定",
         cancelButtonText: "取消",
-      }
+      },
     )
       .then(() => {
         revokeTask(req).then((res) => {
@@ -995,51 +1015,52 @@ async function revokeTaskFun(e, id = undefined) {
 
 //导出任务
 function exportTask(command) {
-  if(taskIds.value.length === 0) {
+  if (taskIds.value.length === 0) {
     proxy.$modal.msgWarning("请选择要导出的任务");
     return;
   }
-  let req ={};
-  
+  let req = {};
+
   if (checkedType.value[0] === "搜索结果全选" && taskIds.value.length > 0) {
     req = queryParamsHandle();
     delete req.pageNum;
     delete req.pageSize;
-    req.allQuery = true; 
+    req.allQuery = true;
   } else {
     req.idsList = taskIds.value;
     req.allQuery = false;
   }
   if (command === "1") {
-    exportPreCase(req).then((res) => {
-      proxy.$modal.alertWarning(
-        `此导出操作已成功提交，请前往导出日志查看导出结果!  
-         任务文件名称：${res.data}`
-    )
-  }).catch(error => {
-  });
-   
+    exportPreCase(req)
+      .then((res) => {
+        proxy.$modal.alertWarning(
+          `此导出操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`,
+        );
+      })
+      .catch((error) => {});
   } else {
-    exportPreCaseDetail(req).then((res) => {
-      proxy.$modal.alertWarning(
-        `此导出操作已成功提交，请前往导出日志查看导出结果!  
-         任务文件名称：${res.data}`
-    )
-  }).catch(error => {
-  });
-  } 
+    exportPreCaseDetail(req)
+      .then((res) => {
+        proxy.$modal.alertWarning(
+          `此导出操作已成功提交，请前往导出日志查看导出结果!  
+         任务文件名称：${res.data}`,
+        );
+      })
+      .catch((error) => {});
+  }
 }
 
 //失败原因
-function failureReasonFun(taskId) {
-  failureReason({ taskId }).then((res) => {
-      //弹窗
-  ElMessageBox.alert(res.msg ?? "暂无失败原因", "失败原因", {
+function failureReasonFun(taskFailReason) {
+  // failureReason({ taskId }).then((res) => {
+  //弹窗
+  ElMessageBox.alert(taskFailReason ?? "暂无失败原因", "失败原因", {
     type: "error",
     showClose: true,
     confirmButtonText: "确定",
   });
-  });
+  // });
 }
 
 //预分案明细下载
@@ -1048,8 +1069,8 @@ function downloadDetails(row) {
     .then((res) => {
       proxy.$modal.alertWarning(
         `此下载操作已成功提交，请前往导出日志查看导出结果!  
-         任务文件名称：${res.data}`
-    )
+         任务文件名称：${res.data}`,
+      );
     })
     .catch((err) => {
       console.error(err, "err");
@@ -1062,16 +1083,16 @@ function downloadResultFun(row) {
     .then((res) => {
       proxy.$modal.alertWarning(
         `此下载操作已成功提交，请前往导出日志查看导出结果!  
-         任务文件名称：${res.data}`
-    )
+         任务文件名称：${res.data}`,
+      );
     })
     .catch((err) => {
       console.error(err, "err");
     });
 }
 </script>
-    
-    <style lang="scss" scoped>
+
+<style lang="scss" scoped>
 .form-content {
   overflow: hidden;
 }
@@ -1124,4 +1145,3 @@ function downloadResultFun(row) {
   color: var(--theme);
 }
 </style>
-    
