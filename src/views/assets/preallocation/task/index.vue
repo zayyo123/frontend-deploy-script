@@ -903,37 +903,23 @@ function tabChange() {
 
 //启动任务
 async function startTaskFun(e, id = undefined) {
-  if (id) {
-    // 行内启动
-    let req = {
-      allQuery: false,
-      idsList: [id],
-    };
-    startTask(req)
-      .then((res) => {
-        proxy.$modal.msgSuccess("任务启动成功");
-        getList();
-      })
-      .finally(() => {});
+  let req = {};
+  let num = 0;
+  //搜索结果全选
+  if (checkedType.value[0] === "搜索结果全选") {
+    req = queryParamsHandle();
+    delete req.pageNum;
+    delete req.pageSize;
+    req.allQuery = true;
+    num = (await startTaskNum(req)).data;
   } else {
-    let req = {};
-    let num = 0;
-    //搜索结果全选
-    if (checkedType.value[0] === "搜索结果全选") {
-      req = queryParamsHandle();
-      delete req.pageNum;
-      delete req.pageSize;
-      req.allQuery = true;
-      num = (await startTaskNum(req)).data;
-    } else {
-      num = selectedArr.value.length;
-      req.idsList = taskIds.value;
-      console.log(taskIds.value, "taskIds.value");
-      req.allQuery = false;
-    }
-    //按钮启动
-    ElMessageBox.confirm(
-      `
+    num = id ? 1 : selectedArr.value.length;
+    req.idsList = id ? [id] : taskIds.value;
+    req.allQuery = false;
+  }
+  //按钮启动
+  ElMessageBox.confirm(
+    `
     <div>
       <div style="color:#303133;font-size:14px;">
         已选择<span style="color:red;">${num}</span>个待启动任务。
@@ -943,47 +929,40 @@ async function startTaskFun(e, id = undefined) {
       </div>
     </div>
     `,
-      "启动任务提示",
-      {
-        dangerouslyUseHTMLString: true,
-        type: "warning",
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-      },
-    )
-      .then(() => {
-        startTask(req).then((res) => {
-          getList();
-          proxy.$modal.msgSuccess("任务启动成功");
-        });
-      })
-      .catch(() => {
-        //取消
+    "启动任务提示",
+    {
+      dangerouslyUseHTMLString: true,
+      type: "warning",
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+    },
+  )
+    .then(() => {
+      startTask(req).then((res) => {
+        getList();
+        proxy.$modal.msgSuccess("任务启动成功");
       });
-  }
+    })
+    .catch(() => {
+      //取消
+    });
 }
 
 //撤销任务
 async function revokeTaskFun(e, id = undefined) {
-  if (id) {
-    // 行内撤销
-    revokeTask({ idsList: [id] }).then((res) => {
-      proxy.$modal.msgSuccess("任务撤销成功");
-      getList();
-    });
+  let req = queryParamsHandle();
+  let num = 0;
+  //搜索结果全选
+  if (checkedType.value[0] === "搜索结果全选") {
+    num = (await startTaskNum(req)).data;
   } else {
-    let req = queryParamsHandle();
-    let num = 0;
-    //搜索结果全选
-    if (checkedType.value[0] === "搜索结果全选") {
-      num = (await startTaskNum(req)).data;
-    } else {
-      num = selectedArr.value.length;
-      req.idsList = taskIds.value;
-    }
-    //按钮撤销
-    ElMessageBox.confirm(
-      `
+    num = id ? 1 : selectedArr.value.length;
+    req.idsList = id ? [id] : taskIds.value;
+    req.allQuery = false;
+  }
+  //按钮撤销
+  ElMessageBox.confirm(
+    `
     <div>
       <div style="color:#303133;font-size:14px;">
         已选择<span style="color:red;">${num}</span>个待撤销任务。
@@ -993,24 +972,23 @@ async function revokeTaskFun(e, id = undefined) {
       </div>
     </div>
     `,
-      "撤销任务提示",
-      {
-        dangerouslyUseHTMLString: true,
-        type: "warning",
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
-      },
-    )
-      .then(() => {
-        revokeTask(req).then((res) => {
-          proxy.$modal.msgSuccess("任务撤销成功");
-          getList();
-        });
-      })
-      .catch(() => {
-        console.log("取消撤销任务");
+    "撤销任务提示",
+    {
+      dangerouslyUseHTMLString: true,
+      type: "warning",
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+    },
+  )
+    .then(() => {
+      revokeTask(req).then((res) => {
+        proxy.$modal.msgSuccess("任务撤销成功");
+        getList();
       });
-  }
+    })
+    .catch(() => {
+      console.log("取消撤销任务");
+    });
 }
 
 //导出任务
