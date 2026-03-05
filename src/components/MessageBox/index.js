@@ -1,4 +1,4 @@
-import { createApp, h, defineEmits } from 'vue'
+import { createApp, h } from 'vue'
 import element from 'element-plus'
 import myConfirm from './index.vue'
 // import { ref } from "vue-demi";
