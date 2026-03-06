@@ -13,9 +13,9 @@
 
       <el-form-item label="抄送人邮箱号" prop="ccEmails">
         <div class="email-tags-input" @click="focusInput">
-          <el-tag v-for="(email, index) in form.ccEmails" :key="index" closable :disable-transitions="false"
-            @close="handleRemoveEmail(index)" class="email-tag" type="info">
-            {{ email }}
+          <el-tag v-for="(item, index) in ccEmailTags" :key="index" closable :disable-transitions="false"
+            @close="handleRemoveEmail(index)" class="email-tag" :type="item.valid ? 'success' : 'danger'">
+            {{ item.email }}
           </el-tag>
           <input ref="inputRef" v-model="inputValue" type="text" class="email-input-inner" placeholder="请输入邮箱号"
             @keydown="handleKeydown" @paste="handlePaste" />
@@ -62,6 +62,9 @@ const form = ref({
   templateId: undefined,
   templateContent: "",
 });
+
+// 存储抄送邮箱及其校验状态 [{ email: string, valid: boolean }]
+const ccEmailTags = ref([]);
 
 const rules = ref({
   emailName: [{ required: true, message: "请选择邮箱名称", trigger: "change" }],
@@ -177,6 +180,7 @@ function resetForm() {
     templateId: undefined,
     templateContent: "",
   };
+  ccEmailTags.value = [];
   proxy.$refs["formRef"]?.resetFields();
 }
 
@@ -196,13 +200,14 @@ function focusInput() {
 
 // 移除邮箱标签
 function handleRemoveEmail(index) {
+  ccEmailTags.value.splice(index, 1);
   form.value.ccEmails.splice(index, 1);
 }
 
 // 处理键盘事件
 function handleKeydown(event) {
   // 按下回车、逗号、分号时添加邮箱
-  if (event.key === 'Enter' || event.key === ',' || event.key === ';' || event.key === '，' || event.key === '；') {
+  if (event.key === 'Enter' || event.key === ',' || event.key === ';' || event.key === '，' || event.key === '；' || event.key === ' ') {
     event.preventDefault();
     handleInputConfirm();
   }
@@ -212,47 +217,57 @@ function handleKeydown(event) {
 function handleInputConfirm() {
   const value = inputValue.value.trim();
   if (value) {
-    // 简单的邮箱格式验证
+    if (form.value.ccEmails.includes(value)) {
+      proxy.$modal.msgWarning("该邮箱已存在");
+      return;
+    }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (emailRegex.test(value)) {
-      if (!form.value.ccEmails.includes(value)) {
-        form.value.ccEmails.push(value);
-      }
-      inputValue.value = "";
-    } else {
+    const valid = emailRegex.test(value);
+    ccEmailTags.value.push({ email: value, valid });
+    form.value.ccEmails.push(value);
+    if (!valid) {
       proxy.$modal.msgWarning("请输入正确的邮箱格式");
     }
+    inputValue.value = "";
   }
 }
 
 // 处理粘贴事件
 function handlePaste(event) {
   event.preventDefault();
-  const pasteText = (event.clipboardData || window.clipboardData).getData('text');
-  // 支持多种分隔符：逗号、分号、换行、空格
-  const emails = pasteText.split(/[,;，；\s\n]+/).filter(email => email.trim());
+  const pasteText = (event.clipboardData || window.clipboardData).getData('text').trim();
+  if (!pasteText) return;
+
+  // 按逗号、分号、换行分割，空格单独处理（单个邮箱也可能含空格前后缀）
+  const parts = pasteText.split(/[,;，；\n]+/).map(s => s.trim()).filter(Boolean);
+
+  // 如果分割后只有一段，且不含分隔符，说明用户粘贴的是单个邮箱，放入输入框让用户确认
+  if (parts.length === 1) {
+    inputValue.value = parts[0];
+    nextTick(() => inputRef.value?.focus());
+    return;
+  }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const validEmails = [];
   const invalidEmails = [];
+  const duplicateEmails = [];
 
-  emails.forEach(email => {
-    const trimmedEmail = email.trim();
+  parts.forEach(trimmedEmail => {
     if (trimmedEmail) {
-      if (emailRegex.test(trimmedEmail)) {
-        if (!form.value.ccEmails.includes(trimmedEmail)) {
-          validEmails.push(trimmedEmail);
-        }
+      if (form.value.ccEmails.includes(trimmedEmail)) {
+        duplicateEmails.push(trimmedEmail);
       } else {
-        invalidEmails.push(trimmedEmail);
+        const valid = emailRegex.test(trimmedEmail);
+        ccEmailTags.value.push({ email: trimmedEmail, valid });
+        form.value.ccEmails.push(trimmedEmail);
+        if (!valid) invalidEmails.push(trimmedEmail);
       }
     }
   });
 
-  if (validEmails.length > 0) {
-    form.value.ccEmails.push(...validEmails);
+  if (duplicateEmails.length > 0) {
+    proxy.$modal.msgWarning(`以下邮箱已存在：${duplicateEmails.join(', ')}`);
   }
-
   if (invalidEmails.length > 0) {
     proxy.$modal.msgWarning(`以下邮箱格式不正确：${invalidEmails.join(', ')}`);
   }
@@ -342,8 +357,6 @@ defineExpose({
 
   .email-tag {
     margin: 2px 0;
-    background-color: #f0f2f5;
-    border-color: #d9d9d9;
   }
 
   .email-input-inner {

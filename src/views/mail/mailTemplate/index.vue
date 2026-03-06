@@ -36,18 +36,18 @@
       :close-on-click-modal="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
         <el-form-item label="模板名称" prop="templateName">
-          <el-input v-model="form.templateName" placeholder="请输入模板名称" maxlength="50" show-word-limit
-            style="width: 100%" />
+          <el-input ref="templateNameInputRef" v-model="form.templateName" placeholder="请输入模板名称" maxlength="50"
+            show-word-limit style="width: 100%" @focus="focusedField = 'templateName'" />
         </el-form-item>
 
         <el-form-item label="模板标题" prop="templateTitle">
-          <el-input v-model="form.templateTitle" placeholder="请输入模板标题" maxlength="100" show-word-limit
-            style="width: 100%" />
+          <el-input ref="templateTitleInputRef" v-model="form.templateTitle" placeholder="请输入模板标题" maxlength="100"
+            show-word-limit style="width: 100%" @focus="focusedField = 'templateTitle'" />
         </el-form-item>
 
         <el-form-item label="正文内容" prop="templateContent" style="width: 100%;">
           <div class="template-editor-wrapper">
-            <div class="template-item">
+            <div class="template-item" @focusin="focusedField = 'templateContent'">
               <RichEditor v-model:modelValue="form.templateContent" :key="form" ref="richEditorRef"
                 imgUploadUrl="upload.url" />
             </div>
@@ -81,7 +81,7 @@
 </template>
 
 <script setup name="MailTemplate">
-import { watch } from 'vue'
+import { watch, nextTick } from 'vue'
 import { getToken } from "@/utils/auth";
 import {
   getMailTemplateList,
@@ -107,6 +107,12 @@ const dataList = ref([]);
 const total = ref(0);
 const formRef = ref(null);
 const myEditorRef = ref(null);
+const templateNameInputRef = ref(null);
+const templateTitleInputRef = ref(null);
+const richEditorRef = ref(null);
+
+// 当前聚焦的输入框：templateName | templateTitle | templateContent
+const focusedField = ref('templateContent');
 
 // 模板参数列表
 const paramsList = ref([]);
@@ -146,9 +152,32 @@ function getParamsList() {
 }
 getParamsList();
 
-//设置模板
+// 设置模板：根据当前聚焦的输入框插入参数
 function setContent(text) {
-  proxy.$refs["richEditorRef"].insertText(text);
+  const field = focusedField.value;
+  if (field === 'templateName') {
+    insertIntoInput(templateNameInputRef, 'templateName', text, 50);
+  } else if (field === 'templateTitle') {
+    insertIntoInput(templateTitleInputRef, 'templateTitle', text, 100);
+  } else {
+    richEditorRef.value?.insertText(text);
+  }
+}
+
+// 在输入框光标位置插入文本
+function insertIntoInput(inputRef, fieldKey, text, maxLength) {
+  const inputEl = inputRef.value?.$el?.querySelector('input');
+  if (!inputEl) return;
+  const start = inputEl.selectionStart ?? 0;
+  const end = inputEl.selectionEnd ?? start;
+  const value = form.value[fieldKey] || '';
+  const newValue = (value.substring(0, start) + text + value.substring(end)).slice(0, maxLength);
+  form.value[fieldKey] = newValue;
+  nextTick(() => {
+    inputEl.focus();
+    const pos = Math.min(start + text.length, newValue.length);
+    inputEl.setSelectionRange(pos, pos);
+  });
 }
 
 // 获取列表

@@ -89,10 +89,14 @@ function open(row) {
 
 // 获取状态文本
 function getStatusText(sendStatus) {
-  // sendStatus: "0"表示成功，"1"表示失败
+  // sendStatus: "0"表示代发送，"1"表示发送中，"2"表示发送成功，"3"表示发送失败
   if (sendStatus === "0" || sendStatus === 0) {
-    return "发送成功";
+    return "待发送";
   } else if (sendStatus === "1" || sendStatus === 1) {
+    return "发送中";
+  } else if (sendStatus === "2" || sendStatus === 2) {
+    return "发送成功";
+  } else if (sendStatus === "3" || sendStatus === 3) {
     return "发送失败";
   }
   return "--";
@@ -100,10 +104,14 @@ function getStatusText(sendStatus) {
 
 // 获取状态颜色
 function getStatusColor(sendStatus) {
-  // sendStatus: "0"表示成功，"1"表示失败
+  // sendStatus: "0"表示待发送，"1"表示发送中，"2"表示发送成功，"3"表示发送失败
   if (sendStatus === "0" || sendStatus === 0) {
-    return "#67C23A";
+    return "#E6A23C";
   } else if (sendStatus === "1" || sendStatus === 1) {
+    return "#409EFF";
+  } else if (sendStatus === "2" || sendStatus === 2) {
+    return "#67C23A";
+  } else if (sendStatus === "3" || sendStatus === 3) {
     return "#F56C6C";
   }
   return "#606266";
