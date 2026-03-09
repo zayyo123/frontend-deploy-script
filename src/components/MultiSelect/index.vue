@@ -25,7 +25,7 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits, computed, ref, defineExpose } from "vue";
+import { computed, ref } from "vue";
 
 const props = defineProps({
   // v-model 绑定的值

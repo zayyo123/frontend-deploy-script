@@ -39,7 +39,7 @@
 </template>
 
 <script setup>
-import { ref, defineProps, defineEmits, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { Plus, Close, Paperclip } from '@element-plus/icons-vue';
 import axios from 'axios';
 import { getToken } from "@/utils/auth";
