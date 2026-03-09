@@ -14,11 +14,23 @@
 <script setup>
 import * as echarts from "echarts";
 import { numFilter } from "@/utils/common.js";
+import { calculateEquidistantIndices, generateAxisLabels } from "@/utils/equidistantAxis.js";
 const store = useStore();
 //生成图表
 function getMap(mapData) {
-  let yData = mapData.map((item) =>  item.data);
-  let sumData = mapData.map((item,index) => item.dataAssemble)
+  let yData = mapData.map((item) => item.monthSum);
+  let sumData = mapData.map((item) => item.totalSum)
+
+  // 根据返回数据动态生成 X 轴刻度
+  const len = mapData.length || 0;
+  const centerIndex = len > 0 ? Math.floor((len - 1) / 2) : 0;
+  const equidistantIndices = len > 0 ? [0, centerIndex, len - 1] : [];
+  
+  const xAxisLabels = generateAxisLabels(mapData);
+  
+  console.log('equidistantIndices:', equidistantIndices);
+  console.log('xAxisLabels:', xAxisLabels);
+
   let MapID = echarts.init(document.getElementById(`assest-charts`));
   let allMapID = echarts.init(document.getElementById(`add-assest-charts`));
   allMapID.clear();
@@ -49,15 +61,29 @@ function getMap(mapData) {
     },
     grid: {
       left: "6%",
-      right: "4%",
-      bottom: "1%",
+      right: "12%",
+      bottom: "8%",
       containLabel: true,
     },
 
     xAxis: {
       type: "category",
       boundaryGap: false,
-      data: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+      data: xAxisLabels,
+      axisTick: {
+        interval: (index) => equidistantIndices.includes(index)
+      },
+      axisLabel: {
+        formatter: function(value, index) {
+          // 只在等距点位置显示标签
+          if (equidistantIndices.includes(index)) {
+            return value;
+          }
+          return '';
+        },
+        interval: 0,
+        rotate: 0
+      }
     },
     yAxis: {
       type: "value",
@@ -66,6 +92,15 @@ function getMap(mapData) {
         align: "right",
       },
       splitNumber:10,
+      axisLabel: {
+        formatter: function(value) {
+          if (value >= 10000) {
+            return (value / 10000).toFixed(1) + '万';
+          }
+          return value;
+        },
+        margin: 10,
+      },
     },
     series: [
       {
@@ -103,15 +138,29 @@ function getMap(mapData) {
     },
     grid: {
       left: "6%",
-      right: "4%",
-      bottom: "1%",
+      right: "12%",
+      bottom: "8%",
       containLabel: true,
     },
 
     xAxis: {
       type: "category",
       boundaryGap: false,
-      data: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+      data: xAxisLabels,
+      axisTick: {
+        interval: (index) => equidistantIndices.includes(index)
+      },
+      axisLabel: {
+        formatter: function(value, index) {
+          // 只在等距点位置显示标签
+          if (equidistantIndices.includes(index)) {
+            return value;
+          }
+          return '';
+        },
+        interval: 0,
+        rotate: 0
+      }
     },
     yAxis: {
       type: "value",
@@ -120,6 +169,15 @@ function getMap(mapData) {
         align: "right",
       },
       splitNumber:10,
+      axisLabel: {
+        formatter: function(value) {
+          if (value >= 10000) {
+            return (value / 10000).toFixed(1) + '万';
+          }
+          return value;
+        },
+        margin: 10,
+      },
     },
     series: [
       {
