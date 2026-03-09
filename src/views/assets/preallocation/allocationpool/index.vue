@@ -274,8 +274,10 @@
           v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
+          filterable
+          :reserve-keyword="false"
           clearable
-          placeholder="请选择省 / 市 / 区"
+          placeholder="请选择省 / 市 / 区（可输入搜索）"
           style="width: 320px"
         />
       </el-form-item>

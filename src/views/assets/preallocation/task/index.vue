@@ -350,7 +350,7 @@
         align="center"
         key="totalEntrustAmount"
         prop="totalEntrustAmount"
-        width="100px"
+        width="150px"
         v-if="columns[7].visible"
       >
         <template #default="{ row }">
@@ -432,7 +432,7 @@
         align="center"
         key="successEntrustAmount"
         prop="successEntrustAmount"
-        width="180px"
+        width="200px"
         v-if="columns[14].visible"
       />
       <el-table-column
