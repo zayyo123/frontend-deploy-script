@@ -523,6 +523,13 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="剩余债权本金">
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.syYhPrincipal1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.syYhPrincipal2" clearable />
+        </div>
+      </el-form-item>
     </el-form>
 
     <div class="text-center">

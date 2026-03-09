@@ -480,32 +480,6 @@
           />
         </el-select>
       </el-form-item>
-      <!-- <el-form-item label="是否有和解">
-        <el-select
-          v-model="queryParams.reconcile"
-          placeholder="请输入或选择"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          style="width: 320px"
-        >
-          <el-option
-            v-for="item in [
-              {
-                code: '1',
-                info: '是',
-              },
-              {
-                code: '0',
-                info: '否',
-              },
-            ]"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          />
-        </el-select>
-      </el-form-item> -->
       <el-form-item label="预分案状态">
         <el-select
           v-model="queryParams.preAllocationStatus"
@@ -588,6 +562,40 @@
             :value="item.code"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="是否失信被执行人">
+        <el-select
+          v-model="queryParams.isDishonest"
+          placeholder="请输入或选择"
+          clearable
+          filterable
+          :reserve-keyword="false"
+          style="width: 320px"
+        >
+          <el-option
+            v-for="item in [
+              {
+                code: '1',
+                info: '是',
+              },
+              {
+                code: '0',
+                info: '否',
+              },
+            ]"
+            :key="item.code"
+            :label="item.info"
+            :value="item.code"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="剩余债权本金">
+        <el-input
+          v-model="queryParams.residualDebtPrincipal"
+          placeholder="请输入剩余债权本金"
+          clearable
+          style="width: 320px"
+        />
       </el-form-item>
       <!-- 已分案时间 -->
       <!-- <el-form-item label="已分案时间">
