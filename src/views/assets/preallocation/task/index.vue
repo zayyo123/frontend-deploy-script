@@ -370,7 +370,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="件均委托金额"
+        label="件均剩余应还债权金额"
         align="center"
         key="avgEntrustAmount"
         prop="avgEntrustAmount"
@@ -428,7 +428,7 @@
         show-overflow-tooltip
       />
       <el-table-column
-        label="分案成功委托总金额"
+        label="分案成功剩余应还债权总金额"
         align="center"
         key="successEntrustAmount"
         prop="successEntrustAmount"
@@ -612,12 +612,12 @@ const columns = ref([
   { key: 6, label: "成功率", visible: true },
   { key: 7, label: "委托总金额", visible: true },
   { key: 8, label: "剩余本金", visible: true },
-  { key: 9, label: "件均委托金额", visible: true },
+  { key: 9, label: "件均剩余应还债权金额", visible: true },
   { key: 10, label: "件均剩余本金", visible: true },
   { key: 11, label: "回款目标", visible: true },
   { key: 12, label: "回款目标金额", visible: true },
   { key: 13, label: "转让方", visible: true },
-  { key: 14, label: "分案成功委托总金额", visible: true },
+  { key: 14, label: "分案成功剩余应还债权总金额", visible: true },
   { key: 15, label: "分案成功剩余本金", visible: true },
   { key: 16, label: "任务状态", visible: true },
   { key: 17, label: "任务启动时间", visible: true },
