@@ -210,6 +210,7 @@ function submit() {
       let reqFrom = JSON.parse(JSON.stringify(form.value));
       submitPreAllocation(reqFrom)
         .then((res) => {
+          proxy.$modal.msgSuccess(res.msg);
           loading.value = false;
           cancel();
           hintOpen.value = true;

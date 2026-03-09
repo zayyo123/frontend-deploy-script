@@ -312,7 +312,39 @@
       >
         <template #default="{ row }"> {{ row.successRate ?? 0 }}% </template>
       </el-table-column>
-
+      <el-table-column
+        label="退案日期"
+        width="180"
+        align="center"
+        key="returnCaseDate"
+        prop="returnCaseDate"
+        v-if="columns[19].visible"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        label="债权总金额"
+        align="center"
+        key="entrustMoney"
+        prop="entrustMoney"
+        width="100px"
+        v-if="columns[20].visible"
+      >
+        <template #default="{ row }">
+          {{ numFilter(row.entrustMoney) }}
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="委案金额"
+        align="center"
+        key="yhDebtAmount"
+        prop="yhDebtAmount"
+        width="100px"
+        v-if="columns[21].visible"
+      >
+        <template #default="{ row }">
+          {{ numFilter(row.yhDebtAmount) }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="剩余应还债权总金额"
         align="center"
@@ -590,6 +622,9 @@ const columns = ref([
   { key: 16, label: "任务状态", visible: true },
   { key: 17, label: "任务启动时间", visible: true },
   { key: 18, label: "任务创建时间", visible: true },
+  { key: 19, label: "退案日期", visible: true },
+  { key: 20, label: "债权总金额", visible: true },
+  { key: 21, label: "委案金额", visible: true },
 ]);
 //统一处理参数
 function queryParamsHandle() {
