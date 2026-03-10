@@ -291,6 +291,7 @@ import {
   previewAllocation,
   submitAllocation,
   previewAllocationResults,
+  checkPreAllocationSuccess,
 } from "@/api/assets/preallocation/allocationpool.js";
 
 import { numFilter } from "@/utils/common";
@@ -351,7 +352,6 @@ const previewData = ref({
 const { form, rules } = toRefs(data);
 
 onActivated(() => {
-  console.log('触发了')
   try {
     const { checkedType, query } = JSON.parse(
       localStorage.getItem(`${route.query.time}`)
@@ -413,19 +413,63 @@ function nextstep() {
         `case-manage-fast-loading-${route.query.time}`,
         "block"
       );
-      previewAllocationResults(reqFrom)
-        .then((res) => {
-          localStorage.setItem(
-            `case-manage-fast-no-${route.query.time}`,
-            res.data.scheduleNo
-          );
-          proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
-          loading.value = false;
-          stepActive.value++;
-        })
-        .catch(() => {
-          loading.value = false;
-        });
+      checkPreAllocationSuccess({
+        preAllocationTaskBatchList: reqFrom.allocationTeamList?.map(
+          ({ entrustingCaseBatchNum, returnCaseDate, targetBackMoney, teamId }) => ({
+            entrustingCaseBatchNum,
+            returnCaseDate,
+            targetBackMoney,
+            teamId
+          })
+        ) ?? []
+      }).then((res) => {
+        if (res.data == 1) {//已预分案过任务，提示合并
+          ElMessageBox.confirm(
+            '<p>该委案批次号、退案时间、回款目标已存在任务列表中，确定合并请点击确定合并到任务中；</p><p>如若需要修改规则点击关闭，继续修改委案批次号、退案时间、回款目标信息</p>',
+            '任务合并提示',
+            {
+              dangerouslyUseHTMLString: true,
+              confirmButtonText: '确定',
+              cancelButtonText: '关闭',
+              type: 'warning'
+            }).then(() => {
+              previewAllocationResults(reqFrom)
+                .then((res) => {
+                  localStorage.setItem(
+                    `case-manage-fast-no-${route.query.time}`,
+                    res.data.scheduleNo
+                  );
+                  proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
+                  loading.value = false;
+                  stepActive.value++;
+                })
+                .catch(() => {
+                  loading.value = false;
+                });
+            }).catch((e) => {
+              console.error(e)
+              loading.value = false;
+            });
+        } else {
+          //未预分案过任务，直接预分案
+          previewAllocationResults(reqFrom)
+            .then((res) => {
+              localStorage.setItem(
+                `case-manage-fast-no-${route.query.time}`,
+                res.data.scheduleNo
+              );
+              proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
+              loading.value = false;
+              stepActive.value++;
+            })
+            .catch(() => {
+              loading.value = false;
+            });
+        }
+      }).catch((e) => {
+        console.error(e)
+        loading.value = false;
+      });
     } else {
       loading.value = false;
     }
@@ -517,7 +561,7 @@ function submit() {
           confirmButtonText: "知道了",
           showCancelButton: false,
         }
-      ).catch(() => {});
+      ).catch(() => { });
     });
 }
 // 获取数据

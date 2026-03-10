@@ -132,56 +132,56 @@ export function queryAllIdRestore(query) {
 
 //回收案件
 export function reclaimCase(data) {
-    return request({
-        url: '/caseManage/case/manage/reclaimCase',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/reclaimCase',
+    method: 'post',
+    data: data
+  })
 }
 
 //退案
 export function sendBackCase(data) {
-    return request({
-        url: '/caseManage/case/manage/sendBackCase',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/sendBackCase',
+    method: 'post',
+    data: data
+  })
 }
 
 //留案
 export function stayCase(data) {
-    return request({
-        url: '/caseManage/case/manage/stayCase',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/stayCase',
+    method: 'post',
+    data: data
+  })
 }
 
 //停催案件
 export function stopUrging(data) {
-    return request({
-        url: '/caseManage/case/manage/stopUrging',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/stopUrging',
+    method: 'post',
+    data: data
+  })
 }
 
 //恢复案件
 export function recoverCase(data) {
-    return request({
-        url: '/caseManage/case/manage/recoverCase',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/recoverCase',
+    method: 'post',
+    data: data
+  })
 }
 
 //标签案件
 export function setCaseLabel(data) {
-    return request({
-        url: '/caseManage/case/manage/setCaseLabel',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/setCaseLabel',
+    method: 'post',
+    data: data
+  })
 }
 
 //案件统计
@@ -279,54 +279,54 @@ export function templateAllocation(data) {
 
 //查询异步进度
 export function scheduleAllocation(query) {
-    return request({
-        url: '/caseManage/case/manage/scheduleAllocation',
-        method: 'get',
-        params: query
-    })
+  return request({
+    url: '/caseManage/case/manage/scheduleAllocation',
+    method: 'get',
+    params: query
+  })
 }
 //快速分案搜索结果-共债
 export function getAllocatJointDebtApi(query) {
-    return request({
-        url: '/caseManage/case/manage/getFastAllocationQueryJointDebt',
-        method: 'get',
-        params: query
-    })
+  return request({
+    url: '/caseManage/case/manage/getFastAllocationQueryJointDebt',
+    method: 'get',
+    params: query
+  })
 }
 
 // 停催类型下拉
 export function getStopType() {
-    return request({
-        url: '/caseManage/case/manage/getStopType',
-        method: 'get'
-    })
+  return request({
+    url: '/caseManage/case/manage/getStopType',
+    method: 'get'
+  })
 }
 
 // 停催-模板提交
 export function stopUrgingSubmit(data) {
-    return request({
-        url: '/caseManage/case/manage/stopUrgingSubmit',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/stopUrgingSubmit',
+    method: 'post',
+    data: data
+  })
 }
 
 
 // 恢复案件-模板提交提交
 export function restoreCaseSubmit(data) {
-    return request({
-        url: '/caseManage/case/manage/restoreCaseSubmit',
-        method: 'post',
-        data: data
-    })
+  return request({
+    url: '/caseManage/case/manage/restoreCaseSubmit',
+    method: 'post',
+    data: data
+  })
 }
 
 
 // 查询减免原因
 export const getReductionReasonApi = () => {
   return request({
-      url: '/dispose/collection/selectReductionReason',
-      method: 'get'
+    url: '/dispose/collection/selectReductionReason',
+    method: 'get'
   })
 }
 
@@ -334,26 +334,26 @@ export const getReductionReasonApi = () => {
 //催收管理-申请分期-查询初始还款计划
 export function initialRepaymentPlanApi(data) {
   return request({
-      url: '/caseManage/case/manage/initialRepaymentPlan',
-      method: 'post',
-     data
+    url: '/caseManage/case/manage/initialRepaymentPlan',
+    method: 'post',
+    data
   })
 }
 
 // 写入减免申请表并保存上传文件信息
 export function insertReduction(data) {
   return request({
-      url: '/caseManage/case/manage/insertReduction',
-      method: 'post',
-      data: data
+    url: '/caseManage/case/manage/insertReduction',
+    method: 'post',
+    data: data
   })
 }
 
 // 查询还款阶段枚举
 export const getRepaymentStageEnumsApi = () => {
   return request({
-      url: '/dispose/collection/selectRepaymentStageEnums',
-      method: 'get'
+    url: '/dispose/collection/selectRepaymentStageEnums',
+    method: 'get'
   })
 }
 
@@ -368,27 +368,27 @@ export function selectRepaymentSetup(query) {
 // 写入回款申请表
 export function insertPayment(data) {
   return request({
-      url: '/caseManage/case/manage/insertPayment',
-      method: 'post',
-      data: data
+    url: '/caseManage/case/manage/insertPayment',
+    method: 'post',
+    data: data
   })
 }
 
 // 写入资料调取申请表
 export function applyCaseData(data) {
   return request({
-      url: '/caseManage/case/manage/insertRetrievalRecord',
-      method: 'post',
-      data: data
+    url: '/caseManage/case/manage/insertRetrievalRecord',
+    method: 'post',
+    data: data
   })
 }
 
 // 回款金额提示
 export function determineTheAmount(query) {
   return request({
-      url: '/caseManage/case/manage/determineTheAmount',
-      method: 'get',
-      params: query
+    url: '/caseManage/case/manage/determineTheAmount',
+    method: 'get',
+    params: query
   })
 }
 
@@ -396,7 +396,7 @@ export function getRegisterPayment(id) {
   return request({
     url: '/caseManage/case/manage/getRegisterPayment',
     method: 'get',
-    params: {id: id}
+    params: { id: id }
   })
 }
 
@@ -456,95 +456,95 @@ export function uploadDishonestFile(data) {
 //放入预分案池
 export function addPool(data) {
   return request({
-      url: '/caseManage/allocation/addPool',
-      method: 'get',
-      params: data
+    url: '/caseManage/allocation/addPool',
+    method: 'get',
+    params: data
   })
 }
 
 //更新案件
 export function updateCase(data) {
   return request({
-      url: '/caseManage/allocation/updatePool',
-      method: 'post',
-      data: data
+    url: '/caseManage/allocation/updatePool',
+    method: 'post',
+    data: data
   })
 }
 
 //导入模板预分案
 export function importPreAllocation(data) {
   return request({
-      url: '/caseManage/preAllocation/importPreAllocation',
-      method: 'post',
-      data: data
+    url: '/caseManage/preAllocation/importPreAllocation',
+    method: 'post',
+    data: data
   })
 }
 
 //下载模板
 export function downloadExport() {
   return request({
-      url: '/caseManage/allocation/export',
-      method: 'post',
-      responseType: 'blob',
+    url: '/caseManage/allocation/export',
+    method: 'post',
+    responseType: 'blob',
   })
 }
 
 //查询案件池剔除列表
 export function queryRuleList(query) {
   return request({
-      url: '/caseManage/casePoolExcludeRule/list',
-      method: 'get',
-      params: query
+    url: '/caseManage/casePoolExcludeRule/list',
+    method: 'get',
+    params: query
   })
 }
 
 //添加剔除规则
 export function addRule(data) {
   return request({
-      url: '/caseManage/casePoolExcludeRule/add',
-      method: 'post',
-      data: data
+    url: '/caseManage/casePoolExcludeRule/add',
+    method: 'post',
+    data: data
   })
 }
 
 //更新案件池剔除规则
-export function updateRule(data) { 
+export function updateRule(data) {
   return request({
-      url: '/caseManage/casePoolExcludeRule/update',
-      method: 'post',
-      data: data
+    url: '/caseManage/casePoolExcludeRule/update',
+    method: 'post',
+    data: data
   })
 }
 
 //删除案件池剔除规则
 export function deleteRule(ruleId) {
   return request({
-      url: `/caseManage/casePoolExcludeRule/delete/${ruleId}`,
-      method: 'post',
+    url: `/caseManage/casePoolExcludeRule/delete/${ruleId}`,
+    method: 'post',
   })
 }
 
 //开启、关闭剔除规则
 export function openOrCloseRule(data) {
   return request({
-      url: '/caseManage/casePoolExcludeRule/enable',
-      method: 'post',
-      data: data
+    url: '/caseManage/casePoolExcludeRule/enable',
+    method: 'post',
+    data: data
   })
 }
 
 //查询剔除规则详情
 export function queryRuleDetail(ruleId) {
   return request({
-      url: `/caseManage/casePoolExcludeRule/getInfo/${ruleId}`,
-      method: 'get',
+    url: `/caseManage/casePoolExcludeRule/getInfo/${ruleId}`,
+    method: 'get',
   })
 }
 
 //获取省份筛选
 export function getCityOptions() {
   return request({
-      url: '/caseManage/allocation/getCityOptions',
-      method: 'get'
+    url: '/caseManage/allocation/getCityOptions',
+    method: 'get'
   })
 }

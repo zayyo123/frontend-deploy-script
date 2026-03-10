@@ -536,13 +536,20 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="剩余债权本金">
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.syYhPrincipal1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.syYhPrincipal2" clearable />
+        </div>
+      </el-form-item>
     </el-form>
 
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+      <el-button type="primary" icon="Search" @click="handleQuery"
         >搜索
       </el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
     <el-row class="mb10 mt10 h32">
