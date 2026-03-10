@@ -563,39 +563,24 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="是否失信被执行人">
+      <el-form-item label="是否失信被执行人" prop="isDishonest">
         <el-select
           v-model="queryParams.isDishonest"
-          placeholder="请输入或选择"
+          placeholder="请选择"
           clearable
-          filterable
           :reserve-keyword="false"
           style="width: 320px"
         >
-          <el-option
-            v-for="item in [
-              {
-                code: '1',
-                info: '是',
-              },
-              {
-                code: '0',
-                info: '否',
-              },
-            ]"
-            :key="item.code"
-            :label="item.info"
-            :value="item.code"
-          />
+          <el-option label="是" value="是" />
+          <el-option label="否" value="否" />
         </el-select>
       </el-form-item>
       <el-form-item label="剩余债权本金">
-        <el-input
-          v-model="queryParams.residualDebtPrincipal"
-          placeholder="请输入剩余债权本金"
-          clearable
-          style="width: 320px"
-        />
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.syYhPrincipal1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.syYhPrincipal2" clearable />
+        </div>
       </el-form-item>
       <!-- 已分案时间 -->
       <!-- <el-form-item label="已分案时间">

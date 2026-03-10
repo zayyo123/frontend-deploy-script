@@ -291,6 +291,7 @@ import {
   previewAllocation,
   submitAllocation,
   previewAllocationResults,
+  checkPreAllocationSuccess,
 } from "@/api/assets/preallocation/allocationpool.js";
 
 import { numFilter } from "@/utils/common";
@@ -386,6 +387,12 @@ function bringDiaryChange(val) {
 
 //下一步
 function nextstep() {
+  checkPreAllocationSuccess(reqFrom).then((res) => {
+        console.log(res)
+      }).catch((e) => {
+        console.error(e)
+      });
+      return;
   let reqFrom = form.value;
   loading.value = true;
   proxy.$refs["optteamRef"].exposeData().then((res) => {
@@ -413,7 +420,23 @@ function nextstep() {
         `case-manage-fast-loading-${route.query.time}`,
         "block"
       );
-      previewAllocationResults(reqFrom)
+
+      previewAllocationResults(reqFrom).then((res) => {
+        console.log(res)
+      }).catch((e) => {
+        console.error(e)
+      });
+      //接口调用检测是否已经有预分案成功,弹窗提示，确定和取消
+      ElMessageBox.confirm(
+        '<p>该委案批次号、退案时间、回款目标已存在任务列表中，确定合并请点击确定合并到任务中；</p><p>如若需要修改规则点击关闭，继续修改委案批次号、退案时间、回款目标信息</p>',
+         '任务合并提示', 
+         {
+          dangerouslyUseHTMLString: true,
+          confirmButtonText: '确定',
+          cancelButtonText: '关闭',
+          type: 'warning'
+      }).then(() => {
+        previewAllocationResults(reqFrom)
         .then((res) => {
           localStorage.setItem(
             `case-manage-fast-no-${route.query.time}`,
@@ -426,6 +449,10 @@ function nextstep() {
         .catch(() => {
           loading.value = false;
         });
+      }).catch((e) => {
+        console.error(e)        
+      });
+     
     } else {
       loading.value = false;
     }

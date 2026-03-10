@@ -6,7 +6,7 @@ import errorCode from '@/utils/errorCode'
 import { tansParams, blobValidate } from '@/utils/ruoyi'
 import { saveAs } from 'file-saver'
 import cryptoJs from 'crypto-js'
-import { encrypt,decrypt,decryptResponse } from "@/utils/jsencrypt";
+import { encrypt, decrypt, decryptResponse } from "@/utils/jsencrypt";
 
 import mymessage from '../plugins/modal'
 
@@ -61,68 +61,68 @@ service.interceptors.request.use(config => {
 
   // 获取当前环境
   const env = import.meta.env.VITE_APP_ENV;
-  
+
   // 仅在非本地和非生产环境下执行加密
-  if (env !== 'development' && env !== 'production') {
-    const key = cryptoJs.lib.WordArray.random(32);
-    const iv = cryptoJs.lib.WordArray.random(16);
-    const keys = cryptoJs.enc.Base64.stringify(key)
-    const ivs = cryptoJs.enc.Base64.stringify(iv)
-    let req = {
-      key: keys,
-      ivs: ivs,
-      time: +new Date(),
-      userId: store.state.user.userId
-    }
+  // if (env !== 'development' && env !== 'production') {
+  const key = cryptoJs.lib.WordArray.random(32);
+  const iv = cryptoJs.lib.WordArray.random(16);
+  const keys = cryptoJs.enc.Base64.stringify(key)
+  const ivs = cryptoJs.enc.Base64.stringify(iv)
+  let req = {
+    key: keys,
+    ivs: ivs,
+    time: +new Date(),
+    userId: store.state.user.userId
+  }
 
-    // 对POST/PUT/DELETE请求进行加密
-    if (['post','put','delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
-      let urlReq = changeEncryption(config.data, true);
-      config.data = urlReq.encryptedData;
-      config.headers['X-Encrypted-Key'] = urlReq.en2;
-    }
+  // 对POST/PUT/DELETE请求进行加密
+  if (['post', 'put', 'delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+    let urlReq = changeEncryption(config.data, true);
+    config.data = urlReq.encryptedData;
+    config.headers['X-Encrypted-Key'] = urlReq.en2;
+  }
 
-    // 对GET请求中的数字参数进行加密
-    let urlSlash = config.url;
-    var index = urlSlash.lastIndexOf("\/");
-    const numberParams = urlSlash.substring(index + 1, urlSlash.length);
-    if (config.method === 'get' && numberParams) {
-      if (isNumeric(numberParams)) {
-        let encryptedData2 = cryptoJs.AES.encrypt(numberParams, key, {
-          iv: iv,
-          mode: cryptoJs.mode.CBC,
-          padding: cryptoJs.pad.Pkcs7
-        }).toString();
-        if (encryptedData2.includes('/')) {
-          encryptedData2 = encryptedData2.replace(/\//g, "*");
-        }
-        const en2 = encrypt(JSON.stringify(req), true);
-        config.url = config.url.replace(numberParams, encryptedData2);
-        config.headers['paramsFlag'] = true;
-        config.headers['X-Encrypted-Key'] = en2;
+  // 对GET请求中的数字参数进行加密
+  let urlSlash = config.url;
+  var index = urlSlash.lastIndexOf("\/");
+  const numberParams = urlSlash.substring(index + 1, urlSlash.length);
+  if (config.method === 'get' && numberParams) {
+    if (isNumeric(numberParams)) {
+      let encryptedData2 = cryptoJs.AES.encrypt(numberParams, key, {
+        iv: iv,
+        mode: cryptoJs.mode.CBC,
+        padding: cryptoJs.pad.Pkcs7
+      }).toString();
+      if (encryptedData2.includes('/')) {
+        encryptedData2 = encryptedData2.replace(/\//g, "*");
       }
+      const en2 = encrypt(JSON.stringify(req), true);
+      config.url = config.url.replace(numberParams, encryptedData2);
+      config.headers['paramsFlag'] = true;
+      config.headers['X-Encrypted-Key'] = en2;
     }
-    
-    // 对GET请求的params参数进行加密
-    if (config.method === 'get'  && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
-      if (config.params) {
-        let jsonStr = tansParams(config.params).slice(0, -1);
+  }
+
+  // 对GET请求的params参数进行加密
+  if (config.method === 'get' && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
+    if (config.params) {
+      let jsonStr = tansParams(config.params).slice(0, -1);
       const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
         iv: iv,
         mode: cryptoJs.mode.CBC,
         padding: cryptoJs.pad.Pkcs7
       }).toString();
 
-     
+
       let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
       config.url = url;
       config.params = {};
-      }
-       const en2 = encrypt(JSON.stringify(req), true);
-       config.headers['X-Encrypted-Key'] = en2;
-      
     }
+    const en2 = encrypt(JSON.stringify(req), true);
+    config.headers['X-Encrypted-Key'] = en2;
+
   }
+  // }
 
 
   return config
@@ -133,26 +133,26 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-    const encryptedHeader = res.headers['x-encrypted-key']
+  const encryptedHeader = res.headers['x-encrypted-key']
 
-// decrypt(res.data)
- if (encryptedHeader && res.data) {
-      // 注意：axios可能已经将响应体解析为对象，需要转回字符串
-      const encryptedBodyBase64 = typeof res.data === 'string' 
-        ? res.data 
-        : JSON.stringify(res.data)
-      
-      // 解密
-      const decryptedData = decryptResponse(encryptedBodyBase64, encryptedHeader)
-      console.log(decryptedData,'decryptedData');
-      
-      if (decryptedData) {
-        res.data = decryptedData
-      } else {
-        return Promise.reject(new Error('响应解密失败'))
-      }
+  // decrypt(res.data)
+  if (encryptedHeader && res.data) {
+    // 注意：axios可能已经将响应体解析为对象，需要转回字符串
+    const encryptedBodyBase64 = typeof res.data === 'string'
+      ? res.data
+      : JSON.stringify(res.data)
+
+    // 解密
+    const decryptedData = decryptResponse(encryptedBodyBase64, encryptedHeader)
+    console.log(decryptedData, 'decryptedData');
+
+    if (decryptedData) {
+      res.data = decryptedData
+    } else {
+      return Promise.reject(new Error('响应解密失败'))
     }
-    
+  }
+
   // 未设置状态码则默认成功状态
   const code = res.data?.code;
   // 获取错误信息  
@@ -260,8 +260,8 @@ export function download(url, params, filename) {
     responseType: 'blob',
     timeout: 30 * 60 * 1000
   }).then(async (data) => {
-    console.log(data,'222');
-    
+    console.log(data, '222');
+
     const isLogin = await blobValidate(data);
     if (isLogin) {
       const blob = new Blob([data])

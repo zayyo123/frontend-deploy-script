@@ -27,10 +27,19 @@ export function previewAllocation(query) {
     });
 }
 
-//预分案按钮页面下一步预览
+//判断批次号，机构，退案时间，目标金额是否与历史一致
 export function previewAllocationResults(data) {
     return request({
-        url: '/caseManage/allocation/previewAllocationResults',
+        url: '/caseManage/taskBatch/batchIsItTheSame',
+        method: 'post',
+        data
+    });
+}
+
+//检测是否已经有预分案成功的任务
+export function checkPreAllocationSuccess(data) {
+    return request({
+        url: '/caseManage/allocation/checkPreAllocationSuccess',
         method: 'post',
         data
     });
@@ -51,7 +60,7 @@ export function importUnlock(data) {
         url: '/caseManage/preAllocation/importUnlock',
         method: 'post',
         data
-       
+
     })
 }
 
