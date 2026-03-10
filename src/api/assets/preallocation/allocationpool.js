@@ -39,7 +39,7 @@ export function previewAllocationResults(data) {
 //检测是否已经有预分案成功的任务
 export function checkPreAllocationSuccess(data) {
     return request({
-        url: '/caseManage/allocation/checkPreAllocationSuccess',
+        url: '/caseManage/taskBatch/batchIsItTheSame',
         method: 'post',
         data
     });
