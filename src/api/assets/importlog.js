@@ -85,3 +85,12 @@ export function selectSettleFileLog(query) {
         params: query
     })
 }
+
+// 导入日志-导入机构目标记录查询
+export function getImportList(query) {
+    return request({
+        url: '/caseManage/team/target/selectTargetFileLog',
+        method: 'get',
+        params: query
+    })
+}

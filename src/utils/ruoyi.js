@@ -320,6 +320,7 @@ export async function antiShake(fn) {
       })
     }
   } catch (error) {
+    console.error(error);
     ElMessage.closeAll()
     ElMessage({
       message: '您点击的太频繁了，请休息一下再点！',

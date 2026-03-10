@@ -43,3 +43,12 @@ export function deleteMail(id) {
     method: 'delete'
   })
 }
+
+// 发送邮件
+export function sendMail(data) {
+  return request({
+    url: '/caseManage/email/setting/send',
+    method: 'post',
+    data: data
+  })
+}

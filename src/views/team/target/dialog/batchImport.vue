@@ -4,7 +4,9 @@
       <!-- 下载模板 -->
       <div class="download-template">
         <el-link type="primary" @click="downloadTemplate" :underline="false">
-          <el-icon class="mr5"><Download /></el-icon>
+          <el-icon class="mr5">
+            <Download />
+          </el-icon>
           下载批量导入模板
         </el-link>
       </div>
@@ -12,10 +14,10 @@
       <!-- 上传区域 -->
       <div class="upload-area">
         <div class="upload-label">上传文件</div>
-        <el-upload ref="uploadRef" drag multiple :limit="10" accept=".xlsx, .xls, .zip" :headers="upload.headers"
-          :action="upload.url" :before-upload="handleFileUploadBefore" :before-remove="handleRemove"
-          :on-success="handleFileSuccess" :on-error="handleFileError" :on-change="handleEditChange"
-          :auto-upload="false" :file-list="fileList" class="upload-box">
+        <el-upload ref="uploadRef" drag multiple :limit="10" accept=".xlsx" :headers="upload.headers"
+          :action="upload.url" :before-upload="handleFileUploadBefore" :before-remove="handleBeforeRemove" :on-remove="handleFileRemoved"
+          :on-success="handleFileSuccess" :on-error="handleFileError" :on-change="handleEditChange" :auto-upload="true"
+          :file-list="fileList" class="upload-box">
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
           <div class="el-upload__text">
             将文件拖到此处，或<em>点击上传</em>
@@ -23,16 +25,11 @@
           <template #tip>
             <div class="el-upload__tip">
               <p>注意：1.单个文件大小不超过10M</p>
-              <p style="text-indent: 3em;">2.上传文件仅支持.xlsx、.zip格式</p>
+              <p style="text-indent: 3em;">2.上传文件仅支持.xlsx格式</p>
               <p style="text-indent: 3em;">3.单次支持上传文件数&lt;10个</p>
             </div>
           </template>
         </el-upload>
-
-        <!-- 上传按钮 -->
-        <div class="upload-btn-wrapper" v-if="fileList.length > 0 && uploadedFiles.length === 0">
-          <el-button type="success" @click="submitUploadOnly" :loading="isUploading">上传到服务器</el-button>
-        </div>
       </div>
     </div>
 
@@ -74,18 +71,14 @@ function openDialog() {
 
 // 下载模板
 function downloadTemplate() {
-  proxy.download(
-    "/dispose/create/downloadTargetsTemplate",
-    {},
-    "机构目标导入模板.xlsx"
-  );
+  proxy.download("/caseManage/team/target/downloadTemplate", {}, "批量导入模板.xlsx");
 }
 
 // 文件上传前验证
 function handleFileUploadBefore(file) {
-  const isValidType = file.name.endsWith(".xlsx") || file.name.endsWith(".xls") || file.name.endsWith(".zip");
+  const isValidType = file.name.endsWith(".xlsx");
   if (!isValidType) {
-    proxy.$modal.msgWarning("上传文件只能是 xlsx、xls 或 zip 格式!");
+    proxy.$modal.msgWarning("上传文件只能是 .xlsx 格式!");
     return false;
   }
 
@@ -99,13 +92,38 @@ function handleFileUploadBefore(file) {
 }
 
 // 文件移除
-function handleRemove(file, fileList) {
+function handleBeforeRemove() {
   return true;
+}
+
+function handleFileRemoved(file, files) {
+  // 同步移除已上传结果（避免点击叉号后 uploadedFiles 不减少）
+  const idx = uploadedFiles.value.findIndex((f) => {
+    if (f.uid != null && file?.uid != null) return f.uid === file.uid;
+    return f.name === file.name;
+  });
+  if (idx !== -1) {
+    uploadedFiles.value.splice(idx, 1);
+  }
+
+  // 同步当前选择列表
+  if (Array.isArray(files)) {
+    fileList.value = files;
+  }
+
+  // 删除后如果没有文件了，复位状态，避免确认按钮卡 loading
+  if (fileList.value.length === 0) {
+    confirmLoading.value = false;
+    isUploading.value = false;
+  }
 }
 
 // 文件列表变化
 function handleEditChange(file, files) {
   fileList.value = files;
+  if (file?.status === "ready" || file?.status === "uploading") {
+    isUploading.value = true;
+  }
 }
 
 // 文件上传成功
@@ -113,18 +131,20 @@ function handleFileSuccess(response, file, files) {
   const { code, data, msg } = response;
   if (code === 200) {
     uploadedFiles.value.push({
+      uid: file?.uid,
       name: file.name,
       url: data.url,
       status: "success",
     });
   } else {
     uploadedFiles.value.push({
+      uid: file?.uid,
       name: file.name,
       status: "error",
       msg: msg
     });
   }
-  
+
   // 检查是否所有文件都上传完成
   if (uploadedFiles.value.length === fileList.value.length) {
     isUploading.value = false;
@@ -145,10 +165,11 @@ function handleFileSuccess(response, file, files) {
 // 文件上传失败
 function handleFileError(error, file, files) {
   uploadedFiles.value.push({
+    uid: file?.uid,
     name: file.name,
     status: "error",
   });
-  
+
   // 检查是否所有文件都上传完成
   if (uploadedFiles.value.length === fileList.value.length) {
     isUploading.value = false;
@@ -163,17 +184,6 @@ function removeFile(index) {
   fileList.value.splice(index, 1);
 }
 
-// 只上传文件，不导入
-function submitUploadOnly() {
-  if (fileList.value.length === 0) {
-    proxy.$modal.msgWarning("请选择要上传的文件！");
-    return;
-  }
-  isUploading.value = true;
-  uploadedFiles.value = [];
-  proxy.$refs["uploadRef"].submit();
-}
-
 // 执行导入
 function performImport() {
   const successFiles = uploadedFiles.value.filter(f => f.status === "success");
@@ -182,10 +192,15 @@ function performImport() {
     proxy.$modal.msgWarning("没有成功上传的文件！");
     return;
   }
+  const fileUrls = successFiles.map(f => {
+    return {
+      originalFilename: f.name,
+      name: f.name,
+      url: f.url,
+    }
+  });
 
-  const fileUrls = successFiles.map(f => f.url);
-  
-  importTargets({ fileUrls })
+  importTargets(fileUrls)
     .then((res) => {
       proxy.$modal.msgSuccess("导入成功！");
       cancel();
@@ -202,19 +217,22 @@ function handleConfirm() {
     proxy.$modal.msgWarning("请选择要上传的文件！");
     return;
   }
-  
-  // 如果已经有上传成功的文件，直接导入
-  if (uploadedFiles.value.length > 0 && !hasError.value) {
+
+  // 还在上传中：等待上传回调里自动触发导入
+  if (uploadedFiles.value.length < fileList.value.length) {
+    confirmLoading.value = true;
+    isUploading.value = true;
+    return;
+  }
+
+  // 上传已完成：无错误则直接导入
+  if (!hasError.value) {
     confirmLoading.value = true;
     performImport();
     return;
   }
-  
-  // 否则先上传文件
-  confirmLoading.value = true;
-  isUploading.value = true;
-  uploadedFiles.value = [];
-  proxy.$refs["uploadRef"].submit();
+
+  proxy.$modal.msgError("部分文件上传失败，请检查后重试！");
 }
 
 // 取消
@@ -244,7 +262,7 @@ defineExpose({
 
 .download-template {
   margin-bottom: 20px;
-  
+
   .el-link {
     font-size: 14px;
   }
@@ -305,11 +323,6 @@ defineExpose({
     p {
       margin: 0;
     }
-  }
-
-  .upload-btn-wrapper {
-    margin-top: 20px;
-    text-align: left;
   }
 }
 

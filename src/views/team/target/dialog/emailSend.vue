@@ -1,9 +1,9 @@
 <template>
-  <el-dialog title="邮件发送" v-model="open" width="800px" :before-close="cancel" :close-on-click-modal="false">
+  <el-dialog title="邮件发送" v-model="open" width="950px" :before-close="cancel" :close-on-click-modal="false">
     <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
-      <el-form-item label="邮箱名称" prop="emailName" required>
-        <el-select v-model="form.emailName" placeholder="请选择邮箱名称" style="width: 100%" @change="handleEmailChange">
-          <el-option v-for="item in emailOptions" :key="item.value" :label="item.label" :value="item.value" />
+      <el-form-item label="邮箱名称" prop="emailSettingId" required>
+        <el-select v-model="form.emailSettingId" placeholder="请选择邮箱名称" style="width: 100%" @change="handleEmailChange">
+          <el-option v-for="item in emailOptions" :key="item.id" :label="item.emailName" :value="item.id" />
         </el-select>
       </el-form-item>
 
@@ -22,8 +22,9 @@
         </div>
       </el-form-item>
 
-      <el-form-item label="邮件发送模板" prop="templateId" required>
-        <el-select v-model="form.templateId" placeholder="请选择邮件发送模板" style="width: 100%" @change="handleTemplateChange">
+      <el-form-item label="邮件发送模板" prop="emailTemplateId" required>
+        <el-select v-model="form.emailTemplateId" placeholder="请选择邮件发送模板" style="width: 100%"
+          @change="handleTemplateChange">
           <el-option v-for="item in templateOptions" :key="item.id" :label="item.templateName" :value="item.id" />
         </el-select>
       </el-form-item>
@@ -44,8 +45,8 @@
 
 <script setup>
 import { nextTick } from 'vue';
-import { sendEmail, getEmailList, getEmailTemplateList, getEmailTemplateContent } from "@/api/team/team";
-
+import { getMailList, sendMail } from '@/api/mail/mailSetting';
+import { getMailTemplateList } from '@/api/mail/mailTemplate';
 const { proxy } = getCurrentInstance();
 const emit = defineEmits(["success"]);
 
@@ -56,10 +57,10 @@ const inputValue = ref("");
 const inputRef = ref(null);
 
 const form = ref({
-  emailName: undefined,
+  emailSettingId: undefined,
   emailAccount: undefined,
   ccEmails: [],
-  templateId: undefined,
+  emailTemplateId: undefined,
   templateContent: "",
 });
 
@@ -67,26 +68,15 @@ const form = ref({
 const ccEmailTags = ref([]);
 
 const rules = ref({
-  emailName: [{ required: true, message: "请选择邮箱名称", trigger: "change" }],
-  templateId: [{ required: true, message: "请选择邮件发送模板", trigger: "change" }],
+  emailSettingId: [{ required: true, message: "请选择邮箱名称", trigger: "change" }],
+  emailTemplateId: [{ required: true, message: "请选择邮件发送模板", trigger: "change" }],
 });
 
 // 邮箱选项
-const emailOptions = ref([
-  { label: "机构发送专用", value: "1", account: "agency@company.com" },
-  { label: "系统通知专用", value: "2", account: "system@company.com" },
-  { label: "业务发送专用", value: "3", account: "business@company.com" },
-]);
-
-// 抄送人邮箱选项
-const ccEmailOptions = ref([]);
+const emailOptions = ref([]);
 
 // 模板选项
-const templateOptions = ref([
-  { id: 1, templateName: "月度目标模板", content: "<p>这是月度目标模板的预览内容...</p>" },
-  { id: 2, templateName: "周报模板", content: "<p>这是周报模板的预览内容...</p>" },
-  { id: 3, templateName: "通知模板", content: "<p>这是通知模板的预览内容...</p>" },
-]);
+const templateOptions = ref([]);
 
 // 接收选中的数据
 const selectedData = ref([]);
@@ -102,37 +92,32 @@ function openDialog(data = []) {
 
 // 获取邮箱列表
 function getEmailOptions() {
-  // TODO: 调用实际API
-  // getEmailList().then((res) => {
-  //   emailOptions.value = res.data;
-  // });
+  getMailList({ pageNum: 1, pageSize: 1000 }).then((res) => {
+    emailOptions.value = res.rows;
+  });
 }
 
 // 获取模板列表
 function getTemplateOptions() {
-  // TODO: 调用实际API
-  // getEmailTemplateList({ type: 'target' }).then((res) => {
-  //   templateOptions.value = res.data;
-  // });
+  getMailTemplateList({ pageNum: 1, pageSize: 1000 }).then((res) => {
+    templateOptions.value = res.rows;
+  });
 }
 
 // 邮箱选择变化
-function handleEmailChange(value) {
-  const email = emailOptions.value.find(item => item.value === value);
+function handleEmailChange(id) {
+  const email = emailOptions.value.find(item => item.id === id);
   if (email) {
-    form.value.emailAccount = email.account;
+    form.value.emailAccount = email.emailAccount;
+    ccEmailTags.value = email.ccEmails?.split(',').map(email => ({ email, valid: true })) || [];
   }
 }
 
 // 模板选择变化
-function handleTemplateChange(value) {
-  const template = templateOptions.value.find(item => item.id === value);
+function handleTemplateChange(id) {
+  const template = templateOptions.value.find(item => item.id === id);
   if (template) {
-    // TODO: 调用实际API获取模板内容
-    // getEmailTemplateContent({ templateId: value }).then((res) => {
-    //   form.value.templateContent = res.data;
-    // });
-    form.value.templateContent = template.content;
+    form.value.templateContent = template.templateContent;
   }
 }
 
@@ -142,31 +127,22 @@ function handleSend() {
     if (valid) {
       sendLoading.value = true;
       const data = {
-        emailName: form.value.emailName,
-        emailAccount: form.value.emailAccount,
-        ccEmails: form.value.ccEmails.join(","),
-        templateId: form.value.templateId,
-        targetData: selectedData.value,
+        emailSettingId: form.value.emailSettingId,
+        // emailAccount: form.value.emailAccount,
+        ccEmails: form.value.ccEmails,
+        emailTemplateId: form.value.emailTemplateId,
+        teamTargetDTO: selectedData.value,
       };
 
-      // TODO: 调用实际API
-      // sendEmail(data)
-      //   .then((res) => {
-      //     proxy.$modal.msgSuccess("邮件发送成功！");
-      //     cancel();
-      //     emit("success");
-      //   })
-      //   .finally(() => {
-      //     sendLoading.value = false;
-      //   });
-
-      // 模拟发送
-      setTimeout(() => {
-        proxy.$modal.msgSuccess("邮件发送成功！");
-        sendLoading.value = false;
-        cancel();
-        emit("success");
-      }, 1000);
+      sendMail(data)
+        .then((res) => {
+          proxy.$modal.msgSuccess("邮件发送成功！");
+          cancel();
+          emit("success");
+        })
+        .finally(() => {
+          sendLoading.value = false;
+        });
     }
   });
 }
@@ -174,10 +150,10 @@ function handleSend() {
 // 重置表单
 function resetForm() {
   form.value = {
-    emailName: undefined,
+    emailSettingId: undefined,
     emailAccount: undefined,
     ccEmails: [],
-    templateId: undefined,
+    emailTemplateId: undefined,
     templateContent: "",
   };
   ccEmailTags.value = [];

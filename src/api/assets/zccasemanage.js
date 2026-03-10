@@ -75,3 +75,11 @@ export function exportAssetPortApi(data) {
         data: data
     })
 }
+
+//获取资产包名称下拉
+export function getPackageNameList() {
+    return request({
+        url: '/caseManage/team/target/selectPackage',
+        method: 'get'
+    })
+}

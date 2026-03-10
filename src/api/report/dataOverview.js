@@ -63,13 +63,39 @@ export function lineChartData(query) {
   })
 }
 
-// 查询机构维度统计金额
-export function selectCensusCreateCount(query) {
+// 导出机构维度数据
+export function exportInstitutionalData(query) {
   return request({
-    url: '/caseManage/data/overview/selectCensusCreateCount',
+    url: '/caseManage/data/overview/exportCensusCreate',
+    method: 'post',
+    data: query,
+    responseType: 'blob'
+  })
+}
+
+// 查询机构维度表二级资产包维度数据
+export function selectCensusCreateSecond(query) {
+  return request({
+    url: '/caseManage/data/overview/selectCensusCreateSecond',
     method: 'get',
     params: query
   })
 }
 
+// 更新剩余本金
+export function updatePrincipal(query) {
+  return request({
+    url: '/caseManage/data/overview/updatePrincipal',
+    method: 'post',
+    data: query
+  })
+}
 
+// 查询更新历史
+export function selectUpdatePrincipalHistory(query) {
+  return request({
+    url: '/caseManage/data/overview/selectUpdatePrincipalHistory',
+    method: 'get',
+    params: query
+  })
+}

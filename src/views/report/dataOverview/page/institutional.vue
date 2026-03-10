@@ -6,16 +6,18 @@
     </div>
     <div class="explain ml20">注：数据每日凌晨更新</div>
     <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="90px">
-      <el-form-item class="mar0" label="机构名称">
-        <el-select style="width: 200px" v-model="queryParams.teamLevelType" placeholder="请选择" @focus="getTeamOptions"
-          @change="changeCategory" clearable>
-          <el-option v-for="(item, index) in teamOptions" :key="index" :label="item.teamType" :value="item.teamType" />
+      <el-form-item label="机构名称" prop="teamIdStr">
+        <el-select v-model="queryParams.teamIdStr" placeholder="请选择机构名称" clearable filterable :reserve-keyword="false"
+          style="width: 320px">
+          <el-option-group v-for="group in teamOptions1" :key="group.label" :label="group.label">
+            <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
+          </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item class="mar0" label="资产包名称">
-        <el-select style="width: 200px" v-model="queryParams.teamLevelType" placeholder="请选择" @focus="getTeamOptions"
-          @change="changeCategory" clearable>
-          <el-option v-for="(item, index) in teamOptions" :key="index" :label="item.teamType" :value="item.teamType" />
+      <el-form-item label="资产包名称" prop="packageNameList">
+        <el-select v-model="packageNameList" placeholder="请输入或选择资产包名称" clearable filterable :reserve-keyword="false"
+          multiple collapse-tags collapse-tags-tooltip @change="changePackageName" style="width: 240px">
+          <el-option v-for="item in backList" :key="item.id" :label="item.name" :value="item.id" />
         </el-select>
       </el-form-item>
       <el-form-item class="mar0" label="机构类别">
@@ -47,7 +49,7 @@
       </el-form-item>
     </el-form>
     <div class="mb20" style="margin-left: 10px;">
-      <el-button type="primary" :disabled="single">导出</el-button>
+      <el-button type="primary" :disabled="single" @click="handleExport" :loading="exportLoading">导出</el-button>
       <el-button type="primary" @click="openUpdateDialog">更新剩余本金</el-button>
     </div>
 
@@ -61,8 +63,8 @@
       </template>
       <el-form :model="updateForm" label-width="100px">
         <el-form-item label="更新时间:" required>
-          <el-date-picker v-model="updateForm.updateTime" type="month" value-format="YYYY-MM" placeholder="请选择时间"
-            style="width: 100%" />
+          <el-date-picker v-model="updateForm.updatePrincipalTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss"
+            placeholder="请选择时间" style="width: 100%" />
         </el-form-item>
         <el-form-item label="更新原因:">
           <el-input v-model="updateForm.updateReason" type="textarea" placeholder="请输入更新原因" :rows="3" />
@@ -72,7 +74,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="updateDialogVisible = false">取消</el-button>
-          <el-button type="primary" @click="handleUpdate">确认</el-button>
+          <el-button type="primary" @click="handleUpdate" :loading="updateLoading">确认</el-button>
         </span>
       </template>
     </el-dialog>
@@ -85,23 +87,13 @@
         <el-checkbox v-for="item in checkStatus" :key="item.label" :label="item.label"
           :indeterminate="item.indeterminate" />
       </el-checkbox-group>
-      <div class="ml20 text-count">
-        <span>选中数量：</span><span class="text-danger mr10">{{ statistics.number || 0 }}</span>
-        <span>委案金额：</span>
-        <span class="text-danger ml10 mr10">
-          {{ proxy.numFilter(statistics.commissionAmount || 0) }}
-        </span>
-        <span>在案金额：</span>
-        <span class="text-danger ml10">
-          {{ proxy.numFilter(statistics.recordedAmount || 0) }}
-        </span>
-      </div>
     </el-row>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @sort-change="handleSortChange"
-      @selection-change="handleSelectionChange">
+    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" row-key="id" @sort-change="handleSortChange"
+      @selection-change="handleSelectionChange" lazy :load="load"
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
-      <el-table-column label="机构类别" align="center" key="teamType" prop="teamType">
+      <el-table-column label="机构类别" align="center" key="teamType" prop="teamType" width="180px">
         <template #default="{ row }">
           <span v-if="row.teamLevelType && row.teamType">
             {{ row.teamLevelType }} - {{ row.teamType }}
@@ -114,6 +106,7 @@
           {{ row.teamName ? row.teamName : "--" }}
         </template>
       </el-table-column>
+      <el-table-column label="资产包" align="center" :width="180" key="assetPackageNum" prop="assetPackageNum" />
       <el-table-column label="日期" align="center" :width="180" key="generationTimeString" prop="generationTimeString">
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
@@ -183,20 +176,68 @@
 
 <script setup>
 import { selectDictData } from "@/api/team/team";
-import { selectCensusCreate, selectCensusCreateCount } from "@/api/report/dataOverview.js";
+import { selectCensusCreate, exportInstitutionalData, selectCensusCreateSecond, updatePrincipal } from "@/api/report/dataOverview.js";
 import UpdateHistoryDrawer from "../components/UpdateHistoryDrawer.vue";
+import { getPackageNameList } from "@/api/assets/zccasemanage";
+import { getTeamTree } from "@/api/team/team";
 
 const teamOptions = ref([]);
+const teamOptions1 = ref([]);
 const lawyerOptions = ref([]);
 const batchNumList = ref([]);
+const packageNameList = ref([]);
 const { proxy } = getCurrentInstance();
+//获取机构名称
+function getTeamOptions1() {
+  getTeamTree().then((res) => {
+    teamOptions1.value = res.data;
+  });
+}
+getTeamOptions1();
+const backList = ref([]);
+//切换资产包
+function changePackageName() {
+  queryParams.value.packageNameList = packageNameList.value?.toString()
+}
+//获取资产包
+function getPackList() {
+  getPackageNameList().then(res => {
+    for (const key in res.data) {
+      if (Object.prototype.hasOwnProperty.call(res.data, key)) {
+        backList.value.push({
+          id: key,
+          name: res.data[key]
+        });
+      }
+    }
+    console.log(backList.value);
+
+  })
+}
+getPackList();
+
+const load = (
+  row,
+  treeNode,
+  resolve
+) => {
+  selectCensusCreateSecond({ teamId: row.teamId, createTime: row.createdTime }).then(res => {
+    res.rows?.forEach(item => {
+      item.hasChildren = item.assetPackageNum > 0 ? true : false
+      item.assetPackageNum = item.packageName
+    })
+    resolve(res.rows || []);
+  })
+}
+
 
 // 更新剩余本金相关
 const updateDialogVisible = ref(false);
 const updateForm = ref({
-  updateTime: "",
+  updatePrincipalTime: "",
   updateReason: "",
 });
+const updateLoading = ref(false);
 const historyDrawerRef = ref(null);
 //表格参数
 const total = ref(0);
@@ -217,25 +258,28 @@ const single = ref(true); //操作栏是否可操作
 const ids = ref([]);
 const multipleTableRef = ref(null);
 
-const checkedType = ref(["本页选中"]);
+const checkedType = ref([]);
 const checkStatus = ref([
   { label: "本页选中", indeterminate: false },
   { label: "搜索结果全选", indeterminate: false },
 ]);
 
-//数据统计
-const statistics = ref({
-  number: 0,
-  commissionAmount: 0,
-  recordedAmount: 0,
-});
 //查询参数
 function getList() {
   loading.value = true;
-  selectCensusCreate(queryParams.value)
+  if (queryParams.value.teamIdStr) {
+    queryParams.value.teamId = queryParams.value.teamIdStr.split(":")[1];
+  }
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  delete req.ids;
+  selectCensusCreate(req)
     .then((res) => {
       loading.value = false;
       total.value = res.total;
+      res.rows?.forEach(item => {
+        if (item.id == null && item.teamId != null) item.id = item.teamId;
+        item.hasChildren = item.assetPackageNum > 0 ? true : false
+      })
       dataList.value = res.rows;
     })
     .catch(() => {
@@ -244,26 +288,6 @@ function getList() {
 }
 provide("getList", Function, true);
 getList();
-
-// 获取统计数据
-function getMoney() {
-  selectCensusCreateCount(queryParams.value)
-    .then((res) => {
-      statistics.value = res.data || {
-        number: 0,
-        commissionAmount: 0,
-        recordedAmount: 0,
-      };
-    })
-    .catch(() => {
-      statistics.value = {
-        number: 0,
-        commissionAmount: 0,
-        recordedAmount: 0,
-      };
-    });
-}
-
 //获取机构名称
 function getTeamOptions(val) {
   selectDictData()
@@ -399,57 +423,57 @@ function checkSelectable() {
   }
 }
 
-//监听选择发生改变
-watch(dataList, (newval, preval) => {
-  multipleTableRef.value.toggleAllSelection();
-});
-
-watch([selectedArr, checkedType], (newval) => {
-  nextTick(() => {
-    let select = newval[0];
-    let type = newval[1][0];
-    if (!checkedType.value[0] || checkedType.value[0] == "本页选中") {
-      queryParams.value.ids = ids.value;
-    } else {
-      delete queryParams.value.ids;
-    }
-    if (type === "本页选中") {
-      getMoney();
-    } else if (type === "搜索结果全选") {
-      getMoney();
-    } else {
-      statistics.value = {
-        number: 0,
-        commissionAmount: 0,
-        recordedAmount: 0,
-      };
-    }
-  });
-});
-
 // 打开更新剩余本金弹框
 function openUpdateDialog() {
   updateDialogVisible.value = true;
   updateForm.value = {
-    updateTime: "",
+    updatePrincipalTime: "",
     updateReason: "",
   };
 }
 
 // 确认更新
 function handleUpdate() {
-  if (!updateForm.value.updateTime) {
+  if (!updateForm.value.updatePrincipalTime) {
     proxy.$modal.msgWarning("请选择更新时间");
     return;
   }
-  // TODO: 调用更新接口
-  proxy.$modal.msgSuccess("更新成功");
-  updateDialogVisible.value = false;
+  updateLoading.value = true;
+  updatePrincipal({
+    allQuery: queryParams.value.allQuery,
+    idStr: queryParams.value.ids.join(","),
+    updatePrincipal: updateForm.value,
+  }).then(res => {
+    proxy.$modal.msgSuccess("更新成功");
+    updateDialogVisible.value = false;
+  }).catch(() => {
+    proxy.$modal.msgError("更新失败");
+  })
 }
 
 // 打开历史记录抽屉
 function openHistoryDrawer() {
   historyDrawerRef.value.open();
+}
+
+const exportLoading = ref(false);
+// 导出
+function handleExport() {
+  exportLoading.value = true;
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  req.idStr = req.ids.join(",");
+  delete req.ids;
+  exportInstitutionalData(req).then(res => {
+    const blob = new Blob([res]);
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '机构维度数据.xlsx';
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }).finally(() => {
+    exportLoading.value = false;
+  })
 }
 </script>
 

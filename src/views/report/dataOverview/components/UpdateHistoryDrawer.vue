@@ -3,31 +3,29 @@
     <div class="drawer-content">
       <!-- 查询表单 -->
       <el-form :model="queryParams" :inline="true" label-width="150px">
-        <el-form-item label="机构类型">
-          <el-select v-model="queryParams.orgType" placeholder="请选择" clearable style="width: 200px">
-            <el-option label="催收机构" value="催收机构" />
-            <el-option label="催收机构" value="催收机构" />
+        <el-form-item class="mar0" label="机构类别">
+          <el-select style="width: 260px" v-model="queryParams.teamLevelType" placeholder="请选择" @focus="getTeamOptions"
+            @change="changeCategory" clearable>
+            <el-option v-for="(item, index) in teamOptions" :key="index" :label="item.teamType"
+              :value="item.teamType" />
           </el-select>
-        </el-form-item>
-        <el-form-item label="机构机构">
-          <el-select v-model="queryParams.orgCode" placeholder="请选择" clearable style="width: 200px">
-            <el-option label="A机构" value="A" />
-            <el-option label="B机构" value="B" />
+          <el-select v-model="queryParams.teamType" style="width: 260px" placeholder="请选择" clearable>
+            <el-option v-for="(item, index) in lawyerOptions" :key="index" :label="item" :value="item"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="机构名称">
-          <el-input v-model="queryParams.orgName" placeholder="请输入搜索关键词" clearable style="width: 200px" />
+          <el-input v-model="queryParams.teamName" placeholder="请输入搜索关键词" clearable style="width: 200px" />
         </el-form-item>
         <el-form-item label="更新剩余本金时间">
-          <el-date-picker v-model="queryParams.updateTimeRange" type="monthrange" range-separator="-"
-            start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM" style="width: 200px" />
+          <el-date-picker v-model="queryParams.updateTimeRange" type="daterange" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 250px" />
         </el-form-item>
         <el-form-item label="更新人">
           <el-input v-model="queryParams.updateBy" placeholder="请输入搜索关键词" clearable style="width: 200px" />
         </el-form-item>
         <el-form-item label="更新时间">
-          <el-date-picker v-model="queryParams.updateDateRange" type="monthrange" range-separator="-"
-            start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM" style="width: 200px" />
+          <el-date-picker v-model="queryParams.updateDateRange" type="daterange" range-separator="-"
+            start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width: 250px" />
         </el-form-item>
         <el-form-item>
           <el-button @click="resetQuery">重置</el-button>
@@ -37,11 +35,11 @@
 
       <!-- 列表 -->
       <el-table v-loading="loading" :data="dataList" border style="margin-top: 20px">
-        <el-table-column label="机构类型" align="center" prop="orgType" />
-        <el-table-column label="机构名称" align="center" prop="orgName" />
-        <el-table-column label="更新剩余本金时间" align="center" prop="updateBalanceTime" width="150">
+        <el-table-column label="机构类型" align="center" prop="teamCategory" />
+        <el-table-column label="机构名称" align="center" prop="teamName" />
+        <el-table-column label="更新剩余本金时间" align="center" prop="updatePrincipalTime" width="150">
           <template #default="{ row }">
-            {{ row.updateBalanceTime || "--" }}
+            {{ row.updatePrincipalTime || "--" }}
           </template>
         </el-table-column>
         <el-table-column label="更新原因" align="center" prop="updateReason" show-overflow-tooltip>
@@ -74,6 +72,8 @@
 
 <script setup>
 import { ref, reactive } from "vue";
+import { selectUpdatePrincipalHistory } from "@/api/report/dataOverview.js";
+import { selectDictData } from "@/api/team/team";
 
 // 抽屉显示状态
 const drawerVisible = ref(false);
@@ -84,7 +84,7 @@ const queryParams = ref({
   pageSize: 10,
   orgType: undefined,
   orgCode: undefined,
-  orgName: undefined,
+  teamName: undefined,
   updateTimeRange: [],
   updateBy: undefined,
   updateDateRange: [],
@@ -101,50 +101,56 @@ function open() {
   resetQuery();
   getList();
 }
+const teamOptions = ref([]);
+const lawyerOptions = ref([]);
+
+//获取机构名称
+function getTeamOptions(val) {
+  selectDictData()
+    .then((res) => {
+      teamOptions.value = res.data;
+    })
+    .finally(() => { });
+}
+getTeamOptions();
+
+// 处理机构下拉
+const changeCategory = (value) => {
+  if (value) {
+    resetTeamTree();
+    const lawyerArr = teamOptions.value.filter((item) => item.teamType == value);
+    lawyerArr.forEach((item) => {
+      lawyerOptions.value = item.categoryList;
+    });
+  } else {
+    resetTeamTree();
+  }
+};
+const resetTeamTree = () => {
+  lawyerOptions.value = [];
+  queryParams.value.teamType = undefined;
+};
 
 // 获取列表数据
 function getList() {
   loading.value = true;
-  // TODO: 调用接口获取数据
-  // 模拟数据
-  setTimeout(() => {
-    dataList.value = [
-      {
-        orgType: "催收机构-催收机构",
-        orgName: "A机构",
-        updateBalanceTime: "2025-10-14 14:00:00",
-        updateReason: "按实际内容显示",
-        updateBy: "张三",
-        updateTime: "2025-10-13 14:00:00",
-      },
-      {
-        orgType: "催收机构-催收机构",
-        orgName: "B机构",
-        updateBalanceTime: "2025-10-14 14:00:00",
-        updateReason: "按实际内容显示",
-        updateBy: "张三",
-        updateTime: "2025-10-13 14:00:00",
-      },
-      {
-        orgType: "催收机构-催收机构",
-        orgName: "B机构",
-        updateBalanceTime: "2025-10-14 14:00:00",
-        updateReason: "按实际内容显示",
-        updateBy: "张三",
-        updateTime: "2025-10-13 14:00:00",
-      },
-      {
-        orgType: "催收机构-催收机构",
-        orgName: "B机构",
-        updateBalanceTime: "2025-10-14 14:00:00",
-        updateReason: "按实际内容显示",
-        updateBy: "张三",
-        updateTime: "2025-10-13 14:00:00",
-      },
-    ];
-    total.value = 4;
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  if (req.updateTimeRange.length > 0) {
+    req.updatePrincipalTime1 = req.updateTimeRange[0]
+    req.updatePrincipalTime2 = req.updateTimeRange[1]
+  }
+  delete req.updateTimeRange;
+  if (req.updateDateRange.length > 0) {
+    req.updateTime1 = req.updateDateRange[0]
+    req.updateTime2 = req.updateDateRange[1]
+  }
+  delete req.updateDateRange;
+  selectUpdatePrincipalHistory(req).then(res => {
+    dataList.value = res.rows;
+    total.value = res.total;
+  }).finally(() => {
     loading.value = false;
-  }, 500);
+  })
 }
 
 // 查询
@@ -160,7 +166,7 @@ function resetQuery() {
     pageSize: 10,
     orgType: undefined,
     orgCode: undefined,
-    orgName: undefined,
+    teamName: undefined,
     updateTimeRange: [],
     updateBy: undefined,
     updateDateRange: [],
