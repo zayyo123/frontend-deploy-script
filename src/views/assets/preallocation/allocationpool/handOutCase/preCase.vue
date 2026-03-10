@@ -266,6 +266,26 @@
       </div>
     </Fragment>
 
+    <!-- 任务合并提示弹窗：直接使用 el-tooltip -->
+    <el-dialog
+      v-model="mergeConfirmVisible"
+      title="任务合并提示"
+      width="500px"
+      :close-on-click-modal="false"
+      @close="onMergeConfirmClose"
+    >
+      <p class="precase-merge-msg-wrap">
+        <el-tooltip :content="mergeConfirmMsg" placement="top" :show-after="0">
+          <span class="precase-merge-msg">{{ mergeConfirmMsg }}</span>
+        </el-tooltip>
+        的委案批次号已存在待启动任务列表中，确定合并请点击确定合并到任务当中；若需要继续修改则点击关闭。
+      </p>
+      <template #footer>
+        <el-button @click="mergeConfirmVisible = false">关闭</el-button>
+        <el-button type="primary" @click="onMergeConfirmOk">确定</el-button>
+      </template>
+    </el-dialog>
+
     <div v-show="stepActive === 2" class="step-item pt20">
       <div class="text-center reset-pwd">
         <div class="step-icon">
@@ -285,6 +305,7 @@
 </template>
 
 <script setup name="PreCase">
+import { ref, reactive, toRefs, onActivated, watch } from 'vue';
 import optTeam from "@/components/CaseOptTeam";
 
 import {
@@ -341,6 +362,9 @@ const data = reactive({
 });
 
 const isShowDivisionalLoad = ref("none");
+const mergeConfirmVisible = ref(false);
+const mergeConfirmMsg = ref("");
+const mergeConfirmReqFrom = ref(null);
 const schedule = ref(0); // 进度值
 const previewData = ref({
   //预览数据
@@ -423,33 +447,10 @@ function nextstep() {
           })
         ) ?? []
       }).then((res) => {
-        if (res.data == 1) {//已预分案过任务，提示合并
-          ElMessageBox.confirm(
-            '<p>该委案批次号、退案时间、回款目标已存在任务列表中，确定合并请点击确定合并到任务中；</p><p>如若需要修改规则点击关闭，继续修改委案批次号、退案时间、回款目标信息</p>',
-            '任务合并提示',
-            {
-              dangerouslyUseHTMLString: true,
-              confirmButtonText: '确定',
-              cancelButtonText: '关闭',
-              type: 'warning'
-            }).then(() => {
-              previewAllocationResults(reqFrom)
-                .then((res) => {
-                  localStorage.setItem(
-                    `case-manage-fast-no-${route.query.time}`,
-                    res.data.scheduleNo
-                  );
-                  proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
-                  loading.value = false;
-                  stepActive.value++;
-                })
-                .catch(() => {
-                  loading.value = false;
-                });
-            }).catch((e) => {
-              console.error(e)
-              loading.value = false;
-            });
+        if (res.data !== 0) {//已预分案过任务，提示合并
+          mergeConfirmMsg.value = res.data??'';
+          mergeConfirmReqFrom.value = reqFrom;
+          mergeConfirmVisible.value = true;
         } else {
           //未预分案过任务，直接预分案
           previewAllocationResults(reqFrom)
@@ -592,6 +593,33 @@ function removeLocalData() {
   localStorage.removeItem(`case-manage-fast-no-${route.query.time}`);
   localStorage.removeItem(`case-manage-fast-schedule-${route.query.time}`);
 }
+
+// 任务合并弹窗：确定
+function onMergeConfirmOk() {
+  const reqFrom = mergeConfirmReqFrom.value;
+  if (!reqFrom) return;
+  mergeConfirmVisible.value = false;
+  previewAllocationResults(reqFrom)
+    .then((res) => {
+      localStorage.setItem(
+        `case-manage-fast-no-${route.query.time}`,
+        res.data.scheduleNo
+      );
+      proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
+      loading.value = false;
+      stepActive.value++;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
+// 任务合并弹窗：关闭
+function onMergeConfirmClose() {
+  loading.value = false;
+  mergeConfirmReqFrom.value = null;
+}
+
 //返回
 const toBack = () => {
   const obj = { path: "/assets/preallocation/allocationpool" };
@@ -646,5 +674,24 @@ const toBack = () => {
     line-height: 10px;
     color: #888888;
   }
+}
+</style>
+
+<!-- 弹窗内容被 teleport 到 body，需单独写样式 -->
+<style lang="scss">
+.precase-merge-msg-wrap {
+  margin: 0;
+  font-size: 14px;
+  color: #303133;
+}
+.precase-merge-msg {
+  color: #409eff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-all;
 }
 </style>
