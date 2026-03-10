@@ -546,10 +546,10 @@
     </el-form>
 
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+      <el-button type="primary" icon="Search" @click="handleQuery"
         >搜索
       </el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
     <el-row class="mb10 mt10 h32">

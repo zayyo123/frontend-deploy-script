@@ -352,7 +352,6 @@ const previewData = ref({
 const { form, rules } = toRefs(data);
 
 onActivated(() => {
-  console.log('触发了')
   try {
     const { checkedType, query } = JSON.parse(
       localStorage.getItem(`${route.query.time}`)
@@ -467,7 +466,6 @@ function nextstep() {
               loading.value = false;
             });
         }
-        console.log(res)
       }).catch((e) => {
         console.error(e)
         loading.value = false;

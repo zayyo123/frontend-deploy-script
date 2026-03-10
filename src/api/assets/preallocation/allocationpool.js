@@ -27,16 +27,16 @@ export function previewAllocation(query) {
     });
 }
 
-//判断批次号，机构，退案时间，目标金额是否与历史一致
+//预分案按钮页面下一步预览
 export function previewAllocationResults(data) {
     return request({
-        url: '/caseManage/taskBatch/batchIsItTheSame',
+        url: '/caseManage/allocation/previewAllocationResults',
         method: 'post',
         data
     });
 }
 
-//检测是否已经有预分案成功的任务
+//判断批次号，机构，退案时间，目标金额是否与历史一致
 export function checkPreAllocationSuccess(data) {
     return request({
         url: '/caseManage/taskBatch/batchIsItTheSame',
