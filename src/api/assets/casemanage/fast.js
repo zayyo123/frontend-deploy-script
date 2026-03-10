@@ -4,8 +4,8 @@ import request from '@/utils/request'
 export function getFastAllocationQuery(query) {
     return request({
         url: '/caseManage/case/manage/getFastAllocationQuery',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 

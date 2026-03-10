@@ -304,6 +304,13 @@ function nextstep() {
       form.value.allocationTeamList = res;
       reqData.allocationTeamList = res;
       const req = JSON.parse(JSON.stringify(queryForm.value));
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (req.caseId) {
+        req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+        delete req.caseId;
+      }
+      
       isShowDivisionalLoad.value = 'block'
       sessionStorage.setItem(`jointDebt-division-loading-${route.query.time}`, 'block')
       previewAllocationResults({ ...reqData, queryParam: req })

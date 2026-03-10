@@ -266,6 +266,12 @@ function getList(query) {
   }
   queryParams.value.approveState =
     activeTab.value == "全部" ? undefined : activeTab.value;
+  
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (queryParams.value.caseId) {
+    queryParams.value.caseIdsArr = queryParams.value.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+  
   loading.value = true;
   stayCaseList(queryParams.value)
     .then((res) => {

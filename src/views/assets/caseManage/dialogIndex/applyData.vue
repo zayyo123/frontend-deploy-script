@@ -60,7 +60,7 @@ function submit() {
   proxy.$refs["formRef"].validate((valid) => {
     if (valid) {
       let data = JSON.parse(JSON.stringify(form.value));
-      applyCaseData(JSON.stringify(data))
+      applyCaseData(data)
         .then((res) => {
           proxy.$modal.msgSuccess("操作成功！");
           cancel();

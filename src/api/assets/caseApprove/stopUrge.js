@@ -4,8 +4,8 @@ import request from '@/utils/request'
 export function stopUrgeList(query) {
     return request({
         url: '/caseManage/approve/stopUrging/list',
-        method: 'get',
-        params: query
+        method: 'post',
+        data: query
     })
 }
 

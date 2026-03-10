@@ -25,3 +25,12 @@ export function initSelectedAccount(data) {
     data: data,
   });
 }
+
+// 查询人员脱敏设置详情（回显数据）
+export function selectWithPersonDesensitization(query) {
+  return request({
+    url: "/caseManage/setup/legal/selectWithPersonDesensitization",
+    method: "get",
+    params: query,
+  });
+}
