@@ -37,6 +37,11 @@
       <el-table v-loading="loading" :data="dataList" border style="margin-top: 20px">
         <el-table-column label="机构类型" align="center" prop="teamCategory" />
         <el-table-column label="机构名称" align="center" prop="teamName" />
+        <el-table-column label="报表时间" align="center" prop="reportTime" width="150">
+          <template #default="{ row }">
+            {{ row.reportTime || "--" }}
+          </template>
+        </el-table-column>
         <el-table-column label="更新剩余本金时间" align="center" prop="updatePrincipalTime" width="150">
           <template #default="{ row }">
             {{ row.updatePrincipalTime || "--" }}

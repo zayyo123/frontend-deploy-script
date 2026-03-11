@@ -25,7 +25,7 @@
       <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
     </el-row>
     <el-table v-loading="loading" :data="dataList">
-      <el-table-column type="index" label="ID" width="60" align="center" />
+      <el-table-column prop="id" label="ID" width="60" align="center" />
       <el-table-column label="导入文件名称" prop="originalFilename" key="originalFilename" align="center"
         v-if="columns[0].visible" show-overflow-tooltip />
       <el-table-column label="导入类型" prop="importTypeInfo" key="importTypeInfo" align="center"

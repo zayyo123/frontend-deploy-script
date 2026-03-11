@@ -187,6 +187,7 @@ function getList() {
   loading.value = true;
   const req = JSON.parse(JSON.stringify(queryParams.value));
   req.assetManageIdsStr = packageNameList.value?.join(",");
+  req.isMaintain = isMaintain.value;
   delete req.packageNameList;
   delete req.ids
   if (queryParams.value.createTime && queryParams.value.createTime.length > 0) {
@@ -480,6 +481,7 @@ function handleExport() {
   const data = {
     ids: ids.value,
     allQuery: queryParams.value.allQuery,
+    isMaintain: isMaintain.value,
     ...queryParams.value,
     ...proxy.addFieldsRange(queryParams.value, rangFields)
   };

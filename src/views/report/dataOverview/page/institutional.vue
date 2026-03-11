@@ -4,11 +4,11 @@
       <div class="dot"></div>
       <span class="title-icon">机构维度</span>
     </div>
-    <div class="explain ml20">注：数据每日凌晨更新</div>
+    <div class="explain ml20">注：数据实时进行更新</div>
     <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="90px">
       <el-form-item label="机构名称" prop="teamIdStr">
-        <el-select v-model="queryParams.teamIdStr" placeholder="请选择机构名称" clearable filterable :reserve-keyword="false"
-          style="width: 320px">
+        <el-select v-model="queryParams.teamIdStr" multiple collapse-tags collapse-tags-tooltip placeholder="请选择机构名称"
+          clearable filterable :reserve-keyword="false" style="width: 320px">
           <el-option-group v-for="group in teamOptions1" :key="group.label" :label="group.label">
             <el-option v-for="item in group.children" :key="item.id" :label="item.label" :value="item.id" />
           </el-option-group>
@@ -50,7 +50,7 @@
     </el-form>
     <div class="mb20" style="margin-left: 10px;">
       <el-button type="primary" :disabled="single" @click="handleExport" :loading="exportLoading">导出</el-button>
-      <el-button type="primary" @click="openUpdateDialog">更新剩余本金</el-button>
+      <el-button type="primary" :disabled="single" @click="openUpdateDialog">更新剩余本金</el-button>
     </div>
 
     <!-- 更新剩余本金弹框 -->
@@ -106,66 +106,70 @@
           {{ row.teamName ? row.teamName : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="资产包" align="center" :width="180" key="assetPackageNum" prop="assetPackageNum" />
-      <el-table-column label="日期" align="center" :width="180" key="generationTimeString" prop="generationTimeString">
+      <el-table-column label="资产包" align="center" :width="120" key="assetPackageNum" prop="assetPackageNum" />
+      <el-table-column label="日期" align="center" :width="100" key="generationTimeString" prop="generationTimeString">
         <template #default="{ row }">
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="委案金额" align="center" key="commissionAmount" sortable="commissionAmount"
-        prop="commissionAmount">
+      <el-table-column label="委案债权总金额" align="center" key="commissionAmount" prop="commissionAmount">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.commissionAmount || 0) }}
+          {{ proxy.formatAmountWithComma(row.commissionAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="委案户数" sortable="commissionHouseholds" prop="commissionHouseholds"
-        key="commissionHouseholds" align="center">
+      <el-table-column label="委案本金" align="center" key="commissionPrincipal" prop="commissionPrincipal">
+        <template #default="{ row }">
+          {{ proxy.formatAmountWithComma(row.commissionPrincipal || 0) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="委案户数" prop="commissionHouseholds" key="commissionHouseholds" align="center">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.commissionHouseholds || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="目前坐席数量" sortable="seatsNumber" prop="seatsNumber" key="seatsNumber" align="center">
+      <el-table-column label="当月回款额" prop="repaymentAmount" key="repaymentAmount" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.seatsNumber || 0) }}
+          {{ proxy.formatAmountWithComma(row.repaymentAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="目前在案金额" sortable="recordedAmount" prop="recordedAmount" key="recordedAmount"
-        align="center">
+      <el-table-column label="当月本金回收率" prop="principalRecoveryRate" key="principalRecoveryRate" align="center">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.recordedAmount || 0) }}
+          {{ proxy.numFilter(row.principalRecoveryRate || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="目前在案户数" sortable="recordedNumber" prop="recordedNumber" key="recordedNumber"
-        align="center">
+      <el-table-column label="当月账款回收率" prop="accountRecoveryRate" key="accountRecoveryRate" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.recordedNumber || 0) }}
+          {{ proxy.numFilter(row.accountRecoveryRate || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="累计回收率" sortable="recoveryRate" prop="recoveryRate" key="recoveryRate" align="center">
+      <el-table-column label="本月催记量" prop="reminderQuantity" key="reminderQuantity" align="center">
         <template #default="{ row }">
-          {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
+          {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="累计结佣金额" sortable="settlementAmount" prop="settlementAmount" key="settlementAmount"
-        align="center">
+      <el-table-column label="剩余本金" prop="syYhPrincipal" key="syYhPrincipal" align="center">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.settlementAmount || "--") }}
+          {{ proxy.formatAmountWithComma(row.syYhPrincipal || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="本月催记量" sortable="monthReminderQuantity" prop="monthReminderQuantity"
-        key="monthReminderQuantity" align="center">
+      <el-table-column label="本月回款金额" prop="monthRepaymentAmount" key="monthRepaymentAmount" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.monthReminderQuantity || 0) }}
+          {{ proxy.formatAmountWithComma(row.monthRepaymentAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="人均案件量" sortable="caseVolume" prop="caseVolume" key="caseVolume" align="center">
+      <el-table-column label="本月回款目标" prop="targetMoney" key="targetMoney" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.caseVolume || 0) }}
+          {{ proxy.formatAmountWithComma(row.targetMoney || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="催记总量" sortable="reminderTotal" prop="reminderTotal" key="reminderTotal" align="center">
+      <el-table-column label="本月目标达成率" prop="targetAchievementRate" key="targetAchievementRate" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.reminderTotal || 0) }}
+          {{ proxy.numFilter(row.targetAchievementRate || 0) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="本月回收率" prop="newPrincipalRecoveryRate" key="newPrincipalRecoveryRate" align="center">
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.newPrincipalRecoveryRate || 0) }}
         </template>
       </el-table-column>
     </el-table>
@@ -246,6 +250,7 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   generationTime: getNowDate(),
+  teamIdStr: [],
   teamType: undefined,
   teamLevelType: undefined,
   allQuery: false,
@@ -267,10 +272,12 @@ const checkStatus = ref([
 //查询参数
 function getList() {
   loading.value = true;
-  if (queryParams.value.teamIdStr) {
-    queryParams.value.teamId = queryParams.value.teamIdStr.split(":")[1];
-  }
   const req = JSON.parse(JSON.stringify(queryParams.value));
+  if (req.teamIdStr && req.teamIdStr.length > 0) {
+    req.teamIdStr = req.teamIdStr.map(item => item.split(":")[1]).join(",");
+  }
+  req.assetManageIdStr = req.packageNameList
+  delete req.packageNameList;
   delete req.ids;
   selectCensusCreate(req)
     .then((res) => {
@@ -323,6 +330,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     generationTime: getNowDate(),
+    teamIdStr: [],
     teamType: undefined,
     teamLevelType: undefined,
     allQuery: false,
@@ -438,10 +446,20 @@ function handleUpdate() {
     proxy.$modal.msgWarning("请选择更新时间");
     return;
   }
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  if (req.teamIdStr && req.teamIdStr.length > 0) {
+    req.teamIdStr = req.teamIdStr.map(item => item.split(":")[1]).join(",");
+  } else {
+    delete req.teamIdStr;
+  }
+  req.assetManageIdStr = req.packageNameList
+  delete req.packageNameList;
+  delete req.ids;
   updateLoading.value = true;
   updatePrincipal({
     allQuery: queryParams.value.allQuery,
     idStr: queryParams.value.ids.join(","),
+    ...req,
     updatePrincipal: updateForm.value,
   }).then(res => {
     proxy.$modal.msgSuccess("更新成功");
