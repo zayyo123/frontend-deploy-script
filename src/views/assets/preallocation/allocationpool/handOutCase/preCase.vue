@@ -447,7 +447,7 @@ function nextstep() {
           })
         ) ?? []
       }).then((res) => {
-        if (res.data !== 0) {//已预分案过任务，提示合并
+        if (res.data != 0) {//已预分案过任务，提示合并
           mergeConfirmMsg.value = res.data??'';
           mergeConfirmReqFrom.value = reqFrom;
           mergeConfirmVisible.value = true;
