@@ -18,6 +18,15 @@ export function selectCensusBatch(query) {
   })
 }
 
+//查询资产批次维度最新数据（新）
+export function selectAssetBatch(data) {
+  return request({
+    url: '/caseManage/statistical/assetBatch',
+    method: 'post',
+    data: data
+  })
+}
+
 //查询资产批次维度最新数据
 export function selectCensusCreate(query) {
   return request({
@@ -60,6 +69,24 @@ export function lineChartData(query) {
     url: '/caseManage/data/overview/lineChartData',
     method: 'get',
     params: query
+  })
+}
+
+// 折线图数据接口
+export function newLineChartData(data) {
+  return request({
+    url: '/caseManage/statistical/assetScale',
+    method: 'post',
+    data: data
+  })
+}
+
+// 查询资产概览数据
+export function getAssetSummary(data) {
+  return request({
+    url: '/caseManage/statistical/assetSummary',
+    method: 'post',
+    data: data
   })
 }
 
