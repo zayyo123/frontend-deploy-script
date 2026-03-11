@@ -4,7 +4,7 @@
       <div class="dot"></div>
       <span class="title-icon">机构维度</span>
     </div>
-    <div class="explain ml20">注：数据每日凌晨更新</div>
+    <div class="explain ml20">注：数据实时进行更新</div>
     <el-form :model="queryParams" class="form-content" ref="queryRef" :inline="true" label-width="90px">
       <el-form-item class="mar0" label="机构类别">
         <el-row style="width: 240px">
@@ -54,60 +54,46 @@
           {{ row.generationTimeString ? row.generationTimeString : "--" }}
         </template>
       </el-table-column>
-      <el-table-column label="委案金额" align="center" key="commissionAmount" sortable="commissionAmount"
+      <el-table-column label="委案债权总金额" align="center" key="commissionAmount" 
         prop="commissionAmount">
         <template #default="{ row }">
           {{ proxy.numFilter(row.commissionAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="委案户数" sortable="commissionHouseholds" prop="commissionHouseholds"
-        key="commissionHouseholds" align="center">
+      <el-table-column label="委案本金" align="center" key="commissionPrincipal" 
+        prop="commissionPrincipal">
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.commissionPrincipal || 0) }}
+        </template>
+      </el-table-column>
+      <el-table-column label="委案户数" align="center" key="commissionHouseholds" 
+        prop="commissionHouseholds">
         <template #default="{ row }">
           {{ proxy.formatAmountWithComma(row.commissionHouseholds || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="目前坐席数量" sortable="seatsNumber" prop="seatsNumber" key="seatsNumber" align="center">
+      <el-table-column label="当月回款额" align="center" key="repaymentAmount" 
+        prop="repaymentAmount">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.seatsNumber || 0) }}
+          {{ proxy.numFilter(row.repaymentAmount || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="目前在案金额" sortable="recordedAmount" prop="recordedAmount" key="recordedAmount"
-        align="center">
+      <el-table-column label="当月本金回收率" align="center" key="principalRecoveryRate" 
+        prop="principalRecoveryRate">
         <template #default="{ row }">
-          {{ proxy.numFilter(row.recordedAmount || 0) }}
+          {{ row.principalRecoveryRate ? `${row.principalRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column label="目前在案户数" sortable="recordedNumber" prop="recordedNumber" key="recordedNumber"
-        align="center">
+      <el-table-column label="当月账款回收率" align="center" key="accountRecoveryRate" 
+        prop="accountRecoveryRate">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.recordedNumber || 0) }}
+          {{ row.accountRecoveryRate ? `${row.accountRecoveryRate}%` : "0%" }}
         </template>
       </el-table-column>
-      <el-table-column label="累计回收率" sortable="recoveryRate" prop="recoveryRate" key="recoveryRate" align="center">
+      <el-table-column label="本月催记量" align="center" key="reminderQuantity" 
+        prop="reminderQuantity">
         <template #default="{ row }">
-          {{ row.recoveryRate ? `${row.recoveryRate}%` : "0%" }}
-        </template>
-      </el-table-column>
-      <el-table-column label="累计结佣金额" sortable="settlementAmount" prop="settlementAmount" key="settlementAmount"
-        align="center">
-        <template #default="{ row }">
-          {{ proxy.numFilter(row.settlementAmount || "--") }}
-        </template>
-      </el-table-column>
-      <el-table-column label="本月催记量" sortable="monthReminderQuantity" prop="monthReminderQuantity"
-        key="monthReminderQuantity" align="center">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.monthReminderQuantity || 0) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="人均案件量" sortable="caseVolume" prop="caseVolume" key="caseVolume" align="center">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.caseVolume || 0) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="催记总量" sortable="reminderTotal" prop="reminderTotal" key="reminderTotal" align="center">
-        <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.reminderTotal || 0) }}
+          {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
         </template>
       </el-table-column>
     </el-table>
