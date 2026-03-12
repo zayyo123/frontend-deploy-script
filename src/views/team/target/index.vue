@@ -504,6 +504,10 @@ function handleExport() {
     });
 }
 
+watch(() => isMaintain.value, (newval) => {
+  getList();
+});
+
 //监听选择发生改变
 watch(dataList, (newval, preval) => {
   nextTick(() => {
