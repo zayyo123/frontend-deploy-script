@@ -21,7 +21,7 @@
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
-    <el-row class="mb8" :gutter="10">
+    <el-row class="mb8" :gutter="10" style="margin-bottom: 40px;">
       <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]"></right-toolbar>
     </el-row>
     <el-table v-loading="loading" :data="dataList">
