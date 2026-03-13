@@ -180,8 +180,6 @@ const batchImportRef = ref(null);
 // 邮件发送
 const emailSendRef = ref(null);
 
-const rangFields = ["createTime", "updateTime"];
-
 //获取列表数据
 function getList() {
   loading.value = true;
@@ -200,7 +198,7 @@ function getList() {
     req.updateTimeEnd = queryParams.value.updateTime[1];
   }
   delete req.updateTime;
-  selectTargetsList(proxy.addFieldsRange(req, rangFields))
+  selectTargetsList(req)
     .then((res) => {
       dataList.value = res.rows;
       total.value = res.total;
@@ -293,6 +291,7 @@ function resetQuery() {
     ids: undefined,
     packageNameList: undefined,
   };
+  packageNameList.value = [];
   getList();
 }
 
@@ -446,12 +445,24 @@ function handleSendEmail() {
     proxy.$modal.msgWarning("请选择要发送邮件的数据");
     return;
   }
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  req.assetManageIdsStr = packageNameList.value?.join(",");
+  delete req.packageNameList;
+  if (queryParams.value.createTime && queryParams.value.createTime.length > 0) {
+    req.createTimeStart = queryParams.value.createTime[0];
+    req.createTimeEnd = queryParams.value.createTime[1];
+  }
+  delete req.createTime;
+  if (queryParams.value.updateTime && queryParams.value.updateTime.length > 0) {
+    req.updateTimeStart = queryParams.value.updateTime[0];
+    req.updateTimeEnd = queryParams.value.updateTime[1];
+  }
+  delete req.updateTime;
   emailSendRef.value.openDialog({
     ids: ids.value,
-    allQuery: queryParams.value.allQuery,
+    allQuery: req.allQuery,
     isMaintain: isMaintain.value,
-    ...queryParams.value,
-    ...proxy.addFieldsRange(queryParams.value, rangFields)
+    ...req,
   });
 }
 
@@ -478,12 +489,24 @@ function cancelInlineEdit() {
 
 // 导出
 function handleExport() {
+  const req = JSON.parse(JSON.stringify(queryParams.value));
+  req.assetManageIdsStr = packageNameList.value?.join(",");
+  delete req.packageNameList;
+  if (queryParams.value.createTime && queryParams.value.createTime.length > 0) {
+    req.createTimeStart = queryParams.value.createTime[0];
+    req.createTimeEnd = queryParams.value.createTime[1];
+  }
+  delete req.createTime;
+  if (queryParams.value.updateTime && queryParams.value.updateTime.length > 0) {
+    req.updateTimeStart = queryParams.value.updateTime[0];
+    req.updateTimeEnd = queryParams.value.updateTime[1];
+  }
+  delete req.updateTime;
   const data = {
     ids: ids.value,
-    allQuery: queryParams.value.allQuery,
+    allQuery: req.allQuery,
     isMaintain: isMaintain.value,
-    ...queryParams.value,
-    ...proxy.addFieldsRange(queryParams.value, rangFields)
+    ...req,
   };
   proxy.$modal
     .confirm("是否确认导出选中的机构目标数据?")

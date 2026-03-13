@@ -26,6 +26,17 @@ const toolbarKeys = ["undo", "redo", "brush", "eraser",
 function insertText(text) {
   aiEditor.insert(text)
 }
+
+/** 判断当前选区/光标是否在表格内（td/th 中） */
+function isSelectionInTable() {
+  const sel = document.getSelection()
+  if (!sel || sel.rangeCount === 0) return false
+  let node = sel.anchorNode
+  if (!node) return false
+  const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
+  if (!el || typeof el.closest !== 'function') return false
+  return !!(el.closest('td') || el.closest('th'))
+}
 onMounted(() => {
   aiEditor = new AiEditor({
     toolbarKeys,
@@ -112,7 +123,7 @@ onMounted(() => {
 onUnmounted(() => {
   aiEditor && aiEditor.destroy();
 })
-defineExpose({ insertText })
+defineExpose({ insertText, isSelectionInTable })
 </script>
 <style>
 .aie-container img {

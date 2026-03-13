@@ -8,9 +8,14 @@
       <el-table-column label="模板ID" align="center" prop="id" width="80" />
       <el-table-column label="邮件模板名称" align="center" prop="templateName" width="150" show-overflow-tooltip />
       <el-table-column label="邮件模板标题" align="center" prop="templateTitle" width="200" show-overflow-tooltip />
-      <el-table-column label="邮件模板内容" align="center" prop="templateContent" min-width="300" show-overflow-tooltip>
+      <el-table-column label="邮件模板内容" align="center" prop="templateContent" min-width="300">
         <template #default="{ row }">
-          <div class="content-preview" v-html="row.templateContent"></div>
+          <el-tooltip placement="top" effect="light" raw-content>
+            <template #content>
+              <div v-html="row.templateContent || ''" class="tooltip-html-content" />
+            </template>
+            <div class="content-preview">{{ stripHtml(row.templateContent) }}</div>
+          </el-tooltip>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" width="100">
@@ -32,7 +37,7 @@
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加/编辑邮件模板弹框 -->
-    <el-dialog :title="dialogTitle" v-model="dialogVisible" width="1200px" :before-close="cancel"
+    <el-dialog :title="dialogTitle" v-model="dialogVisible" width="1400px" :before-close="cancel"
       :close-on-click-modal="false">
       <el-form :model="form" :rules="rules" ref="formRef" label-width="120px">
         <el-form-item label="模板名称" prop="templateName">
@@ -45,28 +50,33 @@
             show-word-limit style="width: 100%" @focus="focusedField = 'templateTitle'" />
         </el-form-item>
 
-        <el-form-item label="正文内容" prop="templateContent" style="width: 100%;">
-          <div class="template-editor-wrapper">
-            <div class="template-item" @focusin="focusedField = 'templateContent'">
-              <RichEditor v-model:modelValue="form.templateContent" :key="form" ref="richEditorRef"
-                imgUploadUrl="upload.url" />
-            </div>
-            <div class="template-params-wrap">
-              <div class="template-params">
-                <el-button v-for="(item, index) in paramsList" :key="index" class="param-button"
-                  @click="setContent(item.info)">
-                  {{ item.info && item.info.length > 8 ? `${item.info.substring(0, 8)}...]` : item.info }}
-                </el-button>
-              </div>
-            </div>
-          </div>
-        </el-form-item>
-
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
             <el-radio :label="0">启用</el-radio>
             <el-radio :label="1">禁用</el-radio>
           </el-radio-group>
+        </el-form-item>
+
+        <el-form-item label="正文内容" prop="templateContent" style="width: 100%;">
+          <div class="template-editor-wrapper">
+            <div class="template-item" @focusin="focusedField = 'templateContent'">
+              <RichEditor v-model:modelValue="form.templateContent" :key="form" ref="richEditorRef"
+                imgUploadUrl="upload.url" height="400" />
+            </div>
+            <div class="template-params-wrap">
+              <el-tabs v-model="activeName" @tab-change="tabChange">
+                <el-tab-pane label="模板变量" :name="1" />
+                <el-tab-pane label="表格变量" :name="2" />
+              </el-tabs>
+              <el-input v-model="searchValue" placeholder="请输入内容" style="margin-bottom: 10px;" />
+              <div class="template-params">
+                <el-button v-for="(item, index) in filterParamsList" :key="index" class="param-button"
+                  @mousedown.prevent="handleParamInsert(item.info)">
+                  {{ item.info && item.info.length > 8 ? `${item.info.substring(0, 8)}...]` : item.info }}
+                </el-button>
+              </div>
+            </div>
+          </div>
         </el-form-item>
       </el-form>
 
@@ -110,13 +120,26 @@ const myEditorRef = ref(null);
 const templateNameInputRef = ref(null);
 const templateTitleInputRef = ref(null);
 const richEditorRef = ref(null);
-
+const searchValue = ref('');
 // 当前聚焦的输入框：templateName | templateTitle | templateContent
 const focusedField = ref('templateContent');
 
 // 模板参数列表
 const paramsList = ref([]);
 const timerId = ref(null); // 延时器
+const activeName = ref(1);
+// 去除 HTML 标签，用于单元格显示纯文本预览
+function stripHtml(html) {
+  if (!html) return '';
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || '';
+}
+
+// 切换tab页
+function tabChange() {
+
+}
 
 const queryParams = ref({
   pageNum: 1,
@@ -151,6 +174,26 @@ function getParamsList() {
   });
 }
 getParamsList();
+
+const filterParamsList = computed(() => {
+  return paramsList.value.filter(item => item.type === activeName.value && item.info.includes(searchValue.value));
+});
+
+// 点击变量按钮：校验插入点后插入（mousedown 时选区仍在编辑器内）
+function handleParamInsert(text) {
+  if (focusedField.value === 'templateContent') {
+    const inTable = richEditorRef.value?.isSelectionInTable?.() ?? false;
+    if (activeName.value === 1 && inTable) {
+      proxy.$modal.msgError('请将光标移至表格外再插入模板变量');
+      return;
+    }
+    if (activeName.value === 2 && !inTable) {
+      proxy.$modal.msgError('请将光标移至表格内再插入表格变量');
+      return;
+    }
+  }
+  setContent(text);
+}
 
 // 设置模板：根据当前聚焦的输入框插入参数
 function setContent(text) {
@@ -289,6 +332,38 @@ function cancel() {
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
+
+  :deep(a) {
+    color: #409eff;
+  }
+}
+
+.tooltip-html-content {
+  max-width: 400px;
+  max-height: 300px;
+  overflow: auto;
+  padding: 8px 0;
+  line-height: 1.5;
+  text-align: left;
+
+  :deep(table) {
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  :deep(td),
+  :deep(th) {
+    border: 1px solid #ebeef5;
+    padding: 6px 10px;
+  }
+
+  :deep(p) {
+    margin: 0 0 6px;
+  }
+
+  :deep(strong) {
+    font-weight: 600;
+  }
 
   :deep(a) {
     color: #409eff;
