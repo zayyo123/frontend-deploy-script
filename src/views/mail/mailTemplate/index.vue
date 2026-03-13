@@ -63,7 +63,7 @@
           <div class="template-editor-wrapper">
             <div class="template-item" @focusin="focusedField = 'templateContent'">
               <RichEditor v-model:modelValue="form.templateContent" :key="form" ref="richEditorRef"
-                imgUploadUrl="upload.url" height="400" />
+                :imgUploadUrl="upload.url" height="400" />
             </div>
             <div class="template-params-wrap">
               <el-tabs v-model="activeName" @tab-change="tabChange">
@@ -108,7 +108,7 @@ const { proxy } = getCurrentInstance();
 // 上传配置
 const upload = reactive({
   headers: { Authorization: "Bearer " + getToken() },
-  url: import.meta.env.VITE_APP_BASE_API + "/sign/letter/template/upload",
+  url: "/file/upload",
 });
 
 const loading = ref(false);
