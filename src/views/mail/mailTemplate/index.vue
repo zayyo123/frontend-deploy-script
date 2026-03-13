@@ -8,14 +8,16 @@
       <el-table-column label="模板ID" align="center" prop="id" width="80" />
       <el-table-column label="邮件模板名称" align="center" prop="templateName" width="150" show-overflow-tooltip />
       <el-table-column label="邮件模板标题" align="center" prop="templateTitle" width="200" show-overflow-tooltip />
-      <el-table-column label="邮件模板内容" align="center" prop="templateContent" min-width="300">
+      <el-table-column label="邮件模板内容" align="center" prop="templateContent">
         <template #default="{ row }">
-          <el-tooltip placement="top" effect="light" raw-content>
-            <template #content>
-              <div v-html="row.templateContent || ''" class="tooltip-html-content" />
-            </template>
-            <div class="content-preview">{{ stripHtml(row.templateContent) }}</div>
-          </el-tooltip>
+          <div class="content-preview-wrap">
+            <el-tooltip placement="top" effect="light" raw-content>
+              <template #content>
+                <div v-html="row.templateContent || ''" class="tooltip-html-content" />
+              </template>
+              <div class="content-preview">{{ stripHtml(row.templateContent) }}</div>
+            </el-tooltip>
+          </div>
         </template>
       </el-table-column>
       <el-table-column label="状态" align="center" width="100">
@@ -91,7 +93,7 @@
 </template>
 
 <script setup name="MailTemplate">
-import { watch, nextTick } from 'vue'
+import { watch, nextTick, onMounted } from 'vue'
 import { getToken } from "@/utils/auth";
 import {
   getMailTemplateList,
@@ -191,6 +193,10 @@ function handleParamInsert(text) {
       proxy.$modal.msgError('请将光标移至表格内再插入表格变量');
       return;
     }
+    if (activeName.value === 2 && richEditorRef.value?.currentCellHasVariable?.()) {
+      proxy.$modal.msgError('每个单元格内只能插入一个变量');
+      return;
+    }
   }
   setContent(text);
 }
@@ -203,7 +209,10 @@ function setContent(text) {
   } else if (field === 'templateTitle') {
     insertIntoInput(templateTitleInputRef, 'templateTitle', text, 100);
   } else {
-    richEditorRef.value?.insertText(text);
+    const inserted = richEditorRef.value?.insertText(text, { restrictOnePerCell: activeName.value === 2 });
+    if (inserted === false) {
+      proxy.$modal.msgError('每个单元格内只能插入一个变量');
+    }
   }
 }
 
@@ -326,12 +335,18 @@ function cancel() {
 </script>
 
 <style scoped lang="scss">
+.content-preview-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
 .content-preview {
-  max-width: 300px;
+  max-width: 500px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-align: left;
+  text-align: center;
 
   :deep(a) {
     color: #409eff;

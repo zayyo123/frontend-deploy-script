@@ -109,7 +109,9 @@ function handleEmailChange(id) {
   const email = emailOptions.value.find(item => item.id === id);
   if (email) {
     form.value.emailAccount = email.emailAccount;
-    ccEmailTags.value = email.ccEmails?.split(',').map(email => ({ email, valid: true })) || [];
+    const emailList = email.ccEmails?.split(',').map(e => e.trim()).filter(Boolean) || [];
+    ccEmailTags.value = emailList.map(e => ({ email: e, valid: true }));
+    form.value.ccEmails = [...emailList];
   }
 }
 
