@@ -40,8 +40,11 @@
 
     <!-- 数据表格 -->
     <el-table v-loading="loading" :data="dataList" border style="margin-top: 20px">
+      <el-table-column label="发送人邮箱名称" align="center" prop="senderEmailName" min-width="150" />
       <el-table-column label="发件人邮箱号" align="center" prop="senderEmail" min-width="150" />
+      <el-table-column label="机构名称" align="center" prop="recipientTeamName" min-width="150" />
       <el-table-column label="收件人邮箱号" align="center" prop="recipientEmail" min-width="150" />
+      <el-table-column label="邮件名称" align="center" prop="emailTemplateName" min-width="150" />
       <el-table-column label="邮件标题" align="center" prop="subject" min-width="200" show-overflow-tooltip />
       <el-table-column label="抄送人邮箱号" align="center" prop="ccEmails" min-width="180" show-overflow-tooltip>
         <template #default="{ row }">

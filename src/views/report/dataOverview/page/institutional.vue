@@ -225,7 +225,7 @@ const load = (
   treeNode,
   resolve
 ) => {
-  selectCensusCreateSecond({ teamId: row.teamId, createTime: row.createdTime }).then(res => {
+  selectCensusCreateSecond({ teamId: row.teamId, createTime: row.generationTime }).then(res => {
     res.rows?.forEach(item => {
       item.hasChildren = item.assetPackageNum > 0 ? true : false
       item.assetPackageNum = item.packageName

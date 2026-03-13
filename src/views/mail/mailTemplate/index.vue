@@ -138,6 +138,16 @@ function stripHtml(html) {
   return tmp.textContent || tmp.innerText || '';
 }
 
+// 正文内容校验：去掉 HTML 标签后必须有实际文字
+const validateTemplateContent = (rule, value, callback) => {
+  const text = stripHtml(value);
+  if (!text || !text.trim()) {
+    callback(new Error("请输入正文内容"));
+  } else {
+    callback();
+  }
+};
+
 // 切换tab页
 function tabChange() {
 
@@ -165,7 +175,7 @@ const rules = ref({
     { required: true, message: "请输入模板标题", trigger: "blur" },
   ],
   templateContent: [
-    { required: true, message: "请输入模板内容", trigger: "blur" },
+    { validator: validateTemplateContent, trigger: "change" },
   ],
 });
 
