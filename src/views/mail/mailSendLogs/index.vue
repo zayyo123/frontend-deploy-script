@@ -124,7 +124,9 @@ function getList() {
   };
   // 移除不需要的参数
   delete params.createTimeRange;
-  getMailSendLogsCount(params).then((res) => {
+  const req = JSON.parse(JSON.stringify(params));
+  delete req.sendStatus;
+  getMailSendLogsCount(req).then((res) => {
     statistics.value = {
       ...statistics.value,
       ...(res.data || {}),
