@@ -18,7 +18,7 @@
         <el-input v-model="queryParams.templateName" placeholder="请输入邮件名称" clearable style="width: 200px" />
       </el-form-item>
       <el-form-item label="创建时间">
-        <el-date-picker v-model="queryParams.createTimeRange" type="datetimerange" range-separator="-"
+        <el-date-picker v-model="queryParams.createTimeRange" type="daterange" range-separator="-"
           start-placeholder="开始时间" end-placeholder="结束时间" format="YYYY-MM-DD" value-format="YYYY-MM-DD"
           style="width: 250px" />
       </el-form-item>
@@ -118,8 +118,8 @@ function getList() {
   loading.value = true;
   const params = {
     ...queryParams.value,
-    startTime: queryParams.value.createTimeRange?.[0],
-    endTime: queryParams.value.createTimeRange?.[1],
+    startTime: queryParams.value.createTimeRange?.[0] + " 00:00:00",
+    endTime: queryParams.value.createTimeRange?.[1] + " 23:59:59",
     sendStatus: queryParams.value.sendStatus === "" ? undefined : queryParams.value.sendStatus,
   };
   // 移除不需要的参数

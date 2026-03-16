@@ -15,6 +15,9 @@ const props = defineProps({
 })
 const divRef = ref();
 let aiEditor = null;
+// 记录最近一次在编辑器内部的选区信息，用于在点击外部按钮导致选区丢失时继续判断“是否在表格内”等状态
+let lastSelectionInTable = false;
+let lastCellElement = null;
 const toolbarKeys = ["undo", "redo", "brush", "eraser",
   "|", "heading", "font-family", "font-size",
   "|", "bold", "italic", "underline", "strike", "link", "code", "subscript", "superscript", "hr", "emoji",
@@ -28,10 +31,17 @@ const toolbarKeys = ["undo", "redo", "brush", "eraser",
  * @param {string} text 要插入的内容
  * @param {object} [options]
  * @param {boolean} [options.restrictOnePerCell] 为 true 时，若当前单元格已有变量则拒绝插入
+ * @param {boolean} [options.disallowInTable] 为 true 时，若光标在表格单元格内则拒绝插入
  * @returns {boolean} 是否成功插入
  */
 function insertText(text, options = {}) {
-  if (options.restrictOnePerCell && isSelectionInTable() && currentCellHasVariable()) {
+  const inTable = isSelectionInTable()
+  // 禁止在表格单元格内插入某些类型变量（如模板变量）
+  if (options.disallowInTable && inTable) {
+    return false
+  }
+  // 限制单元格内只能存在一个变量（无论变量类型）
+  if (options.restrictOnePerCell && inTable && currentCellHasVariable()) {
     return false
   }
   aiEditor.insert(text)
@@ -53,14 +63,44 @@ function ensureTableHeaderStyles(html) {
   })
 }
 
+/**
+ * 规范化表格单元格中的变量：
+ * - 同一个单元格内只保留第一个变量（后续的全部移除）
+ *   这样无论是“先插表格变量再插模板变量”，还是反过来，
+ *   最终单元格里都只会保留一个变量，避免多个变量并存。
+ */
+function normalizeTableCellVariables(html) {
+  if (!html || !html.includes('<table')) return html
+  const wrapper = document.createElement('div')
+  wrapper.innerHTML = html
+  const cells = wrapper.querySelectorAll('td,th')
+  cells.forEach((cell) => {
+    const originalHtml = cell.innerHTML
+    let count = 0
+    const replaced = originalHtml.replace(VARIABLE_REG, (m) => {
+      count++
+      // 只保留第一个变量，后续变量直接删除
+      return count === 1 ? m : ''
+    })
+    if (replaced !== originalHtml) {
+      cell.innerHTML = replaced
+    }
+  })
+  return wrapper.innerHTML
+}
+
 /** 判断当前选区/光标是否在表格内（td/th 中） */
 function isSelectionInTable() {
   const sel = document.getSelection()
-  if (!sel || sel.rangeCount === 0) return false
+  if (!sel || sel.rangeCount === 0) return lastSelectionInTable
   let node = sel.anchorNode
-  if (!node) return false
+  if (!node) return lastSelectionInTable
   const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
-  if (!el || typeof el.closest !== 'function') return false
+  // 若当前选区已不在编辑器内部（比如用户点击了侧边变量按钮），则回退到最近一次在编辑器内的记录
+  if (!el || !divRef.value || !divRef.value.contains(el)) {
+    return lastSelectionInTable
+  }
+  if (typeof el.closest !== 'function') return lastSelectionInTable
   return !!(el.closest('td') || el.closest('th'))
 }
 
@@ -70,17 +110,43 @@ const VARIABLE_REG = /\[[^\]]+\]|【[^】]+】|\{\{[^}]+\}\}|\$\{[^}]+\}/
 /** 判断当前单元格内是否已包含变量（每个单元格只允许插入一个变量） */
 function currentCellHasVariable() {
   const sel = document.getSelection()
-  if (!sel || sel.rangeCount === 0) return false
+  if (!sel || sel.rangeCount === 0) {
+    if (!lastCellElement) return false
+    const text = (lastCellElement.textContent || lastCellElement.innerText || '')
+    return VARIABLE_REG.test(text)
+  }
   let node = sel.anchorNode
-  if (!node) return false
+  if (!node) {
+    if (!lastCellElement) return false
+    const text = (lastCellElement.textContent || lastCellElement.innerText || '')
+    return VARIABLE_REG.test(text)
+  }
   const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
   const cell = el?.closest?.('td') || el?.closest?.('th')
-  if (!cell) return false
+  if (!cell) {
+    if (!lastCellElement) return false
+    const text = (lastCellElement.textContent || lastCellElement.innerText || '')
+    return VARIABLE_REG.test(text)
+  }
   // 用 textContent 获取纯文本；富文本内变量通常以原文存在，此处已足够
   const text = (cell.textContent || cell.innerText || '')
+  lastCellElement = cell
   return VARIABLE_REG.test(text)
 }
+function handleSelectionChange() {
+  const sel = document.getSelection()
+  if (!sel || sel.rangeCount === 0) return
+  let node = sel.anchorNode
+  if (!node || !divRef.value) return
+  const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
+  if (!el || !divRef.value.contains(el)) return
+  const cell = el.closest('td') || el.closest('th')
+  lastSelectionInTable = !!cell
+  lastCellElement = cell || lastCellElement
+}
+
 onMounted(() => {
+  document.addEventListener('selectionchange', handleSelectionChange)
   aiEditor = new AiEditor({
     toolbarKeys,
     defaultSize: 400,
@@ -116,6 +182,8 @@ onMounted(() => {
 
       // 为表格表头添加内联样式，确保在预览、邮件等场景下不丢失样式
       htmlContent = ensureTableHeaderStyles(htmlContent);
+      // 规范化表格单元格中的变量：同一个单元格内只保留一个变量
+      htmlContent = normalizeTableCellVariables(htmlContent);
       emits('update:modelValue', htmlContent)
     },
     image: {
@@ -167,6 +235,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  document.removeEventListener('selectionchange', handleSelectionChange)
   aiEditor && aiEditor.destroy();
 })
 defineExpose({ insertText, isSelectionInTable, currentCellHasVariable })

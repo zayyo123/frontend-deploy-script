@@ -468,7 +468,6 @@ function handleSendEmail() {
 
 // 邮件发送成功回调
 function handleEmailSuccess() {
-  proxy.$modal.msgSuccess("邮件发送成功");
 }
 
 // 编辑目标

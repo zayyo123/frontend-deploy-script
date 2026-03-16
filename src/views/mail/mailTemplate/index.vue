@@ -219,9 +219,20 @@ function setContent(text) {
   } else if (field === 'templateTitle') {
     insertIntoInput(templateTitleInputRef, 'templateTitle', text, 100);
   } else {
-    const inserted = richEditorRef.value?.insertText(text, { restrictOnePerCell: activeName.value === 2 });
+    const isTemplateVar = activeName.value === 1;
+    const isTableVar = activeName.value === 2;
+    const inserted = richEditorRef.value?.insertText(text, {
+      // 模板变量：禁止在表格单元格内插入
+      disallowInTable: isTemplateVar,
+      // 表格变量：单元格内只能有一个变量（无论类型）
+      restrictOnePerCell: isTableVar,
+    });
     if (inserted === false) {
-      proxy.$modal.msgError('每个单元格内只能插入一个变量');
+      if (isTemplateVar) {
+        proxy.$modal.msgError('表格的单元格内不能插入模板变量');
+      } else if (isTableVar) {
+        proxy.$modal.msgError('每个单元格内只能插入一个变量');
+      }
     }
   }
 }

@@ -138,7 +138,7 @@ function handleSend() {
 
       sendMail(data)
         .then((res) => {
-          proxy.$modal.msgSuccess("邮件发送成功！");
+          proxy.$modal.alertWarning(res.msg);
           cancel();
           emit("success");
         })

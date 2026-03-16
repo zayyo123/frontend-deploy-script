@@ -337,6 +337,7 @@ function resetQuery() {
     ids: undefined,
   };
   lawyerOptions.value = [];
+  packageNameList.value = [];
   getList();
 }
 
