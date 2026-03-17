@@ -63,7 +63,7 @@
       </template>
       <el-form :model="updateForm" label-width="100px">
         <el-form-item label="更新时间:" required>
-          <el-date-picker v-model="updateForm.updatePrincipalTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss"
+          <el-date-picker v-model="updateForm.updatePrincipalTime" type="date" value-format="YYYY-MM-DD HH:mm:ss"
             placeholder="请选择时间" style="width: 100%" />
         </el-form-item>
         <el-form-item label="更新原因:">
@@ -89,7 +89,7 @@
       </el-checkbox-group>
     </el-row>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" row-key="id" @sort-change="handleSortChange"
+    <el-table v-loading="loading" :key="tableKey" ref="multipleTableRef" :data="dataList" row-key="id" @sort-change="handleSortChange"
       @selection-change="handleSelectionChange" lazy :load="load"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
@@ -270,6 +270,8 @@ const selectedArr = ref([]); //列表选中集合
 const single = ref(true); //操作栏是否可操作
 const ids = ref([]);
 const multipleTableRef = ref(null);
+// 用于强制重建表格，清空懒加载子节点缓存（lazy tree node map）
+const tableKey = ref(0);
 
 const checkedType = ref([]);
 const checkStatus = ref([
@@ -297,6 +299,11 @@ function getList() {
         item.hasChildren = item.assetPackageNum > 0 ? true : false
       })
       dataList.value = res.rows;
+      // 搜索/分页切换后：重建表格实例，确保下次展开子节点重新拉取最新数据
+      tableKey.value += 1;
+      nextTick(() => {
+        multipleTableRef.value?.clearSelection?.();
+      });
     })
     .catch(() => {
       loading.value = false;
@@ -476,6 +483,8 @@ function handleUpdate() {
     updateDialogVisible.value = false;
   }).catch(() => {
     proxy.$modal.msgError("更新失败");
+  }).finally(() => {
+    updateLoading.value = false;
   })
 }
 
