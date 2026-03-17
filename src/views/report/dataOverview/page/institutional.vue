@@ -63,7 +63,7 @@
       </template>
       <el-form :model="updateForm" label-width="100px">
         <el-form-item label="更新时间:" required>
-          <el-date-picker v-model="updateForm.updatePrincipalTime" type="date" value-format="YYYY-MM-DD HH:mm:ss"
+          <el-date-picker v-model="updateForm.updatePrincipalTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss"
             placeholder="请选择时间" style="width: 100%" />
         </el-form-item>
         <el-form-item label="更新原因:">
@@ -89,8 +89,8 @@
       </el-checkbox-group>
     </el-row>
 
-    <el-table v-loading="loading" :key="tableKey" ref="multipleTableRef" :data="dataList" row-key="id" @sort-change="handleSortChange"
-      @selection-change="handleSelectionChange" lazy :load="load"
+    <el-table v-loading="loading" :key="tableKey" ref="multipleTableRef" :data="dataList" row-key="id"
+      @sort-change="handleSortChange" @selection-change="handleSelectionChange" lazy :load="load"
       :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
       <el-table-column type="selection" :selectable="checkSelectable" width="30px" align="right" />
       <el-table-column label="机构类别" align="center" key="teamType" prop="teamType" width="180px">
