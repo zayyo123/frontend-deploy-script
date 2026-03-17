@@ -144,7 +144,8 @@
       </el-table-column>
       <el-table-column label="本月催记量" prop="reminderQuantity" key="reminderQuantity" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
+          {{ proxy.formatAmountWithComma(row.reminderQuantity || 0) == '0.00' ? '--' :
+            proxy.formatAmountWithComma(row.reminderQuantity || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="剩余本金" prop="syYhPrincipal" key="syYhPrincipal" align="center">
@@ -235,6 +236,7 @@ const load = (
         item.packageName ??
         item.assetPackageNum;
       item.id = `${row.teamId || "team"}_${row.generationTime || "time"}_${childUniq || "child"}`;
+      item.__isChild = true;
       item.hasChildren = item.assetPackageNum > 0 ? true : false
       item.assetPackageNum = item.packageName
     })
@@ -440,7 +442,8 @@ function handleSelectionChange(selection) {
 }
 
 //表格行能否选择
-function checkSelectable() {
+function checkSelectable(row) {
+  if (row?.__isChild) return false;
   if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
     return true;
   } else {
@@ -599,5 +602,12 @@ function handleExport() {
   line-height: 33px;
   font-size: 14px;
   color: #333;
+}
+
+/* 子项行隐藏多选框（树形表格 level>=1） */
+:deep(.el-table__row--level-1 td.el-table-column--selection .el-checkbox),
+:deep(.el-table__row--level-2 td.el-table-column--selection .el-checkbox),
+:deep(.el-table__row--level-3 td.el-table-column--selection .el-checkbox) {
+  display: none;
 }
 </style>
