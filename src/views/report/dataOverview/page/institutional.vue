@@ -227,6 +227,14 @@ const load = (
 ) => {
   selectCensusCreateSecond({ teamId: row.teamId, createTime: row.generationTime }).then(res => {
     res.rows?.forEach(item => {
+      // Element 树形懒加载依赖 row-key 的稳定唯一性；子节点若缺失/重复 id，分页切换易错位
+      const childUniq =
+        item.assetManageId ??
+        item.packageId ??
+        item.id ??
+        item.packageName ??
+        item.assetPackageNum;
+      item.id = `${row.teamId || "team"}_${row.generationTime || "time"}_${childUniq || "child"}`;
       item.hasChildren = item.assetPackageNum > 0 ? true : false
       item.assetPackageNum = item.packageName
     })
@@ -275,6 +283,8 @@ function getList() {
   const req = JSON.parse(JSON.stringify(queryParams.value));
   if (req.teamIdStr && req.teamIdStr.length > 0) {
     req.teamIdStr = req.teamIdStr.map(item => item.split(":")[1]).join(",");
+  } else {
+    delete req.teamIdStr;
   }
   req.assetManageIdStr = req.packageNameList
   delete req.packageNameList;
@@ -284,7 +294,6 @@ function getList() {
       loading.value = false;
       total.value = res.total;
       res.rows?.forEach(item => {
-        if (item.id == null && item.teamId != null) item.id = item.teamId;
         item.hasChildren = item.assetPackageNum > 0 ? true : false
       })
       dataList.value = res.rows;
@@ -482,6 +491,11 @@ function handleExport() {
   const req = JSON.parse(JSON.stringify(queryParams.value));
   req.idStr = req.ids.join(",");
   delete req.ids;
+  if (req.teamIdStr && req.teamIdStr.length > 0) {
+    req.teamIdStr = req.teamIdStr.map(item => item.split(":")[1]).join(",");
+  } else {
+    delete req.teamIdStr;
+  }
   exportInstitutionalData(req).then(res => {
     const blob = new Blob([res]);
     const url = window.URL.createObjectURL(blob);

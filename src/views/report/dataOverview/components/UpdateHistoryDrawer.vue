@@ -140,12 +140,12 @@ const resetTeamTree = () => {
 function getList() {
   loading.value = true;
   const req = JSON.parse(JSON.stringify(queryParams.value));
-  if (req.updateTimeRange.length > 0) {
+  if (Array.isArray(req.updateTimeRange) && req.updateTimeRange.length > 0) {
     req.updatePrincipalTime1 = req.updateTimeRange[0]
     req.updatePrincipalTime2 = req.updateTimeRange[1]
   }
   delete req.updateTimeRange;
-  if (req.updateDateRange.length > 0) {
+  if (Array.isArray(req.updateDateRange) && req.updateDateRange.length > 0) {
     req.updateTime1 = req.updateDateRange[0]
     req.updateTime2 = req.updateDateRange[1]
   }
