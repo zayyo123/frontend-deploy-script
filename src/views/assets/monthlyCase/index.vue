@@ -88,7 +88,7 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
-      <el-table-column label="资产包" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[3].visible" />
+      <el-table-column label="资产包" align="center" prop="packageName" min-width="140" show-overflow-tooltip key="packageName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
       <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible">
         <template #default="{ row }">
@@ -236,7 +236,7 @@ const columns = ref([
   { key: 0, label: `复选框`, visible: true },
   { key: 1, label: `分案月份`, visible: true },
   { key: 2, label: `机构名称`, visible: true },
-  { key: 3, label: `产品`, visible: true },
+  { key: 3, label: `资产包`, visible: true },
   { key: 4, label: `所需案件量`, visible: true },
   { key: 5, label: `地区`, visible: true },
   { key: 6, label: `委托金额（件均）`, visible: true },

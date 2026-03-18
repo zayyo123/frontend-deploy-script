@@ -12,7 +12,7 @@
     <div class="case-table-section">
       <h3 class="section-title">案件信息</h3>
       <el-table :data="caseList" border >
-        <el-table-column label="资产包名称" prop="productName" min-width="140" align="center" />
+        <el-table-column label="资产包名称" prop="packageName" min-width="140" align="center" />
         <el-table-column label="案件量" prop="requiredCaseCount" width="120" align="center" />
         <el-table-column label="地区" prop="region" min-width="150" align="center" />
         <el-table-column label="剩余本金（件均）" prop="remainingPrincipalAvg" width="150" align="center">
