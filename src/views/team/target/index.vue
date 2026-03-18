@@ -94,6 +94,11 @@
           </template>
         </template>
       </el-table-column>
+      <el-table-column label="邮件下发月回款目标" align="center" key="targetMoneyLock" prop="targetMoneyLock" width="160">
+        <template #default="{ row }">
+          {{ row.targetMoneyLock ? proxy.formatAmountWithComma(row.targetMoneyLock) : '0' }}
+        </template>
+      </el-table-column>
       <el-table-column label="操作人" align="center" key="createBy" prop="createBy" />
       <el-table-column label="操作时间" align="center" key="createTime" prop="createTime" width="180" />
       <el-table-column label="更新人" align="center" key="updateBy" prop="updateBy" />
