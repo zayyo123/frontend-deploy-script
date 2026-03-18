@@ -88,7 +88,7 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
-      <el-table-column label="产品" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[3].visible" />
+      <el-table-column label="资产包" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
       <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible">
         <template #default="{ row }">
