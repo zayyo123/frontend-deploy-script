@@ -15,9 +15,9 @@
       <div class="upload-area">
         <div class="upload-label">上传文件</div>
         <el-upload ref="uploadRef" drag multiple :limit="10" accept=".xlsx" :headers="upload.headers"
-          :action="upload.url" :before-upload="handleFileUploadBefore" :before-remove="handleBeforeRemove" :on-remove="handleFileRemoved"
-          :on-success="handleFileSuccess" :on-error="handleFileError" :on-change="handleEditChange" :auto-upload="true"
-          :file-list="fileList" class="upload-box">
+          :action="upload.url" :before-upload="handleFileUploadBefore" :before-remove="handleBeforeRemove"
+          :on-remove="handleFileRemoved" :on-success="handleFileSuccess" :on-error="handleFileError"
+          :on-change="handleEditChange" :auto-upload="true" :file-list="fileList" class="upload-box">
           <el-icon class="el-icon--upload"><upload-filled /></el-icon>
           <div class="el-upload__text">
             将文件拖到此处，或<em>点击上传</em>
@@ -202,7 +202,7 @@ function performImport() {
 
   importTargets(fileUrls)
     .then((res) => {
-      proxy.$modal.msgSuccess("导入成功！");
+      proxy.$modal.msgSuccess("批量导入操作已提交，请稍后在导入日志中查看导入结果！");
       cancel();
       emit("success");
     })
