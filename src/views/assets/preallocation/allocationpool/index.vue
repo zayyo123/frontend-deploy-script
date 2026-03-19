@@ -274,12 +274,25 @@
           v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
+          collapse-tags
+          collapse-tags-tooltip
           filterable
           :reserve-keyword="false"
           clearable
           placeholder="请选择省 / 市 / 区（可输入搜索）"
           style="width: 320px"
-        />
+          :max-collapse-tags="2"
+        >
+        <template #header>
+          <el-checkbox
+            v-model="checkAll"
+            :indeterminate="indeterminate"
+            @change="handleCheckAll"
+          >
+            全选
+          </el-checkbox>
+        </template>
+      </el-cascader>
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -1495,12 +1508,12 @@ const cascaderProps = {
 };
 
 const areaNameList = computed(() => {
- return registerList.value.map(item => item.join('')).join(',')
+  console.log('registerList.value',registerList.value)
+  return registerList.value.map(item => item.join('')).join(',')
 })
 
-// 省市区三级联动假数据（后续可替换为接口返回的数据）
-const areaOptions = ref([
-]);
+// 省市区三级联动数据
+const areaOptions = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
 const filterHistoryData = [
@@ -1629,6 +1642,20 @@ function getProvince() {
     areaOptions.value = res.data;
   });
 }
+
+//省份全选
+function handleCheckAll(val) {
+  console.log('val',val)
+  if(val) {
+  const allCheck=  areaOptions.value.map(item => {
+    return [item.label];
+  });
+  registerList.value = allCheck;
+  }else {
+    registerList.value = [];
+  }
+}
+
 
 //获取委案团队
 function getCaseTeam() {

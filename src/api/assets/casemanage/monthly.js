@@ -63,4 +63,21 @@ export function updateReviewed(data) {
   })
 }
 
+//下载催员
+export function downloadCollectors(data) {
+  return request({
+    url: '/caseManage/monthlyCaseAllocation/downloadReminderExcel',
+    method: 'get',
+    params: data,
+    responseType: 'blob'
+  })
+}
 
+//资产包下拉接口
+export function getPackageName(query) {
+  return request({
+    url: '/caseManage/monthlyCaseAllocation/selectAllPackage',
+    method: 'get',
+    params: query
+  })
+}

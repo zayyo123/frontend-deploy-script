@@ -11,6 +11,14 @@
             :value="item" />
         </el-select>
       </el-form-item>
+      <el-form-item label="资产包名称" prop="packageName">
+        <el-select v-model="queryParams.packageName" placeholder="请选择资产包名称" clearable filterable
+          multiple :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in packageName" :key="item.id || item.code || item.value" 
+            :label="item" 
+            :value="item" />
+        </el-select>
+      </el-form-item>
       <el-form-item label="机构名称" prop="teamId">
         <el-select v-model="queryParams.teamId" placeholder="请选择机构名称" clearable filterable
           multiple :reserve-keyword="false" style="width: 320px">
@@ -88,6 +96,7 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
+      <el-table-column label="产品" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[12].visible" />
       <el-table-column label="资产包" align="center" prop="packageName" min-width="140" show-overflow-tooltip key="packageName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
       <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible">
@@ -189,7 +198,7 @@
 import { downloadFile } from "@/utils/common";
 import { parseTime } from "@/utils/ruoyi";
 import { downloadforjson } from "@/utils/request";
-import { getMonthlyList,  getAllProduct, updateReviewed, getOrganizationName } from "@/api/assets/casemanage/monthly.js";
+import { getMonthlyList,  getAllProduct, updateReviewed, getOrganizationName, downloadCollectors,getPackageName } from "@/api/assets/casemanage/monthly.js";
 import SetOpenDateDialog from "./dialog/setOpenDate.vue";
 import RejectDialog from "./dialog/rejectDialog.vue";
 
@@ -219,6 +228,7 @@ const { queryParams } = toRefs(data);
 // 基础数据
 const productType = ref([]);
 const teamOptions = ref([]);
+const packageName = ref([]);
 const monthlyList = ref([]);
 const multipleTableRef = ref();
 const checkedType = ref([]);
@@ -245,6 +255,7 @@ const columns = ref([
   { key: 9, label: `状态`, visible: true },
   { key: 10, label: `申请时间`, visible: true },
   { key: 11, label: `操作`, visible: true },
+  { key: 12, label: `产品`, visible: true },
 ]);
 
 // 状态Tab
@@ -298,6 +309,13 @@ function transformApplyMonth(params) {
     delete result.productName;
   }
   
+  // 处理资产包名称数组
+  if (params.packageName && Array.isArray(params.packageName) && params.packageName.length > 0) {
+    result.packageName = params.packageName.join(',');
+  } else {
+    // 如果没有选择资产包，删除该字段
+    delete result.packageName;
+  }
   // 删除其他可能的空值字段
   Object.keys(result).forEach(key => {
     const value = result[key];
@@ -378,6 +396,13 @@ function getProductType() {
   });
 }
 
+//获取资产包名称
+function getPackageNameApi() {
+  getPackageName().then((res) => {
+    packageName.value = res.data || [];
+  });
+}
+
 //获取机构名称
   function getTeamOptions() {
     getOrganizationName().then((res) => {
@@ -406,6 +431,7 @@ function resetQuery() {
     pageSize: 10,
     productName: [],
     teamId: [],
+    packageName: [],
     allQuery: false, // 重置时应该清除搜索结果全选状态
     sortOrder: 2, // 默认降序排列
     orderBy: 'applyTime', // 默认按申请时间排序
@@ -700,10 +726,24 @@ function downloadList(row) {
   
   // 根据文件数量决定下载方式
   if (row.monthlyAllocationFile.length === 1) {
+    downloadCollectors({ id: row.id }).then((res) => {
+      //数据流下载
+      const blob = new Blob([res], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${baseFilename}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    });
     // 单个文件：直接使用原来的下载方式
-    const file = row.monthlyAllocationFile[0];
-    const fileName = `${baseFilename}.xlsx`;
-    downloadFile(file.fileUrl, fileName);
+    // const file = row.monthlyAllocationFile[0];
+    // const fileName = `${baseFilename}.xlsx`;
+    // downloadFile(file.fileUrl, fileName);
   } else {
     // 多个文件：使用批量接口
     let params = {
@@ -803,6 +843,7 @@ onMounted(() => {
   getList();
   getProductType(); // 初始化时获取产品下拉选项
   getTeamOptions(); // 初始化时获取机构下拉选项
+  getPackageNameApi(); // 初始化时获取资产包下拉选项
 });
 </script>
 

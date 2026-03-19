@@ -269,34 +269,30 @@
         </el-select>
       </el-form-item>
       <el-form-item label="省份筛选" prop="registerList">
-        <!-- <el-select
-          v-model="queryParams.registerList"
-          placeholder="请输入或选择省份"
-          @focus="getProvince"
-          clearable
-          filterable
-          multiple
-          :reserve-keyword="false"
-          style="width: 320px"
-        >
-          <el-option
-            v-for="item in provinceScreening"
-            :key="item.code"
-            :label="item.info"
-            :value="item.info"
-          />
-        </el-select> -->
         <el-cascader
           @focus="getProvince"
           v-model="registerList"
           :options="areaOptions"
           :props="cascaderProps"
+          collapse-tags
+          collapse-tags-tooltip
           filterable
           :reserve-keyword="false"
           clearable
           placeholder="请选择省 / 市 / 区（可输入搜索）"
           style="width: 320px"
-        />
+          :max-collapse-tags="2"
+        >
+        <template #header>
+          <el-checkbox
+            v-model="checkAll"
+            :indeterminate="indeterminate"
+            @change="handleCheckAll"
+          >
+            全选
+          </el-checkbox>
+        </template>
+      </el-cascader>
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -1631,6 +1627,19 @@ function getProvince() {
   getCityOptions().then((res) => {
     areaOptions.value = res.data;
   });
+}
+
+//省份全选
+function handleCheckAll(val) {
+  console.log('val',val)
+  if(val) {
+  const allCheck=  areaOptions.value.map(item => {
+    return [item.label];
+  });
+  registerList.value = allCheck;
+  }else {
+    registerList.value = [];
+  }
 }
 
 //获取委案团队

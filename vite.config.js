@@ -79,7 +79,7 @@ export default defineConfig(({ mode, command }) => {
           // target: 'http://192.168.18.119:8080',  // 广蓉本地
           // target: 'http://192.168.18.124:8080',  // 钟明君本地s
           // target: 'https://cy-assets.amcmj.com/prod-api/', // 正式环境
-          target: 'http://192.168.18.101:8080', // 测试环境
+          target: 'http://192.168.18.101:8080', // 杉杉环境
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, ""),
         },
