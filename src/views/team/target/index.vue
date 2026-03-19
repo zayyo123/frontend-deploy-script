@@ -90,7 +90,15 @@
             </el-input>
           </template>
           <template v-else>
-            {{ row.targetMoney ? proxy.formatAmountWithComma(row.targetMoney) : '0' }}
+            <span v-if="row.targetMoney">
+              {{ proxy.formatAmountWithComma(row.targetMoney) }}
+            </span>
+            <span v-else-if="row.targetMoney == 0.00">
+              {{ proxy.formatAmountWithComma(0) }}
+            </span>
+            <span v-else>
+              -
+            </span>
           </template>
         </template>
       </el-table-column>
