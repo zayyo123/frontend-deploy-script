@@ -333,3 +333,12 @@ export function sendEmail(data) {
     data: data
   })
 }
+
+// 删除目标
+export function deleteTargets(data) {
+  return request({
+    url: '/caseManage/team/target/remove',
+    method: 'post',
+    data: data
+  })
+}

@@ -112,6 +112,12 @@
       <el-table-column label="操作时间" align="center" key="createTime" prop="createTime" width="180" />
       <el-table-column label="更新人" align="center" key="updateBy" prop="updateBy" />
       <el-table-column label="更新时间" align="center" key="updateTime" prop="updateTime" width="180" />
+      <el-table-column label="操作" align="center" key="action" width="100" fixed="right">
+        <template #default="{ row }">
+          <el-button v-hasPermi="['team:target:delete']" link type="primary" size="small"
+            @click="handleDeleteTarget(row)">删除</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
@@ -131,7 +137,8 @@ import {
   selectTargetsCount,
   exportTargetsData,
   batchUpdateTargets,
-  selectDictData
+  selectDictData,
+  deleteTargets
 } from "@/api/team/team";
 import { ref } from "vue";
 import { getPackageNameList } from "@/api/assets/zccasemanage";
@@ -451,6 +458,18 @@ function handleBatchEdit() {
 // 导入成功回调
 function handleImportSuccess() {
   getList();
+}
+
+// 删除目标
+function handleDeleteTarget(row) {
+  proxy.$modal.confirm("是否确认删除该目标?").then(() => {
+    deleteTargets({ ids: [row.id] }).then(() => {
+      proxy.$modal.msgSuccess("删除成功");
+      getList();
+    }).catch(() => {
+      proxy.$modal.msgError("删除失败");
+    });
+  });
 }
 
 // 邮件发送
