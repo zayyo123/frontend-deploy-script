@@ -61,7 +61,7 @@
 <script setup name="MonthlyDetail">
 import { ref, onMounted, getCurrentInstance } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { getMonthlyCaseAllocationById ,getOpenDateRange} from "@/api/assets/casemanage/monthly.js";
+import { getMonthlyCaseAllocationById ,getOpenDateRange,downloadCollectors} from "@/api/assets/casemanage/monthly.js";
 import { numFilter, downloadFile } from "@/utils/common";
 
 const router = useRouter();
@@ -155,13 +155,30 @@ async function loadDetailData(id) {
 
 // 下载文件
 function handleDownloadFile(file) {
-  if (file.fileUrl) {
-    const fileName = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
-    downloadFile(file.fileUrl, fileName);
-    proxy.$modal.msgSuccess('开始下载文件');
-  } else {
-    proxy.$modal.msgWarning('文件下载地址不存在');
-  }
+  downloadCollectors({ id: file.id }).then((res) => {
+      //数据流下载
+      const blob = new Blob([res], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }).catch((error) => {
+      console.error('下载文件出错:', error);
+      // proxy.$modal.msgWarning('文件下载失败');
+    });
+  // if (file.fileUrl) {
+  //   const fileName = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
+  //   downloadFile(file.fileUrl, fileName);
+  //   proxy.$modal.msgSuccess('开始下载文件');
+  // } else {
+  //   proxy.$modal.msgWarning('文件下载地址不存在');
+  // }
 }
 
 
