@@ -91,10 +91,10 @@
           </template>
           <template v-else>
             <span v-if="row.targetMoney">
-              {{ proxy.formatAmountWithComma(row.targetMoney) }}
+              {{ targetMoneyFormat(row.targetMoney) }}
             </span>
             <span v-else-if="row.targetMoney == 0.00">
-              {{ proxy.formatAmountWithComma(0) }}
+              {{ 0 }}
             </span>
             <span v-else>
               -
@@ -149,6 +149,14 @@ const { proxy } = getCurrentInstance();
 const router = useRouter();
 const teamOptions = ref([]);
 const lawyerOptions = ref([]);
+const targetMoneyFormat = (value) => {
+  if (value === undefined || value === null || value === "") return "";
+  const str = String(value).trim();
+  // 只取小数点前的整数部分（兼容 "15,000.85" 这类千分位）
+  const normalized = str.replace(/,/g, "");
+  const match = normalized.match(/^(-?\d+)(?:\.\d+)?$/);
+  return match ? match[1] : "";
+}
 //表格参数
 const total = ref(0);
 const loading = ref(false);

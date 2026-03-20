@@ -160,7 +160,7 @@
       </el-table-column>
       <el-table-column label="本月回款目标" prop="targetMoney" key="targetMoney" align="center">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.targetMoney || 0) }}
+          {{ row.targetMoney || 0 }}
         </template>
       </el-table-column>
       <el-table-column label="本月目标达成率" prop="targetAchievementRate" key="targetAchievementRate" align="center">
