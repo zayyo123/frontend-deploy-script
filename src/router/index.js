@@ -756,6 +756,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/assets/preallocation-allocationpool',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'preCase/:time(\\d+)',
+        component: () => import('@/views/assets/preallocation/allocationpool/handOutCase/preCase'),
+        name: 'PreCase',
+        meta: { title: '预分案' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({

@@ -139,10 +139,22 @@ function handleHeadChange(value) {
 async function exportCase(req) {
   let data = {}
   if (req.queryParams) {
-    data.queryParam = req.queryParams,
-      data.headers = req.headers
+    data.queryParam = JSON.parse(JSON.stringify(req.queryParams));
+    data.headers = req.headers
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (data.queryParam.caseId) {
+      data.queryParam.caseIdsArr = data.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      delete data.queryParam.caseId;
+    }
   } else {
-    data = req
+    data = JSON.parse(JSON.stringify(req));
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (data.caseId) {
+      data.caseIdsArr = data.caseId.split(',').filter(id => id.trim()).join(',');
+      delete data.caseId;
+    }
   }
   const result = await proxy.downloadforjson(
     "caseManage/case/download/exportCase",
@@ -187,12 +199,24 @@ async function exportCaseByBatchNum(req) {
 async function exportUrgeRecord(req) {
   let data = {}
   if (req.queryParams) {
-    data.queryParam = req.queryParams,
-      data.headers = req.headers,
-      data.recordDate1 = req.recordDate1,
-      data.recordDate2 = req.recordDate2
+    data.queryParam = JSON.parse(JSON.stringify(req.queryParams));
+    data.headers = req.headers,
+    data.recordDate1 = req.recordDate1,
+    data.recordDate2 = req.recordDate2
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (data.queryParam.caseId) {
+      data.queryParam.caseIdsArr = data.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      delete data.queryParam.caseId;
+    }
   } else {
-    data = req
+    data = JSON.parse(JSON.stringify(req));
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (data.caseId) {
+      data.caseIdsArr = data.caseId.split(',').filter(id => id.trim()).join(',');
+      delete data.caseId;
+    }
   }
   const result = await proxy.downloadforjson(
     "caseManage/case/download/exportUrgeRecord",

@@ -3,9 +3,8 @@
     <el-form :model="queryParams" ref="queryRef" :inline="true" class="form-content h-50 mt20"
       :class="{ 'h-auto': showSearch }" label-width="120px">
       <el-form-item label="案件ID" prop="caseId">
-        <el-input v-model="queryParams.caseId" onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')" placeholder="请输入案件ID" clearable
-          style="width: 320px" @keyup.enter="handleQuery" />
+        <el-input v-model="queryParams.caseId" placeholder="请输入案件ID，多个用英文逗号分隔" clearable
+          style="width: 320px" @blur="handleCaseIdInput" @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="借款人" prop="clientName">
         <el-input v-model="queryParams.clientName" placeholder="请输入借款人" clearable style="width: 320px"
@@ -90,12 +89,20 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="还款日所属账龄" prop="repayAgeingList" >
+      <el-form-item label="还款日所属账龄" prop="repayAgeingList">
         <el-select v-model="queryParams.repayAgeingList" multiple collapse-tags collapse-tags-tooltip
           placeholder="请选择还款日所属账龄" clearable filterable :reserve-keyword="false" :loading="selectLoading"
           style="width: 320px" @visible-change="getAgeRangeOptions">
           <el-option v-for="item in ageRangeOptions" :key="item.info" :label="item.info" :value="item.info" />
         </el-select>
+      </el-form-item>
+      <el-form-item label="还款时间" prop="billRepaymentTime">
+        <el-date-picker v-model="queryParams.billRepaymentTime" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
+      </el-form-item>
+      <el-form-item label="锁定时间" prop="billLockTime">
+        <el-date-picker v-model="queryParams.billLockTime" style="width: 320px" value-format="YYYY-MM-DD"
+          type="daterange" range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
     </el-form>
     <div class="text-center">
@@ -160,16 +167,20 @@
         v-if="columns[2].visible" />
       <el-table-column label="证件号码" width="180" align="center" key="clientIdcard" prop="clientIdcard"
         v-if="columns[3].visible" />
-      <el-table-column label="委托金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount" v-if="columns[21].visible">
+      <el-table-column label="委托金额" width="120" align="center" key="yhDebtAmount" prop="yhDebtAmount"
+        v-if="columns[21].visible">
         <template #default="{ row }"> {{ numFilter(row.yhDebtAmount || 0) }} </template>
       </el-table-column>
-      <el-table-column label="债权金额" width="120" align="center" key="entrustMoney" prop="entrustMoney" v-if="columns[22].visible">
+      <el-table-column label="债权金额" width="120" align="center" key="entrustMoney" prop="entrustMoney"
+        v-if="columns[22].visible">
         <template #default="{ row }"> {{ numFilter(row.entrustMoney || 0) }} </template>
       </el-table-column>
-      <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal" v-if="columns[28].visible">
+      <el-table-column label="债权本金" width="120" align="center" key="residualPrincipal" prop="residualPrincipal"
+        v-if="columns[28].visible">
         <template #default="{ row }"> {{ numFilter(row.residualPrincipal || 0) }} </template>
       </el-table-column>
-      <el-table-column label="减免金额" width="120" align="center" key="amountDeduction" prop="amountDeduction" v-if="columns[24].visible">
+      <el-table-column label="减免金额" width="120" align="center" key="amountDeduction" prop="amountDeduction"
+        v-if="columns[24].visible">
         <template #default="{ row }"> {{ numFilter(row.amountDeduction || 0) }} </template>
       </el-table-column>
       <el-table-column label="还款金额" width="120" align="center" key="repaymentMoney" prop="repaymentMoney"
@@ -180,6 +191,10 @@
         v-if="columns[5].visible" />
       <el-table-column label="交易时间" width="120" align="center" key="repaymentDate" prop="repaymentDate"
         sortable="repaymentDate" v-if="columns[6].visible" />
+      <el-table-column label="还款时间" width="160" align="center" key="billRepaymentTime" prop="billRepaymentTime"
+        v-if="columns[30].visible" />
+      <el-table-column label="锁定时间" width="160" align="center" key="billLockTime" prop="billLockTime"
+        v-if="columns[31].visible" />
       <el-table-column label="还款日所属账龄" width="140" align="center" key="repayAgeing" prop="repayAgeing"
         v-if="columns[29].visible" />
       <el-table-column label="转账人姓名" width="120" align="center" key="transferorName" prop="transferorName"
@@ -198,6 +213,8 @@
         v-if="columns[13].visible" />
       <el-table-column label="申请时间" align="center" key="createTime" prop="createTime" width="160"
         v-if="columns[14].visible" />
+      <el-table-column label="代还申请" align="center" key="delegatedExamineState" prop="delegatedExamineState" width="160"
+        v-if="columns[32].visible" :formatter="row => row.delegatedExamineState || '-'" />
       <el-table-column label="还款类型" width="120" align="center" key="repaymentType" prop="repaymentType"
         v-if="columns[15].visible" />
       <el-table-column label="还款阶段" width="120" align="center" key="repaymentStage" prop="repaymentStage"
@@ -229,14 +246,16 @@
         </el-table-column>
         <el-table-column label="操作" width="280px" fixed="right">
           <template #default="{ row }">
-            <div v-if="row.examineState != '已退案关闭'&&activeTab != 8">
+            <div v-if="row.examineState != '已退案关闭' && activeTab != 8">
               <el-button type="text" v-hasPermi="['assets:caseApprove:paymentCheck']" @click="openVoucher(row)">
                 查看凭证
               </el-button>
-              <el-button type="text" v-if="row.state === '已通过'" v-hasPermi="['assets:caseApprove:review']" @click="openReview(row)">
+              <el-button type="text" v-if="row.state === '已通过'" v-hasPermi="['assets:caseApprove:review']"
+                @click="openReview(row)">
                 复核
               </el-button>
-              <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)" v-if="row.reviewFlag === 1">
+              <el-button type="text" v-hasPermi="['assets:caseApprove:reviewRecord']" @click="openReviewRecord(row)"
+                v-if="row.reviewFlag === 1">
                 复核记录
               </el-button>
               <el-button v-if="[null, 2].includes(row.approveStart) && checkPermi(['assets:caseApprove:notpass'])"
@@ -343,14 +362,15 @@
       @cancel="listCancel" />
 
     <!-- 关联未归属 -->
-    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open" :settleState="settleState"/>
+    <billVue :data="checkalter.form" ref="billRef" @parentgetList="getList" v-model:checkalterOpen="checkalter.open"
+      :settleState="settleState" />
 
     <!-- 图片预览 -->
     <el-image-viewer ref="imageView" v-if="showImageViewer" hide-on-click-modal :url-list="[url]" @close="close" />
 
     <!-- 复核弹框 -->
     <Review ref="ReviewRef" :getList="getList" />
-    
+
     <!-- 复核记录弹框 -->
     <ReviewRecord ref="ReviewRecordRef" :getList="getList" />
   </div>
@@ -404,6 +424,8 @@ const queryParams = ref({
   createTime: [],
   entrustingCaseDate: [],
   returnCaseDate: [],
+  billRepaymentTime: [], // 还款时间
+  billLockTime: [], // 锁定时间
 });
 const packageNameList = ref([]);
 const gridData = ref([]);
@@ -438,7 +460,7 @@ const caseList = ref([]);
 const loading = ref(false);
 const total = ref(0);
 
-const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate"]; //范围字段
+const rangFields = ["approveTime", "createTime", "entrustingCaseDate", "returnCaseDate", "billRepaymentTime", "billLockTime"]; //范围字段
 
 // 图片预览
 const url = ref([]);
@@ -538,7 +560,10 @@ const columns = ref([
   { "key": 26, "label": "YH债务金额", "visible": true },
   { "key": 27, "label": "委托金额", "visible": true },
   { "key": 28, "label": "债权本金", "visible": true },
-  { "key": 29, "label": "还款日所属账龄", "visible": true }
+  { "key": 29, "label": "还款日所属账龄", "visible": true },
+  { "key": 30, "label": "还款时间", "visible": true },
+  { "key": 31, "label": "锁定时间", "visible": true },
+  { "key": 32, "label": "代还申请", "visible": true }
 ]);
 
 //获取列表
@@ -549,6 +574,8 @@ function getList() {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.approveTime2 = req.approveTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.createTime2 = req.createTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+  req.billRepaymentTime2 = req.billRepaymentTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
+  req.billLockTime2 = req.billLockTime2?.replace(/\d{2}:\d{2}:\d{2}$/, "23:59:59");
   req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
   if (req.outsourcingTeamId) {
     req.outsourcingTeamId = req.outsourcingTeamId.map(item => item.split(':')[1])
@@ -557,6 +584,13 @@ function getList() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
@@ -609,6 +643,16 @@ function showPopover(row) {
 //不通过取消
 function listCancel() {
   getList()
+}
+
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ',');
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId.replace(/\s*,\s*/g, ',').trim();
+  }
 }
 
 //搜索
@@ -681,6 +725,13 @@ async function download() {
     if (req.queryParam.examineState) {
       req.queryParam.examineState = String(req.queryParam.examineState)
     }
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (req.queryParam.caseId) {
+      req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      delete req.queryParam.caseId;
+    }
+    
     // if (req.queryParam.repayAgeingList && req.queryParam.repayAgeingList.length > 0) {
     //   req.queryParam.repayAgeingList = req.queryParam.repayAgeingList.join(',')
     // }
@@ -701,7 +752,7 @@ async function download() {
 }
 
 //获取案件详情
-async function getListCount() {
+async function getListCount(isCurrentPageOnly = false) {
   let req = JSON.parse(JSON.stringify(proxy.addFieldsRange(queryParams.value, rangFields)));
   req.allQuery = allQuery.value;
   req.entrustingBatchNums = req.entrustingBatchNums ? String(req.entrustingBatchNums) : ''
@@ -709,11 +760,24 @@ async function getListCount() {
   if (req.examineState) {
     req.examineState = String(req.examineState)
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+    delete req.caseId;
+  }
+
   // if (req.repayAgeingList && req.repayAgeingList.length > 0) {
   //   req.repayAgeingList = req.repayAgeingList.join(',')
   // }
   if (!allQuery.value) {
-    req.ids = ids.value;
+    // 如果是本页选中模式，只传递当前页选中的ID
+    if (isCurrentPageOnly) {
+      const currentPageIds = selectedArr.value.map((item) => item.id).filter((item) => item);
+      req.ids = currentPageIds;
+    } else {
+      req.ids = ids.value;
+    }
   }
   delete req.pageNum;
   delete req.pageSize;
@@ -806,7 +870,7 @@ async function approveHandle(row) {
   if (row.id) {
     //单个
     form.value.ids = [row.id];
-    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value; 
+    form.value.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
   } else {
     //批量
     if (selectedArr.value.length === 0) {
@@ -864,18 +928,25 @@ function submit() {
     if (valid) {
       const reqForm = JSON.parse(JSON.stringify(form.value))
       const queryParam = reqForm.queryParam
-      
+
       // 确保 approveState 字段存在
       if (!reqForm.approveState) {
         reqForm.approveState = activeTab.value == "全部" ? undefined : activeTab.value;
       }
-      
+
       if (queryParam) {
         queryParam.entrustingBatchNums = queryParam.entrustingBatchNums ? String(queryParam.entrustingBatchNums) : ''
         queryParam.outsourcingTeamId = queryParam.outsourcingTeamId ? String(queryParam.outsourcingTeamId.map(item => item.split(':')[1])) : ''
         if (queryParam.examineState) {
           queryParam.examineState = String(queryParam.examineState)
         }
+        
+        // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+        if (queryParam.caseId) {
+          queryParam.caseIdsArr = queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+          delete queryParam.caseId;
+        }
+        
         // if (queryParam.repayAgeingList && queryParam.repayAgeingList.length > 0) {
         //   queryParam.repayAgeingList = queryParam.repayAgeingList.join(',')
         // }
@@ -1100,6 +1171,8 @@ function resetQuery() {
     pageSize: 10,
     entrustingCaseDate: [],
     repayAgeingList: [], // 重置账龄筛选
+    billRepaymentTime: [], // 重置还款时间
+    billLockTime: [], // 重置锁定时间
     allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
   };
   ids.value = [];
@@ -1140,36 +1213,57 @@ watch(caseList, (newval, preval) => {
   }
 });
 
+// 添加防抖定时器
+const statisticsTimer = ref(null);
+
+// 获取统计数据（参考案件管理页面的逻辑）
+function getStatisticsForQuery() {
+  if (statisticsTimer.value != null) {
+    clearTimeout(statisticsTimer.value);
+    statisticsTimer.value = null;
+  }
+  statisticsTimer.value = setTimeout(async () => {
+    let type = checkedType.value[0];
+    
+    // 统一处理统计逻辑
+    if (type === "搜索结果全选") {
+      statistics.value.caseNum = total.value;
+      await getListCount(false); // 搜索结果全选，使用累积的ids
+    } else if (type === "本页选中" || (type === undefined && ids.value?.length > 0)) {
+      statistics.value.caseNum = selectedArr.value?.length || ids.value?.length;
+      await getListCount(true); // 本页选中，只使用当前页选中的ids
+    } else {
+      // 清空统计数据
+      statistics.value = {
+        caseNum: 0,
+        payMoney: 0,
+      };
+    }
+  }, 500); // 500ms防抖
+}
+
 watch([selectedArr, checkedType], (newval) => {
-  nextTick(async () => {
-    let type = newval[1][0] || checkedType.value[0];
+  nextTick(() => {
     let select = newval[0];
+    let type = newval[1][0] || checkedType.value[0];
     let pageIds = select.map((item) => item.id).filter((item) => item);
     //添加选择的数据
     let caseTableIds = caseList.value.map((item) => item.id);
     ids.value = ids.value.filter((item) => !caseTableIds.includes(item));
     ids.value = [...new Set([...ids.value, ...pageIds])];
     single.value = !(ids.value?.length > 0);
-    if (type === "搜索结果全选") {
-      statistics.value.caseNum = total.value;
-      getListCount();
-    } else if (type === "本页选中" && ids.value?.length > 0) {
-      statistics.value.caseNum = ids.value?.length;
-      await getListCount();
+    
+    // 简化触发条件，参考案件管理页面
+    if (type === "本页选中" || ids.value?.length > 0) {
+      getStatisticsForQuery();
+    } else if (type === "搜索结果全选") {
+      getStatisticsForQuery();
     } else {
-      setTimeout(() => {
-        if (ids.value?.length > 0) {
-          statistics.value.caseNum = ids.value?.length;
-          getListCount();
-        } else {
-          nextTick(() => {
-            statistics.value = {
-              caseNum: 0,
-              payMoney: 0,
-            };
-          });
-        }
-      });
+      // 清空统计数据
+      statistics.value = {
+        caseNum: 0,
+        payMoney: 0,
+      };
     }
   });
 });
@@ -1189,13 +1283,22 @@ function getAgeRangeOptions(val) {
   if (!val) return;
   // selectLoading.value = true;
   // 这里可以调用实际的API获取账龄选项，暂时使用模拟数据
-  getRepayAgeingOption().then((res)=>{
+  getRepayAgeingOption().then((res) => {
     ageRangeOptions.value = res.data
-    
+
   })
 
 }
 const isAdmin = computed(() => store.getters.isAdmin)
+
+// 组件卸载时清理防抖定时器
+onBeforeUnmount(() => {
+  if (statisticsTimer.value) {
+    clearTimeout(statisticsTimer.value);
+    statisticsTimer.value = null;
+  }
+});
+
 defineExpose({
   getList,
   resetIds,

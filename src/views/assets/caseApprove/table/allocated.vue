@@ -475,8 +475,8 @@ function handle(type, row) {
         req.queryParam.pageNum = undefined;
         req.queryParam.pageSize = undefined;
         req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum && queryParams.value.entrustingBatchNum.length
-          ? String(queryParams.value.entrustingBatchNum)
-          : undefined;
+          ? queryParams.value.entrustingBatchNum
+          : [];
         req.queryParam.examineState = queryParams.value.examineState && queryParams.value.examineState.length
           ? String(queryParams.value.examineState)
           : undefined;
@@ -550,9 +550,9 @@ function checkSelectable() {
   return !queryParams.value.allQuery;
 }
 
-//分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案
+//分案模式 0-快速分案，1-规则分案，2-共债分案，3-模板分案,4-预分案
 function allocationWayFor(row) {
-  return ["快速分案", "规则分案", "共债分案", "模板分案"][row.allocationWay];
+  return ["快速分案", "规则分案", "共债分案", "模板分案","预分案"][row.allocationWay];
 }
 
 //分案结果 0-成功，1-失败，2-部分成功

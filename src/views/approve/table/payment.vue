@@ -389,6 +389,11 @@ function download() {
     req.queryParam.pageNum = undefined;
     req.queryParam.pageSize = undefined;
     req.queryParam.allQuery = true;
+    
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (req.queryParam.caseId) {
+      req.queryParam.caseIdsArr = req.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+    }
   }
   proxy.downloadforjson("caseManage/approve/exportRepayment", req, `回款数据.xlsx`);
 }
@@ -400,6 +405,12 @@ function getList(query) {
     activeTab.value == "全部" ? undefined : activeTab.value;
   queryParams.value.repaymentType =
     settleState.value == "全部" ? undefined : settleState.value;
+  
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (queryParams.value.caseId) {
+    queryParams.value.caseIdsArr = queryParams.value.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+  
   loading.value = true;
   repaymentList(queryParams.value)
     .then((res) => {
@@ -424,6 +435,12 @@ function getRepaymentStageEnumsFun() {
 async function getListCount() {
   let req = JSON.parse(JSON.stringify(queryParams.value));
   req.allQuery = allQuery.value;
+  
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (req.caseId) {
+    req.caseIdsArr = req.caseId.split(',').filter(id => id.trim()).join(',');
+  }
+  
   if (!allQuery.value) {
     console.log(ids.value)
     req.ids = ids.value;
@@ -536,6 +553,11 @@ async function approveHandle(row) {
       form.value.ids = undefined;
       form.value.queryParam = JSON.parse(JSON.stringify(queryParams.value));
       form.value.queryParam.allQuery = allQuery.value;
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.value.queryParam.caseId) {
+        form.value.queryParam.caseIdsArr = form.value.queryParam.caseId.split(',').filter(id => id.trim()).join(',');
+      }
     }
   }
   open.value = true;

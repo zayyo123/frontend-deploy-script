@@ -9,14 +9,13 @@
       inline
       label-width="130px"
     >
-      <el-form-item label="案件ID" prop="caseId">
+      <el-form-item label="案件ID" prop="caseIdsStr">
         <el-input
           v-model="queryParams.caseId"
-          onkeyup="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          oninput="value=value.replace(/[^\x00-\xff]|\s|[A-z]/g, '')"
-          placeholder="请输入案件ID"
+          placeholder="请输入案件ID，多个用英文逗号分隔"
           clearable
           style="width: 320px"
+          @blur="handleCaseIdInput"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
@@ -116,7 +115,7 @@
             style="width: 48%"
             placeholder="最低值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
           <span>—</span>
           <el-input
@@ -124,7 +123,7 @@
             style="width: 48%"
             placeholder="最高值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
         </div>
       </el-form-item>
@@ -176,7 +175,7 @@
             style="width: 48%"
             placeholder="最低值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
           <span>—</span>
           <el-input
@@ -184,7 +183,7 @@
             style="width: 48%"
             placeholder="最高值"
             clearable
-            oninput="value=value.replace(/[^\d.]/g, '')"
+            oninput="value = value.replace(/[^\d.]/g, '')"
           />
         </div>
       </el-form-item>
@@ -270,7 +269,7 @@
         </el-select>
       </el-form-item>
       <el-form-item label="省份筛选" prop="registerList">
-        <el-select
+        <!-- <el-select
           v-model="queryParams.registerList"
           placeholder="请输入或选择省份"
           @focus="getProvince"
@@ -286,7 +285,18 @@
             :label="item.info"
             :value="item.info"
           />
-        </el-select>
+        </el-select> -->
+        <el-cascader
+          @focus="getProvince"
+          v-model="registerList"
+          :options="areaOptions"
+          :props="cascaderProps"
+          filterable
+          :reserve-keyword="false"
+          clearable
+          placeholder="请选择省 / 市 / 区（可输入搜索）"
+          style="width: 320px"
+        />
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -445,6 +455,19 @@
         </el-select>
       </el-form-item>
 
+      <el-form-item label="是否失信被执行人" prop="isDishonest">
+        <el-select
+          v-model="queryParams.isDishonest"
+          placeholder="请选择"
+          clearable
+          :reserve-keyword="false"
+          style="width: 320px"
+        >
+          <el-option label="是" value="是" />
+          <el-option label="否" value="否" />
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="停案类型" prop="stopUrgingType">
         <el-select
           v-model="queryParams.stopUrgingType"
@@ -513,13 +536,20 @@
           />
         </el-select>
       </el-form-item>
+      <el-form-item label="剩余债权本金">
+        <div class="range-area" style="width: 320px">
+          <el-input v-model="queryParams.syYhPrincipal1" clearable />
+          <span>-</span>
+          <el-input v-model="queryParams.syYhPrincipal2" clearable />
+        </div>
+      </el-form-item>
     </el-form>
 
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+      <el-button type="primary" icon="Search" @click="handleQuery"
         >搜索
       </el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
     <el-row class="mb10 mt10 h32">
@@ -676,6 +706,25 @@
     </el-row>
 
     <el-row class="mb10">
+      <el-dropdown
+        v-hasPermi="['case:manage:division:pre']"
+        class="mr10"
+        @command="openPreDivisionDialog"
+      >
+        <el-button type="primary" plain>
+          放入预分案池<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="pre" :disabled="single"
+              >放入预分案池</el-dropdown-item
+            >
+            <el-dropdown-item command="preTemplate"
+              >模板导入预分案池</el-dropdown-item
+            >
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
       <el-button
         v-hasPermi="['case:manage:division:fast']"
         plain
@@ -700,6 +749,13 @@
         >模板分案
       </el-button>
       <div class="top-right-btn">
+        <el-button
+          v-hasPermi="['case:manage:update:dishonest']"
+          plain
+          type="warning"
+          @click="openUpdateDishonestExecutor"
+          >更新失信执行人
+        </el-button>
         <el-button
           v-hasPermi="['case:manage:division:joint']"
           plain
@@ -790,6 +846,15 @@
           </div>
         </template>
       </el-table-column>
+      <el-table-column
+        label="合同号"
+        align="center"
+        key="ycContractNo"
+        prop="ycContractNo"
+        width="170px"
+        v-if="columns[31].visible"
+        show-overflow-tooltip
+      />
       <el-table-column
         label="工单类型"
         align="center"
@@ -1138,6 +1203,14 @@
         v-if="columns[25].visible"
         width="100"
       />
+      <el-table-column
+        label="是否失信被执行人"
+        align="center"
+        key="isDishonest"
+        prop="isDishonest"
+        v-if="columns[30].visible"
+        width="120"
+      />
       <el-table-column label="操作" width="100" fixed="right">
         <template #default="{ row }">
           <el-dropdown trigger="hover" @command="handlesCommand">
@@ -1241,6 +1314,11 @@
 
     <!-- 资料申请 -->
     <applyData ref="applyDataRef" />
+
+    <!-- 更新失信执行人 -->
+    <UpdateDishonestExecutorDrawer v-model="updateDishonestExecutorVisible" />
+    <!-- 模板导入预分案池抽屉 -->
+    <templateImportPreDivision ref="templateImportPreDivisionRef" />
   </div>
 </template>
 
@@ -1259,6 +1337,8 @@ import templateRestoration from "./dialogIndex/templateRestoration.vue";
 import payment from "./dialogIndex/payment.vue";
 import reduction from "./dialogIndex/reduction.vue";
 import applyData from "./dialogIndex/applyData.vue";
+import UpdateDishonestExecutorDrawer from "./drawer/UpdateDishonestExecutorDrawer.vue";
+import templateImportPreDivision from "./dialogIndex/templateImportPreDivision.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -1267,22 +1347,26 @@ import {
   getOwners,
   getLabels,
   getCaseCount,
-  getProvinces,
+  getCityOptions,
   getProductTypes,
   getTeam,
   getStopType,
   getQuestionTypeStates,
+  addPool,
+  importPreAllocation,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
+import { ElMessageBox, ElMessage } from "element-plus";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
-
+const registerList = ref([]);
+let ruleResult = false; //是否存在规则
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -1308,6 +1392,7 @@ const data = reactive({
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
     ticketType: [], // 工单类型列表
+    isDishonest: "", // 是否失信被执行人
   },
 });
 const rangfiles = [
@@ -1372,9 +1457,13 @@ const selectedCaseInfo = ref({});
 const settleState = ref([]);
 const activeTab = ref("0");
 
+// 更新失信执行人抽屉显示状态
+const updateDishonestExecutorVisible = ref(false);
+
 // 列显隐信息
 const columns = ref([
   { key: 0, label: "案件ID", visible: true },
+  { key: 31, label: "合同号", visible: true },
   { key: 29, label: "工单类型", visible: true },
   { key: 1, label: "借据号", visible: true },
   { key: 2, label: "分配状态", visible: true },
@@ -1405,6 +1494,7 @@ const columns = ref([
   { key: 27, label: "停催类型", visible: true },
   { key: 28, label: "账龄", visible: true },
   { key: 29, label: "还款状态", visible: true },
+  { key: 30, label: "是否失信被执行人", visible: true },
 ]);
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
@@ -1414,7 +1504,21 @@ const settlementStatus = [
   { label: "结清还款", value: 2 },
 ];
 const productType = ref([]);
-const provinceScreening = ref([]);
+
+const cascaderProps = {
+  checkStrictly: true, // 允许选任意层级
+  emitPath: true, // 返回完整路径 [省, 市, 区]
+  multiple: true,
+  value: "label",
+  label: "label",
+};
+
+const areaNameList = computed(() => {
+  return registerList.value.map((item) => item.join("")).join(",");
+});
+
+// 省市区三级联动假数据（后续可替换为接口返回的数据）
+const areaOptions = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
 const filterHistoryData = [
@@ -1453,6 +1557,17 @@ function getList() {
   if (Array.isArray(form.ticketType)) {
     form.ticketType = form.ticketType.join(",");
   }
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (form.caseId) {
+    form.caseIdsArr = form.caseId
+      .split(",")
+      .filter((id) => id.trim())
+      .join(",");
+    delete form.caseId;
+  }
+
+  form.registerList = areaNameList.value || undefined;
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1513,8 +1628,8 @@ function getProductType() {
 
 //获取省份筛选
 function getProvince() {
-  getProvinces().then((res) => {
-    provinceScreening.value = res.data;
+  getCityOptions().then((res) => {
+    areaOptions.value = res.data;
   });
 }
 
@@ -1595,6 +1710,18 @@ function getWorkOrderTypes() {
   });
 }
 
+// 处理案件ID输入，自动转换中文逗号为英文逗号
+function handleCaseIdInput() {
+  if (queryParams.value.caseId) {
+    // 将中文逗号转换为英文逗号
+    queryParams.value.caseId = queryParams.value.caseId.replace(/，/g, ",");
+    // 去除多余的空格
+    queryParams.value.caseId = queryParams.value.caseId
+      .replace(/\s*,\s*/g, ",")
+      .trim();
+  }
+}
+
 //搜索
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
@@ -1614,7 +1741,7 @@ function downTpl() {
   proxy.download(
     "caseManage/case/download/batchOperationTemplate",
     {},
-    `tpl_批量操作.xlsx`
+    `tpl_批量操作.xlsx`,
   );
 }
 
@@ -1648,15 +1775,19 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
+  registerList.value = [];
   getList();
 }
 
+let allocationCountReqSeq = 0; // 统计请求序号，避免旧响应覆盖新数据
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
     timer.value = null;
   }
   timer.value = setTimeout(() => {
+    timer.value = null;
+    const currentReqSeq = ++allocationCountReqSeq;
     let form = JSON.parse(JSON.stringify(queryParams.value));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
@@ -1665,6 +1796,16 @@ function getStaticForQuery() {
     if (Array.isArray(form.ticketType)) {
       form.ticketType = form.ticketType.join(",");
     }
+
+    // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+    if (form.caseId) {
+      form.caseIdsArr = form.caseId
+        .split(",")
+        .filter((id) => id.trim())
+        .join(",");
+      delete form.caseId;
+    }
+    form.registerList = areaNameList.value || undefined;
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -1672,30 +1813,44 @@ function getStaticForQuery() {
       : "";
     let req = proxy.addFieldsRange(form, rangfiles);
     if (
-      checkedType.value[0] == "本页选中" ||
-      checkedType.value[0] == undefined
+      (checkedType.value[0] == "本页选中" ||
+        checkedType.value[0] == undefined) &&
+      caseIds.value.length > 0 // 只有在有选中案件时才传递caseIds
     ) {
-      req = form;
-      req.caseIds = caseIds.value.toString();
+      // 本页选中：只传递当前页的案件ID，不传递筛选条件
+      // 获取当前页实际选中的案件ID（不包括其他页面的选中项）
+      const currentPageIds = selectedArr.value
+        .map((item) => item.caseId)
+        .filter((item) => item);
+      req = {
+        caseIds: currentPageIds.toString(),
+      };
     }
     form.entrustingBatchNums = form.entrustingBatchNums
       ? String(form.entrustingBatchNums)
       : "";
-    getCaseCount(req)
-      .then((res) => {
+
+    // 转换 caseIds 参数为数组格式
+    const requestParams = { ...req };
+    if (requestParams.caseIds && typeof requestParams.caseIds === "string") {
+      requestParams.caseIds = requestParams.caseIds
+        .split(",")
+        .filter((id) => id.trim());
+    }
+
+    getCaseCount(requestParams).then((res) => {
+      if (currentReqSeq === allocationCountReqSeq) {
+        //避免旧响应覆盖新数据
         statistics.value = res.data;
-      })
-      .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
-      });
+      }
+    });
   }, 500);
 }
 watch(
   () => queryParams.value.pageSize,
   () => {
     selectedArr.value = [];
-  }
+  },
 );
 
 watch(caseList, (newval, preval) => {
@@ -1728,7 +1883,7 @@ watch([selectedArr, checkedType], (newval) => {
     //添加选择的数据
     let caseTableIds = caseList.value.map((item) => item.caseId);
     caseIds.value = caseIds.value.filter(
-      (item) => !caseTableIds.includes(item)
+      (item) => !caseTableIds.includes(item),
     );
     caseIds.value = [...new Set([...caseIds.value, ...pageIds])];
     single.value = !(caseIds.value?.length > 0);
@@ -1768,16 +1923,39 @@ function checkedTypeChange(val) {
     //全不选
     multipleTableRef.value.clearSelection();
     checkStatus.value[0].indeterminate = false;
+    caseIds.value = []; // 清空案件ID，避免传递错误的ID
+    selectedArr.value = []; // 清空选中数组
   } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
+    // 切换选择模式时，先清空之前的选择状态
+    if (checkedType.value[0] === "本页选中") {
+      // 从"搜索结果全选"切换到"本页选中"时，清空之前的选择
+      caseIds.value = [];
+      selectedArr.value = [];
+      multipleTableRef.value.clearSelection();
+
+      // 然后选中当前页所有案件
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+
+      // 重新收集当前页的案件ID
+      const currentPageIds = caseList.value.map((item) => item.caseId);
+      caseIds.value = currentPageIds;
+      selectedArr.value = [...caseList.value];
+    } else {
+      // 切换到"搜索结果全选"
+      caseList.value.length > 0 &&
+        caseList.value.map((item) => {
+          multipleTableRef.value.toggleRowSelection(item, true);
+        });
+    }
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
   } else {
+    // 切换到"本页选中"时，确保重置allQuery状态
     queryParams.value.allQuery = false;
   }
 }
@@ -1785,12 +1963,19 @@ function checkedTypeChange(val) {
 //选择列表
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
+  // 只在非"搜索结果全选"模式下处理选择状态
   if (checkedType.value[0] != "搜索结果全选") {
     if (selectedArr.value.length == caseList.value?.length) {
       checkedType.value[0] = "本页选中";
     } else {
       checkedType.value = [];
     }
+
+    // 重新计算 caseIds.value，确保只包含当前页实际选中的案件ID
+    const currentPageSelectedIds = selectedArr.value
+      .map((item) => item.caseId)
+      .filter((id) => id);
+    caseIds.value = currentPageSelectedIds;
   }
 }
 
@@ -1847,6 +2032,7 @@ function toFast() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
+    obj.registerList = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -1874,6 +2060,7 @@ function toRules() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
+    obj.registerList = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -1913,23 +2100,34 @@ async function handleExport(i) {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
+
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (form.caseId) {
+        form.caseIdsArr = form.caseId
+          .split(",")
+          .filter((id) => id.trim())
+          .join(",");
+        delete form.caseId;
+      }
+
+      form.registerList = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
         ? String(form.entrustingBatchNums)
         : "";
     }
-    const result = await proxy.download(
+    const result = await proxy.downloadforjson(
       "caseManage/case/download/exportAllocationHistory",
       form,
-      `tpl_分案历史.xlsx`
+      `tpl_分案历史.xlsx`,
     );
 
     blobToOriginalData(result)
       .then((array) => {
         proxy.$modal.alertWarning(
           `此导出操作已成功提交，请前往导出日志查看导出结果!\n
-         任务文件名称：${array.data}`
+         任务文件名称：${array.data}`,
         );
       })
       .catch((error) => {
@@ -1951,6 +2149,11 @@ function tojointDebt() {
 //案件批量操作
 function caseBatchHandle() {
   router.push("/assets/caseManage-handle/batchHandle");
+}
+
+//打开更新失信执行人抽屉
+function openUpdateDishonestExecutor() {
+  updateDishonestExecutorVisible.value = true;
 }
 
 //打开回收案件等案件操作
@@ -1993,6 +2196,7 @@ function openLabelCase() {
     if (Array.isArray(data.queryParams.ticketType)) {
       data.queryParams.ticketType = data.queryParams.ticketType.join(",");
     }
+    data.queryParams.registerList = areaNameList.value || undefined;
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -2030,6 +2234,17 @@ function propData(query) {
   form.entrustingBatchNums = form.entrustingBatchNums
     ? String(form.entrustingBatchNums)
     : "";
+
+  // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+  if (form.caseId) {
+    form.caseIdsArr = form.caseId
+      .split(",")
+      .filter((id) => id.trim())
+      .join(",");
+    delete form.caseId;
+  }
+
+  form.registerList = areaNameList.value || undefined;
   return form;
 }
 //获取委案批次号
@@ -2055,7 +2270,7 @@ const changeCategory = (value) => {
   if (value) {
     resetTeamTree();
     const lawyerArr = categoryOptions.value.filter(
-      (item) => item.teamType == value
+      (item) => item.teamType == value,
     );
     lawyerArr.forEach((item) => {
       lawyerOptions.value = item.categoryList;
@@ -2114,6 +2329,165 @@ const handleSingleCaseCommand = (command) => {
     default:
       break;
   }
+};
+
+//是否放入预分案池弹窗
+const openPreDivisionDialog = (command) => {
+  ElMessageBox.confirm(
+    `
+  <div>
+    <div style="color:#303133;font-size:14px;">
+      此操作将对案件放入预分案池，是否继续？
+    </div>
+    <div style="color:#909399;font-size:12px;margin-top:6px;">
+      将会按照预分案规则的案件别除设置进行案件剔除
+    </div>
+  </div>
+  `,
+    "提示",
+    {
+      dangerouslyUseHTMLString: true,
+      type: "warning",
+      confirmButtonText: "确定",
+      cancelButtonText: "取消",
+      beforeClose: async (action, instance, done) => {
+        if (action === "confirm") {
+          // 点击确定时，不立即关闭，显示 loading
+          instance.confirmButtonLoading = true;
+          try {
+            if (command === "pre") {
+              toPreDivision()
+                .then(() => {
+                  done();
+                })
+                .catch((err) => {
+                  done();
+                  // 从 Error 对象的 message 属性中获取错误信息
+                  const errorMessage = err?.message || String(err) || "";
+
+                  // 只有当错误信息包含"【人工操作】预分案规则未开启！"时才弹出弹窗
+                  if (errorMessage.includes("【人工操作】预分案规则未开启！")) {
+                    // 关闭 request.js 中统一弹出的 message 提示
+                    ElMessage.closeAll();
+                    // 使用 nextTick 确保消息已关闭后再显示弹窗
+                    nextTick(() => {
+                      ElMessageBox.confirm(
+                        `
+                        <div>
+                          <div style="color:#303133;font-size:14px;">
+                            请先开启人工类型的预分案规则设置
+                          </div>
+                          <div style="color:#909399;font-size:12px;margin-top:6px;">
+                            需要先开启规则再操作放入预分案池
+                          </div>
+                        </div>
+                        `,
+                        "提示",
+                        {
+                          dangerouslyUseHTMLString: true,
+                          type: "error",
+                          confirmButtonText: "前往设置",
+                          cancelButtonText: "关闭",
+                        },
+                      )
+                        .then(() => {
+                          router.push("/assets/preallocation/rulesSetting");
+                        })
+                        .catch(() => {
+                          // 用户点击关闭，不做任何操作
+                        });
+                    });
+                  }
+                })
+                .finally(() => {
+                  instance.confirmButtonLoading = false;
+                });
+            } else {
+              toPreDivisionTemplate();
+              done(); //关闭弹窗
+            }
+          } catch (error) {
+            instance.confirmButtonLoading = false;
+            // 请求失败关闭弹窗
+            done();
+          }
+        } else {
+          // 点击取消时直接关闭
+          done();
+        }
+      },
+    },
+  ).catch(() => {
+    // 用户点击关闭按钮或取消按钮
+  });
+};
+
+// 放入预分案池
+const toPreDivision = async () => {
+  try {
+    let obj = {};
+    if (checkedType.value[0] === "本页选中" || checkedType.value.length === 0) {
+      obj.caseIdsStr = caseIds.value.join(",");
+      obj.allQuery = false;
+    } else {
+      if (queryParams.value.name) {
+        queryParams.value.outsourcingTeamId =
+          queryParams.value.name.split(":")[1];
+      } else {
+        queryParams.value.outsourcingTeamId = undefined;
+      }
+      queryParams.value.allocatedStateStr =
+        activeTab.value == "全部" ? undefined : activeTab.value;
+      // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
+      if (
+        settleState.value &&
+        (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)
+      ) {
+        queryParams.value.repaymentState = Array.isArray(settleState.value)
+          ? settleState.value.join(",")
+          : String(settleState.value);
+      } else {
+        delete queryParams.value.repaymentState;
+      }
+      let form = proxy.addFieldsRange(queryParams.value, rangfiles);
+      if (Array.isArray(form.batchNum)) {
+        form.batchNum = String(form.batchNum);
+      }
+      // 工单类型数组转字符串（单选和多选都传字符串）
+      if (Array.isArray(form.ticketType)) {
+        form.ticketType = form.ticketType.join(",");
+      }
+      form.registerList = areaNameList.value || undefined;
+      form.entrustingBatchNums = form.entrustingBatchNums
+        ? String(form.entrustingBatchNums)
+        : "";
+      delete form.pageSize;
+      delete form.pageNum;
+
+      obj = {
+        allQuery: true,
+        ...form,
+      };
+    }
+    // return Promise，让 await 等待请求完成
+    return addPool(obj)
+      .then(() => {
+        proxy.$modal.msgSuccess("放入预分案池成功");
+      })
+      .catch((err) => {
+        proxy.$modal.msgError(err.message);
+        throw err; // 重新抛出错误，让调用方知道请求失败
+      });
+  } catch (error) {
+    console.error("---调试---:", error);
+    throw error;
+  }
+};
+
+// 模板导入放入预分案池
+const toPreDivisionTemplate = async () => {
+  // 打开模板导入预分案池抽屉
+  proxy.$refs["templateImportPreDivisionRef"].opendialog();
 };
 </script>
 

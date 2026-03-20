@@ -350,6 +350,7 @@ const previewData = ref({
 const { form, rules } = toRefs(data);
 
 onActivated(() => {
+  console.log('触发了onActivated')
   try {
     const { checkedType, query } = JSON.parse(
       localStorage.getItem(`${route.query.time}`)
@@ -367,8 +368,22 @@ onActivated(() => {
       query.pageSize = undefined;
       query.pageNum = undefined;
       obj = JSON.parse(JSON.stringify(query));
+      
+      // 处理案件ID，将逗号分隔的字符串转换为逗号拼接的字符串格式
+      if (obj.caseId) {
+        obj.caseIdsArr = obj.caseId.split(',').filter(id => id.trim()).join(',');
+        delete obj.caseId;
+      }
+      
       form.value.queryParam = proxy.addFieldsRange(obj, rangfiles);
     }
+    
+    // 处理 ticketType 字段，将字段名改为 ticketTypeList 并删除原字段
+    if (obj.ticketType !== undefined) {
+      obj.ticketTypeList = obj.ticketType;
+      delete obj.ticketType;
+    }
+    
     getFastAllocationQuery(obj).then((res) => {
       queryRes.value = res.data;
     });

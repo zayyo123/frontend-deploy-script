@@ -410,8 +410,8 @@ function handle(type, row) {
         req.queryParam.pageSize = undefined;
         req.queryParam.entrustingBatchNum = queryParams.value.entrustingBatchNum
           .length
-          ? String(queryParams.value.entrustingBatchNum)
-          : undefined;
+          ? queryParams.value.entrustingBatchNum
+          : [];
         req.queryParam.examineState = queryParams.value.examineState.length
           ? String(queryParams.value.examineState)
           : undefined;

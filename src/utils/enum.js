@@ -14,7 +14,7 @@ export const sendStatusEnum = { 0: '已发送', 1: '发送失败', 2: '未发送
 export const executionTimeEnum = { 0: '每天执行', 1: '周一至周五执行' }
 
 // 分配模式
-export const allocatWayEnum = { 0: '快速分案', 1: '规则分案', 2: '共债分案', 3: '模板分案' }
+export const allocatWayEnum = { 0: '快速分案', 1: '规则分案', 2: '共债分案', 3: '模板分案',4:'预分案' }
 
 // 处理状态模式
 export const approveStatusEnum = { 0: '通过', 1: '不通过', 4: '已退案关闭' }
@@ -103,10 +103,12 @@ export const sendLetterStatushandleEnum = { 0: '待审核', 1: '审核中', 2: '
 export const SIGN_TYPE_MAP = { 0: '无需用印', 1: '公章', 2: '法人章', 3: '公章+法人章' }
 export const SIGN_TYPE_OPTIONS = Object.entries(SIGN_TYPE_MAP).map(([value, label]) => ({ label, value: Number(value) }))
 //申请状态
-export const approveEnum = { 0:"待审核",1:"审核中",2:"已通过",3:"未通过",4:"已撤销",5:"已作废", }
+export const approveEnum = { 0: "待审核", 1: "审核中", 2: "已通过", 3: "未通过", 4: "已撤销", 5: "已作废", }
 
 //审核状态
-export const examineStateEnum = { 0:"waitingForApproval",1:"approvin",2:"approved",3:"notApproved",4:"revoked"}
+export const examineStateEnum = { 0: "waitingForApproval", 1: "approvin", 2: "approved", 3: "notApproved", 4: "revoked" }
 
 // 立项类型
 export const erectNapeEnum = { 0: '项目立项', 1: '尽调方案', 2: '尽调实施', 3: '资产估值', 4: '初步评估', 5: '处置预案', 6: '尽调报告', }
+
+export const handleStutasEnum = { 0: "已同意", 1: "未同意", 2: "待处理", 3: "已完成", 4: "已撤销", 5: "已退案关闭", 6: '已失效' }

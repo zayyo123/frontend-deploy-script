@@ -298,7 +298,7 @@ export function downloadFile(url, name) {
     console.error('下载URL不能为空');
     return;
   }
-  
+
   if (!name || name.trim() === '') {
     console.error('文件名不能为空');
     return;
@@ -368,4 +368,21 @@ export function thousandsSeparator(amount) {
   // 将整数部分按每三位添加逗号
   amountStr = amountStr.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${amountStr}.00`;
+}
+
+// 格式化参数
+export function formatParamsQuery(queryParams, isDelPage = false) {
+  let reqParams = JSON.parse(JSON.stringify(queryParams))
+  for (const key in reqParams) {
+    if (Object.hasOwnProperty.call(reqParams, key)) {
+      if (Array.isArray(reqParams[key])) {
+        reqParams[key] = String(reqParams[key])
+      }
+    }
+  }
+  if (isDelPage) {
+    delete reqParams.pageNum
+    delete reqParams.pageSize
+  }
+  return reqParams
 }
