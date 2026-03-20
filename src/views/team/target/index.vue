@@ -104,7 +104,7 @@
       </el-table-column>
       <el-table-column label="邮件下发月回款目标" align="center" key="targetMoneyLock" prop="targetMoneyLock" width="160">
         <template #default="{ row }">
-          {{ (row.targetMoneyLock && row.targetMoneyLock != 0) ? proxy.formatAmountWithComma(row.targetMoneyLock || 0) :
+          {{ (row.targetMoneyLock && row.targetMoneyLock != 0) ? row.targetMoneyLock :
             '-' }}
         </template>
       </el-table-column>
