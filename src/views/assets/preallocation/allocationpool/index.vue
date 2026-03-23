@@ -279,6 +279,7 @@
           filterable
           :reserve-keyword="false"
           clearable
+          @change="changeProvince"
           placeholder="请选择省 / 市 / 区（可输入搜索）"
           style="width: 320px"
           :max-collapse-tags="2"
@@ -1372,6 +1373,7 @@ const router = useRouter();
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const total = ref(0);
+const checkAll = ref(false);
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -1645,7 +1647,6 @@ function getProvince() {
 
 //省份全选
 function handleCheckAll(val) {
-  console.log('val',val)
   if(val) {
   const allCheck=  areaOptions.value.map(item => {
     return [item.label];
@@ -2223,6 +2224,15 @@ function updateCaseFun() {
 //导出
 function exportCaseFun() {
   proxy.$refs["exportdialogRef"].opendialog();
+}
+
+//省份筛选选择
+function changeProvince(value) {
+  if(value.length == areaOptions.value.length) {
+    checkAll.value = true;
+  }else {
+    checkAll.value = false;
+  }
 }
 </script>
   

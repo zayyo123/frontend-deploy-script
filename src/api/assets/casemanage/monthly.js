@@ -19,9 +19,9 @@ export function getOpenDateRange(query) {
 }
 
 // 查询所有产品
-export function getAllProduct(query) {
+export function getAllOwnerName(query) {
   return request({
-    url: '/caseManage/monthlyCaseAllocation/selectAllProduct',
+    url: '/caseManage/monthlyCaseAllocation/selectAllOwnerName',
     method: 'get',
     params: query
   })

@@ -282,6 +282,7 @@
           placeholder="请选择省 / 市 / 区（可输入搜索）"
           style="width: 320px"
           :max-collapse-tags="2"
+          @change="changeProvince"
         >
         <template #header>
           <el-checkbox
@@ -1363,6 +1364,7 @@ const loading = ref(false);
 const total = ref(0);
 const registerList = ref([]);
 let ruleResult = false; //是否存在规则
+const checkAll = ref(false);
 // 表单验证规则
 const rules = {
   entrustingTeamIdList: [
@@ -2498,6 +2500,16 @@ const toPreDivisionTemplate = async () => {
   // 打开模板导入预分案池抽屉
   proxy.$refs["templateImportPreDivisionRef"].opendialog();
 };
+
+
+//省份筛选选择
+function changeProvince(value) {
+  if(value.length == areaOptions.value.length) {
+    checkAll.value = true;
+  }else {
+    checkAll.value = false;
+  }
+}
 </script>
 
 <style lang="scss" scoped>

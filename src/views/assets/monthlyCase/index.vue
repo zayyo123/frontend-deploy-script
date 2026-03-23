@@ -3,17 +3,17 @@
     <!-- 筛选条件区 -->
     <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" :rules="rules" inline
       label-width="130px">
-      <el-form-item label="产品名称" prop="productName">
-        <el-select v-model="queryParams.productName" placeholder="请选择产品名称" clearable filterable
-          multiple :reserve-keyword="false" style="width: 320px">
-          <el-option v-for="item in productType" :key="item.id || item.code || item.value" 
+      <el-form-item label="转让方" prop="ownerName">
+        <el-select v-model="queryParams.ownerName" placeholder="请选择转让方" clearable filterable  collapse-tags 
+          multiple  collapse-tags-tooltip :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in ownerNameList" :key="item.id || item.code || item.value" 
             :label="item" 
             :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="资产包名称" prop="packageName">
-        <el-select v-model="queryParams.packageName" placeholder="请选择资产包名称" clearable filterable
-          multiple :reserve-keyword="false" style="width: 320px">
+        <el-select v-model="queryParams.packageName" placeholder="请选择资产包名称" clearable filterable collapse-tags-tooltip
+         collapse-tags multiple :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in packageName" :key="item.id || item.code || item.value" 
             :label="item" 
             :value="item" />
@@ -21,7 +21,7 @@
       </el-form-item>
       <el-form-item label="机构名称" prop="teamId">
         <el-select v-model="queryParams.teamId" placeholder="请选择机构名称" clearable filterable
-          multiple :reserve-keyword="false" style="width: 320px">
+          multiple collapse-tags-tooltip collapse-tags :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in teamOptions" :key="item.id" 
             :label="item.cname" 
             :value="item.id" />
@@ -96,7 +96,6 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
-      <!-- <el-table-column label="产品" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[12].visible" /> -->
        <el-table-column label="转让方" align="center" prop="ownerName" min-width="140" show-overflow-tooltip key="ownerName" v-if="columns[12].visible"></el-table-column>
       <el-table-column label="资产包" align="center" prop="packageName" min-width="140" show-overflow-tooltip key="packageName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
@@ -199,7 +198,7 @@
 import { downloadFile } from "@/utils/common";
 import { parseTime } from "@/utils/ruoyi";
 import { downloadforjson } from "@/utils/request";
-import { getMonthlyList,  getAllProduct, updateReviewed, getOrganizationName, downloadCollectors,getPackageName } from "@/api/assets/casemanage/monthly.js";
+import { getMonthlyList,  getAllOwnerName, updateReviewed, getOrganizationName, downloadCollectors,getPackageName } from "@/api/assets/casemanage/monthly.js";
 import SetOpenDateDialog from "./dialog/setOpenDate.vue";
 import RejectDialog from "./dialog/rejectDialog.vue";
 
@@ -216,7 +215,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    productName: [], // 产品名称数组，支持多选
+    ownerName: [], // 产品名称数组，支持多选
     teamId: [], // 机构ID数组，支持多选
     allQuery: false, // 是否搜索结果全选
     sortOrder: 2, // 默认降序排列
@@ -227,7 +226,7 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 
 // 基础数据
-const productType = ref([]);
+const ownerNameList = ref([]);
 const teamOptions = ref([]);
 const packageName = ref([]);
 const monthlyList = ref([]);
@@ -302,12 +301,12 @@ function transformApplyMonth(params) {
     delete result.teamId;
   }
   
-  // 处理产品名称数组
-  if (params.productName && Array.isArray(params.productName) && params.productName.length > 0) {
-    result.productName = params.productName.join(',');
+  // 处理转让方名称数组
+  if (params.ownerName && Array.isArray(params.ownerName) && params.ownerName.length > 0) {
+    result.ownerName = params.ownerName.join(',');
   } else {
-    // 如果没有选择产品，删除该字段
-    delete result.productName;
+    // 如果没有选择转让方，删除该字段
+    delete result.ownerName;
   }
   
   // 处理资产包名称数组
@@ -390,10 +389,10 @@ function getList() {
   }).finally(() => loading.value = false);
 }
 
-//获取产品类型
-function getProductType() {
-  getAllProduct().then((res) => {
-    productType.value = res.data || [];
+//获取转让方类型
+function getAllOwnerNameList() {
+  getAllOwnerName().then((res) => {
+    ownerNameList.value = res.data || [];
   });
 }
 
@@ -430,7 +429,7 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    productName: [],
+    ownerName: [],
     teamId: [],
     packageName: [],
     allQuery: false, // 重置时应该清除搜索结果全选状态
@@ -842,7 +841,7 @@ function getRegionDisplay(regionStr) {
 // 初始化
 onMounted(() => {
   getList();
-  getProductType(); // 初始化时获取产品下拉选项
+  getAllOwnerNameList(); // 初始化时获取产品下拉选项
   getTeamOptions(); // 初始化时获取机构下拉选项
   getPackageNameApi(); // 初始化时获取资产包下拉选项
 });

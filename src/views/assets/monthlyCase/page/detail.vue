@@ -156,7 +156,7 @@ async function loadDetailData(id) {
 
 // 下载文件
 function handleDownloadFile(file) {
-  downloadCollectors({ id: file.id }).then((res) => {
+  downloadCollectors({ id: file.batchId }).then((res) => {
       //数据流下载
       const blob = new Blob([res], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
