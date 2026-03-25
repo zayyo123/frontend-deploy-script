@@ -35,7 +35,7 @@ const props = defineProps({
     type: Array,
     default: [1,2,3]
   },
-  title: {
+  typeTitle: {
     type: String,
     default: "",//发送到后端的对应页面列表
   }
@@ -71,7 +71,7 @@ function dataChange(data) {
     for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
-    if(title){
+    if(props.typeTitle){
       //选择的数据发送到后端
     }
   }

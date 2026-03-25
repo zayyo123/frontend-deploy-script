@@ -43,7 +43,12 @@
       </el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-
+    <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
+      <el-tab-pane label="全部" name="全部" />
+      <el-tab-pane label="资产端" name="-1" />
+      <el-tab-pane label="机构" name="2" />
+      <el-tab-pane label="机构员工" name="0" />
+    </el-tabs>
     <el-table ref="multipleTableRef" v-loading="loading" :data="logininforList" @select="handleSelect"
       @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
@@ -92,7 +97,7 @@ const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
 const dialogVisible = ref(false);
-
+const activeTab = ref("全部");
 // 查询参数
 const queryParams = ref({
   pageNum: 1,
@@ -103,6 +108,11 @@ const queryParams = ref({
   orderByColumn: undefined,
   isAsc: undefined,
 });
+
+function tabChange(tab) {//切换tab
+  queryParams.value.deptName = tab.name;
+  getList();
+}
 
 /** 查询登录日志列表 */
 function getList() {

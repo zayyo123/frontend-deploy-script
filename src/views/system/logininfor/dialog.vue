@@ -21,7 +21,7 @@
 
     <section class="detail-section">
       <div class="section-title">登录日志详情</div>
-      <el-table :data="pageList" border>
+      <el-table :data="pageList"> 
         <el-table-column label="访问编号" prop="infoId" min-width="120" />
         <el-table-column label="操作类型" prop="operTypeName" min-width="120" />
         <el-table-column label="操作说明" prop="msg" min-width="180" show-overflow-tooltip />
