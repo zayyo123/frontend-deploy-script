@@ -12,7 +12,9 @@
     <div class="case-table-section">
       <h3 class="section-title">案件信息</h3>
       <el-table :data="caseList" border >
-        <el-table-column label="产品" prop="productName" min-width="140" align="center" />
+        <!-- <el-table-column label="产品" prop="productName" min-width="140" align="center" /> -->
+        <el-table-column label="转让方" prop="ownerName" min-width="140" align="center" />
+        <el-table-column label="资产包名称" prop="packageName" min-width="140" align="center" />
         <el-table-column label="案件量" prop="requiredCaseCount" width="120" align="center" />
         <el-table-column label="地区" prop="region" min-width="150" align="center" />
         <el-table-column label="剩余本金（件均）" prop="remainingPrincipalAvg" width="150" align="center">
@@ -60,7 +62,7 @@
 <script setup name="MonthlyDetail">
 import { ref, onMounted, getCurrentInstance } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { getMonthlyCaseAllocationById ,getOpenDateRange} from "@/api/assets/casemanage/monthly.js";
+import { getMonthlyCaseAllocationById ,getOpenDateRange,downloadCollectors} from "@/api/assets/casemanage/monthly.js";
 import { numFilter, downloadFile } from "@/utils/common";
 
 const router = useRouter();
@@ -154,13 +156,30 @@ async function loadDetailData(id) {
 
 // 下载文件
 function handleDownloadFile(file) {
-  if (file.fileUrl) {
-    const fileName = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
-    downloadFile(file.fileUrl, fileName);
-    proxy.$modal.msgSuccess('开始下载文件');
-  } else {
-    proxy.$modal.msgWarning('文件下载地址不存在');
-  }
+  downloadCollectors({ id: file.batchId }).then((res) => {
+      //数据流下载
+      const blob = new Blob([res], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    }).catch((error) => {
+      console.error('下载文件出错:', error);
+      // proxy.$modal.msgWarning('文件下载失败');
+    });
+  // if (file.fileUrl) {
+  //   const fileName = `催员名单_${monthInfo.value.month || 'unknown'}.xlsx`;
+  //   downloadFile(file.fileUrl, fileName);
+  //   proxy.$modal.msgSuccess('开始下载文件');
+  // } else {
+  //   proxy.$modal.msgWarning('文件下载地址不存在');
+  // }
 }
 
 
