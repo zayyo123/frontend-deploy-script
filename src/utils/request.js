@@ -58,71 +58,98 @@ service.interceptors.request.use(config => {
     config.headers['Authorization'] = 'Bearer ' + getToken() // 让每个请求携带自定义token 请根据实际情况自行修改
   }
 
+  // GET 请求如果 params 是空对象，axios 仍可能把它序列化成 `params=%7B%7D`
+  // 这里直接移除，达到“未加密时也不带 params”的效果。
+  if (
+    config.method === 'get' &&
+    config.params &&
+    typeof config.params === 'object' &&
+    !Array.isArray(config.params) &&
+    Object.keys(config.params).length === 0
+  ) {
+    delete config.params;
+  }
+
+  // 兜底：更常见的情况是 config.params 里有个字段名也叫 `params`，
+  // 它的值是空对象：最终会拼成 `&params=%7B%7D`
+  if (
+    config.method === 'get' &&
+    config.params &&
+    typeof config.params === 'object' &&
+    !Array.isArray(config.params) &&
+    config.params.params &&
+    typeof config.params.params === 'object' &&
+    !Array.isArray(config.params.params) &&
+    Object.keys(config.params.params).length === 0
+  ) {
+    delete config.params.params;
+  }
+
 
   // 获取当前环境
   const env = import.meta.env.VITE_APP_ENV;
 
   // 仅在非本地和非生产环境下执行加密
-  // if (env !== 'development' && env !== 'production') {
-  const key = cryptoJs.lib.WordArray.random(32);
-  const iv = cryptoJs.lib.WordArray.random(16);
-  const keys = cryptoJs.enc.Base64.stringify(key)
-  const ivs = cryptoJs.enc.Base64.stringify(iv)
-  let req = {
-    key: keys,
-    ivs: ivs,
-    time: +new Date(),
-    userId: store.state.user.userId
-  }
+  if (env !== 'development') {
+    const key = cryptoJs.lib.WordArray.random(32);
+    const iv = cryptoJs.lib.WordArray.random(16);
+    const keys = cryptoJs.enc.Base64.stringify(key)
+    const ivs = cryptoJs.enc.Base64.stringify(iv)
+    let req = {
+      key: keys,
+      ivs: ivs,
+      time: +new Date(),
+      userId: store.state.user.userId
+    }
 
-  // 对POST/PUT/DELETE请求进行加密
-  if (['post', 'put', 'delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
-    let urlReq = changeEncryption(config.data, true);
-    config.data = urlReq.encryptedData;
-    config.headers['X-Encrypted-Key'] = urlReq.en2;
-  }
+    // 对POST/PUT/DELETE请求进行加密
+    if (['post', 'put', 'delete'].includes(config.method) && !arr.includes(config.url) && (config.responseType !== 'blob') && !formStatus) {
+      let urlReq = changeEncryption(config.data, true);
+      config.data = urlReq.encryptedData;
+      config.headers['X-Encrypted-Key'] = urlReq.en2;
+    }
 
-  // 对GET请求中的数字参数进行加密
-  let urlSlash = config.url;
-  var index = urlSlash.lastIndexOf("\/");
-  const numberParams = urlSlash.substring(index + 1, urlSlash.length);
-  if (config.method === 'get' && numberParams) {
-    if (isNumeric(numberParams)) {
-      let encryptedData2 = cryptoJs.AES.encrypt(numberParams, key, {
-        iv: iv,
-        mode: cryptoJs.mode.CBC,
-        padding: cryptoJs.pad.Pkcs7
-      }).toString();
-      if (encryptedData2.includes('/')) {
-        encryptedData2 = encryptedData2.replace(/\//g, "*");
+    // 对GET请求中的数字参数进行加密
+    let urlSlash = config.url;
+    var index = urlSlash.lastIndexOf("\/");
+    const numberParams = urlSlash.substring(index + 1, urlSlash.length);
+    if (config.method === 'get' && numberParams) {
+      if (isNumeric(numberParams)) {
+        let encryptedData2 = cryptoJs.AES.encrypt(numberParams, key, {
+          iv: iv,
+          mode: cryptoJs.mode.CBC,
+          padding: cryptoJs.pad.Pkcs7
+        }).toString();
+        if (encryptedData2.includes('/')) {
+          encryptedData2 = encryptedData2.replace(/\//g, "*");
+        }
+        const en2 = encrypt(JSON.stringify(req), true);
+        config.url = config.url.replace(numberParams, encryptedData2);
+        config.headers['paramsFlag'] = true;
+        config.headers['X-Encrypted-Key'] = en2;
+      }
+    }
+
+    // 对GET请求的params参数进行加密
+    if (config.method === 'get' && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
+      if (config.params) {
+        let jsonStr = tansParams(config.params).slice(0, -1);
+        const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
+          iv: iv,
+          mode: cryptoJs.mode.CBC,
+          padding: cryptoJs.pad.Pkcs7
+        }).toString();
+
+
+        let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
+        config.url = url;
+        config.params = {};
       }
       const en2 = encrypt(JSON.stringify(req), true);
-      config.url = config.url.replace(numberParams, encryptedData2);
-      config.headers['paramsFlag'] = true;
       config.headers['X-Encrypted-Key'] = en2;
+
     }
   }
-
-  // 对GET请求的params参数进行加密
-  if (config.method === 'get' && !['/sign/letter/message/verifyFile'].some(item => config.url.includes(item))) {
-    if (config.params) {
-      let jsonStr = tansParams(config.params).slice(0, -1);
-      const encryptedData = cryptoJs.AES.encrypt(jsonStr, key, {
-        iv: iv,
-        mode: cryptoJs.mode.CBC,
-        padding: cryptoJs.pad.Pkcs7
-      }).toString();
-
-
-      let url = config.url + '?' + `data=${encodeURIComponent(encryptedData)}`;
-      config.url = url;
-      config.params = {};
-    }
-    const en2 = encrypt(JSON.stringify(req), true);
-    config.headers['X-Encrypted-Key'] = en2;
-
-  }
-  // }
 
 
   return config

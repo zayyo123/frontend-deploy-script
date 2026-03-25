@@ -29,6 +29,16 @@
         :types="[2, 3]"
       ></right-toolbar>
     </el-row>
+    <div class="mt10 button-right-container" v-if="switchStatus">
+      <el-button
+          v-hasPermi="['finance:checkbill:import']"
+          type="primary"
+          plain
+          @click="handleAutoApproval(1)"
+          :disabled="loading"
+          >开始全局自动对账</el-button
+        >
+    </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabClick">
       <el-tab-pane label="全部" name="全部"> </el-tab-pane>
@@ -269,6 +279,7 @@
 
 <script setup name="Checkbill">
 import { getToken } from "@/utils/auth";
+import { getAutoReconciliationSwitch } from "@/api/finance/checkbill";
 import { checkPermi } from "@/utils/permission";
 import {
   checkbillList,
@@ -279,6 +290,7 @@ import {
 } from "@/api/finance/checkbill";
 import AutoReconciliationConfigDrawer from './drawer/autoReconciliationConfigDrawer.vue';
 const { proxy } = getCurrentInstance();
+const switchStatus = ref(false);//自动对账开关状态
 const configDrawerRef = ref(null);
 const activeTab = ref("全部");
 const loading = ref(false);
@@ -339,6 +351,10 @@ function handleQuery() {
 
 //获取列表
 function getList() {
+  //开始自动对账按钮是否显示
+  getAutoReconciliationSwitch().then((res)=>{
+    switchStatus.value = res.data.automaticReconciliationSwitch == '1'
+  })
   loading.value = true;
   queryParams.value.arState = activeTab.value == "全部" ? undefined : activeTab.value;
   checkbillList(queryParams.value)
@@ -516,4 +532,10 @@ function handleConfig() {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.button-right-container {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px;
+}
+</style>

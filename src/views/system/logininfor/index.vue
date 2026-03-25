@@ -47,34 +47,36 @@
     <el-table ref="multipleTableRef" v-loading="loading" :data="logininforList" @select="handleSelect"
       @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
-      <el-table-column label="访问编号" align="center" prop="infoId" />
       <el-table-column label="登录账号" align="center" prop="userName" show-overflow-tooltip sortable="custom"
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="登录状态" align="center" prop="status">
-        <template #default="{ row }">
-          <dict-tag :options="sys_common_status" :value="row.status" />
-        </template>
-      </el-table-column>
-      <el-table-column label="描述" align="center" prop="msg" />
-      <el-table-column label="访问时间" align="center" prop="accessTime" sortable="custom"
-        :sort-orders="['descending', 'ascending']" width="180">
-        <template #default="{ row }">
-          <span>{{ parseTime(row.accessTime) }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="所属系统" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="登录日期" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="登录次数" align="center" prop="deptName" show-overflow-tooltip />
       <el-table-column label="登录IP" align="center" prop="ipaddr" />
+      <el-table-column label="登录IP地区" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="累计在线时长" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="上下线时间" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="操作" align="center" width="100" fixed="right">
+        <!-- 固定列 -->
+        <template #default>
+          <el-button type="primary" link  @click="handleView">详情</el-button>
+        </template>
+      </el-table-column>
     </el-table>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
+
+    <Dialog v-model="dialogVisible" />
   </div>
 </template>
 
 <script setup name="Logininfor">
 import { list, delLogininfor, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
 import { getTeamTreeOptions } from "@/api/team/team";
+import Dialog from "./dialog.vue";
 
 const { proxy } = getCurrentInstance();
 const { sys_common_status } = proxy.useDict("sys_common_status");
@@ -89,6 +91,7 @@ const single = ref(true);
 const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
+const dialogVisible = ref(false);
 
 // 查询参数
 const queryParams = ref({
@@ -189,6 +192,10 @@ function handleSortChange(column, prop, order) {
   queryParams.value.orderByColumn = column.prop;
   queryParams.value.isAsc = column.order;
   getList();
+}
+
+function handleView() {
+  dialogVisible.value = true;
 }
 /** 清空按钮操作 */
 function handleClean() {

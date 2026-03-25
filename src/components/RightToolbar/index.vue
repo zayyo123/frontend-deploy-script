@@ -34,6 +34,10 @@ const props = defineProps({
   types: {
     type: Array,
     default: [1,2,3]
+  },
+  title: {
+    type: String,
+    default: "",//发送到后端的对应页面列表
   }
 })
 
@@ -55,14 +59,30 @@ function toggleSearch() {
 function refresh() {
   emits("queryTable");
 }
-
+let timer =null;
 // 右侧列表元素变化
 function dataChange(data) {
-  for (let item in props.columns) {
+  console.log(data, "data");
+  //防抖
+  if(timer){
+    clearTimeout(timer)
+  }
+  timer = setTimeout(() => {
+    for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
+    if(title){
+      //选择的数据发送到后端
+    }
   }
+  }, 300);
+
 }
+
+onMounted(() => {
+  //请求后端接口获取已经被隐藏的数据
+  value.value.push(1)
+})
 
 // 打开显隐列dialog
 function showColumn() {
