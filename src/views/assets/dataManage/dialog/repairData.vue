@@ -307,23 +307,70 @@ function downloadImg(data) {
 }
 
 //获取Base64
-function pathToBase64(url) {
-  return new Promise((resolve, reject) => {
-    let image = new Image();
-    image.onload = function () {
-      let canvas = document.createElement("canvas");
-      canvas.width = this.naturalWidth;
-      canvas.height = this.naturalHeight;
-      canvas.getContext("2d").drawImage(image, 0, 0);
-      let result = canvas.toDataURL("image/png");
-      resolve(result);
-    };
-    image.setAttribute("crossOrigin", "Anonymous");
-    image.src = url;
-    image.onerror = () => {
-      reject(new Error("urlToBase64 error"));
-    };
-  });
+async function pathToBase64(url) {
+  try {
+    // 检查URL是否有效
+    if (!url || typeof url !== 'string') {
+      throw new Error('Invalid URL: ' + url);
+    }
+
+    // 使用fetch获取图片数据，这样可以正确处理认证
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': getToken()
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    // 转换为blob
+    const blob = await response.blob();
+    // 创建新的URL对象
+    const blobUrl = URL.createObjectURL(blob);
+
+    return new Promise((resolve, reject) => {
+      let image = new Image();
+
+      image.onload = function () {
+        try {
+          let canvas = document.createElement("canvas");
+          canvas.width = this.naturalWidth;
+          canvas.height = this.naturalHeight;
+          let ctx = canvas.getContext("2d");
+
+          if (!ctx) {
+            reject(new Error('Cannot get canvas context'));
+            return;
+          }
+
+          ctx.drawImage(image, 0, 0);
+          let result = canvas.toDataURL("image/png");
+
+          // 清理blob URL
+          URL.revokeObjectURL(blobUrl);
+          resolve(result);
+        } catch (error) {
+          URL.revokeObjectURL(blobUrl);
+          reject(error);
+        }
+      };
+
+      image.onerror = function () {
+        // 清理blob URL
+        URL.revokeObjectURL(blobUrl);
+        reject(new Error("urlToBase64 error - 图片加载失败"));
+      };
+
+      // 使用blob URL加载图片，不需要crossOrigin
+      image.src = blobUrl;
+    });
+
+  } catch (error) {
+    throw error;
+  }
 }
 
 //提交
