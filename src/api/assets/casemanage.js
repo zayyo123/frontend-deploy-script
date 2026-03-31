@@ -450,3 +450,12 @@ export function uploadDishonestFile(data) {
     data: data
   })
 }
+
+// 历史持案
+export function getHistoryCaseHoldList(query) {
+  return request({
+    url: '/caseManage/getHistoryCaseHoldList',
+    method: 'get',
+    params: query
+  })
+}
