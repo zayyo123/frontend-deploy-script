@@ -86,6 +86,7 @@ const selectedRows = ref([]);
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
+  state: 1, // 默认查询启用的预设奖惩
 });
 
 // 显示弹窗
