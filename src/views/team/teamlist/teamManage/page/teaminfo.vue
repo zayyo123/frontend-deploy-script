@@ -73,6 +73,15 @@
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
+          <el-form-item label="佣金比" prop="commissionRatio">
+            <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
+              style="width: 200px" />
+            <div>%</div>
+          </el-form-item>
+        </el-col>
+
+        <!--
+        <el-col :span="12" :xs="24">
           <el-form-item label="保证金" prop="margin">
             <el-input :disabled="isEdit" v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px" />
           </el-form-item>
@@ -87,6 +96,17 @@
           <el-form-item label="合同到期时间" prop="complete">
             <el-date-picker :disabled="isEdit" v-model="form.complete" type="date" value-format="YYYY-MM-DD"
               placeholder="请选择时间" />
+          </el-form-item>
+        </el-col>
+        -->
+        <el-col :span="12" :xs="24">
+          <el-form-item label="公司对接人姓名" prop="companyContactName">
+            <el-input
+              :disabled="isEdit"
+              v-model="form.companyContactName"
+              placeholder="请输入公司对接人姓名"
+              style="width: 220px"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -105,13 +125,7 @@
               @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))" style="width: 206px" />
           </el-form-item>
         </el-col>
-        <el-col :span="12" :xs="24">
-          <el-form-item label="佣金比" prop="commissionRatio">
-            <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
-              style="width: 200px" />
-            <div>%</div>
-          </el-form-item>
-        </el-col>
+
         <el-col :span="24" :xs="24">
           <el-form-item label="机构描述" prop="describes">
             <el-input :disabled="isEdit" v-model="form.describes" type="textarea" maxlength="100" show-word-limit
@@ -132,7 +146,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
-          <div class="upload-label">委托合同及相关凭证</div>
+          <div class="upload-label">机构无欠税证明</div>
           <el-form-item>
             <el-upload ref="uploadRef" :disabled="isEdit" v-if="!isEdit" multiple :limit="5"
               accept=".rar, .zip, .doc, .docx, .pdf" :headers="upload.headers" :action="upload.url"

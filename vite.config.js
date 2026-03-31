@@ -6,6 +6,7 @@ import createVitePlugins from "./vite/plugins";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd());
+  const isProdBuild = command === "build" && mode === "production";
   return {
     base: "/",
     build: {
@@ -33,6 +34,11 @@ export default defineConfig(({ mode, command }) => {
         },
       },
     },
+    esbuild: isProdBuild
+      ? {
+          drop: ["console", "debugger"],
+        }
+      : {},
     css: {
       postcss: {
         plugins: [
@@ -74,10 +80,10 @@ export default defineConfig(({ mode, command }) => {
         //   rewrite: (p) => p.replace(/^\/dev-api\//, ""),
         // },
         '/dev-api': {
-          // target: 'https://cy-stest-assets.amcmj.com/prod-api', // 测试环境
+          target: 'https://cy-stest-assets.amcmj.com/prod-api', // 测试环境
           // target: 'http://192.168.18.58:8080', // 锡锋本地 
           // target: 'http://192.168.18.119:8080',  // 广蓉本地
-          target: 'http://192.168.18.124:8080',  // 钟明君本地s
+          // target: 'http://192.168.18.124:8080',  // 钟明君本地
           // target: 'https://cy-assets.amcmj.com/prod-api/', // 正式环境 
           changeOrigin: true,
           rewrite: (p) => p.replace(/^\/dev-api/, ""),

@@ -2,7 +2,7 @@
   <div class="team-set">
     <div class="title">机构资料</div>
     <div class="pd20 form-box">
-      <el-form inline :model="form" :rules="rules" ref="teamRef" label-width="106px">
+      <el-form inline :model="form" :rules="rules" ref="teamRef" label-width="120px">
         <el-row>
           <el-col :span="24">
             <el-form-item label="一级分类" prop="teamLevelType">
@@ -68,6 +68,7 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <!--
           <el-col :span="12">
             <el-form-item label="保证金" prop="margin">
               <el-input v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px" />
@@ -75,20 +76,40 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="合作开始时间" prop="starts">
-              <el-date-picker v-model="form.starts" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
-                size="default" />
+              <el-date-picker
+                v-model="form.starts"
+                type="date"
+                value-format="YYYY-MM-DD"
+                placeholder="请选择时间"
+                size="default"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="合同到期时间" prop="complete">
-              <el-date-picker v-model="form.complete" type="date" value-format="YYYY-MM-DD" placeholder="请选择时间"
-                size="default" />
+              <el-date-picker
+                v-model="form.complete"
+                type="date"
+                value-format="YYYY-MM-DD"
+                placeholder="请选择时间"
+                size="default"
+              />
             </el-form-item>
           </el-col>
+          -->
           <el-col :span="12">
             <el-form-item label="佣金比" prop="commissionRatio">
               <el-input v-inputMoney v-model="form.commissionRatio" placeholder="请输入" style="width: 200px" />
               <div>%</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="公司对接人姓名" prop="companyContactName">
+              <el-input
+                v-model="form.companyContactName"
+                placeholder="请输入公司对接人姓名"
+                style="width: 220px"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -110,7 +131,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="委托合同及相关凭证">
+            <el-form-item label="机构无欠税证明">
               <el-upload ref="uploadRef" multiple :limit="5" accept=".rar, .zip, .doc, .docx, .pdf"
                 :headers="upload.headers" :action="upload.url" :before-upload="handleFileUploadBefore"
                 :on-change="handleEditChange" :before-remove="handleRemove" :on-success="handleFileSuccess"
@@ -136,7 +157,11 @@
 <script setup>
 import { getToken } from "@/utils/auth";
 import { cooperationStatusEnum } from "@/utils/enum";
-import { verification, selectDictData, OrganizationType } from "@/api/team/team";
+import {
+  verification,
+  selectDictData,
+  OrganizationType,
+} from "@/api/team/team";
 import LawyerInfo from "../components/lawyerInfo.vue";
 const { proxy } = getCurrentInstance();
 // 座机验证
@@ -196,6 +221,7 @@ const data = reactive({
     cooperation: "0",
     lettersPermission: 0,
     teamLevelType: "催收类",
+    companyContactName: undefined,
   },
   rules: {
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "change" }],
@@ -209,6 +235,7 @@ const data = reactive({
     cooperation: [{ required: true, message: "请选择合作状态", trigger: "change" }],
     teamType: [{ required: true, message: "请选择机构类型", trigger: "blur" }],
     outsideAddress: [{ required: true, message: "请输入机构地址", trigger: "blur" }],
+    companyContactName: [{ required: false, message: "请输入公司对接人姓名", trigger: "blur" }],
     commissionRatio: [
       { required: false, message: "请填入佣金比", trigger: "blur" },
       {
@@ -230,7 +257,7 @@ const upload = reactive({
 });
 const teamTypeList = ref([]);
 
-let files = inject("files");
+let teamAttachments = inject("teamAttachments");
 
 const changelawyer = computed(() => (value) => {
   let newLayer = [];
@@ -374,13 +401,15 @@ function handleRemove(file, fileList) {
   let modifyName = "";
   if (file.response && file.response.code === 200) {
     modifyName = file.response.data.modifyName[0];
-    for (let i = 0; i < files.length; i++) {
-      if (files[i].modifyName == modifyName) {
-        files.splice(i, 1);
+    for (let i = 0; i < teamAttachments.length; i++) {
+      if (teamAttachments[i].modifyName == modifyName) {
+        teamAttachments.splice(i, 1);
         break;
       }
     }
   }
+  // ElUpload before-remove：无论是否匹配到待删除附件，都允许前端删除继续执行
+  return true;
 }
 
 /* 文件上传成功处理 */
@@ -392,11 +421,13 @@ const handleFileSuccess = (response, file, fileList) => {
   } else {
     proxy.$modal.msgSuccess("文件上传成功！");
     var obj = {
-      firstName: data.firstName[0],
+      fileType: 1, // 1-无欠税证明
+      fileName: data.firstName[0],
       modifyName: data.modifyName[0],
       fileUrl: data.fileUrl[0],
+      delFlag: 0,
     };
-    files.push(obj);
+    teamAttachments.push(obj);
   }
 };
 
@@ -404,10 +435,25 @@ const handleFileSuccess = (response, file, fileList) => {
 function saveTeamInfo() {
   const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
   const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
+  // 接口文档中数字字段做简单类型归一，避免后端对入参类型敏感
+  reqForm.cooperation =
+    reqForm.cooperation === undefined || reqForm.cooperation === null
+      ? reqForm.cooperation
+      : Number(reqForm.cooperation)
+  reqForm.lettersPermission =
+    reqForm.lettersPermission === undefined || reqForm.lettersPermission === null
+      ? reqForm.lettersPermission
+      : Number(reqForm.lettersPermission)
+  reqForm.commissionRatio =
+    reqForm.commissionRatio === undefined || reqForm.commissionRatio === null || reqForm.commissionRatio === ""
+      ? reqForm.commissionRatio
+      : Number(reqForm.commissionRatio)
   return new Promise((reslove) => {
     proxy.$refs["teamRef"].validate((valid) => {
       if (valid) {
-        verification(reqForm).then((res) => {
+        // 第一步仅校验“基本信息”
+        const verifyReq = { verify: 1, ...reqForm };
+        verification(verifyReq).then((res) => {
           reslove(reqForm);
         }).catch(() => {
           reslove(false);
@@ -422,6 +468,9 @@ function saveTeamInfo() {
 defineExpose({
   //暴露组件方法
   saveTeamInfo,
+  setForm: (payload = {}) => {
+    Object.assign(form.value, payload || {});
+  },
 });
 </script>
 

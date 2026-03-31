@@ -76,7 +76,13 @@ const props = defineProps({
   }
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits([
+  "update:modelValue",
+  // 上传成功时透出后端返回值，便于业务层调试/回显
+  "upload-success",
+  // 上传失败时透出后端返回值（如有），便于业务层调试/提示
+  "upload-error",
+]);
 
 const uploadRef = ref(null);
 const fileList = ref([...props.modelValue]);
@@ -142,21 +148,38 @@ function handleUpload(options) {
       onProgress({ percent });
     }
   }).then(res => {
-    if (res.data.code === 200) {
-      if (fileItem) {
-        fileItem.status = 'success';
-        fileItem.url = res.data.url;
-        fileItem.fileName = res.data.fileName;
+    const resp = res?.data;
+    if (resp?.code === 200) {
+      // element-plus 的 file 对象最终会进入 fileList，并由父组件通过 v-model 获得成功文件
+      // 这里尽量直接修改传入的 `file`，避免 uid 查找失败导致父组件拿不到 url
+      const target = fileItem || file;
+      if (target) {
+        target.status = "success";
+        target.url = resp.url;
+        // 兼容业务层保存字段口径
+        target.fileUrl = resp.url;
+        target.fileName = resp.originalFilename || resp.fileName || resp.name || target.fileName;
+        target.name = resp.originalFilename || resp.fileName || resp.name || target.name;
       }
-      onSuccess(res.data, file);
+
+      // 向外抛出完整接口返回值（res.data）
+      emit("upload-success", resp);
+
+      // onSuccess 只传 response（element-plus 期望签名），让 fileList 的状态正确落到 success
+      onSuccess(resp);
     } else {
-      if (fileItem) fileItem.status = 'fail';
-      ElMessage.error(res.data.msg || "上传失败");
-      onError(new Error(res.data.msg));
+      const msg = resp?.msg || "上传失败";
+      const target = fileItem || file;
+      if (target) target.status = "fail";
+      ElMessage.error(msg);
+      emit("upload-error", resp);
+      onError(new Error(msg));
     }
   }).catch(err => {
-    if (fileItem) fileItem.status = 'fail';
+    const target = fileItem || file;
+    if (target) target.status = 'fail';
     ElMessage.error("上传失败");
+    emit("upload-error", err);
     onError(err);
   });
 }
