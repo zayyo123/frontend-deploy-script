@@ -350,8 +350,8 @@ function handleBatchSetFeeRate() {
     proxy.$modal.msgWarning("请先勾选需要设置的数据");
     return;
   }
-  // 打开抽屉，传入选中的行
-  rateDrawerRef.value.open(
+  // 批量设置：使用列表数据的 teamId
+  rateDrawerRef.value?.open(
     selectedRows.value,
     null,
     "batch",
@@ -363,8 +363,8 @@ function handleBatchSetFeeRate() {
 
 // 设置费率（单条）
 function handleSetFeeRate(row) {
-  // 打开抽屉，传入单行数据和详情ID
-  rateDrawerRef.value.open(
+  // 编辑单条：使用列表数据的 teamId
+  rateDrawerRef.value?.open(
     [row],
     row.id,
     "edit",
@@ -383,6 +383,12 @@ function handleViewHistory(row) {
 
 // 状态改变
 function handleStatusChange(row) {
+  if (!row.id) {
+    proxy.$modal.msgWarning("请给机构配置费率!");
+    // 恢复原状态
+    row.status = row.status === 1 ? 0 : 1;
+    return;
+  }
   updateStatusConfig({ id: row.id, status: row.status })
     .then((res) => {
       if (res.code === 200) {

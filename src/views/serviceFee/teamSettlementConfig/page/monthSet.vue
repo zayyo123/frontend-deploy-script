@@ -405,6 +405,7 @@ function handleSelectionChange(selection) {
 
 // 新增设置
 function handleAdd() {
+  // 新增：使用左侧树选中的 id
   rateDrawerRef.value?.open(
     [],
     null,
@@ -412,6 +413,7 @@ function handleAdd() {
     treeData.value,
     false,
     queryParams.configType,
+    selectedOrganizations.value.map((org) => org.id),
   );
 }
 
@@ -421,6 +423,7 @@ function handleBatchSetFeeRate() {
     proxy.$modal.msgWarning("请先勾选需要设置的数据");
     return;
   }
+  // 批量设置：使用列表数据的 teamId
   rateDrawerRef.value?.open(
     selectedRows.value,
     null,
@@ -433,6 +436,7 @@ function handleBatchSetFeeRate() {
 
 // 设置费率
 function handleSetFeeRate(row) {
+  // 编辑单条：使用列表数据的 teamId
   rateDrawerRef.value?.open(
     [row],
     row.id,

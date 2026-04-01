@@ -676,7 +676,7 @@
 
     <template #footer>
       <div class="drawer-footer">
-        <el-button @click="handleClose">取消</el-button>
+        <el-button @click="drawerVisible = false">取消</el-button>
         <el-button v-if="currentStep > 0" @click="handlePrev">上一步</el-button>
         <el-button v-if="currentStep < 1" type="primary" @click="handleNext">
           下一步
@@ -712,6 +712,7 @@ const solutionList = ref([]);
 const currentOrgs = ref([]); // 当前设置的机构
 const operationMode = ref("edit"); // 操作模式：add-新增, batch-批量, edit-编辑
 const treeData = ref([]); // 机构树数据
+const selectedTeamIds = ref([]); // 左侧树结构选择子节点的 id
 const monthRange = ref([]); // 月份区间
 const isPresetMode = ref(false); // 是否为预设方案模式
 const currentConfigType = ref(null); // 当前配置类型
@@ -914,10 +915,13 @@ const formRules = {
 };
 
 // 打开抽屉
-async function open(orgs, detailId = null, mode = "edit", treeDataFromParent = [], presetMode = false, configType = null) {
+async function open(orgs, detailId = null, mode = "edit", treeDataFromParent = [], presetMode = false, configType = null, selectedTeamIdsFromParent = []) {
   currentOrgs.value = orgs || [];
+  console.log("传入的 orgs:", currentOrgs.value);
   operationMode.value = mode;
-  treeData.value = treeDataFromParent;
+  treeData.value = treeDataFromParent; // 完整的树数据，用于级联选择器显示
+  selectedTeamIds.value = selectedTeamIdsFromParent || []; // 左侧树结构选择子节点的 id
+  console.log("选中的 teamIds:", selectedTeamIds.value);
   isPresetMode.value = presetMode;
   currentConfigType.value = configType;
   resetForm();
@@ -927,16 +931,30 @@ async function open(orgs, detailId = null, mode = "edit", treeDataFromParent = [
     formData.configType = configType;
   }
 
+  // 根据 mode 设置初始 teamIds（如果接口返回的为空，则使用此值）
+  if (mode === 'add') {
+    // 新增模式：使用左侧树选中的 id
+    if (selectedTeamIds.value && selectedTeamIds.value.length > 0) {
+      formData.teamIds = selectedTeamIds.value;
+    }
+  } else if (mode === 'batch') {
+    // 批量模式：从 orgs（列表数据）中提取 teamId
+    if (orgs && orgs.length > 0) {
+      formData.teamIds = orgs.map(org => org.teamId);
+    }
+  } else if (mode === 'edit' && orgs && orgs.length > 0) {
+    // 编辑模式：保存 orgs 中的 teamId，用于后续处理
+    const org = orgs[0];
+    if (org.teamId && (!formData.teamIds || formData.teamIds.length === 0)) {
+      formData.teamIds = [org.teamId];
+    }
+  }
+
   loadSolutionList();
 
   // 如果是预设模式，加载方案类型列表
   if (presetMode) {
     await loadSolutionTypeList();
-  }
-
-  // 批量模式：从传入的orgs中提取teamIds
-  if (mode === 'batch' && orgs && orgs.length > 0) {
-    formData.teamIds = orgs.map(org => org.id || org.teamId);
   }
 
   // 如果有详情ID，先加载数据再打开弹窗
@@ -1026,6 +1044,10 @@ async function loadDetailData(id) {
   try {
     const res = await configDetail(id);
     if (res.code === 200 && res.data) {
+      // 保存当前的 teamIds 和 configMonths（避免被接口返回的空数据覆盖）
+      const currentTeamIds = formData.teamIds;
+      const currentConfigMonths = formData.configMonths;
+
       // 将详情数据赋值到表单，包括id字段
       Object.assign(formData, res.data);
 
@@ -1045,18 +1067,21 @@ async function loadDetailData(id) {
 
         // 通用配置(configType=2)或按月配置(configType=3)：需要 teamIds
         if (formData.configType === 2 || formData.configType === 3) {
-          // 如果接口返回的数据没有 teamIds，从当前机构中提取
+          // 如果接口返回的数据没有 teamIds 或者为空数组，使用保存的值或从当前机构中提取
           if (!formData.teamIds || formData.teamIds.length === 0) {
-            formData.teamIds = [org.id || org.teamId];
+            formData.teamIds = currentTeamIds && currentTeamIds.length > 0
+              ? currentTeamIds
+              : [org.teamId];
           }
         }
 
         // 按月配置：确保 configMonths 正确赋值
         if (formData.configType === 3) {
+          // 如果接口返回的数据没有 configMonths 或者为空数组，使用保存的值或从当前机构中提取
           if (!formData.configMonths || formData.configMonths.length === 0) {
-            if (org.configMonth) {
-              formData.configMonths = [org.configMonth];
-            }
+            formData.configMonths = currentConfigMonths && currentConfigMonths.length > 0
+              ? currentConfigMonths
+              : (org.configMonth ? [org.configMonth] : []);
           }
         }
       }
@@ -1103,15 +1128,20 @@ async function handleSolutionChange(val) {
 
     resetFormData();
 
-    // 恢复关键字段
+    // 恢复关键字段（确保 teamIds 不会丢失）
     formData.id = currentId;
     formData.configType = currentConfigType;
-    formData.teamIds = currentTeamIds;
-    formData.configMonths = currentConfigMonths;
+    if (currentTeamIds && currentTeamIds.length > 0) {
+      formData.teamIds = currentTeamIds;
+    }
+    if (currentConfigMonths && currentConfigMonths.length > 0) {
+      formData.configMonths = currentConfigMonths;
+    }
   } else {
     // 调用接口获取预设方案详情数据
     try {
       const res = await configDetail(val);
+      console.log("预设方案详情数据:", res);
       if (res.code === 200 && res.data) {
         // 保存当前重要的字段值（不被接口数据覆盖）
         const currentId = formData.id;
@@ -1137,11 +1167,15 @@ async function handleSolutionChange(val) {
         formData.settlementTime = res.data.settlementTime || "";
         formData.remark2 = res.data.remark2 || "";
 
-        // 恢复重要的字段值
+        // 恢复重要的字段值（确保 teamIds 不会丢失）
         formData.id = currentId;
         formData.configType = currentConfigType;
-        formData.teamIds = currentTeamIds;
-        formData.configMonths = currentConfigMonths;
+        if (currentTeamIds && currentTeamIds.length > 0) {
+          formData.teamIds = currentTeamIds;
+        }
+        if (currentConfigMonths && currentConfigMonths.length > 0) {
+          formData.configMonths = currentConfigMonths;
+        }
         formData.solutionId = val;
 
         // 检查并处理 rateRules
@@ -1303,6 +1337,14 @@ function resetForm() {
 
 // 关闭抽屉
 function handleClose() {
+  // 重置表单所有值
+  resetForm();
+  // 清空当前机构
+  currentOrgs.value = [];
+  // 清空选中的 teamIds
+  selectedTeamIds.value = [];
+  submitLoading.value = false;
+  // 关闭抽屉
   drawerVisible.value = false;
 }
 
@@ -1355,6 +1397,7 @@ async function handleSubmit() {
     // 构建提交数据
     let submitData = {};
     console.log("提交的表单数据:", JSON.parse(JSON.stringify(formData)));
+    
     if (operationMode.value === 'batch') {
       // 批量模式：为每个机构创建配置
       const promises = currentOrgs.value.map(org => {
@@ -1383,11 +1426,6 @@ async function handleSubmit() {
     emit('refresh');
   } catch (error) {
     console.error("提交失败:", error);
-    if (error?.msg) {
-      proxy.$modal.msgError(error.msg);
-    } else {
-      proxy.$modal.msgError("提交失败，请检查表单数据");
-    }
   } finally {
     submitLoading.value = false;
   }
