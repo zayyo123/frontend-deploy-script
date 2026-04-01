@@ -108,23 +108,22 @@
                 label="月份"
                 width="120"
                 align="center"
+                :formatter="
+                  (row) =>
+                    row.configMonth ? row.configMonth.substring(0, 7) : ''
+                "
               />
               <el-table-column
                 prop="teamName"
                 label="机构名称"
                 min-width="180"
               />
-              <el-table-column label="费率" min-width="300" align="center">
-                <template #default="{ row }">
-                  <div
-                    v-if="row.rateRules && row.rateRules.length > 0"
-                    class="rate-detail"
-                  >
-                    {{ formatRateRules(row.rateRules) }}
-                  </div>
-                  <span v-else>-</span>
-                </template>
-              </el-table-column>
+              <el-table-column
+                prop="rateStr"
+                label="费率"
+                min-width="300"
+                align="center"
+              />
               <el-table-column
                 prop="updateTime"
                 label="更新时间"

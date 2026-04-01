@@ -223,6 +223,7 @@
                     <el-select
                       v-model="row.startOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -231,6 +232,7 @@
                     <el-select
                       v-model="row.endOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -260,6 +262,7 @@
                     <el-select
                       v-model="row.startOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -268,6 +271,7 @@
                     <el-select
                       v-model="row.endOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -297,6 +301,7 @@
                     <el-select
                       v-model="row.startOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -305,6 +310,7 @@
                     <el-select
                       v-model="row.endOperator"
                       style="width: 80px; margin: 0 5px"
+                      @change="validateRateRules"
                     >
                       <el-option label="<" value="<" />
                       <el-option label="≤" value="<=" />
@@ -872,11 +878,48 @@ const formRules = {
             callback(new Error(`第${i + 1}行：请完善留案费率`));
             return;
           }
+
+          // 验证区间逻辑关系
+          const startVal = Number(ruleItem.startValue);
+          const endVal = Number(ruleItem.endValue);
+          const startOp = ruleItem.startOperator;
+          const endOp = ruleItem.endOperator;
+
+          // 根据运算符组合验证区间是否合法
+          let isValid = false;
+          let errorMessage = "";
+
+          if (startOp === "<" && endOp === "<") {
+            // 区间：startValue < xxx < endValue
+            // 需要满足：startValue < endValue
+            isValid = startVal < endVal;
+            errorMessage = `第${i + 1}行：区间起始值${startVal}必须小于结束值${endVal}`;
+          } else if (startOp === "<" && endOp === "<=") {
+            // 区间：startValue < xxx <= endValue
+            // 需要满足：startValue < endValue（相等时有解）
+            isValid = startVal < endVal;
+            errorMessage = `第${i + 1}行：区间起始值${startVal}必须小于结束值${endVal}`;
+          } else if (startOp === "<=" && endOp === "<") {
+            // 区间：startValue <= xxx < endValue
+            // 需要满足：startValue < endValue（如果相等，startValue <= xxx < startValue 无解）
+            isValid = startVal < endVal;
+            errorMessage = `第${i + 1}行：当起始运算符为≤且结束运算符为<时，区间起始值${startVal}必须小于结束值${endVal}`;
+          } else if (startOp === "<=" && endOp === "<=") {
+            // 区间：startValue <= xxx <= endValue
+            // 需要满足：startValue <= endValue
+            isValid = startVal <= endVal;
+            errorMessage = `第${i + 1}行：区间起始值${startVal}不能大于结束值${endVal}`;
+          }
+
+          if (!isValid) {
+            callback(new Error(errorMessage));
+            return;
+          }
         }
 
         callback();
       },
-      trigger: ["blur"],
+      trigger: ["blur", "change"],
     },
   ],
   // 第二步验证规则
@@ -1236,6 +1279,11 @@ function handleNumberBlur(event) {
   }
 
   // 触发表单验证
+  formRef.value?.validateField("rateRules");
+}
+
+// 验证费率规则（运算符或数值变化时调用）
+function validateRateRules() {
   formRef.value?.validateField("rateRules");
 }
 
