@@ -202,11 +202,7 @@ function getList() {
 function downSourceFile(row) {
   if (row.sourceFileUrl) {
     JSON.parse(row.sourceFileUrl).forEach((v) => {
-      const arr = v.split("/");
-      console.log(arr, "111");
-
-      const fileName = arr[arr.length - 1];
-      exportFile(v, fileName);
+      exportFile(v, row.originalFilename);
     });
   }
 }
