@@ -716,6 +716,7 @@ const step2FormRef = ref(null);
 const typeDialogRef = ref(null); // 类型弹窗引用
 const solutionList = ref([]);
 const currentOrgs = ref([]); // 当前设置的机构
+const orgIds = ref([]); // 从 orgs 中提取的 id 数组
 const operationMode = ref("edit"); // 操作模式：add-新增, batch-批量, edit-编辑
 const treeData = ref([]); // 机构树数据
 const selectedTeamIds = ref([]); // 左侧树结构选择子节点的 id
@@ -960,7 +961,13 @@ const formRules = {
 // 打开抽屉
 async function open(orgs, detailId = null, mode = "edit", treeDataFromParent = [], presetMode = false, configType = null, selectedTeamIdsFromParent = []) {
   currentOrgs.value = orgs || [];
-  console.log("传入的 orgs:", currentOrgs.value);
+  console.log("传入的 orgs:", JSON.parse(JSON.stringify(currentOrgs.value)));
+
+  // 从 orgs 中提取 id 值
+  orgIds.value = (orgs && orgs.length > 0) ? orgs.map(org => org.id).filter(id => id) : [];
+  console.log("提取的 ids:", orgIds.value);
+  console.log("每个 org 的 id 和 teamId:", orgs?.map(org => ({ id: org.id, teamId: org.teamId })));
+
   operationMode.value = mode;
   treeData.value = treeDataFromParent; // 完整的树数据，用于级联选择器显示
   selectedTeamIds.value = selectedTeamIdsFromParent || []; // 左侧树结构选择子节点的 id
@@ -1444,22 +1451,14 @@ async function handleSubmit() {
 
     // 构建提交数据
     let submitData = {};
-    console.log("提交的表单数据:", JSON.parse(JSON.stringify(formData)));
-    
     if (operationMode.value === 'batch') {
-      // 批量模式：为每个机构创建配置
-      const promises = currentOrgs.value.map(org => {
-        const configData = buildConfigData(org);
-        return addOrUpdateConfig(configData);
-      });
-
-      await Promise.all(promises);
+      // 批量模式：一次性提交所有选中的机构
+      submitData = buildConfigData();
+      await addOrUpdateConfig(submitData);
       proxy.$modal.msgSuccess(`批量设置成功，共${currentOrgs.value.length}条`);
     } else if (operationMode.value === 'edit') {
-      // 编辑模式：使用formData中的id
-      submitData = {
-        ...formData,
-      };
+      // 编辑模式：使用buildConfigData构建数据
+      submitData = buildConfigData();
       await addOrUpdateConfig(submitData);
       proxy.$modal.msgSuccess("修改成功");
     } else if (operationMode.value === 'add') {
@@ -1480,7 +1479,7 @@ async function handleSubmit() {
 }
 
 // 构建配置数据
-function buildConfigData(org = null) {
+function buildConfigData() {
   const data = {
     configType: formData.configType,
     rateType: formData.rateType,
@@ -1507,9 +1506,9 @@ function buildConfigData(org = null) {
 
   // 通用配置和按月配置需要teamIds
   if (formData.configType === 2 || formData.configType === 3) {
-    if (org) {
-      // 批量模式：使用单个机构ID
-      data.teamIds = [org.id || org.teamId];
+    if (operationMode.value === 'batch') {
+      // 批量模式：收集所有机构的 teamId
+      data.teamIds = currentOrgs.value.map(item => item.teamId).filter(id => id);
     } else if (operationMode.value === 'add') {
       // 新增模式：使用表单选择的机构
       data.teamIds = formData.teamIds;
@@ -1521,9 +1520,9 @@ function buildConfigData(org = null) {
 
   // 按月配置需要configMonths
   if (formData.configType === 3) {
-    if (org) {
-      // 批量模式：使用单个机构的月份
-      data.configMonths = [org.configMonth];
+    if (operationMode.value === 'batch') {
+      // 批量模式：按月配置时，configMonths 可以为空，后端会根据 teamIds 批量处理
+      data.configMonths = formData.configMonths || [];
     } else if (operationMode.value === 'add') {
       // 新增模式：使用表单选择的月份
       data.configMonths = formData.configMonths;
@@ -1532,6 +1531,20 @@ function buildConfigData(org = null) {
       data.configMonths = formData.configMonths;
     }
   }
+
+  // 添加 ids 数组
+  if (operationMode.value === 'batch') {
+    // 批量模式：使用从 orgs 中提取的 ids
+    if (orgIds.value && orgIds.value.length > 0) {
+      data.ids = orgIds.value;
+    }
+  } else if (operationMode.value === 'edit') {
+    // 编辑模式：将当前记录的 id 放入 ids 数组
+    if (formData.id) {
+      data.ids = [formData.id];
+    }
+  }
+  // 新增模式不需要 ids
 
   // 如果选择了预设方案
   if (formData.solutionId) {
