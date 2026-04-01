@@ -738,7 +738,24 @@ function exportTeam() {
     proxy.$modal.msgWarning("请先选择需要导出的机构");
     return;
   }
-  proxy.$modal.msgWarning("导出功能开发中，请稍后使用～");
+  const req = {
+    cooperation:
+      activeTab.value === "全部" ? undefined : Number(activeTab.value),
+    category: queryParams.value.category,
+    cname: queryParams.value.cname,
+    startTime: queryParams.value.time?.[0],
+    completeTime: queryParams.value.time?.[1],
+    deleteLogo: 0,
+    account: queryParams.value.account,
+    teamType: queryParams.value.teamType,
+    teamLevelType: queryParams.value.teamLevelType,
+    ids: [...ids.value],
+  };
+  proxy.downloadforjson(
+    "/dispose/create/exportCreate",
+    req,
+    `机构导出_${new Date().getTime()}.xlsx`
+  );
 }
 
 // 合作信息操作列表

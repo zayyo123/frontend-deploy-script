@@ -350,17 +350,7 @@ function nextStep() {
   if (stepActive.value === 3) {
     // 第四步：安全与设置，提交所有设置（完成并跳到第 5 步）
     subloading.value = true;
-    
-    // 构建符合API要求的数据结构
-    const createData = {
-      create: {
-        companyContactName: submitForm.value.createUtils.contact, // 联系人姓名
-        teamContract: extractTeamContract(),
-        teamDeposit: extractTeamDeposit(),
-        teamAttachments: buildTeamAttachments()
-      }
-    };
-    
+
     // 处理其他设置数据
     let submitValue = JSON.parse(JSON.stringify(submitForm.value));
     //总开关未开不传数据
@@ -379,10 +369,28 @@ function nextStep() {
       submitValue.desensitization = desensitization;
     }
 
-    // 合并设置数据到 create 对象中
-    Object.assign(createData.create, submitValue);
-    
-    createTeam(createData)
+    const createUtils = {
+      ...(submitValue.createUtils || {}),
+      companyContactName:
+        submitValue?.createUtils?.companyContactName ||
+        submitValue.companyContactName,
+      teamContract: extractTeamContract(),
+      teamDeposit: extractTeamDeposit(),
+      teamAttachments: buildTeamAttachments(),
+    };
+
+    const payload = {
+      companyContactName: createUtils.companyContactName,
+      createUtils,
+      labels: submitValue.labels || [],
+      state: submitValue.state || {},
+      ...(submitValue.white ? { white: submitValue.white } : {}),
+      ...(submitValue.desensitization
+        ? { desensitization: submitValue.desensitization }
+        : {}),
+    };
+
+    createTeam(payload)
       .then((res) => {
         stepActive.value++;
         subloading.value = false;
@@ -452,8 +460,12 @@ const getFileName = (file) =>
 function buildTeamAttachments() {
   const attachments = [];
   
-  // 基本信息附件 (fileType: 1,2)
-  const basicAttachments = submitForm.value.teamAttachments || [];
+  // 第一步：基本信息附件 (fileType: 1)
+  const basicAttachments = (submitForm.value.teamAttachments || []).map((file) => ({
+    fileType: 1,
+    fileName: getFileName(file),
+    fileUrl: getFileUrl(file),
+  }));
   attachments.push(...basicAttachments);
   
   // 合同附件 (fileType: 2)
@@ -462,134 +474,46 @@ function buildTeamAttachments() {
       fileType: 2,
       fileName: getFileName(file),
       fileUrl: getFileUrl(file),
-      // 新增场景合同ID暂无，bizId 可不传/为空（可选字段）
-      bizId: submitForm.value.createUtils?.id,
-      delFlag: 0,
     }));
   attachments.push(...contractAttachments);
   
-  // 保证金附件 (fileType: 3,4,5) - 从 depositInfo 获取完整的附件数据
+  // 第三步：保证金附件 (fileType: 3,4,5)
   const depositAttachments = extractDepositAttachments();
   attachments.push(...depositAttachments);
   
-  return attachments;
+  return attachments.filter((item) => item.fileName && item.fileUrl);
 }
 
-// 提取保证金附件数据（包括删除标记）
+// 提取保证金附件数据
 function extractDepositAttachments() {
-  const depositData = store.state.addTeamDraft.step2 || {};
   const attachments = [];
-  const teamId = submitForm.value.createUtils.id;
+  const depositForm = depositInfoRef.value?.getForm?.() || store.state.addTeamDraft.step2 || {};
+
+  (depositForm.depositVoucherFiles || []).forEach((file) => {
+    attachments.push({
+      fileType: 3,
+      fileName: getFileName(file),
+      fileUrl: getFileUrl(file),
+    });
+  });
+
+  (depositForm.depositReceiptFiles || []).forEach((file) => {
+    attachments.push({
+      fileType: 4,
+      fileName: getFileName(file),
+      fileUrl: getFileUrl(file),
+    });
+  });
+
+  (depositForm.depositRefundVoucherFiles || []).forEach((file) => {
+    attachments.push({
+      fileType: 5,
+      fileName: getFileName(file),
+      fileUrl: getFileUrl(file),
+    });
+  });
   
-  // 获取原始附件数据（需要从 depositInfo 组件中获取）
-  // 这里需要调用 depositInfo 的方法来获取完整的 teamAttachments
-  if (depositInfoRef.value) {
-    const depositForm = depositInfoRef.value.getForm();
-    
-    // 处理保证金缴纳电子凭证 (fileType: 3)
-    const currentVoucherFiles = depositForm.depositVoucherFiles || [];
-    const originalVoucherFiles = depositData.depositVoucherFiles || [];
-    
-    // 添加当前存在的文件
-    currentVoucherFiles.forEach(file => {
-      attachments.push({
-        fileType: 3,
-        fileName: getFileName(file),
-        fileUrl: getFileUrl(file),
-        bizId: teamId
-      });
-    });
-    
-    // 处理被删除的文件
-    originalVoucherFiles.forEach(originalFile => {
-      const isDeleted = !currentVoucherFiles.some(currentFile => 
-        (currentFile.id && currentFile.id === originalFile.id) || 
-        (getFileUrl(currentFile) &&
-          getFileUrl(currentFile) === getFileUrl(originalFile)) ||
-        (currentFile.uid && currentFile.uid === originalFile.uid)
-      );
-      
-      if (isDeleted) {
-        attachments.push({
-          fileType: 3,
-            fileName: getFileName(originalFile),
-            fileUrl: getFileUrl(originalFile),
-          bizId: teamId
-        });
-      }
-    });
-    
-    // 处理保证金收据 (fileType: 4)
-    const currentReceiptFiles = depositForm.depositReceiptFiles || [];
-    const originalReceiptFiles = depositData.depositReceiptFiles || [];
-    
-    // 添加当前存在的文件
-    currentReceiptFiles.forEach(file => {
-      attachments.push({
-        fileType: 4,
-        fileName: getFileName(file),
-        fileUrl: getFileUrl(file),
-        bizId: teamId
-      });
-    });
-    
-    // 处理被删除的文件
-    originalReceiptFiles.forEach(originalFile => {
-      const isDeleted = !currentReceiptFiles.some(currentFile => 
-        (currentFile.id && currentFile.id === originalFile.id) || 
-        (getFileUrl(currentFile) &&
-          getFileUrl(currentFile) === getFileUrl(originalFile)) ||
-        (currentFile.uid && currentFile.uid === originalFile.uid)
-      );
-      
-      if (isDeleted) {
-        attachments.push({
-          fileType: 4,
-          fileName: getFileName(originalFile),
-          fileUrl: getFileUrl(originalFile),
-          bizId: teamId
-        });
-      }
-    });
-    
-    // 处理保证金退还电子凭证 (fileType: 5) - 当不需要缴纳保证金时
-    const docNeedDeposit = depositData.needDeposit === 0 ? 1 : 0;
-    if (docNeedDeposit === 0) {
-      const currentRefundFiles = depositForm.depositRefundVoucherFiles || [];
-      const originalRefundFiles = depositData.depositRefundVoucherFiles || [];
-      
-      // 添加当前存在的文件
-      currentRefundFiles.forEach(file => {
-        attachments.push({
-          fileType: 5,
-          fileName: getFileName(file),
-          fileUrl: getFileUrl(file),
-          bizId: teamId
-        });
-      });
-      
-      // 处理被删除的文件
-      originalRefundFiles.forEach(originalFile => {
-        const isDeleted = !currentRefundFiles.some(currentFile => 
-          (currentFile.id && currentFile.id === originalFile.id) || 
-        (getFileUrl(currentFile) &&
-          getFileUrl(currentFile) === getFileUrl(originalFile)) ||
-          (currentFile.uid && currentFile.uid === originalFile.uid)
-        );
-        
-        if (isDeleted) {
-          attachments.push({
-            fileType: 5,
-            fileName: getFileName(originalFile),
-            fileUrl: getFileUrl(originalFile),
-            bizId: teamId
-          });
-        }
-      });
-    }
-  }
-  
-  return attachments;
+  return attachments.filter((item) => item.fileName && item.fileUrl);
 }
 
 // 跳过：仅在第 2/第 3 步允许跳过，直接进入下一步（2->3 / 1->2）
