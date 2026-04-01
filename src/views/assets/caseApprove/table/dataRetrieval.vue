@@ -567,8 +567,7 @@
         </el-form-item>
       </el-form>
       <div v-else style="line-height: 40px">
-        <el-icon :size="36">
-          <Warning /> </el-icon
+        <el-icon :size="36"> <Warning /> </el-icon
         ><span style="vertical-align: top; margin-left: 10px"
           >该案件暂未上传资料，请前往资料管理页面上传案件资料！</span
         >
@@ -617,13 +616,52 @@
       </template>
     </el-dialog>
     <!-- 预览弹窗 -->
-    <el-dialog title="文件预览" v-model="previewVisible" width="70vw" destroy-on-close :before-close="(done) => { if(previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; previewError = false; currentPreviewBlob = null; done(); }">
-      <div v-if="previewLoading" v-loading="previewLoading" style="height: 60vh; display: flex; align-items: center; justify-content: center;">
+    <el-dialog
+      title="文件预览"
+      v-model="previewVisible"
+      width="70vw"
+      destroy-on-close
+      :before-close="
+        (done) => {
+          if (previewUrl) URL?.revokeObjectURL(previewUrl);
+          previewUrl = '';
+          previewError = false;
+          currentPreviewBlob = null;
+          done();
+        }
+      "
+    >
+      <div
+        v-if="previewLoading"
+        v-loading="previewLoading"
+        style="
+          height: 60vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        "
+      ></div>
+      <div
+        v-else-if="previewError"
+        style="
+          height: 60vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+        <p>
+          文件预览失败，请<el-button type="text" @click="previewReload"
+            >重试</el-button
+          >或<el-button type="text" @click="previewDownload">下载</el-button>
+        </p>
       </div>
-      <div v-else-if="previewError" style="height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-        <p>文件预览失败，请<el-button type="text" @click="previewReload">重试</el-button>或<el-button type="text" @click="previewDownload">下载</el-button></p>
-      </div>
-      <iframe v-else-if="previewUrl" :src="previewUrl" style="width: 100%; height: 60vh; border: none;" />
+      <iframe
+        v-else-if="previewUrl"
+        :src="previewUrl"
+        style="width: 100%; height: 60vh; border: none"
+      />
       <template #footer>
         <el-button @click="previewVisible = false">关闭</el-button>
         <el-button type="primary" @click="previewDownload">下载</el-button>
@@ -888,7 +926,10 @@ function handlePreview(row) {
       const contentType = blob.type;
       currentPreviewBlob.value = blob;
 
-      if (contentType === "application/pdf" || contentType.startsWith("image/")) {
+      if (
+        contentType === "application/pdf" ||
+        contentType.startsWith("image/")
+      ) {
         previewUrl.value = URL.createObjectURL(blob);
         previewError.value = false;
       } else {
