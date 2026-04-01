@@ -140,6 +140,7 @@ const queryParams = reactive({
   debtorName: undefined,
   pageNum: 1,
   pageSize: 10,
+  belong: "1"
 });
 
 // 显示弹窗
