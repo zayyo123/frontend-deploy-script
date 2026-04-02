@@ -32,6 +32,8 @@
         >
       </div>
       <iframe v-else class="iframe" :src="previewUrl" :key="previewKey" />
+      <el-button type="text" style="font-size: 32px;" icon="ArrowRightBold" :disabled="fileIndex == fileList.length - 1"
+        @click="handleNext" />
     </div>
   </el-dialog>
 </template>
