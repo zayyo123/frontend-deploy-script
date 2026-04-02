@@ -65,7 +65,7 @@
       >
         跳过
       </el-button>
-      <el-button v-else type="primary" @click="toBack"
+      <el-button v-if="stepActive === 4" type="primary" @click="toBack"
         >委托机构设置完成，返回列表</el-button
       >
     </div>
@@ -300,10 +300,12 @@ function nextStep() {
         subloading.value = false;
         if (data) {
           store.commit("addTeamDraft/SET_STEP1", data);
-          // 第三步“机构名称”与第二步保持一致（第二步合同组件 cname 来源于第 1 步 cname）
           submitForm.value.createUtils = {
-            ...submitForm.value.createUtils,
+            // 确保保留第一步的所有字段
             ...(store.state.addTeamDraft.step0 || {}),
+            // 保留当前 createUtils 中已有的字段
+            ...submitForm.value.createUtils,
+            // 添加第二步的字段
             ...(data || {}),
             cname: data?.cname ?? store.state.addTeamDraft.step0?.cname,
             teamName: data?.cname ?? store.state.addTeamDraft.step0?.cname,
@@ -330,16 +332,21 @@ function nextStep() {
         if (data) {
           store.commit("addTeamDraft/SET_STEP2", data);
           submitForm.value.createUtils = {
-            ...submitForm.value.createUtils,
+            // 确保保留第一步的所有字段
             ...(store.state.addTeamDraft.step0 || {}),
+            // 保留当前 createUtils 中已有的字段
+            ...submitForm.value.createUtils,
+            // 添加第二步的字段
             ...(store.state.addTeamDraft.step1 || {}),
-            ...(store.state.addTeamDraft.step2 || {}),
+            // 添加第三步的字段
+            ...(data || {}),
             // 供第 3 步/后续展示字段使用
             teamName:
               store.state.addTeamDraft.step0?.cname ??
               store.state.addTeamDraft.step0?.teamName ??
               submitForm.value.createUtils?.teamName,
           };
+
           stepActive.value++;
         }
       })
@@ -369,19 +376,48 @@ function nextStep() {
       submitValue.desensitization = desensitization;
     }
 
-    const createUtils = {
-      ...(submitValue.createUtils || {}),
-      companyContactName:
-        submitValue?.createUtils?.companyContactName ||
-        submitValue.companyContactName,
+    // 兜底逻辑：确保包含第一步的所有字段
+    const step0Data = store.state.addTeamDraft.step0 || {};
+    const enhancedCreateUtils = {
+      // 确保包含第一步的所有字段
+      ...step0Data,
+      // 保留当前 createUtils 中的字段
+      ...submitValue.createUtils,
+      // 确保关键字段不被覆盖
+      cname: submitValue.createUtils?.cname || step0Data.cname,
+      contact: submitValue.createUtils?.contact || step0Data.contact,
+      account: submitValue.createUtils?.account || step0Data.account,
+      teamLevelType: submitValue.createUtils?.teamLevelType || step0Data.teamLevelType,
+      category: submitValue.createUtils?.category || step0Data.category,
+      teamType: submitValue.createUtils?.teamType || step0Data.teamType,
+      machine: submitValue.createUtils?.machine || step0Data.machine,
+      numbers: submitValue.createUtils?.numbers || step0Data.numbers,
+      email: submitValue.createUtils?.email || step0Data.email,
+      cooperation: submitValue.createUtils?.cooperation || step0Data.cooperation,
+      commissionRatio: submitValue.createUtils?.commissionRatio || step0Data.commissionRatio,
+      companyContactName: submitValue.createUtils?.companyContactName || step0Data.companyContactName,
+      describes: submitValue.createUtils?.describes || step0Data.describes,
+      lettersPermission: submitValue.createUtils?.lettersPermission || step0Data.lettersPermission,
+      outsideAddress: submitValue.createUtils?.outsideAddress || step0Data.outsideAddress,
+      longitudeAtitudeStart: submitValue.createUtils?.longitudeAtitudeStart || step0Data.longitudeAtitudeStart || "116.404,39.915",
+      
+      // LawyerInfo 字段 - 仅当发函权限启用时
+      ...(submitValue.createUtils?.lettersPermission === 0 ? {
+        lawyerContactPhone: submitValue.createUtils?.lawyerContactPhone || step0Data.lawyerContactPhone,
+        enterpriseLandline: submitValue.createUtils?.enterpriseLandline || step0Data.enterpriseLandline,
+        enterpriseMobile: submitValue.createUtils?.enterpriseMobile || step0Data.enterpriseMobile,
+        enterpriseEmail: submitValue.createUtils?.enterpriseEmail || step0Data.enterpriseEmail,
+      } : {}),
+      
+      // 其他业务数据
       teamContract: extractTeamContract(),
       teamDeposit: extractTeamDeposit(),
       teamAttachments: buildTeamAttachments(),
     };
 
     const payload = {
-      companyContactName: createUtils.companyContactName,
-      createUtils,
+      companyContactName: enhancedCreateUtils.companyContactName,
+      createUtils: enhancedCreateUtils,
       labels: submitValue.labels || [],
       state: submitValue.state || {},
       ...(submitValue.white ? { white: submitValue.white } : {}),
@@ -516,26 +552,34 @@ function extractDepositAttachments() {
   return attachments.filter((item) => item.fileName && item.fileUrl);
 }
 
-// 跳过：仅在第 2/第 3 步允许跳过，直接进入下一步（2->3 / 1->2）
+// 跳过：仅在第 2/第 3 步允许跳过，直接进入下一步（不校验当前步骤的值）
 function skipStep() {
   if (stepActive.value === 1) {
+    // 第二步跳过：不保存合同信息，直接进入第三步
     const cname =
       store.state.addTeamDraft.step0?.cname ??
       submitForm.value.createUtils?.cname ??
       submitForm.value.createUtils?.teamName;
+    
+    // 只保留机构名称，不处理当前步骤的其他值
     submitForm.value.createUtils = {
       ...submitForm.value.createUtils,
       cname,
       teamName: cname,
     };
+    
+    // 为第三步设置机构名称
     depositInfoRef.value?.setForm?.({
       cname,
       teamName: cname,
     });
+    
     stepActive.value++;
     return;
   }
+  
   if (stepActive.value === 2) {
+    // 第三步跳过：不保存保证金信息，直接进入第四步
     stepActive.value++;
   }
 }

@@ -123,6 +123,24 @@ const data = reactive({
     ],
     endDate: [
       { required: true, message: "请选择合同结束日期", trigger: "change" },
+      {
+        validator: (rule, value, callback) => {
+          if (!value) {
+            callback();
+            return;
+          }
+          if (!form.value.signDate) {
+            callback();
+            return;
+          }
+          if (new Date(value) <= new Date(form.value.signDate)) {
+            callback(new Error("合同结束日期必须晚于签约日期"));
+            return;
+          }
+          callback();
+        },
+        trigger: "change",
+      },
     ],
   },
 });
@@ -135,6 +153,17 @@ watch(
     emit("update:modelValue", { ...props.modelValue, ...val });
   },
   { deep: true }
+);
+
+// 监听签约日期变化，重新验证结束日期
+watch(
+  () => form.value.signDate,
+  () => {
+    // 如果结束日期已选择，重新验证结束日期
+    if (form.value.endDate && contractRef.value) {
+      contractRef.value.validateField('endDate');
+    }
+  }
 );
 
 function validate() {

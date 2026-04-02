@@ -19,7 +19,7 @@
 
             <el-form-item
               v-if="Number(detail.needDeposit) === 0"
-              label="保证金退还电子凭证"
+              label="特殊报备附件"
             >
               <div v-if="refundVoucherFiles.length" class="attachment-list">
                 <div

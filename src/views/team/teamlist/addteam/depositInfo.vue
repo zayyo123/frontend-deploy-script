@@ -22,7 +22,7 @@
             </el-form-item>
             <el-form-item
               v-if="form.needDeposit === 1"
-              label="保证金退还电子凭证"
+              label="特殊报备附件"
             >
               <CustomUpload
                 v-model="form.depositRefundVoucherFiles"

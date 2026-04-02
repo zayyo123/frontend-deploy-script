@@ -451,7 +451,7 @@ function saveTeamInfo() {
   return new Promise((reslove) => {
     proxy.$refs["teamRef"].validate((valid) => {
       if (valid) {
-        // 第一步仅校验“基本信息”
+        // 第一步仅校验"基本信息"
         const verifyReq = { verify: 1, ...reqForm };
         verification(verifyReq).then((res) => {
           reslove(reqForm);
