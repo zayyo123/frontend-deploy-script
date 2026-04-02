@@ -187,6 +187,11 @@ const submitForm = ref({
       rules: "从第4位开始脱敏,脱敏8位，例：湖南省花********六组",
     },
   ],
+  // 新增：记录跳过状态
+  skippedSteps: {
+    step1: false,  // 合同信息步骤是否跳过
+    step2: false,  // 保证金信息步骤是否跳过
+  }
 });
 provide("labels", submitForm.value.labels);
 provide("white", submitForm.value.white);
@@ -196,6 +201,9 @@ provide("desensitization", submitForm.value.desensitization);
 
 function clearDraft() {
   store.commit("addTeamDraft/CLEAR_DRAFT");
+  // 重置跳过状态
+  submitForm.value.skippedSteps.step1 = false;
+  submitForm.value.skippedSteps.step2 = false;
 }
 
 onBeforeRouteLeave(() => {
@@ -440,6 +448,11 @@ function nextStep() {
 
 // 提取团队合同数据
 function extractTeamContract() {
+  // 如果第二步被跳过，返回空对象
+  if (submitForm.value.skippedSteps.step1) {
+    return {};
+  }
+  
   const contractData = store.state.addTeamDraft.step1 || {};
   // contractInfo.vue 中合同附件字段名为 teamAttachments
   const { cname, teamAttachments, ...teamContract } = contractData;
@@ -451,6 +464,11 @@ function extractTeamContract() {
 
 // 提取团队保证金数据
 function extractTeamDeposit() {
+  // 如果第三步被跳过，返回空对象
+  if (submitForm.value.skippedSteps.step2) {
+    return {};
+  }
+  
   const depositData = store.state.addTeamDraft.step2 || {};
   // 处理 needDeposit 值转换
   const docNeedDeposit = depositData.needDeposit === 0 ? 1 : 0;
@@ -556,6 +574,8 @@ function extractDepositAttachments() {
 function skipStep() {
   if (stepActive.value === 1) {
     // 第二步跳过：不保存合同信息，直接进入第三步
+    submitForm.value.skippedSteps.step1 = true;  // 记录跳过状态
+    
     const cname =
       store.state.addTeamDraft.step0?.cname ??
       submitForm.value.createUtils?.cname ??
@@ -580,6 +600,7 @@ function skipStep() {
   
   if (stepActive.value === 2) {
     // 第三步跳过：不保存保证金信息，直接进入第四步
+    submitForm.value.skippedSteps.step2 = true;  // 记录跳过状态
     stepActive.value++;
   }
 }

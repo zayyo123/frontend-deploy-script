@@ -292,7 +292,7 @@ async function fetchTableData() {
     pageSize: 10,
     contractNo: queryParams.contractNo?.trim() || undefined,
     signedFlag:
-      queryParams.signedFlag === "" ? undefined : Number(queryParams.signedFlag),
+      queryParams.signedFlag === "" ? undefined : Number(queryParams.signedFlag) || undefined,
     teamId: teamId.value,
     ...(statusTab.value === "all"
       ? {}
