@@ -23,6 +23,7 @@
             <el-form-item
               v-if="form.needDeposit === 1"
               label="特殊报备附件"
+              prop="depositRefundVoucherFiles"
             >
               <CustomUpload
                 v-model="form.depositRefundVoucherFiles"
@@ -168,6 +169,19 @@ const data = reactive({
     ],
     payTime: [
       { required: true, message: "请选择保证金缴纳时间", trigger: "change" },
+    ],
+    depositRefundVoucherFiles: [
+      {
+        required: true,
+        validator: (rule, value, callback) => {
+          if (form.needDeposit === 1 && (!value || value.length === 0)) {
+            callback(new Error("请上传特殊报备附件"));
+          } else {
+            callback();
+          }
+        },
+        trigger: "change",
+      },
     ],
   },
 });

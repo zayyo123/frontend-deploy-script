@@ -7,9 +7,9 @@
     destroy-on-close
   >
     <div class="drawer-body">
-      <el-form label-width="170px" class="deposit-form">
+      <el-form label-width="200px" class="deposit-form">
         <el-row :gutter="20">
-          <el-col :span="12" class="deposit-left">
+          <el-col :span="9" class="deposit-left">
             <el-form-item label="机构名称">
               <span class="readonly-text">{{ detail.teamName || "--" }}</span>
             </el-form-item>

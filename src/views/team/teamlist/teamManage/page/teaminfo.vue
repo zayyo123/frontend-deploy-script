@@ -302,8 +302,8 @@ const categoryOptions = ref([]); //机构类别下拉
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
     form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
-    let filearr = JSON.parse(JSON.stringify(res.data.files));
-    dowmloadFileList.value = res.data.files;
+    let filearr = res.data.files ? JSON.parse(JSON.stringify(res.data.files)) : [];
+    dowmloadFileList.value = res.data.files || [];
     for (let i = 0; i < filearr.length; i++) {
       filearr[i].url = filearr[i].fileUrl;
       filearr[i].name = filearr[i].firstName;

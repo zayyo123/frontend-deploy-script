@@ -55,11 +55,11 @@
     </el-row>
 
     <!-- 状态 Tab -->
-    <el-tabs v-model="statusTab" class="mb10" @tab-change="handleStatusChange">
+    <!-- <el-tabs v-model="statusTab" class="mb10" @tab-change="handleStatusChange">
       <el-tab-pane label="全部" name="all" />
       <el-tab-pane label="正常" name="normal" />
       <el-tab-pane label="已作废" name="void" />
-    </el-tabs>
+    </el-tabs> -->
 
     <!-- 合同列表 -->
     <el-table :data="tableData" >
@@ -287,6 +287,7 @@ function normalizeRow(row = {}) {
 
 async function fetchTableData() {
   // tab=全部时不传 contractStatus；tab=正常/已作废时按接口约定传 0/1
+  // 由于 tab 已被注释，固定不传 contractStatus
   const params = {
     pageNum: 1,
     pageSize: 10,
@@ -294,9 +295,7 @@ async function fetchTableData() {
     signedFlag:
       queryParams.signedFlag === "" ? undefined : Number(queryParams.signedFlag) || undefined,
     teamId: teamId.value,
-    ...(statusTab.value === "all"
-      ? {}
-      : { contractStatus: statusTab.value === "void" ? 1 : 0 }),
+    // 移除 statusTab 相关逻辑，固定不传 contractStatus
   };
 
   try {
@@ -323,9 +322,10 @@ function resetQuery() {
   fetchTableData();
 }
 
-function handleStatusChange() {
-  fetchTableData();
-}
+// 由于状态 Tab 已被注释，此函数暂时不使用
+// function handleStatusChange() {
+//   fetchTableData();
+// }
 
 function addContract() {
   // 从表格“机构名称”列取值：默认取当前列表第一行
