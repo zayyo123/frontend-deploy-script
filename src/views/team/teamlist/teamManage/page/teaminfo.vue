@@ -167,9 +167,9 @@
                 <el-icon class="mt5" color="#909399" :size="16">
                   <Tickets />
                 </el-icon>
-                <span class="file-name">{{ item.firstName }}</span>
+                <span class="file-name">{{ item.fileName }}</span>
                 <el-button type="primary" link class="mt5" style="float: right"
-                  @click="downFileByLink(item.firstName, item.fileUrl)">点击下载</el-button>
+                  @click="downFileByLink(item.fileName, item.fileUrl)">点击下载</el-button>
               </div>
               <div class="none-file" v-if="dowmloadFileList.length == 0">
                 当前用户没有上传委托合同及相关凭证
@@ -302,15 +302,21 @@ const categoryOptions = ref([]); //机构类别下拉
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
     form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
-    let filearr = res.data.files ? JSON.parse(JSON.stringify(res.data.files)) : [];
-    dowmloadFileList.value = res.data.files || [];
-    for (let i = 0; i < filearr.length; i++) {
-      filearr[i].url = filearr[i].fileUrl;
-      filearr[i].name = filearr[i].firstName;
-      delete filearr[i].fileUrl;
-      delete filearr[i].firstName;
+    if (res.data.files) {
+      const fileObj = JSON.parse(JSON.stringify(res.data.files));
+      dowmloadFileList.value = [fileObj];
+      let filearr = [fileObj];
+      for (let i = 0; i < filearr.length; i++) {
+        filearr[i].url = filearr[i].fileUrl;
+        filearr[i].name = filearr[i].fileName;
+        delete filearr[i].fileUrl;
+        delete filearr[i].fileName;
+      }
+      fileList.value = filearr;
+    } else {
+      dowmloadFileList.value = [];
+      fileList.value = [];
     }
-    fileList.value = filearr;
   });
 }
 getTeamInfo();
@@ -547,6 +553,11 @@ getTeamType();
 
 //文件下载
 function downFileByLink(name, fileUrl) {
+  if (!fileUrl) {
+    proxy.$modal.msgError('文件链接超时，请重新刷新');
+    return;
+  }
+  
   if (
     fileUrl.indexOf(".png") > -1 ||
     fileUrl.indexOf(".jpg") > -1 ||

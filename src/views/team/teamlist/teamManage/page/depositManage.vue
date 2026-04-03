@@ -173,7 +173,7 @@ function noop() {}
 const addDepositDrawerVisible = ref(false);
 const passedTeamName = ref(String(route.query.teamName || ""));
 const defaultTeamName = ref(passedTeamName.value);
-const teamId = ref(route.query.id ? Number(route.query.id) : undefined);
+const teamId = ref(route.params.teamId ? Number(route.params.teamId) : undefined);
 const editingRecord = ref(null);
 const detailDrawerVisible = ref(false);
 const detailDepositId = ref("");

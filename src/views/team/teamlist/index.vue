@@ -719,17 +719,26 @@ function cooperationChange(row) {
 
 //机构管理
 function toTeamManage(row) {
-  router.push(`/team/teamlist-edit/teamManage/${row.id}`);
+  router.push({
+    path: `/team/teamlist-edit/teamManage/${row.id}`,
+    query: { id: row.id }
+  });
 }
 
 //安全设置
 function toSafeset(row) {
-  router.push(`/team/teamlist-safe/safeSet/${row.id}`);
+  router.push({
+    path: `/team/teamlist-safe/safeSet/${row.id}`,
+    query: { id: row.id }
+  });
 }
 
 //运营分析
 function toOperateAnalyse(row) {
-  router.push(`/team/teamlist-auth/operate/${row.id}`);
+  router.push({
+    path: `/team/teamlist-auth/operate/${row.id}`,
+    query: { id: row.id }
+  });
 }
 
 // 导出机构列表（预留）

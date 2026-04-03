@@ -44,7 +44,7 @@ const route = useRoute();
 const formRef = ref();
 const isEditing = ref(false);
 const currentRecordId = ref(undefined);
-const teamId = ref(route.query.id ? Number(route.query.id) : undefined);
+const teamId = ref(route.params.teamId ? Number(route.params.teamId) : undefined);
 
 const form = reactive({
   teamName: "",

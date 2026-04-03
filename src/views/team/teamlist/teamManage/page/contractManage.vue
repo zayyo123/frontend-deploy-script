@@ -83,7 +83,9 @@
         min-width="100"
       >
         <template #default="{ row }">
-          <span>{{ getStatusLabel(row.contractStatus) }}</span>
+          <span :style="{ color: Number(row.contractStatus) === 1 ? '#f56c6c' : '#409eff' }">
+            {{ getStatusLabel(row.contractStatus) }}
+          </span>
         </template>
       </el-table-column>
       <el-table-column
@@ -259,7 +261,7 @@ const defaultTeamName = ref(passedTeamName.value);
 const editingRecord = ref(null);
 const detailDrawerVisible = ref(false);
 const detailContractId = ref("");
-const teamId = ref(route.query.id ? Number(route.query.id) : undefined);
+const teamId = ref(route.params.teamId ? Number(route.params.teamId) : undefined);
 
 function getStatusLabel(value) {
   // contractStatus：0-正常，1-已作废
