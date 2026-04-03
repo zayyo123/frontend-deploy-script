@@ -328,7 +328,7 @@ function loadConfigList() {
       .catch((error) => {
         // 如果是主动取消的请求，不显示错误
         if (error.name !== "AbortError") {
-          console.error("加载结算配置列表失败:", error);
+          console.error("中断请求:", error);
           tableData.value = [];
           total.value = 0;
         }

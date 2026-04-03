@@ -149,13 +149,11 @@ function handleConfirm() {
       formData.append("files", file.raw);
     });
     formData.append("orderId", orderId.value);
-
-    // console.log("=== FormData 内容 ===");
-    // for (let [key, value] of formData.entries()) {
-    //   console.log(key, value);
-    // }
-    // console.log("orderId:", orderId.value);
-    // console.log("文件列表:", fileList.value);
+    
+    console.log("=== FormData 内容 ===");
+    for (let [key, value] of formData.entries()) {
+      console.log(key, value);
+    }
     
     loading.value = true;
     uploadPaymentVoucher(formData)

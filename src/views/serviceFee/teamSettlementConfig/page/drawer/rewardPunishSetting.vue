@@ -73,23 +73,17 @@
           </el-radio-group>
         </el-form-item>
         <el-form-item label="分配机构" prop="allocationTeam">
-          <el-select
+          <el-cascader
             v-model="form.allocationTeam"
-            multiple
-            filterable
+            :options="allocationTeamOptions"
+            :props="cascaderProps"
             clearable
+            filterable
+            collapse-tags
+            collapse-tags-tooltip
             placeholder="请选择"
             style="width: 100%"
-            @change="handleAllocationTeam"
-          >
-            <el-option key="all" label="全选" value="all" />
-            <el-option
-              v-for="item in allocationTeamOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+          />
         </el-form-item>
       </el-form>
     </div>
@@ -118,6 +112,15 @@ const loading = ref(false);
 const open = ref(false);
 const title = ref("奖罚设置");
 const allocationTeamOptions = ref([]);
+const isUpdating = ref(false); // 防止循环更新
+const cascaderProps = {
+  multiple: true,
+  emitPath: false, // 只返回最后一级的值
+  checkStrictly: false, // 不允许选择父级，只能选择子级
+  value: "id",
+  label: "cname",
+  children: "creates",
+};
 const data = reactive({
   form: {},
   rules: {
@@ -161,10 +164,19 @@ function submitForm() {
       const request = form.value.id ? updateAwardSetting : insertAwardSetting;
       const req = JSON.parse(JSON.stringify(form.value));
       req.floatingRate = isExcess.value ? req.floatingRate : req.money;
-      req.allocationTeam = Array.isArray(req.allocationTeam)
-        ? req.allocationTeam?.join(",")
-        : req.allocationTeam;
+
+      // 处理分配机构：如果选择了所有机构或包含全选，则提交 'all'
+      if (Array.isArray(req.allocationTeam)) {
+        // 如果包含全选项，直接提交 'all'
+        if (req.allocationTeam.includes("all")) {
+          req.allocationTeam = 'all';
+        } else {
+          req.allocationTeam = req.allocationTeam?.join(",");
+        }
+      }
+
       req.rewardName = req.rewardName?.replace(/\s+/g, "");
+      console.log('提交数据：', req);
       request(req)
         .then((res) => {
           proxy.$modal.msgSuccess("设置成功！");
@@ -180,16 +192,26 @@ function openDialog(data) {
   isExcess.value = data.isExcess;
   title.value = data.title;
   open.value = true;
-  getTreeselect();
-  if (data.id) {
-    getAwardSettingByIdFun(data.id);
-  }
+  getTreeselect().then(() => {
+    if (data.id) {
+      getAwardSettingByIdFun(data.id);
+    }
+  });
 }
 function getAwardSettingByIdFun(id) {
   getAwardSettingById({ id }).then((res) => {
-    const allocationTeam = res.data.allocationTeam?.includes(",")
-      ? res.data.allocationTeam.split(",").map(Number)
-      : [res.data.allocationTeam == "all" ? "all" : +res.data.allocationTeam];
+    let allocationTeam = [];
+    if (res.data.allocationTeam) {
+      // 判断是否为全选
+      if (res.data.allocationTeam === 'all') {
+        // 只选中全选选项，不选中所有机构
+        allocationTeam = ["all"];
+      } else {
+        allocationTeam = res.data.allocationTeam.includes(",")
+          ? res.data.allocationTeam.split(",").map(Number)
+          : [+res.data.allocationTeam];
+      }
+    }
     form.value = { ...res.data, allocationTeam };
     if (res.data.rewardName != "超级奖励") {
       form.value.money = res.data.floatingRate;
@@ -211,35 +233,60 @@ function cancel() {
 }
 //获取下拉树
 function getTreeselect() {
-  organizationList().then((res) => {
-    res.data.forEach((item) => {
-      item.creates.forEach((el) => {
-        el = { ...el, label: el.cname, value: el.id };
-        allocationTeamOptions.value.push(el);
-      });
+  allocationTeamOptions.value = [];
+  return organizationList().then((res) => {
+    console.log(res.data, "机构列表");
+    // 构建选项数据
+    const groupOptions = res.data.map((group) => {
+      const childOptions = group.creates?.map((el) => ({
+        ...el,
+        cname: el.cname,
+        id: el.id,
+      })) || [];
+
+      return {
+        id: group.cname,
+        cname: group.cname,
+        creates: childOptions,
+      };
     });
+
+    // 在第一级添加全选选项
+    allocationTeamOptions.value = [
+      {
+        id: "all",
+        cname: "全选",
+        isAll: true, // 标记为全选项
+      },
+      ...groupOptions,
+    ];
+    console.log("级联选择器数据：", allocationTeamOptions.value);
   });
 }
 
-// 分配机构
-function handleAllocationTeam(value) {
-  const index = value.indexOf("all");
-  if (index > -1) {
-    if (value.length == 1) {
-      form.value.allocationTeam = value;
-    }
-    if (value.length > 1 && index > 0) {
-      form.value.allocationTeam = ["all"];
-    } else {
-      form.value.allocationTeam = value.slice(1, value.length);
-    }
-    if (form.value.allocationTeam.length == 0) {
-      form.value.allocationTeam = value;
-    }
-  } else {
-    form.value.allocationTeam = value;
+// 监听分配机构的变化
+watch(() => form.value.allocationTeam, (newVal, oldVal) => {
+  if (isUpdating.value) return;
+
+  const hasAll = newVal?.includes("all");
+  const previousHasAll = oldVal?.includes("all");
+
+  if (hasAll && !previousHasAll) {
+    // 新选中全选：只保留全选
+    isUpdating.value = true;
+    form.value.allocationTeam = ["all"];
+    nextTick(() => {
+      isUpdating.value = false;
+    });
+  } else if (hasAll && previousHasAll) {
+    // 之前有全选，现在也有全选（说明在全选状态下点击了其他选项）：只保留其他选项，取消全选
+    isUpdating.value = true;
+    form.value.allocationTeam = newVal.filter(v => v !== "all");
+    nextTick(() => {
+      isUpdating.value = false;
+    });
   }
-}
+}, { deep: true });
 defineExpose({ openDialog });
 </script>
 

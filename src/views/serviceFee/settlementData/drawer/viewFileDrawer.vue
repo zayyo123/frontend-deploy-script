@@ -183,6 +183,7 @@ function getTableList() {
 
 // 预览文件
 function handlePreview(fileUrl, fileName = "") {
+  console.log("预览文件:", fileUrl, fileName);
   if (!fileUrl) return;
 
   // 获取文件扩展名
@@ -260,6 +261,29 @@ function handlePreview(fileUrl, fileName = "") {
 
 // 使用fetch获取文件并创建blob URL预览
 function previewFileWithBlob(fileUrl, mimeType, fileName, fileType) {
+  // 检查浏览器是否支持预览该类型文件
+  const canPreview = (fileType, mimeType) => {
+    if (fileType === "image") {
+      return true; // 所有现代浏览器都支持图片预览
+    }
+    if (fileType === "pdf") {
+      // 检查是否支持PDF预览（Chrome/Edge/Firefox支持，Safari可能不支持）
+      const canvas = document.createElement("canvas");
+      return !!canvas.getContext; // 现代浏览器基本都支持PDF
+    }
+    if (fileType === "office") {
+      // Office文档浏览器不支持直接预览，直接返回false
+      return false;
+    }
+    return false;
+  };
+
+  // 如果无法预览，直接下载
+  if (!canPreview(fileType, mimeType)) {
+    downloadFile(fileUrl, fileName);
+    return;
+  }
+
   proxy.$modal.loading("正在加载文件，请稍候...");
 
   fetch(fileUrl)
@@ -270,8 +294,10 @@ function previewFileWithBlob(fileUrl, mimeType, fileName, fileType) {
       return response.blob();
     })
     .then((blob) => {
+      // 创建 File 对象（包含文件名，解决下载时没有后缀名的问题）
+      const file = new File([blob], fileName, { type: mimeType });
       // 创建blob URL
-      const blobUrl = URL.createObjectURL(blob);
+      const blobUrl = URL.createObjectURL(file);
 
       // 在新窗口打开预览
       const previewWindow = window.open("", "_blank");
@@ -283,8 +309,8 @@ function previewFileWithBlob(fileUrl, mimeType, fileName, fileType) {
         // 图片预览
         previewHtml = generateImagePreviewHtml(blobUrl, fileName);
       } else if (fileType === "pdf") {
-        // PDF预览
-        previewHtml = generatePdfPreviewHtml(blobUrl, fileName);
+        // PDF预览（添加下载链接作为备选）
+        previewHtml = generatePdfPreviewHtml(blobUrl, fileName, fileUrl);
       } else if (fileType === "office") {
         // Office文档预览
         previewHtml = generateOfficePreviewHtml(blobUrl, fileName, mimeType);
@@ -307,9 +333,40 @@ function previewFileWithBlob(fileUrl, mimeType, fileName, fileType) {
           type: "error",
         })
         .then(() => {
-          window.open(fileUrl, "_blank");
+          downloadFile(fileUrl, fileName);
         })
         .catch(() => {});
+    })
+    .finally(() => {
+      proxy.$modal.closeLoading();
+    });
+}
+
+// 下载文件
+function downloadFile(fileUrl, fileName) {
+  proxy.$modal.loading("正在下载文件，请稍候...");
+  fetch(fileUrl)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("文件下载失败");
+      }
+      return response.blob();
+    })
+    .then((blob) => {
+      // 创建下载链接
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      proxy.$modal.msgSuccess("文件下载成功");
+    })
+    .catch((error) => {
+      console.error("下载失败:", error);
+      proxy.$modal.msgError("文件下载失败");
     })
     .finally(() => {
       proxy.$modal.closeLoading();
@@ -337,7 +394,7 @@ function generateImagePreviewHtml(blobUrl, fileName) {
 }
 
 // 生成PDF预览HTML
-function generatePdfPreviewHtml(blobUrl, fileName) {
+function generatePdfPreviewHtml(blobUrl, fileName, downloadUrl) {
   return `
     <!DOCTYPE html>
     <html>
@@ -347,9 +404,15 @@ function generatePdfPreviewHtml(blobUrl, fileName) {
       <style>
         body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
         iframe { width: 100%; height: 100%; border: none; }
+        .download-hint { position: fixed; top: 10px; right: 10px; z-index: 1000; }
+        .download-hint a { padding: 8px 16px; background: #409eff; color: #fff; text-decoration: none; border-radius: 4px; font-size: 14px; }
+        .download-hint a:hover { background: #66b1ff; }
       </style>
     </head>
     <body>
+      <div class="download-hint">
+        <a href="${downloadUrl}" download="${fileName}">下载文件</a>
+      </div>
       <iframe src="${blobUrl}" type="application/pdf"></iframe>
     </body>
     </html>

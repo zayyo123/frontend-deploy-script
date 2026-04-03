@@ -318,8 +318,6 @@ function handleConfirm() {
     updateRepaymentRecords: updateRepaymentRecords,
     deleteRepaymentRecordIds: deleteRepaymentRecordIds.value,
   };
-  console.log("请求参数：", params);
-  return
   correctRepaymentDetails(params)
     .then(() => {
       proxy.$modal.msgSuccess("修改成功，已重新生成结算文件");

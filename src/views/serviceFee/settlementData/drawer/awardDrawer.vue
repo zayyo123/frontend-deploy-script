@@ -42,6 +42,10 @@
                   : row.floatingRate
               }}
             </div>
+            <div v-else-if="row._isFromCustom">
+              {{ row.positiveNegative === 1 ? "+" : "-"
+              }}{{ proxy.numFilter(row.amount || 0) }}
+            </div>
             <div v-else>
               {{ row.positiveNegative === 1 ? "+" : "-"
               }}{{ proxy.numFilter(row.amount || 0) }}
@@ -59,18 +63,18 @@
       </el-table>
 
       <!-- 分页 -->
-      <pagination
+      <!-- <pagination
         v-show="total > 0"
         v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize"
         :total="total"
         @pagination="getList"
-      />
+      /> -->
     </div>
 
     <template #footer>
       <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" @click="handleSubmit">
+      <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
         提交并重新生成结算文件
       </el-button>
     </template>
@@ -91,7 +95,7 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from "vue";
-import { getBySourceType, delAward, deleteAward, correctRepaymentDetails } from "@/api/serviceFee/settlementData";
+import { getBySourceType, correctRepaymentDetails } from "@/api/serviceFee/settlementData";
 import Pagination from "@/components/Pagination";
 import CustomInputDialog from "../dialog/customInputDialog.vue";
 import PresetAwardDialog from "../dialog/presetAwardDialog.vue";
@@ -105,13 +109,14 @@ const presetAwardDialogRef = ref(null);
 
 const visible = ref(false);
 const loading = ref(false);
+const submitLoading = ref(false);
 const tableData = ref([]);
 const total = ref(0);
 const orderId = ref(null);
 const hasSubmitted = ref(false); // 是否已提交
+const hasChanges = ref(false); // 是否有变更（添加或删除）
 const initialDataIds = ref([]); // 记录初始数据的ID列表
-const customInputDataIds = ref([]); // 记录自定义输入添加的数据ID
-const deletedOriginalIds = ref([]); // 记录删除的原始数据ID
+const deletedOriginalIds = ref([]); // 记录删除的初始数据ID
 
 const queryParams = reactive({
   pageNum: 1,
@@ -124,8 +129,8 @@ function show(id) {
   queryParams.pageNum = 1;
   visible.value = true;
   hasSubmitted.value = false; // 重置提交状态
+  hasChanges.value = false; // 重置变更状态
   initialDataIds.value = []; // 重置初始数据ID列表
-  customInputDataIds.value = []; // 重置自定义输入数据ID列表
   deletedOriginalIds.value = []; // 重置删除的原始数据ID列表
   getList();
 }
@@ -159,46 +164,25 @@ function handleDelete(row) {
     .confirm(`确认删除奖惩项"${row.rewardName}"吗？`, "删除确认")
     .then(() => {
       // 检查数据来源
-      if (row._isFromPreset) {
-        // 来自预设奖惩：直接从数组中删除，不需要调用接口
+      if (row._isFromPreset || row._isFromCustom) {
+        // 来自预设奖惩或自定义输入：直接从数组中删除，不需要调用接口
         const index = tableData.value.findIndex(
           (item) => item === row || item.id === row.id,
         );
         if (index !== -1) {
           tableData.value.splice(index, 1);
         }
+        hasChanges.value = true;
         proxy.$modal.msgSuccess("删除成功");
       } else {
-        // 检查是否是初始数据（在initialDataIds中的）
-        const isInitialData = initialDataIds.value.includes(row.id);
-
-        if (isInitialData) {
-          // 初始数据：记录到删除列表，从数组删除，不调用接口
-          deletedOriginalIds.value.push(row.id);
-          const index = tableData.value.findIndex((item) => item.id === row.id);
-          if (index !== -1) {
-            tableData.value.splice(index, 1);
-          }
-          proxy.$modal.msgSuccess("删除成功");
-        } else {
-          // 自定义输入添加的数据：需要调用接口删除
-          return delAward({ id: row.id }).then(() => {
-            // 从customInputDataIds中移除该ID
-            const index = customInputDataIds.value.indexOf(row.id);
-            if (index !== -1) {
-              customInputDataIds.value.splice(index, 1);
-            }
-          });
+        // 初始数据：记录到删除列表，从数组删除，不调用接口
+        deletedOriginalIds.value.push(row.id);
+        const index = tableData.value.findIndex((item) => item.id === row.id);
+        if (index !== -1) {
+          tableData.value.splice(index, 1);
         }
-      }
-    })
-    .then(() => {
-      // 只有调用接口的情况下才需要刷新列表
-      if (!row._isFromPreset) {
-        const isInitialData = initialDataIds.value.includes(row.id);
-        if (!isInitialData) {
-          getList();
-        }
+        hasChanges.value = true;
+        proxy.$modal.msgSuccess("删除成功");
       }
     })
     .catch(() => {});
@@ -213,28 +197,18 @@ function handleCustomInput() {
 function handleCustomInputSuccess(addedData) {
   console.log('自定义输入成功，返回的数据：', addedData);
 
-  // 保存当前的预设奖惩数据
-  const presetAwards = tableData.value.filter(item => item._isFromPreset);
-  // 保存刷新前的ID列表
-  const beforeRefreshIds = tableData.value.filter(item => !item._isFromPreset && item.id).map(item => item.id);
+  if (addedData && addedData.length > 0) {
+    // 给每条数据添加标记，表示来自自定义输入
+    const markedData = addedData.map((item) => ({
+      ...item,
+      _isFromCustom: true, // 标记来源
+    }));
 
-  // 刷新列表
-  getList().then(() => {
-    // 刷新完成后，把预设奖惩数据重新添加回去
-    if (presetAwards.length > 0) {
-      tableData.value.push(...presetAwards);
-    }
-
-    // 找出新增的数据ID（在刷新列表后新出现的ID）
-    const afterRefreshIds = tableData.value.filter(item => !item._isFromPreset && item.id).map(item => item.id);
-    const newIds = afterRefreshIds.filter(id => !beforeRefreshIds.includes(id));
-
-    if (newIds.length > 0) {
-      console.log('检测到新增的自定义输入数据ID：', newIds);
-      customInputDataIds.value.push(...newIds);
-      console.log('当前customInputDataIds：', customInputDataIds.value);
-    }
-  });
+    // 直接将数据添加到表格列表，不调用接口
+    tableData.value.push(...markedData);
+    hasChanges.value = true;
+    proxy.$modal.msgSuccess(`已添加 ${addedData.length} 条自定义奖惩`);
+  }
 }
 
 // 预设奖惩
@@ -254,8 +228,7 @@ function handleAddPresetAward(selectedData) {
 
     // 将选中的数据添加到表格列表
     tableData.value.push(...markedData);
-
-    // 可选：显示成功提示
+    hasChanges.value = true;
     proxy.$modal.msgSuccess(`已添加 ${selectedData.length} 条预设奖惩`);
   }
 }
@@ -267,71 +240,72 @@ function handleCancel() {
 }
 
 // 抽屉关闭完成后的清理
-async function handleDrawerClosed() {
+function handleDrawerClosed() {
   console.log('抽屉关闭，是否已提交：', hasSubmitted.value);
-  console.log('当前customInputDataIds：', customInputDataIds.value);
-
-  try { // 无论如何都尝试调用接口清理，防止数据残留
-    await deleteAward({ id: orderId.value });
-  } catch (error) {
-    console.log('deleteAward清理失败：', error);
-  }
-
-  // 如果未提交，删除自定义输入添加的数据
-  if (!hasSubmitted.value && customInputDataIds.value.length > 0) {
-    try {
-      console.log('准备删除自定义输入数据，IDs：', customInputDataIds.value);
-      await Promise.all(customInputDataIds.value.map((id) => delAward({ id })));
-      console.log('删除自定义输入数据成功');
-    } catch (error) {
-      console.error('删除自定义输入数据失败：', error);
-    }
-  }
 
   // 重置抽屉内容
   tableData.value = [];
   total.value = 0;
   queryParams.pageNum = 1;
   hasSubmitted.value = false;
-  customInputDataIds.value = [];
+  hasChanges.value = false;
   deletedOriginalIds.value = [];
+  initialDataIds.value = [];
 }
 
 // 提交并重新生成结算文件
 async function handleSubmit() {
   try {
-    // 构建addRepaymentRecords数组：包含所有新添加的数据
-    const addRepaymentRecords = [];
+    // 构建addAwardRecords数组：包含所有新添加的数据
+    const addAwardRecords = [];
 
-    // 1. 添加自定义输入的数据（在customInputDataIds中的）
-    const customInputData = tableData.value.filter(item =>
-      customInputDataIds.value.includes(item.id) && !item._isFromPreset
-    );
-    addRepaymentRecords.push(...customInputData);
+    // 1. 添加自定义输入的数据（标记了_isFromCustom的）
+    const customInputData = tableData.value.filter(item => item._isFromCustom);
+    customInputData.forEach(item => {
+      addAwardRecords.push({
+        orderId: orderId.value,
+        rewardName: item.rewardName,
+        source_type: 2, // 2 表示自定义
+        positiveNegative: item.positiveNegative,
+        amount: item.amount,
+      });
+    });
 
     // 2. 添加预设奖惩的数据（标记了_isFromPreset的）
     const presetAwardData = tableData.value.filter(item => item._isFromPreset);
-    addRepaymentRecords.push(...presetAwardData);
+    presetAwardData.forEach(item => {
+      addAwardRecords.push({
+        orderId: orderId.value,
+        rewardName: item.rewardName,
+        awardId: item.id, // 预设奖惩的id作为awardId
+        source_type: 1, // 1 表示预设奖惩
+        positiveNegative: item.positiveNegative,
+        amount: item.floatingRate, // 预设奖惩的浮动比例作为金额
+      });
+    });
 
-    // 构建deleteRepaymentRecordIds数组：删除的初始数据ID
-    const deleteRepaymentRecordIds = [...deletedOriginalIds.value];
+    // 构建delAwardIds数组：删除的初始数据ID
+    const delAwardIds = [...deletedOriginalIds.value];
 
     // 如果没有添加和删除，提示用户
-    if (addRepaymentRecords.length === 0 && deleteRepaymentRecordIds.length === 0) {
+    if (addAwardRecords.length === 0 && delAwardIds.length === 0) {
       proxy.$modal.msgWarning("没有任何变更需要提交");
       return;
     }
     console.log("提交的数据：", {
       orderId: orderId.value,
-      addRepaymentRecords,
-      deleteRepaymentRecordIds,
+      addAwardRecords,
+      delAwardIds,
     });
-    
+
+    // 开始加载
+    submitLoading.value = true;
+
     // 调用接口提交
     const res = await correctRepaymentDetails({
       orderId: orderId.value,
-      addRepaymentRecords,
-      deleteRepaymentRecordIds,
+      addAwardRecords,
+      delAwardIds,
     });
 
     if (res.code === 200) {
@@ -339,9 +313,9 @@ async function handleSubmit() {
 
       // 标记已提交状态
       hasSubmitted.value = true;
+      hasChanges.value = false;
 
       // 清空追踪列表
-      customInputDataIds.value = [];
       deletedOriginalIds.value = [];
 
       // 刷新列表
@@ -354,6 +328,8 @@ async function handleSubmit() {
     } else {
       proxy.$modal.msgError("提交失败，请稍后重试");
     }
+  } finally {
+    submitLoading.value = false;
   }
 }
 

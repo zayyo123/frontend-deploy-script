@@ -725,6 +725,7 @@ const isPresetMode = ref(false); // 是否为预设方案模式
 const currentConfigType = ref(null); // 当前配置类型
 const solutionTypeList = ref([]); // 方案类型列表
 const submitLoading = ref(false); // 提交loading状态
+const originalDetailData = ref(null); // 保存接口返回的原始详情数据
 
 // 表单数据
 const formData = reactive({
@@ -764,7 +765,6 @@ const formData = reactive({
   settlementCycleType: 1, // 结算数据生成周期
   settlementDay: null, // 结算日
   settlementTime: "", // 结算时间
-  remark2: "", // 第二步备注
 });
 
 // 级联选择器配置
@@ -1094,6 +1094,9 @@ async function loadDetailData(id) {
   try {
     const res = await configDetail(id);
     if (res.code === 200 && res.data) {
+      // 保存接口返回的原始详情数据（用于提交时包含所有字段）
+      originalDetailData.value = JSON.parse(JSON.stringify(res.data));
+
       // 保存当前的 teamIds 和 configMonths（避免被接口返回的空数据覆盖）
       const currentTeamIds = formData.teamIds;
       const currentConfigMonths = formData.configMonths;
@@ -1215,7 +1218,6 @@ async function handleSolutionChange(val) {
         formData.settlementCycleType = res.data.settlementCycleType || 1;
         formData.settlementDay = res.data.settlementDay || null;
         formData.settlementTime = res.data.settlementTime || "";
-        formData.remark2 = res.data.remark2 || "";
 
         // 恢复重要的字段值（确保 teamIds 不会丢失）
         formData.id = currentId;
@@ -1378,6 +1380,8 @@ function resetFormData() {
   });
   // 重置月份区间选择
   monthRange.value = [];
+  // 清空原始详情数据
+  originalDetailData.value = null;
   // 重置当前步骤
   currentStep.value = 0;
 }
@@ -1398,6 +1402,8 @@ function handleClose() {
   currentOrgs.value = [];
   // 清空选中的 teamIds
   selectedTeamIds.value = [];
+  // 清空原始详情数据
+  originalDetailData.value = null;
   submitLoading.value = false;
   // 关闭抽屉
   drawerVisible.value = false;
@@ -1480,7 +1486,11 @@ async function handleSubmit() {
 
 // 构建配置数据
 function buildConfigData() {
-  const data = {
+  // 如果有原始详情数据，使用其作为基础（确保包含所有接口返回的字段）
+  let data = originalDetailData.value ? JSON.parse(JSON.stringify(originalDetailData.value)) : {};
+
+  // 更新用户可能修改的字段
+  Object.assign(data, {
     configType: formData.configType,
     rateType: formData.rateType,
     rateRules: formData.rateRules,
@@ -1496,7 +1506,7 @@ function buildConfigData() {
     settlementCycleType: formData.settlementCycleType,
     settlementDay: formData.settlementDay,
     settlementTime: formData.settlementTime,
-  };
+  });
 
   // 预设方案模式
   if (formData.configType === 1) {

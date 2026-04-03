@@ -67,7 +67,6 @@
 
 <script setup>
 import { ref, getCurrentInstance } from "vue";
-import { addAward } from "@/api/serviceFee/settlementData";
 
 const emit = defineEmits(["success"]);
 const { proxy } = getCurrentInstance();
@@ -123,30 +122,19 @@ function handleConfirm() {
     return;
   }
 
-  // 组装数据
+  // 组装数据，不调用接口，直接返回
   const settlementAwards = tableData.value.map((item) => ({
     orderId: orderId.value,
     rewardName: item.rewardName,
     positiveNegative: item.positiveNegative,
     amount: item.amount,
-    sourceType: 2,
+    source_type: 2, // 2 表示自定义
   }));
 
-  // 开始加载
-  loading.value = true;
-
-  // 调用接口提交
-  addAward({ settlementAwards })
-    .then(() => {
-      proxy.$modal.msgSuccess("添加成功");
-      visible.value = false;
-      tableData.value = [];
-      emit("success");
-    })
-    .catch(() => {})
-    .finally(() => {
-      loading.value = false;
-    });
+  proxy.$modal.msgSuccess("添加成功");
+  visible.value = false;
+  // 直接传递数据给父组件，不调用接口
+  emit("success", settlementAwards);
 }
 
 defineExpose({
