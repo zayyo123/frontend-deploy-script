@@ -419,8 +419,12 @@ function nextStep() {
       } : {}),
       
       // 其他业务数据
-      teamContract: extractTeamContract(),
-      teamDeposit: extractTeamDeposit(),
+      ...(!submitForm.value.skippedSteps.step1
+        ? { teamContract: extractTeamContract() }
+        : {}),
+      ...(!submitForm.value.skippedSteps.step2
+        ? { teamDeposit: extractTeamDeposit() }
+        : {}),
       teamAttachments: buildTeamAttachments(),
     };
     if (

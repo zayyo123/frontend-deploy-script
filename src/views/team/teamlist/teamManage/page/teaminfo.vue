@@ -167,9 +167,9 @@
                 <el-icon class="mt5" color="#909399" :size="16">
                   <Tickets />
                 </el-icon>
-                <span class="file-name">{{ item.fileName }}</span>
+                <span class="file-name">{{ item.fileName || item.name }}</span>
                 <el-button type="primary" link class="mt5" style="float: right"
-                  @click="downFileByLink(item.fileName, item.fileUrl)">点击下载</el-button>
+                  @click="downFileByLink(item.fileName || item.name, item.fileUrl || item.url)">点击下载</el-button>
               </div>
               <div class="none-file" v-if="dowmloadFileList.length == 0">
                 当前用户没有上传委托合同及相关凭证
@@ -211,6 +211,8 @@ const dowmloadFileList = ref([]);
 const subloading = ref(false);
 const teamTypeList = ref([]);
 const InputRef = ref(null);
+const teamRef = ref(null);
+const LawyerInfoRef = ref(null);
 
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -546,22 +548,25 @@ const handleFileSuccess = (response, file, fileList) => {
 
 /** 保存 */
 function saveteamInfo() {
-  proxy.$refs["teamRef"].validate((valid) => {
-    if (valid) {
-      const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
-      const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
-      reqForm.lettersPermission = reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission
-      subloading.value = true;
-      editTeamInfo(reqForm).then((res) => {
-        let { code, msg } = res;
+  teamRef.value?.validate(async (valid) => {
+    if (!valid) return;
+    const lawyerInfo = LawyerInfoRef.value?.lawyerInfo || {};
+    const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo };
+    reqForm.lettersPermission =
+      reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission;
+    subloading.value = true;
+    editTeamInfo(reqForm)
+      .then((res) => {
+        const { code, msg } = res;
         if (code !== 200) {
           proxy.$modal.msgError(msg);
-        } else {
-          proxy.$modal.msgSuccess(msg);
-          isEdit.value = true;
+          return;
         }
-      }).finally(() => subloading.value = false);
-    }
+        proxy.$modal.msgSuccess(msg);
+        getTeamInfo();
+        isEdit.value = true;
+      })
+      .finally(() => (subloading.value = false));
   });
 }
 
