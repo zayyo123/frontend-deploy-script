@@ -17,8 +17,8 @@
 
         <el-table-column label="变更前数据" min-width="300" align="left">
           <template #default="{ row }">
-            <div v-if="row.beforeConfigDetail" class="config-detail">
-              {{ formatConfigDetail(row.beforeConfigDetail) }}
+            <div v-if="row.fieldChanges && row.fieldChanges.length > 0" class="config-detail">
+              {{ formatConfigDetail(row, 'before') }}
             </div>
             <span v-else class="empty-text">-</span>
           </template>
@@ -26,8 +26,8 @@
 
         <el-table-column label="变更后数据" min-width="300" align="left">
           <template #default="{ row }">
-            <div v-if="row.afterConfigDetail" class="config-detail">
-              {{ formatConfigDetail(row.afterConfigDetail) }}
+            <div v-if="row.fieldChanges && row.fieldChanges.length > 0" class="config-detail">
+              {{ formatConfigDetail(row, 'after') }}
             </div>
             <span v-else class="empty-text">-</span>
           </template>
@@ -118,48 +118,17 @@ function resetQuery() {
 }
 
 // 格式化配置详情
-function formatConfigDetail(config) {
-  if (!config) return "";
-
-  const rateTypeMap = {
-    1: "按回收率区间配置费率",
-    2: "按回收金额区间配置费率",
-    3: "按账龄配置费率",
-  };
-
-  const rateTypeText = rateTypeMap[config.rateType] || "";
-  const intervalText = config.rateType === 3 ? "账龄区间" : "回款区间";
-
-  // 拼接费率规则
-  const rules = config.rateRules || [];
-  const rulesText = rules
-    .map((rule) => {
-      const startOp = formatOperator(rule.startOperator);
-      const endOp = formatOperator(rule.endOperator);
-
-      // rateType为1或2时，单位是%；为3时（按账龄），单位是M
-      let startUnit, endUnit;
-      if (config.rateType === 3) {
-        startUnit = "M";
-        endUnit = "M";
-      } else if (config.rateType === 2) {
-        startUnit = "元";
-        endUnit = "元";
-      } else {
-        startUnit = "%";
-        endUnit = "%";
-      }
-
-      return `结算费率设置：${rateTypeText}；${rule.startValue}${startUnit} ${startOp} ${intervalText} ${endOp} ${rule.endValue}${endUnit}，非留案费率 ${rule.nonCaseRate}%，留案费率 ${rule.caseRate}%`;
-    })
-    .join("\n");
-
-  return rulesText;
-}
-
-// 格式化操作符
-function formatOperator(operator) {
-  return operator === "<=" ? "≤" : operator;
+function formatConfigDetail(row, type) {
+  if (type === 'before') {
+    return row.fieldChanges
+      .map(change => `${change.fieldName}: ${change.oldValue}`)
+      .join('\n');
+  } else {
+    return row.fieldChanges
+      .map(change => `${change.fieldName}: ${change.newValue}`)
+      .join('\n');
+    
+  }
 }
 
 // 暴露方法给父组件

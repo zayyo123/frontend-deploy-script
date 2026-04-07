@@ -1494,7 +1494,15 @@ function buildConfigData() {
     configType: formData.configType,
     rateType: formData.rateType,
     rateRules: formData.rateRules,
-    extraFees: formData.extraFees,
+    // 过滤掉填写不完整的补充费用行（feeType、feeName、feeAmount 都有值才提交）
+    extraFees: formData.extraFees.filter(item =>
+      item.feeType !== null &&
+      item.feeType !== undefined &&
+      item.feeName &&
+      item.feeName.trim() !== '' &&
+      item.feeAmount !== null &&
+      item.feeAmount !== undefined
+    ),
     stayCaseRule: formData.stayCaseRule,
     stayCaseOperator: formData.stayCaseOperator,
     stayCaseDays: formData.stayCaseDays,

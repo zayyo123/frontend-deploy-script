@@ -97,6 +97,7 @@
                     type="primary"
                     link
                     @click="handleViewHistory(row)"
+                    :disabled="row.hasConfig === '否'"
                   >
                     查看
                   </el-button>
