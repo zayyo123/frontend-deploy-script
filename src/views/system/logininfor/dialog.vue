@@ -43,23 +43,14 @@
 </template>
 
 <script setup>
+import {getLogininfor} from '@/api/system/logininfor';
 const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false,
   },
 });
-
-const emit = defineEmits(["update:modelValue"]);
-
-const visible = computed({
-  get() {
-    return props.modelValue;
-  },
-  set(value) {
-    emit("update:modelValue", value);
-  },
-});
+const open = ref(false);
 
 const queryParams = ref({
   pageNum: 1,
@@ -107,15 +98,20 @@ const pageList = computed(() => {
 function handlePagination() {
   // Keep method for pagination component event compatibility.
 }
+function openDialog(row) {
+  open.value = true;
+  queryParams.value.pageNum = 1;
+  queryParams.value.userName= row.userName;
+  queryParams.value.loginDate= row.loginDate;
+  queryParams.value.loginIp= row.loginIp;
+  getLogininfor(queryParams.value).then((res)=>{
+    
+  })
 
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) {
-      queryParams.value.pageNum = 1;
-    }
-  }
-);
+}
+
+defineExpose({openDialog});
+
 </script>
 
 <style scoped>

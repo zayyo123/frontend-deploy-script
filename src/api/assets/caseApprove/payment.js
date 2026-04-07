@@ -134,3 +134,13 @@ export function getRepayAgeingOption(data) {
         params: data
     })
 }
+
+//开始对账
+
+export function startReconciliation(data) {
+    return request({
+        url: '/caseManage/financial/armanage/openAutoApproval',
+        method: 'post',
+        data
+    })
+}

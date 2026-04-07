@@ -44,10 +44,10 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="全部" name="全部" />
-      <el-tab-pane label="资产端" name="-1" />
-      <el-tab-pane label="机构" name="2" />
-      <el-tab-pane label="机构员工" name="0" />
+      <el-tab-pane label="全部" name="all" />
+      <el-tab-pane label="资产端" name="0" />
+      <el-tab-pane label="机构" name="1,2" />
+      <el-tab-pane label="机构员工" name="3,4" />
     </el-tabs>
     <el-table ref="multipleTableRef" v-loading="loading" :data="logininforList" @select="handleSelect"
       @select-all="handleSelectAll" :default-sort="defaultSort" @sort-change="handleSortChange">
@@ -56,17 +56,17 @@
         :sort-orders="['descending', 'ascending']" />
       <el-table-column label="员工姓名" align="center" prop="employeeName" show-overflow-tooltip />
       <el-table-column label="所属公司" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="所属系统" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="登录日期" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="登录次数" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="登录IP" align="center" prop="ipaddr" />
-      <el-table-column label="登录IP地区" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="累计在线时长" align="center" prop="deptName" show-overflow-tooltip />
-      <el-table-column label="上下线时间" align="center" prop="deptName" show-overflow-tooltip />
+      <el-table-column label="所属系统" align="center" prop="systemName" show-overflow-tooltip />
+      <el-table-column label="登录日期" align="center" prop="loginDate" show-overflow-tooltip />
+      <el-table-column label="登录次数" align="center" prop="loginCount" show-overflow-tooltip />
+      <el-table-column label="登录IP" align="center" prop="loginIp" />
+      <el-table-column label="登录IP地区" align="center" prop="ipRegion" show-overflow-tooltip />
+      <el-table-column label="累计在线时长" align="center" prop="cumulativeOnlineTime" show-overflow-tooltip />
+      <el-table-column label="上下线时间" align="center" prop="upDownOfflineTimes" show-overflow-tooltip />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <!-- 固定列 -->
-        <template #default>
-          <el-button type="primary" link  @click="handleView">详情</el-button>
+        <template #default="{ row }">
+          <el-button type="primary" link  @click="handleView(row)">详情</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -74,12 +74,12 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
       v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <Dialog v-model="dialogVisible" />
+    <Dialog ref="dialogVisibleRef" />
   </div>
 </template>
 
 <script setup name="Logininfor">
-import { list, delLogininfor, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
+import { list, delLogininfor,getListData, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
 import { getTeamTreeOptions } from "@/api/team/team";
 import Dialog from "./dialog.vue";
 
@@ -96,8 +96,7 @@ const single = ref(true);
 const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
-const dialogVisible = ref(false);
-const activeTab = ref("全部");
+const activeTab = ref("all");
 // 查询参数
 const queryParams = ref({
   pageNum: 1,
@@ -121,10 +120,13 @@ function getList() {
     queryParams.value.deptNameList = String(deptNames.value);
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
+  if(activeTab.value !== 'all'){
+    reqForm.approveState = activeTab.value;
+  }
   reqForm.deptNames = reqForm.deptNameList
   delete reqForm.infoIds
   delete reqForm.deptNameList
-  list(reqForm).then((response) => {
+  getListData(reqForm).then((response) => {
     logininforList.value = response.rows;
     total.value = response.total;
   }).finally(() => loading.value = false);
@@ -204,8 +206,8 @@ function handleSortChange(column, prop, order) {
   getList();
 }
 
-function handleView() {
-  dialogVisible.value = true;
+function handleView(row) {
+  proxy.$refs["dialogVisibleRef"].openDialog(row);
 }
 /** 清空按钮操作 */
 function handleClean() {
@@ -227,7 +229,7 @@ function handleClean() {
 function handleExport() {
   let req = proxy.addDateRangeNew(queryParams.value, dateRange.value)
   if (ids.value.length != 0) req.infoIds = ids.value;
-  proxy.downloadforjson("system/logininfor/export", { ...req, }, `config_${new Date().getTime()}.xlsx`);
+  proxy.downloadforjson("system/statistics/export", { ...req, }, `config_${new Date().getTime()}.xlsx`);
 }
 
 getList();
