@@ -167,7 +167,13 @@
           <el-button type="primary" link size="small" @click="handleDetail(row)">
             详情
           </el-button>
-          <el-button type="primary" link size="small" @click="handleEdit(row)">
+          <el-button 
+            type="primary" 
+            link 
+            size="small" 
+            v-if="Number(row.contractStatus) !== 1"
+            @click="handleEdit(row)"
+          >
             编辑
           </el-button>
           <el-button

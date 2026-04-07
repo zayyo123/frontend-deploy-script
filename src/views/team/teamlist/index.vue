@@ -419,6 +419,7 @@
               class="op-actions__dropdown"
               trigger="hover"
               @command="handleCooperationInfoCommand"
+              v-hasPermi="['team:list:cooperation']"
             >
               <el-button type="primary" link size="small" class="op-actions__dropdown-trigger">
                 合作信息
@@ -719,9 +720,10 @@ function cooperationChange(row) {
 
 //机构管理
 function toTeamManage(row) {
+  const teamName = row.cname || row.teamName || "";
   router.push({
     path: `/team/teamlist-edit/teamManage/${row.id}`,
-    query: { id: row.id }
+    query: { id: row.id, teamName }
   });
 }
 

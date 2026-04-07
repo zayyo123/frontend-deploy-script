@@ -3,7 +3,7 @@
     <div class="page-title">收款账户管理</div>
 
     <div class="form-wrap">
-      <el-form ref="formRef" :model="form" label-width="120px">
+      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
         <el-form-item label="机构名称" prop="teamName">
           <el-input v-model="form.teamName" :disabled="true" />
         </el-form-item>
@@ -55,6 +55,19 @@ const form = reactive({
 
 const snapshot = ref(null);
 
+// 校验规则
+const rules = {
+  payee: [
+    { required: true, message: "请输入收款人", trigger: "blur" }
+  ],
+  payeeAccount: [
+    { required: true, message: "请输入收款账户", trigger: "blur" }
+  ],
+  bankName: [
+    { required: true, message: "请输入开户行", trigger: "blur" }
+  ],
+};
+
 function startEdit() {
   snapshot.value = { ...form };
   isEditing.value = true;
@@ -97,6 +110,12 @@ async function fetchAccount() {
 }
 
 async function saveEdit() {
+  // 先进行表单校验
+  const valid = await formRef.value.validate().catch(() => false);
+  if (!valid) {
+    return;
+  }
+  
   const payload = {
     teamPayeeAccount: {
       id: currentRecordId.value,

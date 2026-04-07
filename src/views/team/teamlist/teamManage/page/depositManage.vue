@@ -26,21 +26,33 @@
         prop="requiredAmount"
         align="center"
         min-width="160"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.requiredAmount || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         v-if="columns[1].visible"
         label="实际缴纳保证金金额"
         prop="actualAmount"
         align="center"
         min-width="160"
-      />
+      >
+        <template #default="{ row }">
+          {{ proxy.numFilter(row.actualAmount || 0) }}
+        </template>
+      </el-table-column>
       <el-table-column
         v-if="columns[2].visible"
         label="保证金缴纳时间"
         prop="depositDate"
         align="center"
         min-width="140"
-      />
+      >
+        <template #default="{ row }">
+          {{ row.depositDate || '--' }}
+        </template>
+      </el-table-column>
 
       <el-table-column
         v-if="columns[3].visible"

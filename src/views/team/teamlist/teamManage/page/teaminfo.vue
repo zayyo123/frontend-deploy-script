@@ -460,22 +460,19 @@ async function handleRemove(file, fileList) {
     return proxy.$modal
       .confirm(`请确认是否删除机构凭证文件：${file.name}`)
       .then((con) => {
-        deleteTeamFile(file.id)
-          .then((res) => {
-            let { code, msg } = res;
-            if (code === 200) {
-              proxy.$modal.msgSuccess(msg);
-            } else {
-              proxy.$modal.msgError(msg);
-              reject(false);
-            }
-          })
-          .catch(() => {
-            reject(false);
-          });
+        return deleteTeamFile(file.id);
+      })
+      .then((res) => {
+        let { code, msg } = res;
+        if (code === 200) {
+          proxy.$modal.msgSuccess(msg);
+        } else {
+          proxy.$modal.msgError(msg);
+          return Promise.reject(false);
+        }
       })
       .catch(() => {
-        reject(false);
+        return Promise.reject(false);
       });
   } else {
     let modifyName = "";
