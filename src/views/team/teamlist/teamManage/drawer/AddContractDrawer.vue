@@ -155,7 +155,23 @@ watch(
 const rules = {
   contractNo: [{ required: true, message: "请输入合同号", trigger: "blur" }],
   signDate: [{ required: true, message: "请选择合同签约日期", trigger: "change" }],
-  endDate: [{ required: true, message: "请选择合同结束日期", trigger: "change" }],
+  endDate: [
+    { required: true, message: "请选择合同结束日期", trigger: "change" },
+    {
+      validator: (rule, value, callback) => {
+        if (!value || !form.signDate) {
+          callback();
+          return;
+        }
+        if (new Date(value) <= new Date(form.signDate)) {
+          callback(new Error("合同结束日期必须晚于合同签约日期"));
+        } else {
+          callback();
+        }
+      },
+      trigger: "change"
+    }
+  ],
 };
 
 function handleSave() {
