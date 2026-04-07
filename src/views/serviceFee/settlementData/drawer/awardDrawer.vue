@@ -5,7 +5,7 @@
     direction="rtl"
     size="60%"
     :close-on-click-modal="false"
-    append-to-body
+    append-to-body 
     @closed="handleDrawerClosed"
   >
     <div class="award-drawer-content">
@@ -101,6 +101,9 @@ import CustomInputDialog from "../dialog/customInputDialog.vue";
 import PresetAwardDialog from "../dialog/presetAwardDialog.vue";
 
 const { proxy } = getCurrentInstance();
+
+// 定义事件
+const emit = defineEmits(['success']);
 
 // 自定义输入弹窗引用
 const customInputDialogRef = ref(null);
@@ -318,8 +321,8 @@ async function handleSubmit() {
       // 清空追踪列表
       deletedOriginalIds.value = [];
 
-      // 刷新列表
-      await getList();
+      emit('success');
+      handleCancel();
     }
   } catch (error) {
     console.error("提交失败:", error);
