@@ -165,16 +165,36 @@ const data = reactive({
   },
   rules: {
     actualAmount: [
-      { required: true, message: "请输入实际缴纳的保证金金额", trigger: "blur" },
+      {
+        required: true,
+        validator: (rule, value, callback) => {
+          if (form.value.needDeposit === 0 && (!value || value.trim() === '')) {
+            callback(new Error("请输入实际缴纳的保证金金额"));
+          } else {
+            callback();
+          }
+        },
+        trigger: "blur",
+      },
     ],
     payTime: [
-      { required: true, message: "请选择保证金缴纳时间", trigger: "change" },
+      {
+        required: true,
+        validator: (rule, value, callback) => {
+          if (form.value.needDeposit === 0 && !value) {
+            callback(new Error("请选择保证金缴纳时间"));
+          } else {
+            callback();
+          }
+        },
+        trigger: "change",
+      },
     ],
     depositRefundVoucherFiles: [
       {
         required: true,
         validator: (rule, value, callback) => {
-          if (form.needDeposit === 1 && (!value || value.length === 0)) {
+          if (form.value.needDeposit === 1 && (!value || value.length === 0)) {
             callback(new Error("请上传特殊报备附件"));
           } else {
             callback();
@@ -198,11 +218,8 @@ watch(
 
 function validate() {
   return new Promise((resolve) => {
-    // 选择“否”时仅展示少量字段，不做保证金缴纳信息必填校验
-    if (form.value.needDeposit === 1) {
-      resolve(true);
-      return;
-    }
+    // 选择"否"(needDeposit === 1)时需要验证特殊报备附件
+    // 选择"是"(needDeposit === 0)时不需要验证特殊报备附件，但需要验证其他保证金字段
     depositRef.value.validate((valid) => {
       resolve(valid);
     });
@@ -231,11 +248,16 @@ function setForm(payload = {}) {
 // 保存保证金信息前，先发起“保证金信息”校验
 function saveDepositInfo() {
   return new Promise((resolve) => {
+    console.log('saveDepositInfo() 被调用');
     validate().then((valid) => {
+      console.log('validate() 返回结果:', valid);
       if (!valid) {
+        console.log('校验失败，返回false');
         resolve(false);
         return;
       }
+
+      console.log('校验通过，继续处理保存逻辑');
 
       // 1=是，0=否
       const docNeedDeposit = form.value.needDeposit === 0 ? 1 : 0;

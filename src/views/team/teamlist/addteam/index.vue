@@ -358,7 +358,8 @@ function nextStep() {
           stepActive.value++;
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error(error, "后端校验接口失败");
         subloading.value = false;
       });
   }

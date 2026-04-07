@@ -15,7 +15,7 @@
         class="deposit-form"
       >
         <el-row :gutter="20">
-          <el-col :span="14" class="deposit-left">
+          <el-col :span="10" class="deposit-left">
             <el-form-item label="机构名称">
               <el-input v-model="form.teamName" disabled />
             </el-form-item>

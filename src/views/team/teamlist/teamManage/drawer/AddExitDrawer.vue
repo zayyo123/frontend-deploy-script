@@ -18,7 +18,12 @@
         </el-form-item>
 
         <el-form-item label="保证金退还期限" prop="refundDepositTerm" required>
-          <el-input v-model="form.refundDepositTerm" placeholder="请输入" style="width: 260px">
+          <el-input 
+            v-model="form.refundDepositTerm" 
+            placeholder="请输入" 
+            style="width: 260px"
+            @input="form.refundDepositTerm = form.refundDepositTerm.replace(/[^\d]/g, '')"
+          >
             <template #append>月</template>
           </el-input>
         </el-form-item>
@@ -144,7 +149,14 @@ watch(
 );
 
 const rules = {
-  refundDepositTerm: [{ required: true, message: "请输入保证金退还期限", trigger: "blur" }],
+  refundDepositTerm: [
+    { required: true, message: "请输入保证金退还期限", trigger: "blur" },
+    { 
+      pattern: /^\d+$/, 
+      message: "保证金退还期限只能输入数字", 
+      trigger: "blur" 
+    }
+  ],
   taxClearanceFiles: [{ required: true, message: "请上传机构无欠税证明", trigger: "change" }],
   cleanupCommitmentFiles: [{ required: true, message: "请上传清理承诺书", trigger: "change" }],
 };
