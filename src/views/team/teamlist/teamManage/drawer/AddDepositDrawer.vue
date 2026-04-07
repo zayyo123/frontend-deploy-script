@@ -29,10 +29,10 @@
             <el-form-item
               v-if="form.needDeposit === 0"
               label="特殊报备附件"
-              prop="depositRefundVoucherFiles"
+              prop="reportingAttachment"
             >
               <CustomUpload
-                v-model="form.depositRefundVoucherFiles"
+                v-model="form.reportingAttachment"
                 :multiple="true"
                 :limit="99"
               />
@@ -201,7 +201,7 @@ const form = reactive({
   receivedAccountCleanupDocDate: "",
   depositVoucherFiles: [],
   depositReceiptFiles: [],
-  depositRefundVoucherFiles: [],
+  reportingAttachment: [],
 });
 
 const drawerTitle = computed(() =>
@@ -257,8 +257,8 @@ watch(
       form.depositReceiptFiles = normalizeUploadFiles(
         props.record?.depositReceiptFiles ?? []
       );
-      form.depositRefundVoucherFiles = normalizeUploadFiles(
-        props.record?.depositRefundVoucherFiles ?? []
+      form.reportingAttachment = normalizeUploadFiles(
+        props.record?.reportingAttachment ?? props.record?.depositRefundVoucherFiles ?? []
       );
     }
   }
@@ -271,7 +271,7 @@ const rules = {
   depositDate: [
     { required: true, message: "请选择保证金缴纳时间", trigger: "change" },
   ],
-  depositRefundVoucherFiles: [
+  reportingAttachment: [
     {
       required: true,
       validator: (rule, value, callback) => {
@@ -332,11 +332,12 @@ function handleSave() {
         receiptProcessTime: form.depositReceiptProcessDate,
         receivedClearance: form.receivedAccountCleanupDoc,
         clearanceReceiveTime: form.receivedAccountCleanupDocDate,
+        reportingAttachment: normalizeUploadFiles(form.reportingAttachment),
       };
       const teamAttachments = [
         ...buildAttachment(form.depositVoucherFiles, 3, form.id),
         ...buildAttachment(form.depositReceiptFiles, 4, form.id),
-        ...buildAttachment(form.depositRefundVoucherFiles, 5, form.id),
+        ...buildAttachment(form.reportingAttachment, 5, form.id),
       ];
       const payload = { teamDeposit, teamAttachments };
       if (form.id) {

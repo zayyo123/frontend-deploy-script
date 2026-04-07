@@ -23,10 +23,10 @@
             <el-form-item
               v-if="form.needDeposit === 1"
               label="特殊报备附件"
-              prop="depositRefundVoucherFiles"
+              prop="reportingAttachment"
             >
               <CustomUpload
-                v-model="form.depositRefundVoucherFiles"
+                v-model="form.reportingAttachment"
                 :multiple="true"
                 :limit="99"
               />
@@ -39,12 +39,20 @@
               </el-select>
             </el-form-item>
             <el-form-item label="要求保证金金额" prop="requiredAmount">
-              <el-input v-model="form.requiredAmount" v-inputMoney placeholder="请输入要求保证金金额">
+              <el-input
+                v-model="form.requiredAmount"
+                placeholder="请输入要求保证金金额"
+                @input="onMoneyInput('requiredAmount')"
+              >
                 <template #append>元</template>
               </el-input>
             </el-form-item>
             <el-form-item label="实际缴纳的保证金金额" prop="actualAmount">
-              <el-input v-model="form.actualAmount" v-inputMoney placeholder="请输入实际缴纳的保证金金额">
+              <el-input
+                v-model="form.actualAmount"
+                placeholder="请输入实际缴纳的保证金金额"
+                @input="onMoneyInput('actualAmount')"
+              >
                 <template #append>元</template>
               </el-input>
             </el-form-item>
@@ -138,12 +146,63 @@ const props = defineProps({
 const emit = defineEmits(["update:modelValue"]);
 
 const depositRef = ref();
+const AMOUNT_MAX = 9999999999.99;
+
+const validateAmount = (value, requiredText) => {
+  if (!value || value.trim() === "") {
+    return requiredText;
+  }
+
+  const val = value.trim();
+  const amountReg = /^(([1-9]\d*)|0)(\.\d{1,2})?$/;
+  if (!amountReg.test(val)) {
+    return "金额格式不正确，请输入最多2位小数的非负数";
+  }
+
+  const amountNum = Number(val);
+  if (!Number.isFinite(amountNum)) {
+    return "金额格式不正确";
+  }
+
+  if (amountNum > AMOUNT_MAX) {
+    return `金额不能超过${AMOUNT_MAX}`;
+  }
+
+  return "";
+};
+
+const onMoneyInput = (field) => {
+  const value = `${form.value[field] ?? ""}`;
+  form.value[field] = value.replace(/[^0-9.]/g, "");
+};
+
+const getFileUrl = (file) =>
+  file?.fileUrl || file?.url || file?.response?.data?.url || file?.response?.url || "";
+const getFileName = (file) =>
+  file?.fileName ||
+  file?.name ||
+  file?.response?.data?.originalFilename ||
+  file?.response?.data?.fileName ||
+  file?.response?.data?.name ||
+  "";
+const normalizeUploadFiles = (files = []) =>
+  (files || []).map((file, idx) => ({
+    ...file,
+    uid: file?.uid ?? file?.id ?? `${Date.now()}_${idx}`,
+    name: file?.name ?? file?.fileName ?? file?.response?.data?.originalFilename ?? "",
+    url: file?.url ?? file?.fileUrl ?? file?.response?.data?.url ?? "",
+    fileName: file?.fileName ?? file?.name ?? file?.response?.data?.originalFilename ?? "",
+    fileUrl: file?.fileUrl ?? file?.url ?? file?.response?.data?.url ?? "",
+    status: file?.status ?? "success",
+  }));
 
 const data = reactive({
   form: {
     cname: props.modelValue.cname,
     needDeposit: props.modelValue.needDeposit ?? 0,
-    depositRefundVoucherFiles: props.modelValue.depositRefundVoucherFiles || [],
+    reportingAttachment: normalizeUploadFiles(
+      props.modelValue.reportingAttachment || props.modelValue.depositRefundVoucherFiles || []
+    ),
     changeSubject: props.modelValue.changeSubject,
     requiredAmount: props.modelValue.requiredAmount,
     actualAmount: props.modelValue.actualAmount,
@@ -161,15 +220,40 @@ const data = reactive({
   originalAttachments: {
     depositVoucherFiles: props.modelValue.depositVoucherFiles || [],
     depositReceiptFiles: props.modelValue.depositReceiptFiles || [],
-    depositRefundVoucherFiles: props.modelValue.depositRefundVoucherFiles || [],
+    reportingAttachment: normalizeUploadFiles(
+      props.modelValue.reportingAttachment || props.modelValue.depositRefundVoucherFiles || []
+    ),
   },
   rules: {
+    requiredAmount: [
+      {
+        required: true,
+        validator: (rule, value, callback) => {
+          if (form.value.needDeposit !== 0) {
+            callback();
+            return;
+          }
+          const errorMsg = validateAmount(value, "请输入要求保证金金额");
+          if (errorMsg) {
+            callback(new Error(errorMsg));
+          } else {
+            callback();
+          }
+        },
+        trigger: "blur",
+      },
+    ],
     actualAmount: [
       {
         required: true,
         validator: (rule, value, callback) => {
-          if (form.value.needDeposit === 0 && (!value || value.trim() === '')) {
-            callback(new Error("请输入实际缴纳的保证金金额"));
+          if (form.value.needDeposit !== 0) {
+            callback();
+            return;
+          }
+          const errorMsg = validateAmount(value, "请输入实际缴纳的保证金金额");
+          if (errorMsg) {
+            callback(new Error(errorMsg));
           } else {
             callback();
           }
@@ -190,7 +274,7 @@ const data = reactive({
         trigger: "change",
       },
     ],
-    depositRefundVoucherFiles: [
+    reportingAttachment: [
       {
         required: true,
         validator: (rule, value, callback) => {
@@ -211,7 +295,11 @@ const { form, rules, originalAttachments } = toRefs(data);
 watch(
   form,
   (val) => {
-    emit("update:modelValue", { ...props.modelValue, ...val });
+    emit("update:modelValue", {
+      ...props.modelValue,
+      ...val,
+      reportingAttachment: normalizeUploadFiles(val.reportingAttachment || []),
+    });
   },
   { deep: true }
 );
@@ -227,11 +315,20 @@ function validate() {
 }
 
 function getForm() {
-  return JSON.parse(JSON.stringify(form.value));
+  return {
+    ...JSON.parse(JSON.stringify(form.value)),
+    reportingAttachment: normalizeUploadFiles(form.value.reportingAttachment || []),
+  };
 }
 
 function setForm(payload = {}) {
-  Object.assign(form.value, payload || {});
+  const nextPayload = { ...(payload || {}) };
+  if (nextPayload.reportingAttachment || nextPayload.depositRefundVoucherFiles) {
+    nextPayload.reportingAttachment = normalizeUploadFiles(
+      nextPayload.reportingAttachment || nextPayload.depositRefundVoucherFiles || []
+    );
+  }
+  Object.assign(form.value, nextPayload);
   
   // 同步更新原始附件数据
   if (payload.depositVoucherFiles) {
@@ -240,8 +337,10 @@ function setForm(payload = {}) {
   if (payload.depositReceiptFiles) {
     originalAttachments.value.depositReceiptFiles = [...payload.depositReceiptFiles];
   }
-  if (payload.depositRefundVoucherFiles) {
-    originalAttachments.value.depositRefundVoucherFiles = [...payload.depositRefundVoucherFiles];
+  const reportingAttachment =
+    payload.reportingAttachment || payload.depositRefundVoucherFiles;
+  if (reportingAttachment) {
+    originalAttachments.value.reportingAttachment = normalizeUploadFiles(reportingAttachment);
   }
 }
 
@@ -378,8 +477,8 @@ function saveDepositInfo() {
       
       // 处理保证金退还电子凭证 (fileType: 5) - 当不需要缴纳保证金时
       if (docNeedDeposit === 0) {
-        const currentRefundFiles = form.value.depositRefundVoucherFiles || [];
-        const originalRefundFiles = originalAttachments.value.depositRefundVoucherFiles || [];
+        const currentRefundFiles = form.value.reportingAttachment || [];
+        const originalRefundFiles = originalAttachments.value.reportingAttachment || [];
         
         // 添加当前存在的文件
         currentRefundFiles.forEach(file => {

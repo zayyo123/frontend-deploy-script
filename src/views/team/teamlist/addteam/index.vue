@@ -423,6 +423,12 @@ function nextStep() {
       teamDeposit: extractTeamDeposit(),
       teamAttachments: buildTeamAttachments(),
     };
+    if (
+      Object.prototype.toString.call(enhancedCreateUtils.teamContract) === "[object Object]" &&
+      Object.keys(enhancedCreateUtils.teamContract).length === 0
+    ) {
+      delete enhancedCreateUtils.teamContract;
+    }
 
     const payload = {
       companyContactName: enhancedCreateUtils.companyContactName,
@@ -560,7 +566,9 @@ function extractDepositAttachments() {
     });
   });
 
-  (depositForm.depositRefundVoucherFiles || []).forEach((file) => {
+  const reportingAttachment =
+    depositForm.reportingAttachment || depositForm.depositRefundVoucherFiles || [];
+  reportingAttachment.forEach((file) => {
     attachments.push({
       fileType: 5,
       fileName: getFileName(file),

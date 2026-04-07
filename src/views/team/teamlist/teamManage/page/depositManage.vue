@@ -252,6 +252,7 @@ async function handleEdit(row) {
       receivedAccountCleanupDocDate: data.clearanceReceiveTime,
       depositVoucherFiles: payFiles,
       depositReceiptFiles: receiptFiles,
+      reportingAttachment: refundFiles,
       depositRefundVoucherFiles: refundFiles,
     };
     addDepositDrawerVisible.value = true;

@@ -41,13 +41,14 @@ import {
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const passedTeamName = ref(String(route.query.teamName || ""));
 const formRef = ref();
 const isEditing = ref(false);
 const currentRecordId = ref(undefined);
 const teamId = ref(route.params.teamId ? Number(route.params.teamId) : undefined);
 
 const form = reactive({
-  teamName: "",
+  teamName: passedTeamName.value,
   payee: "",
   payeeAccount: "",
   bankName: "",
@@ -102,7 +103,7 @@ async function fetchAccount() {
     const record = extractFirstRecord(res);
     applyRecord(record);
   } catch (error) {
-    form.teamName = "";
+    form.teamName = passedTeamName.value || "";
     form.payee = "";
     form.payeeAccount = "";
     form.bankName = "";

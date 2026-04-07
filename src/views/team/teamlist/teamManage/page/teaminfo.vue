@@ -68,7 +68,7 @@
         <el-col :span="12" :xs="24">
           <el-form-item label="合作状态" prop="cooperation">
             <el-select v-model="form.cooperation" placeholder="请选择" style="width: 220px" :disabled="isEdit">
-              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
+              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="Number(i)" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -204,6 +204,7 @@ import LawyerInfo from "../../components/lawyerInfo.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const passedTeamName = ref(String(route.query.teamName || ""));
 const isEdit = ref(true);
 const files = ref([]);
 const dowmloadFileList = ref([]);
@@ -298,10 +299,34 @@ const upload = reactive({
 
 const categoryOptions = ref([]); //机构类别下拉
 
+const mapCooperationToCode = (value) => {
+  if (value === null || value === undefined || value === "") return value;
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) return Number(trimmed);
+    const matchCode = Object.keys(cooperationStatusEnum).find(
+      (key) => cooperationStatusEnum[key] === trimmed
+    );
+    return matchCode !== undefined ? Number(matchCode) : value;
+  }
+  return value;
+};
+
 //获取机构信息
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
-    form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
+    const createInfo = JSON.parse(JSON.stringify(res.data.create)) || {};
+    form.value = {
+      ...createInfo,
+      cname: createInfo.cname || passedTeamName.value || "",
+      companyContactName:
+        createInfo.companyContactName ||
+        createInfo.companyLinkman ||
+        res.data?.companyContactName ||
+        "",
+      cooperation: mapCooperationToCode(createInfo.cooperation),
+    };
     if (res.data.files) {
       const fileObj = JSON.parse(JSON.stringify(res.data.files));
       dowmloadFileList.value = [fileObj];
