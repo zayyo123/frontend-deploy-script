@@ -220,13 +220,13 @@ function saveContractInfo() {
         f?.response?.data?.name ||
         "";
 
-      const teamAttachments = (form.value.teamAttachments || []).map((f) => ({
-        fileType: 2, // 2-合同附件
-        fileName: getFileName(f),
-        fileUrl: getFileUrl(f),
-        // 新增场景默认未删除；delFlag/bizId 按接口文档为可选
-        delFlag: 0,
-      }));
+      const teamAttachments = (form.value.teamAttachments || [])
+        .map((f) => ({
+          fileType: 2, // 2-合同附件
+          fileName: getFileName(f),
+          fileUrl: getFileUrl(f),
+          delFlag: 0,
+        }));
 
       verification({ verify: 2, teamContract, teamAttachments })
         .then(() => resolve(getForm()))

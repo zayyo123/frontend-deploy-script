@@ -546,12 +546,56 @@ const handleFileSuccess = (response, file, fileList) => {
   }
 };
 
+function buildTeamAttachmentsForSave() {
+  const mergedList = [
+    ...(fileList.value || []),
+    ...(files.value || []),
+    ...(dowmloadFileList.value || []),
+  ];
+  const map = new Map();
+  for (const item of mergedList) {
+    const fileName =
+      item?.fileName ||
+      item?.name ||
+      item?.firstName ||
+      item?.response?.data?.firstName?.[0] ||
+      item?.response?.data?.originalFilename ||
+      "";
+    const fileUrl =
+      item?.fileUrl ||
+      item?.url ||
+      item?.response?.data?.fileUrl?.[0] ||
+      item?.response?.data?.url ||
+      "";
+    if (!fileName || !fileUrl) continue;
+    const key = `${fileName}__${fileUrl}`;
+    if (!map.has(key)) {
+      map.set(key, {
+        fileType: 1, // 机构无欠税证明
+        fileName,
+        fileUrl,
+        delFlag: 0,
+        ...(item?.id ? { id: item.id } : {}),
+        ...(item?.bizId ? { bizId: item.bizId } : {}),
+      });
+    }
+  }
+  const attachments = Array.from(map.values());
+  return attachments;
+}
+
 /** 保存 */
 function saveteamInfo() {
   teamRef.value?.validate(async (valid) => {
     if (!valid) return;
     const lawyerInfo = LawyerInfoRef.value?.lawyerInfo || {};
     const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo };
+    const teamAttachments = buildTeamAttachmentsForSave();
+    reqForm.teamAttachments = teamAttachments;
+    reqForm.createUtils = {
+      ...(reqForm.createUtils || {}),
+      teamAttachments,
+    };
     reqForm.lettersPermission =
       reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission;
     subloading.value = true;

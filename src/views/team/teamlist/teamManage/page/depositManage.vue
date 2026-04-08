@@ -125,6 +125,41 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
+      <el-table-column
+        v-if="columns[5].visible"
+        label="特殊报备附件"
+        align="center"
+        min-width="140"
+      >
+        <template #default="{ row }">
+          <el-popover
+            v-if="row.reportingAttachment?.length"
+            placement="bottom"
+            trigger="click"
+            popper-class="attachment-popper"
+          >
+            <template #reference>
+              <el-button type="primary" link size="small">查看</el-button>
+            </template>
+            <div class="attachment-popover">
+              <div
+                v-for="(file, idx) in row.reportingAttachment"
+                :key="file.id || file.fileId || file.url || file.fileUrl || `${row.id}-report-${idx}`"
+                class="attachment-popover__item"
+              >
+                <el-link
+                  type="primary"
+                  :underline="false"
+                  @click.prevent="downloadAttachment(file)"
+                >
+                  {{ file.name || file.fileName || `附件${idx + 1}` }}
+                </el-link>
+              </div>
+            </div>
+          </el-popover>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
 
       <el-table-column
         label="操作"
@@ -176,6 +211,7 @@ const columns = ref([
   { key: "depositDate", label: "保证金缴纳时间", visible: true },
   { key: "voucherFiles", label: "保证金缴纳电子凭证", visible: true },
   { key: "receiptFiles", label: "保证金收据", visible: true },
+  { key: "reportingAttachment", label: "报备附件", visible: true },
 ]);
 
 const tableData = ref([]);
@@ -196,6 +232,7 @@ function normalizeRow(row = {}) {
     depositDate: row.payTime || "",
     voucherFiles: row.marginPayVouchers || [],
     receiptFiles: row.marginReceipts || [],
+    reportingAttachment: row.reportingAttachment || row.marginRefundVouchers || [],
   };
 }
 

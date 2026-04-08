@@ -41,7 +41,7 @@
         </div>
         <h2>设置成功</h2>
         <!-- <p>系统账号和密码发送通知短信到手机</p> -->
-        <p>系统账号：{{ submitForm.createUtils.account }}</p>
+        <p>系统账号：{{ systemAccount }}</p>
         <p>密码：zws123456</p>
         <!-- <p>发放手机：{{ submitForm.createUtils.contact }}</p> -->
       </div>
@@ -87,9 +87,18 @@ const route = useRoute()
 const teaminfoRef = ref();
 const contractInfoRef = ref();
 const depositInfoRef = ref();
+const step1Account = ref("");
 
 const router = useRouter();
 const store = useStore();
+const systemAccount = computed(() => {
+  return (
+    step1Account.value ||
+    submitForm.value?.createUtils?.account ||
+    store.state.addTeamDraft?.step0?.account ||
+    ""
+  );
+});
 // 步骤序号：0~3 为表单步骤，4 为提交成功页
 const stepActive = ref(0);
 const subloading = ref(false);
@@ -199,11 +208,14 @@ provide("state", submitForm.value.state);
 provide("teamAttachments", submitForm.value.teamAttachments);
 provide("desensitization", submitForm.value.desensitization);
 
-function clearDraft() {
+function clearDraft(shouldClearAccount = true) {
   store.commit("addTeamDraft/CLEAR_DRAFT");
   // 重置跳过状态
   submitForm.value.skippedSteps.step1 = false;
   submitForm.value.skippedSteps.step2 = false;
+  if (shouldClearAccount) {
+    step1Account.value = "";
+  }
 }
 
 onBeforeRouteLeave(() => {
@@ -283,6 +295,7 @@ function nextStep() {
         subloading.value = false;
         if (data) {
           store.commit("addTeamDraft/SET_STEP0", data);
+          step1Account.value = data?.account || "";
           submitForm.value.createUtils = { ...submitForm.value.createUtils, ...data };
           // 第 2 步机构名称必须来自第 1 步，避免 contractInfo 初次挂载时 props 为空导致显示为空
           contractInfoRef.value?.setForm?.({ cname: data.cname });
@@ -447,9 +460,16 @@ function nextStep() {
 
     createTeam(payload)
       .then((res) => {
+        const latestAccount =
+          res?.data?.account ||
+          res?.data?.createUtils?.account ||
+          res?.data?.create?.account;
+        if (latestAccount) {
+          submitForm.value.createUtils.account = latestAccount;
+        }
         stepActive.value++;
         subloading.value = false;
-        clearDraft();
+        clearDraft(false);
       })
       .catch((err) => {
         subloading.value = false;
@@ -526,13 +546,14 @@ function buildTeamAttachments() {
   const attachments = [];
   
   // 第一步：基本信息附件 (fileType: 1)
-  const basicAttachments = (submitForm.value.teamAttachments || []).map((file) => ({
-    fileType: 1,
-    fileName: getFileName(file),
-    fileUrl: getFileUrl(file),
-  }));
+  const basicAttachments = (submitForm.value.teamAttachments || [])
+    .map((file) => ({
+      fileType: 1,
+      fileName: getFileName(file),
+      fileUrl: getFileUrl(file),
+    }));
   attachments.push(...basicAttachments);
-  
+
   // 合同附件 (fileType: 2)
   const contractAttachments = (store.state.addTeamDraft.step1?.teamAttachments || [])
     .map((file) => ({
