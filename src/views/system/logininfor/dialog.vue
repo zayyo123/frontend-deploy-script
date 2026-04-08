@@ -80,7 +80,6 @@ function handlePagination() {
   // Keep method for pagination component event compatibility.
 }
 function openDialog(row) {
-  console.log(row,"数据");
   userInfo.value = row;
   open.value = true;
   queryParams.value.pageNum = 1;

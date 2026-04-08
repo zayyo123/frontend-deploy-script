@@ -1,10 +1,10 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="68px">
-      <el-form-item label="登录地址" prop="ipaddr">
+    <el-form :model="queryParams" ref="queryRef" :inline="true" v-show="showSearch" label-width="88px">
+      <!-- <el-form-item label="登录地址" prop="ipaddr">
         <el-input v-model="queryParams.ipaddr" placeholder="请输入登录地址" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
-      </el-form-item>
+      </el-form-item> -->
       <el-form-item label="登录账号" prop="userName">
         <el-input v-model="queryParams.userName" placeholder="请输入登录账号" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
@@ -27,6 +27,33 @@
       <el-form-item label="员工姓名" prop="employeeName">
         <el-input v-model="queryParams.employeeName" placeholder="请输入员工姓名" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
+      </el-form-item>
+      <el-form-item label="登录ip地区" prop="registerList">
+        <el-cascader
+          @focus="getProvince"
+          v-model="registerList"
+          :options="areaOptions"
+          :props="cascaderProps"
+          collapse-tags
+          collapse-tags-tooltip
+          filterable
+          :reserve-keyword="false"
+          clearable
+          placeholder="请选择省 / 市 / 区（可输入搜索）"
+          style="width: 320px"
+          :max-collapse-tags="2"
+          @change="changeProvince"
+        >
+        <template #header>
+          <el-checkbox
+            v-model="checkAll"
+            :indeterminate="indeterminate"
+            @change="handleCheckAll"
+          >
+            全选
+          </el-checkbox>
+        </template>
+      </el-cascader>
       </el-form-item>
     </el-form>
 
@@ -59,8 +86,12 @@
       <el-table-column label="所属系统" align="center" prop="systemName" show-overflow-tooltip />
       <el-table-column label="登录日期" align="center" prop="loginDate" show-overflow-tooltip />
       <el-table-column label="登录次数" align="center" prop="loginCount" show-overflow-tooltip />
-      <el-table-column label="登录IP" align="center" prop="loginIp" />
-      <el-table-column label="登录IP地区" align="center" prop="ipRegion" show-overflow-tooltip />
+      <el-table-column label="登录IP" align="center" prop="loginIp"/>
+      <el-table-column label="登录IP地区" align="center" prop="ipRegion" show-overflow-tooltip >
+        <template #default ={row}>
+          {{ row.ipRegion?row.ipRegion:'--' }}
+        </template>
+      </el-table-column>
       <el-table-column label="累计在线时长" align="center" prop="cumulativeOnlineTime" show-overflow-tooltip />
       <el-table-column label="上下线时间" align="center" prop="upDownOfflineTimes" show-overflow-tooltip />
       <el-table-column label="操作" align="center" width="100" fixed="right">
@@ -82,6 +113,7 @@
 import { list, delLogininfor,getListData, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
 import { getTeamTreeOptions } from "@/api/team/team";
 import Dialog from "./dialog.vue";
+import {  getCityOptions} from "@/api/assets/casemanage.js";
 
 const { proxy } = getCurrentInstance();
 const { sys_common_status } = proxy.useDict("sys_common_status");
@@ -98,6 +130,21 @@ const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
 const activeTab = ref("all");
 const currentActiveTab = ref("all");
+const areaOptions = ref([]);
+const registerList = ref([]);
+const checkAll = ref(false);
+const indeterminate = ref(false);
+const cascaderProps = {
+  multiple: true,
+  emitPath: true,
+  checkStrictly: true,
+  value: "label",
+  label: "label",
+  children: "children",
+};
+const areaNameList = computed(() => {
+  return registerList.value.map((item) => item.join("")).join(",");
+});
 // 查询参数
 const queryParams = ref({
   pageNum: 1,
@@ -122,6 +169,7 @@ function getList() {
     queryParams.value.deptNameList = String(deptNames.value);
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
+  reqForm.registerList = areaNameList.value || undefined;
   if(currentActiveTab.value !== 'all'){
     reqForm.userTypes = currentActiveTab.value;
   }
@@ -151,6 +199,33 @@ function remove(row) {
       loading.value = false;
     });
 }
+
+//获取省份筛选
+function getProvince() {
+  if (areaOptions.value.length > 0) return;
+  getCityOptions().then((res) => {
+    areaOptions.value = res.data || [];
+  });
+}
+
+//省份全选
+function handleCheckAll(val) {
+  if (val) {
+    registerList.value = areaOptions.value.map((item) => [item.label]);
+    indeterminate.value = false;
+  } else {
+    registerList.value = [];
+    indeterminate.value = false;
+  }
+}
+
+//省份筛选选择
+function changeProvince(value = []) {
+  const provinceCount = areaOptions.value.length;
+  const selectedProvinceCount = value.filter((item) => item.length === 1).length;
+  checkAll.value = provinceCount > 0 && selectedProvinceCount === provinceCount;
+  indeterminate.value = selectedProvinceCount > 0 && selectedProvinceCount < provinceCount;
+}
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -160,6 +235,9 @@ function handleQuery() {
 /** 重置按钮操作 */
 function resetQuery() {
   dateRange.value = [];
+  registerList.value = [];
+  checkAll.value = false;
+  indeterminate.value = false;
   proxy.resetForm("queryRef");
   deptNames.value = [];
   queryParams.value = {
@@ -231,7 +309,12 @@ function handleClean() {
 function handleExport() {
   let req = proxy.addDateRangeNew(queryParams.value, dateRange.value)
   if (ids.value.length != 0) req.infoIds = ids.value;
-  proxy.downloadforjson("system/statistics/export", { ...req, }, `config_${new Date().getTime()}.xlsx`);
+  req.registerList = areaNameList.value || undefined;
+  if (currentActiveTab.value !== 'all') {
+    req.userTypes = currentActiveTab.value;
+  }
+  req.deptNames = deptNames.value && deptNames.value.length > 0 ? String(deptNames.value) : undefined;
+  proxy.downloadforjson("system/statistics/export", { ...req }, `config_${new Date().getTime()}.xlsx`);
 }
 
 getList();
