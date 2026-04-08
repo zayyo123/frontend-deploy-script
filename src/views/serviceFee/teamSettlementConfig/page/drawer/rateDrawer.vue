@@ -1522,47 +1522,31 @@ function buildConfigData() {
     data.solutionTypeId = formData.solutionTypeId;
   }
 
-  // 通用配置和按月配置需要teamIds
+  // 通用配置和按月配置：根据列表数据是否有 id 判断编辑/新增
   if (formData.configType === 2 || formData.configType === 3) {
-    if (operationMode.value === 'batch') {
-      // 批量模式：收集所有机构的 teamId
-      data.teamIds = currentOrgs.value.map(item => item.teamId).filter(id => id);
-    } else if (operationMode.value === 'add') {
-      // 新增模式：使用表单选择的机构
-      data.teamIds = formData.teamIds;
-    } else if (operationMode.value === 'edit') {
-      // 编辑模式：使用表单中的 teamIds
-      data.teamIds = formData.teamIds;
+    // 有 id 的记录 → 传 ids（编辑）
+    // 没有 id 的记录 → 传 teamIds（新增）
+    const hasIdItems = currentOrgs.value.filter(item => item.id);
+    const noIdItems = currentOrgs.value.filter(item => !item.id && item.teamId);
+
+    if (hasIdItems.length > 0) {
+      data.ids = hasIdItems.map(item => item.id);
+    }
+    if (noIdItems.length > 0) {
+      data.teamIds = noIdItems.map(item => item.teamId);
     }
   }
 
-  // 按月配置需要configMonths
+  // 按月配置需要 configMonths
   if (formData.configType === 3) {
-    if (operationMode.value === 'batch') {
-      // 批量模式：按月配置时，configMonths 可以为空，后端会根据 teamIds 批量处理
-      data.configMonths = formData.configMonths || [];
-    } else if (operationMode.value === 'add') {
+    if (operationMode.value === 'add') {
       // 新增模式：使用表单选择的月份
       data.configMonths = formData.configMonths;
-    } else if (operationMode.value === 'edit') {
-      // 编辑模式：使用表单中的 configMonths
-      data.configMonths = formData.configMonths;
+    } else {
+      // 编辑/批量模式：使用表单中的 configMonths
+      data.configMonths = formData.configMonths || [];
     }
   }
-
-  // 添加 ids 数组
-  if (operationMode.value === 'batch') {
-    // 批量模式：使用从 orgs 中提取的 ids
-    if (orgIds.value && orgIds.value.length > 0) {
-      data.ids = orgIds.value;
-    }
-  } else if (operationMode.value === 'edit') {
-    // 编辑模式：将当前记录的 id 放入 ids 数组
-    if (formData.id) {
-      data.ids = [formData.id];
-    }
-  }
-  // 新增模式不需要 ids
 
   // 如果选择了预设方案
   if (formData.solutionId) {
