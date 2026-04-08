@@ -88,7 +88,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="rate" label="执行费率" width="100" align="center">
+        <el-table-column prop="rate" label="执行费率(%)" width="100" align="center">
           <template #default="{ row }">
             {{ row.isNewAdded ? '-' : (row.rate ?? '-') }}
           </template>
