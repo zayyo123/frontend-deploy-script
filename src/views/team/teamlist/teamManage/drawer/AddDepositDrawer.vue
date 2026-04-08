@@ -318,27 +318,42 @@ function handleSave() {
         ElMessage.error("缺少机构ID，无法保存保证金信息");
         return;
       }
-      const teamDeposit = {
+      const needDeposit = Number(form.needDeposit);
+      // 按是否需要保证金分支组装，避免隐藏表单字段/附件残留导致误传
+      let teamDeposit = {
         id: form.id,
         teamId: currentTeamId,
         needDeposit: form.needDeposit,
-        changeSubject: form.isMainSubject,
-        requiredAmount: form.requiredAmount,
-        actualAmount: form.actualAmount,
-        paySubject: form.depositSubject,
-        payMethod: form.depositMethod,
-        payTime: form.depositDate,
-        needReceipt: form.depositNeedReceipt,
-        receiptProcessTime: form.depositReceiptProcessDate,
-        receivedClearance: form.receivedAccountCleanupDoc,
-        clearanceReceiveTime: form.receivedAccountCleanupDocDate,
-        reportingAttachment: normalizeUploadFiles(form.reportingAttachment),
       };
-      const teamAttachments = [
-        ...buildAttachment(form.depositVoucherFiles, 3, form.id),
-        ...buildAttachment(form.depositReceiptFiles, 4, form.id),
-        ...buildAttachment(form.reportingAttachment, 5, form.id),
-      ];
+      let teamAttachments = [];
+      if (needDeposit === 0) {
+        // 否：只提交特殊报备附件（teamAttachments fileType=5）
+        teamDeposit = {
+          id: form.id,
+          teamId: currentTeamId,
+          needDeposit: form.needDeposit,
+        };
+        teamAttachments = [...buildAttachment(form.reportingAttachment, 5, form.id)];
+      } else {
+        // 是：只提交保证金凭证/收据（teamAttachments fileType=3/4）
+        teamDeposit = {
+          ...teamDeposit,
+          changeSubject: form.isMainSubject,
+          requiredAmount: form.requiredAmount,
+          actualAmount: form.actualAmount,
+          paySubject: form.depositSubject,
+          payMethod: form.depositMethod,
+          payTime: form.depositDate,
+          needReceipt: form.depositNeedReceipt,
+          receiptProcessTime: form.depositReceiptProcessDate,
+          receivedClearance: form.receivedAccountCleanupDoc,
+          clearanceReceiveTime: form.receivedAccountCleanupDocDate,
+        };
+        teamAttachments = [
+          ...buildAttachment(form.depositVoucherFiles, 3, form.id),
+          ...buildAttachment(form.depositReceiptFiles, 4, form.id),
+        ];
+      }
       const payload = { teamDeposit, teamAttachments };
       if (form.id) {
         await updateTeamDeposit(payload);
