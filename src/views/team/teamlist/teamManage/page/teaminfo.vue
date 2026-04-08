@@ -68,10 +68,19 @@
         <el-col :span="12" :xs="24">
           <el-form-item label="合作状态" prop="cooperation">
             <el-select v-model="form.cooperation" placeholder="请选择" style="width: 220px" :disabled="isEdit">
-              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="i" />
+              <el-option v-for="(v, i) in cooperationStatusEnum" :key="v" :label="v" :value="Number(i)" />
             </el-select>
           </el-form-item>
         </el-col>
+        <el-col :span="12" :xs="24">
+          <el-form-item label="佣金比" prop="commissionRatio">
+            <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
+              style="width: 200px" />
+            <div>%</div>
+          </el-form-item>
+        </el-col>
+
+        <!--
         <el-col :span="12" :xs="24">
           <el-form-item label="保证金" prop="margin">
             <el-input :disabled="isEdit" v-model="form.margin" v-inputMoney placeholder="请输入" style="width: 220px" />
@@ -87,6 +96,17 @@
           <el-form-item label="合同到期时间" prop="complete">
             <el-date-picker :disabled="isEdit" v-model="form.complete" type="date" value-format="YYYY-MM-DD"
               placeholder="请选择时间" />
+          </el-form-item>
+        </el-col>
+        -->
+        <el-col :span="12" :xs="24">
+          <el-form-item label="公司对接人姓名" prop="companyContactName">
+            <el-input
+              :disabled="isEdit"
+              v-model="form.companyContactName"
+              placeholder="请输入公司对接人姓名"
+              style="width: 220px"
+            />
           </el-form-item>
         </el-col>
         <el-col :span="12" :xs="24">
@@ -105,13 +125,7 @@
               @input="(value) => (form.companyNum = value.replace(/[^a-zA-Z0-9]/g, ''))" style="width: 206px" />
           </el-form-item>
         </el-col>
-        <el-col :span="12" :xs="24">
-          <el-form-item label="佣金比" prop="commissionRatio">
-            <el-input v-inputMoney :disabled="isEdit" v-model="form.commissionRatio" placeholder="请输入"
-              style="width: 200px" />
-            <div>%</div>
-          </el-form-item>
-        </el-col>
+
         <el-col :span="24" :xs="24">
           <el-form-item label="机构描述" prop="describes">
             <el-input :disabled="isEdit" v-model="form.describes" type="textarea" maxlength="100" show-word-limit
@@ -132,18 +146,27 @@
           </el-form-item>
         </el-col>
         <el-col :span="24" :xs="24">
-          <div class="upload-label">委托合同及相关凭证</div>
+          <div class="upload-label">机构无欠税证明</div>
           <el-form-item>
-            <el-upload ref="uploadRef" :disabled="isEdit" v-if="!isEdit" multiple :limit="5"
+            <el-upload
+              ref="uploadRef"
+              :disabled="isEdit"
+              v-if="!isEdit"
+              :limit="1"
               accept=".rar, .zip, .doc, .docx, .pdf" :headers="upload.headers" :action="upload.url"
               :before-upload="handleFileUploadBefore" :on-change="handleEditChange" :before-remove="handleRemove"
-              :on-success="handleFileSuccess" :auto-upload="false" :file-list="fileList" drag>
+              :on-success="handleFileSuccess"
+              :on-exceed="handleUploadExceed"
+              :auto-upload="false"
+              :file-list="fileList"
+              drag
+            >
               <el-icon class="el-icon--upload"><upload-filled /></el-icon>
               <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
               <template #tip>
                 <div class="el-upload__tip">
                   <span>支持格式：.rar .zip .doc .docx .pdf
-                    ，单个文件不能超过20MB，最多不能超过5个文件</span>
+                    ，单个文件不能超过20MB，每次只能上传1个文件</span>
                 </div>
                 <el-button type="success" @click="submitFile">上传到服务器</el-button>
               </template>
@@ -153,9 +176,9 @@
                 <el-icon class="mt5" color="#909399" :size="16">
                   <Tickets />
                 </el-icon>
-                <span class="file-name">{{ item.firstName }}</span>
+                <span class="file-name">{{ item.fileName || item.name }}</span>
                 <el-button type="primary" link class="mt5" style="float: right"
-                  @click="downFileByLink(item.firstName, item.fileUrl)">点击下载</el-button>
+                  @click="downFileByLink(item.fileName || item.name, item.fileUrl || item.url)">点击下载</el-button>
               </div>
               <div class="none-file" v-if="dowmloadFileList.length == 0">
                 当前用户没有上传委托合同及相关凭证
@@ -190,12 +213,17 @@ import LawyerInfo from "../../components/lawyerInfo.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
+const passedTeamName = ref(String(route.query.teamName || ""));
 const isEdit = ref(true);
 const files = ref([]);
 const dowmloadFileList = ref([]);
+// 删除过滤不能依赖 id：用 fileName + baseUrl(fileUrl 去掉 ?token) 做稳定 key
+const deletedFileKeys = ref(new Set());
 const subloading = ref(false);
 const teamTypeList = ref([]);
 const InputRef = ref(null);
+const teamRef = ref(null);
+const LawyerInfoRef = ref(null);
 
 // 座机验证
 const validateMachine = (rule, value, callback) => {
@@ -284,19 +312,76 @@ const upload = reactive({
 
 const categoryOptions = ref([]); //机构类别下拉
 
+function getBaseUrl(url) {
+  return String(url || "").split("?")[0];
+}
+function buildFileKey(fileName, fileUrl) {
+  return `${fileName || ""}__${getBaseUrl(fileUrl)}`;
+}
+
+const mapCooperationToCode = (value) => {
+  if (value === null || value === undefined || value === "") return value;
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^\d+$/.test(trimmed)) return Number(trimmed);
+    const matchCode = Object.keys(cooperationStatusEnum).find(
+      (key) => cooperationStatusEnum[key] === trimmed
+    );
+    return matchCode !== undefined ? Number(matchCode) : value;
+  }
+  return value;
+};
+
 //获取机构信息
 function getTeamInfo() {
   teamInfo(route.params.teamId).then((res) => {
-    form.value = JSON.parse(JSON.stringify(res.data.create)) || {};
-    let filearr = JSON.parse(JSON.stringify(res.data.files));
-    dowmloadFileList.value = res.data.files;
-    for (let i = 0; i < filearr.length; i++) {
-      filearr[i].url = filearr[i].fileUrl;
-      filearr[i].name = filearr[i].firstName;
-      delete filearr[i].fileUrl;
-      delete filearr[i].firstName;
+    const createInfo = JSON.parse(JSON.stringify(res.data.create)) || {};
+    form.value = {
+      ...createInfo,
+      cname: createInfo.cname || passedTeamName.value || "",
+      // 关键字段显式兜底（不写默认值，仅保证把后端值写回 form）
+      longitudeAtitudeStart:
+        createInfo.longitudeAtitudeStart ??
+        res.data?.longitudeAtitudeStart ??
+        form.value?.longitudeAtitudeStart,
+      outsideAddress:
+        createInfo.outsideAddress ??
+        res.data?.outsideAddress ??
+        form.value?.outsideAddress,
+      companyContactName:
+        createInfo.companyContactName ||
+        createInfo.companyLinkman ||
+        res.data?.companyContactName ||
+        "",
+      cooperation: mapCooperationToCode(createInfo.cooperation),
+    };
+    if (res.data.files) {
+      // 后端可能返回对象或数组，这里统一为数组
+      const raw = JSON.parse(JSON.stringify(res.data.files));
+      const arr = Array.isArray(raw) ? raw : [raw];
+      // 过滤掉前端已删除（但后端可能延迟仍返回）的文件
+      const filtered = arr.filter((f) => {
+        const name = f?.fileName || f?.name || "";
+        const url = f?.fileUrl || f?.url || "";
+        const key = buildFileKey(name, url);
+        return !deletedFileKeys.value.has(key);
+      });
+      dowmloadFileList.value = filtered;
+
+      // el-upload 展示依赖 url/name（仅用于展示，不参与组参）
+      fileList.value = filtered.map((f) => {
+        const item = { ...f };
+        item.url = f?.fileUrl || f?.url;
+        item.name = f?.fileName || f?.name;
+        delete item.fileUrl;
+        delete item.fileName;
+        return item;
+      });
+    } else {
+      dowmloadFileList.value = [];
+      fileList.value = [];
     }
-    fileList.value = filearr;
   });
 }
 getTeamInfo();
@@ -323,22 +408,29 @@ const getSelectDictData = () => {
 getSelectDictData();
 
 const initMap = () => {
+  // 地图资源未加载时，不阻塞编辑流程；经纬度将保持后端回填值
+  if (typeof BMap === "undefined") {
+    proxy?.$modal?.msgWarning?.("地图资源未加载，无法选择经纬度");
+    return;
+  }
   // 百度地图API功能
   var map = new BMap.Map("container"); // 创建Map实例
-  form.value.longitudeAtitudeStart = form.value.longitudeAtitudeStart
-    ? form.value.longitudeAtitudeStart
-    : "116.404, 39.915";
+  // 不强制写默认值；仅当已有经纬度时用于定位，否则保持为空等待用户选择
   const startArr = form.value.longitudeAtitudeStart?.split(",");
-  form.value.outsideAddress = "北京";
-  const strCityValue = form.value.outsideAddress;
-  map.centerAndZoom(new BMap.Point(Number(startArr[0]), Number(startArr[1])), 15); // 初始化地图,设置中心点坐标和地图级别
+  const city = form.value.outsideAddress || "北京";
+  const hasPoint = Array.isArray(startArr) && startArr.length >= 2 && startArr[0] && startArr[1];
+  if (hasPoint) {
+    map.centerAndZoom(new BMap.Point(Number(startArr[0]), Number(startArr[1])), 15);
+  } else {
+    map.centerAndZoom(new BMap.Point(116.404, 39.915), 15);
+  }
   //添加地图类型控件
   map.addControl(
     new BMap.MapTypeControl({
       mapTypes: [BMAP_NORMAL_MAP, BMAP_HYBRID_MAP],
     })
   );
-  map.setCurrentCity(strCityValue); // 设置地图显示的城市 此项是必须设置的
+  map.setCurrentCity(city); // 设置地图显示的城市 此项是必须设置的
   map.enableScrollWheelZoom(true); //开启鼠标滚轮缩放
 
   var geoc = new BMap.Geocoder();
@@ -374,8 +466,10 @@ const initMap = () => {
   });
 
   // 下面是开始定位的
-  var point = new BMap.Point(Number(startArr[0]), Number(startArr[1])); // 定位
-  getAddOverlay(point, true);
+  if (hasPoint) {
+    var point = new BMap.Point(Number(startArr[0]), Number(startArr[1])); // 定位
+    getAddOverlay(point, true);
+  }
   // 当地图点击的时候发生的事件
   map.addEventListener("click", function (e) {
     // 创建标点
@@ -392,11 +486,16 @@ const initMap = () => {
 
     // 把定位转换为详细文字地址
     geoc.getLocation(point, (rs) => {
-      form.value.outsideAddress = rs.address;
+      // 仅在编辑态允许地图回写，避免异步回调覆盖接口回显值
+      if (isEdit.value) return;
+      // 仅当逆解析出有效地址时才覆盖，避免进入编辑初始化时把已有地址清空
+      if (rs?.address) {
+        form.value.outsideAddress = rs.address;
+      }
     });
     // 把位置传出
     // emits("addressData", point);
-    if (form.value.outsideAddress) {
+    if (!isEdit.value) {
       const pointArr = [point.lng, point.lat];
       form.value.longitudeAtitudeStart = pointArr.join(",");
     }
@@ -426,38 +525,67 @@ const handleFileUploadBefore = (file) => {
 };
 
 //文件列表变化
-function handleEditChange(file, fileList) {
+function handleEditChange(file, list) {
   if (file.size > 100 * 1024 * 1024) {
     proxy.$modal.msgWarning("上传的单个文件不能超过100M!");
-    fileList.pop();
+    list.pop();
     return false;
   }
+  // el-upload 受控 file-list：必须同步回填，否则上传队列会被回滚
+  fileList.value = list;
+}
+
+function handleUploadExceed() {
+  proxy?.$modal?.msgWarning?.("每次只能上传一个文件，请先移除已有文件再重新上传");
 }
 
 /* 文件移除前的处理 */
 async function handleRemove(file, fileList) {
+  const name = file?.fileName || file?.name || "";
+  const url = file?.fileUrl || file?.url || "";
+  const key = buildFileKey(name, url);
   if (file.id) {
     return proxy.$modal
       .confirm(`请确认是否删除机构凭证文件：${file.name}`)
       .then((con) => {
-        deleteTeamFile(file.id)
-          .then((res) => {
-            let { code, msg } = res;
-            if (code === 200) {
-              proxy.$modal.msgSuccess(msg);
-            } else {
-              proxy.$modal.msgError(msg);
-              reject(false);
-            }
-          })
-          .catch(() => {
-            reject(false);
+        return deleteTeamFile(file.id);
+      })
+      .then((res) => {
+        let { code, msg } = res;
+        if (code === 200) {
+          proxy.$modal.msgSuccess(msg);
+          // 删除成功：不依赖 id，按 key 立刻从本地列表移除并记录过滤
+          if (name && getBaseUrl(url)) deletedFileKeys.value.add(key);
+          dowmloadFileList.value = (dowmloadFileList.value || []).filter((f) => {
+            const n = f?.fileName || f?.name || "";
+            const u = f?.fileUrl || f?.url || "";
+            return buildFileKey(n, u) !== key;
           });
+          fileList.value = (fileList.value || []).filter((f) => {
+            const n = f?.fileName || f?.name || "";
+            const u = f?.fileUrl || f?.url || "";
+            return buildFileKey(n, u) !== key;
+          });
+          // 刷新一次（若后端延迟仍返回，会被 deletedFileKeys 过滤）
+          getTeamInfo();
+        } else {
+          proxy.$modal.msgError(msg);
+          return Promise.reject(false);
+        }
       })
       .catch(() => {
-        reject(false);
+        return Promise.reject(false);
       });
   } else {
+    // 没有 id 的兜底：仍按 key 本地删除并过滤，避免保存拼回去
+    if (name && getBaseUrl(url)) {
+      deletedFileKeys.value.add(key);
+      dowmloadFileList.value = (dowmloadFileList.value || []).filter((f) => {
+        const n = f?.fileName || f?.name || "";
+        const u = f?.fileUrl || f?.url || "";
+        return buildFileKey(n, u) !== key;
+      });
+    }
     let modifyName = "";
     if (file.response && file.response.code === 200) {
       modifyName = file.response.data.modifyName[0];
@@ -502,24 +630,87 @@ const handleFileSuccess = (response, file, fileList) => {
   }
 };
 
+function buildTeamAttachmentsForSave() {
+  const mergedList = [
+    ...(fileList.value || []),
+    ...(files.value || []),
+    ...(dowmloadFileList.value || []),
+  ];
+  const map = new Map();
+  for (const item of mergedList) {
+    const fileName =
+      item?.fileName ||
+      item?.name ||
+      item?.firstName ||
+      item?.response?.data?.firstName?.[0] ||
+      item?.response?.data?.originalFilename ||
+      "";
+    const fileUrl =
+      item?.fileUrl ||
+      item?.url ||
+      item?.response?.data?.fileUrl?.[0] ||
+      item?.response?.data?.url ||
+      "";
+    if (!fileName || !fileUrl) continue;
+    // URL 可能带 token/query，作为去重键会导致同一文件重复，故取不含 query 的基础地址
+    const baseUrl = String(fileUrl).split("?")[0];
+    const key = `${fileName}__${baseUrl}`;
+    if (deletedFileKeys.value.has(key)) continue;
+    if (!map.has(key)) {
+      map.set(key, {
+        fileType: 1, // 机构无欠税证明
+        fileName,
+        fileUrl,
+        delFlag: 0,
+        ...(item?.bizId ? { bizId: item.bizId } : {}),
+      });
+    }
+  }
+  const attachments = Array.from(map.values());
+  return attachments;
+}
+
 /** 保存 */
 function saveteamInfo() {
-  proxy.$refs["teamRef"].validate((valid) => {
-    if (valid) {
-      const lawyerInfo = proxy.$refs['LawyerInfoRef']?.lawyerInfo || {}
-      const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo }
-      reqForm.lettersPermission = reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission
-      subloading.value = true;
-      editTeamInfo(reqForm).then((res) => {
-        let { code, msg } = res;
+  teamRef.value?.validate(async (valid) => {
+    if (!valid) return;
+    if (!form.value?.longitudeAtitudeStart) {
+      proxy?.$modal?.msgError?.("经纬度不能为空，请在地图中选择地址定位");
+      return;
+    }
+    const lawyerInfo = LawyerInfoRef.value?.lawyerInfo || {};
+    const reqForm = { ...JSON.parse(JSON.stringify(form.value)), ...lawyerInfo };
+    // 强制清洗：teamAttachments 每项不允许包含 id 字段
+    const currentBizId = route.params.teamId ? Number(route.params.teamId) : undefined;
+    const teamAttachments = (buildTeamAttachmentsForSave() || []).map((f) => {
+      const { id, ...rest } = f || {};
+      // 编辑机构：后端需要 bizId 指向机构 id（避免仅上传新文件时丢失 bizId）
+      if (rest && rest.bizId == null && currentBizId) {
+        rest.bizId = currentBizId;
+      }
+      return rest;
+    });
+    reqForm.teamAttachments = teamAttachments;
+    reqForm.createUtils = {
+      ...(reqForm.createUtils || {}),
+      teamAttachments,
+    };
+    // 如需排查经纬度问题，可临时打开这里的日志
+    reqForm.lettersPermission =
+      reqForm.lettersPermission == null ? 1 : reqForm.lettersPermission;
+    subloading.value = true;
+    editTeamInfo(reqForm)
+      .then((res) => {
+        const { code, msg } = res;
         if (code !== 200) {
           proxy.$modal.msgError(msg);
-        } else {
-          proxy.$modal.msgSuccess(msg);
-          isEdit.value = true;
+          return;
         }
-      }).finally(() => subloading.value = false);
-    }
+        proxy.$modal.msgSuccess(msg);
+        getTeamInfo();
+        isEdit.value = true;
+      })
+      .finally(() => (subloading.value = false));
   });
 }
 
@@ -533,6 +724,11 @@ getTeamType();
 
 //文件下载
 function downFileByLink(name, fileUrl) {
+  if (!fileUrl) {
+    proxy.$modal.msgError('文件链接超时，请重新刷新');
+    return;
+  }
+  
   if (
     fileUrl.indexOf(".png") > -1 ||
     fileUrl.indexOf(".jpg") > -1 ||
