@@ -1543,8 +1543,11 @@ function buildConfigData() {
       // 新增模式：使用表单选择的月份
       data.configMonths = formData.configMonths;
     } else {
-      // 编辑/批量模式：使用表单中的 configMonths
-      data.configMonths = formData.configMonths || [];
+      // 编辑/批量模式：从选中列表中提取所有 configMonth 值
+      const configMonthsFromList = currentOrgs.value
+        .map(item => item.configMonth)
+        .filter(month => month);
+      data.configMonths = configMonthsFromList.length > 0 ? configMonthsFromList : (formData.configMonths || []);
     }
   }
 
