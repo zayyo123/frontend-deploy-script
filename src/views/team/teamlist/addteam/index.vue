@@ -503,7 +503,10 @@ function extractTeamDeposit() {
   const depositData = store.state.addTeamDraft.step2 || {};
   // 处理 needDeposit 值转换
   const docNeedDeposit = depositData.needDeposit === 0 ? 1 : 0;
-  const teamDeposit = { needDeposit: docNeedDeposit };
+  const teamDeposit = {
+    needDeposit: docNeedDeposit,
+    remark: String(depositData.remark ?? depositData.notes ?? "").trim(),
+  };
   
   if (docNeedDeposit === 1) {
     Object.assign(teamDeposit, {

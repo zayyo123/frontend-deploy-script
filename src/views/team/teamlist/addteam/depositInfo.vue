@@ -20,6 +20,16 @@
                 <el-radio :label="1">否</el-radio>
               </el-radio-group>
             </el-form-item>
+            <el-form-item v-if="form.needDeposit === 1" label="备注" prop="remark" required>
+              <el-input
+                v-model="form.remark"
+                type="textarea"
+                :rows="3"
+                maxlength="100"
+                show-word-limit
+                placeholder="请输入备注"
+              />
+            </el-form-item>
             <el-form-item
               v-if="form.needDeposit === 1"
               label="特殊报备附件"
@@ -215,6 +225,7 @@ const data = reactive({
     clearanceReceiveTime: props.modelValue.clearanceReceiveTime,
     depositVoucherFiles: props.modelValue.depositVoucherFiles || [],
     depositReceiptFiles: props.modelValue.depositReceiptFiles || [],
+    remark: props.modelValue.remark ?? props.modelValue.notes ?? "",
   },
   // 跟踪原始附件数据，用于处理删除逻辑
   originalAttachments: {
@@ -276,15 +287,32 @@ const data = reactive({
     ],
     reportingAttachment: [
       {
-        required: true,
         validator: (rule, value, callback) => {
-          if (form.value.needDeposit === 1 && (!value || value.length === 0)) {
-            callback(new Error("请上传特殊报备附件"));
-          } else {
-            callback();
-          }
+          callback();
         },
         trigger: "change",
+      },
+    ],
+    remark: [
+      {
+        required: true,
+        validator: (rule, value, callback) => {
+          if (form.value.needDeposit !== 1) {
+            callback();
+            return;
+          }
+          const val = String(value ?? "").trim();
+          if (!val) {
+            callback(new Error("请输入备注"));
+            return;
+          }
+          if (val.length > 100) {
+            callback(new Error("备注不能超过100字"));
+            return;
+          }
+          callback();
+        },
+        trigger: "blur",
       },
     ],
   },
@@ -363,6 +391,9 @@ function saveDepositInfo() {
       const teamDeposit = {
         needDeposit: docNeedDeposit,
       };
+      if (docNeedDeposit === 0) {
+        teamDeposit.remark = String(form.value.remark ?? "").trim();
+      }
 
       // 只有"需要缴纳保证金"时才发起其它保证金字段校验
       if (docNeedDeposit === 1) {

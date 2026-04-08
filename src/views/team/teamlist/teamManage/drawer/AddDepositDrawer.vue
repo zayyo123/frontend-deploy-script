@@ -25,6 +25,16 @@
                 <el-radio :label="0">否</el-radio>
               </el-radio-group>
             </el-form-item>
+            <el-form-item v-if="form.needDeposit === 0" label="备注" prop="remark" required>
+              <el-input
+                v-model="form.remark"
+                type="textarea"
+                :rows="3"
+                maxlength="100"
+                show-word-limit
+                placeholder="请输入备注"
+              />
+            </el-form-item>
 
             <el-form-item
               v-if="form.needDeposit === 0"
@@ -202,6 +212,7 @@ const form = reactive({
   depositVoucherFiles: [],
   depositReceiptFiles: [],
   reportingAttachment: [],
+  remark: "",
 });
 
 const drawerTitle = computed(() =>
@@ -260,6 +271,7 @@ watch(
       form.reportingAttachment = normalizeUploadFiles(
         props.record?.reportingAttachment ?? props.record?.depositRefundVoucherFiles ?? []
       );
+      form.remark = props.record?.remark ?? props.record?.notes ?? "";
     }
   }
 );
@@ -273,15 +285,31 @@ const rules = {
   ],
   reportingAttachment: [
     {
-      required: true,
       validator: (rule, value, callback) => {
-        if (form.needDeposit === 0 && (!value || value.length === 0)) {
-          callback(new Error("请上传特殊报备附件"));
-        } else {
-          callback();
-        }
+        callback();
       },
       trigger: "change",
+    },
+  ],
+  remark: [
+    {
+      validator: (rule, value, callback) => {
+        if (form.needDeposit !== 0) {
+          callback();
+          return;
+        }
+        const val = String(value ?? "").trim();
+        if (!val) {
+          callback(new Error("请输入备注"));
+          return;
+        }
+        if (val.length > 100) {
+          callback(new Error("备注不能超过100字"));
+          return;
+        }
+        callback();
+      },
+      trigger: "blur",
     },
   ],
 };
@@ -332,6 +360,7 @@ function handleSave() {
           id: form.id,
           teamId: currentTeamId,
           needDeposit: form.needDeposit,
+          remark: String(form.remark ?? "").trim(),
         };
         teamAttachments = [...buildAttachment(form.reportingAttachment, 5, form.id)];
       } else {

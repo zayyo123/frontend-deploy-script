@@ -160,6 +160,17 @@
           <span v-else>-</span>
         </template>
       </el-table-column>
+      <el-table-column
+        v-if="columns[6].visible"
+        label="备注"
+        prop="remark"
+        align="center"
+        min-width="180"
+      >
+        <template #default="{ row }">
+          {{ row.remark || "--" }}
+        </template>
+      </el-table-column>
 
       <el-table-column
         label="操作"
@@ -212,6 +223,7 @@ const columns = ref([
   { key: "voucherFiles", label: "保证金缴纳电子凭证", visible: true },
   { key: "receiptFiles", label: "保证金收据", visible: true },
   { key: "reportingAttachment", label: "报备附件", visible: true },
+  { key: "remark", label: "备注", visible: true },
 ]);
 
 const tableData = ref([]);
@@ -233,6 +245,7 @@ function normalizeRow(row = {}) {
     voucherFiles: row.marginPayVouchers || [],
     receiptFiles: row.marginReceipts || [],
     reportingAttachment: row.reportingAttachment || row.marginRefundVouchers || [],
+    remark: row.remark ?? row.notes ?? "",
   };
 }
 
@@ -291,6 +304,7 @@ async function handleEdit(row) {
       depositReceiptFiles: receiptFiles,
       reportingAttachment: refundFiles,
       depositRefundVoucherFiles: refundFiles,
+      remark: data.remark ?? data.notes ?? "",
     };
     addDepositDrawerVisible.value = true;
   } catch (error) {

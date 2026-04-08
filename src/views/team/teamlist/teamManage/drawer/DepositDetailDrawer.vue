@@ -19,6 +19,9 @@
             <el-form-item label="是否需要缴纳保证金">
               <span class="readonly-text">{{ formatYesNo(detail.needDeposit) }}</span>
             </el-form-item>
+            <el-form-item label="备注">
+              <span class="readonly-text">{{ detail.remark || "--" }}</span>
+            </el-form-item>
 
             <el-form-item
               v-if="Number(detail.needDeposit) === 0"
@@ -157,6 +160,7 @@ const detail = reactive({
   depositReceiptProcessDate: "",
   receivedAccountCleanupDoc: "",
   receivedAccountCleanupDocDate: "",
+  remark: "",
 });
 
 const voucherFiles = ref([]);
@@ -187,6 +191,7 @@ async function fetchDetail() {
     detail.depositReceiptProcessDate = data.receiptProcessTime ?? "";
     detail.receivedAccountCleanupDoc = data.receivedClearance ?? "";
     detail.receivedAccountCleanupDocDate = data.clearanceReceiveTime ?? "";
+    detail.remark = data.remark ?? data.notes ?? "";
 
     voucherFiles.value = data.marginPayVouchers || [];
     receiptFiles.value = data.marginReceipts || [];
