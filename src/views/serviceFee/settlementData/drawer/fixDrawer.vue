@@ -88,8 +88,16 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="rate" label="执行费率" width="100" align="center" />
-        <el-table-column prop="fee" label="结算服务费" width="150" align="center"/>
+        <el-table-column prop="rate" label="执行费率" width="100" align="center">
+          <template #default="{ row }">
+            {{ row.isNewAdded ? '-' : (row.rate ?? '-') }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="fee" label="结算服务费" width="150" align="center">
+          <template #default="{ row }">
+            {{ row.isNewAdded ? '-' : (row.fee ?? '-') }}
+          </template>
+        </el-table-column>
         <el-table-column prop="caseId" label="案件ID" width="120" align="center" />
         <el-table-column
           prop="packageName"
@@ -254,6 +262,7 @@ function handleAddDataSuccess(selectedData) {
       tableData.value.push({
         ...item,
         id: item.billId, // 将billId映射为id
+        isNewAdded: true, // 标记为新添加的数据
       });
     }
   });
@@ -282,9 +291,9 @@ function handleConfirm() {
     return;
   }
 
-  // 验证服务费数据
+  // 验证服务费数据（跳过新添加的数据）
   const invalidData = tableData.value.filter(
-    (item) => item.fee === undefined || item.fee === null || item.fee < 0
+    (item) => !item.isNewAdded && (item.fee === undefined || item.fee === null || item.fee < 0)
   );
 
   if (invalidData.length > 0) {

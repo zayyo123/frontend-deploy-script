@@ -74,7 +74,7 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="rate" label="执行费率" width="100" align="center" />
+        <!-- <el-table-column prop="rate" label="执行费率" width="100" align="center" />
         <el-table-column label="结算服务费" width="150" align="center">
           <template #default="{ row }">
             <el-input-number
@@ -86,7 +86,7 @@
               style="width: 100%"
             />
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column prop="caseId" label="案件ID" width="120" align="center" />
         <el-table-column
           prop="packageName"
@@ -197,16 +197,6 @@ function handleCancel() {
 function handleConfirm() {
   if (selectedRows.value.length === 0) {
     proxy.$modal.msgWarning("请选择要添加的数据");
-    return;
-  }
-
-  // 验证服务费数据
-  const invalidData = selectedRows.value.filter(
-    (item) => item.fee === undefined || item.fee === null || item.fee < 0
-  );
-
-  if (invalidData.length > 0) {
-    proxy.$modal.msgWarning("所选数据的结算服务费必须填写且不能为负数");
     return;
   }
 
