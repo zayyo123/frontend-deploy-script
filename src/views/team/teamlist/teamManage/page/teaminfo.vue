@@ -486,6 +486,8 @@ const initMap = () => {
 
     // 把定位转换为详细文字地址
     geoc.getLocation(point, (rs) => {
+      // 仅在编辑态允许地图回写，避免异步回调覆盖接口回显值
+      if (isEdit.value) return;
       // 仅当逆解析出有效地址时才覆盖，避免进入编辑初始化时把已有地址清空
       if (rs?.address) {
         form.value.outsideAddress = rs.address;
@@ -493,8 +495,10 @@ const initMap = () => {
     });
     // 把位置传出
     // emits("addressData", point);
-    const pointArr = [point.lng, point.lat];
-    form.value.longitudeAtitudeStart = pointArr.join(",");
+    if (!isEdit.value) {
+      const pointArr = [point.lng, point.lat];
+      form.value.longitudeAtitudeStart = pointArr.join(",");
+    }
   }
 };
 
