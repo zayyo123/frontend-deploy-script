@@ -29,7 +29,7 @@
         :types="[2, 3]"
       ></right-toolbar>
     </el-row>
-    <div class="mt10 button-right-container" v-if="switchStatus">
+    <!-- <div class="mt10 button-right-container" v-if="switchStatus">
       <el-button
           v-hasPermi="['finance:checkbill:import']"
           type="primary"
@@ -38,7 +38,7 @@
           :disabled="loading"
           >开始全局自动对账</el-button
         >
-    </div>
+    </div> -->
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabClick">
       <el-tab-pane label="全部" name="全部"> </el-tab-pane>
@@ -352,9 +352,9 @@ function handleQuery() {
 //获取列表
 function getList() {
   //开始自动对账按钮是否显示
-  getAutoReconciliationSwitch().then((res)=>{
-    switchStatus.value = res.data.automaticReconciliationSwitch == '1'
-  })
+  // getAutoReconciliationSwitch().then((res)=>{
+  //   switchStatus.value = res.data.automaticReconciliationSwitch == '1'
+  // })
   loading.value = true;
   queryParams.value.arState = activeTab.value == "全部" ? undefined : activeTab.value;
   checkbillList(queryParams.value)
