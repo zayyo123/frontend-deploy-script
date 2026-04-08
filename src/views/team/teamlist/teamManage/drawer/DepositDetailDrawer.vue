@@ -9,7 +9,10 @@
     <div class="drawer-body">
       <el-form label-width="200px" class="deposit-form">
         <el-row :gutter="20">
-          <el-col :span="9" class="deposit-left">
+          <el-col
+            :span="Number(detail.needDeposit) === 0 ? 15 : 9"
+            class="deposit-left"
+          >
             <el-form-item label="机构名称">
               <span class="readonly-text">{{ detail.teamName || "--" }}</span>
             </el-form-item>
@@ -21,10 +24,10 @@
               v-if="Number(detail.needDeposit) === 0"
               label="特殊报备附件"
             >
-              <div v-if="refundVoucherFiles.length" class="attachment-list">
+              <div v-if="reportingAttachmentFiles.length" class="attachment-list">
                 <div
-                  v-for="(file, idx) in refundVoucherFiles"
-                  :key="file.id || file.fileId || file.url || file.fileUrl || `refund-${idx}`"
+                  v-for="(file, idx) in reportingAttachmentFiles"
+                  :key="file.id || file.fileId || file.url || file.fileUrl || `reporting-${idx}`"
                   class="attachment-item"
                 >
                   <el-link
@@ -73,8 +76,7 @@
             </template>
           </el-col>
 
-          <el-col :span="10">
-            <template v-if="Number(detail.needDeposit) === 1">
+          <el-col v-if="Number(detail.needDeposit) === 1" :span="10">
               <el-form-item label="保证金缴纳的电子凭证">
                 <div v-if="voucherFiles.length" class="attachment-list">
                   <div
@@ -111,7 +113,6 @@
                 </div>
                 <span v-else class="readonly-text">--</span>
               </el-form-item>
-            </template>
           </el-col>
         </el-row>
       </el-form>
@@ -160,13 +161,13 @@ const detail = reactive({
 
 const voucherFiles = ref([]);
 const receiptFiles = ref([]);
-const refundVoucherFiles = ref([]);
+const reportingAttachmentFiles = ref([]);
 
 function resetData() {
   Object.keys(detail).forEach((k) => (detail[k] = ""));
   voucherFiles.value = [];
   receiptFiles.value = [];
-  refundVoucherFiles.value = [];
+  reportingAttachmentFiles.value = [];
 }
 
 async function fetchDetail() {
@@ -189,7 +190,9 @@ async function fetchDetail() {
 
     voucherFiles.value = data.marginPayVouchers || [];
     receiptFiles.value = data.marginReceipts || [];
-    refundVoucherFiles.value = data.marginRefundVouchers || [];
+    // 特殊报备附件：兼容新老字段口径
+    reportingAttachmentFiles.value =
+      data.reportingAttachment || data.marginRefundVouchers || [];
   } catch (error) {
     proxy?.$modal?.msgError?.("获取保证金详情失败");
     resetData();
