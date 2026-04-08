@@ -55,7 +55,7 @@
       <SelectedAll :dataList="dataList" v-model:selectedArr="selectedArr" v-model:allQuery="allQuery">
       </SelectedAll>
       -->
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -177,6 +177,9 @@ import {
   documentSealPass,
   documentSealNotPass,
 } from "@/api/assets/caseApprove/documentSeal";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { 
   getOpenOptions,
@@ -184,7 +187,7 @@ import {
 } from "@/api/docsManagement/templates";
 import previewDrawer from "@/views/docsManagement/batchProduction/drawer/previewDrawerEdit";
 import { SIGN_TYPE_MAP, SIGN_TYPE_OPTIONS, approveStateEnum } from "@/utils/enum";
-
+let tabTitle ='文书用印(资产端)审批 '
 // 案件来源映射
 const DATA_TYPE_MAP = {
   1: '按批次生成',
@@ -256,6 +259,17 @@ const columns = ref([
   { "key": 9, "label": "任务创建人", "visible": true },
   { "key": 10, "label": "任务创建时间", "visible": true },
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 
 // 获取列表
 getList();

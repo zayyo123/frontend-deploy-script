@@ -23,6 +23,9 @@
 </template>
 
 <script setup>
+import {
+  saveHideConfig,
+} from '@/api/rightBtn'
 const props = defineProps({
   showSearch: {
     type: Boolean,
@@ -35,7 +38,7 @@ const props = defineProps({
     type: Array,
     default: [1,2,3]
   },
-  typeTitle: {
+  tabTitle: {
     type: String,
     default: "",//发送到后端的对应页面列表
   }
@@ -59,42 +62,35 @@ function toggleSearch() {
 function refresh() {
   emits("queryTable");
 }
-let timer =null;
 // 右侧列表元素变化
 function dataChange(data) {
-  console.log(data, "data");
-  //防抖
-  if(timer){
-    clearTimeout(timer)
-  }
-  timer = setTimeout(() => {
     for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
-    if(props.typeTitle){
-      //选择的数据发送到后端
-    }
   }
-  }, 300);
 
+  if(props.tabTitle){
+    saveHideConfig({//更新隐藏列配置
+      tabTitle: props.tabTitle,
+      valueList: props.columns
+      .filter(item => !item.visible)
+      .map(item => item.label),
+    });
+  }
 }
-
-onMounted(() => {
-  //请求后端接口获取已经被隐藏的数据
-  value.value.push(1)
-})
 
 // 打开显隐列dialog
 function showColumn() {
   open.value = true;
-}
-
-// 显隐列初始默认隐藏列
-for (let item in props.columns) {
-  if (props.columns[item].visible === false) {
-    value.value.push(parseInt(item));
+  // 显隐列初始默认隐藏列
+  for (let item in props.columns) {
+    if (props.columns[item].visible === false) {
+      value.value.push(parseInt(item));
+    }
   }
 }
+
+
 </script>
 
 <style lang='scss' scoped>

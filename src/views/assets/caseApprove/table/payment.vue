@@ -141,7 +141,7 @@
           {{ statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0 }}</span>
       </div>
 
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -384,6 +384,9 @@ import billVue from "./paymentpart/bill";
 import Review from "../dialog/review.vue";
 import ReviewRecord from "../dialog/reviewRecord.vue";
 import {
+  getHideConfig,
+} from '@/api/rightBtn'
+import {
   repaymentList,
   repaymentListCount,
   repaymentNotPass,
@@ -414,7 +417,7 @@ const store = useStore()
 const emit = defineEmits();
 const router = useRouter()
 const { proxy } = getCurrentInstance();
-
+let tabTitle ='回款审批'
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
@@ -568,6 +571,17 @@ const columns = ref([
   { "key": 31, "label": "锁定时间", "visible": true },
   { "key": 32, "label": "代还申请", "visible": true }
 ]);
+//获取之前配置的隐藏列
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 
 //获取列表
 function getList() {
@@ -908,8 +922,7 @@ async function approveHandle(row) {
 
 //开始对账
 function startRec() {
-  startReconciliation().then((res) => { 
-    
+  startReconciliation({}).then((res) => { 
   }).catch((err)=>{console.log('自动对账失败',err)});
 }
 

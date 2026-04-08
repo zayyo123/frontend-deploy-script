@@ -92,7 +92,7 @@
         <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
-      <right-toolbar :columns="columns" @queryTable="getList" v-model:showSearch="showSearch"></right-toolbar>
+      <right-toolbar :columns="columns" @queryTable="getList" v-model:showSearch="showSearch" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -258,6 +258,9 @@ import {
   getProce,
   getTickBoxInfo
 } from "@/api/assets/caseApprove/dataRetrieval";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -268,6 +271,7 @@ const props = defineProps({
 });
 const router = useRouter()
 const { proxy } = getCurrentInstance();
+let tabTitle ='资料申请审批'
 const rangFields = ["createTime", "approveTime"]; //范围字段
 const selectLoading = ref(false);
 const batchs = ref([]);
@@ -352,6 +356,17 @@ const columns = ref([
   { "key": 14, "label": "处理时间", "visible": true },
   { "key": 15, "label": "审核状态", "visible": true }
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 //审核通过
 const openPass = ref(false);
 const passForm = ref({

@@ -92,7 +92,7 @@
 
         <!-- 工具栏区域 -->
         <div class="operation-revealing-area">
-            <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+            <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
         </div>
 
         <el-table v-loading="loading" ref="multipleTableRef" :data="dataList" @selection-change="handleSelectionChange">
@@ -140,7 +140,10 @@ import SendLetterAuit from "../dialog/sendLetterAuit.vue";
 import { getClassifyLabelApi, getManageAndBatchApi } from "@/api/options.js";
 import { getOwners } from "@/api/assets/casemanage.js";
 import { useExamineStatus } from "@/utils/optionData";
-
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
+let tabTitle ='发函申请审批'
 const queryParams = ref({
     pageNum: 1,
     pageSize: 10,
@@ -200,6 +203,17 @@ const columns = ref([
     { "key": 14, "label": "已签章数", "visible": true },
     { "key": 15, "label": "签章失败数", "visible": true }
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 //获取列表
 getList()
 function getList() {

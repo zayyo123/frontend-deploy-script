@@ -101,7 +101,7 @@
         <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -218,9 +218,12 @@ import {
   getProce,
   stayCaseDetermine
 } from "@/api/assets/caseApprove/stay";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getTeamTree } from "@/api/team/team";
-
+let tabTitle ='留案审批'
 import { getBatchNums, getEntrustingCaseBatchNums } from "@/api/assets/casemanage";
 import { getExamineStates } from "@/api/assets/caseApprove/allocated";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -306,6 +309,16 @@ const columns = ref([
   { "key": 16, "label": "审核状态", "visible": true }
 ]);
 
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 // 处理案件ID输入，自动转换中文逗号为英文逗号
 function handleCaseIdInput() {
   if (queryParams.value.caseId) {

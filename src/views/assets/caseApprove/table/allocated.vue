@@ -65,11 +65,11 @@
 
     <div class="mb8 opt-area">
       <selectedAll :selectedArr="selectedArr" :dataList="caseList" v-model:allQuery="queryParams.allQuery" />
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" />
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle" />
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理" name="2" />
+      <el-tab-pane label="待处理1" name="2" />
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />
@@ -204,6 +204,9 @@ import {
   getExamineStates,
   getEntrustingCaseBatchNums,
 } from "@/api/assets/caseApprove/allocated";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 import { getTeamTree } from "@/api/team/team";
 import { setNumberToFixed, setNumberToFixedThree } from "@/utils/common.js";
 import { checkPermi } from "@/utils/permission";
@@ -218,6 +221,7 @@ const route = useRoute();
 const { proxy } = getCurrentInstance();
 const rangFields = ["entrustingCaseDate"]; //范围字段
 
+let tabTitle ='委案审批'
 const showSearch = ref(false);
 const selectLoading = ref(false);
 const batchs = ref([]);
@@ -270,6 +274,17 @@ const columns = ref([
   { "key": 17, "label": "审核状态", "visible": true },
   { "key": 18, "label": "分案结果", "visible": true }
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 
 //获取列表数据
 function getList() {
