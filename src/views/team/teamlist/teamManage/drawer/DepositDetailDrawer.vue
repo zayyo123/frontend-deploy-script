@@ -19,7 +19,7 @@
             <el-form-item label="是否需要缴纳保证金">
               <span class="readonly-text">{{ formatYesNo(detail.needDeposit) }}</span>
             </el-form-item>
-            <el-form-item label="备注">
+            <el-form-item label="备注"    v-if="Number(detail.needDeposit) === 0">
               <span class="readonly-text">{{ detail.remark || "--" }}</span>
             </el-form-item>
 

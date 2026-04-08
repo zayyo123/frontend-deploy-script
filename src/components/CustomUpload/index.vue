@@ -82,6 +82,8 @@ const emit = defineEmits([
   "upload-success",
   // 上传失败时透出后端返回值（如有），便于业务层调试/提示
   "upload-error",
+  // 文件上传状态变化（是否存在上传中的文件）
+  "uploading-change",
 ]);
 
 const uploadRef = ref(null);
@@ -100,6 +102,8 @@ watch(() => props.modelValue, (newVal) => {
 watch(() => fileList.value, (newVal) => {
   const successFiles = newVal.filter(f => f.status === 'success' || !f.status);
   emit('update:modelValue', successFiles);
+  const hasUploading = newVal.some((f) => f?.status === "uploading");
+  emit("uploading-change", hasUploading);
 }, { deep: true });
 
 function beforeUpload(file) {

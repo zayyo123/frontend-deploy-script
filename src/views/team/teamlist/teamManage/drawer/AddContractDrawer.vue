@@ -51,6 +51,7 @@
             v-model="form.contractFiles"
             :multiple="true"
             :limit="5"
+            @uploading-change="setContractUploading"
           />
         </el-form-item>
       </el-form>
@@ -59,7 +60,11 @@
     <template #footer>
       <div class="drawer-footer">
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button
+          type="primary"
+          :loading="saving"
+          @click="handleSave"
+        >
           保存
         </el-button>
       </div>
@@ -88,6 +93,7 @@ const visible = computed({
 
 const formRef = ref();
 const saving = ref(false);
+const hasUploadingFiles = ref(false);
 
 const form = reactive({
   id: undefined,
@@ -137,6 +143,7 @@ watch(
   (v) => {
     if (v) {
       saving.value = false;
+      hasUploadingFiles.value = false;
       form.id = props.record?.id;
       form.teamName = props.record?.teamName ?? props.teamName;
       form.contractNo = props.record?.contractNo ?? "";
@@ -151,6 +158,10 @@ watch(
     }
   }
 );
+
+function setContractUploading(uploading) {
+  hasUploadingFiles.value = !!uploading;
+}
 
 const rules = {
   contractNo: [{ required: true, message: "请输入合同号", trigger: "blur" }],
@@ -175,6 +186,10 @@ const rules = {
 };
 
 function handleSave() {
+  if (hasUploadingFiles.value) {
+    ElMessage.warning("文件上传中，请上传完成后再保存");
+    return;
+  }
   formRef.value.validate(async (valid) => {
     if (!valid) return;
     saving.value = true;

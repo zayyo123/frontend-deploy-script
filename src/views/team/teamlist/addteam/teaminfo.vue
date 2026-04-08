@@ -132,16 +132,17 @@
           </el-col>
           <el-col :span="24">
             <el-form-item label="机构无欠税证明">
-              <el-upload ref="uploadRef" multiple :limit="5" accept=".rar, .zip, .doc, .docx, .pdf"
+              <el-upload ref="uploadRef" :limit="1" accept=".rar, .zip, .doc, .docx, .pdf"
                 :headers="upload.headers" :action="upload.url" :before-upload="handleFileUploadBefore"
                 :on-change="handleEditChange" :before-remove="handleRemove" :on-success="handleFileSuccess"
+                :on-exceed="handleTaxFileExceed"
                 :auto-upload="false" drag>
                 <el-icon class="el-icon--upload"><upload-filled /></el-icon>
                 <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
                 <template #tip>
                   <div class="el-upload__tip">
                     <span>支持格式：.rar .zip .doc .docx .pdf
-                      ，单个文件不能超过20MB，最多不能超过5个文件</span>
+                      ，单个文件不能超过20MB，每次只能上传1个文件</span>
                   </div>
                   <el-button type="success" @click="submitFile">上传到服务器</el-button>
                 </template>
@@ -386,6 +387,11 @@ function handleEditChange(file, fileList) {
     fileList.pop();
     return false;
   }
+}
+
+// 文件数量超限
+function handleTaxFileExceed() {
+  proxy.$modal.msgWarning("每次只能上传一个文件，请先移除已有文件再重新上传");
 }
 
 //获取机构类别

@@ -33,7 +33,7 @@
             v-model="form.taxClearanceFiles"
             :multiple="true"
             :limit="99"
-            @upload-success="handleTaxClearanceUploadSuccess"
+            @uploading-change="(uploading) => setUploaderUploading('taxClearance', uploading)"
           />
         </el-form-item>
 
@@ -42,6 +42,7 @@
             v-model="form.cleanupCommitmentFiles"
             :multiple="true"
             :limit="99"
+            @uploading-change="(uploading) => setUploaderUploading('cleanupCommitment', uploading)"
           />
         </el-form-item>
       </el-form>
@@ -50,7 +51,11 @@
     <template #footer>
       <div class="drawer-footer">
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button
+          type="primary"
+          :loading="saving"
+          @click="handleSave"
+        >
           保存
         </el-button>
       </div>
@@ -59,7 +64,7 @@
 </template>
 
 <script setup name="AddExitDrawer">
-import { computed, reactive, ref, watch, nextTick } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import CustomUpload from "@/components/CustomUpload/index.vue";
 import { ElMessage } from "element-plus";
 import {
@@ -82,6 +87,13 @@ const visible = computed({
 
 const formRef = ref();
 const saving = ref(false);
+const uploaderUploading = reactive({
+  taxClearance: false,
+  cleanupCommitment: false,
+});
+const hasUploadingFiles = computed(
+  () => uploaderUploading.taxClearance || uploaderUploading.cleanupCommitment
+);
 
 const form = reactive({
   id: undefined,
@@ -124,6 +136,8 @@ watch(
   (v) => {
     if (v) {
       saving.value = false;
+      uploaderUploading.taxClearance = false;
+      uploaderUploading.cleanupCommitment = false;
       if (props.record) {
         form.id = props.record.id;
         form.teamName = props.record.teamName ?? props.teamName;
@@ -148,6 +162,10 @@ watch(
   }
 );
 
+function setUploaderUploading(key, uploading) {
+  uploaderUploading[key] = !!uploading;
+}
+
 const rules = {
   refundDepositTerm: [
     { required: true, message: "请输入保证金退还期限", trigger: "blur" },
@@ -162,6 +180,10 @@ const rules = {
 };
 
 function handleSave() {
+  if (hasUploadingFiles.value) {
+    ElMessage.warning("文件上传中，请上传完成后再保存");
+    return;
+  }
   formRef.value.validate(async (valid) => {
     if (!valid) return;
     saving.value = true;

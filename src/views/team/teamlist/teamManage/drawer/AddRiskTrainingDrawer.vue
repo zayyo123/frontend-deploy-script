@@ -28,7 +28,12 @@
         </el-form-item>
 
         <el-form-item label="附件" prop="files">
-          <CustomUpload v-model="form.files" :multiple="true" :limit="99" />
+          <CustomUpload
+            v-model="form.files"
+            :multiple="true"
+            :limit="99"
+            @uploading-change="setFilesUploading"
+          />
         </el-form-item>
       </el-form>
     </div>
@@ -36,7 +41,11 @@
     <template #footer>
       <div class="drawer-footer">
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button
+          type="primary"
+          :loading="saving"
+          @click="handleSave"
+        >
           保存
         </el-button>
       </div>
@@ -68,6 +77,7 @@ const visible = computed({
 
 const formRef = ref();
 const saving = ref(false);
+const hasUploadingFiles = ref(false);
 
 const form = reactive({
   id: undefined,
@@ -109,6 +119,7 @@ watch(
   (v) => {
     if (v) {
       saving.value = false;
+      hasUploadingFiles.value = false;
       if (props.record) {
         form.id = props.record.id;
         form.teamName = props.record.teamName ?? props.teamName;
@@ -126,11 +137,19 @@ watch(
   }
 );
 
+function setFilesUploading(uploading) {
+  hasUploadingFiles.value = !!uploading;
+}
+
 const rules = {
   finishTime: [{ required: true, message: "请选择完成时间", trigger: "change" }],
 };
 
 function handleSave() {
+  if (hasUploadingFiles.value) {
+    ElMessage.warning("文件上传中，请上传完成后再保存");
+    return;
+  }
   formRef.value.validate(async (valid) => {
     if (!valid) return;
     saving.value = true;

@@ -45,6 +45,7 @@
                 v-model="form.reportingAttachment"
                 :multiple="true"
                 :limit="99"
+                @uploading-change="(uploading) => setUploaderUploading('reportingAttachment', uploading)"
               />
             </el-form-item>
 
@@ -146,6 +147,7 @@
                   v-model="form.depositVoucherFiles"
                   :multiple="true"
                   :limit="99"
+                  @uploading-change="(uploading) => setUploaderUploading('depositVoucher', uploading)"
                 />
               </el-form-item>
               <el-form-item label="保证金收据">
@@ -153,6 +155,7 @@
                   v-model="form.depositReceiptFiles"
                   :multiple="true"
                   :limit="99"
+                  @uploading-change="(uploading) => setUploaderUploading('depositReceipt', uploading)"
                 />
               </el-form-item>
             </template>
@@ -164,7 +167,11 @@
     <template #footer>
       <div class="drawer-footer">
         <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button
+          type="primary"
+          :loading="saving"
+          @click="handleSave"
+        >
           保存
         </el-button>
       </div>
@@ -194,6 +201,17 @@ const visible = computed({
 
 const formRef = ref();
 const saving = ref(false);
+const uploaderUploading = reactive({
+  reportingAttachment: false,
+  depositVoucher: false,
+  depositReceipt: false,
+});
+const hasUploadingFiles = computed(
+  () =>
+    uploaderUploading.reportingAttachment ||
+    uploaderUploading.depositVoucher ||
+    uploaderUploading.depositReceipt
+);
 
 const form = reactive({
   id: undefined,
@@ -249,6 +267,9 @@ watch(
   (v) => {
     if (v) {
       saving.value = false;
+      uploaderUploading.reportingAttachment = false;
+      uploaderUploading.depositVoucher = false;
+      uploaderUploading.depositReceipt = false;
       form.id = props.record?.id;
       form.teamName = props.record?.teamName ?? props.teamName;
       form.needDeposit = props.record?.needDeposit ?? 1;
@@ -275,6 +296,10 @@ watch(
     }
   }
 );
+
+function setUploaderUploading(key, uploading) {
+  uploaderUploading[key] = !!uploading;
+}
 
 const rules = {
   actualAmount: [
@@ -336,6 +361,10 @@ function buildAttachment(files, fileType, bizId) {
 }
 
 function handleSave() {
+  if (hasUploadingFiles.value) {
+    ElMessage.warning("文件上传中，请上传完成后再保存");
+    return;
+  }
   formRef.value.validate(async (valid) => {
     if (!valid) return;
     saving.value = true;
