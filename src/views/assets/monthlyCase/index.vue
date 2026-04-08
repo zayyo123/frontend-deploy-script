@@ -3,17 +3,25 @@
     <!-- 筛选条件区 -->
     <el-form class="form-content h-50" :class="{ 'h-auto': showSearch }" :model="queryParams" ref="queryRef" :rules="rules" inline
       label-width="130px">
-      <el-form-item label="产品名称" prop="productName">
-        <el-select v-model="queryParams.productName" placeholder="请选择产品名称" clearable filterable
-          multiple :reserve-keyword="false" style="width: 320px">
-          <el-option v-for="item in productType" :key="item.id || item.code || item.value" 
+      <el-form-item label="转让方" prop="ownerName">
+        <el-select v-model="queryParams.ownerName" placeholder="请选择转让方" clearable filterable  collapse-tags 
+          multiple  collapse-tags-tooltip :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in ownerNameList" :key="item.id || item.code || item.value" 
+            :label="item" 
+            :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="资产包名称" prop="packageName">
+        <el-select v-model="queryParams.packageName" placeholder="请选择资产包名称" clearable filterable collapse-tags-tooltip
+         collapse-tags multiple :reserve-keyword="false" style="width: 320px">
+          <el-option v-for="item in packageName" :key="item.id || item.code || item.value" 
             :label="item" 
             :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="机构名称" prop="teamId">
         <el-select v-model="queryParams.teamId" placeholder="请选择机构名称" clearable filterable
-          multiple :reserve-keyword="false" style="width: 320px">
+          multiple collapse-tags-tooltip collapse-tags :reserve-keyword="false" style="width: 320px">
           <el-option v-for="item in teamOptions" :key="item.id" 
             :label="item.cname" 
             :value="item.id" />
@@ -88,7 +96,8 @@
         </template>
       </el-table-column>
       <el-table-column label="机构名称" align="center" prop="orgName" min-width="150" show-overflow-tooltip key="orgName" v-if="columns[2].visible" />
-      <el-table-column label="产品" align="center" prop="productName" min-width="140" show-overflow-tooltip key="productName" v-if="columns[3].visible" />
+       <el-table-column label="转让方" align="center" prop="ownerName" min-width="140" show-overflow-tooltip key="ownerName" v-if="columns[12].visible"></el-table-column>
+      <el-table-column label="资产包" align="center" prop="packageName" min-width="140" show-overflow-tooltip key="packageName" v-if="columns[3].visible" />
       <el-table-column label="所需案件量" align="center" prop="requiredCaseCount" width="120" key="requiredCaseCount" v-if="columns[4].visible" />
       <el-table-column label="地区" align="center" prop="region" width="100" key="region" v-if="columns[5].visible">
         <template #default="{ row }">
@@ -189,7 +198,7 @@
 import { downloadFile } from "@/utils/common";
 import { parseTime } from "@/utils/ruoyi";
 import { downloadforjson } from "@/utils/request";
-import { getMonthlyList,  getAllProduct, updateReviewed, getOrganizationName } from "@/api/assets/casemanage/monthly.js";
+import { getMonthlyList,  getAllOwnerName, updateReviewed, getOrganizationName, downloadCollectors,getPackageName } from "@/api/assets/casemanage/monthly.js";
 import SetOpenDateDialog from "./dialog/setOpenDate.vue";
 import RejectDialog from "./dialog/rejectDialog.vue";
 
@@ -206,7 +215,7 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
-    productName: [], // 产品名称数组，支持多选
+    ownerName: [], // 产品名称数组，支持多选
     teamId: [], // 机构ID数组，支持多选
     allQuery: false, // 是否搜索结果全选
     sortOrder: 2, // 默认降序排列
@@ -217,8 +226,9 @@ const data = reactive({
 const { queryParams } = toRefs(data);
 
 // 基础数据
-const productType = ref([]);
+const ownerNameList = ref([]);
 const teamOptions = ref([]);
+const packageName = ref([]);
 const monthlyList = ref([]);
 const multipleTableRef = ref();
 const checkedType = ref([]);
@@ -236,7 +246,7 @@ const columns = ref([
   { key: 0, label: `复选框`, visible: true },
   { key: 1, label: `分案月份`, visible: true },
   { key: 2, label: `机构名称`, visible: true },
-  { key: 3, label: `产品`, visible: true },
+  { key: 3, label: `资产包`, visible: true },
   { key: 4, label: `所需案件量`, visible: true },
   { key: 5, label: `地区`, visible: true },
   { key: 6, label: `委托金额（件均）`, visible: true },
@@ -245,6 +255,7 @@ const columns = ref([
   { key: 9, label: `状态`, visible: true },
   { key: 10, label: `申请时间`, visible: true },
   { key: 11, label: `操作`, visible: true },
+  { key: 12, label: `产品`, visible: true },
 ]);
 
 // 状态Tab
@@ -290,14 +301,21 @@ function transformApplyMonth(params) {
     delete result.teamId;
   }
   
-  // 处理产品名称数组
-  if (params.productName && Array.isArray(params.productName) && params.productName.length > 0) {
-    result.productName = params.productName.join(',');
+  // 处理转让方名称数组
+  if (params.ownerName && Array.isArray(params.ownerName) && params.ownerName.length > 0) {
+    result.ownerName = params.ownerName.join(',');
   } else {
-    // 如果没有选择产品，删除该字段
-    delete result.productName;
+    // 如果没有选择转让方，删除该字段
+    delete result.ownerName;
   }
   
+  // 处理资产包名称数组
+  if (params.packageName && Array.isArray(params.packageName) && params.packageName.length > 0) {
+    result.packageName = params.packageName.join(',');
+  } else {
+    // 如果没有选择资产包，删除该字段
+    delete result.packageName;
+  }
   // 删除其他可能的空值字段
   Object.keys(result).forEach(key => {
     const value = result[key];
@@ -371,10 +389,17 @@ function getList() {
   }).finally(() => loading.value = false);
 }
 
-//获取产品类型
-function getProductType() {
-  getAllProduct().then((res) => {
-    productType.value = res.data || [];
+//获取转让方类型
+function getAllOwnerNameList() {
+  getAllOwnerName().then((res) => {
+    ownerNameList.value = res.data || [];
+  });
+}
+
+//获取资产包名称
+function getPackageNameApi() {
+  getPackageName().then((res) => {
+    packageName.value = res.data || [];
   });
 }
 
@@ -404,8 +429,9 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    productName: [],
+    ownerName: [],
     teamId: [],
+    packageName: [],
     allQuery: false, // 重置时应该清除搜索结果全选状态
     sortOrder: 2, // 默认降序排列
     orderBy: 'applyTime', // 默认按申请时间排序
@@ -700,10 +726,24 @@ function downloadList(row) {
   
   // 根据文件数量决定下载方式
   if (row.monthlyAllocationFile.length === 1) {
+    downloadCollectors({ id: row.id }).then((res) => {
+      //数据流下载
+      const blob = new Blob([res], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${baseFilename}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    });
     // 单个文件：直接使用原来的下载方式
-    const file = row.monthlyAllocationFile[0];
-    const fileName = `${baseFilename}.xlsx`;
-    downloadFile(file.fileUrl, fileName);
+    // const file = row.monthlyAllocationFile[0];
+    // const fileName = `${baseFilename}.xlsx`;
+    // downloadFile(file.fileUrl, fileName);
   } else {
     // 多个文件：使用批量接口
     let params = {
@@ -801,8 +841,9 @@ function getRegionDisplay(regionStr) {
 // 初始化
 onMounted(() => {
   getList();
-  getProductType(); // 初始化时获取产品下拉选项
+  getAllOwnerNameList(); // 初始化时获取产品下拉选项
   getTeamOptions(); // 初始化时获取机构下拉选项
+  getPackageNameApi(); // 初始化时获取资产包下拉选项
 });
 </script>
 

@@ -19,9 +19,9 @@ export function getOpenDateRange(query) {
 }
 
 // 查询所有产品
-export function getAllProduct(query) {
+export function getAllOwnerName(query) {
   return request({
-    url: '/caseManage/monthlyCaseAllocation/selectAllProduct',
+    url: '/caseManage/monthlyCaseAllocation/selectAllOwnerName',
     method: 'get',
     params: query
   })
@@ -63,4 +63,21 @@ export function updateReviewed(data) {
   })
 }
 
+//下载催员
+export function downloadCollectors(data) {
+  return request({
+    url: '/caseManage/monthlyCaseAllocation/downloadReminderExcel',
+    method: 'get',
+    params: data,
+    responseType: 'blob'
+  })
+}
 
+//资产包下拉接口
+export function getPackageName(query) {
+  return request({
+    url: '/caseManage/monthlyCaseAllocation/selectAllPackage',
+    method: 'get',
+    params: query
+  })
+}

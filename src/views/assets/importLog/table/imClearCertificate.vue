@@ -202,53 +202,91 @@ function getList() {
 function downSourceFile(row) {
   if (row.sourceFileUrl) {
     JSON.parse(row.sourceFileUrl).forEach((v) => {
-      const arr = v.split("/");
-      console.log(arr, "111");
-
-      const fileName = arr[arr.length - 1];
-      exportFile(v, fileName);
+      exportFile(v, row.originalFilename);
     });
   }
 }
+
+// 从 Content-Disposition 响应头解析文件名
+function getFilenameFromHeader(xhr, fallbackName) {
+  try {
+    const disposition = xhr.getResponseHeader("Content-Disposition");
+    if (disposition && /filename/i.test(disposition)) {
+      const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+      if (match && match[1]) {
+        return match[1].replace(/['"]/g, "");
+      }
+      // 尝试解码中文文件名
+      const rawMatch = disposition.match(/filename\*=(?:UTF-8'')?([^;\n]*)/i);
+      if (rawMatch) {
+        return decodeURIComponent(rawMatch[1]);
+      }
+    }
+  } catch (e) {}
+  return fallbackName;
+}
+
 function exportFile(data, fileName) {
   // 地址不存在时，禁止操作
   if (!data) return;
   loading.value = true;
   proxy.$modal.notify("正在下载中...");
   // 下载文件并保存到本地
-  const callback = (data) => {
-    // 创建a标签，使用 html5 download 属性下载，
-    const link = document.createElement("a");
-    // 创建url对象
-    const objectUrl = window.URL.createObjectURL(new Blob([data]));
-    link.style.display = "none";
-    link.href = objectUrl;
-    // 自定义文件名称， fileName
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    // 适当释放url
-    window.URL.revokeObjectURL(objectUrl);
-  };
-  // 把接口返回的url地址转换为 blob
   const xhr = new XMLHttpRequest();
   xhr.open("get", data, true);
   xhr.responseType = "blob";
   xhr.onload = () => {
-    // 返回文件流，进行下载处理
-    callback(xhr.response);
-    proxy.$modal.msgSuccess("操作成功！");
+    if (xhr.status === 200) {
+      const blob = xhr.response;
+      // 从响应头获取文件名，兜底用传入的 fileName
+      const finalFilename = getFilenameFromHeader(xhr, fileName);
+      const link = document.createElement("a");
+      const objectUrl = window.URL.createObjectURL(blob);
+      link.style.display = "none";
+      link.href = objectUrl;
+      link.download = finalFilename;
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(objectUrl);
+      proxy.$modal.msgSuccess("操作成功！");
+    }
     loading.value = false;
   };
-  xhr.send(); // 不要忘记发送
+  xhr.send();
 }
+
 //下载失败文件
 function downFailFile(url) {
   if (!url || url == "") {
     proxy.$modal.msgWarning("失败文件不存在，请联系管理员～");
     return false;
   }
-  window.open(url);
+  loading.value = true;
+  proxy.$modal.notify("正在下载中...");
+  const xhr = new XMLHttpRequest();
+  xhr.open("GET", url, true);
+  xhr.responseType = "blob";
+  xhr.onload = () => {
+    if (xhr.status === 200) {
+      const blob = xhr.response;
+      const filename = getFilenameFromHeader(xhr, "失败文件");
+      const link = document.createElement("a");
+      const objectUrl = window.URL.createObjectURL(blob);
+      link.style.display = "none";
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      window.URL.revokeObjectURL(objectUrl);
+      proxy.$modal.msgSuccess("操作成功！");
+    }
+    loading.value = false;
+  };
+  xhr.onerror = () => {
+    loading.value = false;
+    proxy.$modal.msgWarning("下载失败，请联系管理员～");
+  };
+  xhr.send();
 }
 
 //搜索
