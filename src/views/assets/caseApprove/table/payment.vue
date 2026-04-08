@@ -114,7 +114,7 @@
         :disabled="single || loading" @click="approveHandle">不通过</el-button>
       <el-button v-if="activeTab == '0' && settleState == '结清还款' && checkPermi(['assets:caseApprove:Prove'])"
         type="primary" plain :disabled="single || loading" @click="createSettleProve">下发结清证明</el-button>
-        <el-button v-if=" checkPermi(['assets:caseApprove:notpass'])" type="primary" plain
+        <el-button v-if=" checkPermi(['assets:caseApprove:startBill'])" type="primary" plain
         :disabled="activeTab !== '2' || loading" @click="startRec">开始对账</el-button>
       <div class="top-right-btn">
         <el-radio-group class="mr20" v-model="settleState" @change="settleStateChange">

@@ -18,10 +18,11 @@ export function getListData(query) {
 }
 
 //查询详细的登录日志
-export function getLogininfor(infoId) {
+export function getLogininfor(query) {
   return request({
     url: '/system/statistics/details',
-    method: 'get'
+    method: 'get',
+    params: query
   })
 }
 

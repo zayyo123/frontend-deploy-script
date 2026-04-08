@@ -31,9 +31,9 @@
     </el-form>
 
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索
+      <el-button type="primary" icon="Search" @click="handleQuery">搜索
       </el-button>
-      <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+      <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
     <el-row :gutter="10" class="mb8">
@@ -97,6 +97,7 @@ const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
 const activeTab = ref("all");
+const currentActiveTab = ref("all");
 // 查询参数
 const queryParams = ref({
   pageNum: 1,
@@ -109,7 +110,8 @@ const queryParams = ref({
 });
 
 function tabChange(tab) {//切换tab
-  queryParams.value.deptName = tab.name;
+  currentActiveTab.value = tab?.paneName ?? tab?.props?.name ?? tab?.name ?? activeTab.value;
+  queryParams.value.deptName = currentActiveTab.value;
   getList();
 }
 
@@ -120,8 +122,8 @@ function getList() {
     queryParams.value.deptNameList = String(deptNames.value);
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
-  if(activeTab.value !== 'all'){
-    reqForm.approveState = activeTab.value;
+  if(currentActiveTab.value !== 'all'){
+    reqForm.userTypes = currentActiveTab.value;
   }
   reqForm.deptNames = reqForm.deptNameList
   delete reqForm.infoIds
@@ -172,11 +174,11 @@ function resetQuery() {
 
 /** 多选框选中数据 */
 function handleSelect(selection, row) {
-  proxy.handleSelected(selection, row, ids, single, multiple, "infoId");
+  proxy.handleSelected(selection, row, ids, single, multiple, "deptId");
 }
 
 function handleSelectAll(selection) {
-  proxy.handleSelectedAll(selection, logininforList, ids, single, multiple, "infoId");
+  proxy.handleSelectedAll(selection, logininforList, ids, single, multiple, "deptId");
 }
 
 getTeamTreeFun();
