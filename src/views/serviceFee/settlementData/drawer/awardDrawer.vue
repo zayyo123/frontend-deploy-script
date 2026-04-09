@@ -10,7 +10,10 @@
   >
     <div class="award-drawer-content">
       <!-- 操作按钮 -->
-      <div class="mb10">
+      <div
+        class="mb10"
+        v-if="rowData?.status === '待发送' || rowData?.status === '机构异议'"
+      >
         <el-button type="primary" @click="handleCustomInput">
           自定义输入
         </el-button>
@@ -55,7 +58,14 @@
         <el-table-column prop="remarks" label="备注" min-width="200" />
         <el-table-column label="操作" width="100" align="center" fixed="right">
           <template #default="{ row }">
-            <el-button type="danger" link @click="handleDelete(row)">
+            <el-button
+              v-if="
+                rowData?.status === '待发送' || rowData?.status === '机构异议'
+              "
+              type="danger"
+              link
+              @click="handleDelete(row)"
+            >
               删除
             </el-button>
           </template>
@@ -75,8 +85,8 @@
     <template #footer>
       <el-button @click="handleCancel">取消</el-button>
       <el-button
+        v-if="rowData?.status === '待发送' || rowData?.status === '机构异议'"
         type="primary"
-        :disabled="rowData?.status !== '待发送' && rowData?.status !== '机构异议'"
         :loading="submitLoading"
         @click="handleSubmit"
       >
