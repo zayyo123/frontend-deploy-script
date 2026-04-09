@@ -1460,16 +1460,22 @@ async function handleSubmit() {
     if (operationMode.value === 'batch') {
       // 批量模式：一次性提交所有选中的机构
       submitData = buildConfigData();
+      // console.log("新增提交数据:", JSON.parse(JSON.stringify(submitData)));
+      // return
       await addOrUpdateConfig(submitData);
       proxy.$modal.msgSuccess(`批量设置成功，共${currentOrgs.value.length}条`);
     } else if (operationMode.value === 'edit') {
       // 编辑模式：使用buildConfigData构建数据
       submitData = buildConfigData();
+      // console.log("新增提交数据:", JSON.parse(JSON.stringify(submitData)));
+      // return
       await addOrUpdateConfig(submitData);
       proxy.$modal.msgSuccess("修改成功");
     } else if (operationMode.value === 'add') {
       // 新增模式
       submitData = buildConfigData();
+      // console.log("新增提交数据:", JSON.parse(JSON.stringify(submitData)));
+      // return
       await addOrUpdateConfig(submitData);
       proxy.$modal.msgSuccess("新增成功");
     }
@@ -1529,16 +1535,20 @@ function buildConfigData() {
 
   // 通用配置和按月配置：根据列表数据是否有 id 判断编辑/新增
   if (formData.configType === 2 || formData.configType === 3) {
-    // 有 id 的记录 → 传 ids（编辑）
-    // 没有 id 的记录 → 传 teamIds（新增）
-    const hasIdItems = currentOrgs.value.filter(item => item.id);
-    const noIdItems = currentOrgs.value.filter(item => !item.id && item.teamId);
+    if (operationMode.value === 'add') {
+      // 新增模式：使用表单中用户选择的机构
+      data.teamIds = formData.teamIds;
+    } else {
+      // 编辑/批量模式：根据列表数据是否有 id 判断
+      const hasIdItems = currentOrgs.value.filter(item => item.id);
+      const noIdItems = currentOrgs.value.filter(item => !item.id && item.teamId);
 
-    if (hasIdItems.length > 0) {
-      data.ids = hasIdItems.map(item => item.id);
-    }
-    if (noIdItems.length > 0) {
-      data.teamIds = noIdItems.map(item => item.teamId);
+      if (hasIdItems.length > 0) {
+        data.ids = hasIdItems.map(item => item.id);
+      }
+      if (noIdItems.length > 0) {
+        data.teamIds = noIdItems.map(item => item.teamId);
+      }
     }
   }
 
