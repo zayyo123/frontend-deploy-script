@@ -181,7 +181,7 @@
                   @click="downFileByLink(item.fileName || item.name, item.fileUrl || item.url)">点击下载</el-button>
               </div>
               <div class="none-file" v-if="dowmloadFileList.length == 0">
-                当前用户没有上传委托合同及相关凭证
+                当前机构没有上传机构无欠税证明
               </div>
             </div>
           </el-form-item>
