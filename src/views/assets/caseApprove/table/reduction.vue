@@ -322,7 +322,7 @@ const columns = ref([
   { "key": 2, "label": "资产包名称", "visible": true },
   { "key": 3, "label": "产品类型", "visible": true },
   { "key": 4, "label": "借款人", "visible": true },
-  { "key": 5, "label": "证件号码【籍贯】", "visible": true },
+  { "key": 5, "label": "证件号码【户籍地】", "visible": true },
   { "key": 6, "label": "机构名称", "visible": true },
   { "key": 7, "label": "委案批次号", "visible": true },
   { "key": 8, "label": "申请人", "visible": true },

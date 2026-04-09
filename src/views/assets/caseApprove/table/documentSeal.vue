@@ -103,31 +103,31 @@
       <!-- <el-table-column label="发起人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
         v-if="columns[3].visible" /> -->
       <el-table-column label="模板类型" align="center" key="templateClassify" prop="templateClassify" show-overflow-tooltip
-        min-width="120" v-if="columns[4].visible" />
+        min-width="120" v-if="columns[3].visible" />
       <el-table-column label="模板名称" align="center" key="templateName" prop="templateName" show-overflow-tooltip
-        min-width="150" v-if="columns[5].visible" />
+        min-width="150" v-if="columns[4].visible" />
       <el-table-column label="使用签章名称" align="center" key="sealName" show-overflow-tooltip
-        min-width="120" v-if="columns[6].visible">
+        min-width="120" v-if="columns[5].visible">
         <template #default="scope">
           {{ [scope.row.officialSignName, scope.row.personSignName].filter(Boolean).join('+') || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="使用签章类型" align="center" key="signType" show-overflow-tooltip
-        width="120" v-if="columns[7].visible">
+        width="120" v-if="columns[6].visible">
         <template #default="scope">
           {{ SIGN_TYPE_MAP[scope.row.signType] || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="案件来源" align="center" key="dataType" show-overflow-tooltip
-        width="120" v-if="columns[8].visible">
+        width="120" v-if="columns[7].visible">
         <template #default="scope">
           {{ DATA_TYPE_MAP[scope.row.dataType] || '-' }}
         </template>
       </el-table-column>
       <el-table-column label="任务创建人" align="center" key="createBy" prop="createBy" show-overflow-tooltip
-        v-if="columns[9].visible" />
+        v-if="columns[8].visible" />
       <el-table-column label="任务创建时间" align="center" key="createTime" prop="createTime" width="180"
-        v-if="columns[10].visible" />
+        v-if="columns[9].visible" />
       <el-table-column label="操作" fixed="right" width="180px">
         <template #default="{ row }">
           <el-button type="text" :disabled="row.authority == 0"
@@ -250,14 +250,13 @@ const columns = ref([
   { "key": 0, "label": "任务批次号", "visible": true },
   { "key": 1, "label": "文书数", "visible": true },
   { "key": 2, "label": "审批状态", "visible": true },
-  { "key": 3, "label": "发起人", "visible": true },
-  { "key": 4, "label": "模板类型", "visible": true },
-  { "key": 5, "label": "模板名称", "visible": true },
-  { "key": 6, "label": "使用签章名称", "visible": true },
-  { "key": 7, "label": "使用签章类型", "visible": true },
-  { "key": 8, "label": "案件来源", "visible": true },
-  { "key": 9, "label": "任务创建人", "visible": true },
-  { "key": 10, "label": "任务创建时间", "visible": true },
+  { "key": 3, "label": "模板类型", "visible": true },
+  { "key": 4, "label": "模板名称", "visible": true },
+  { "key": 5, "label": "使用签章名称", "visible": true },
+  { "key": 6, "label": "使用签章类型", "visible": true },
+  { "key": 7, "label": "案件来源", "visible": true },
+  { "key": 8, "label": "任务创建人", "visible": true },
+  { "key": 9, "label": "任务创建时间", "visible": true },
 ]);
 
 onMounted(() => {
