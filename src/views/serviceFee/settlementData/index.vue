@@ -503,7 +503,7 @@ function handleBatchDownload() {
 
 // 查看奖惩项
 function handleViewAward(row) {
-  awardDrawerRef.value?.show(row.id);
+  awardDrawerRef.value?.show(row);
 }
 
 // 邮件发送记录

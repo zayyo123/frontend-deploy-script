@@ -64,6 +64,7 @@
         stripe
         border
         style="width: 100%"
+        max-height="500"
       >
         <el-table-column
           prop="billId"

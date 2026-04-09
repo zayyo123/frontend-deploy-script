@@ -1,4 +1,4 @@
-import request, { myAxios } from '@/utils/request'
+import request from '@/utils/request'
 
 // 列表
 export function settlementOrdersList(query) {
@@ -41,8 +41,12 @@ export function emailLog(query) {
   })
 }
 // 确认结算-上传付款凭证
-export function uploadPaymentVoucher(formData) {
-  return myAxios('/caseManage/settlement_orders/uploadPaymentVoucher', formData)
+export function uploadPaymentVoucher(data) {
+  return request({
+    url: '/caseManage/settlement_orders/uploadPaymentVoucher',
+    method: 'post',
+    data
+  })
 }
 // 异议文件列表
 export function SettlementFiles(query) {

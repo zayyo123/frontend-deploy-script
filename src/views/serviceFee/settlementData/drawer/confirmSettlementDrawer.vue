@@ -143,18 +143,18 @@ function handleConfirm() {
       return false;
     }
 
-    // 构建FormData
+    // 构建 FormData
     const formData = new FormData();
+    formData.append('orderId', orderId.value);
     fileList.value.forEach((file) => {
-      formData.append("files", file.raw);
+      formData.append('files', file.raw);
     });
-    formData.append("orderId", orderId.value);
-    
+
     console.log("=== FormData 内容 ===");
     for (let [key, value] of formData.entries()) {
       console.log(key, value);
     }
-    
+
     loading.value = true;
     uploadPaymentVoucher(formData)
       .then(() => {

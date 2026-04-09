@@ -90,8 +90,11 @@ const queryParams = reactive({
 });
 
 // 显示弹窗
-function show() {
+function show(row) {
   queryParams.pageNum = 1;
+  Object.assign(queryParams, {
+    teamId: row.teamId,
+  }); // 更新当前行数据
   visible.value = true;
   selectedRows.value = [];
   getList();
@@ -100,6 +103,7 @@ function show() {
 // 获取预设奖惩列表
 function getList() {
   loading.value = true;
+  console.log("查询参数:", JSON.parse(JSON.stringify(queryParams)));
   getAwardSetting(queryParams)
     .then((res) => {
       if (res.code === 200) {

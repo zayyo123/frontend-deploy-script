@@ -1520,6 +1520,11 @@ function buildConfigData() {
   if (formData.configType === 1) {
     data.configName = formData.configName;
     data.solutionTypeId = formData.solutionTypeId;
+    // 预设方案编辑时需要 ids
+    const hasIdItems = currentOrgs.value.filter(item => item.id);
+    if (hasIdItems.length > 0) {
+      data.ids = hasIdItems.map(item => item.id);
+    }
   }
 
   // 通用配置和按月配置：根据列表数据是否有 id 判断编辑/新增

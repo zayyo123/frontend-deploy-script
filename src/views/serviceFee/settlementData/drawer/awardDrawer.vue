@@ -5,7 +5,7 @@
     direction="rtl"
     size="60%"
     :close-on-click-modal="false"
-    append-to-body 
+    append-to-body
     @closed="handleDrawerClosed"
   >
     <div class="award-drawer-content">
@@ -74,7 +74,12 @@
 
     <template #footer>
       <el-button @click="handleCancel">取消</el-button>
-      <el-button type="primary" :loading="submitLoading" @click="handleSubmit">
+      <el-button
+        type="primary"
+        :disabled="rowData?.status !== '待发送' && rowData?.status !== '机构异议'"
+        :loading="submitLoading"
+        @click="handleSubmit"
+      >
         提交并重新生成结算文件
       </el-button>
     </template>
@@ -95,7 +100,10 @@
 
 <script setup>
 import { ref, reactive, getCurrentInstance } from "vue";
-import { getBySourceType, correctRepaymentDetails } from "@/api/serviceFee/settlementData";
+import {
+  getBySourceType,
+  correctRepaymentDetails,
+} from "@/api/serviceFee/settlementData";
 import Pagination from "@/components/Pagination";
 import CustomInputDialog from "../dialog/customInputDialog.vue";
 import PresetAwardDialog from "../dialog/presetAwardDialog.vue";
@@ -103,7 +111,7 @@ import PresetAwardDialog from "../dialog/presetAwardDialog.vue";
 const { proxy } = getCurrentInstance();
 
 // 定义事件
-const emit = defineEmits(['success']);
+const emit = defineEmits(["success"]);
 
 // 自定义输入弹窗引用
 const customInputDialogRef = ref(null);
@@ -116,6 +124,7 @@ const submitLoading = ref(false);
 const tableData = ref([]);
 const total = ref(0);
 const orderId = ref(null);
+const rowData = ref({});
 const hasSubmitted = ref(false); // 是否已提交
 const hasChanges = ref(false); // 是否有变更（添加或删除）
 const initialDataIds = ref([]); // 记录初始数据的ID列表
@@ -127,8 +136,9 @@ const queryParams = reactive({
 });
 
 // 显示抽屉
-function show(id) {
-  orderId.value = id;
+function show(row) {
+  orderId.value = row.id;
+  rowData.value = row;
   queryParams.pageNum = 1;
   visible.value = true;
   hasSubmitted.value = false; // 重置提交状态
@@ -152,7 +162,9 @@ function getList() {
 
         // 只在首次加载时记录初始数据的ID（如果 initialDataIds 还没有值）
         if (initialDataIds.value.length === 0) {
-          initialDataIds.value = tableData.value.map(item => item.id).filter(id => id);
+          initialDataIds.value = tableData.value
+            .map((item) => item.id)
+            .filter((id) => id);
         }
       }
     })
@@ -198,7 +210,7 @@ function handleCustomInput() {
 
 // 处理自定义输入成功
 function handleCustomInputSuccess(addedData) {
-  console.log('自定义输入成功，返回的数据：', addedData);
+  console.log("自定义输入成功，返回的数据：", addedData);
 
   if (addedData && addedData.length > 0) {
     // 给每条数据添加标记，表示来自自定义输入
@@ -216,7 +228,7 @@ function handleCustomInputSuccess(addedData) {
 
 // 预设奖惩
 function handlePresetAward() {
-  presetAwardDialogRef.value?.show(orderId.value);
+  presetAwardDialogRef.value?.show(rowData.value);
 }
 
 // 添加预设奖惩到列表
@@ -244,7 +256,7 @@ function handleCancel() {
 
 // 抽屉关闭完成后的清理
 function handleDrawerClosed() {
-  console.log('抽屉关闭，是否已提交：', hasSubmitted.value);
+  console.log("抽屉关闭，是否已提交：", hasSubmitted.value);
 
   // 重置抽屉内容
   tableData.value = [];
@@ -254,6 +266,7 @@ function handleDrawerClosed() {
   hasChanges.value = false;
   deletedOriginalIds.value = [];
   initialDataIds.value = [];
+  rowData.value = {};
 }
 
 // 提交并重新生成结算文件
@@ -263,8 +276,10 @@ async function handleSubmit() {
     const addAwardRecords = [];
 
     // 1. 添加自定义输入的数据（标记了_isFromCustom的）
-    const customInputData = tableData.value.filter(item => item._isFromCustom);
-    customInputData.forEach(item => {
+    const customInputData = tableData.value.filter(
+      (item) => item._isFromCustom,
+    );
+    customInputData.forEach((item) => {
       addAwardRecords.push({
         orderId: orderId.value,
         rewardName: item.rewardName,
@@ -275,8 +290,10 @@ async function handleSubmit() {
     });
 
     // 2. 添加预设奖惩的数据（标记了_isFromPreset的）
-    const presetAwardData = tableData.value.filter(item => item._isFromPreset);
-    presetAwardData.forEach(item => {
+    const presetAwardData = tableData.value.filter(
+      (item) => item._isFromPreset,
+    );
+    presetAwardData.forEach((item) => {
       addAwardRecords.push({
         orderId: orderId.value,
         rewardName: item.rewardName,
@@ -321,7 +338,7 @@ async function handleSubmit() {
       // 清空追踪列表
       deletedOriginalIds.value = [];
 
-      emit('success');
+      emit("success");
       handleCancel();
     }
   } catch (error) {
