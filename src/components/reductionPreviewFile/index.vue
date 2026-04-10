@@ -107,7 +107,9 @@ function loadPreview(fileInfo) {
         // 非预览类型，提示下载
         previewError.value = true;
         // 缓存 blob，供下载使用
-        currentFile._blob = blob;
+        if (currentFile.value) {
+          currentFile.value._blob = blob;
+        }
       }
     } else {
       previewError.value = true;
