@@ -69,7 +69,7 @@
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
-      <el-tab-pane label="待处理1" name="2" />
+      <el-tab-pane label="待处理" name="2" />
       <el-tab-pane label="已同意" name="0" />
       <el-tab-pane label="未同意" name="1" />
       <el-tab-pane label="已退案关闭" name="4" />

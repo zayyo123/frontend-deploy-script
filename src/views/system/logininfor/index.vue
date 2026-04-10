@@ -19,7 +19,9 @@
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
       </el-form-item>
       <el-form-item label="登录ip地区" prop="registerList">
-        <el-cascader
+        <el-input v-model="queryParams.registerList" placeholder="请输入登录ip地区" clearable style="width: 240px"
+        @keyup.enter="handleQuery" />
+        <!-- <el-cascader
           @focus="getProvince"
           v-model="registerList"
           :options="areaOptions"
@@ -43,7 +45,7 @@
             全选
           </el-checkbox>
         </template>
-      </el-cascader>
+      </el-cascader> -->
       </el-form-item>
       <el-form-item label="所属公司" prop="deptNames">
         <el-select v-model="deptNames" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择所属公司"
@@ -178,7 +180,7 @@ function getList() {
   if (reqForm.endTime) {
     reqForm.endTime = `${reqForm.endTime} 23:59:59`;
   }
-  reqForm.registerList = areaNameList.value || undefined;
+  // reqForm.registerList = areaNameList.value || undefined;
   if(currentActiveTab.value !== 'all'){
     reqForm.userTypes = currentActiveTab.value;
   }
@@ -316,11 +318,19 @@ function handleClean() {
 }
 /** 导出按钮操作 */
 function handleExport() {
-  let req = proxy.addDateRangeNew(queryParams.value, dateRange.value)
+  let req = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
+  if (req.beginTime) {
+    req.beginTime = `${req.beginTime} 00:00:00`;
+  }
+  if (req.endTime) {
+    req.endTime = `${req.endTime} 23:59:59`;
+  }
   if (ids.value.length != 0) req.infoIds = ids.value;
-  req.registerList = areaNameList.value || undefined;
+  // req.registerList = areaNameList.value || undefined;
   if (currentActiveTab.value !== 'all') {
-    req.userTypes = currentActiveTab.value;
+    req.userTypes = currentActiveTab.value.split(',').map(Number);
+  } else {
+    delete req.userTypes
   }
   req.deptNames = deptNames.value && deptNames.value.length > 0 ? String(deptNames.value) : undefined;
   proxy.downloadforjson("system/statistics/export", { ...req }, `config_${new Date().getTime()}.xlsx`);
