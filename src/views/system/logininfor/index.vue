@@ -168,6 +168,8 @@ function getList() {
   loading.value = true;
   if (deptNames.value && deptNames.value.length > 0) {
     queryParams.value.deptNameList = String(deptNames.value);
+  }else {
+    delete queryParams.value.deptNameList 
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
   if (reqForm.beginTime) {
