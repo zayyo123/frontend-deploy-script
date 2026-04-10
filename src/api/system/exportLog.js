@@ -17,3 +17,21 @@ export function getExportClass(query) {
     params: query
   })
 }
+
+// 新增下载记录
+export function addDownloadRecord(data) {
+  return request({
+    url: '/caseManage//case/download/addDownloadRecord',
+    method: 'post',
+    data
+  })
+}
+
+// 下载记录
+export function getDownloadRecord(query) {
+  return request({
+    url: '/caseManage/case/download/getDownloadRecord',
+    method: 'get',
+    params: query
+  })
+}

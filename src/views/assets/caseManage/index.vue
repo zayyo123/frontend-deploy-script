@@ -1238,6 +1238,11 @@
                 >
                   恢复案件
                 </el-dropdown-item>
+                <el-dropdown-item
+                  v-if="checkPermi(['case:manage:caseHistory'])"
+                  :command="{ data: row, func: openCaseHistory }"
+                  >历史持案
+                </el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -1316,6 +1321,9 @@
     <UpdateDishonestExecutorDrawer v-model="updateDishonestExecutorVisible" />
     <!-- 模板导入预分案池抽屉 -->
     <templateImportPreDivision ref="templateImportPreDivisionRef" />
+
+    <!-- 历史持案 -->
+    <caseHistoryDrawer ref="caseHistoryDrawerRef" />
   </div>
 </template>
 
@@ -1326,6 +1334,7 @@ import labelCaseVue from "./dialogIndex/labelCase.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
 import workorder from "@/views/service/openCaseWork/dialogIndex/workorder.vue";
 import history from "./dialogIndex/history.vue";
+import caseHistoryDrawer from "./drawer/caseHistoryDrawer.vue";
 import exportDialog from "./dialogIndex/exportDialog.vue";
 import tplDivision from "./dialogIndex/tplDivision.vue";
 import batchStopurging from "./dialogIndex/batchStopurging.vue";
@@ -2170,6 +2179,11 @@ function openUpdateDishonestExecutor() {
 //打开回收案件等案件操作
 function opendialog(data) {
   proxy.$refs["handleDialogRef"].openDialog(data.type, data.row);
+}
+
+//打开历史持案
+function openCaseHistory(row) {
+  proxy.$refs?.caseHistoryDrawerRef.open(row)
 }
 
 //结清状态
