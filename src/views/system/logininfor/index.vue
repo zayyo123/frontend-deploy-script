@@ -170,6 +170,12 @@ function getList() {
     queryParams.value.deptNameList = String(deptNames.value);
   }
   const reqForm = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
+  if (reqForm.beginTime) {
+    reqForm.beginTime = `${reqForm.beginTime} 00:00:00`;
+  }
+  if (reqForm.endTime) {
+    reqForm.endTime = `${reqForm.endTime} 23:59:59`;
+  }
   reqForm.registerList = areaNameList.value || undefined;
   if(currentActiveTab.value !== 'all'){
     reqForm.userTypes = currentActiveTab.value;
