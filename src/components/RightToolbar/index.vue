@@ -64,6 +64,7 @@ function refresh() {
 }
 // 右侧列表元素变化
 function dataChange(data) {
+  console.log('发生了变化')
     for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
@@ -81,13 +82,11 @@ function dataChange(data) {
 
 // 打开显隐列dialog
 function showColumn() {
+  // 显隐列初始默认隐藏列:直接根据当前 columns 重新生成一次隐藏列列表，避免更改隐藏列表时需要第二次才生效
+  value.value = props.columns
+    .filter(item => item.visible === false)
+    .map(item => item.key);
   open.value = true;
-  // 显隐列初始默认隐藏列
-  for (let item in props.columns) {
-    if (props.columns[item].visible === false) {
-      value.value.push(parseInt(item));
-    }
-  }
 }
 
 
