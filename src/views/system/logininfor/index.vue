@@ -9,24 +9,14 @@
         <el-input v-model="queryParams.userName" placeholder="请输入登录账号" clearable style="width: 240px"
           @keyup.enter="handleQuery" />
       </el-form-item>
-      <el-form-item label="状态" prop="status">
+      <!-- <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择登录状态" clearable style="width: 240px">
           <el-option v-for="dict in sys_common_status" :key="dict.value" :label="dict.label" :value="dict.value" />
         </el-select>
-      </el-form-item>
-      <el-form-item label="登录时间" style="width: 308px">
+      </el-form-item> -->
+      <el-form-item label="登录日期" style="width: 308px">
         <el-date-picker v-model="dateRange" value-format="YYYY-MM-DD" type="daterange" range-separator="-"
           start-placeholder="开始日期" end-placeholder="结束日期"></el-date-picker>
-      </el-form-item>
-      <el-form-item label="所属公司" prop="deptNames">
-        <el-select v-model="deptNames" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择所属公司"
-          clearable style="width: 240px">
-          <el-option v-for="(item, index) in teamOption" :key="index" :label="item" :value="item" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="员工姓名" prop="employeeName">
-        <el-input v-model="queryParams.employeeName" placeholder="请输入员工姓名" clearable style="width: 240px"
-          @keyup.enter="handleQuery" />
       </el-form-item>
       <el-form-item label="登录ip地区" prop="registerList">
         <el-cascader
@@ -55,6 +45,17 @@
         </template>
       </el-cascader>
       </el-form-item>
+      <el-form-item label="所属公司" prop="deptNames">
+        <el-select v-model="deptNames" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择所属公司"
+          clearable style="width: 240px">
+          <el-option v-for="(item, index) in teamOption" :key="index" :label="item" :value="item" />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="员工姓名" prop="employeeName">
+        <el-input v-model="queryParams.employeeName" placeholder="请输入员工姓名" clearable style="width: 240px"
+          @keyup.enter="handleQuery" />
+      </el-form-item>
+
     </el-form>
 
     <div class="text-center">
