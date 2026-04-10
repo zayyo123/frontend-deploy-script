@@ -5,6 +5,7 @@ import tagsView from './modules/tagsView'
 import permission from './modules/permission'
 import settings from './modules/settings'
 import webSocket from './modules/webSocket'
+import addTeamDraft from './modules/addTeamDraft'
 import getters from './getters'
 
 const store = createStore({
@@ -14,7 +15,8 @@ const store = createStore({
     tagsView,
     permission,
     settings,
-    webSocket
+    webSocket,
+    addTeamDraft
   },
   getters
 });

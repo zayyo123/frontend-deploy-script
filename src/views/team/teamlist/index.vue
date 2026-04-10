@@ -88,8 +88,16 @@
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
     </el-form>
-
-    <el-row :gutter="10" class="mb10">
+    <el-row class="mb10 h32">
+      <el-col :span="24">
+        <right-toolbar
+          v-model:showSearch="showSearch"
+          @queryTable="getList"
+          :columns="columns"
+        ></right-toolbar>
+      </el-col>
+    </el-row>
+    <el-row :gutter="10" class="mb10 h32">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="Plus" @click="toaddteam" v-hasPermi="['team:list:add']">创建机构</el-button>
       </el-col>
@@ -108,7 +116,17 @@
       <el-col :span="1.5">
         <el-button type="primary" plain @click="openTargetManagement" icon="Setting">目标管理</el-button>
       </el-col>
-      <right-toolbar v-model:showSearch="showSearch" @queryTable="getList" :columns="columns"></right-toolbar>
+      <el-col :span="3" class="top-right-btn">
+        <el-button
+          type="warning"
+          plain
+          icon="Download"
+          :disabled="single"
+          @click="exportTeam"
+        >
+          导出
+        </el-button>
+      </el-col>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabClick">
@@ -172,23 +190,98 @@
           {{ proxy.numFilter(row.collectionTargets || 0) }}
         </template>
       </el-table-column>
-      <el-table-column label="联系手机号码" align="center" key="contact" prop="contact" v-if="columns[13].visible"
-        width="120" />
-      <el-table-column label="创建人" align="center" key="founder" prop="founder" v-if="columns[14].visible" />
-      <el-table-column label="创建日期" align="center" key="creationtime" prop="creationtime" width="160"
-        show-overflow-tooltip v-if="columns[15].visible" />
-      <el-table-column label="操作" fixed="right" width="360">
+      <el-table-column
+        label="联系手机号码"
+        align="center"
+        key="contact"
+        prop="contact"
+        v-if="columns[13].visible"
+        width="120"
+      />
+      <el-table-column
+        label="创建人"
+        align="center"
+        key="founder"
+        prop="founder"
+        v-if="columns[14].visible"
+      />
+      <el-table-column
+        label="创建日期"
+        align="center"
+        key="creationtime"
+        prop="creationtime"
+        width="160"
+        show-overflow-tooltip
+        v-if="columns[15].visible"
+      />
+      <el-table-column label="操作" fixed="right" width="460">
         <template #default="{ row }">
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:task']"
-            @click="takeCaseRules(row)">接案规则</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:manage']"
-            @click="toTeamManage(row)">机构管理</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:safeset']"
-            @click="toSafeset(row)">安全设置</el-button>
-          <el-button type="primary" link size="small" v-hasPermi="['team:list:opAn']"
-            @click="toOperateAnalyse(row)">运营分析</el-button>
-          <!-- <el-button type="primary" link size="small" v-hasPermi="['team:list:menu']"
-            @click="toOperateMenu(row)">菜单管理</el-button> -->
+          <div class="op-actions">
+            <el-button
+              type="primary"
+              link
+              size="small"
+              v-hasPermi="['team:list:task']"
+              @click="takeCaseRules(row)"
+              >接案规则</el-button
+            >
+            <el-button
+              type="primary"
+              link
+              size="small"
+              v-hasPermi="['team:list:manage']"
+              @click="toTeamManage(row)"
+              >机构管理</el-button
+            >
+            <el-button
+              type="primary"
+              link
+              size="small"
+              v-hasPermi="['team:list:safeset']"
+              @click="toSafeset(row)"
+              >安全设置</el-button
+            >
+            <el-button
+              type="primary"
+              link
+              size="small"
+              v-hasPermi="['team:list:opAn']"
+              @click="toOperateAnalyse(row)"
+              >运营分析</el-button
+            >
+            <el-dropdown
+              class="op-actions__dropdown"
+              trigger="hover"
+              @command="handleCooperationInfoCommand"
+              v-hasPermi="['team:list:cooperation']"
+            >
+              <el-button type="primary" link size="small" class="op-actions__dropdown-trigger">
+                合作信息
+                <el-icon class="el-icon--right">
+                  <arrow-down />
+                </el-icon>
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item :command="{ type: 'contract', row }">
+                    合同管理
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ type: 'deposit', row }">
+                    保证金管理
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ type: 'exit', row }">
+                    退出管理
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ type: 'riskTraining', row }">
+                    风控合规培训
+                  </el-dropdown-item>
+                  <el-dropdown-item :command="{ type: 'collectionAccount', row }">
+                    收款账户
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </div>
         </template>
       </el-table-column>
     </el-table>
@@ -454,17 +547,74 @@ function cooperationChange(row) {
 
 //机构管理
 function toTeamManage(row) {
-  router.push(`/team/teamlist-edit/teamManage/${row.id}`);
+  const teamName = row.cname || row.teamName || "";
+  router.push({
+    path: `/team/teamlist-edit/teamManage/${row.id}`,
+    query: { id: row.id, teamName }
+  });
 }
 
 //安全设置
 function toSafeset(row) {
-  router.push(`/team/teamlist-safe/safeSet/${row.id}`);
+  router.push({
+    path: `/team/teamlist-safe/safeSet/${row.id}`,
+    query: { id: row.id }
+  });
 }
 
 //运营分析
 function toOperateAnalyse(row) {
-  router.push(`/team/teamlist-auth/operate/${row.id}`);
+  router.push({
+    path: `/team/teamlist-auth/operate/${row.id}`,
+    query: { id: row.id }
+  });
+}
+
+// 导出机构列表（预留）
+function exportTeam() {
+  if (!ids.value.length) {
+    proxy.$modal.msgWarning("请先选择需要导出的机构");
+    return;
+  }
+  const req = {
+    cooperation:
+      activeTab.value === "全部" ? undefined : Number(activeTab.value),
+    category: queryParams.value.category,
+    cname: queryParams.value.cname,
+    startTime: queryParams.value.time?.[0],
+    completeTime: queryParams.value.time?.[1],
+    deleteLogo: 0,
+    account: queryParams.value.account,
+    teamType: queryParams.value.teamType,
+    teamLevelType: queryParams.value.teamLevelType,
+    ids: [...ids.value],
+  };
+  proxy.downloadforjson(
+    "/dispose/create/exportCreate",
+    req,
+    `机构导出_${new Date().getTime()}.xlsx`
+  );
+}
+
+// 合作信息操作列表
+function handleCooperationInfoCommand({ type, row }) {
+  const tabMap = {
+    contract: "5",
+    deposit: "6",
+    exit: "7",
+    riskTraining: "8",
+    collectionAccount: "9",
+  };
+  const tab = tabMap[type];
+
+  const passedTeamName = row?.cname || row?.teamName || "";
+  const query = { id: row?.id, teamName: passedTeamName };
+  if (tab) query.tab = tab;
+
+  router.push({
+    path: `/team/teamlist-edit/teamManage/${row.id}`,
+    query,
+  });
 }
 
 // 菜单管理
@@ -499,6 +649,26 @@ provide("getclassTeam", getclassTeam);
 </script>
 
 <style lang="scss" scoped>
+.op-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+
+.op-actions :deep(.el-button) {
+  margin-left: 0;
+}
+
+.op-actions__dropdown {
+  display: inline-flex;
+  align-items: center;
+}
+
+.op-actions__dropdown-trigger :deep(.el-icon) {
+  vertical-align: middle;
+}
+
 .reset-pwd {
   text-align: center;
   margin: 32px auto 25px;
