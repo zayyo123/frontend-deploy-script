@@ -50,7 +50,7 @@
       <el-form-item label="所属公司" prop="deptNames">
         <el-select v-model="deptNames" multiple filterable collapse-tags collapse-tags-tooltip placeholder="请选择所属公司"
           clearable style="width: 240px">
-          <el-option v-for="(item, index) in teamOption" :key="item" :label="item" :value="item" />
+          <el-option v-for="(item, index) in teamOption" :key="index" :label="item" :value="item" />
         </el-select>
       </el-form-item>
       <el-form-item label="员工姓名" prop="employeeName">
@@ -273,7 +273,7 @@ function handleSelectAll(selection) {
 getTeamTreeFun();
 function getTeamTreeFun() {
   selectDeptName().then((res) => {
-    teamOption.value = res.data;
+    teamOption.value = [...new Set(res.data || [])];
   });
 }
 
