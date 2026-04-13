@@ -237,24 +237,15 @@ function handleView(row) {
 /** 清空按钮操作 */
 /** 导出按钮操作 */
 function handleExport() {
-  let req = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
-  if (req.beginTime) {
-    req.beginTime = `${req.beginTime} 00:00:00`;
-  }
-  if (req.endTime) {
-    req.endTime = `${req.endTime} 23:59:59`;
-  }
+  let req ={};
   if (selectedIds.value.length !== 0) {
     req.selectedIds = selectedIds.value;
   }
-  if(req.deptName == 'all') delete req.deptName
-  // req.registerList = areaNameList.value || undefined;
   if (currentActiveTab.value !== 'all') {
     req.userTypes = currentActiveTab.value.split(',').map(Number);
   } else {
     delete req.userTypes
   }
-  req.deptNames = deptNames.value && deptNames.value.length > 0 ? String(deptNames.value) : undefined;
   proxy.downloadforjson("system/statistics/export", { ...req }, `config_${new Date().getTime()}.xlsx`);
 }
 
