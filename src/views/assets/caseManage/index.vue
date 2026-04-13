@@ -1515,7 +1515,7 @@ const areaNameList = computed(() => {
   return registerList.value.map((item) => item.join("")).join(",");
 });
 
-// 省市区三级联动假数据（后续可替换为接口返回的数据）
+// 省市区三级联动假数据
 const areaOptions = ref([]);
 const caseTeam = ref([]);
 //过滤历史委案数据下拉框映射
@@ -1633,7 +1633,6 @@ function getProvince() {
 
 //省份全选
 function handleCheckAll(val) {
-  console.log('val',val)
   if(val) {
   const allCheck=  areaOptions.value.map(item => {
     return [item.label];

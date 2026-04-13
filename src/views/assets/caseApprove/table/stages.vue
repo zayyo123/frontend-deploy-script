@@ -100,7 +100,7 @@
         <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
@@ -224,6 +224,9 @@ import {
   stagingDetermine,
 } from "@/api/assets/caseApprove/stages";
 import { getProceIndex } from "@/api/assets/caseApprove";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
@@ -250,6 +253,7 @@ const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
+let tabTitle ='分期审批'
 const total = ref(0)
 const ids = ref([]);
 const selectedArr = ref([]);
@@ -307,6 +311,17 @@ const columns = ref([
   { "key": 17, "label": "处理时间", "visible": true },
   { "key": 18, "label": "审核状态", "visible": true },
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 
 //获取列表
 getList()

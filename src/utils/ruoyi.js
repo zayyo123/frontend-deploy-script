@@ -350,7 +350,7 @@ export function throttle(func, wait = 500, options = {}) {
   if (typeof func !== 'function') {
     throw new TypeError('Expected a function')
   }
-  
+
   if (typeof wait !== 'number' || wait < 0) {
     throw new TypeError('Expected wait to be a positive number')
   }
@@ -375,10 +375,10 @@ export function throttle(func, wait = 500, options = {}) {
   function invokeFunc(time) {
     const args = lastArgs
     const thisArg = lastThis
-    
+
     lastArgs = lastThis = null
     lastInvokeTime = time
-    
+
     try {
       result = func.apply(thisArg, args)
       return result
@@ -400,7 +400,7 @@ export function throttle(func, wait = 500, options = {}) {
     const timeSinceLastCall = time - lastCallTime
     const timeSinceLastInvoke = time - lastInvokeTime
     const timeWaiting = wait - timeSinceLastCall
-    
+
     return trailing ? Math.min(timeWaiting, wait - timeSinceLastInvoke) : timeWaiting
   }
 
@@ -408,7 +408,7 @@ export function throttle(func, wait = 500, options = {}) {
   function shouldInvoke(time) {
     const timeSinceLastCall = time - lastCallTime
     const timeSinceLastInvoke = time - lastInvokeTime
-    
+
     return (
       lastCallTime === 0 ||
       timeSinceLastCall >= wait ||
@@ -429,7 +429,7 @@ export function throttle(func, wait = 500, options = {}) {
   // 结束时的调用
   function trailingEdge(time) {
     timerId = null
-    
+
     if (trailing && lastArgs) {
       return invokeFunc(time)
     }
@@ -461,11 +461,11 @@ export function throttle(func, wait = 500, options = {}) {
   function throttled(...args) {
     const time = Date.now()
     const isInvoking = shouldInvoke(time)
-    
+
     lastArgs = args
     lastThis = this
     lastCallTime = time
-    
+
     if (isInvoking) {
       if (timerId === null) {
         return leadingEdge(lastCallTime)
@@ -475,11 +475,11 @@ export function throttle(func, wait = 500, options = {}) {
         return invokeFunc(lastCallTime)
       }
     }
-    
+
     if (timerId === null) {
       timerId = setTimeout(timerExpired, wait)
     }
-    
+
     // 显示频繁操作提示
     if (showMessage && !isInvoking) {
       ElMessage({
@@ -490,7 +490,7 @@ export function throttle(func, wait = 500, options = {}) {
         duration: 1000
       })
     }
-    
+
     return result
   }
 
