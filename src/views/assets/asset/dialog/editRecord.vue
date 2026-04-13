@@ -123,9 +123,6 @@ const data = reactive({
     packageName: [
       { required: true, message: "请输入资产包名称", trigger: "blur" },
     ],
-    accountId: [
-      { required: true, message: "请选择回款开户账号", trigger: "blur" },
-    ],
   },
 });
 const { form, rules } = toRefs(data);
