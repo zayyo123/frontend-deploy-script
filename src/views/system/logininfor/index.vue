@@ -91,8 +91,8 @@
       <el-table-column label="登录次数" align="center" prop="loginCount" show-overflow-tooltip />
       <el-table-column label="登录IP" align="center" prop="loginIp"/>
       <el-table-column label="登录IP地区" align="center" prop="ipRegion" show-overflow-tooltip >
-        <template #default ={row}>
-          {{ row.ipRegion?row.ipRegion:'--' }}
+        <template #default="{ row }">
+          {{ row.ipRegion ? row.ipRegion : '--' }}
         </template>
       </el-table-column>
       <el-table-column label="累计在线时长" align="center" prop="cumulativeOnlineTime" show-overflow-tooltip />
@@ -113,41 +113,21 @@
 </template>
 
 <script setup name="Logininfor">
-import { list, delLogininfor,getListData, cleanLogininfor, selectDeptName } from "@/api/system/logininfor";
-import { getTeamTreeOptions } from "@/api/team/team";
+import { getListData, selectDeptName } from "@/api/system/logininfor";
 import Dialog from "./dialog.vue";
-import {  getCityOptions} from "@/api/assets/casemanage.js";
 
 const { proxy } = getCurrentInstance();
-const { sys_common_status } = proxy.useDict("sys_common_status");
 const teamOption = ref([]);
 const logininforList = ref([]);
 const loading = ref(true);
 const showSearch = ref(true);
-const ids = ref([]);
-const multiple = ref(true);
+const selectedIds = ref([]);
 const total = ref(0);
-const single = ref(true);
 const dateRange = ref([]);
 const defaultSort = ref({ prop: "loginTime", order: "descending" });
 const deptNames = ref([]);
 const activeTab = ref("all");
 const currentActiveTab = ref("all");
-const areaOptions = ref([]);
-const registerList = ref([]);
-const checkAll = ref(false);
-const indeterminate = ref(false);
-const cascaderProps = {
-  multiple: true,
-  emitPath: true,
-  checkStrictly: true,
-  value: "label",
-  label: "label",
-  children: "children",
-};
-const areaNameList = computed(() => {
-  return registerList.value.map((item) => item.join("")).join(",");
-});
 // 查询参数
 const queryParams = ref({
   pageNum: 1,
@@ -159,7 +139,8 @@ const queryParams = ref({
   isAsc: undefined,
 });
 
-function tabChange(tab) {//切换tab
+function tabChange(tab) {
+  // 切换tab
   currentActiveTab.value = tab?.paneName ?? tab?.props?.name ?? tab?.name ?? activeTab.value;
   queryParams.value.deptName = currentActiveTab.value;
   getList();
@@ -185,7 +166,7 @@ function getList() {
     reqForm.userTypes = currentActiveTab.value;
   }
   reqForm.deptNames = reqForm.deptNameList
-  delete reqForm.infoIds
+  delete reqForm.ids
   delete reqForm.deptNameList
   getListData(reqForm).then((response) => {
     logininforList.value = response.rows;
@@ -193,62 +174,15 @@ function getList() {
   }).finally(() => loading.value = false);
 }
 
-/** 删除按钮操作 */
-function remove(row) {
-  const infoIds = row.infoId || ids.value;
-  proxy.$modal
-    .confirm('是否确认删除访问编号为"' + infoIds + '"的数据项?')
-    .then(function () {
-      loading.value = true;
-      return delLogininfor(infoIds);
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("删除成功");
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
-
-//获取省份筛选
-function getProvince() {
-  if (areaOptions.value.length > 0) return;
-  getCityOptions().then((res) => {
-    areaOptions.value = res.data || [];
-  });
-}
-
-//省份全选
-function handleCheckAll(val) {
-  if (val) {
-    registerList.value = areaOptions.value.map((item) => [item.label]);
-    indeterminate.value = false;
-  } else {
-    registerList.value = [];
-    indeterminate.value = false;
-  }
-}
-
-//省份筛选选择
-function changeProvince(value = []) {
-  const provinceCount = areaOptions.value.length;
-  const selectedProvinceCount = value.filter((item) => item.length === 1).length;
-  checkAll.value = provinceCount > 0 && selectedProvinceCount === provinceCount;
-  indeterminate.value = selectedProvinceCount > 0 && selectedProvinceCount < provinceCount;
-}
 /** 搜索按钮操作 */
 function handleQuery() {
   queryParams.value.pageNum = 1;
-  ids.value = [];
+  selectedIds.value = [];
   getList();
 }
 /** 重置按钮操作 */
 function resetQuery() {
   dateRange.value = [];
-  registerList.value = [];
-  checkAll.value = false;
-  indeterminate.value = false;
   proxy.resetForm("queryRef");
   deptNames.value = [];
   queryParams.value = {
@@ -262,12 +196,12 @@ function resetQuery() {
 }
 
 /** 多选框选中数据 */
-function handleSelect(selection, row) {
-  proxy.handleSelected(selection, row, ids, single, multiple, "deptId");
+function handleSelect(selection) {
+  selectedIds.value = selection.map((row) => row.id);
 }
 
 function handleSelectAll(selection) {
-  proxy.handleSelectedAll(selection, logininforList, ids, single, multiple, "deptId");
+  selectedIds.value = selection.map((row) => row.id);
 }
 
 getTeamTreeFun();
@@ -283,7 +217,7 @@ watch(
   () => {
     nextTick(() => {
       logininforList.value.forEach((item) => {
-        if (ids.value.includes(item.infoId)) {
+        if (selectedIds.value.includes(item.id)) {
           proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
         }
       });
@@ -301,21 +235,6 @@ function handleView(row) {
   proxy.$refs["dialogVisibleRef"].openDialog(row);
 }
 /** 清空按钮操作 */
-function handleClean() {
-  proxy.$modal
-    .confirm("是否确认清空所有登录日志数据项?")
-    .then(function () {
-      loading.value = true;
-      return cleanLogininfor();
-    })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("清空成功");
-    })
-    .catch(() => {
-      loading.value = false;
-    });
-}
 /** 导出按钮操作 */
 function handleExport() {
   let req = JSON.parse(JSON.stringify(proxy.addDateRangeNew(queryParams.value, dateRange.value)));
@@ -325,7 +244,10 @@ function handleExport() {
   if (req.endTime) {
     req.endTime = `${req.endTime} 23:59:59`;
   }
-  if (ids.value.length != 0) req.infoIds = ids.value;
+  if (selectedIds.value.length !== 0) {
+    req.selectedIds = selectedIds.value;
+  }
+  if(req.deptName == 'all') delete req.deptName
   // req.registerList = areaNameList.value || undefined;
   if (currentActiveTab.value !== 'all') {
     req.userTypes = currentActiveTab.value.split(',').map(Number);
