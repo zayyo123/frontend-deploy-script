@@ -679,9 +679,9 @@ function openPlanPay(row) {
 
 //打开导入专属还款账户
 function openExclusiveRepayAccount(row) {
-  proxy.$refs["importExclusiveRepayAccountDrawerRef"]?.opendrawer({
-    batchNum: row.batchNum,
-  });
+  proxy.$refs["importExclusiveRepayAccountDrawerRef"]?.opendrawer(
+   row.id,
+  );
 }
 
 //打开减免设置

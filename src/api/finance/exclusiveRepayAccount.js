@@ -1,37 +1,46 @@
 import request from '@/utils/request'
 
-
-export function getExclusiveRepayAccountList(query) {
+// 获取专属还款账户列表
+export function getAccountListApi(params) {
   return request({
-    url: '/caseManage/financial/exclusiveRepayAccount/list',
+    url: '/caseManage/caseExAcct/list',
     method: 'get',
-    params: query
+    params
   })
 }
 
+// // 添加专属还款账户
+// export function addExclusiveRepayAccount(data) {
+//   return request({
+//     url: '/caseManage/financial/exclusiveRepayAccount/insert',
+//     method: 'post',
+//     data: data
+//   })
+// }
 
-export function addExclusiveRepayAccount(data) {
+// 更新专属还款账户
+export function updateExclusiveAccountApi(data) {
   return request({
-    url: '/caseManage/financial/exclusiveRepayAccount/insert',
+    url: '/caseManage/caseExAcct/update',
     method: 'post',
-    data: data
+    data
   })
 }
 
-
-export function updateExclusiveRepayAccount(data) {
+// 删除专属还款账户 (批量删除)
+export function delAccountApi(data) {
   return request({
-    url: '/caseManage/financial/exclusiveRepayAccount/update',
+    url: '/caseManage/caseExAcct/removeBatch',
     method: 'post',
-    data: data
+    data
   })
 }
 
-
-export function delExclusiveRepayAccount(query) {
+// 获取修改记录 (分页查询)
+export function getModifyRecordApi(params) {
   return request({
-    url: '/caseManage/financial/exclusiveRepayAccount/delete',
-    method: 'post',
-    params: query
+    url: '/caseManage/caseExAcct/log/list',
+    method: 'get',
+    params
   })
 }

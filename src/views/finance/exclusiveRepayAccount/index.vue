@@ -1,138 +1,168 @@
 <template>
   <div class="app-container">
-    <el-form :model="queryParams" ref="queryRef" :inline="true" label-width="82px">
-      <el-form-item label="开户行名称" prop="bankName">
+    <el-form
+      :model="queryParams"
+      ref="queryRef"
+      :inline="true"
+      label-width="110px"
+    >
+      <el-form-item label="客户姓名">
         <el-input
-          v-model="queryParams.bankName"
-          placeholder="开户行名称"
+          v-model="queryParams.clientName"
+          placeholder="请输入客户姓名"
           clearable
           style="width: 240px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="账户状态" prop="accountStatus">
+      <el-form-item label="身份证号">
+        <el-input
+          v-model="queryParams.clientIdNum"
+          placeholder="身份证号"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="开户行">
+        <el-input
+          v-model="queryParams.bankName"
+          placeholder="开户行"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="1对1专属账号">
+        <el-input
+          v-model="queryParams.exclusiveAccount"
+          placeholder="请输入1对1专属账号"
+          clearable
+          style="width: 240px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="资产批次号">
         <el-select
-          v-model="queryParams.accountStatus"
-          placeholder="请选择账户状态"
+          v-model="queryParams.batchNo"
+          placeholder="请选择资产批次号"
           clearable
           filterable
           :reserve-keyword="false"
           style="width: 240px"
+          @visible-change="loadBatchOptions"
         >
           <el-option
-            v-for="item in accountList"
-            :key="item.info"
-            :label="item.label"
-            :value="item.info"
+            v-for="item in batchOptions"
+            :key="item.batchNum"
+            :label="item.batchNum"
+            :value="item.batchNum"
           />
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
-        <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
+        <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
+          >搜索</el-button
+        >
+        <el-button icon="Refresh" @click="antiShake(resetQuery)"
+          >重置</el-button
+        >
       </el-form-item>
     </el-form>
 
     <el-row class="mb8">
       <el-col :span="2.5" class="mr10">
         <el-button
-          v-hasPermi="['finance:account:add']"
-          type="primary"
+          v-hasPermi="['finance:exclusiveRepayAccount:del']"
+          type="danger"
           plain
-          :disabled="loading"
-          @click="addAccount(0)"
-          >添加账户</el-button
-        >
-      </el-col>
-      <el-col :span="2.5">
-        <el-button
-          v-hasPermi="['finance:account:export']"
-          type="success"
-          plain
-          :disabled="loading"
-          @click="exprotAccount()"
-          >导出</el-button
+          :disabled="selectedIds.length === 0"
+          :loading="loading"
+          @click.stop="deleteSelected()"
+          >批量删除</el-button
         >
       </el-col>
     </el-row>
 
-    <el-table v-loading="loading" ref="multipleTableRef" :data="dataList">
+    <el-table
+      v-loading="loading"
+      ref="multipleTableRef"
+      @selection-change="handleSelectionChange"
+      :data="dataList"
+    >
       <el-table-column
-        label="开户行名称"
+        type="selection"
+        width="55"
         align="center"
-        key="bankName"
-        prop="bankName"
+        key="selection"
+      />
+      <el-table-column
+        label="资产批次"
+        align="center"
+        key="batchNo"
+        prop="batchNo"
         show-overflow-tooltip
       />
       <el-table-column
-        label="账户名称"
+        label="姓名"
+        align="center"
+        key="clientName"
+        prop="clientName"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        label="身份证"
+        align="center"
+        key="clientIdNum"
+        prop="clientIdNum"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        label="开户行"
+        prop="bankName"
+        key="bankName"
+        align="center"
+      />
+
+      <el-table-column
+        label="账号名称"
         align="center"
         key="accountName"
         prop="accountName"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="开户账户"
-        align="center"
-        key="accountNumber"
-        prop="accountNumber"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="账户状态"
-        prop="accountStatus"
-        key="accountStatus"
-        align="center"
-      >
-      <template #default="{row}">
-          <el-switch
-            class="myswitch"
-            v-model="row.accountStatus"
-            active-color="#2ECC71"
-            :active-value="0"
-            :inactive-value="1"
-            active-text="开"
-            inactive-text="关"
-            v-if="checkPermi(['finance:account:status'])"
-            @change="stateChange(row)"
-          ></el-switch>
-          <span v-else>{{row.accountStatus == 0?'开启':'关闭'}}</span>
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="所属资产包"
-        align="center"
-        key="packageName"
-        prop="packageName"
         width="250"
         show-overflow-tooltip
       />
       <el-table-column
-        label="关联批次号"
+        label="专属账号"
         align="center"
-        key="batchNum"
-        prop="batchNum"
+        key="exclusiveAccount"
+        prop="exclusiveAccount"
         width="250"
         show-overflow-tooltip
       />
-      <el-table-column
-        label="添加人"
-        align="center"
-        key="createdBy"
-        prop="createdBy"
-        show-overflow-tooltip
-      />
-      <el-table-column
-        label="创建时间"
-        align="center"
-        key="createdTime"
-        prop="createdTime"
-        show-overflow-tooltip
-      />
-      <el-table-column label="操作" fixed="right" width="180px">
+      <el-table-column label="操作" fixed="right" width="210px">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['finance:account:del']" link @click="removeDate(row)">删除</el-button>
-          <el-button type="primary" v-hasPermi="['finance:account:edit']" link @click="addAccount(1, row)">编辑</el-button>
+          <el-button
+            type="primary"
+            v-hasPermi="['finance:exclusiveRepayAccount:uoload']"
+            link
+            @click="handleUpload(row, 1)"
+            >更换账号</el-button
+          >
+          <el-button
+            type="primary"
+            v-hasPermi="['finance:exclusiveRepayAccount:record']"
+            link
+            @click="handleRecord(row, 2)"
+            >修改记录</el-button
+          >
+          <el-button
+            type="primary"
+            v-hasPermi="['finance:exclusiveRepayAccount:del']"
+            link
+            @click.stop="deleteSelected(row)"
+            >删除</el-button
+          >
         </template>
       </el-table-column>
     </el-table>
@@ -143,14 +173,21 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
-    <!-- 添加账户 -->
+    <!-- 更换账号 -->
     <addAccountDialog @getList="getList" ref="addAccountDialogRef" />
+    <!-- 修改记录 -->
+    <modifyRecordDialog ref="modifyRecordDialogRef" />
   </div>
 </template>
-<script setup name="Account">
-import addAccountDialog from "./dialog/addAccount.vue";
-import { getAccountList, delAccount, updateAccount } from "@/api/finance/account";
-import { checkPermi } from "@/utils/permission";
+<script setup name="ExclusiveRepayAccount">
+import addAccountDialog from "./dialog/addExclusiveRepayAccount.vue";
+import modifyRecordDialog from "./dialog/modifyRecord.vue";
+import {
+  getAccountListApi,
+  delAccountApi,
+  updateExclusiveAccountApi,
+} from "@/api/finance/exclusiveRepayAccount";
+import { selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtindex";
 //全局参数
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -159,23 +196,24 @@ const data = reactive({
   queryParams: {
     pageNum: 1,
     pageSize: 10,
+    accountName: undefined,
+    idCardNumber: undefined,
     bankName: undefined,
-    accountStatus: undefined,
+    accountNumber: undefined,
   },
 });
-const accountList = ref([
-  { info: 0, label: "开" },
-  { info: 1, label: "关" },
-]);
 //列表参数
+const batchOptions = ref([]);
 const dataList = ref([]);
 const loading = ref(false);
 const total = ref(0);
+const multipleTableRef = ref(null);
+const selectedIds = ref([]);
 const { queryParams } = toRefs(data);
 //请求数据
 function getList() {
   loading.value = true;
-  getAccountList(queryParams.value)
+  getAccountListApi(queryParams.value)
     .then((res) => {
       loading.value = false;
       total.value = res.total;
@@ -187,51 +225,56 @@ function getList() {
 }
 getList();
 
-//添加用户
-function addAccount(type, row) {
-  let req =type == 1? JSON.parse(JSON.stringify(row)): undefined;
-  proxy.$refs["addAccountDialogRef"].opendialog(type, req);
+//更换账号
+function handleUpload(row) {
+  proxy.$refs["addAccountDialogRef"].opendialog(row.id);
 }
-//删除数据
-function removeDate(row) {
-  let req = {
-    id: row.id,
-  };
-  proxy.$modal
-    .confirm("删除后相关信息将无法恢复，是否确定删除？?")
-    .then(function () {
-      loading.value = true;
-      return delAccount(req);
+
+// 加载资产批次号选项
+function loadBatchOptions() {
+  if (batchOptions.value.length > 0) return;
+
+  selectBatchNumPackage()
+    .then((res) => {
+      // 将数据转换为包含 batchNo、packageName 和 displayLabel 的对象数组
+      batchOptions.value = res.data || [];
     })
-    .then(() => {
-      getList();
-      proxy.$modal.msgSuccess("操作成功！");
-    })
-    .catch((err) =>{
-      loading.value = false;
+    .catch((err) => {
+      console.error("加载资产批次号选项失败:", err);
     });
 }
-//改变账户状态
-function stateChange(row) {
-  let req = {
-    id: row.id,
-    accountStatus: row.accountStatus,
-    bankName: row.bankName,
-    accountName: row.accountName,
-    accountNumber: row.accountNumber,
-    batchNumList: row.batchNum.split(',')
-  };
-  updateAccount(req)
-    .then((res) => {
-      loading.value = false;
-      proxy.$modal.msgSuccess(`${row.accountStatus == 0?'开启':'关闭'}成功`);
-      getList();
-    })
-    .catch(() => {
+
+//修改记录
+function handleRecord(row) {
+  proxy.$refs["modifyRecordDialogRef"].opendialog(row);
+}
+
+//批量删除
+function deleteSelected(row = null) {
+  let data = {};
+  if (row) {
+    data.ids = [row.id];
+  } else {
+    data.ids = selectedIds.value;
+  }
+  proxy.$modal
+    .confirm("删除后相关信息将无法恢复，是否确定删除？")
+    .then(function () {
+      loading.value = true;
+      delAccountApi(data)
+        .then(() => {
+          getList();
+          proxy.$modal.msgSuccess("操作成功！");
+        })
+    }).finally(() => {
       loading.value = false;
     });
 }
 
+//多选框选中事件
+function handleSelectionChange(selection) {
+  selectedIds.value = selection.map((item) => item.id);
+}
 
 //查询数据
 function handleQuery() {
@@ -257,11 +300,12 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
+    accountName: undefined,
+    idCardNumber: undefined,
     bankName: undefined,
-    accountStatus: undefined,
+    accountNumber: undefined,
   };
   getList();
 }
-
 </script>
 <style lang="scss" scoped></style>

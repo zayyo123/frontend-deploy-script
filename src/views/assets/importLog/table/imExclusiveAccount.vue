@@ -7,7 +7,7 @@
       </el-form-item>
       <el-form-item label="导入状态" prop="importStart">
         <el-select v-model="queryParams.importStart" placeholder="请输入或选择" clearable filterable :reserve-keyword="false"
-          @focus="getstatesArr" style="width: 240px">
+          @visible-change="getstatesArr" style="width: 240px">
           <el-option v-for="item in statesArr" :key="item.code" :label="item.info" :value="item.code" />
         </el-select>
       </el-form-item>
@@ -21,7 +21,7 @@
         <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">搜索</el-button>
         <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
       </el-form-item>
-    </el-form>
+    </el-form> 
     <el-row class="mb8">
       <el-col :span="1.5">
         <div class="hint-flex" style="height: 32px">
@@ -83,7 +83,7 @@
 </template>
 
 <script setup>
-import { getImportState, imCaseList } from "@/api/assets/importLog";
+import { getImportState, imCaseList, getExclusiveImportLogApi } from "@/api/assets/importLog";
 import { getPackName } from "@/api/assets/asset/asset";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
@@ -113,7 +113,7 @@ const columns = ref([
 function getList() {
   loading.value = true;
   const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"])
-  imCaseList(reqForm).then((res) => {
+  getExclusiveImportLogApi(reqForm).then((res) => {
     dataList.value = res.rows;
     total.value = res.total;
   }).finally(() => loading.value = false);
@@ -159,6 +159,8 @@ function changePackageName() {
 
 //获取状态下拉
 function getstatesArr() {
+  console.log('导入状态');
+  
   getImportState().then((res) => {
     statesArr.value = res.data;
   });
