@@ -28,7 +28,9 @@
             <el-upload
               ref="uploadRef"
               drag
+              show-file-list
               :limit="1"
+              v-model:file-list="fileList"
               accept=".xls,.xlsx,.csv"
               :headers="upload.headers"
               :action="upload.url"
@@ -74,6 +76,7 @@ const router = useRouter();
 
 const drawerVisible = ref(false);
 const submitting = ref(false);
+const fileList = ref([]);
 
 const upload = reactive({
   // 设置上传的请求头部
@@ -114,18 +117,31 @@ function resetState() {
   uploadState.uploadError = "";
   submitting.value = false;
   formRef.value?.clearValidate?.();
+  fileList.value = [];
 }
 
-function handleFileEditChange(file, fileList) {
-  if (fileList?.length > 1) {
+function handleFileEditChange(file, fileListData) {
+  fileList.value = fileListData;
+  
+  if (fileListData.length > 1) {
     proxy.$modal.msgWarning("只能上传一个文件");
-    fileList.pop();
+    // 移除当前添加的文件
+    fileList.value = fileListData.slice(0, -1);
+    // 清空 upload 组件并重新添加
+    uploadRef.value.clearFiles();
+    fileList.value.forEach(f => {
+      uploadRef.value.handleStart(f);
+    });
     return false;
   }
 }
 /* 案件上传文件移除 */
 function handleRemove(file, fileList) {
+  console.log(file, fileList);
+  fileList = [];
+  fileList.value = [];
   form.fileUrl = "";
+   return true
 }
 /* 案件上传文件上传成功处理 */
 const handleFileSuccess = (response, file, fileList) => {

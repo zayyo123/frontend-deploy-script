@@ -1,6 +1,6 @@
 <template>
   <el-dialog
-    title="更换账户'"
+    title="更换账户"
     v-model="open"
     width="600px"
     :before-close="cancel"

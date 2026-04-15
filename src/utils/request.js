@@ -65,8 +65,6 @@ service.interceptors.request.use(config => {
   // 仅在非本地和非生产环境下执行加密
   // if (env !== 'development' && env !== 'production') {
   if (import.meta.env.VITE_APP_ENCRYPT === 'true') {
-
-
     const key = cryptoJs.lib.WordArray.random(32);
     const iv = cryptoJs.lib.WordArray.random(16);
     const keys = cryptoJs.enc.Base64.stringify(key)
