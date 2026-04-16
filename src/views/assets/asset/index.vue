@@ -77,8 +77,6 @@
               :disabled="single || loading" @click="openImportContact">批量导入联系人</el-button>
             <el-button v-hasPermi="['assets:asset:importRepayplan']" type="danger" plain icon="Plus"
               :disabled="single || loading" @click="openPlanPay">导入还款计划</el-button>
-            <el-button v-hasPermi="['assets:asset:importRepayAccount']" type="warning" plain icon="Plus"
-              :disabled="single || loading" @click="openExclusiveRepayAccount()">导入专属还款账户</el-button>
             <el-button v-hasPermi="['assets:asset:importUrgeReacord']" type="info" plain icon="Plus"
               :disabled="single || loading" @click="openUrgeReacord">导入催记</el-button>
           </el-col>
@@ -680,7 +678,7 @@ function openPlanPay(row) {
 //打开导入专属还款账户
 function openExclusiveRepayAccount(row) {
   proxy.$refs["importExclusiveRepayAccountDrawerRef"]?.opendrawer(
-   row.id,
+   row
   );
 }
 

@@ -157,9 +157,11 @@ const handleFileSuccess = (response, file, fileList) => {
   }
 };
 
-function opendrawer(id = "") {
+function opendrawer(row) {
   selectedProduct.value = {};
-  form.id = id || "";
+  batchNum.value = row.batchNum || "";
+  form.id = row.id || "";
+  fileList.value = [];
   resetState();
   drawerVisible.value = true;
 }
@@ -182,7 +184,7 @@ function downloadTpl() {
 function goExclusiveImportLogTab() {
   router.push({
     path: "/assets/importLog",
-    query: { type: "9" },
+    query: { type: "10" },
   });
 }
 

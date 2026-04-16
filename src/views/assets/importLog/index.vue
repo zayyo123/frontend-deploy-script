@@ -35,7 +35,7 @@
     <!-- 导入机构目标 -->
     <imTargetAgency v-if="radioType === '8'" />
     <!-- 导入专属账号 -->
-    <imExclusiveAccount v-if="radioType === '9'" />
+    <imExclusiveAccount v-if="radioType === '10'" />
   </div>
 </template>
 
