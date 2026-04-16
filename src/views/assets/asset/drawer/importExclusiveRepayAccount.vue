@@ -208,9 +208,9 @@ function submitExclusiveImport() {
     })
     .catch((action) => {
       // 「知道了」对应 cancel；关闭角标/遮罩为 close，不跳转
-      if (action === "cancel") {
-        goExclusiveImportLogTab();
-      }
+      // if (action === "cancel") {
+      //   goExclusiveImportLogTab();
+      // }
     });
 }
 
