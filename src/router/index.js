@@ -244,6 +244,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/assetLitigationManagement/litigationCaseList-view',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'caseIframe/:caseId(\\d+)',
+        component: () => import('@/views/assetLitigationManagement/litigationCaseList/caseIframe.vue'),
+        name: 'LitigationCaseIframe',
+        meta: { title: '案件查看', activeMenu: '/assetLitigationManagement/litigationCaseList' }
+      }
+    ]
+  },
+  {
     path: '/assets/zccasemanage-details',
     component: Layout,
     hidden: true,

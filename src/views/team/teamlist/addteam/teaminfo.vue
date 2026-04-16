@@ -7,7 +7,7 @@
           <el-col :span="24">
             <el-form-item label="一级分类" prop="teamLevelType">
               <el-radio-group v-model="form.teamLevelType">
-                <el-radio v-for="item in categoryOptions" :key="item.teamType" :label="item.teamType">
+                <el-radio v-for="item in levelTypeOptions" :key="item.teamType" :label="item.teamType">
                   {{ item.teamType }}
                 </el-radio>
               </el-radio-group>
@@ -260,7 +260,22 @@ const teamTypeList = ref([]);
 
 let teamAttachments = inject("teamAttachments");
 
+const specialTeamLevelTypes = ["调诉通系统"];
+
+const levelTypeOptions = computed(() => {
+  const list = Array.isArray(categoryOptions.value) ? [...categoryOptions.value] : [];
+  specialTeamLevelTypes.forEach((typeName) => {
+    if (!list.some((item) => item?.teamType === typeName)) {
+      list.push({ teamType: typeName, categoryList: ["调诉通系统机构"] });
+    }
+  });
+  return list;
+});
+
 const changelawyer = computed(() => (value) => {
+  if (specialTeamLevelTypes.includes(value)) {
+    return ["调诉通系统机构"];
+  }
   let newLayer = [];
   if (categoryOptions.value.length > 0) {
     const lawyerArr = categoryOptions.value.filter(
@@ -281,6 +296,13 @@ const getSelectDictData = () => {
 };
 
 getSelectDictData();
+
+watch(
+  () => form.value.teamLevelType,
+  () => {
+    form.value.category = undefined;
+  }
+);
 
 function initMap() {
   // 百度地图API功能

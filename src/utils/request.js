@@ -14,6 +14,9 @@ let arr = ['/caseManage/case/download/casesSource']
 
 let downloadLoadingInstance;
 
+// 加密开关：false = 加密（默认），true = 不加密
+const DISABLE_ENCRYPTION = true;
+
 axios.defaults.headers['Content-Type'] = 'application/json;charset=utf-8'
 // 创建axios实例
 const service = axios.create({
@@ -50,6 +53,12 @@ function changeEncryption(data, status) {
 
 // request拦截器
 service.interceptors.request.use(config => {
+  console.log('🚀 完整请求配置:', {
+    接口: config.url,
+    参数: config.params,
+    响应: config.data,
+  });
+  
   const formStatus = config.data instanceof FormData;
 
   // 是否需要设置 token
@@ -136,7 +145,7 @@ service.interceptors.request.use(config => {
 
 // 响应拦截器
 service.interceptors.response.use(res => {
-  const encryptedHeader = res.headers['x-encrypted-key']
+    const encryptedHeader = res.headers['x-encrypted-key']
 
   // decrypt(res.data)
   if (encryptedHeader && res.data) {
@@ -147,10 +156,13 @@ service.interceptors.response.use(res => {
 
     // 解密
     const decryptedData = decryptResponse(encryptedBodyBase64, encryptedHeader)
-    console.log(decryptedData, 'decryptedData');
 
     if (decryptedData) {
       res.data = decryptedData
+      console.log('🔓 响应解密完成:', {
+        接口: res.config.url,
+        解密后数据: decryptedData
+      });
     } else {
       return Promise.reject(new Error('响应解密失败'))
     }
@@ -263,8 +275,7 @@ export function download(url, params, filename) {
     responseType: 'blob',
     timeout: 30 * 60 * 1000
   }).then(async (data) => {
-    console.log(data, '222');
-
+    
     const isLogin = await blobValidate(data);
     if (isLogin) {
       const blob = new Blob([data])

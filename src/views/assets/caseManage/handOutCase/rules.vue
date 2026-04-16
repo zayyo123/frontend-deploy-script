@@ -261,7 +261,10 @@
 
 <script setup name="Rules">
 import optTeam from "@/components/CaseOptTeam";
-import { previewAllocationResults } from "@/api/assets/casemanage.js";
+import {
+  previewAllocationResults,
+  checkAllocationLitigationConfig,
+} from "@/api/assets/casemanage.js";
 import {
   getStrategyOption,
   getStrategyRulesChinese,
@@ -271,6 +274,7 @@ import {
 
 import { numFilter } from "@/utils/common";
 import { onActivated, onMounted } from "vue";
+import { ElMessageBox } from "element-plus";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -322,6 +326,80 @@ const previewData = ref({
 });
 
 const { form, rules } = toRefs(data);
+const LITIGATION_CONFIG_ROUTE = "";
+const LITIGATION_PROMPT_DEFAULT_MESSAGE =
+  "即将委案调诉通机构的案件，所属的资产批次，暂未关联诉讼配置，请先前往关联诉讼配置";
+
+function resolveLitigationPromptInfo(res) {
+  const data = res?.data;
+  if (typeof data === "number" || typeof data === "string") {
+    return { show: data === 1 || data === "1", message: LITIGATION_PROMPT_DEFAULT_MESSAGE };
+  }
+  return {
+    show: Boolean(
+      data?.needPrompt ??
+      data?.needRedirect ??
+      data?.needJump ??
+      data?.showPrompt
+    ),
+    message: data?.msg || data?.message || LITIGATION_PROMPT_DEFAULT_MESSAGE,
+  };
+}
+
+async function checkLitigationConfigBeforeNext(reqFrom) {
+  const payload = {
+    preAllocationTaskBatchList:
+      reqFrom.allocationTeamList?.map(
+        ({ entrustingCaseBatchNum, returnCaseDate, targetBackMoney, teamId }) => ({
+          entrustingCaseBatchNum,
+          returnCaseDate,
+          targetBackMoney,
+          teamId,
+        }),
+      ) ?? [],
+  };
+  const res = await checkAllocationLitigationConfig(payload);
+  const { show, message } = resolveLitigationPromptInfo(res);
+  if (!show) return true;
+  try {
+    await ElMessageBox.confirm(message, "系统校验提示", {
+      type: "warning",
+      confirmButtonText: "立即前往",
+      cancelButtonText: "知道了",
+      closeOnClickModal: false,
+      closeOnPressEscape: false,
+      distinguishCancelAndClose: true,
+    });
+    if (LITIGATION_CONFIG_ROUTE) {
+      const obj = { path: LITIGATION_CONFIG_ROUTE };
+      proxy.$tab.closeOpenPage(obj);
+    }
+  } catch (_) {
+    // 点击“知道了”或关闭弹窗，仅关闭即可
+  }
+  return false;
+}
+
+function startPreviewAllocation(reqFrom) {
+  isShowDivisionalLoad.value = "block";
+  localStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "block");
+  previewAllocationResults(reqFrom)
+    .then((res) => {
+      localStorage.setItem(
+        `case-manage-rules-no-${route.query.time}`,
+        res.data.scheduleNo
+      );
+      proxy.$refs["divisionalLoadRef"].pollTime(
+        res.data.scheduleNo,
+        "0"
+      );
+      loading.value = false;
+      stepActive.value++;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
 
 onMounted(() => {
   goToRules();
@@ -424,7 +502,7 @@ function downloadDetails() {
 
 //下一步
 function nextstep() {
-  proxy.$refs["formRef"].validate((valid) => {
+  proxy.$refs["formRef"].validate(async (valid) => {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
@@ -442,47 +520,35 @@ function nextstep() {
       
       let reqFrom = form.value;
       loading.value = true;
-      proxy.$refs["optteamRef"].exposeData().then((res) => {
-        if (res && res.length > 0) {
-          reqFrom.allocationTeamList = res;
-          reqFrom.allocationTeamList.forEach((item, index) => {
-            item.sort = index + 1;
-          });
-          isShowDivisionalLoad.value = "block";
-          localStorage.setItem(
-            `case-manage-rules-loading-${route.query.time}`,
-            "block"
-          );
-          if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate
-              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
-              .join("");
-          } else {
-            reqFrom.historyPower = reqFrom.aiDringDiary;
-          }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom));
-          reqFrom.aiDringDiary = true;
-          reqFrom.bringDiary = false;
-          previewAllocationResults(reqFrom)
-            .then((res) => {
-              localStorage.setItem(
-                `case-manage-rules-no-${route.query.time}`,
-                res.data.scheduleNo
-              );
-              proxy.$refs["divisionalLoadRef"].pollTime(
-                res.data.scheduleNo,
-                "0"
-              );
-              loading.value = false;
-              stepActive.value++;
-            })
-            .catch(() => {
-              loading.value = false;
-            });
-        } else {
+      try {
+        const res = await proxy.$refs["optteamRef"].exposeData();
+        if (!res || res.length === 0) {
           loading.value = false;
+          return;
         }
-      });
+        reqFrom.allocationTeamList = res;
+        reqFrom.allocationTeamList.forEach((item, index) => {
+          item.sort = index + 1;
+        });
+        const canContinue = await checkLitigationConfigBeforeNext(reqFrom);
+        if (!canContinue) {
+          loading.value = false;
+          return;
+        }
+        if (reqFrom.bringDiary) {
+          reqFrom.historyPower = reqFrom.historicalCate
+            ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+            .join("");
+        } else {
+          reqFrom.historyPower = reqFrom.aiDringDiary;
+        }
+        reqFrom = JSON.parse(JSON.stringify(reqFrom));
+        reqFrom.aiDringDiary = true;
+        reqFrom.bringDiary = false;
+        startPreviewAllocation(reqFrom);
+      } catch (_) {
+        loading.value = false;
+      }
     }
   });
 }

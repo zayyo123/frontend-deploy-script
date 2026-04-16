@@ -102,6 +102,7 @@ const infotype = ref("案件详情");
 const infoBaseList = ref([
   { code: "clientIdType", info: "证件类型" },
   { code: "registeredAddress", info: "户籍地址" },
+  { code: "registeredAddressCourt", info: "户籍地法院" },
   { code: "clientBirthday", info: "出生日期" },
   { code: "clientSex", info: "性别" },
   { code: "maritalStatus", info: "婚姻状况" },
@@ -119,6 +120,7 @@ const infoBaseList = ref([
   { code: "placeOfWork", info: "单位名称" },
   { code: "unitIndustry", info: "单位所属行业" },
   { code: "workingAddress", info: "单位详细地址" },
+  { code: "workingAddressCourt", info: "单位法院" },
   { code: "unitPostalCode", info: "单位所在地邮编" },
   { code: "unitTelephone", info: "单位电话" },
   { code: "residencePostalCode", info: "居住地邮编" },

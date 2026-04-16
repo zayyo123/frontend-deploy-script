@@ -222,6 +222,8 @@
                       :command="{ data: row, func: openPlanPay }">导入还款计划</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayAccount']) && row.importStart == '1'"
                       :command="{ data: row, func: openExclusiveRepayAccount }">导入专属还款账户</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importResidenceCourtInfo']) && row.importStart == '1'"
+                      :command="{ data: row, func: openResidenceCourtInfo }">导入户籍及法院信息</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) && row.importStart == '1'"
                       :command="{ data: row, func: openReduction }">减免设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) && row.importStart == '1'"
@@ -267,6 +269,10 @@
 
     <!-- 导入专属还款账户 -->
     <importExclusiveRepayAccountDrawer ref="importExclusiveRepayAccountDrawerRef" @success="getList" />
+
+    <!-- 导入户籍及法院信息 -->
+    <importResidenceCourtInfoDrawer ref="importResidenceCourtInfoDrawerRef" @confirm="handleResidenceCourtInfoConfirm"
+      @download-template="handleResidenceCourtInfoDownloadTpl" />
   </div>
 </template>
 
@@ -279,6 +285,7 @@ import planPayVue from "./dialog/planPay.vue";
 import urgeRecordVue from "./dialog/urgeRecord.vue";
 import updateCaseVue from "./dialog/updateCase.vue";
 import importExclusiveRepayAccountDrawer from "./drawer/importExclusiveRepayAccount.vue";
+import importResidenceCourtInfoDrawer from "./drawer/importResidenceCourtInfo.vue";
 
 import { assetOwnerTree } from "@/api/assets/assetside";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -297,6 +304,7 @@ const loading = ref(false);
 const total = ref(0);
 const dataList = ref([]);
 const importExclusiveRepayAccountDrawerRef = ref(null);
+const importResidenceCourtInfoDrawerRef = ref(null);
 
 const data = reactive({
   queryParams: {
@@ -682,6 +690,48 @@ function openExclusiveRepayAccount(row) {
   proxy.$refs["importExclusiveRepayAccountDrawerRef"]?.opendrawer(
    row.id,
   );
+}
+
+//打开导入户籍及法院信息
+function openResidenceCourtInfo(row) {
+  proxy.$refs["importResidenceCourtInfoDrawerRef"]?.opendrawer({
+    batchNum: row?.batchNum,
+    id: row?.id,
+  });
+}
+
+function goResidenceImportLogTab() {
+  router.push({
+    path: "/assets/importLog",
+  });
+}
+
+function handleResidenceCourtInfoConfirm(payload) {
+  getList();
+  proxy.$modal
+    .confirm(
+      "户籍及法院信息导入任务已生成，请前往导入日志-导入户籍及法院信息页面查看导入状态",
+      "导入成功",
+      {
+        type: "success",
+        confirmButtonText: "查看状态",
+        cancelButtonText: "知道了",
+        closeOnClickModal: false,
+        distinguishCancelAndClose: true,
+      }
+    )
+    .then(() => {
+      goResidenceImportLogTab();
+    })
+    .catch((action) => {
+      if (action === "cancel" || action === "close") {
+        goResidenceImportLogTab();
+      }
+    });
+}
+
+function handleResidenceCourtInfoDownloadTpl() {
+  proxy.$modal?.msgWarning?.("暂未接入模板下载");
 }
 
 //打开减免设置
