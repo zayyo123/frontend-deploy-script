@@ -69,10 +69,10 @@
         v-if="columns[9].visible" />
       <el-table-column label="描述及原因" width="180px">
         <template #default="{ row }">
-          <el-button type="primary" v-hasPermi="['assets:importLog:exportCase:source']" link
+          <el-button type="primary" v-hasPermi="['assets:importLog:imClearCertificate:source']" link
             @click="downSourceFile(row.sourceFileUrl)">源文件下载</el-button>
           <el-button v-if="row.importStart == 2 || row.importStart == 3" type="primary" link
-            v-hasPermi="['assets:importLog:exportCase:fail']" @click="downFailFile(row.failFileUrl)">失败下载</el-button>
+            v-hasPermi="['assets:importLog:imClearCertificate:fail']" @click="downFailFile(row.failFileUrl)">失败下载</el-button>
         </template>
       </el-table-column>
     </el-table>
