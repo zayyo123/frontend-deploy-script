@@ -13,7 +13,7 @@ const user = {
     permissions: [],
     userId: '',
     uuid: '',
-    isCrypto: false,
+    isCrypto: true,
   },
 
   mutations: {
@@ -85,8 +85,8 @@ const user = {
   // 获取是否加密
     async gitIsCrypto({ commit }) {
       if (getToken()) {
-        return new Promise(async (resolve) => {
-          const res = await getIsCryptoApi();
+        return new Promise(async (res) => {
+          // const res = await getIsCryptoApi();
           commit('SET_USERID', res.data.userId);
           commit('SET_ISCRYPTO', res.data.isCrypto);
           resolve(res);
