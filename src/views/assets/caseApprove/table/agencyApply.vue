@@ -67,7 +67,7 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <el-row class="mb40 mt10">
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </el-row>
 
     <div class="handle-div mt20 mb10">
@@ -184,7 +184,10 @@ import { handleStutasEnum } from "@/utils/enum";
 import { getTemplateType } from "@/api/system/dict/type.js";
 import { getProceIndex } from "@/api/assets/caseApprove";
 
-
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
+let tabTitle ='代还审批'
 //全局数据
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -252,6 +255,17 @@ const columns = ref([
   { key: 13, label: `审核状态`, visible: true, width: 140 },
 ]);
 
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 // 日期范围字段映射配置
 const dateRangeMap = {
   examineTime: { start: 'examineStartTime', end: 'examineEndTime' },

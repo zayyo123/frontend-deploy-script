@@ -165,7 +165,7 @@
             留案审核状态：{{ row.retainReviewStatus }}
           </div>
           <div v-if="row.repaymentReviewStatus">
-            回款审核状态：{{ row.repaymentReviewStatus }}
+            结清还款审核状态：{{ row.repaymentReviewStatus }}
           </div>
       </template>
     </el-table-column>
