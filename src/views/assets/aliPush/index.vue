@@ -1458,7 +1458,6 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
-  registerList.value = [];
   getList();
 }
 
