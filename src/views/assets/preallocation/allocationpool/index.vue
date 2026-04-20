@@ -1510,7 +1510,6 @@ const cascaderProps = {
 };
 
 const areaNameList = computed(() => {
-  console.log('registerList.value',registerList.value)
   return registerList.value.map(item => item.join('')).join(',')
 })
 
@@ -1644,7 +1643,7 @@ function getProvince() {
     areaOptions.value = res.data;
   });
 }
-
+getProvince();
 //省份全选
 function handleCheckAll(val) {
   if(val) {
@@ -1774,6 +1773,7 @@ function resetQuery() {
   lawyerOptions.value = [];
   entrustingList.value = [];
   teamName.value = [];
+  registerList.value = [];
   getList();
 }
 

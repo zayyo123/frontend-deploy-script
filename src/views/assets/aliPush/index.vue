@@ -1324,6 +1324,7 @@ function getProvince() {
     provinceScreening.value = res.data;
   });
 }
+getProvince();
 
 //获取委案团队
 function getCaseTeam() {
@@ -1457,6 +1458,7 @@ function resetQuery() {
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
+  registerList.value = [];
   getList();
 }
 
