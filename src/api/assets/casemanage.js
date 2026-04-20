@@ -492,7 +492,14 @@ export function downloadExport() {
 //查询案件池剔除列表
 export function queryRuleList(query) {
   return request({
-    url: '/caseManage/casePoolExcludeRule/list',
+    url: '/caseManage/casePoolExcludeRule/list',method: 'get',
+    params: query
+  })
+}
+// 历史持案
+export function getHistoryCaseHoldList(query) {
+  return request({
+    url: '/caseManage/getHistoryCaseHoldList',
     method: 'get',
     params: query
   })

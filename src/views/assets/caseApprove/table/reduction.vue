@@ -119,7 +119,7 @@
           </div>
         </template>
       </SelectedAll>
-      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList"></right-toolbar>
+      <right-toolbar v-model:showSearch="showSearch" :columns="columns" @queryTable="getList" :tabTitle="tabTitle"></right-toolbar>
     </div>
 
     <el-tabs class="mb8" v-model="activeTab" @tab-click="handleQuery">
@@ -263,6 +263,9 @@ import {
   reductionnotPass,
   reductionDetermine,
 } from "@/api/assets/caseApprove/reduction";
+import {
+  getHideConfig,
+} from '@/api/rightBtn'
 import { getProceIndex } from "@/api/assets/caseApprove";
 import { getPackName } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
@@ -282,6 +285,7 @@ const router = useRouter()
 const props = defineProps({
   code: { type: [String, Number] },
 });
+let tabTitle ='减免审批'
 const batchs = ref([]);
 const ExamineOptions = ref([]);
 const entrusteNumOption = ref([]);
@@ -318,7 +322,7 @@ const columns = ref([
   { "key": 2, "label": "资产包名称", "visible": true },
   { "key": 3, "label": "产品类型", "visible": true },
   { "key": 4, "label": "借款人", "visible": true },
-  { "key": 5, "label": "证件号码【籍贯】", "visible": true },
+  { "key": 5, "label": "证件号码【户籍地】", "visible": true },
   { "key": 6, "label": "机构名称", "visible": true },
   { "key": 7, "label": "委案批次号", "visible": true },
   { "key": 8, "label": "申请人", "visible": true },
@@ -340,6 +344,17 @@ const columns = ref([
   { "key": 24, "label": "处理时间", "visible": true },
   { "key": 25, "label": "审核状态", "visible": true },
 ]);
+
+onMounted(() => {
+  getHideConfig({tabTitle}).then((res)=>{
+    columns.value = columns.value.map(item => {
+        return {
+          ...item,
+          visible: !res.data.valueList.includes(item.label)
+        };
+      });
+  })
+});
 
 // 处理案件ID输入，自动转换中文逗号为英文逗号
 function handleCaseIdInput() {

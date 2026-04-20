@@ -23,6 +23,9 @@
 </template>
 
 <script setup>
+import {
+  saveHideConfig,
+} from '@/api/rightBtn'
 const props = defineProps({
   showSearch: {
     type: Boolean,
@@ -34,6 +37,10 @@ const props = defineProps({
   types: {
     type: Array,
     default: [1,2,3]
+  },
+  tabTitle: {
+    type: String,
+    default: "",//发送到后端的对应页面列表
   }
 })
 
@@ -55,26 +62,34 @@ function toggleSearch() {
 function refresh() {
   emits("queryTable");
 }
-
 // 右侧列表元素变化
 function dataChange(data) {
-  for (let item in props.columns) {
+  console.log('发生了变化')
+    for (let item in props.columns) {
     const key = props.columns[item].key;
     props.columns[item].visible = !data.includes(key);
+  }
+
+  if(props.tabTitle){
+    saveHideConfig({//更新隐藏列配置
+      tabTitle: props.tabTitle,
+      valueList: props.columns
+      .filter(item => !item.visible)
+      .map(item => item.label),
+    });
   }
 }
 
 // 打开显隐列dialog
 function showColumn() {
+  // 显隐列初始默认隐藏列:直接根据当前 columns 重新生成一次隐藏列列表，避免更改隐藏列表时需要第二次才生效
+  value.value = props.columns
+    .filter(item => item.visible === false)
+    .map(item => item.key);
   open.value = true;
 }
 
-// 显隐列初始默认隐藏列
-for (let item in props.columns) {
-  if (props.columns[item].visible === false) {
-    value.value.push(parseInt(item));
-  }
-}
+
 </script>
 
 <style lang='scss' scoped>

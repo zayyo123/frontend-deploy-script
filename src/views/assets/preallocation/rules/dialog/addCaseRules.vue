@@ -108,9 +108,9 @@
           </el-checkbox-group>
         </el-card>
 
-        <!-- 回款审核状态 -->
+        <!-- 结清还款审核状态 -->
         <el-card>
-          <template #header>回款审核状态</template>
+          <template #header>结清还款审核状态</template>
           <el-checkbox-group v-model="checkData.repaymentReviewStatus">
             <el-checkbox label="待审核" value="待审核">待审核</el-checkbox>
             <el-checkbox label="审核中" value="审核中">审核中</el-checkbox>

@@ -135,6 +135,7 @@ function nodeCheck(data, node) {
 //获取下拉树
 function getTreeselect() {
   organizationList().then((res) => {
+    console.log(res.data)
     assetsOptions.value = res.data;
   });
 }
