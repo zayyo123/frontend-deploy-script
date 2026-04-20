@@ -45,13 +45,6 @@
                 }}</span>
               </template>
             </el-table-column>
-            <el-table-column label="导入来源" prop="contactImportSource" width="110" align="center">
-            </el-table-column>
-            <el-table-column label="添加人" prop="createBy" align="center" width="220">
-              <template #default="{ row }">
-                <div>{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
-              </template>
-            </el-table-column>
             <el-table-column label="备注" prop="remarks" align="center" width="220">
               <template #default="{ row }">
                 <el-dropdown trigger="hover" @command="handlesCommand">
@@ -81,6 +74,13 @@
                   @input="debounceInput(row)"
                   class="custom-input"
                 /> -->
+              </template>
+            </el-table-column>
+            <el-table-column label="导入来源" prop="contactImportSource" width="110" align="center">
+            </el-table-column>
+            <el-table-column label="添加人" prop="createBy" align="center" width="220">
+              <template #default="{ row }">
+                <div>{{ `${row.createBy} ${row.createTime.split(' ')[0]}` }}</div>
               </template>
             </el-table-column>
           </el-table>

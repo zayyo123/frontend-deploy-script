@@ -41,6 +41,7 @@
               <template v-if="row.exportStart == 1 && checkPermi([`${signPermi}:downLoad`])">
                 <el-button v-if="!row.isDownloading"  type="primary" link @click="downloadExport(row)">下载</el-button>
                 <el-button v-else  type="primary" disabled link>下载中</el-button>
+                <el-button type="primary" link v-if="row.exportStart == 1 && checkPermi([`${signPermi}:downLoadLog`]) && activeTab === '结算文件导出'" @click="handleDownloadRecord(row)">下载记录</el-button>
               </template>
 
               <el-popover placement="top" v-else-if="row.exportStart == 2 && checkPermi([`${signPermi}:fail`])"
@@ -61,15 +62,24 @@
       <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
         v-model:limit="queryParams.pageSize" @pagination="getList" />
     </div>
+
+    <!-- 下载记录抽屉 -->
+    <DownloadRecordDrawer ref="downloadRecordRef" />
   </div>
 </template>
 
 <script setup name="ExportLogSys">
+import request from '@/utils/request'
 import { checkPermi } from "@/utils/permission";
-import { getNoteList } from "@/api/system/exportLog";
+import { getNoteList, addDownloadRecord } from "@/api/system/exportLog";
+import DownloadRecordDrawer from "./drawer/downloadRecordDrawer.vue";
+
 const activeTab = ref('短信记录导出');
 //全局配置
 const { proxy } = getCurrentInstance();
+
+// 下载记录抽屉引用
+const downloadRecordRef = ref(null);
 //查询参数
 const data = reactive({
   queryParams: {
@@ -132,13 +142,17 @@ const exportTypeList = ref([
   },
   {
     code: 'system:exportLog:pre', info: '预分案处理导出'
-  }
+  },
+  {
+    code: 'system:exportLog:settlement', info: '结算文件导出'
+  },
 ])
 //获取列表
 function getList() {
   loading.value = true;
   queryParams.value.exportClass = activeTab.value
   const reqForm = proxy.addFieldsRange(queryParams.value, rangfiles)
+  console.log(proxy.formatMultipleField(reqForm, multipleField))
   getNoteList(proxy.formatMultipleField(reqForm, multipleField)).then((res) => {
     loading.value = false;
     dataList.value = res.rows.map(item => ({ ...item, isDownloading: false }));
@@ -158,6 +172,9 @@ function tabChange() {
 
 //下载导出
 function downloadExport(row) {
+  if (activeTab.value === '结算文件导出') {
+    addDownloadRecord({id: row.id})
+  }
   row.isDownloading = true; // 设置为下载中状态
   fetch(row.fileUrl, {
     method: "get",
@@ -244,6 +261,11 @@ function checkPer() {
 
 // 单个操作权限设置
 const signPermi = computed(() => activeTab.value ? exportTypeList.value.find(item => item.info == activeTab.value)?.code : '')
+
+// 打开下载记录抽屉
+function handleDownloadRecord(row) {
+  downloadRecordRef.value?.open(row.id);
+}
 
 checkPer()
 </script>

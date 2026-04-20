@@ -211,6 +211,11 @@ service.interceptors.response.use(res => {
 },
   error => {
     console.log('err' + error)
+    // 如果是请求被取消（AbortError），静默处理，不显示错误提示
+    if (error.name === 'AbortError' || error.code === 'ERR_CANCELED' || error.message === 'canceled') {
+      return Promise.reject(error)
+    }
+
     let { message } = error;
     if (message == "Network Error") {
       message = "网络异常，请检测网络设置！";
