@@ -154,16 +154,15 @@ function handleUpload(options) {
   }).then(res => {
     const resp = res?.data;
     if (resp?.code === 200) {
-      // element-plus 的 file 对象最终会进入 fileList，并由父组件通过 v-model 获得成功文件
-      // 这里尽量直接修改传入的 `file`，避免 uid 查找失败导致父组件拿不到 url
+      console.log(resp);
+      const fileData = resp?.data || {};
       const target = fileItem || file;
       if (target) {
         target.status = "success";
-        target.url = resp.url;
-        // 兼容业务层保存字段口径
-        target.fileUrl = resp.url;
-        target.fileName = resp.originalFilename || resp.fileName || resp.name || target.fileName;
-        target.name = resp.originalFilename || resp.fileName || resp.name || target.name;
+        target.url = fileData.url || target.url;
+        target.fileUrl = fileData.url ;
+        target.fileName = fileData.originalFilename ;
+        target.name = fileData.originalFilename ;
       }
 
       // 向外抛出完整接口返回值（res.data）

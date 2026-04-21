@@ -203,7 +203,7 @@
           <el-button type="text" class="mr15" @click="handleView(row)">查看</el-button>
           <el-button v-if="activeTab === '2'" type="text" class="mr15" @click="handleApprove(1, row)">通过</el-button>
           <el-button v-if="activeTab === '2'" type="text" class="mr15" @click="handleApprove(0, row)">拒绝</el-button>
-          <el-button v-if="row.isReturn === 0" type="text" @click="handleConfirmReturn(row)">确认归还</el-button>
+          <el-button v-if="activeTab === '0' && row.isReturn === 0" type="text" @click="handleConfirmReturn(row)">确认归还</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -560,10 +560,20 @@ function onDrawerConfirmReturn(payload) {
 function doConfirmReturn(targetRow, evidenceFiles) {
   const req = { ...targetRow };
   if (Array.isArray(evidenceFiles) && evidenceFiles.length) {
+    console.log("evidenceFiles",evidenceFiles);
     const normalizedFiles = evidenceFiles.map((item) => ({
-      name: item?.name || item?.fileName || "",
-      url: item?.url || item?.fileUrl || "",
-    }));
+      name:
+        item?.name ||
+        item?.fileName ||
+        item?.response?.data?.originalFilename ||
+        item?.response?.data?.name ||
+        "",
+      url:
+        item?.url ||
+        item?.fileUrl ||
+        item?.response?.data?.url ||
+        "",
+    })).filter((item) => item.name && item.url);
     req.returnEvidences = normalizedFiles;
     req.returnEvidencesStr = JSON.stringify(normalizedFiles);
   }

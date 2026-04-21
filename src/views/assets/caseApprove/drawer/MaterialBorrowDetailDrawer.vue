@@ -175,7 +175,10 @@ function parseMaybeJsonArray(raw) {
 
 const borrowEvidences = computed(() => {
   const row = detail.value?.id ? detail.value : (props.detailData || {});
-  const list = (Array.isArray(row.evidences) && row.evidences.length) ? row.evidences : parseMaybeJsonArray(row.evidencesStr);
+  const list =
+    (Array.isArray(row.borrowEvidences) && row.borrowEvidences.length)
+      ? row.borrowEvidences
+      : parseMaybeJsonArray(row.borrowEvidencesStr);
   return Array.isArray(list) ? list : [];
 });
 
