@@ -45,7 +45,7 @@ function setLink(row) {
       `身份证：${row.clientIdNum}\n` +
       `开户行：${row.bankName}\n` +
       `账户名称：${row.accountName}\n` +
-      `专属还款账户：${row.exclusiveAccount}\n` +
+      `专属还款账户：${row.accountNumber}\n` +
       `还款时请备注：${row.remark}`
   );
   proxy.$modal.msgSuccess("复制成功！");
