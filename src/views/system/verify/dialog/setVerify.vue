@@ -108,7 +108,7 @@ const totalVerifymans = ref([]);
 //级数中文映射
 const CNnumber = ["一", "二", "三", "四", "五", "六", "七"];
 //不通过催收端审批的类型代码（这些类型的第一步审批可以被修改）
-const unpassCollect = ref([6, 10,14]);
+const unpassCollect = ref([6, 10,14,18,19]);
 
 const { form, rules } = toRefs(data);
 
