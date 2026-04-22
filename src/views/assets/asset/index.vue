@@ -739,9 +739,7 @@ async function handleResidenceCourtInfoConfirm(payload) {
         goResidenceImportLogTab();
       })
       .catch((action) => {
-        if (action === "cancel" || action === "close") {
-          goResidenceImportLogTab();
-        }
+
       });
   } catch (e) {
     console.error("导入户籍及法院信息失败:", e);

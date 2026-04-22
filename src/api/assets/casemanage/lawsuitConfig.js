@@ -53,3 +53,12 @@ export function selectLawsuitConfigOption(query) {
     params: query,
   });
 }
+
+// 按类型查询诉讼配置选项
+export function selectLawsuitConfigOptionByType(optionType) {
+  return request({
+    url: "/caseManage/lawsuitConfig/selectWithOptionByType",
+    method: "get",
+    params: { optionType },
+  });
+}

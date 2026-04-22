@@ -65,9 +65,8 @@ const visible = computed({
 const leftFields = computed(() => [
   { key: "batchNum", label: "关联资产批次", value: props.detailData?.batchNum },
   { key: "packageName", label: "资产包名称", value: props.detailData?.packageName },
-  { key: "plaintiffId", label: "原告ID", value: props.detailData?.plaintiffId },
-  { key: "itemId", label: "项目ID", value: props.detailData?.itemId },
-  { key: "productName", label: "产品名称", value: props.detailData?.productName },
+  { key: "plaintiffId", label: "原告", value: props.detailData?.plaintiffId },
+  { key: "itemId", label: "项目", value: props.detailData?.itemId },
   { key: "fileField", label: "资料目录命名字段", value: props.detailData?.fileField },
   { key: "anyou", label: "案由", value: props.detailData?.anyou },
   { key: "productDebtor", label: "债务类型", value: formatDebtorType(props.detailData?.productDebtor) },

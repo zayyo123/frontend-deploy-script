@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form
       ref="queryRef"
-      :model="queryParams" 
+      :model="queryParams"
       :inline="true"
       class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"  
-      label-width="160px"    
+      :class="{ 'h-auto': showSearch }"
+      label-width="160px"
     >
       <el-form-item label="资产包名称" prop="packageName">
         <el-select
@@ -45,14 +45,17 @@
           style="width: 300px"
           filterable
         >
-          <el-option v-for="item in anyouOptions" :key="item" :label="item" :value="item" />
+          <el-option
+            v-for="item in anyouOptions"
+            :key="`${item.code}-${item.info}`"
+            :label="item.info"
+            :value="item.info"
+          />
         </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center query-actions">
-      <el-button type="primary" icon="Search" @click="handleQuery">
-        搜索
-      </el-button>
+      <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
       <el-button icon="Refresh" @click="resetQuery">重置</el-button>
     </div>
 
@@ -75,7 +78,7 @@
       />
     </el-row>
 
-    <el-table v-loading="loading" :data="tableList">
+    <el-table ref="tableRef" v-loading="loading" :data="tableList">
       <el-table-column
         v-if="columns[0].visible"
         label="资产包名称"
@@ -98,6 +101,7 @@
         align="center"
         prop="itemName"
         :formatter="formatProjectCase"
+        class-name="multi-line-column"
         min-width="180"
         show-overflow-tooltip
       />
@@ -107,7 +111,8 @@
         align="center"
         prop="debtTransferDate"
         :formatter="formatDebtTransfer"
-        min-width="180"
+        class-name="multi-line-column"
+        min-width="200"
         show-overflow-tooltip
       />
       <el-table-column
@@ -116,7 +121,8 @@
         align="center"
         prop="publicationTime"
         :formatter="formatPublishInfo"
-        min-width="180"
+        class-name="multi-line-column"
+        min-width="200"
         show-overflow-tooltip
       />
       <el-table-column
@@ -125,6 +131,7 @@
         align="center"
         prop="receivingAccount"
         :formatter="formatReceiptInfo"
+        class-name="multi-line-column"
         min-width="180"
         show-overflow-tooltip
       />
@@ -179,8 +186,6 @@
       v-model="addDrawerOpen"
       :mode="drawerMode"
       :edit-data="currentRow"
-      :asset-batch-options="assetBatchOptions"
-      :occupied-asset-batches="occupiedAssetBatches"
       @saved="handleDrawerSaved"
     />
     <ViewLitigationConfigDrawer v-model="viewDrawerOpen" :detail-data="currentRow" />
@@ -188,13 +193,22 @@
 </template>
 
 <script setup name="LitigationConfig">
+import { nextTick } from "vue";
 import AddLitigationConfigDrawer from "./drawer/AddLitigationConfigDrawer.vue";
 import ViewLitigationConfigDrawer from "./drawer/ViewLitigationConfigDrawer.vue";
 import { ElMessageBox } from "element-plus";
-import { selectLawsuitConfigList, removeLawsuitConfig, selectLawsuitConfigDetail } from "@/api/assets/casemanage/lawsuitConfig";
+import {
+  selectLawsuitConfigList,
+  removeLawsuitConfig,
+  selectLawsuitConfigDetail,
+  selectLawsuitConfigOptionByType,
+} from "@/api/assets/casemanage/lawsuitConfig";
+import { getPackName } from "@/api/assets/asset/asset";
+
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
+const tableRef = ref(null);
 const loading = ref(false);
 const showSearch = ref(false);
 const total = ref(0);
@@ -224,18 +238,8 @@ const columns = ref([
   { key: 7, label: "添加时间", visible: true },
 ]);
 
-// TODO: 后端补充“资产包/案由下拉”接口后，改为接口直取
 const packageNameOptions = ref([]);
 const anyouOptions = ref([]);
-
-const assetBatchOptions = ref([
-  { batchNo: "LERT202604090001", assetPackageName: "东莞一期资产包" },
-  { batchNo: "LERT202604090002", assetPackageName: "华南二期资产包" },
-  { batchNo: "LERT202604090003", assetPackageName: "深圳专项资产包" },
-  { batchNo: "LERT202604090004", assetPackageName: "华东三期资产包" },
-]);
-
-const occupiedAssetBatches = computed(() => []);
 
 async function getList() {
   loading.value = true;
@@ -244,21 +248,64 @@ async function getList() {
       pageNum: queryParams.pageNum,
       pageSize: queryParams.pageSize,
     };
-    if (queryParams.packageName.trim()) params.packageName = queryParams.packageName.trim();
-    if (queryParams.legalPerson.trim()) params.legalPerson = queryParams.legalPerson.trim();
-    if (queryParams.itemName.trim()) params.itemName = queryParams.itemName.trim();
-    if (queryParams.anyou.trim()) params.anyou = queryParams.anyou.trim();
+    if (queryParams.packageName?.trim()) params.packageName = queryParams.packageName.trim();
+    if (queryParams.legalPerson?.trim()) params.legalPerson = queryParams.legalPerson.trim();
+    if (queryParams.itemName?.trim()) params.itemName = queryParams.itemName.trim();
+    if (queryParams.anyou?.trim()) params.anyou = queryParams.anyou.trim();
 
     const res = await selectLawsuitConfigList(params);
-    const rows = res?.rows || [];
-    tableList.value = rows;
-    total.value = Number(res?.total ?? 0) || 0;
 
-    // 临时：从列表数据汇总下拉（等后端下拉接口补齐后替换）
-    packageNameOptions.value = [...new Set(rows.map((item) => item?.packageName).filter(Boolean))];
-    anyouOptions.value = [...new Set(rows.map((item) => item?.anyou).filter(Boolean))];
+    const rows = Array.isArray(res?.rows)
+      ? res.rows
+      : Array.isArray(res?.data?.rows)
+      ? res.data.rows
+      : [];
+
+    // ✅ 修复一：展开运算符创建新数组引用，确保 Vue 响应式系统感知变化并重新渲染表格
+    tableList.value = [...rows];
+    total.value = Number(res?.total ?? res?.data?.total ?? 0) || 0;
+
+    // ✅ 修复二：doLayout 放入 nextTick 后的 setTimeout，等待 DOM 真正渲染完再执行布局计算
+    await nextTick();
+    setTimeout(() => {
+      tableRef.value?.doLayout?.();
+    }, 0);
+
+  } catch (e) {
+    console.error("[LitigationConfig] getList error:", e);
+    tableList.value = [];
+    total.value = 0;
   } finally {
     loading.value = false;
+  }
+}
+
+function normalizeOptionRows(res) {
+  const rows = Array.isArray(res?.data) ? res.data : [];
+  return rows
+    .map((item) => ({
+      code: item?.code ?? "",
+      info: item?.info ?? "",
+    }))
+    .filter((item) => item.code !== "" || item.info !== "");
+}
+
+async function getAnyouOptions() {
+  try {
+    const res = await selectLawsuitConfigOptionByType(3);
+    anyouOptions.value = normalizeOptionRows(res);
+  } catch (e) {
+    anyouOptions.value = [];
+  }
+}
+
+async function getPackageNameOptions() {
+  try {
+    const res = await getPackName();
+    const data = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+    packageNameOptions.value = [...new Set(data.filter((item) => !!item))];
+  } catch (e) {
+    packageNameOptions.value = [];
   }
 }
 
@@ -305,10 +352,24 @@ async function handleView(row) {
   }
 }
 
-function handleEdit(row) {
+async function handleEdit(row) {
   drawerMode.value = "edit";
-  currentRow.value = { ...row };
-  addDrawerOpen.value = true;
+  const id = row?.id;
+  if (id === undefined || id === null) {
+    currentRow.value = { ...(row || {}) };
+    addDrawerOpen.value = true;
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const res = await selectLawsuitConfigDetail(id);
+    const detail = res?.data ?? res;
+    currentRow.value = detail || {};
+    addDrawerOpen.value = true;
+  } finally {
+    loading.value = false;
+  }
 }
 
 async function handleDelete(row) {
@@ -326,34 +387,59 @@ async function handleDelete(row) {
     proxy.$modal.msgSuccess("删除成功");
     getList();
   } catch (e) {
-    // 用户取消
+    // 用户取消，忽略
   }
 }
 
 function formatJoin(parts) {
-  return parts.filter((item) => item !== null && item !== undefined && String(item).trim() !== "").join(" / ") || "-";
+  return (
+    parts
+      .filter((item) => item !== null && item !== undefined && String(item).trim() !== "")
+      .join("\n") || "-"
+  );
 }
 
-function formatProjectCase(_, __, row) {
-  return formatJoin([row.loanType, row.itemName, row.anyou]);
+function formatProjectCase(row) {
+  return formatJoin([row?.loanType, row?.itemName, row?.anyou]);
 }
 
-function formatDebtTransfer(_, __, row) {
-  return formatJoin([row.debtTransferDate, row.debtTransferBaseDate, row.debtTransferNo]);
+function formatDebtTransfer(row) {
+  return formatJoin([
+    `债转时间: ${showText(row?.debtTransferDate)}`,
+    `债转基准日: ${showText(row?.debtTransferBaseDate)}`,
+    `债转协议编号: ${showText(row?.debtTransferNo)}`,
+  ]);
 }
 
-function formatPublishInfo(_, __, row) {
-  return formatJoin([row.publicationTime, row.publicationLocation, row.officialWebsiteTime, row.officialWebsiteLimit]);
+function formatPublishInfo(row) {
+  return formatJoin([
+    `登报日期: ${showText(row?.publicationTime)}`,
+    `登报地: ${showText(row?.publicationLocation)}`,
+    `官网发布日期: ${showText(row?.officialWebsiteTime)}`,
+    `官网发布期数: ${showText(row?.officialWebsiteLimit)}`,
+  ]);
 }
 
-function formatReceiptInfo(_, __, row) {
-  return formatJoin([row.receivingAccount, row.accountOpeningBank]);
+function formatReceiptInfo(row) {
+  return formatJoin([
+    `收款账户: ${showText(row?.receivingAccount)}`,
+    `开户行: ${showText(row?.accountOpeningBank)}`,
+  ]);
 }
 
-function handleDrawerSaved(payload) {
+function showText(value) {
+  if (value === null || value === undefined || String(value).trim() === "") {
+    return "-";
+  }
+  return String(value);
+}
+
+function handleDrawerSaved() {
   getList();
 }
 
+getPackageNameOptions();
+getAnyouOptions();
 getList();
 </script>
 
@@ -372,5 +458,10 @@ getList();
 
 .h-auto {
   height: auto !important;
+}
+
+:deep(.multi-line-column .cell) {
+  white-space: pre-line;
+  line-height: 20px;
 }
 </style>
