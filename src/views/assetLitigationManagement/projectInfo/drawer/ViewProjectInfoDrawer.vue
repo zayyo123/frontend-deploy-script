@@ -44,9 +44,17 @@ const visible = computed({
 });
 
 const displayFields = computed(() => [
-  { key: "projectName", label: "项目名称", value: props.detailData?.projectName },
-  { key: "creditorFullName", label: "原债权方全称", value: props.detailData?.creditorFullName },
-  { key: "creditorShortName", label: "原债权方简称", value: props.detailData?.creditorShortName },
+  { key: "itemName", label: "项目名称", value: props.detailData?.itemName },
+  {
+    key: "originalCreditorName",
+    label: "原债权方全称",
+    value: props.detailData?.originalCreditorName,
+  },
+  {
+    key: "originalCreditorAbbreviation",
+    label: "原债权方简称",
+    value: props.detailData?.originalCreditorAbbreviation,
+  },
 ]);
 
 function showText(value) {
@@ -87,3 +95,4 @@ function showText(value) {
   justify-content: flex-end;
 }
 </style>
+

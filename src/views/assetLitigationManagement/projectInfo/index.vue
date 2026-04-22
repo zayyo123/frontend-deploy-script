@@ -8,18 +8,18 @@
       :class="{ 'h-auto': showSearch }"  
       label-width="160px"    
     >
-      <el-form-item label="原债权方全称" prop="creditorFullName">
+      <el-form-item label="原债权方全称" prop="originalCreditorName">
         <el-input
-          v-model="queryParams.creditorFullName"
+          v-model="queryParams.originalCreditorName"
           placeholder="请输入"
           clearable
           style="width: 300px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="原债权方简称" prop="creditorShortName">
+      <el-form-item label="原债权方简称" prop="originalCreditorAbbreviation">
         <el-input
-          v-model="queryParams.creditorShortName"
+          v-model="queryParams.originalCreditorAbbreviation"
           placeholder="请输入"
           clearable
           style="width: 300px"
@@ -58,7 +58,7 @@
         v-if="columns[0].visible"
         label="项目名称"
         align="center"
-        prop="projectName"
+        prop="itemName"
         min-width="160"
         show-overflow-tooltip
       />
@@ -66,7 +66,7 @@
         v-if="columns[1].visible"
         label="原债权方全称"
         align="center"
-        prop="creditorFullName"
+        prop="originalCreditorName"
         min-width="220"
         show-overflow-tooltip
       />
@@ -74,7 +74,7 @@
         v-if="columns[2].visible"
         label="原债权方简称"
         align="center"
-        prop="creditorShortName"
+        prop="originalCreditorAbbreviation"
         min-width="160"
         show-overflow-tooltip
       />
@@ -139,6 +139,7 @@
 import AddProjectInfoDrawer from "./drawer/AddProjectInfoDrawer.vue";
 import ViewProjectInfoDrawer from "./drawer/ViewProjectInfoDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import { removeProjectInfo, selectProjectInfoList } from "@/api/assets/casemanage/projectInfo";
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
@@ -154,9 +155,8 @@ const currentRow = ref({});
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  projectName: "",
-  creditorFullName: "",
-  creditorShortName: "",
+  originalCreditorName: "",
+  originalCreditorAbbreviation: "",
 });
 
 const columns = ref([
@@ -167,35 +167,27 @@ const columns = ref([
   { key: 4, label: "添加时间", visible: true },
 ]);
 
-const originList = ref([
-  {
-    id: 1,
-    projectName: "东莞市一天科技有限公司不良资产包项目",
-    creditorFullName: "东莞市一天科技有限公司",
-    creditorShortName: "一天科技",
-    createBy: "管理员",
-    createTime: "2026-04-16 10:00:00",
-  },
-]);
-
-function getList() {
+async function getList() {
   loading.value = true;
-  const projectName = queryParams.projectName.trim();
-  const creditorFullName = queryParams.creditorFullName.trim();
-  const creditorShortName = queryParams.creditorShortName.trim();
-
-  const filtered = originList.value.filter((item) => {
-    const matchProjectName = !projectName || String(item.projectName || "").includes(projectName);
-    const matchFullName = !creditorFullName || String(item.creditorFullName || "").includes(creditorFullName);
-    const matchShortName = !creditorShortName || String(item.creditorShortName || "").includes(creditorShortName);
-    return matchProjectName && matchFullName && matchShortName;
-  });
-
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+  try {
+    const res = await selectProjectInfoList({
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+      originalCreditorName: queryParams.originalCreditorName.trim(),
+      originalCreditorAbbreviation: queryParams.originalCreditorAbbreviation.trim(),
+    });
+    const rows = Array.isArray(res?.rows)
+      ? res.rows
+      : Array.isArray(res?.data?.rows)
+      ? res.data.rows
+      : Array.isArray(res?.data?.list)
+      ? res.data.list
+      : [];
+    tableList.value = rows;
+    total.value = Number(res?.total ?? res?.data?.total ?? rows.length) || 0;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleQuery() {
@@ -208,9 +200,8 @@ function resetQuery() {
   Object.assign(queryParams, {
     pageNum: 1,
     pageSize: 10,
-    projectName: "",
-    creditorFullName: "",
-    creditorShortName: "",
+    originalCreditorName: "",
+    originalCreditorAbbreviation: "",
   });
   getList();
 }
@@ -242,54 +233,19 @@ async function handleDelete(row) {
     });
 
     const id = row?.id;
-    if (id !== undefined && id !== null) {
-      originList.value = originList.value.filter((item) => item.id !== id);
-    }
+    if (id === undefined || id === null) return;
+    await removeProjectInfo(id);
     proxy.$modal.msgSuccess("删除成功");
+    if (tableList.value.length === 1 && queryParams.pageNum > 1) {
+      queryParams.pageNum -= 1;
+    }
     getList();
   } catch (e) {
     // 用户取消
   }
 }
 
-function normalizeFileList(fileList) {
-  if (!fileList) return [];
-  if (Array.isArray(fileList)) return fileList;
-  return [fileList];
-}
-
-function convertFormToRow(formData, id) {
-  const businessLicenseFiles = normalizeFileList(formData.businessLicenseFiles);
-  const legalIdFrontFiles = normalizeFileList(formData.legalIdFrontFiles);
-  const legalIdBackFiles = normalizeFileList(formData.legalIdBackFiles);
-  const legalIdProofFiles = normalizeFileList(formData.legalIdProofFiles);
-
-  return {
-    ...formData,
-    id,
-    businessLicenseFiles,
-    legalIdFrontFiles,
-    legalIdBackFiles,
-    legalIdProofFiles,
-    phone: formData.legalPhone || "",
-    idNumber: formData.legalIdNo || "",
-    position: formData.legalPosition || "",
-  };
-}
-
-function handleDrawerSaved(payload) {
-  const mode = payload?.mode;
-  const formData = payload?.data || {};
-  if (mode === "edit") {
-    const editId = currentRow.value?.id;
-    const index = originList.value.findIndex((item) => item.id === editId);
-    if (index > -1) {
-      originList.value[index] = convertFormToRow(formData, editId);
-    }
-  } else {
-    const maxId = originList.value.reduce((acc, item) => Math.max(acc, Number(item.id) || 0), 0);
-    originList.value.unshift(convertFormToRow(formData, maxId + 1));
-  }
+function handleDrawerSaved() {
   getList();
 }
 

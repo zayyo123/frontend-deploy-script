@@ -8,42 +8,45 @@
       :class="{ 'h-auto': showSearch }"  
       label-width="160px"    
     >
-      <el-form-item label="资产包名称" prop="assetPackageName">
+      <el-form-item label="资产包名称" prop="packageName">
         <el-select
-          v-model="queryParams.assetPackageName"
+          v-model="queryParams.packageName"
           placeholder="请选择资产包名称"
           clearable
           style="width: 300px"
+          filterable
         >
-          <el-option v-for="item in assetPackageOptions" :key="item" :label="item" :value="item" />
+          <el-option v-for="item in packageNameOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
-      <el-form-item label="委托方名称" prop="entrustName">
+      <el-form-item label="法代姓名（原告）" prop="legalPerson">
         <el-input
-          v-model="queryParams.entrustName"
-          placeholder="请输入委托方名称"
+          v-model="queryParams.legalPerson"
+          placeholder="请输入法代姓名（原告）"
           clearable
           style="width: 300px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="项目名称" prop="projectName">
+      <el-form-item label="项目名称" prop="itemName">
         <el-input
-          v-model="queryParams.projectName"
+          v-model="queryParams.itemName"
           placeholder="请输入项目名称"
           clearable
           style="width: 300px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="项目案由" prop="caseReason">
-        <el-input
-          v-model="queryParams.caseReason"
-          placeholder="请输入项目案由"
+      <el-form-item label="案由" prop="anyou">
+        <el-select
+          v-model="queryParams.anyou"
+          placeholder="请选择案由"
           clearable
           style="width: 300px"
-          @keyup.enter="handleQuery"
-        />
+          filterable
+        >
+          <el-option v-for="item in anyouOptions" :key="item" :label="item" :value="item" />
+        </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center query-actions">
@@ -77,15 +80,15 @@
         v-if="columns[0].visible"
         label="资产包名称"
         align="center"
-        prop="assetPackageName"
+        prop="packageName"
         min-width="170"
         show-overflow-tooltip
       />
       <el-table-column
         v-if="columns[1].visible"
-        label="委托方名称"
+        label="法代姓名（原告）"
         align="center"
-        prop="entrustName"
+        prop="legalPerson"
         min-width="160"
         show-overflow-tooltip
       />
@@ -93,7 +96,7 @@
         v-if="columns[2].visible"
         label="贷款类型/项目名称/案由"
         align="center"
-        prop="projectName"
+        prop="itemName"
         :formatter="formatProjectCase"
         min-width="180"
         show-overflow-tooltip
@@ -111,7 +114,7 @@
         v-if="columns[4].visible"
         label="登报信息/官网发布信息"
         align="center"
-        prop="newspaperInfo"
+        prop="publicationTime"
         :formatter="formatPublishInfo"
         min-width="180"
         show-overflow-tooltip
@@ -120,7 +123,7 @@
         v-if="columns[5].visible"
         label="收款账号/开户行"
         align="center"
-        prop="receiptAccount"
+        prop="receivingAccount"
         :formatter="formatReceiptInfo"
         min-width="180"
         show-overflow-tooltip
@@ -188,6 +191,7 @@
 import AddLitigationConfigDrawer from "./drawer/AddLitigationConfigDrawer.vue";
 import ViewLitigationConfigDrawer from "./drawer/ViewLitigationConfigDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import { selectLawsuitConfigList, removeLawsuitConfig, selectLawsuitConfigDetail } from "@/api/assets/casemanage/lawsuitConfig";
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
@@ -203,15 +207,15 @@ const currentRow = ref({});
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  assetPackageName: "",
-  entrustName: "",
-  projectName: "",
-  caseReason: "",
+  packageName: "",
+  legalPerson: "",
+  itemName: "",
+  anyou: "",
 });
 
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
-  { key: 1, label: "委托方名称", visible: true },
+  { key: 1, label: "法代姓名（原告）", visible: true },
   { key: 2, label: "贷款类型/项目名称/案由", visible: true },
   { key: 3, label: "债权转让时间/基准日/协议编号", visible: true },
   { key: 4, label: "登报信息/官网发布信息", visible: true },
@@ -220,11 +224,9 @@ const columns = ref([
   { key: 7, label: "添加时间", visible: true },
 ]);
 
-const assetPackageOptions = ref([
-  "东莞一期资产包",
-  "华南二期资产包",
-  "深圳专项资产包",
-]);
+// TODO: 后端补充“资产包/案由下拉”接口后，改为接口直取
+const packageNameOptions = ref([]);
+const anyouOptions = ref([]);
 
 const assetBatchOptions = ref([
   { batchNo: "LERT202604090001", assetPackageName: "东莞一期资产包" },
@@ -233,74 +235,31 @@ const assetBatchOptions = ref([
   { batchNo: "LERT202604090004", assetPackageName: "华东三期资产包" },
 ]);
 
-const originList = ref([
-  {
-    id: 1,
-    assetBatch: "LERT202604090001",
-    assetPackageName: "东莞一期资产包",
-    entrustName: "东莞资产管理有限公司",
-    projectName: "东莞市一天科技有限公司不良资产包项目",
-    loanType: "经营贷",
-    caseReason: "金融借款纠纷",
-    debtTransferDate: "2025-06-10",
-    baseDate: "2025-06-30",
-    agreementNo: "DG-2025-001",
-    newspaperInfo: "南方法制报A3版",
-    officialNoticeInfo: "资产公司官网公告第12期",
-    receiptAccount: "622202*********6789",
-    bankName: "中国工商银行东莞分行",
-    createBy: "管理员",
-    createTime: "2026-04-16 10:00:00",
-  },
-  {
-    id: 2,
-    assetBatch: "LERT202604090002",
-    assetPackageName: "华南二期资产包",
-    entrustName: "华南资产运营有限公司",
-    projectName: "华南二期批量诉讼项目",
-    loanType: "信用卡",
-    caseReason: "信用卡纠纷",
-    debtTransferDate: "2025-08-15",
-    baseDate: "2025-08-31",
-    agreementNo: "HN-2025-018",
-    newspaperInfo: "广州日报B2版",
-    officialNoticeInfo: "华南资管官网公告第8期",
-    receiptAccount: "621700*********2231",
-    bankName: "中国建设银行广州分行",
-    createBy: "测试用户",
-    createTime: "2026-04-18 11:30:00",
-  },
-]);
+const occupiedAssetBatches = computed(() => []);
 
-const occupiedAssetBatches = computed(() =>
-  originList.value
-    .filter((item) => item.assetBatch)
-    .map((item) => ({
-      configId: item.id,
-      batchNo: item.assetBatch,
-    }))
-);
-
-function getList() {
+async function getList() {
   loading.value = true;
-  const assetPackageName = queryParams.assetPackageName.trim();
-  const entrustName = queryParams.entrustName.trim();
-  const projectName = queryParams.projectName.trim();
-  const caseReason = queryParams.caseReason.trim();
+  try {
+    const params = {
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+    };
+    if (queryParams.packageName.trim()) params.packageName = queryParams.packageName.trim();
+    if (queryParams.legalPerson.trim()) params.legalPerson = queryParams.legalPerson.trim();
+    if (queryParams.itemName.trim()) params.itemName = queryParams.itemName.trim();
+    if (queryParams.anyou.trim()) params.anyou = queryParams.anyou.trim();
 
-  const filtered = originList.value.filter((item) => {
-    const matchPackage = !assetPackageName || String(item.assetPackageName || "").includes(assetPackageName);
-    const matchEntrust = !entrustName || String(item.entrustName || "").includes(entrustName);
-    const matchProject = !projectName || String(item.projectName || "").includes(projectName);
-    const matchCaseReason = !caseReason || String(item.caseReason || "").includes(caseReason);
-    return matchPackage && matchEntrust && matchProject && matchCaseReason;
-  });
+    const res = await selectLawsuitConfigList(params);
+    const rows = res?.rows || [];
+    tableList.value = rows;
+    total.value = Number(res?.total ?? 0) || 0;
 
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+    // 临时：从列表数据汇总下拉（等后端下拉接口补齐后替换）
+    packageNameOptions.value = [...new Set(rows.map((item) => item?.packageName).filter(Boolean))];
+    anyouOptions.value = [...new Set(rows.map((item) => item?.anyou).filter(Boolean))];
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleQuery() {
@@ -313,10 +272,10 @@ function resetQuery() {
   Object.assign(queryParams, {
     pageNum: 1,
     pageSize: 10,
-    assetPackageName: "",
-    entrustName: "",
-    projectName: "",
-    caseReason: "",
+    packageName: "",
+    legalPerson: "",
+    itemName: "",
+    anyou: "",
   });
   getList();
 }
@@ -327,9 +286,23 @@ function handleAdd() {
   addDrawerOpen.value = true;
 }
 
-function handleView(row) {
-  currentRow.value = { ...row };
-  viewDrawerOpen.value = true;
+async function handleView(row) {
+  const id = row?.id;
+  if (id === undefined || id === null) {
+    currentRow.value = { ...(row || {}) };
+    viewDrawerOpen.value = true;
+    return;
+  }
+
+  loading.value = true;
+  try {
+    const res = await selectLawsuitConfigDetail(id);
+    const detail = res?.data ?? res;
+    currentRow.value = detail || {};
+    viewDrawerOpen.value = true;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleEdit(row) {
@@ -348,9 +321,8 @@ async function handleDelete(row) {
     });
 
     const id = row?.id;
-    if (id !== undefined && id !== null) {
-      originList.value = originList.value.filter((item) => item.id !== id);
-    }
+    if (id === undefined || id === null) return;
+    await removeLawsuitConfig(id);
     proxy.$modal.msgSuccess("删除成功");
     getList();
   } catch (e) {
@@ -358,60 +330,27 @@ async function handleDelete(row) {
   }
 }
 
-function convertFormToRow(formData, id) {
-  return {
-    id,
-    assetBatch: formData.assetBatch || "",
-    assetPackageName: formData.assetPackageName || "",
-    entrustName: formData.entrustName || "",
-    projectName: formData.projectName || "",
-    loanType: formData.loanType || "",
-    caseReason: formData.caseReason || "",
-    debtTransferDate: formData.debtTransferDate || "",
-    baseDate: formData.baseDate || "",
-    agreementNo: formData.agreementNo || "",
-    newspaperInfo: formData.newspaperInfo || "",
-    officialNoticeInfo: formData.officialNoticeInfo || "",
-    receiptAccount: formData.receiptAccount || "",
-    bankName: formData.bankName || "",
-    createBy: formData.createBy || "当前用户",
-    createTime: formData.createTime || new Date().toLocaleString("zh-CN", { hour12: false }),
-  };
-}
-
 function formatJoin(parts) {
   return parts.filter((item) => item !== null && item !== undefined && String(item).trim() !== "").join(" / ") || "-";
 }
 
 function formatProjectCase(_, __, row) {
-  return formatJoin([row.loanType, row.projectName, row.caseReason]);
+  return formatJoin([row.loanType, row.itemName, row.anyou]);
 }
 
 function formatDebtTransfer(_, __, row) {
-  return formatJoin([row.debtTransferDate, row.baseDate, row.agreementNo]);
+  return formatJoin([row.debtTransferDate, row.debtTransferBaseDate, row.debtTransferNo]);
 }
 
 function formatPublishInfo(_, __, row) {
-  return formatJoin([row.newspaperInfo, row.officialNoticeInfo]);
+  return formatJoin([row.publicationTime, row.publicationLocation, row.officialWebsiteTime, row.officialWebsiteLimit]);
 }
 
 function formatReceiptInfo(_, __, row) {
-  return formatJoin([row.receiptAccount, row.bankName]);
+  return formatJoin([row.receivingAccount, row.accountOpeningBank]);
 }
 
 function handleDrawerSaved(payload) {
-  const mode = payload?.mode;
-  const formData = payload?.data || {};
-  if (mode === "edit") {
-    const editId = currentRow.value?.id;
-    const index = originList.value.findIndex((item) => item.id === editId);
-    if (index > -1) {
-      originList.value[index] = convertFormToRow(formData, editId);
-    }
-  } else {
-    const maxId = originList.value.reduce((acc, item) => Math.max(acc, Number(item.id) || 0), 0);
-    originList.value.unshift(convertFormToRow(formData, maxId + 1));
-  }
   getList();
 }
 

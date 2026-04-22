@@ -83,6 +83,7 @@
 import { computed, reactive, ref, watch, nextTick } from "vue";
 import { ElMessage } from "element-plus";
 import { getToken } from "@/utils/auth";
+import { editLawsuitTemplate } from "@/api/assets/casemanage/lawsuitTemplate";
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -106,6 +107,7 @@ const upload = reactive({
 
 const emptyForm = {
   id: undefined,
+  productId: undefined,
   assetPackageName: "",
   assetBatchNo: "",
   templateName: "",
@@ -128,6 +130,9 @@ function resetFormData() {
 function fillFormData(data = {}) {
   uploadRef.value?.clearFiles?.();
   fileList.value = [];
+  const assetPackageName = data?.assetPackageName || data?.packageName || "";
+  const assetBatchNo = data?.assetBatchNo || data?.batchNum || "";
+  const enabled = typeof data?.enabled === "boolean" ? data.enabled : !!data?.synchronous;
   const currentTemplateName = data?.currentTemplateName || data?.templateFileName || data?.templateName || "";
   const currentTemplateUrl = data?.currentTemplateUrl || data?.templateFileUrl || data?.templateUrl || "";
   const fileName = data?.fileName || data?.newTemplateFileName || "";
@@ -136,6 +141,9 @@ function fillFormData(data = {}) {
   Object.assign(form, {
     ...emptyForm,
     ...data,
+    assetPackageName,
+    assetBatchNo,
+    enabled,
     currentTemplateName,
     currentTemplateUrl,
     fileName,
@@ -168,13 +176,22 @@ function handleSave() {
   formRef.value?.validate?.((valid) => {
     if (!valid) return;
     saving.value = true;
-    try {
-      emit("saved", { data: { ...form } });
-      ElMessage.success("保存成功（演示）");
-      visible.value = false;
-    } finally {
-      saving.value = false;
-    }
+    const payload = {
+      id: form.id ?? props.editData?.id,
+      productId: form.productId ?? props.editData?.productId ?? props.editData?.lawsuitConfigId,
+      templateName: form.templateName || "",
+      templatePath: form.fileUrl || "",
+      synchronous: !!form.enabled,
+    };
+    editLawsuitTemplate(payload)
+      .then(() => {
+        emit("saved", { data: { ...form, synchronous: payload.synchronous, templatePath: payload.templatePath } });
+        ElMessage.success("保存成功");
+        visible.value = false;
+      })
+      .finally(() => {
+        saving.value = false;
+      });
   });
 }
 

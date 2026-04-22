@@ -212,3 +212,21 @@ export function caseExAcctByAssetApi(data) {
         data
     })
 }
+
+// 下载导入户籍及法院信息模板
+export function downloadCensusCourtTemplateApi(data) {
+    return request({
+        url: '/caseManage/case/download/censusCourtTemplate',
+        method: 'post',
+        data
+    })
+}
+
+// 导入户籍及法院信息
+export function importCensusCourtInfoApi(data) {
+    return request({
+        url: '/caseManage/asset/import/censusCourtInfo',
+        method: 'post',
+        data
+    })
+}

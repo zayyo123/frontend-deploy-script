@@ -17,15 +17,6 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="原债权方简称" prop="creditorShortName">
-        <el-input
-          v-model="queryParams.creditorShortName"
-          placeholder="请输入原债权方简称"
-          clearable
-          style="width: 300px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
     </el-form>
     <div class="text-center query-actions">
       <el-button type="primary" icon="Search" @click="handleQuery">
@@ -66,21 +57,21 @@
         v-if="columns[1].visible"
         label="档案数量"
         align="center"
-        prop="archiveCount"
+        prop="archiveNum"
         min-width="120"
       />
       <el-table-column
         v-if="columns[2].visible"
         label="在库数量"
         align="center"
-        prop="inStockCount"
+        prop="stockNum"
         min-width="120"
       />
       <el-table-column
         v-if="columns[3].visible"
         label="出借数量"
         align="center"
-        prop="lentCount"
+        prop="borrowNum"
         min-width="120"
       />
       <el-table-column label="操作" align="center" width="180" fixed="right">
@@ -128,6 +119,7 @@
 import AddPublicArchiveDrawer from "./drawer/AddPublicArchiveDrawer.vue";
 import ViewPublicArchiveDrawer from "./drawer/ViewPublicArchiveDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import { removeLawsuitArchive, selectLawsuitArchiveList } from "@/api/assets/casemanage/publicArchive";
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
@@ -144,7 +136,6 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   archiveName: "",
-  creditorShortName: "",
 });
 
 const columns = ref([
@@ -154,33 +145,25 @@ const columns = ref([
   { key: 3, label: "出借数量", visible: true },
 ]);
 
-const originList = ref([
-  {
-    id: 1,
-    archiveName: "档案名称",
-    creditorShortName: "原债权方简称",
-    archiveCount: 50,
-    inStockCount: 48,
-    lentCount: 2,
-  },
-]);
+const originList = ref([]);
 
-function getList() {
+async function getList() {
   loading.value = true;
-  const archiveName = queryParams.archiveName.trim();
-  const creditorShortName = queryParams.creditorShortName.trim();
-
-  const filtered = originList.value.filter((item) => {
-    const matchArchive = !archiveName || String(item.archiveName || "").includes(archiveName);
-    const matchCreditorShort = !creditorShortName || String(item.creditorShortName || "").includes(creditorShortName);
-    return matchArchive && matchCreditorShort;
-  });
-
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+  try {
+    const params = {
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+    };
+    if (queryParams.archiveName?.trim()) {
+      params.archiveName = queryParams.archiveName.trim();
+    }
+    const res = await selectLawsuitArchiveList(params);
+    tableList.value = res?.rows || res?.data?.rows || [];
+    total.value = Number(res?.total ?? res?.data?.total ?? 0) || 0;
+    originList.value = tableList.value;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleQuery() {
@@ -194,7 +177,6 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     archiveName: "",
-    creditorShortName: "",
   });
   getList();
 }
@@ -227,7 +209,7 @@ async function handleDelete(row) {
 
     const id = row?.id;
     if (id !== undefined && id !== null) {
-      originList.value = originList.value.filter((item) => item.id !== id);
+      await removeLawsuitArchive(id);
     }
     proxy.$modal.msgSuccess("删除成功");
     getList();

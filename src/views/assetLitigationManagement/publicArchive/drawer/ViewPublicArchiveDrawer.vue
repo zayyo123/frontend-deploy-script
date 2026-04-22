@@ -12,13 +12,13 @@
           <span class="value-text">{{ showText(props.detailData?.archiveName) }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="档案数量">
-          <span class="value-text">{{ showText(props.detailData?.archiveCount) }}</span>
+          <span class="value-text">{{ showText(props.detailData?.archiveNum ?? props.detailData?.archiveCount) }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="在库数量">
-          <span class="value-text">{{ showText(props.detailData?.inStockCount) }}</span>
+          <span class="value-text">{{ showText(props.detailData?.stockNum ?? props.detailData?.inStockCount) }}</span>
         </el-descriptions-item>
         <el-descriptions-item label="出借数量">
-          <span class="value-text">{{ showText(props.detailData?.lentCount) }}</span>
+          <span class="value-text">{{ showText(props.detailData?.borrowNum ?? props.detailData?.lentCount) }}</span>
         </el-descriptions-item>
       </el-descriptions>
     </div>

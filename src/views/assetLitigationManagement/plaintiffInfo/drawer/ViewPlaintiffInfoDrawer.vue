@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <el-drawer
     v-model="visible"
     title="查看原告信息"
@@ -15,7 +15,7 @@
                 <template v-if="item.type === 'file'">
                   <template v-if="item.file">
                     <div class="file-preview-line">
-                      <span class="file-name">{{ getFileName(item.file) }}</span>
+                      <span class="file-name">{{ item.label || getFileName(item.file) }}</span>
                       <el-button link type="primary" @click="openPdfPreview(item.label, item.file)">
                         预览文件
                       </el-button>
@@ -67,21 +67,21 @@ const previewUrl = ref("");
 
 const displayFields = computed(() => [
   { key: "companyName", type: "text", label: "公司名称", value: props.detailData?.companyName },
-  { key: "companyShortName", type: "text", label: "公司简称", value: props.detailData?.companyShortName },
-  { key: "businessLicenseNo", type: "text", label: "营业执照", value: props.detailData?.businessLicenseNo },
-  { key: "businessLicenseFiles", type: "file", label: "营业执照文件", file: getFirstFile(props.detailData?.businessLicenseFiles) },
-  { key: "companyNature", type: "text", label: "公司性质", value: props.detailData?.companyNature },
-  { key: "legalPosition", type: "text", label: "法人代表职位", value: props.detailData?.legalPosition || props.detailData?.position },
-  { key: "legalName", type: "text", label: "自然人/法人代表姓名", value: props.detailData?.legalName },
-  { key: "legalPhone", type: "text", label: "自然人/法人代表手机号", value: props.detailData?.legalPhone || props.detailData?.phone },
-  { key: "legalIdNo", type: "text", label: "自然人/法人代表身份证", value: props.detailData?.legalIdNo || props.detailData?.idNumber },
-  { key: "legalIdFrontFiles", type: "file", label: "自然人/法人代表身份证正面", file: getFirstFile(props.detailData?.legalIdFrontFiles) },
-  { key: "legalIdBackFiles", type: "file", label: "自然人/法人代表身份证反面", file: getFirstFile(props.detailData?.legalIdBackFiles) },
-  { key: "legalIdProofFiles", type: "file", label: "法人代表身份证明书", file: getFirstFile(props.detailData?.legalIdProofFiles) },
-  { key: "province", type: "text", label: "省份", value: props.detailData?.province },
-  { key: "city", type: "text", label: "城市", value: props.detailData?.city },
-  { key: "district", type: "text", label: "区县", value: props.detailData?.district },
-  { key: "detailAddress", type: "text", label: "详细地址", value: props.detailData?.detailAddress },
+  { key: "companyAbbreviation", type: "text", label: "公司简称", value: props.detailData?.companyAbbreviation },
+  { key: "companyNo", type: "text", label: "营业执照", value: props.detailData?.companyNo },
+  { key: "companyNoFile", type: "file", label: "营业执照文件", file: getFirstFile(props.detailData?.companyNoFile) },
+  { key: "companyType", type: "text", label: "公司性质", value: props.detailData?.companyType },
+  { key: "legalPosition", type: "text", label: "法人代表职位", value: props.detailData?.legalPosition },
+  { key: "legalPerson", type: "text", label: "自然人/法人代表姓名", value: props.detailData?.legalPerson },
+  { key: "legalPersonPhone", type: "text", label: "自然人/法人代表手机号", value: props.detailData?.legalPersonPhone },
+  { key: "legalPersonIdCard", type: "text", label: "自然人/法人代表身份证", value: props.detailData?.legalPersonIdCard },
+  { key: "legalPersonIdCard1File", type: "file", label: "自然人/法人代表身份证正面", file: getFirstFile(props.detailData?.legalPersonIdCard1File) },
+  { key: "legalPersonIdCard2File", type: "file", label: "自然人/法人代表身份证反面", file: getFirstFile(props.detailData?.legalPersonIdCard2File) },
+  { key: "legalPersonIdCardZms", type: "file", label: "法人代表身份证明书", file: getFirstFile(props.detailData?.legalPersonIdCardZms) },
+  { key: "addressProvince", type: "text", label: "省份", value: props.detailData?.addressProvince },
+  { key: "addressCity", type: "text", label: "城市", value: props.detailData?.addressCity },
+  { key: "addressArea", type: "text", label: "区县", value: props.detailData?.addressArea },
+  { key: "regAddress", type: "text", label: "详细地址", value: props.detailData?.regAddress },
 ]);
 
 function getFirstFile(fileList) {
@@ -92,11 +92,13 @@ function getFirstFile(fileList) {
 
 function getFileName(file) {
   if (!file) return "";
+  if (typeof file === "string") return file.split("/").pop() || "未命名文件";
   return file.fileName || file.name || "未命名文件";
 }
 
 function getFileUrl(file) {
   if (!file) return "";
+  if (typeof file === "string") return file;
   return file.fileUrl || file.url || "";
 }
 
@@ -161,3 +163,4 @@ function openPdfPreview(label, file) {
   justify-content: flex-end;
 }
 </style>
+

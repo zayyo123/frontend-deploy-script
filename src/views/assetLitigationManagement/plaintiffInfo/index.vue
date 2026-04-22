@@ -1,12 +1,12 @@
-<template>
+﻿<template>
   <div class="app-container">
     <el-form
       ref="queryRef"
-      :model="queryParams" 
+      :model="queryParams"
       :inline="true"
       class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"  
-      label-width="160px"    
+      :class="{ 'h-auto': showSearch }"
+      label-width="160px"
     >
       <el-form-item label="公司名称" prop="companyName">
         <el-input
@@ -17,9 +17,9 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="自然人/法人代表姓名" prop="legalName">
+      <el-form-item label="自然人/法人代表姓名" prop="legalPerson">
         <el-input
-          v-model="queryParams.legalName"
+          v-model="queryParams.legalPerson"
           placeholder="请输入"
           clearable
           style="width: 300px"
@@ -58,28 +58,28 @@
         v-if="columns[0].visible"
         label="自然人/法人代表姓名"
         align="center"
-        prop="legalName"
+        prop="legalPerson"
         min-width="140"
       />
       <el-table-column
         v-if="columns[1].visible"
         label="手机号"
         align="center"
-        prop="phone"
+        prop="legalPersonPhone"
         min-width="120"
       />
       <el-table-column
         v-if="columns[2].visible"
         label="法人代表身份证"
         align="center"
-        prop="idNumber"
+        prop="legalPersonIdCard"
         min-width="150"
       />
       <el-table-column
         v-if="columns[3].visible"
         label="省份"
         align="center"
-        prop="province"
+        prop="addressProvince"
         min-width="100"
         show-overflow-tooltip
       />
@@ -87,7 +87,7 @@
         v-if="columns[4].visible"
         label="城市"
         align="center"
-        prop="city"
+        prop="addressCity"
         min-width="100"
         show-overflow-tooltip
       />
@@ -95,7 +95,7 @@
         v-if="columns[5].visible"
         label="区县"
         align="center"
-        prop="district"
+        prop="addressArea"
         min-width="100"
         show-overflow-tooltip
       />
@@ -103,7 +103,7 @@
         v-if="columns[6].visible"
         label="详细地址"
         align="center"
-        prop="detailAddress"
+        prop="regAddress"
         min-width="210"
         show-overflow-tooltip
       />
@@ -127,7 +127,7 @@
         v-if="columns[9].visible"
         label="营业执照"
         align="center"
-        prop="businessLicenseNo"
+        prop="companyNo"
         min-width="160"
         show-overflow-tooltip
       />
@@ -135,7 +135,7 @@
         v-if="columns[10].visible"
         label="公司性质"
         align="center"
-        prop="companyNature"
+        prop="companyType"
         min-width="140"
         show-overflow-tooltip
       />
@@ -200,6 +200,7 @@
 import AddPlaintiffInfoDrawer from "./drawer/AddPlaintiffInfoDrawer.vue";
 import ViewPlaintiffInfoDrawer from "./drawer/ViewPlaintiffInfoDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import { addPlaintiff, editPlaintiff, selectPlaintiffList, removePlaintiff, selectPlaintiffDetail } from "@/api/assets/casemanage/plaintiff";
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
@@ -216,7 +217,7 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   companyName: "",
-  legalName: "",
+  legalPerson: "",
 });
 
 const columns = ref([
@@ -235,49 +236,52 @@ const columns = ref([
   { key: 12, label: "添加时间", visible: true },
 ]);
 
-const originList = ref([
-  {
-    id: 1,
-    companyName: "东莞市一天科技有限公司",
-    companyShortName: "一天科技",
-    businessLicenseNo: "441900199101019310",
-    businessLicenseFiles: [],
-    companyNature: "有限责任公司",
-      createBy: "管理员",
-      createTime: "2026-04-16 10:00:00",
-    legalPosition: "总经理",
-    legalName: "张一天",
-    legalPhone: "13313712371",
-    legalIdNo: "441900199101019310",
-    legalIdFrontFiles: [{ name: "身份证正面.pdf", url: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf" }],
-    legalIdBackFiles: [{ name: "身份证反面.pdf", url: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf" }],
-    legalIdProofFiles: [{ name: "身份证明书.pdf", url: "https://mozilla.github.io/pdf.js/web/compressed.tracemonkey-pldi-09.pdf" }],
-    province: "广东省",
-    city: "东莞市",
-    district: "南城区",
-    detailAddress: "广东省东莞市南城街道众创金融街808室",
-    phone: "13313712371",
-    idNumber: "441900199101019310",
-    position: "总经理",
-  },
-]);
+function normalizeFileField(value) {
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (typeof value === "string") {
+    const fileName = value.split("/").pop() || "文件";
+    return [{ name: fileName, fileName, url: value, fileUrl: value, path: value }];
+  }
+  return [value];
+}
 
-function getList() {
+function normalizePlaintiffDetail(detail = {}) {
+  return {
+    ...detail,
+    companyNoFile: normalizeFileField(detail.companyNoFile),
+    legalPersonIdCard1File: normalizeFileField(detail.legalPersonIdCard1File),
+    legalPersonIdCard2File: normalizeFileField(detail.legalPersonIdCard2File),
+    legalPersonIdCardZms: normalizeFileField(detail.legalPersonIdCardZms),
+  };
+}
+
+async function getList() {
   loading.value = true;
-  const companyName = queryParams.companyName.trim();
-  const legalName = queryParams.legalName.trim();
-
-  const filtered = originList.value.filter((item) => {
-    const matchCompany = !companyName || item.companyName.includes(companyName);
-    const matchLegalName = !legalName || item.legalName.includes(legalName);
-    return matchCompany && matchLegalName;
-  });
-
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+  try {
+    const params = {
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+    };
+    if (queryParams.companyName.trim()) {
+      params.companyName = queryParams.companyName.trim();
+    }
+    if (queryParams.legalPerson.trim()) {
+      params.legalPerson = queryParams.legalPerson.trim();
+    }
+    const res = await selectPlaintiffList(params);
+    const rows = Array.isArray(res?.rows)
+      ? res.rows
+      : Array.isArray(res?.data?.rows)
+      ? res.data.rows
+      : Array.isArray(res?.data?.list)
+      ? res.data.list
+      : [];
+    tableList.value = rows;
+    total.value = Number(res?.total ?? res?.data?.total ?? rows.length) || 0;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleQuery() {
@@ -291,7 +295,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     companyName: "",
-    legalName: "",
+    legalPerson: "",
   });
   getList();
 }
@@ -302,20 +306,28 @@ function handleAdd() {
   addDrawerOpen.value = true;
 }
 
-function handleView(row) {
-  currentRow.value = { ...row };
+async function handleView(row) {
+  const id = row?.id;
+  if (id === undefined || id === null) return;
+  const res = await selectPlaintiffDetail(id);
+  const detailData = res?.data ?? res ?? {};
+  currentRow.value = normalizePlaintiffDetail(detailData);
   viewDrawerOpen.value = true;
 }
 
-function handleEdit(row) {
+async function handleEdit(row) {
+  const id = row?.id;
+  if (id === undefined || id === null) return;
   drawerMode.value = "edit";
-  currentRow.value = { ...row };
+  const res = await selectPlaintiffDetail(id);
+  const detailData = res?.data ?? res ?? {};
+  currentRow.value = normalizePlaintiffDetail({ ...detailData, id });
   addDrawerOpen.value = true;
 }
 
 async function handleDelete(row) {
   try {
-    await ElMessageBox.confirm(`确认删除吗？`, "提示", {
+    await ElMessageBox.confirm(`确定删除吗？`, "提示", {
       confirmButtonText: "确定",
       cancelButtonText: "取消",
       type: "warning",
@@ -323,55 +335,35 @@ async function handleDelete(row) {
     });
 
     const id = row?.id;
-    if (id !== undefined && id !== null) {
-      originList.value = originList.value.filter((item) => item.id !== id);
-    }
+    if (id === undefined || id === null) return;
+    await removePlaintiff(id);
     proxy.$modal.msgSuccess("删除成功");
+    if (tableList.value.length === 1 && queryParams.pageNum > 1) {
+      queryParams.pageNum -= 1;
+    }
     getList();
   } catch (e) {
-    // 用户取消
+    // 鐢ㄦ埛鍙栨秷
   }
 }
 
-function normalizeFileList(fileList) {
-  if (!fileList) return [];
-  if (Array.isArray(fileList)) return fileList;
-  return [fileList];
-}
-
-function convertFormToRow(formData, id) {
-  const businessLicenseFiles = normalizeFileList(formData.businessLicenseFiles);
-  const legalIdFrontFiles = normalizeFileList(formData.legalIdFrontFiles);
-  const legalIdBackFiles = normalizeFileList(formData.legalIdBackFiles);
-  const legalIdProofFiles = normalizeFileList(formData.legalIdProofFiles);
-
-  return {
-    ...formData,
-    id,
-    businessLicenseFiles,
-    legalIdFrontFiles,
-    legalIdBackFiles,
-    legalIdProofFiles,
-    phone: formData.legalPhone || "",
-    idNumber: formData.legalIdNo || "",
-    position: formData.legalPosition || "",
-  };
-}
-
-function handleDrawerSaved(payload) {
+async function handleDrawerSaved(payload) {
   const mode = payload?.mode;
   const formData = payload?.data || {};
-  if (mode === "edit") {
-    const editId = currentRow.value?.id;
-    const index = originList.value.findIndex((item) => item.id === editId);
-    if (index > -1) {
-      originList.value[index] = convertFormToRow(formData, editId);
+  try {
+    if (mode === "add") {
+      await addPlaintiff(formData);
+      proxy.$modal.msgSuccess("新增成功");
+    } else {
+      const editId = formData?.id ?? currentRow.value?.id;
+      await editPlaintiff({ ...formData, id: editId });
+      proxy.$modal.msgSuccess("编辑成功");
     }
-  } else {
-    const maxId = originList.value.reduce((acc, item) => Math.max(acc, Number(item.id) || 0), 0);
-    originList.value.unshift(convertFormToRow(formData, maxId + 1));
+    addDrawerOpen.value = false;
+    getList();
+  } catch (error) {
+    // 保存失败时保持抽屉开启，便于继续修改
   }
-  getList();
 }
 
 getList();
@@ -394,3 +386,4 @@ getList();
   height: auto !important;
 }
 </style>
+

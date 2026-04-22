@@ -40,6 +40,7 @@
 <script setup name="AddPublicArchiveDrawer">
 import { computed, reactive, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import { addLawsuitArchive, editLawsuitArchive } from "@/api/assets/casemanage/publicArchive";
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -56,6 +57,7 @@ const visible = computed({
 const formRef = ref(null);
 const saving = ref(false);
 const emptyForm = {
+  id: undefined,
   archiveName: "",
   archiveCount: 0,
 };
@@ -74,7 +76,9 @@ function fillFormData(data = {}) {
   Object.assign(form, {
     ...emptyForm,
     ...data,
-    archiveCount: Number.isFinite(Number(data.archiveCount)) ? Number(data.archiveCount) : 0,
+    archiveCount: Number.isFinite(Number(data.archiveCount ?? data.archiveNum))
+      ? Number(data.archiveCount ?? data.archiveNum)
+      : 0,
   });
   formRef.value?.clearValidate?.();
 }
@@ -121,13 +125,28 @@ function handleSave() {
   formRef.value?.validate?.((valid) => {
     if (!valid) return;
     saving.value = true;
-    try {
-      emit("saved", { mode: props.mode, data: { ...form } });
-      ElMessage.success("保存成功（演示）");
-      visible.value = false;
-    } finally {
-      saving.value = false;
-    }
+    const payload = {
+      id: props.mode === "edit" ? (form.id ?? props.editData?.id) : undefined,
+      archiveName: (form.archiveName || "").trim(),
+      archiveNum: Number(form.archiveCount || 0),
+    };
+    const api = props.mode === "edit" ? editLawsuitArchive : addLawsuitArchive;
+    api(payload)
+      .then(() => {
+        emit("saved", {
+          mode: props.mode,
+          data: {
+            ...form,
+            id: payload.id ?? form.id,
+            archiveNum: payload.archiveNum,
+          },
+        });
+        ElMessage.success("保存成功");
+        visible.value = false;
+      })
+      .finally(() => {
+        saving.value = false;
+      });
   });
 }
 </script>

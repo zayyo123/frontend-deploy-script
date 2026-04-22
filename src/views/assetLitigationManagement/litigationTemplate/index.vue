@@ -17,23 +17,39 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="资产包名称" prop="assetPackageName">
-        <el-input
-          v-model="queryParams.assetPackageName"
-          placeholder="请输入资产包名称"
+      <el-form-item label="资产包名称" prop="packageName">
+        <el-select
+          v-model="queryParams.packageName"
+          placeholder="请选择资产包名称"
           clearable
           style="width: 300px"
-          @keyup.enter="handleQuery"
-        />
+          filterable
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="option in packageNameOptions"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
       </el-form-item>
-      <el-form-item label="资产批次号" prop="assetBatchNo">
-        <el-input
-          v-model="queryParams.assetBatchNo"
-          placeholder="请输入资产批次号"
+      <el-form-item label="资产批次号" prop="batchNum">
+        <el-select
+          v-model="queryParams.batchNum"
+          placeholder="请选择资产批次号"
           clearable
           style="width: 300px"
-          @keyup.enter="handleQuery"
-        />
+          filterable
+          @change="handleQuery"
+        >
+          <el-option
+            v-for="option in batchNumOptions"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center query-actions">
@@ -56,7 +72,7 @@
         v-if="columns[0].visible"
         label="资产包名称"
         align="center"
-        prop="assetPackageName"
+        prop="packageName"
         min-width="200"
         show-overflow-tooltip
       />
@@ -64,7 +80,7 @@
         v-if="columns[1].visible"
         label="资产批次号"
         align="center"
-        prop="assetBatchNo"
+        prop="batchNum"
         min-width="180"
         show-overflow-tooltip
       />
@@ -80,11 +96,11 @@
         v-if="columns[3].visible"
         label="同步给机构"
         align="center"
-        prop="enabled"
+        prop="synchronous"
         min-width="120"
       >
         <template #default="{ row }">
-          <el-icon v-if="row.enabled" color="#67C23A" size="18"><SuccessFilled /></el-icon>
+          <el-icon v-if="row.synchronous" color="#67C23A" size="18"><SuccessFilled /></el-icon>
           <el-icon v-else color="#F56C6C" size="18"><CircleCloseFilled /></el-icon>
         </template>
       </el-table-column>
@@ -92,7 +108,7 @@
         v-if="columns[4].visible"
         label="生成时间"
         align="center"
-        prop="generatedTime"
+        prop="createTime"
         min-width="160"
         show-overflow-tooltip
       />
@@ -141,6 +157,12 @@
 <script setup name="LitigationTemplate">
 import EditLitigationTemplateDrawer from "./drawer/EditLitigationTemplateDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import {
+  selectLawsuitTemplateList,
+  pushLawsuitTemplate,
+  selectLawsuitTemplateBatchNumOptions,
+  selectLawsuitTemplatePackageNameOptions,
+} from "@/api/assets/casemanage/lawsuitTemplate";
 const { proxy } = getCurrentInstance();
 
 const queryRef = ref(null);
@@ -151,13 +173,15 @@ const tableList = ref([]);
 const editDrawerOpen = ref(false);
 const viewDrawerOpen = ref(false);
 const currentRow = ref({});
+const batchNumOptions = ref([]);
+const packageNameOptions = ref([]);
 
 const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
-  assetPackageName: "",
-  assetBatchNo: "",
   templateName: "",
+  packageName: "",
+  batchNum: "",
 });
 
 const columns = ref([
@@ -168,35 +192,67 @@ const columns = ref([
   { key: 4, label: "生成时间", visible: true },
 ]);
 
-const originList = ref([
-  {
-    id: 1,
-    assetPackageName: "招商资产包-1",
-    assetBatchNo: "LORET202603300001",
-    templateName: "起诉状",
-    enabled: true,
-    generatedTime: "2026-01-25 13:40:50",
-  },
-]);
+const originList = ref([]);
 
-function getList() {
+async function getList() {
   loading.value = true;
-  const assetPackageName = queryParams.assetPackageName.trim();
-  const assetBatchNo = queryParams.assetBatchNo.trim();
-  const templateName = queryParams.templateName.trim();
+  try {
+    const params = {
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+    };
+    if (queryParams.templateName?.trim()) {
+      params.templateName = queryParams.templateName.trim();
+    }
+    if (queryParams.packageName?.trim()) {
+      params.packageName = queryParams.packageName.trim();
+    }
+    if (queryParams.batchNum?.trim()) {
+      params.batchNum = queryParams.batchNum.trim();
+    }
+    const res = await selectLawsuitTemplateList(params);
+    tableList.value = res?.rows || [];
+    total.value = Number(res?.total) || 0;
+    originList.value = tableList.value;
+  } finally {
+    loading.value = false;
+  }
+}
 
-  const filtered = originList.value.filter((item) => {
-    const matchPackage = !assetPackageName || String(item.assetPackageName || "").includes(assetPackageName);
-    const matchBatchNo = !assetBatchNo || String(item.assetBatchNo || "").includes(assetBatchNo);
-    const matchTemplate = !templateName || String(item.templateName || "").includes(templateName);
-    return matchPackage && matchBatchNo && matchTemplate;
-  });
+function normalizeOptions(source, key) {
+  if (!Array.isArray(source)) return [];
+  return source
+    .map((item) => {
+      if (typeof item === "string" || typeof item === "number") {
+        const value = String(item);
+        return { label: value, value };
+      }
+      const value = item?.[key] ?? item?.value ?? item?.id;
+      const label = item?.[key] ?? item?.label ?? item?.name ?? value;
+      if (value === undefined || value === null) return null;
+      return { label: String(label), value: String(value) };
+    })
+    .filter(Boolean);
+}
 
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+async function getBatchNumOptions() {
+  try {
+    const res = await selectLawsuitTemplateBatchNumOptions();
+    const list = res?.rows || res?.data?.rows || res?.data || res || [];
+    batchNumOptions.value = normalizeOptions(list, "batchNum");
+  } catch (e) {
+    batchNumOptions.value = [];
+  }
+}
+
+async function getPackageNameOptions() {
+  try {
+    const res = await selectLawsuitTemplatePackageNameOptions();
+    const list = res?.rows || res?.data?.rows || res?.data || res || [];
+    packageNameOptions.value = normalizeOptions(list, "packageName");
+  } catch (e) {
+    packageNameOptions.value = [];
+  }
 }
 
 function handleQuery() {
@@ -209,9 +265,9 @@ function resetQuery() {
   Object.assign(queryParams, {
     pageNum: 1,
     pageSize: 10,
-    assetPackageName: "",
-    assetBatchNo: "",
     templateName: "",
+    packageName: "",
+    batchNum: "",
   });
   getList();
 }
@@ -238,8 +294,15 @@ function handleFetchData(row) {
   editDrawerOpen.value = true;
 }
 
-function doPush(row) {
-  proxy.$modal.msgSuccess(`推送：${row.templateName}`);
+async function doPush(row) {
+  const id = row?.id;
+  if (id === undefined || id === null) {
+    proxy.$modal.msgError("未获取到主键ID");
+    return;
+  }
+  await pushLawsuitTemplate(id);
+  proxy.$modal.msgSuccess("推送成功");
+  getList();
 }
 
 async function handlePush(row) {
@@ -256,7 +319,7 @@ async function handlePush(row) {
         showClose: true,
       }
     );
-    doPush(row);
+    await doPush(row);
   } catch (e) {
     // 用户取消/关闭
   }
@@ -273,6 +336,8 @@ function handleDrawerSaved(payload) {
 }
 
 getList();
+getBatchNumOptions();
+getPackageNameOptions();
 </script>
 
 <style scoped>

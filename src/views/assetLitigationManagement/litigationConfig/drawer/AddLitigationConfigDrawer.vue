@@ -36,16 +36,38 @@
             <el-form-item label="资产包名称" prop="assetPackageName">
               <el-input v-model="form.assetPackageName" placeholder="自动填充" readonly />
             </el-form-item>
-            <el-form-item label="原告" prop="plaintiffName">
-              <el-select v-model="form.plaintiffName" placeholder="请选择原告" clearable style="width: 100%">
-                <el-option label="原告A" value="原告A" />
-                <el-option label="原告B" value="原告B" />
+            <el-form-item label="原告" prop="plaintiffId">
+              <el-select
+                v-model="form.plaintiffId"
+                placeholder="请选择原告"
+                clearable
+                filterable
+                style="width: 100%"
+                @change="handlePlaintiffChange"
+              >
+                <el-option
+                  v-for="item in plaintiffOptions"
+                  :key="item.id"
+                  :label="getPlaintiffOptionLabel(item)"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
-            <el-form-item label="项目" prop="projectName">
-              <el-select v-model="form.projectName" placeholder="请选择项目" clearable style="width: 100%">
-                <el-option label="项目A" value="项目A" />
-                <el-option label="项目B" value="项目B" />
+            <el-form-item label="项目" prop="itemId">
+              <el-select
+                v-model="form.itemId"
+                placeholder="请选择项目"
+                clearable
+                filterable
+                style="width: 100%"
+                @change="handleProjectChange"
+              >
+                <el-option
+                  v-for="item in projectOptions"
+                  :key="item.id"
+                  :label="item.itemName"
+                  :value="item.id"
+                />
               </el-select>
             </el-form-item>
             <el-form-item label="资料目录命名字段" prop="catalogNamingField">
@@ -54,22 +76,19 @@
                 多个字段组合用 , 分隔。例如：资料目录 或 姓名,+,合同号，支持：公司名称，营业执照，姓名，身份证，手机号，或导入项目Excel中的自定义字段。注意：如果只有《姓名》，则只会做精准匹配。
               </div>
             </el-form-item>
-            <el-form-item label="案由" prop="caseCause">
-              <el-select v-model="form.caseCause" placeholder="请选择案由" clearable style="width: 100%">
-                <el-option label="金融借款合同纠纷" value="金融借款合同纠纷" />
-                <el-option label="信用卡纠纷" value="信用卡纠纷" />
+            <el-form-item label="案由" prop="anyou">
+              <el-select v-model="form.anyou" placeholder="请选择案由" clearable style="width: 100%">
+                <el-option v-for="item in anyouOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
-            <el-form-item label="债务类型" prop="debtType">
-              <el-select v-model="form.debtType" placeholder="请选择债务类型" clearable style="width: 100%">
-                <el-option label="借款" value="借款" />
-                <el-option label="信用卡" value="信用卡" />
+            <el-form-item label="债务类型" prop="productDebtor">
+              <el-select v-model="form.productDebtor" placeholder="请选择债务类型" clearable style="width: 100%">
+                <el-option v-for="item in debtorTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
             <el-form-item label="贷款类型" prop="loanType">
               <el-select v-model="form.loanType" placeholder="请选择贷款类型" clearable style="width: 100%">
-                <el-option label="抵押贷款" value="抵押贷款" />
-                <el-option label="信用贷款" value="信用贷款" />
+                <el-option v-for="item in loanTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
             <el-form-item label="被告身份证正面文件名" prop="defendantIdFrontFileName">
@@ -241,6 +260,9 @@
 <script setup name="AddLitigationConfigDrawer">
 import { computed, reactive, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import { selectPlaintiffList } from "@/api/assets/casemanage/plaintiff";
+import { selectProjectInfoList } from "@/api/assets/casemanage/projectInfo";
+import { addLawsuitConfig, editLawsuitConfig } from "@/api/assets/casemanage/lawsuitConfig";
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -261,31 +283,33 @@ const saving = ref(false);
 const emptyForm = {
   assetBatch: "",
   assetPackageName: "",
+  plaintiffId: undefined,
   plaintiffName: "",
-  projectName: "",
+  itemId: undefined,
+  itemName: "",
   catalogNamingField: "",
-  caseCause: "",
-  debtType: "",
+  anyou: "信用卡纠纷",
+  productDebtor: 0,
   loanType: "",
-  defendantIdFrontFileName: "",
-  defendantIdBackFileName: "",
-  defendantBusinessLicenseFileName: "",
-  complaintFileName: "",
-  addressConfirmFileName: "",
-  authorizationLetterFileName: "",
-  lawOfficeLetterFileName: "",
-  evidenceCatalogFileName: "",
-  localCommitteeFileName: "",
-  enforcementApplyFileName: "",
-  enforcementBasisDocxFileName: "",
-  applyExecutionDocxFileName: "",
+  defendantIdFrontFileName: "被告身份证正面.pdf",
+  defendantIdBackFileName: "被告身份证反面.pdf",
+  defendantBusinessLicenseFileName: "被告营业执照.pdf",
+  complaintFileName: "起诉状.pdf",
+  addressConfirmFileName: "地址确认书.pdf",
+  authorizationLetterFileName: "授权委托书.pdf",
+  lawOfficeLetterFileName: "所函.pdf",
+  evidenceCatalogFileName: "证据目录.pdf",
+  localCommitteeFileName: "退费账户确认书.pdf,网上开庭申请书.pdf,材料清单.pdf",
+  enforcementApplyFileName: "执行申请书.pdf",
+  enforcementBasisDocxFileName: "执行申请书.docx",
+  applyExecutionDocxFileName: "执行申请书.docx",
   enforcementBasisRange: "",
   applyExecutionRange: "",
-  judgmentFileName: "",
+  judgmentFileName: "判决书.pdf",
   enforcementAuthAndAgentId: "",
   applicantIdProof: "",
   basisServiceReceiptFileName: "",
-  arbitrationApplyFileName: "",
+  arbitrationApplyFileName: "仲裁申请书.pdf",
   bankName: "",
   debtTransferTime: "",
   debtTransferBaseDate: "",
@@ -298,7 +322,7 @@ const emptyForm = {
   collectionAccountBank: "",
 };
 
-const drawerTitle = computed(() => (props.mode === "edit" ? "编辑诉讼配置" : "新增诉讼配置"));
+const drawerTitle = computed(() => (props.mode === "edit" ? "编辑诉讼配置信息" : "新增诉讼配置信息"));
 const submitText = computed(() => (props.mode === "edit" ? "保存修改" : "保存"));
 
 const uploadingState = reactive({
@@ -308,6 +332,40 @@ const uploadingState = reactive({
 const form = reactive({ ...emptyForm });
 
 const currentEditId = computed(() => props.editData?.id);
+
+const plaintiffOptions = ref([]);
+const projectOptions = ref([]);
+
+const anyouOptions = ref([
+  { label: "信用卡纠纷", value: "信用卡纠纷" },
+  { label: "追偿权纠纷", value: "追偿权纠纷" },
+  { label: "金融借款合同纠纷", value: "金融借款合同纠纷" },
+  { label: "债权转让合同纠纷", value: "债权转让合同纠纷" },
+  { label: "债务加入纠纷", value: "债务加入纠纷" },
+  { label: "保证合同纠纷", value: "保证合同纠纷" },
+  { label: "抵押合同纠纷", value: "抵押合同纠纷" },
+  { label: "质押合同纠纷", value: "质押合同纠纷" },
+  { label: "融资租赁合同纠纷", value: "融资租赁合同纠纷" },
+  { label: "劳务合同纠纷", value: "劳务合同纠纷" },
+  { label: "公证债权文书", value: "公证债权文书" },
+  { label: "金融不良债权追偿纠纷", value: "金融不良债权追偿纠纷" },
+  { label: "合同纠纷", value: "合同纠纷" },
+]);
+
+const debtorTypeOptions = ref([
+  { label: "个人", value: 0 },
+  { label: "公司", value: 1 },
+]);
+
+const loanTypeOptions = ref([
+  { label: "信用卡", value: "信用卡" },
+  { label: "个贷", value: "个贷" },
+  { label: "车贷", value: "车贷" },
+  { label: "房贷", value: "房贷" },
+  { label: "企业贷", value: "企业贷" },
+  { label: "融资租赁", value: "融资租赁" },
+  { label: "其他", value: "其他" },
+]);
 
 const batchOptionsWithDisabled = computed(() => {
   const occupiedMap = new Map();
@@ -337,6 +395,44 @@ function syncAssetPackageNameByBatch(batchNo) {
   form.assetPackageName = matched?.assetPackageName || "";
 }
 
+function getPlaintiffOptionLabel(item = {}) {
+  return item.companyName || item.legalPerson || "-";
+}
+
+function handlePlaintiffChange(id) {
+  const matched = (plaintiffOptions.value || []).find((item) => item.id === id);
+  form.plaintiffName = getPlaintiffOptionLabel(matched);
+}
+
+function handleProjectChange(id) {
+  const matched = (projectOptions.value || []).find((item) => item.id === id);
+  form.itemName = matched?.itemName || "";
+}
+
+async function fetchPlaintiffOptions() {
+  const res = await selectPlaintiffList({ pageNum: 1, pageSize: 9999 });
+  const rows = Array.isArray(res?.rows)
+    ? res.rows
+    : Array.isArray(res?.data?.rows)
+    ? res.data.rows
+    : Array.isArray(res?.data?.list)
+    ? res.data.list
+    : [];
+  plaintiffOptions.value = rows;
+}
+
+async function fetchProjectOptions() {
+  const res = await selectProjectInfoList({ pageNum: 1, pageSize: 9999 });
+  const rows = Array.isArray(res?.rows)
+    ? res.rows
+    : Array.isArray(res?.data?.rows)
+    ? res.data.rows
+    : Array.isArray(res?.data?.list)
+    ? res.data.list
+    : [];
+  projectOptions.value = rows;
+}
+
 function resetFormData() {
   Object.assign(form, { ...emptyForm });
   resetUploadingState();
@@ -363,21 +459,26 @@ function handleAssetBatchChange(value) {
 
 const rules = {
   assetBatch: [{ required: true, message: "请选择关联资产批次", trigger: "change" }],
-  plaintiffName: [{ required: true, message: "请选择原告", trigger: "change" }],
-  projectName: [{ required: true, message: "请选择项目", trigger: "change" }],
-  caseCause: [{ required: true, message: "请选择案由", trigger: "change" }],
-  debtType: [{ required: true, message: "请选择债务类型", trigger: "change" }],
+  plaintiffId: [{ required: true, message: "请选择原告", trigger: "change" }],
+  itemId: [{ required: true, message: "请选择项目", trigger: "change" }],
+  anyou: [{ required: true, message: "请选择案由", trigger: "change" }],
+  productDebtor: [{ required: true, message: "请选择债务类型", trigger: "change" }],
+  loanType: [{ required: true, message: "请选择贷款类型", trigger: "change" }],
 };
 
 watch(
   () => visible.value,
-  (isOpen) => {
+  async (isOpen) => {
     if (!isOpen) return;
     if (props.mode === "edit") {
       fillFormData(props.editData || {});
+      await Promise.allSettled([fetchPlaintiffOptions(), fetchProjectOptions()]);
+      if (form.plaintiffId) handlePlaintiffChange(form.plaintiffId);
+      if (form.itemId) handleProjectChange(form.itemId);
       return;
     }
     resetFormData();
+    await Promise.allSettled([fetchPlaintiffOptions(), fetchProjectOptions()]);
   }
 );
 
@@ -389,13 +490,60 @@ function handleSave() {
   formRef.value?.validate?.((valid) => {
     if (!valid) return;
     saving.value = true;
-    try {
-      emit("saved", { mode: props.mode, data: { ...form } });
-      ElMessage.success("保存成功（演示）");
-      visible.value = false;
-    } finally {
-      saving.value = false;
-    }
+    const payload = {
+      id: props.mode === "edit" ? props.editData?.id ?? form.id : undefined,
+      batchNum: form.assetBatch || "",
+      packageName: form.assetPackageName || "",
+      itemId: form.itemId,
+      plaintiffId: form.plaintiffId,
+      productName: form.productName || "",
+      fileField: form.catalogNamingField || "",
+      anyou: form.anyou || "",
+      productDebtor: form.productDebtor,
+      loanType: form.loanType || "",
+      defendantIdcard1Filename: form.defendantIdFrontFileName || "",
+      defendantIdcard2Filename: form.defendantIdBackFileName || "",
+      companyNoFilename: form.defendantBusinessLicenseFileName || "",
+      qisuzhuangFilename: form.complaintFileName || "",
+      dizhiquerenshuFilename: form.addressConfirmFileName || "",
+      shouquanweituoshuFilename: form.authorizationLetterFileName || "",
+      suohanFilename: form.lawOfficeLetterFileName || "",
+      zhengjumuluFilename: form.evidenceCatalogFileName || "",
+      qitacailiaoFilename: form.localCommitteeFileName || "",
+      zhixingshenqingshuFilename: form.enforcementApplyFileName || "",
+      zhixingshenqingshuDocxFilename: form.enforcementBasisDocxFileName || "",
+      zhixingshenqingshuDocx1Filename: form.applyExecutionDocxFileName || "",
+      zhixingshenqingshuDocxZxyjzw: form.enforcementBasisRange || "",
+      zhixingshenqingshuDocxSqzxsx: form.applyExecutionRange || "",
+      panjueshuFilename: form.judgmentFileName || "",
+      zhixingsqwtsjdlrsfzmFilename: form.enforcementAuthAndAgentId || "",
+      zhixingsqrsfclFilename: form.applicantIdProof || "",
+      panjueshuSongdahuizhengFilename: form.basisServiceReceiptFileName || "",
+      zhongcaishenqingshuFilename: form.arbitrationApplyFileName || "",
+      bankName: form.bankName || "",
+      debtTransferDate: form.debtTransferTime || "",
+      debtTransferBaseDate: form.debtTransferBaseDate || "",
+      debtTransferNo: form.debtTransferAgreementNo || "",
+      publicationTime: form.newspaperPublishDate || "",
+      publicationLocation: form.newspaperLocation || "",
+      officialWebsiteTime: form.officialSitePublishDate || "",
+      officialWebsiteLimit: form.officialSiteIssue || "",
+      receivingAccount: form.collectionAccount || "",
+      accountOpeningBank: form.collectionAccountBank || "",
+      itemName: form.itemName || "",
+      companyName: form.companyName || "",
+      legalPerson: form.legalPerson || "",
+    };
+    const api = props.mode === "edit" ? editLawsuitConfig : addLawsuitConfig;
+    api(payload)
+      .then(() => {
+        emit("saved", { mode: props.mode, data: { ...form } });
+        ElMessage.success("保存成功");
+        visible.value = false;
+      })
+      .finally(() => {
+        saving.value = false;
+      });
   });
 }
 </script>

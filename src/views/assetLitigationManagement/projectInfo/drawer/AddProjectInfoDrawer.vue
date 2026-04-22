@@ -16,14 +16,14 @@
         :scroll-to-error="true"
       >
         <div class="project-form">
-          <el-form-item label="项目名称" prop="projectName" required>
-            <el-input v-model="form.projectName" placeholder="请输入" clearable />
+          <el-form-item label="项目名称" prop="itemName" required>
+            <el-input v-model="form.itemName" placeholder="请输入" clearable />
           </el-form-item>
-          <el-form-item label="原债权方全称" prop="creditorFullName">
-            <el-input v-model="form.creditorFullName" placeholder="请输入" clearable />
+          <el-form-item label="原债权方全称" prop="originalCreditorName">
+            <el-input v-model="form.originalCreditorName" placeholder="请输入" clearable />
           </el-form-item>
-          <el-form-item label="原债权方简称" prop="creditorShortName">
-            <el-input v-model="form.creditorShortName" placeholder="请输入" clearable />
+          <el-form-item label="原债权方简称" prop="originalCreditorAbbreviation">
+            <el-input v-model="form.originalCreditorAbbreviation" placeholder="请输入" clearable />
           </el-form-item>
         </div>
       </el-form>
@@ -43,6 +43,7 @@
 <script setup name="AddProjectDrawer">
 import { computed, reactive, ref, watch } from "vue";
 import { ElMessage } from "element-plus";
+import { addProjectInfo, editProjectInfo } from "@/api/assets/casemanage/projectInfo";
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -59,9 +60,9 @@ const visible = computed({
 const formRef = ref(null);
 const saving = ref(false);
 const emptyForm = {
-  projectName: "",
-  creditorFullName: "",
-  creditorShortName: "",
+  itemName: "",
+  originalCreditorName: "",
+  originalCreditorAbbreviation: "",
 };
 
 const drawerTitle = computed(() => (props.mode === "edit" ? "编辑项目信息" : "新增项目信息"));
@@ -83,7 +84,7 @@ function fillFormData(data = {}) {
 }
 
 const rules = {
-  projectName: [{ required: true, message: "请输入项目名称", trigger: ["blur", "change"] }],
+  itemName: [{ required: true, message: "请输入项目名称", trigger: ["blur", "change"] }],
 };
 
 watch(
@@ -102,14 +103,22 @@ function handleSave() {
   formRef.value?.validate?.((valid) => {
     if (!valid) return;
     saving.value = true;
-    try {
-      console.log("[ProjectInfo] submit =>", { mode: props.mode, data: { ...form } });
-      emit("saved", { mode: props.mode, data: { ...form } });
-      ElMessage.success("保存成功（演示）");
-      visible.value = false;
-    } finally {
-      saving.value = false;
-    }
+    const payload = {
+      id: props.mode === "edit" ? props.editData?.id : undefined,
+      itemName: (form.itemName || "").trim(),
+      originalCreditorName: (form.originalCreditorName || "").trim(),
+      originalCreditorAbbreviation: (form.originalCreditorAbbreviation || "").trim(),
+    };
+    const api = props.mode === "edit" ? editProjectInfo : addProjectInfo;
+    api(payload)
+      .then(() => {
+        emit("saved", { mode: props.mode, data: { ...form } });
+        ElMessage.success("保存成功");
+        visible.value = false;
+      })
+      .finally(() => {
+        saving.value = false;
+      });
   });
 }
 </script>

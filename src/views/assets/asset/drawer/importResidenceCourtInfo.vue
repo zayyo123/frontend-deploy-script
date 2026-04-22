@@ -153,6 +153,7 @@ function confirm() {
       batchNum: form.batchNum,
       fileUrl: form.fileUrl,
       fileName: form.fileName,
+      originalFilename: form.fileName,
     });
     saving.value = false;
     close();
