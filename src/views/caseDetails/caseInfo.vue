@@ -8,7 +8,8 @@
         <!-- <el-radio-button label="还款计划"></el-radio-button> -->
         <el-radio-button label="附加信息"></el-radio-button>
         <el-radio-button label="档案资料"></el-radio-button>
-        <el-radio-button label="账户信息"></el-radio-button>
+        <el-radio-button label="账户信息" v-if="detailsData.caseExAcctFlag == 1 || detailsData.caseExAcctFlag == 3"></el-radio-button>
+        <el-radio-button label="1对1专属还款账户" v-if="detailsData.caseExAcctFlag == 2 || detailsData.caseExAcctFlag == 3"></el-radio-button>
       </el-radio-group>
     </div>
 
@@ -39,6 +40,9 @@
 
     <accountInfo v-if="infotype == '账户信息'" :dataList="accounts" />
 
+    <!-- 1对1专属还款账户 -->
+    <exclusiveAccount v-if="infotype == '1对1专属还款账户'" :caseId="caseId" />
+
     <!-- 共债信息 -->
     <coobligationInfo v-if="infotype == '共债信息'" :count="count" />
 
@@ -68,6 +72,7 @@
 <script setup>
 import formCom from './components/formCom'
 import fileData from './tableCom/fileData';
+import exclusiveAccount from './tableCom/exclusiveAccount';
 import accountInfo from './tableCom/accountInfo';
 import repaymentPlan from './tableCom/repaymentPlan';
 import coobligationInfo from './tableCom/coobligationInfo';
@@ -90,6 +95,8 @@ const props = defineProps({
   accounts: { type: Array, default: [] },
   imgFor: { type: Function, },
   count: { type: Number, default: 0, },
+  //案件详情信息
+  detailsData: { type: Object, default: {}, },
 });
 const infotype = ref("案件详情");
 const infoBaseList = ref([

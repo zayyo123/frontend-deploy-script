@@ -34,7 +34,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="10" :offset="1">
-            <el-form-item label="回款开户账号" prop="accountId">
+            <el-form-item label="回款开户账号">
               <el-select style="width: 85%" v-model="form.accountId" placeholder="请选择回款开户账号" clearable filterable
                 :disabled="isedit" :reserve-keyword="false">
                 <el-option v-for="item in repayAccountList" :key="item.code" :label="item.info" :value="item.code" />

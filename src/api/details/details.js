@@ -224,3 +224,11 @@ export function selectWithEditHistory(data) {
     params: data
   })
 }
+
+// 1对1专属还款账户列表
+export function getExclusiveAccountApi(caseId) {
+  return request({
+    url: `/caseManage/caseExAcct/selectCaseExAcctInfoByCaseId/${caseId}`,
+    method: 'get',
+  })
+}

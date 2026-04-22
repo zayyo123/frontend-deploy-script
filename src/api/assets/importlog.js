@@ -94,3 +94,12 @@ export function getImportList(query) {
         params: query
     })
 }
+
+// 导入专属账号
+export function getExclusiveImportLogApi(params) {
+    return request({
+        url: '/caseManage/caseExAcct/importLogList',
+        method: 'get',
+        params
+    })
+}

@@ -218,6 +218,8 @@
                       :command="{ data: row, func: openImportContact }">导入联系人</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayplan']) && row.importStart == '1'"
                       :command="{ data: row, func: openPlanPay }">导入还款计划</el-dropdown-item>
+                    <el-dropdown-item v-if="checkPermi(['assets:asset:importRepayAccount']) && row.importStart == '1'"
+                      :command="{ data: row, func: openExclusiveRepayAccount }">导入专属还款账户</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:reductionSet']) && row.importStart == '1'"
                       :command="{ data: row, func: openReduction }">减免设置</el-dropdown-item>
                     <el-dropdown-item v-if="checkPermi(['assets:asset:entrustMoneySet']) && row.importStart == '1'"
@@ -260,6 +262,9 @@
 
     <!-- 更新案件 -->
     <updateCaseVue ref="updateCaseRef" @queryList="getList" />
+
+    <!-- 导入专属还款账户 -->
+    <importExclusiveRepayAccountDrawer ref="importExclusiveRepayAccountDrawerRef" @success="getList" />
   </div>
 </template>
 
@@ -271,6 +276,7 @@ import importContactVue from "./dialog/importContact.vue";
 import planPayVue from "./dialog/planPay.vue";
 import urgeRecordVue from "./dialog/urgeRecord.vue";
 import updateCaseVue from "./dialog/updateCase.vue";
+import importExclusiveRepayAccountDrawer from "./drawer/importExclusiveRepayAccount.vue";
 
 import { assetOwnerTree } from "@/api/assets/assetside";
 import { getPackName } from "@/api/assets/asset/asset";
@@ -288,6 +294,7 @@ const assetsOptions = ref([]);
 const loading = ref(false);
 const total = ref(0);
 const dataList = ref([]);
+const importExclusiveRepayAccountDrawerRef = ref(null);
 
 const data = reactive({
   queryParams: {
@@ -666,6 +673,13 @@ function openImportContact(row) {
 //打开导入还款计划
 function openPlanPay(row) {
   proxy.$refs["planPayRef"].opendialog(row);
+}
+
+//打开导入专属还款账户
+function openExclusiveRepayAccount(row) {
+  proxy.$refs["importExclusiveRepayAccountDrawerRef"]?.opendrawer(
+   row
+  );
 }
 
 //打开减免设置

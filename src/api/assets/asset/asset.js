@@ -203,3 +203,12 @@ export function getSettleList(query) {
         params: query
     })
 }
+
+// 导入专属还款账户（按资产包，需资产管理 id）
+export function caseExAcctByAssetApi(data) {
+    return request({
+        url: '/caseManage/asset/import/caseExAcctByAsset',
+        method: 'post',
+        data
+    })
+}

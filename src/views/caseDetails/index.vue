@@ -103,7 +103,7 @@
           <caseInfo :infoBase="caseInfoData.infoBase" :infoLoan="caseInfoData.infoLoan" :imgFor="imgFor"
             :jointDebtData="caseInfoData.jointDebtInfo" :infoExtras="caseInfoData.infoExtras"
             :infoPlan="caseInfoData.infoPlan" :caseId="route.params.caseId" :count="caseInfoData.count"
-            :accounts="caseInfoData.accounts" />
+            :accounts="caseInfoData.accounts" :detailsData="caseInfoData" />
 
           <caseRecord :caseId="route.params.caseId" />
         </div>

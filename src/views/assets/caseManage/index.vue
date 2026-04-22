@@ -1639,6 +1639,7 @@ function getProvince() {
     areaOptions.value = res.data;
   });
 }
+getProvince()
 
 //省份全选
 function handleCheckAll(val) {
