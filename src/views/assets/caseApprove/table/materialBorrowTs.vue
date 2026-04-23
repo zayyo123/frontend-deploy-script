@@ -394,8 +394,7 @@ const columns = ref([
 
 getList();
 function getList() {
-  const reqForm = JSON.parse(JSON.stringify(queryParams.value));
-  reqForm.approveState = activeTab.value;
+  const reqForm = buildListReq();
   queryForm.value = reqForm;
 
   loading.value = true;
@@ -413,6 +412,23 @@ function getList() {
     .finally(() => {
       loading.value = false;
     });
+}
+
+function buildListReq() {
+  const params = JSON.parse(JSON.stringify(queryParams.value));
+  const [createTime1, createTime2] = params.applicationTime || [];
+  const caseIdNum = Number(params.caseId);
+  return {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+    caseId: params.caseId ? (Number.isNaN(caseIdNum) ? params.caseId : caseIdNum) : undefined,
+    applicant: params.applicant || undefined,
+    debtorName: params.debtorName || undefined,
+    createTime1: createTime1 || undefined,
+    createTime2: createTime2 || undefined,
+    approveState: activeTab.value,
+    allQuery: allQuery.value,
+  };
 }
 
 function handleQuery() {
