@@ -151,12 +151,12 @@
       </el-table-column>
       <el-table-column label="处理人" align="center" prop="examineBy" v-if="columns[8].visible" min-width="120">
         <template #default="{ row }">
-          <span>{{ row.examineBy ||  "--" }}</span>
+          <span>{{ row.reviewer ||  "--" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="处理时间" align="center" prop="examineTime" v-if="columns[9].visible" width="160">
         <template #default="{ row }">
-          <span>{{ row.examineTime ||  "--" }}</span>
+          <span>{{ row.approveTime ||  "--" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="归还时间" align="center" prop="actualReturnTime" v-if="columns[10].visible" width="160">
@@ -166,42 +166,43 @@
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="examineState" v-if="columns[11].visible" min-width="140">
         <template #default="{ row, $index }">
-          <el-popover placement="bottom" :width="500" :ref="`popover-${$index}`" trigger="click">
+          <el-popover placement="bottom" :width="getPopoverWidth(row)" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="text">
                 {{ row.examineState ||  "--" }}
               </el-button>
             </template>
-            <el-table :data="gridData">
+            <el-table :data="gridData" table-layout="fixed">
               <el-table-column
-                width="160"
-                align="center"
+                width="200"
                 property="approveTime"
                 label="处理时间"
-                :formatter="(item) => item.approveTime || '--'"
               />
               <el-table-column
-                width="100"
-                align="center"
+                width="120"
                 property="userName"
                 label="处理人"
-                :formatter="(item) => item.reviewer || '--'"
+                :formatter="(item) => item.userName || '--'"
                 show-overflow-tooltip
               />
               <el-table-column
-                width="100"
+                width="120"
                 align="center"
                 property="approveStart"
                 label="处理状态"
-                :formatter="(item) => handleStutasEnum[item.approveStart] || '--'"
+                :formatter="(item) => approveStateEnum[item.approveStart] || '--'"
               />
               <el-table-column
-                min-width="100"
-                align="center"
+                width="90"
                 property="refuseReason"
                 label="原因"
-                :formatter="(item) => item.refuseReason || '--'"
-              />
+                show-overflow-tooltip
+                v-if="showReasonColumn(row)"
+              >
+                <template #default="{ row: processRow }">
+                  {{ getRefuseReasonText(processRow) }}
+                </template>
+              </el-table-column>
             </el-table>
           </el-popover>
         </template>
@@ -316,7 +317,7 @@ import {
   materialBorrowTsProce,
   materialBorrowTsDetail,
 } from "@/api/assets/caseApprove/materialBorrowTs";
-import { handleStutasEnum } from "@/utils/enum";
+import { approveStateEnum } from "@/utils/enum";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -344,6 +345,9 @@ const approveDialogVisible = ref(false);
 const approveSubmitting = ref(false);
 const approveType = ref(1);
 const pendingReq = ref(null);
+const rejectStateList = ["未通过", "已退案关闭"];
+const popoverBaseWidth = 450;
+const popoverRejectedWidth = 550;
 const approveForm = reactive({
   reason: "",
 });
@@ -446,8 +450,30 @@ watch(allQuery, (newVal, oldVal) => {
   }
 });
 
+watch(
+  () => returnForm.evidenceFiles,
+  (files) => {
+    if (Array.isArray(files) && files.length) {
+      nextTick(() => returnFormRef.value?.clearValidate?.(["evidenceFiles"]));
+    }
+  },
+  { deep: true }
+);
+
 function checkSelectable() {
   return !allQuery.value;
+}
+
+function showReasonColumn(row) {
+  return rejectStateList.includes(row?.examineState);
+}
+
+function getPopoverWidth(row) {
+  return showReasonColumn(row) ? popoverRejectedWidth : popoverBaseWidth;
+}
+
+function getRefuseReasonText(row) {
+  return String(row?.refuseReason || "").trim() || "--";
 }
 
 function toDetails(row) {
