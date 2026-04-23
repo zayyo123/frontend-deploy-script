@@ -247,8 +247,10 @@ function submit() {
             err?.response?.data?.msg ||
             "";
           if (!msg.includes("暂未关联诉讼配置")) return;
+          const lawsuitConfigErrorMessage =
+            "即将委案调诉通机构的案件，所属的资产批次，暂未关联诉讼配置，请先前往关联诉讼配置";
           try {
-            await ElMessageBox.confirm(msg, "系统校验提示", {
+            await ElMessageBox.confirm(lawsuitConfigErrorMessage, "系统校验提示", {
               type: "warning",
               confirmButtonText: "立即前往",
               cancelButtonText: "知道了",
