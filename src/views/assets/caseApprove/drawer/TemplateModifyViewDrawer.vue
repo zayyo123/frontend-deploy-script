@@ -1,5 +1,5 @@
 <template>
-  <el-drawer v-model="drawerVisible" title="查看" direction="rtl" size="780px" append-to-body>
+  <el-drawer v-model="drawerVisible" title="查看" direction="rtl" size="900px" append-to-body>
     <div class="drawer-content">
       <section class="section-block">
         <div class="section-title">申请信息</div>
