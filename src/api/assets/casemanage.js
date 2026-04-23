@@ -549,12 +549,3 @@ export function getCityOptions() {
   })
 }
 
-// 分案前校验诉讼配置关联
-export function checkAllocationLitigationConfig(data) {
-  return request({
-    // TODO: 若后端接口路径变更，请同步更新这里
-    url: "/caseManage/allocation/checkLitigationConfig",
-    method: "post",
-    data,
-  });
-}

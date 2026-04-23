@@ -62,11 +62,18 @@ const visible = computed({
   set: (v) => emit("update:modelValue", v),
 });
 
+function getPlaintiffDisplayName(detail = {}) {
+  const companyName = detail?.companyName ? String(detail.companyName).trim() : "";
+  const legalPerson = detail?.legalPerson ? String(detail.legalPerson).trim() : "";
+  const plaintiffName = detail?.plaintiffName ? String(detail.plaintiffName).trim() : "";
+  return companyName || legalPerson || plaintiffName || detail?.plaintiffId;
+}
+
 const leftFields = computed(() => [
   { key: "batchNum", label: "关联资产批次", value: props.detailData?.batchNum },
   { key: "packageName", label: "资产包名称", value: props.detailData?.packageName },
-  { key: "plaintiffId", label: "原告", value: props.detailData?.plaintiffId },
-  { key: "itemId", label: "项目", value: props.detailData?.itemId },
+  { key: "plaintiffName", label: "原告", value: getPlaintiffDisplayName(props.detailData) },
+  { key: "itemName", label: "项目", value: props.detailData?.itemName ?? props.detailData?.itemId },
   { key: "fileField", label: "资料目录命名字段", value: props.detailData?.fileField },
   { key: "anyou", label: "案由", value: props.detailData?.anyou },
   { key: "productDebtor", label: "债务类型", value: formatDebtorType(props.detailData?.productDebtor) },

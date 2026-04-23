@@ -912,8 +912,8 @@
       <el-table-column
         label="预分案机构"
         align="center"
-        key="preAllocationOrgName"
-        prop="preAllocationOrgName"
+        key="orgName"
+        prop="orgName"
         width="140px"
         show-overflow-tooltip
       />
@@ -1053,8 +1053,8 @@
         label="户籍省"
         width="120"
         align="center"
-        key="registeredProvince"
-        prop="registeredProvince"
+        key="clientCensusProvince"
+        prop="clientCensusProvince"
         v-if="columns[21].visible"
         show-overflow-tooltip
       />
@@ -1071,8 +1071,8 @@
         label="户籍区"
         width="120"
         align="center"
-        key="registeredArea"
-        prop="registeredArea"
+        key="clientCensusArea"
+        prop="clientCensusArea"
         v-if="columns[23].visible"
         show-overflow-tooltip
       />
@@ -1088,8 +1088,8 @@
         label="户籍地法院"
         min-width="140"
         align="center"
-        key="registeredAddressCourt"
-        prop="registeredAddressCourt"
+        key="clientCensusCourt"
+        prop="clientCensusCourt"
         v-if="columns[25].visible"
         show-overflow-tooltip
       />
@@ -2207,7 +2207,6 @@ const lock = (command) => {
 //解除锁定
 const unlockFun = (command) => {
   if (command == "1") {
-    console.log("解除锁定");
     ElMessageBox.confirm(
       `
     <div>

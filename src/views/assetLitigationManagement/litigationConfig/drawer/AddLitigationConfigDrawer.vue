@@ -51,7 +51,7 @@
                   v-for="item in plaintiffOptions"
                   :key="`${item.code}-${item.info}`"
                   :label="getPlaintiffOptionLabel(item)"
-                  :value="item.code"
+                  :value="String(item.code)"
                 />
               </el-select>
             </el-form-item>
@@ -68,7 +68,7 @@
                   v-for="item in projectOptions"
                   :key="`${item.code}-${item.info}`"
                   :label="item.info"
-                  :value="item.code"
+                  :value="String(item.code)"
                 />
               </el-select>
             </el-form-item>
@@ -413,13 +413,44 @@ function handleProjectChange(value) {
 }
 
 function normalizeOptionRows(res) {
-  const rows = Array.isArray(res?.data) ? res.data : [];
+  const rows = Array.isArray(res?.data)
+    ? res.data
+    : Array.isArray(res?.rows)
+    ? res.rows
+    : Array.isArray(res?.data?.rows)
+    ? res.data.rows
+    : [];
   return rows
     .map((item) => ({
-      code: item?.code ?? "",
-      info: item?.info ?? "",
+      code: item?.code ?? item?.id ?? item?.value ?? "",
+      info: item?.info ?? item?.label ?? item?.name ?? "",
     }))
     .filter((item) => item.code !== "" || item.info !== "");
+}
+
+function upsertOptionByCode(optionsRef, code, info) {
+  if (code === undefined || code === null || String(code) === "") return;
+  const idx = (optionsRef.value || []).findIndex((item) => String(item?.code) === String(code));
+  if (idx > -1) {
+    if (info) {
+      optionsRef.value[idx] = {
+        ...optionsRef.value[idx],
+        info,
+      };
+    }
+    return;
+  }
+  if (!info) return;
+  optionsRef.value.push({
+    code: String(code),
+    info,
+  });
+}
+
+function isInvalidOptionInfo(code, info) {
+  const normalizedInfo = info === undefined || info === null ? "" : String(info).trim();
+  if (!normalizedInfo) return true;
+  return String(code) === normalizedInfo;
 }
 
 async function fetchOptionsByType(optionType) {
@@ -498,8 +529,9 @@ function fillFormData(data = {}) {
     id: data?.id,
     assetBatch: data?.batchNum ?? data?.assetBatch ?? "",
     assetPackageName: data?.packageName ?? data?.assetPackageName ?? "",
-    plaintiffId: data?.plaintiffId ?? undefined,
-    itemId: data?.itemId ?? undefined,
+    plaintiffId:
+      data?.plaintiffId === undefined || data?.plaintiffId === null ? undefined : String(data.plaintiffId),
+    itemId: data?.itemId === undefined || data?.itemId === null ? undefined : String(data.itemId),
     catalogNamingField: data?.fileField ?? data?.catalogNamingField ?? "",
     anyou: data?.anyou ?? "",
     productDebtor:
@@ -543,7 +575,7 @@ function fillFormData(data = {}) {
     collectionAccount: data?.receivingAccount ?? data?.collectionAccount ?? "",
     collectionAccountBank: data?.accountOpeningBank ?? data?.collectionAccountBank ?? "",
     itemName: data?.itemName ?? "",
-    plaintiffName: data?.companyName ?? data?.plaintiffName ?? "",
+    plaintiffName: data?.companyName ?? data?.legalPerson ?? data?.plaintiffName ?? "",
   };
 
   Object.assign(form, {
@@ -593,6 +625,27 @@ watch(
           ElMessage.warning("部分编辑数据加载失败，请稍后重试");
         }
         fillFormData(props.editData || {});
+        if (form.plaintiffId) {
+          const plaintiffMatched = (plaintiffOptions.value || []).find(
+            (item) => String(item?.code) === String(form.plaintiffId)
+          );
+          const plaintiffFallbackInfo =
+            props.editData?.companyName || props.editData?.legalPerson || props.editData?.plaintiffName || "";
+          const plaintiffInfo = isInvalidOptionInfo(form.plaintiffId, plaintiffMatched?.info)
+            ? plaintiffFallbackInfo
+            : plaintiffMatched?.info;
+          upsertOptionByCode(plaintiffOptions, form.plaintiffId, plaintiffInfo);
+        }
+        if (form.itemId) {
+          const projectMatched = (projectOptions.value || []).find(
+            (item) => String(item?.code) === String(form.itemId)
+          );
+          const projectFallbackInfo = props.editData?.itemName || "";
+          const projectInfo = isInvalidOptionInfo(form.itemId, projectMatched?.info)
+            ? projectFallbackInfo
+            : projectMatched?.info;
+          upsertOptionByCode(projectOptions, form.itemId, projectInfo);
+        }
         if (form.plaintiffId) handlePlaintiffChange(form.plaintiffId);
         if (form.itemId) handleProjectChange(form.itemId);
         applyDefaultAnyouAndDebtor();
