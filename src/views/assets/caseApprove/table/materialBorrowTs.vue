@@ -17,10 +17,10 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="机构/操作人/批次" prop="orgOperatorBatch">
+      <el-form-item label="机构/操作人" prop="applicant">
         <el-input
-          v-model="queryParams.orgOperatorBatch"
-          placeholder="请输入机构/操作人/批次"
+          v-model="queryParams.applicant"
+          placeholder="请输入机构/操作人"
           clearable
           style="width: 320px"
           @keyup.enter="handleQuery"
@@ -371,7 +371,7 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   caseId: undefined,
-  orgOperatorBatch: undefined,
+  applicant: undefined,
   debtorName: undefined,
   applicationTime: [],
 });
@@ -425,7 +425,7 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     caseId: undefined,
-    orgOperatorBatch: undefined,
+    applicant: undefined,
     debtorName: undefined,
     applicationTime: [],
   };
