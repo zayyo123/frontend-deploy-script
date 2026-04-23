@@ -4,7 +4,7 @@
       <section class="section-block">
         <div class="section-title">申请信息</div>
         <div class="info-grid">
-          <div class="info-item short-item"><span class="label">案件ID：</span><span class="value">{{ info.caseId }}</span></div>
+          <div class="info-item short-item"><span class="label">审批ID：</span><span class="value">{{ info.caseId }}</span></div>
           <div class="info-item long-item"><span class="label">机构/操作人：</span><span class="value">{{ info.orgOperator }}</span></div>
           <div class="info-item"><span class="label">产品名称：</span><span class="value">{{ info.productName }}</span></div>
           <div class="info-item short-item"><span class="label">文书类型：</span><span class="value">{{ info.documentType }}</span></div>
