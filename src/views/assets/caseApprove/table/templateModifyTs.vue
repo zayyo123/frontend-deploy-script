@@ -131,13 +131,13 @@
       </el-table-column>
       <el-table-column label="审批状态" align="center" prop="examineState" v-if="columns[8].visible" min-width="140">
         <template #default="{ row, $index }">
-          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
+          <el-popover placement="bottom" :width="getPopoverWidth(row)" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="text">
                 {{ row.examineState || "--" }}
               </el-button>
             </template>
-            <el-table :data="gridData">
+            <el-table :data="gridData" table-layout="fixed">
               <el-table-column
                 width="200"
                 property="approveTime"
@@ -157,11 +157,16 @@
                 :formatter="(item) => approveStateEnum[item.approveStart] || '--'"
               />
               <el-table-column
-                width="150"
+                width="90"
                 property="refuseReason"
                 label="原因"
-                v-if="['未通过', '已退案关闭'].includes(row.examineState)"
-              />
+                show-overflow-tooltip
+                v-if="showReasonColumn(row)"
+              >
+                <template #default="{ row: processRow }">
+                  {{ getRefuseReasonText(processRow) }}
+                </template>
+              </el-table-column>
             </el-table>
           </el-popover>
         </template>
@@ -259,6 +264,9 @@ const approveType = ref(1);
 const pendingReq = ref(null);
 const viewDrawerVisible = ref(false);
 const currentRow = ref({});
+const rejectStateList = ["未通过", "已退案关闭"];
+const popoverBaseWidth = 460;
+const popoverRejectedWidth = 550;
 const approveForm = reactive({
   reason: "",
 });
@@ -386,6 +394,18 @@ function checkSelectable() {
   return !allQuery.value;
 }
 
+function showReasonColumn(row) {
+  return rejectStateList.includes(row?.examineState);
+}
+
+function getPopoverWidth(row) {
+  return showReasonColumn(row) ? popoverRejectedWidth : popoverBaseWidth;
+}
+
+function getRefuseReasonText(row) {
+  return String(row?.refuseReason || "").trim() || "--";
+}
+
 function toDetails(row) {
   const caseId = row.caseId || row.id;
   if (!caseId) return;
@@ -415,7 +435,6 @@ function handleView(row) {
 function showPopover(row) {
   const req = { id: row.id };
   templateModifyTsProce(req).then((res) => {
-    console.log(res, 'res');
     gridData.value = res.rows || [];
   });
 }
