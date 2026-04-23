@@ -93,9 +93,17 @@
           <el-button type="text" @click="toDetails(row)">{{ row.caseId ||"--" }}</el-button>
         </template>
       </el-table-column>
-      <el-table-column label="机构/申请人/批次" align="center" v-if="columns[1].visible" min-width="180">
+      <el-table-column label="机构/申请人/批次" align="center" v-if="columns[1].visible" min-width="200">
         <template #default="{ row }">
-          <span>{{  row.applicant ||  "--" }}</span>
+          <div>
+            {{  row.applicant ||  "--" }}
+          </div>
+          <div class="table-text-ellipsis">
+            {{ row.applicant || "--" }}
+          </div>
+          <div class="table-text-ellipsis">
+            {{ row.borrowBatch || "--" }}
+          </div>
         </template>
       </el-table-column>
       <el-table-column
@@ -108,7 +116,7 @@
       />
       <el-table-column label="借阅批次" align="center" prop="borrowBatch" v-if="columns[3].visible" min-width="140">
         <template #default="{ row }">
-          <span>{{ row.borrowBatchNum || "--" }}</span>
+          <span>{{ row.borrowBatch || "--" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="文件类型" align="center" prop="fileType" v-if="columns[4].visible" min-width="140">
@@ -118,7 +126,7 @@
       </el-table-column>
       <el-table-column label="申请借阅/预计归还日期" align="center" v-if="columns[5].visible" min-width="220">
         <template #default="{ row }">
-          <div>{{ row.applicationTime || "--" }}</div>
+          <div>{{ row.applyDate || "--" }}</div>
           <div class="table-text-ellipsis">
             {{ row.expectedReturnDate || "--" }}
           </div>

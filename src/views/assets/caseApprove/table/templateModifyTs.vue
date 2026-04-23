@@ -119,53 +119,48 @@
           <span>{{ row.applyDate || "--" }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="处理人" align="center" prop="examineBy" v-if="columns[6].visible" min-width="120">
+      <el-table-column label="处理人" align="center" prop="reviewer" v-if="columns[6].visible" min-width="120">
         <template #default="{ row }">
-          <span>{{ row.examineBy || row.reviewer || "--" }}</span>
+          <span>{{ row.reviewer || "--" }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="处理时间" align="center" prop="applyDate" v-if="columns[7].visible" width="180">
+      <el-table-column label="处理时间" align="center" prop="approveTime" v-if="columns[7].visible" width="180">
         <template #default="{ row }">
-          <span>{{ row.applyDate  || "--" }}</span>
+          <span>{{ row.approveTime || "--" }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="审批状态" align="center" v-if="columns[8].visible" min-width="140">
+      <el-table-column label="审批状态" align="center" prop="examineState" v-if="columns[8].visible" min-width="140">
         <template #default="{ row, $index }">
-          <el-popover placement="bottom" :width="500" :ref="`popover-${$index}`" trigger="click">
+          <el-popover placement="bottom" :width="550" :ref="`popover-${$index}`" trigger="click">
             <template #reference>
               <el-button @click="showPopover(row)" type="text">
-                {{ row.examineState  || "--" }}
+                {{ row.examineState || "--" }}
               </el-button>
             </template>
             <el-table :data="gridData">
               <el-table-column
-                width="160"
-                align="center"
+                width="200"
                 property="approveTime"
                 label="处理时间"
-                :formatter="(item) => item.approveTime || '--'"
               />
               <el-table-column
-                width="100"
-                align="center"
+                width="120"
                 property="userName"
                 label="处理人"
-                :formatter="(item) => item.reviewer || '--'"
                 show-overflow-tooltip
               />
               <el-table-column
-                width="100"
+                width="120"
                 align="center"
                 property="approveStart"
                 label="处理状态"
-                :formatter="(item) => handleStutasEnum[item.approveStart] || '--'"
+                :formatter="(item) => approveStateEnum[item.approveStart] || '--'"
               />
               <el-table-column
-                min-width="100"
-                align="center"
+                width="150"
                 property="refuseReason"
                 label="原因"
-                :formatter="(item) => item.refuseReason || '--'"
+                v-if="['未通过', '已退案关闭'].includes(row.examineState)"
               />
             </el-table>
           </el-popover>
@@ -237,7 +232,7 @@ import {
   templateModifyTsDetail,
   templateModifyTsDocumentType,
 } from "@/api/assets/caseApprove/templateModifyTs";
-import { handleStutasEnum } from "@/utils/enum";
+import { approveStateEnum } from "@/utils/enum";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
@@ -356,7 +351,7 @@ function buildListReq() {
     id: params.id ? (Number.isNaN(idNum) ? params.id : idNum) : undefined,
     templateId: params.templateId ? (Number.isNaN(templateIdNum) ? params.templateId : templateIdNum) : undefined,
     applicant: params.orgOperator || undefined,
-    classifyNames: Array.isArray(params.documentTypes) && params.documentTypes.length ? params.documentTypes : undefined,
+    documentTypes: Array.isArray(params.documentTypes) && params.documentTypes.length ? params.documentTypes : undefined,
     createTime1: createTime1 || undefined,
     createTime2: createTime2 || undefined,
     approveState: activeTab.value,
@@ -420,6 +415,7 @@ function handleView(row) {
 function showPopover(row) {
   const req = { id: row.id };
   templateModifyTsProce(req).then((res) => {
+    console.log(res, 'res');
     gridData.value = res.rows || [];
   });
 }
