@@ -14,6 +14,12 @@
       <el-radio-button label="10" name="10" v-hasPermi="['assets:caseApprove:sendLetter']">发函申请审批</el-radio-button>
       <el-radio-button label="14" name="14"
         v-hasPermi="['assets:caseApprove:documentSealApprove']">文书用印(资产端)审批</el-radio-button>
+      <el-radio-button label="18" name="18" >
+        模板修改审批 (调诉通)
+      </el-radio-button>
+      <el-radio-button label="19" name="19" >
+        资料借阅审批 (调诉通)
+      </el-radio-button>
     </el-radio-group>
 
     <!-- 回款审批 -->
@@ -39,12 +45,18 @@
       v-if="radioType === '14' && checkPermi(['assets:caseApprove:documentSealApprove'])" />
     <!-- 代还审批 -->
     <agencyApplyVue :code="radioType" v-if="radioType === '11' && checkPermi(['assets:caseApprove:agencyApply'])" />
+    <!-- 模板修改审批 (调诉通) -->
+    <templateModifyTsVue :code="radioType" v-if="radioType === '18' " />
+    <!-- 资料借阅审批 (调诉通) -->
+    <materialBorrowTsVue :code="radioType" v-if="radioType === '19' " />
   </div>
 </template>
 
 <script setup name="CaseApprove">
 import paymentVue from "./table/payment";
 import reductionVue from "./table/reduction";
+import templateModifyTsVue from "./table/templateModifyTs";
+import materialBorrowTsVue from "./table/materialBorrowTs";
 import stagesVue from "./table/stages";
 import stayVue from "./table/stay";
 import stopUrgeVue from "./table/stopUrge";
