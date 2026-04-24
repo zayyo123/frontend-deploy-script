@@ -17,18 +17,18 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="姓名" prop="name">
+      <el-form-item label="姓名" prop="clientName">
         <el-input
-          v-model="queryParams.name"
+          v-model="queryParams.clientName"
           placeholder="请输入"
           clearable
           style="width: 220px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="资产包名称" prop="assetPackageName">
+      <el-form-item label="资产包名称" prop="packageName">
         <el-select
-          v-model="queryParams.assetPackageName"
+          v-model="queryParams.packageName"
           placeholder="请选择"
           clearable
           filterable
@@ -42,35 +42,35 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="证件号码" prop="idCardNo">
+      <el-form-item label="证件号码" prop="clientIdcard">
         <el-input
-          v-model="queryParams.idCardNo"
+          v-model="queryParams.clientIdcard"
           placeholder="请输入"
           clearable
           style="width: 220px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="手机号" prop="phone">
+      <el-form-item label="手机号" prop="clientPhone">
         <el-input
-          v-model="queryParams.phone"
+          v-model="queryParams.clientPhone"
           placeholder="请输入"
           clearable
           style="width: 220px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="合同号" prop="contractNo">
+      <el-form-item label="合同号" prop="ycContractNo">
         <el-input
-          v-model="queryParams.contractNo"
+          v-model="queryParams.ycContractNo"
           placeholder="请输入"
           clearable
           style="width: 220px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="是否失信被执行人" prop="isDishonest">
-        <el-select v-model="queryParams.isDishonest" placeholder="请选择" clearable style="width: 220px">
+      <el-form-item label="是否失信被执行人" prop="ycIsDishonest">
+        <el-select v-model="queryParams.ycIsDishonest" placeholder="请选择" clearable style="width: 220px">
           <el-option v-for="item in isDishonestOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
@@ -79,8 +79,8 @@
           <el-option v-for="item in labelOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
-      <el-form-item label="委案批次号" prop="entrustingBatchNums">
-        <el-select v-model="queryParams.entrustingBatchNums" placeholder="请选择" clearable filterable style="width: 220px">
+      <el-form-item label="委案批次号" prop="entrustingCaseBatchNum">
+        <el-select v-model="queryParams.entrustingCaseBatchNum" placeholder="请选择" clearable filterable style="width: 220px">
           <el-option v-for="item in entrustingBatchOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
@@ -89,16 +89,16 @@
           <el-option v-for="item in transferPartyOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
       </el-form-item>
-      <el-form-item label="借据号" prop="groupNo">
+      <el-form-item label="借据号" prop="contractNo">
         <el-input
-          v-model="queryParams.groupNo"
+          v-model="queryParams.contractNo"
           placeholder="请输入"
           clearable
           style="width: 220px"
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="户籍市区" prop="registerAddress">
+      <el-form-item label="省份" prop="registerList">
         <el-cascader
           v-model="registerList"
           :options="areaOptions"
@@ -132,51 +132,73 @@
     <el-table v-loading="loading" :data="tableList">
       <el-table-column
         v-if="columns[0].visible"
-        label="资产方/产品名称/委案批次/退案时间/分组"
+        label="案件ID"
         align="center"
-        prop="assetInfo"
-        min-width="260"
-        show-overflow-tooltip
+        prop="caseId"
+        min-width="120"
       />
       <el-table-column
         v-if="columns[1].visible"
-        label="债务人/委托金额/管辖法院"
+        label="资产包名称/原告/项目/委案批次/退案时间"
         align="center"
-        prop="debtorInfo"
-        min-width="220"
-        show-overflow-tooltip
+        prop="packageName"
+        :formatter="formatAssetInfo"
+        class-name="multi-line-column"
+        min-width="300"
       />
       <el-table-column
         v-if="columns[2].visible"
-        label="地址类型信息-省份/直辖市-城市-区县"
+        label="债务人/证件号码/手机号"
         align="center"
-        prop="addressInfo"
-        min-width="260"
-        show-overflow-tooltip
+        prop="clientName"
+        :formatter="formatDebtorInfo"
+        class-name="multi-line-column"
+        min-width="240"
       />
       <el-table-column
         v-if="columns[3].visible"
-        label="操作人/案件跟进内容/诉讼平台反馈意见"
+        label="户籍省市区/户籍地法院/单位法院"
         align="center"
-        prop="caseAddressInfo"
-        min-width="260"
-        show-overflow-tooltip
+        prop="clientCensusProvince"
+        :formatter="formatAddressInfo"
+        class-name="multi-line-column"
+        min-width="300"
       />
       <el-table-column
         v-if="columns[4].visible"
-        label="实际提交法院/法院审核状态/法院审核描述/审核时间"
+        label="债权总金额/债权本金/剩余应还债权总额/剩余债权本金"
         align="center"
-        prop="serviceInfo"
-        min-width="260"
-        show-overflow-tooltip
+        prop="entrustMoney"
+        :formatter="formatAmountInfo"
+        class-name="multi-line-column"
+        min-width="350"
       />
       <el-table-column
         v-if="columns[5].visible"
+        label="操作人/案件跟进内容"
+        align="center"
+        prop="flowUserName"
+        :formatter="formatFlowInfo"
+        class-name="multi-line-column"
+        min-width="200"
+      />
+      <el-table-column
+        v-if="columns[6].visible"
+        label="实际提交法院/法院审核状态/法院审核描述/审核时间"
+        align="center"
+        prop="realCourt"
+        :formatter="formatCourtInfo"
+        class-name="multi-line-column"
+        min-width="340"
+      />
+      <el-table-column
+        v-if="columns[7].visible"
         label="诉前调/诉讼/执行案号/传票判决文书"
         align="center"
-        prop="litigationInfo"
-        min-width="260"
-        show-overflow-tooltip
+        prop="suqiantiaoCaseno"
+        :formatter="formatLitigationInfo"
+        class-name="multi-line-column"
+        min-width="300"
       />
       <el-table-column label="操作" align="center" width="100" fixed="right">
         <template #default="{ row }">
@@ -200,6 +222,7 @@
 import { useRouter } from "vue-router";
 import { getPackName } from "@/api/assets/asset/asset";
 import { getOwners, getLabels, getEntrustingCaseBatchNums, getCityOptions } from "@/api/assets/casemanage";
+import { selectLawsuitCaseList } from "@/api/assets/casemanage/lawsuitCase";
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 
@@ -214,50 +237,29 @@ const queryParams = reactive({
   pageNum: 1,
   pageSize: 10,
   caseId: "",
-  name: "",
-  idCardNo: "",
-  phone: "",
-  contractNo: "",
-  isDishonest: "",
+  clientName: "",
+  packageName: "",
+  clientIdcard: "",
+  clientPhone: "",
+  ycContractNo: "",
+  ycIsDishonest: "",
   labelAsset: "",
-  entrustingBatchNums: "",
+  entrustingCaseBatchNum: "",
   entrustingPartyId: "",
-  groupNo: "",
-  registerAddress: "",
-  assetPackageName: "",
+  contractNo: "",
+  registerList: "",
 });
 
 const columns = ref([
-  { key: 0, label: "资产户名/身份证号/案件进度状态/分包", visible: true },
-  { key: 1, label: "债务人/身份证号/电话", visible: true },
-  { key: 2, label: "地址类型（旧址/新址）省 市 区县", visible: true },
-  { key: 3, label: "案件入库地址内容/诉讼字号和案号", visible: true },
-  { key: 4, label: "实际送达方式/法院邮寄地址（详细到）", visible: true },
-  { key: 5, label: "诉讼编码/债务人签约/补齐补充文书", visible: true },
-]);
-
-const originList = ref([
-  {
-    id: 1,
-    caseId: 10001,
-    name: "张一天",
-    idCardNo: "441900199101019310",
-    phone: "13313712371",
-    contractNo: "HT-2026-0001",
-    isDishonest: "0",
-    labelAsset: "A",
-    entrustingBatchNums: "WAB-20260416-001",
-    entrustingPartyId: "OWNER_A",
-    groupNo: "一组",
-    registerAddress: "广东省东莞市",
-    assetPackageName: "招商资产包-1",
-    assetInfo: "招商资产包-1 / 441900199101019310 / 已立案 / 一包",
-    debtorInfo: "张一天 / 441900199101019310 / 13313712371",
-    addressInfo: "旧址 / 广东省 东莞市 南城区",
-    caseAddressInfo: "入库地址：南城街道众创金融街808室 /（2026）粤1971民初123号",
-    serviceInfo: "邮寄送达 / 广东省东莞市南城区众创金融街808室",
-    litigationInfo: "LIT-20260416-001 / 已签约 / 已补齐",
-  },
+  { key: 0, label: "案件ID", visible: true },
+  { key: 1, label: "资产包名称/原告/项目/委案批次/退案时间", visible: true },
+  { key: 2, label: "债务人/证件号码/手机号", visible: true },
+  { key: 3, label: "户籍省市区/户籍地法院/单位法院", visible: true },
+  { key: 4, label: "债权总金额/债权本金/剩余应还债权总额/剩余债权本金", visible: true },
+  { key: 5, label: "操作人/案件跟进内容", visible: true },
+  { key: 6, label: "实际提交法院/法院审核状态/法院审核描述/审核时间", visible: true },
+  { key: 7, label: "诉前调/诉讼/执行案号/传票判决文书", visible: true },
+  { key: 8, label: "操作", visible: true },
 ]);
 
 const areaOptions = ref([]);
@@ -304,6 +306,82 @@ function mapPackageOptions(rows = []) {
     .filter((item) => item.label || item.value);
 }
 
+function showText(value) {
+  return value === undefined || value === null || value === "" ? "--" : String(value);
+}
+
+function formatAmount(value) {
+  if (value === undefined || value === null || value === "") return "--";
+  const numberValue = Number(value);
+  if (Number.isNaN(numberValue)) return String(value);
+  if (proxy?.numFilter) return proxy.numFilter(numberValue);
+  return numberValue.toLocaleString("zh-CN");
+}
+
+function joinLine(parts = []) {
+  return parts.filter(Boolean).join("\n");
+}
+
+function formatAssetInfo(row) {
+  return joinLine([
+    `资产包名称：${showText(row.packageName)}`,
+    `原告：${showText(row.plaintiffName)}`,
+    `项目：${showText(row.projectName)}`,
+    `委案批次：${showText(row.entrustingCaseBatchNum)}`,
+    `退案时间：${showText(row.returnCaseDate)}`,
+  ]);
+}
+
+function formatDebtorInfo(row) {
+  return joinLine([
+    `${showText(row.clientName)}`,
+    `${showText(row.clientIdcard)}`,
+    `${showText(row.clientPhone)}`,
+  ]);
+}
+
+function formatAddressInfo(row) {
+  return joinLine([
+    `户籍省市区：${showText(row.clientCensusProvince)}${showText(row.clientCensusCity)}${showText(row.clientCensusArea)}`,
+    `户籍地法院：${showText(row.clientCensusCourt)}`,
+    `单位法院：${showText(row.unitCourt)}`,
+  ]);
+}
+
+function formatAmountInfo(row) {
+  return joinLine([
+    `债权总金额：${formatAmount(row.entrustMoney)}`,
+    `债权本金：${formatAmount(row.loanPrincipal)}`,
+    `剩余应还债权总额：${formatAmount(row.remainingDue)}`,
+    `剩余债权本金：${formatAmount(row.syYhPrincipal)}`,
+  ]);
+}
+
+function formatFlowInfo(row) {
+  return joinLine([
+    `操作人：${showText(row.flowUserName)}`,
+    `案件跟进内容：${showText(row.flowDescription)}`,
+  ]);
+}
+
+function formatCourtInfo(row) {
+  return joinLine([
+    `实际提交法院：${showText(row.realCourt)}`,
+    `法院审核状态：${showText(row.courtstatus)}`,
+    `法院审核描述：${showText(row.courtDescription)}`,
+    `审核时间：${showText(row.courtstatusTime)}`,
+  ]);
+}
+
+function formatLitigationInfo(row) {
+  return joinLine([
+    `诉前调案号：${showText(row.suqiantiaoCaseno)}`,
+    `诉讼案号：${showText(row.caseno)}`,
+    `执行案号：${showText(row.zhixingCaseno)}`,
+    `传票判决文书：${showText(row.chuanpiao)}/${showText(row.panjueshu)}`,
+  ]);
+}
+
 async function getProvince() {
   if (areaOptions.value.length) return;
   const res = await getCityOptions();
@@ -336,57 +414,47 @@ async function initQueryOptions() {
   }
 }
 
-function getList() {
+async function getList() {
   loading.value = true;
-  const caseId = queryParams.caseId.trim();
-  const name = queryParams.name.trim();
-  const idCardNo = queryParams.idCardNo.trim();
-  const phone = queryParams.phone.trim();
-  const contractNo = queryParams.contractNo.trim();
-  const groupNo = queryParams.groupNo.trim();
-  const assetPackageName = queryParams.assetPackageName;
-  const isDishonest = queryParams.isDishonest;
-  const labelAsset = queryParams.labelAsset;
-  const entrustingBatchNums = queryParams.entrustingBatchNums;
-  const entrustingPartyId = queryParams.entrustingPartyId;
-  const registerAddressList = registerAddressValues.value;
+  try {
+    const params = {
+      pageNum: queryParams.pageNum,
+      pageSize: queryParams.pageSize,
+    };
+    const caseId = String(queryParams.caseId || "").trim();
+    const clientName = String(queryParams.clientName || "").trim();
+    const packageName = String(queryParams.packageName || "").trim();
+    const clientIdcard = String(queryParams.clientIdcard || "").trim();
+    const clientPhone = String(queryParams.clientPhone || "").trim();
+    const ycContractNo = String(queryParams.ycContractNo || "").trim();
+    const labelAsset = String(queryParams.labelAsset || "").trim();
+    const entrustingCaseBatchNum = String(queryParams.entrustingCaseBatchNum || "").trim();
+    const contractNo = String(queryParams.contractNo || "").trim();
+    const registerListParam = registerAddressValues.value.join(",");
 
-  const filtered = originList.value.filter((item) => {
-    const matchCaseId = !caseId || String(item.caseId || "").includes(caseId);
-    const matchName = !name || String(item.name || "").includes(name);
-    const matchIdCardNo = !idCardNo || String(item.idCardNo || "").includes(idCardNo);
-    const matchPhone = !phone || String(item.phone || "").includes(phone);
-    const matchContractNo = !contractNo || String(item.contractNo || "").includes(contractNo);
-    const matchGroupNo = !groupNo || String(item.groupNo || "").includes(groupNo);
-    const matchRegisterAddress =
-      !registerAddressList.length ||
-      registerAddressList.some((addr) => String(item.registerAddress || "").includes(addr));
-    const matchPackage = !assetPackageName || item.assetPackageName === assetPackageName;
-    const matchDishonest = !isDishonest || String(item.isDishonest || "") === String(isDishonest);
-    const matchLabel = !labelAsset || String(item.labelAsset || "") === String(labelAsset);
-    const matchEntrustingBatch = !entrustingBatchNums || String(item.entrustingBatchNums || "") === String(entrustingBatchNums);
-    const matchEntrustingParty = !entrustingPartyId || String(item.entrustingPartyId || "") === String(entrustingPartyId);
-    return (
-      matchCaseId &&
-      matchName &&
-      matchIdCardNo &&
-      matchPhone &&
-      matchContractNo &&
-      matchGroupNo &&
-      matchRegisterAddress &&
-      matchPackage &&
-      matchDishonest &&
-      matchLabel &&
-      matchEntrustingBatch &&
-      matchEntrustingParty
-    );
-  });
+    if (caseId) params.caseId = caseId;
+    if (clientName) params.clientName = clientName;
+    if (packageName) params.packageName = packageName;
+    if (clientIdcard) params.clientIdcard = clientIdcard;
+    if (clientPhone) params.clientPhone = clientPhone;
+    if (ycContractNo) params.ycContractNo = ycContractNo;
+    if (queryParams.ycIsDishonest !== "" && queryParams.ycIsDishonest !== undefined && queryParams.ycIsDishonest !== null) {
+      params.ycIsDishonest = queryParams.ycIsDishonest;
+    }
+    if (labelAsset) params.labelAsset = labelAsset;
+    if (entrustingCaseBatchNum) params.entrustingCaseBatchNum = entrustingCaseBatchNum;
+    if (queryParams.entrustingPartyId !== "" && queryParams.entrustingPartyId !== undefined && queryParams.entrustingPartyId !== null) {
+      params.entrustingPartyId = queryParams.entrustingPartyId;
+    }
+    if (contractNo) params.contractNo = contractNo;
+    if (registerListParam) params.registerList = registerListParam;
 
-  total.value = filtered.length;
-  const start = (queryParams.pageNum - 1) * queryParams.pageSize;
-  const end = start + queryParams.pageSize;
-  tableList.value = filtered.slice(start, end);
-  loading.value = false;
+    const res = await selectLawsuitCaseList(params);
+    tableList.value = res?.rows || [];
+    total.value = Number(res?.total) || 0;
+  } finally {
+    loading.value = false;
+  }
 }
 
 function handleQuery() {
@@ -400,17 +468,17 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
     caseId: "",
-    name: "",
-    idCardNo: "",
-    phone: "",
-    contractNo: "",
-    isDishonest: "",
+    clientName: "",
+    packageName: "",
+    clientIdcard: "",
+    clientPhone: "",
+    ycContractNo: "",
+    ycIsDishonest: "",
     labelAsset: "",
-    entrustingBatchNums: "",
+    entrustingCaseBatchNum: "",
     entrustingPartyId: "",
-    groupNo: "",
-    registerAddress: "",
-    assetPackageName: "",
+    contractNo: "",
+    registerList: "",
   });
   registerList.value = [];
   getList();
@@ -446,5 +514,15 @@ getList();
 
 .h-auto {
   height: auto !important;
+}
+
+:deep(.multi-line-column .cell) {
+  white-space: pre-line;
+  line-height: 22px;
+  text-align: left;
+}
+
+:deep(.el-table th .cell) {
+  white-space: nowrap;
 }
 </style>
