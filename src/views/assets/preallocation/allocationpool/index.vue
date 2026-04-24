@@ -1062,8 +1062,8 @@
         label="户籍市"
         width="120"
         align="center"
-        key="registeredCity"
-        prop="registeredCity"
+        key="clientCensusCity"
+        prop="clientCensusCity"
         v-if="columns[22].visible"
         show-overflow-tooltip
       />
