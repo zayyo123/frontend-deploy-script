@@ -512,6 +512,20 @@ async function fetchOccupiedAssetBatches() {
 }
 
 function applyDefaultAnyouAndDebtor() {
+  // 新增默认值（以接口返回的选项为准）
+  if (props.mode !== "edit") {
+    // anyou 的 v-model 取的是 item.info
+    if (!form.anyou) {
+      const matchedAnyou = (anyouOptions.value || []).find((i) => i?.info === "信用卡纠纷");
+      form.anyou = matchedAnyou?.info || "";
+    }
+    // productDebtor 的 v-model 取的是 String(item.code)
+    if (!form.productDebtor) {
+      const matchedDebtor = (debtorTypeOptions.value || []).find((i) => i?.info === "个人");
+      form.productDebtor =
+        matchedDebtor?.code !== undefined && matchedDebtor?.code !== null ? String(matchedDebtor.code) : "0";
+    }
+  }
   if (form.productDebtor !== undefined && form.productDebtor !== null && form.productDebtor !== "") {
     form.productDebtor = String(form.productDebtor);
   }
