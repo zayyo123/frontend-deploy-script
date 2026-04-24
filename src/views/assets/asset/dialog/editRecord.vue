@@ -70,6 +70,11 @@
                 @click="templateDetails()">预览</el-button>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item class="el-form-item-label" label="入账清分账号:" prop="expectedRevenue">
+              <el-input placeholder="请输入"  v-model="form.expectedRevenue" style="width: 85%" />
+            </el-form-item>
+          </el-col>
         </el-form>
       </el-row>
 

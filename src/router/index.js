@@ -769,6 +769,19 @@ export const constantRoutes = [
       }
     ]
   },
+  {
+    path: '/investorMgmt/investmentData',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'investmentDetail',
+        component: () => import('@/views/investorMgmt/investmentData/detail.vue'),
+        name: 'InvestmentDetail',
+        meta: { title: '资产包投资数据详情' }
+      }
+    ]
+  },
 ];
 
 const router = createRouter({
