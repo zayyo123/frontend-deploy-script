@@ -286,11 +286,20 @@ function handleEdit(row) {
 }
 
 function handleDownloadTemplate(row) {
-  proxy.$modal.msgSuccess(`下载模板：${row.templateName}`);
+  const downloadUrl = row?.templatePath || row?.templateUrl || row?.currentTemplateUrl || "";
+  if (!downloadUrl) {
+    proxy.$modal.msgWarning("未获取到模板下载地址");
+    return;
+  }
+  window.open(downloadUrl, "_blank");
 }
 
 function handleFetchData(row) {
-  currentRow.value = { ...row, templateContent: row.templateContent || "" };
+  currentRow.value = {
+    ...row,
+    templateContent: row.templateContent || "",
+    currentTemplateUrl: row.currentTemplateUrl || row.templatePath || row.templateUrl || "",
+  };
   editDrawerOpen.value = true;
 }
 

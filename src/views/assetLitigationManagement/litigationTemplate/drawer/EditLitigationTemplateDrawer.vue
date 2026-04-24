@@ -238,10 +238,11 @@ function handleFileSuccess(response, file) {
     return false;
   }
   ElMessage.success("文件上传成功");
+  const uploadedUrl = data?.url || data?.fileUrl || "";
   file.status = "success";
-  file.url = data?.url;
+  file.url = uploadedUrl;
   fileList.value = [file];
-  form.fileUrl = data?.url || "";
+  form.fileUrl = uploadedUrl;
   form.fileName = file.name || "";
   nextTick(() => formRef.value?.validateField?.("fileUrl"));
 }
