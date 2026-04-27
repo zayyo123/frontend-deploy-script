@@ -323,10 +323,16 @@ function joinLine(parts = []) {
 }
 
 function formatAssetInfo(row) {
+  const companyName = row?.companyName;
+  const legalPerson = row?.legalPerson;
+  const plaintiffInfo =
+    companyName !== undefined && companyName !== null && companyName !== ""
+      ? `公司名称：${showText(companyName)}`
+      : `自然人/法代名称：${showText(legalPerson)}`;
   return joinLine([
     `资产包名称：${showText(row.packageName)}`,
-    `原告：${showText(row.plaintiffName)}`,
-    `项目：${showText(row.projectName)}`,
+    plaintiffInfo,
+    `项目：${showText(row.itemName)}`,
     `委案批次：${showText(row.entrustingCaseBatchNum)}`,
     `退案时间：${showText(row.returnCaseDate)}`,
   ]);
@@ -344,7 +350,7 @@ function formatAddressInfo(row) {
   return joinLine([
     `户籍省市区：${showText(row.clientCensusProvince)}${showText(row.clientCensusCity)}${showText(row.clientCensusArea)}`,
     `户籍地法院：${showText(row.clientCensusCourt)}`,
-    `单位法院：${showText(row.unitCourt)}`,
+    `单位法院：${showText(row.clientWorkCourt ?? row.unitCourt)}`,
   ]);
 }
 
