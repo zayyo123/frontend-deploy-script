@@ -8,3 +8,12 @@ export function selectLawsuitCaseList(query) {
     params: query,
   });
 }
+
+// 根据案件ID获取嵌套跳转链接
+export function getWithNestedUrl(caseId) {
+  return request({
+    url: "/caseManage/lawsuitCase/getWithNestedUrl",
+    method: "get",
+    params: { caseId },
+  });
+}
