@@ -157,11 +157,11 @@
 <script setup name="LitigationTemplate">
 import EditLitigationTemplateDrawer from "./drawer/EditLitigationTemplateDrawer.vue";
 import { ElMessageBox } from "element-plus";
+import { getPackName } from "@/api/assets/asset/asset";
+import { selectLawsuitConfigOption } from "@/api/assets/casemanage/lawsuitConfig";
 import {
   selectLawsuitTemplateList,
   pushLawsuitTemplate,
-  selectLawsuitTemplateBatchNumOptions,
-  selectLawsuitTemplatePackageNameOptions,
 } from "@/api/assets/casemanage/lawsuitTemplate";
 const { proxy } = getCurrentInstance();
 
@@ -235,11 +235,36 @@ function normalizeOptions(source, key) {
     .filter(Boolean);
 }
 
+function mapPackageOptions(rows = []) {
+  return rows
+    .map((item) => {
+      if (typeof item === "string") {
+        return { label: item, value: item };
+      }
+      return {
+        label: item?.packageName ?? item?.info ?? item?.label ?? item?.name ?? item?.code ?? "",
+        value: item?.packageName ?? item?.code ?? item?.value ?? item?.id ?? "",
+      };
+    })
+    .filter((item) => item.label || item.value);
+}
+
 async function getBatchNumOptions() {
   try {
-    const res = await selectLawsuitTemplateBatchNumOptions();
-    const list = res?.rows || res?.data?.rows || res?.data || res || [];
-    batchNumOptions.value = normalizeOptions(list, "batchNum");
+    const res = await selectLawsuitConfigOption();
+    const rows = Array.isArray(res?.data)
+      ? res.data
+      : Array.isArray(res?.rows)
+      ? res.rows
+      : [];
+    batchNumOptions.value = rows
+      .map((item) => {
+        const batchNo = item?.batchNo ?? item?.batchNum ?? item?.code ?? "";
+        if (!batchNo) return null;
+        const value = String(batchNo);
+        return { label: value, value };
+      })
+      .filter(Boolean);
   } catch (e) {
     batchNumOptions.value = [];
   }
@@ -247,9 +272,9 @@ async function getBatchNumOptions() {
 
 async function getPackageNameOptions() {
   try {
-    const res = await selectLawsuitTemplatePackageNameOptions();
-    const list = res?.rows || res?.data?.rows || res?.data || res || [];
-    packageNameOptions.value = normalizeOptions(list, "packageName");
+    const res = await getPackName();
+    const list = res?.data || res || [];
+    packageNameOptions.value = mapPackageOptions(Array.isArray(list) ? list : []);
   } catch (e) {
     packageNameOptions.value = [];
   }

@@ -27,22 +27,3 @@ export function pushLawsuitTemplate(id) {
   });
 }
 
-// 查询资产批次号筛选下拉（接口待后端确认）
-export function selectLawsuitTemplateBatchNumOptions(query) {
-  return request({
-    // TODO: 后端接口确认后替换该地址
-    url: "/caseManage/lawsuitTemplate/selectBatchNumOptions",
-    method: "get",
-    params: query,
-  });
-}
-
-// 查询资产包名称筛选下拉（接口待后端确认）
-export function selectLawsuitTemplatePackageNameOptions(query) {
-  return request({
-    // TODO: 后端接口确认后替换该地址
-    url: "/caseManage/lawsuitTemplate/selectPackageNameOptions",
-    method: "get",
-    params: query,
-  });
-}

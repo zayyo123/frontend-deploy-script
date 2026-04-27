@@ -345,7 +345,8 @@ async function handleDelete(row) {
     }
     getList();
   } catch (e) {
-    // 鐢ㄦ埛鍙栨秷
+    // eslint-disable-next-line no-console
+    console.error(e);
   }
 }
 
