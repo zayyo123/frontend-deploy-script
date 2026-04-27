@@ -5,6 +5,9 @@
     size="760px"
     append-to-body
     destroy-on-close
+    :close-on-click-modal="!saving && !submitting"
+    :close-on-press-escape="!saving && !submitting"
+    :show-close="!saving && !submitting"
   >
     <div class="drawer-body">
       <el-form
@@ -72,8 +75,8 @@
 
     <template #footer>
       <div class="drawer-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">提交</el-button>
+        <el-button :disabled="saving || submitting" @click="visible = false">取消</el-button>
+        <el-button type="primary" :loading="saving || submitting" :disabled="saving || submitting" @click="handleSave">提交</el-button>
       </div>
     </template>
   </el-drawer>
@@ -99,6 +102,7 @@ const visible = computed({
 const formRef = ref(null);
 const uploadRef = ref(null);
 const saving = ref(false);
+const submitting = ref(false);
 const fileList = ref([]);
 const upload = reactive({
   headers: { Authorization: "Bearer " + getToken() },
@@ -124,6 +128,7 @@ function resetFormData() {
   fileList.value = [];
   Object.assign(form, { ...emptyForm });
   saving.value = false;
+  submitting.value = false;
   nextTick(() => formRef.value?.clearValidate?.());
 }
 
@@ -153,6 +158,7 @@ function fillFormData(data = {}) {
     fileList.value = [{ name: fileName || "已上传文件", url: fileUrl, status: "success" }];
   }
   saving.value = false;
+  submitting.value = false;
   nextTick(() => formRef.value?.clearValidate?.());
 }
 
@@ -173,8 +179,13 @@ watch(
 );
 
 function handleSave() {
+  if (saving.value || submitting.value) return;
+  submitting.value = true;
   formRef.value?.validate?.((valid) => {
-    if (!valid) return;
+    if (!valid) {
+      submitting.value = false;
+      return;
+    }
     saving.value = true;
     const payload = {
       id: form.id ?? props.editData?.id,
@@ -191,6 +202,7 @@ function handleSave() {
       })
       .finally(() => {
         saving.value = false;
+        submitting.value = false;
       });
   });
 }

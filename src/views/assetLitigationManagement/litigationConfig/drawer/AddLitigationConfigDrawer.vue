@@ -5,6 +5,9 @@
     size="1500px"
     append-to-body
     destroy-on-close
+    :close-on-click-modal="!saving && !submitting"
+    :close-on-press-escape="!saving && !submitting"
+    :show-close="!saving && !submitting"
     @closed="handleDrawerClosed"
   >
     <div class="drawer-body" :class="{ 'is-initializing': editInitializing }" v-loading="editInitializing">
@@ -265,8 +268,8 @@
 
     <template #footer>
       <div class="drawer-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button :disabled="saving || submitting" @click="visible = false">取消</el-button>
+        <el-button type="primary" :loading="saving || submitting" :disabled="saving || submitting" @click="handleSave">
           {{ submitText }}
         </el-button>
       </div>
@@ -299,6 +302,7 @@ const visible = computed({
 
 const formRef = ref(null);
 const saving = ref(false);
+const submitting = ref(false);
 const editInitializing = ref(false);
 const emptyForm = {
   assetBatch: "",
@@ -535,6 +539,7 @@ function resetFormData() {
   Object.assign(form, { ...emptyForm });
   resetUploadingState();
   editInitializing.value = false;
+  submitting.value = false;
   formRef.value?.clearValidate?.();
 }
 
@@ -675,12 +680,17 @@ watch(
 );
 
 function handleSave() {
+  if (saving.value || submitting.value) return;
   if (hasUploading()) {
     ElMessage.warning("文件上传中，请上传完成后再保存");
     return;
   }
+  submitting.value = true;
   formRef.value?.validate?.((valid) => {
-    if (!valid) return;
+    if (!valid) {
+      submitting.value = false;
+      return;
+    }
     saving.value = true;
     const payload = {
       id: props.mode === "edit" ? props.editData?.id ?? form.id : undefined,
@@ -732,6 +742,7 @@ function handleSave() {
       })
       .finally(() => {
         saving.value = false;
+        submitting.value = false;
       });
   });
 }

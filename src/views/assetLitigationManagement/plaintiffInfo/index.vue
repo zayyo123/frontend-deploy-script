@@ -190,6 +190,7 @@
       v-model="addDrawerOpen"
       :mode="drawerMode"
       :edit-data="currentRow"
+      :saving="drawerSaving"
       @saved="handleDrawerSaved"
     />
     <ViewPlaintiffInfoDrawer v-model="viewDrawerOpen" :detail-data="currentRow" />
@@ -212,6 +213,7 @@ const addDrawerOpen = ref(false);
 const viewDrawerOpen = ref(false);
 const drawerMode = ref("add");
 const currentRow = ref({});
+const drawerSaving = ref(false);
 
 const queryParams = reactive({
   pageNum: 1,
@@ -348,9 +350,11 @@ async function handleDelete(row) {
 }
 
 async function handleDrawerSaved(payload) {
+  if (drawerSaving.value) return;
   const mode = payload?.mode;
   const formData = payload?.data || {};
   try {
+    drawerSaving.value = true;
     if (mode === "add") {
       await addPlaintiff(formData);
       proxy.$modal.msgSuccess("新增成功");
@@ -363,6 +367,8 @@ async function handleDrawerSaved(payload) {
     getList();
   } catch (error) {
     // 保存失败时保持抽屉开启，便于继续修改
+  } finally {
+    drawerSaving.value = false;
   }
 }
 

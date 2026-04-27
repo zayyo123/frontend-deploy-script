@@ -5,6 +5,9 @@
     size="1200px"
     append-to-body
     destroy-on-close
+    :close-on-click-modal="!saving"
+    :close-on-press-escape="!saving"
+    :show-close="!saving"
   >
     <div class="drawer-body">
       <el-form
@@ -113,8 +116,8 @@
 
     <template #footer>
       <div class="drawer-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button :disabled="saving || submitting" @click="visible = false">取消</el-button>
+        <el-button type="primary" :loading="saving || submitting" :disabled="saving || submitting" @click="handleSave">
           {{ submitText }}
         </el-button>
       </div>
@@ -131,16 +134,20 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   mode: { type: String, default: "add" },
   editData: { type: Object, default: () => ({}) },
+  saving: { type: Boolean, default: false },
 });
 const emit = defineEmits(["update:modelValue", "saved"]);
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (v) => emit("update:modelValue", v),
+  set: (v) => {
+    if ((props.saving || submitting.value) && v === false) return;
+    emit("update:modelValue", v);
+  },
 });
 
 const formRef = ref(null);
-const saving = ref(false);
+const submitting = ref(false);
 const emptyForm = {
   id: undefined,
   companyName: "",
@@ -288,25 +295,26 @@ watch(
 );
 
 async function handleSave() {
+  if (props.saving || submitting.value) return;
   if (hasUploading()) {
     ElMessage.warning("文件上传中，请上传完成后再保存");
     return;
   }
 
   try {
+    submitting.value = true;
     const valid = await formRef.value?.validate?.();
     if (!valid) {
       ElMessage.error("请填写所有必填项");
       return;
     }
 
-    saving.value = true;
     emit("saved", { mode: props.mode, data: toApiPayload() });
   } catch (error) {
     console.error("保存失败:", error);
     ElMessage.error("保存失败，请检查填写内容");
   } finally {
-    saving.value = false;
+    submitting.value = false;
   }
 }
 </script>

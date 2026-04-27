@@ -5,6 +5,9 @@
     size="760px"
     append-to-body
     destroy-on-close
+    :close-on-click-modal="!saving && !submitting"
+    :close-on-press-escape="!saving && !submitting"
+    :show-close="!saving && !submitting"
   >
     <div class="drawer-body">
       <el-form
@@ -31,8 +34,8 @@
 
     <template #footer>
       <div class="drawer-footer">
-        <el-button @click="visible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="handleSave">
+        <el-button :disabled="saving || submitting" @click="visible = false">取消</el-button>
+        <el-button type="primary" :loading="saving || submitting" :disabled="saving || submitting" @click="handleSave">
           {{ submitText }}
         </el-button>
       </div>
@@ -59,6 +62,7 @@ const visible = computed({
 
 const formRef = ref(null);
 const saving = ref(false);
+const submitting = ref(false);
 const emptyForm = {
   itemName: "",
   originalCreditorName: "",
@@ -100,8 +104,13 @@ watch(
 );
 
 function handleSave() {
+  if (saving.value || submitting.value) return;
+  submitting.value = true;
   formRef.value?.validate?.((valid) => {
-    if (!valid) return;
+    if (!valid) {
+      submitting.value = false;
+      return;
+    }
     saving.value = true;
     const payload = {
       id: props.mode === "edit" ? props.editData?.id : undefined,
@@ -118,6 +127,7 @@ function handleSave() {
       })
       .finally(() => {
         saving.value = false;
+        submitting.value = false;
       });
   });
 }
