@@ -138,7 +138,7 @@
 import { computed, ref } from "vue";
 import { getManageAndBatchApi } from "@/api/options";
 import { formatParamsArray } from "@/utils/ruoyi";
-// import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
+import { investmentDataList } from "@/api/investorMgmt/investmentData.js";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -325,7 +325,7 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  // getInvestmentCostListApi(reqForm)
+  // investmentData(reqForm)
   //   .then((res) => {
   //     sourceList.value = res.rows;
   //     total.value = res.total;

@@ -1,0 +1,504 @@
+<template>
+  <el-drawer
+    v-model="drawerVisible"
+    title="编辑分配结构（回款金额为基数）"
+    size="960px"
+    destroy-on-close
+  >
+    <div class="edit-allocate-drawer">
+      <div class="drawer-toolbar">
+        <div class="package-name" v-if="currentRow.packageName">
+          <!-- 资产包名称：{{ currentRow.packageName }} -->
+        </div>
+        <el-button type="primary" @click="openCategoryDialog">新增类别</el-button>
+      </div>
+
+      <div v-if="form.categories.length" class="category-list">
+        <div
+          v-for="(category, categoryIndex) in form.categories"
+          :key="category.uid"
+          class="category-card"
+        >
+          <div class="category-order">{{ categoryIndex + 1 }}</div>
+          <div class="category-content">
+            <div class="category-header">
+              <div class="category-title">
+                {{ category.categoryName }}
+                <span class="category-type">（{{ category.categoryType }}）</span>
+              </div>
+              <el-button
+                type="danger"
+                @click="removeCategory(categoryIndex)"
+              >
+                删除
+              </el-button>
+            </div>
+
+            <div class="allocation-rows">
+              <div
+                v-for="(item, itemIndex) in category.investors"
+                :key="item.uid"
+                class="allocation-row"
+              >
+                <div class="field-item investor-field">
+                  <div class="field-label required">资方名称</div>
+                  <el-select
+                    v-model="item.investorName"
+                    placeholder="请选择资方名称"
+                    clearable
+                    filterable
+                    class="full-width"
+                  >
+                    <el-option
+                      v-for="option in investorOptions"
+                      :key="option"
+                      :label="option"
+                      :value="option"
+                    />
+                  </el-select>
+                </div>
+
+                <div
+                  v-if="isExpenseCategory(category.categoryType)"
+                  class="field-item ratio-field"
+                >
+                  <div class="field-label required">分配比例</div>
+                  <el-input-number
+                    v-model="item.ratio"
+                    :min="0"
+                    :max="100"
+                    :precision="2"
+                    controls-position="right"
+                    class="full-width"
+                  />
+                  <span class="ratio-suffix">%</span>
+                </div>
+
+                <div class="row-action">
+                  <el-button
+                    v-if="itemIndex === 0"
+                    type="primary"
+                    @click="addInvestor(categoryIndex)"
+                  >
+                    新增资方
+                  </el-button>
+                  <el-button
+                    v-else
+                    type="danger"
+                    @click="removeInvestor(categoryIndex, itemIndex)"
+                  >
+                    删除
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <el-empty v-else description="暂无分配类别数据" />
+    </div>
+
+    <template #footer>
+      <div class="drawer-footer">
+        <el-button @click="handleClose">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">
+          保存
+        </el-button>
+      </div>
+    </template>
+  </el-drawer>
+
+  <el-dialog
+    v-model="categoryDialogVisible"
+    title="新增分配类别"
+    width="520px"
+    destroy-on-close
+  >
+    <el-form
+      ref="categoryFormRef"
+      :model="categoryForm"
+      :rules="categoryRules"
+      label-width="96px"
+    >
+      <el-form-item label="类别名称" prop="categoryName">
+        <el-input v-model="categoryForm.categoryName" placeholder="请输入类别名称" />
+      </el-form-item>
+      <el-form-item label="分配类别" prop="categoryType">
+        <el-select
+          v-model="categoryForm.categoryType"
+          placeholder="请选择分配类别"
+          class="full-width"
+        >
+          <el-option
+            v-for="option in categoryTypeOptions"
+            :key="option"
+            :label="option"
+            :value="option"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="closeCategoryDialog">取消</el-button>
+        <el-button type="primary" @click="confirmAddCategory">保存</el-button>
+      </div>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup name="EditAllocateDrawer">
+const emit = defineEmits(["success"]);
+const { proxy } = getCurrentInstance();
+
+const drawerVisible = ref(false);
+const categoryDialogVisible = ref(false);
+const saving = ref(false);
+const categoryFormRef = ref();
+
+const categoryTypeOptions = ["费用", "收益", "本金"];
+const investorOptions = [
+  "AMC资产管理有限公司",
+  "诚誉资产管理公司",
+  "广州资产管理有限公司",
+  "华南资方管理有限公司",
+  "国信资方投资有限公司",
+];
+
+const currentRow = ref({});
+const form = ref({
+  id: undefined,
+  packageName: "",
+  categories: [],
+});
+
+const categoryForm = ref({
+  categoryName: "",
+  categoryType: "",
+});
+
+const categoryRules = {
+  categoryName: [
+    { required: true, message: "请选择或填写对应内容", trigger: ["blur", "change"] },
+  ],
+  categoryType: [
+    { required: true, message: "请选择或填写对应内容", trigger: ["blur", "change"] },
+  ],
+};
+
+function createInvestorItem(data = {}) {
+  return {
+    uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    investorName: data.investorName ?? "",
+    ratio:
+      data.ratio === null || data.ratio === undefined || data.ratio === ""
+        ? undefined
+        : Number(data.ratio),
+  };
+}
+
+function createCategoryItem(data = {}) {
+  const investors = Array.isArray(data.investors) && data.investors.length
+    ? data.investors.map((item) => createInvestorItem(item))
+    : [createInvestorItem()];
+
+  return {
+    uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    categoryName: data.categoryName ?? "",
+    categoryType: data.categoryType ?? "",
+    investors,
+  };
+}
+
+function getMockCategories() {
+  return [
+    {
+      categoryName: "管理费",
+      categoryType: "费用",
+      investors: [{ investorName: "AMC资产管理有限公司", ratio: 8 }],
+    },
+    {
+      categoryName: "管理服务费",
+      categoryType: "费用",
+      investors: [
+        { investorName: "诚誉资产管理公司", ratio: 40 },
+        { investorName: "广州资产管理有限公司", ratio: 2 },
+      ],
+    },
+    {
+      categoryName: "优先资金-出资收益",
+      categoryType: "收益",
+      investors: [{ investorName: "广州资产管理有限公司", ratio: undefined }],
+    },
+  ];
+}
+
+function isExpenseCategory(categoryType) {
+  return categoryType === "费用";
+}
+
+function openDrawer(payload) {
+  const row = payload?.row ?? payload ?? {};
+  currentRow.value = { ...row };
+
+  form.value = {
+    id: row.id,
+    packageName: row.packageName ?? "",
+    categories: getMockCategories().map((item) => createCategoryItem(item)),
+  };
+
+  drawerVisible.value = true;
+}
+
+function handleClose() {
+  drawerVisible.value = false;
+  categoryDialogVisible.value = false;
+  saving.value = false;
+}
+
+function openCategoryDialog() {
+  categoryForm.value = {
+    categoryName: "",
+    categoryType: "",
+  };
+  categoryDialogVisible.value = true;
+  nextTick(() => categoryFormRef.value?.clearValidate?.());
+}
+
+function closeCategoryDialog() {
+  categoryDialogVisible.value = false;
+}
+
+function confirmAddCategory() {
+  categoryFormRef.value?.validate((valid) => {
+    if (!valid) {
+      proxy?.$modal?.msgWarning?.("请选择或填写对应内容");
+      return;
+    }
+
+    form.value.categories.push(
+      createCategoryItem({
+        categoryName: categoryForm.value.categoryName,
+        categoryType: categoryForm.value.categoryType,
+      }),
+    );
+    categoryDialogVisible.value = false;
+  });
+}
+
+function addInvestor(categoryIndex) {
+  form.value.categories[categoryIndex].investors.push(createInvestorItem());
+}
+
+function removeInvestor(categoryIndex, investorIndex) {
+  form.value.categories[categoryIndex].investors.splice(investorIndex, 1);
+}
+
+function removeCategory(categoryIndex) {
+  form.value.categories.splice(categoryIndex, 1);
+}
+
+function validateCategories() {
+  if (!form.value.categories.length) {
+    throw new Error("请选择或填写对应内容");
+  }
+
+  form.value.categories.forEach((category) => {
+    if (!category.categoryName || !category.categoryType) {
+      throw new Error("请选择或填写对应内容");
+    }
+
+    if (!category.investors.length) {
+      throw new Error("请选择或填写对应内容");
+    }
+
+    category.investors.forEach((item) => {
+      if (!item.investorName) {
+        throw new Error("请选择或填写对应内容");
+      }
+
+      if (isExpenseCategory(category.categoryType)) {
+        if (item.ratio === null || item.ratio === undefined || item.ratio === "") {
+          throw new Error("请选择或填写对应内容");
+        }
+      }
+    });
+  });
+}
+
+function buildSubmitData() {
+  return {
+    id: form.value.id,
+    packageName: form.value.packageName,
+    rowData: currentRow.value,
+    categories: form.value.categories.map((category, index) => ({
+      sort: index + 1,
+      categoryName: category.categoryName,
+      categoryType: category.categoryType,
+      investors: category.investors.map((item) => ({
+        investorName: item.investorName,
+        ratio: isExpenseCategory(category.categoryType) ? Number(item.ratio) : undefined,
+      })),
+    })),
+  };
+}
+
+function handleSave() {
+  try {
+    validateCategories();
+  } catch (error) {
+    proxy?.$modal?.msgWarning?.(error.message || "请选择或填写对应内容");
+    return;
+  }
+
+  saving.value = true;
+  const submitData = buildSubmitData();
+  console.log("编辑分配结构保存数据:", submitData);
+  proxy?.$modal?.msgSuccess?.("保存成功");
+  drawerVisible.value = false;
+  saving.value = false;
+  emit("success", submitData);
+}
+
+defineExpose({
+  openDrawer,
+});
+</script>
+
+<style scoped lang="scss">
+.edit-allocate-drawer {
+  min-height: 100%;
+}
+
+.drawer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.package-name {
+  color: #606266;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.category-card {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.category-order {
+  min-width: 40px;
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 700;
+  color: #dcdfe6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.category-content {
+  flex: 1;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebeef5;
+  margin-bottom: 16px;
+}
+
+.category-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.category-type {
+  font-weight: 400;
+  color: #909399;
+}
+
+.allocation-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.allocation-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.investor-field {
+  width: 320px;
+}
+
+.ratio-field {
+  width: 220px;
+  position: relative;
+}
+
+.field-label {
+  line-height: 20px;
+  color: #606266;
+}
+
+.field-label.required::before {
+  content: "*";
+  color: #f56c6c;
+  margin-right: 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.ratio-suffix {
+  position: absolute;
+  right: 36px;
+  bottom: 7px;
+  color: #909399;
+  pointer-events: none;
+}
+
+.row-action {
+  display: flex;
+  align-items: center;
+  padding-bottom: 1px;
+}
+
+.drawer-footer,
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+</style>

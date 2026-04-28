@@ -10,29 +10,20 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item label="月份" prop="month">
-            <!-- <el-date-picker
-              v-model="form.month"
-              type="month"
-              clearable="{false}"
-              format="YYYY-MM"
-              value-format="YYYY-MM"
-              style="width: 100%"
-              disabled
-            /> -->
-            <el-input v-model="form.month" disabled></el-input>
+            <el-input v-model="form.month" disabled />
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="本月回款金额（元）" prop="currentMonthAmount">
+          <el-form-item label="本月回款金额（元）" prop="currentMonthRepaymentAmount">
             <el-input
               v-if="!isPastMonth"
-              v-model="form.currentMonthAmount"
+              v-model="form.currentMonthRepaymentAmount"
               style="width: 100%"
               :disabled="!isPastMonth"
             />
             <el-input-number
               v-else
-              v-model="form.currentMonthAmount"
+              v-model="form.currentMonthRepaymentAmount"
               :min="0"
               :precision="2"
               :controls="true"
@@ -46,9 +37,12 @@
 
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="累计优先本金回收" prop="accumPriority">
+          <el-form-item
+            label="累计优先本金回收"
+            prop="accumulatedSeniorPrincipalRecovery"
+          >
             <el-input-number
-              v-model="form.accumPriority"
+              v-model="form.accumulatedSeniorPrincipalRecovery"
               :min="0"
               :precision="2"
               controls-position="right"
@@ -57,9 +51,12 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="累计夹层本金回收" prop="accumMezzanine">
+          <el-form-item
+            label="累计夹层本金回收"
+            prop="accumulatedMezzaninePrincipalRecovery"
+          >
             <el-input-number
-              v-model="form.accumMezzanine"
+              v-model="form.accumulatedMezzaninePrincipalRecovery"
               :min="0"
               :precision="2"
               controls-position="right"
@@ -71,9 +68,12 @@
 
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="累计劣后本金回收" prop="accumSubordinate">
+          <el-form-item
+            label="累计劣后本金回收"
+            prop="accumulatedSubordinatePrincipalRecovery"
+          >
             <el-input-number
-              v-model="form.accumSubordinate"
+              v-model="form.accumulatedSubordinatePrincipalRecovery"
               :min="0"
               :precision="2"
               controls-position="right"
@@ -87,7 +87,7 @@
         <el-table :data="form.allocations" border style="width: 100%">
           <el-table-column
             label="分配资方（类别）"
-            prop="name"
+            prop="fundCategory"
             min-width="320"
           />
           <el-table-column
@@ -97,12 +97,12 @@
           >
             <template #default="{ row, $index }">
               <el-form-item
-                :prop="`allocations.${$index}.amount`"
+                :prop="`allocations.${$index}.expectedRepaymentAmount`"
                 :rules="allocationAmountRules"
                 style="margin-bottom: 0"
               >
                 <el-input-number
-                  v-model="row.amount"
+                  v-model="row.expectedRepaymentAmount"
                   :min="0"
                   :precision="2"
                   controls-position="right"
@@ -115,9 +115,9 @@
       </el-form-item>
       <el-row :gutter="16">
         <el-col :span="12">
-          <el-form-item label="调账金额（元）" prop="adjustAmount">
+          <el-form-item label="调账金额（元）" prop="adjustmentAmount">
             <el-input-number
-              v-model="form.adjustAmount"
+              v-model="form.adjustmentAmount"
               :precision="2"
               controls-position="right"
               style="width: 100%"
@@ -149,17 +149,16 @@ const formRef = ref();
 const form = ref({
   id: undefined,
   month: "",
-  currentMonthAmount: 0,
-  accumPriority: 0,
-  accumMezzanine: 0,
-  accumSubordinate: 0,
-  adjustAmount: 0,
+  currentMonthRepaymentAmount: 0,
+  accumulatedSeniorPrincipalRecovery: 0,
+  accumulatedMezzaninePrincipalRecovery: 0,
+  accumulatedSubordinatePrincipalRecovery: 0,
+  adjustmentAmount: 0,
   allocations: [],
 });
 
 const isPastMonth = computed(() => {
   if (!form.value.month) return false;
-  // YYYY-MM
   const [y, m] = form.value.month.split("-").map((v) => Number(v));
   if (!y || !m) return false;
   const selected = y * 100 + m;
@@ -176,21 +175,23 @@ const requiredNumber = (msg) => ({
 
 const rules = {
   month: [{ required: true, message: "请选择月份", trigger: "change" }],
-  currentMonthAmount: [requiredNumber("请输入本月回款金额")],
-  accumPriority: [requiredNumber("请输入累计优先本金回收")],
-  accumMezzanine: [requiredNumber("请输入累计夹层本金回收")],
-  accumSubordinate: [requiredNumber("请输入累计劣后本金回收")],
-  adjustAmount: [requiredNumber("请输入调账金额")],
+  currentMonthRepaymentAmount: [requiredNumber("请输入本月回款金额")],
+  accumulatedSeniorPrincipalRecovery: [requiredNumber("请输入累计优先本金回收")],
+  accumulatedMezzaninePrincipalRecovery: [requiredNumber("请输入累计夹层本金回收")],
+  accumulatedSubordinatePrincipalRecovery: [requiredNumber("请输入累计劣后本金回收")],
+  adjustmentAmount: [requiredNumber("请输入调账金额")],
 };
 
 const allocationAmountRules = [
   requiredNumber("请输入预计回款分配金额"),
   {
     validator: (_rule, value, callback) => {
-      if (value == null || value === "")
+      if (value == null || value === "") {
         return callback(new Error("请输入预计回款分配金额"));
-      if (Number(value) < 0)
+      }
+      if (Number(value) < 0) {
         return callback(new Error("预计回款分配金额不能为负数"));
+      }
       callback();
     },
     trigger: ["blur", "change"],
@@ -201,8 +202,11 @@ function normalizeAllocations(input) {
   const list = Array.isArray(input) ? input : [];
   return list.map((x) => ({
     id: x?.id,
-    name: x?.name ?? x?.label ?? x?.investorName ?? "",
-    amount: typeof x?.amount === "number" ? x.amount : Number(x?.amount ?? 0),
+    fundCategory: x?.fundCategory ?? x?.name ?? x?.label ?? x?.investorName ?? "",
+    expectedRepaymentAmount:
+      typeof x?.expectedRepaymentAmount === "number"
+        ? x.expectedRepaymentAmount
+        : Number(x?.expectedRepaymentAmount ?? x?.amount ?? 0),
   }));
 }
 
@@ -211,28 +215,27 @@ function openDrawer(payload) {
 
   form.value = {
     id: row.id,
-    month: row.month ?? row.batchNo ?? row.targetMonth ?? "",
-    currentMonthAmount: Number(
-      row.currentMonthAmount ?? row.monthAmount ?? row.repaymentTarget ?? 0,
+    month: row.month ?? "",
+    currentMonthRepaymentAmount: Number(row.currentMonthRepaymentAmount ?? 0),
+    accumulatedSeniorPrincipalRecovery: Number(
+      row.accumulatedSeniorPrincipalRecovery ?? 0,
     ),
-    accumPriority: Number(row.accumPriority ?? row.priorityAmount ?? 0),
-    accumMezzanine: Number(row.accumMezzanine ?? row.mezzanineAmount ?? 0),
-    accumSubordinate: Number(
-      row.accumSubordinate ?? row.subordinateAmount ?? 0,
+    accumulatedMezzaninePrincipalRecovery: Number(
+      row.accumulatedMezzaninePrincipalRecovery ?? 0,
     ),
-    adjustAmount: Number(row.adjustAmount ?? row.adjust ?? 0),
-    allocations: normalizeAllocations(
-      row.allocations ?? row.distributions ?? row.investorAllocations ?? [],
+    accumulatedSubordinatePrincipalRecovery: Number(
+      row.accumulatedSubordinatePrincipalRecovery ?? 0,
     ),
+    adjustmentAmount: Number(row.adjustmentAmount ?? 0),
+    allocations: normalizeAllocations(row.allocations ?? []),
   };
 
-  // 预计回款分配初始值都为0
   if (!form.value.allocations.length) {
     form.value.allocations = [];
   } else {
     form.value.allocations = form.value.allocations.map((x) => ({
       ...x,
-      amount: Number(x.amount ?? 0),
+      expectedRepaymentAmount: Number(x.expectedRepaymentAmount ?? 0),
     }));
   }
 
@@ -246,28 +249,33 @@ function handleClose() {
 }
 
 function validateBusinessRules() {
-  // 本月回款金额：只有过去月份允许修改
-  if (!isPastMonth.value) {
-    // 禁用时也允许提交，但金额仍必须是非负数
-    if (Number(form.value.currentMonthAmount) < 0) {
-      throw new Error("本月回款金额不能为负数");
-    }
+  if (!isPastMonth.value && Number(form.value.currentMonthRepaymentAmount) < 0) {
+    throw new Error("本月回款金额不能为负数");
   }
 
   const nonNegativeFields = [
-    { key: "currentMonthAmount", label: "本月回款金额" },
-    { key: "accumPriority", label: "累计优先本金回收" },
-    { key: "accumMezzanine", label: "累计夹层本金回收" },
-    { key: "accumSubordinate", label: "累计劣后本金回收" },
+    { key: "currentMonthRepaymentAmount", label: "本月回款金额" },
+    {
+      key: "accumulatedSeniorPrincipalRecovery",
+      label: "累计优先本金回收",
+    },
+    {
+      key: "accumulatedMezzaninePrincipalRecovery",
+      label: "累计夹层本金回收",
+    },
+    {
+      key: "accumulatedSubordinatePrincipalRecovery",
+      label: "累计劣后本金回收",
+    },
   ];
+
   for (const f of nonNegativeFields) {
-    if (Number(form.value[f.key]) < 0) throw new Error(`${f.label}不能为负数`);
+    if (Number(form.value[f.key]) < 0) {
+      throw new Error(`${f.label}不能为负数`);
+    }
   }
 
-  if (
-    !Array.isArray(form.value.allocations) ||
-    form.value.allocations.length === 0
-  ) {
+  if (!Array.isArray(form.value.allocations) || form.value.allocations.length === 0) {
     throw new Error("请配置分配资方的预计回款分配金额");
   }
 }
@@ -284,7 +292,6 @@ function handleSave() {
 
     saving.value = true;
     try {
-      // 这里先只做前端校验与回传；保存接口可在接入后补上
       emit("success", { ...form.value });
       proxy?.$modal?.msgSuccess?.("保存成功");
       handleClose();
