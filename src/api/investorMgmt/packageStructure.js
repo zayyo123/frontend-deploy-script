@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-//查询批次回收率数据
+//查询资产包分配结构列表
 export function packageStructureList(data) {
     return request({
         url: '/caseManage/assetPackageStructure/list',

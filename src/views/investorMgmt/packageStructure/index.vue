@@ -57,7 +57,7 @@
       </el-table-column>
       <el-table-column
         label="最近更新时间"
-        prop="lastUpdatedTime"
+        prop="updateTime"
         align="center"
         min-width="160"
         v-if="columns[2].visible"
@@ -65,7 +65,7 @@
       </el-table-column>
       <el-table-column
         label="最近更新人"
-        prop="lastUpdatedBy"
+        prop="updateBy"
         align="center"
         min-width="160"
         v-if="columns[3].visible"
@@ -79,7 +79,7 @@
         fixed="right"
       >
         <template #default="{ row }">
-          <el-button type="text" @click="toDetail(row)">编辑分配结构</el-button>
+          <el-button type="text" @click="toEdit(row)">编辑分配结构</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -99,122 +99,38 @@ import { computed, ref } from "vue";
 import { getManageAndBatchApi } from "@/api/options";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditAllocateDrawer from "./dialog/editAllocate.vue";
-// import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
-
+import {packageStructureList} from "@/api/investorMgmt/packageStructure.js";
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const editAllocateDrawerRef = ref();
 
 const mockData = [
   {
-    id: 1,
+    assetManageId: 1,
     packageName: "华夏银行-信用卡20250102资产包",
-    lastUpdatedTime: "2024-11-25 23:26:08",
-    lastUpdatedBy: "旺达",
-    allocations: [
+    updateTime: "2024-11-25 23:26:08",
+    updateBy: "旺达",
+    batchNum: "1111111",
+    details: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司",
+        categoryType: "管理费",
+        allocationRatio: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
+        funderName: "诚誉资产管理公司",
+        categoryType: "管理服务费",
+        allocationRatio: 300000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 2,
-    packageName: "中国银行-信用卡20250102资产包",
-    lastUpdatedTime: "2024-11-25 23:26:08",
-    lastUpdatedBy: "旺达",
-    allocations: [
-      {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 3,
-    packageName: "建设银行-个贷20250102资产包",
-    lastUpdatedTime: "2024-11-25 23:26:08",
-    lastUpdatedBy: "旺达",
-    allocations: [
-      {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 16000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 220000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 15000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 26000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 18000,
-      },
-      {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 8000,
-      },
-      {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 5000,
+        funderName: "AMC资产管理有限公司",
+        categoryType: "管理服务费",
+        allocationRatio: 20000,
       },
     ],
   },
 ];
+
 
 const queryParams = ref({
   pageNum: 1,
@@ -236,25 +152,28 @@ const columns = ref([
   { key: 3, label: "最近更新人", visible: true },
 ]);
 // 将“一个资产包下多条分配明细”拍平成表格可直接渲染的多行数据。
-// 这样“分配资方/预计回款分配”按明细逐行展示，其余公共字段再通过 span-method 做行合并。
+// 最新明细结构中，资方名称与分配类别已拆分为独立字段，需要在这里重新拼装展示文案。
 const dataList = computed(() => {
-  return sourceList.value.flatMap((item) => {
-    // allocations 为空时补一条占位数据，避免当前资产包在表格中没有可渲染行。
-    const allocations = item.allocations?.length
-      ? item.allocations
-      : [{ fundCategory: "-", expectedRepaymentAmount: 0 }];
+  return sourceList.value.flatMap((item, itemIndex) => {
+    const details = item.details?.length
+      ? item.details
+      : [{ funderName: "-", categoryType: "-", allocationRatio: 0 }];
 
-    return allocations.map((allocation, index) => ({
-      ...item,
-      allocationCategory: allocation.fundCategory,
-      expectedRepaymentAmount: allocation.expectedRepaymentAmount,
-      allocationDisplay: `${allocation.fundCategory}（${allocation.expectedRepaymentAmount}%）`,
-      // 标记当前是该资产包下的第几条分配明细，用于后续判断是否为合并起始行。
-      allocationIndex: index,
-      // 记录当前资产包共有多少条分配明细，作为需要向下合并的行数。
-      allocationLength: allocations.length,
-      rowKey: `${item.id}-${index}`,
-    }));
+    return details.map((allocation, index) => {
+      const funderName = allocation.funderName ?? "-";
+      const categoryType = allocation.categoryType ?? "-";
+      const allocationRatio = Number(allocation.allocationRatio ?? 0);
+
+      return {
+        ...item,
+        allocationCategory: categoryType,
+        allocationRatio,
+        allocationDisplay: `${funderName}-${categoryType}（${allocationRatio}%）`,
+        allocationIndex: index,
+        allocationLength: details.length,
+        rowKey: `${item.id ?? item.assetManageId ?? item.packageName ?? itemIndex}-${index}`,
+      };
+    });
   });
 });
 
@@ -280,8 +199,9 @@ function tableSpanMethod({ row, columnIndex }) {
 function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
+  console.log('reqForm',reqForm)
 
-  // getInvestmentCostListApi(reqForm)
+  // packageStructureList(reqForm)
   //   .then((res) => {
   //     sourceList.value = res.rows;
   //     total.value = res.total;
@@ -298,10 +218,6 @@ function getList() {
   loading.value = false;
 }
 getList();
-
-function handleUpdate() {
-  proxy.$modal?.msgWarning?.("当前为假数据展示，暂不支持更新数据");
-}
 
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -325,8 +241,10 @@ function getPackList() {
 }
 getPackList();
 
-function toDetail(row) {
-  editAllocateDrawerRef.value?.openDrawer({ row });
+function toEdit(row) {
+  editAllocateDrawerRef.value?.openDrawer(
+    row.batchNum 
+  );
 }
 </script>
 <style lang="scss" scoped>

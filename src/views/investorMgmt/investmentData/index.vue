@@ -29,7 +29,7 @@
     </div>
     <div class="mb20 button-row">
       <div>
-        <span class="red-text">最近更新时间:</span>
+        <span class="red-text">最近更新时间:{{ updateTime }}</span>
         <el-button
           type="primary"
           :loading="loading"
@@ -57,64 +57,64 @@
       />
       <el-table-column
         label="历史总回款金额（元）"
-        prop="historicalRepaymentAmount"
+        prop="historyTotalRepayment"
         align="center"
         min-width="160"
         v-if="columns[1].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.historicalRepaymentAmount) }}
+          {{ numFilter(row.historyTotalRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
         label="上月总回款金额（元）"
-        prop="lastMonthRepaymentAmount"
+        prop="lastMonthRepayment"
         align="center"
         min-width="160"
         v-if="columns[2].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.lastMonthRepaymentAmount) }}
+          {{ numFilter(row.lastMonthRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
         label="本月总回款金额（元）"
-        prop="currentMonthRepaymentAmount"
+        prop="currentMonthRepayment"
         align="center"
         min-width="160"
         v-if="columns[3].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.currentMonthRepaymentAmount) }}
+          {{ numFilter(row.currentMonthRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
         label="分配资方（类别）"
-        prop="fundCategory"
+        prop="funderName"
         align="center"
-        min-width="240"
+        min-width="240" 
         v-if="columns[4].visible"
       />
       <el-table-column
         label="预计回款分配（元）"
-        prop="expectedRepaymentAmount"
+        prop="estimatedAmount"
         align="center"
         min-width="180"
         v-if="columns[5].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.expectedRepaymentAmount) }}
+          {{ numFilter(row.estimatedAmount) }}
         </template>
       </el-table-column>
       <el-table-column
         label="本月调账金额（元）"
-        prop="currentMonthAdjustmentAmount"
+        prop="adjustAmount"
         align="center"
         min-width="160"
         v-if="columns[6].visible"
       >
         <template #default="{ row }">
-          <span>{{ numFilter(row.currentMonthAdjustmentAmount) }}</span>
+          <span>{{ numFilter(row.adjustAmount) }}</span>
         </template>
       </el-table-column>
 
@@ -138,7 +138,7 @@
 import { computed, ref } from "vue";
 import { getManageAndBatchApi } from "@/api/options";
 import { formatParamsArray } from "@/utils/ruoyi";
-import { investmentDataList } from "@/api/investorMgmt/investmentData.js";
+import { investmentDataList,investmentDataUpdate } from "@/api/investorMgmt/investmentData.js";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -148,114 +148,114 @@ const mockData = [
   {
     id: 1,
     packageName: "华夏银行-信用卡20250102资产包",
-    historicalRepaymentAmount: 500000000,
-    lastMonthRepaymentAmount: 3000000,
-    currentMonthRepaymentAmount: 300000,
-    currentMonthAdjustmentAmount: -30000,
+    historyTotalRepayment: 500000000,
+    lastMonthRepayment: 3000000,
+    currentMonthRepayment: 300000,
+    adjustAmount: -30000,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 300000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 30000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 0,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 0,
       },
     ],
   },
   {
     id: 2,
     packageName: "中国银行-信用卡20250102资产包",
-    historicalRepaymentAmount: 500000000,
-    lastMonthRepaymentAmount: 23098300,
-    currentMonthRepaymentAmount: 7939382,
-    currentMonthAdjustmentAmount: 0,
+    historyTotalRepayment: 500000000,
+    lastMonthRepayment: 23098300,
+    currentMonthRepayment: 7939382,
+    adjustAmount: 0,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 300000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 30000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 0,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 0,
       },
     ],
   },
   {
     id: 3,
     packageName: "建设银行-个贷20250102资产包",
-    historicalRepaymentAmount: 286500000,
-    lastMonthRepaymentAmount: 5120000,
-    currentMonthRepaymentAmount: 1685000,
-    currentMonthAdjustmentAmount: -12000,
+    historyTotalRepayment: 286500000,
+    lastMonthRepayment: 5120000,
+    currentMonthRepayment: 1685000,
+    adjustAmount: -12000,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 16000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 16000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 220000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 220000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 15000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 15000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 26000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 26000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 18000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 18000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 8000,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 8000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 5000,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 5000,
       },
     ],
   },
@@ -287,12 +287,12 @@ const dataList = computed(() => {
     // allocations 为空时补一条占位数据，避免当前资产包在表格中没有可渲染行。
     const allocations = item.allocations?.length
       ? item.allocations
-      : [{ fundCategory: "-", expectedRepaymentAmount: 0 }];
+      : [{ funderName: "-", estimatedAmount: 0 }];
 
     return allocations.map((allocation, index) => ({
       ...item,
-      fundCategory: allocation.fundCategory,
-      expectedRepaymentAmount: allocation.expectedRepaymentAmount,
+      funderName: allocation.funderName,
+      estimatedAmount: allocation.estimatedAmount,
       // 标记当前是该资产包下的第几条分配明细，用于后续判断是否为合并起始行。
       allocationIndex: index,
       // 记录当前资产包共有多少条分配明细，作为需要向下合并的行数。
@@ -344,7 +344,10 @@ function getList() {
 getList();
 
 function handleUpdate() {
-  proxy.$modal?.msgWarning?.("当前为假数据展示，暂不支持更新数据");
+  investmentDataUpdate().then((res)=>{
+ proxy.$modal?.msgWarning?.("成功更新");
+  })
+ 
 }
 
 function handleQuery() {

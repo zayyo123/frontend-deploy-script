@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
-      <el-form-item label="" prop="month">
+      <el-form-item label="" prop="statMonth">
         <el-date-picker
-          v-model="queryParams.month"
+          v-model="queryParams.statMonth"
           type="month"
           clearable
           placeholder="年月"
@@ -26,7 +26,7 @@
           type="primary"
           :loading="loading"
           plain
-          @click="handleUpdate()"
+          @click="handleUpdate({assetManageId:1})"
           >更新数据</el-button
         >
       </div>
@@ -42,32 +42,36 @@
     >
       <el-table-column
         label="月份"
-        prop="month"
+        prop="statMonth"
         width="150"
         align="center"
         v-if="columns[0].visible"
       />
       <el-table-column
         label="本月回款金额（元）"
-        prop="currentMonthRepaymentAmount"
+        prop="currentMonthRepayment"
         align="center"
         width="180"
         v-if="columns[1].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.currentMonthRepaymentAmount) }}
+          {{ numFilter(row.currentMonthRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
         label="状态"
-        prop="statusLabel"
+        prop="status"
         align="center"
         width="140"
         v-if="columns[2].visible"
-      />
+      >
+        <template #default="{ row }">
+          {{ row.status == 0 ? "待发送" : "已发送" }}
+        </template>
+      </el-table-column>
       <el-table-column
         label="累计优先本金回收（万）"
-        prop="accumulatedSeniorPrincipalRecovery"
+        prop="cumulativePriorityPrincipalRecovery"
         align="center"
         width="220"
         v-if="columns[3].visible"
@@ -78,54 +82,54 @@
       </el-table-column>
       <el-table-column
         label="累计夹层本金回收"
-        prop="accumulatedMezzaninePrincipalRecovery"
+        prop="cumulativeMezzaninePrincipalRecovery"
         align="center"
         width="180"
         v-if="columns[4].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.accumulatedMezzaninePrincipalRecovery) }}
+          {{ numFilter(row.cumulativeMezzaninePrincipalRecovery) }}
         </template>
       </el-table-column>
 
       <el-table-column
         label="累计劣后本金回收"
-        prop="accumulatedSubordinatePrincipalRecovery"
+        prop="cumulativeSubordinatedPrincipalRecovery"
         align="center"
         width="180"
         v-if="columns[5].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.accumulatedSubordinatePrincipalRecovery) }}
+          {{ numFilter(row.cumulativeSubordinatedPrincipalRecovery) }}
         </template>
       </el-table-column>
       <el-table-column
         label="分配资方（类别）"
-        prop="fundCategory"
+        prop="funderName"
         width="380"
         align="center"
         v-if="columns[6].visible"
       />
       <el-table-column
         label="预计回款分配（元）"
-        prop="expectedRepaymentAmount"
+        prop="estimatedAmount"
         width="180"
         align="center"
         v-if="columns[7].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.expectedRepaymentAmount) }}
+          {{ numFilter(row.estimatedAmount) }}
         </template>
       </el-table-column>
       <el-table-column
         label="调账金额（元）"
-        prop="adjustmentAmount"
+        prop="adjustAmount"
         align="center"
         width="180"
         v-if="columns[8].visible"
       >
         <template #default="{ row }">
-          <span>{{ numFilter(row.adjustmentAmount) }}</span>
+          <span>{{ numFilter(row.adjustAmount) }}</span>
         </template>
       </el-table-column>
 
@@ -137,9 +141,9 @@
         fixed="right"
       >
         <template #default="{ row }">
-          <el-button type="text" @click="handleUpdate(row)">发送</el-button>
+          <el-button type="text" @click="send(row)">发送</el-button>
           <el-button type="text" @click="handleEdit(row)">修改</el-button>
-          <el-button type="text" @click="handleUpdate(row)">调账记录</el-button>
+          <el-button type="text" @click="openAmount(row)">调账记录</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -151,138 +155,141 @@
       @pagination="getList"
     />
     <EditDrawer ref="editDrawerRef" @success="getList" />
+    <AmountDrawer ref="amountDrawerRef"/>
   </div>
 </template>
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { getInvestmentCostListApi } from "@/api/investorMgmt/investmentCost.js";
+import { investmentDataDetail ,sendInvestmentData,investmentDataUpdate} from "@/api/investorMgmt/investmentData.js";
 import { getManageAndBatchApi } from "@/api/options";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditDrawer from "./dialog/edit.vue";
+import AmountDrawer from "./dialog/amount.vue";
 
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const editDrawerRef = ref();
+const amountDrawerRef = ref();
 
 const mockData = [
   {
     id: 1,
-    month: "2026-01",
-    statusLabel: "已发送",
-    currentMonthRepaymentAmount: 300000,
+    statMonth: "2026-01",
+    status: 0,
+    currentMonthRepayment: 300000,
     accumulatedSeniorPrincipalRecovery: 1200,
-    accumulatedMezzaninePrincipalRecovery: 800000,
-    accumulatedSubordinatePrincipalRecovery: 320000,
-    adjustmentAmount: -30000,
+    cumulativeMezzaninePrincipalRecovery: 800000,
+    cumulativeSubordinatedPrincipalRecovery: 320000,
+    adjustAmount: -30000,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 200,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 300000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 30000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 0,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 0,
       },
     ],
   },
   {
     id: 2,
-    month: "2026-02",
-    statusLabel: "待发送",
-    currentMonthRepaymentAmount: 7939382,
+    statMonth: "2026-02",
+    status: 1,
+    currentMonthRepayment: 7939382,
     accumulatedSeniorPrincipalRecovery: 1580,
-    accumulatedMezzaninePrincipalRecovery: 980000,
-    accumulatedSubordinatePrincipalRecovery: 450000,
-    adjustmentAmount: 0,
+    cumulativeMezzaninePrincipalRecovery: 980000,
+    cumulativeSubordinatedPrincipalRecovery: 450000,
+    adjustAmount: 0,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 300000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 300000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 30000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 30000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 20000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 20000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 0,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 0,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 0,
       },
     ],
   },
   {
     id: 3,
-    month: "2026-03",
-    statusLabel: "已发送",
-    currentMonthRepaymentAmount: 1685000,
+    statMonth: "2026-03",
+    status: "已发送",
+    currentMonthRepayment: 1685000,
     accumulatedSeniorPrincipalRecovery: 1760,
-    accumulatedMezzaninePrincipalRecovery: 1120000,
-    accumulatedSubordinatePrincipalRecovery: 520000,
-    adjustmentAmount: -12000,
+    cumulativeMezzaninePrincipalRecovery: 1120000,
+    cumulativeSubordinatedPrincipalRecovery: 520000,
+    adjustAmount: -12000,
     allocations: [
       {
-        fundCategory: "AMC资产管理有限公司（管理费）",
-        expectedRepaymentAmount: 16000,
+        funderName: "AMC资产管理有限公司（管理费）",
+        estimatedAmount: 16000,
       },
       {
-        fundCategory: "诚誉资产管理公司（管理服务费）",
-        expectedRepaymentAmount: 220000,
+        funderName: "诚誉资产管理公司（管理服务费）",
+        estimatedAmount: 220000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（科技服务费）",
-        expectedRepaymentAmount: 15000,
+        funderName: "AMC资产管理有限公司（科技服务费）",
+        estimatedAmount: 15000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先资金-出资收益）",
-        expectedRepaymentAmount: 26000,
+        funderName: "诚誉资产管理公司（优先资金-出资收益）",
+        estimatedAmount: 26000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层资金-出资收益）",
-        expectedRepaymentAmount: 18000,
+        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
+        estimatedAmount: 18000,
       },
       {
-        fundCategory: "诚誉资产管理公司（优先投资本金净回收）",
-        expectedRepaymentAmount: 8000,
+        funderName: "诚誉资产管理公司（优先投资本金净回收）",
+        estimatedAmount: 8000,
       },
       {
-        fundCategory: "AMC资产管理有限公司（夹层投资本金净回收）",
-        expectedRepaymentAmount: 5000,
+        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
+        estimatedAmount: 5000,
       },
     ],
   },
@@ -291,7 +298,7 @@ const mockData = [
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
-  month: "",
+  statMonth: "",
 });
 
 const backOptions = ref([]);
@@ -313,12 +320,12 @@ const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
     const allocations = item.allocations?.length
       ? item.allocations
-      : [{ fundCategory: "-", expectedRepaymentAmount: 0 }];
+      : [{ funderName: "-", estimatedAmount: 0 }];
 
     return allocations.map((allocation, index) => ({
       ...item,
-      fundCategory: allocation.fundCategory,
-      expectedRepaymentAmount: allocation.expectedRepaymentAmount,
+      funderName: allocation.funderName,
+      estimatedAmount: allocation.estimatedAmount,
       allocationIndex: index,
       allocationLength: allocations.length,
       rowKey: `${item.id}-${index}`,
@@ -344,21 +351,21 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  if (queryParams.value.month && typeof queryParams.value.month === "string") {
-    reqForm.startMonth = queryParams.value.month;
-    reqForm.endMonth = queryParams.value.month;
+  if (queryParams.value.statMonth && typeof queryParams.value.statMonth === "string") {
+    reqForm.startMonth = queryParams.value.statMonth;
+    reqForm.endMonth = queryParams.value.statMonth;
   }
-  delete reqForm.month;
+  delete reqForm.statMonth;
 
-  // getInvestmentCostListApi(reqForm)
+  // investmentDataDetail(reqForm)
   //   .then((res) => {
   //     sourceList.value = res.rows;
   //     total.value = res.total;
   //   })
   //   .finally(() => (loading.value = false));
 
-  const filteredList = queryParams.value.month
-    ? mockData.filter((item) => item.month === queryParams.value.month)
+  const filteredList = queryParams.value.statMonth
+    ? mockData.filter((item) => item.statMonth === queryParams.value.statMonth)
     : mockData;
 
   sourceList.value = filteredList;
@@ -367,12 +374,25 @@ function getList() {
 }
 getList();
 
-function handleUpdate() {
-  proxy.$modal?.msgWarning?.("当前为假数据展示，暂不支持更新数据");
+function handleUpdate(row) {
+  investmentDataUpdate({assetManageId:row.assetManageId}).then((res)=>{
+ proxy.$modal?.msgWarning?.("成功更新");
+  })
 }
 
 function handleEdit(row) {
   editDrawerRef.value?.openDrawer({ row });
+}
+
+function send(row){
+  sendInvestmentData(row.id).then((res)=>{
+    console.log('发送成功')
+    getList()
+  })
+}
+
+function openAmount(row){
+  amountDrawerRef.value?.openDrawer({ row });
 }
 
 function handleQuery() {
@@ -385,7 +405,7 @@ function resetQuery() {
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    month: "",
+    statMonth: "",
   };
   getList();
 }

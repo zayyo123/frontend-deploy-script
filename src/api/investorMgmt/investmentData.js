@@ -10,7 +10,7 @@ export function investmentDataList(params) {
 }
 
 //资产包投资数据页面手动更新数据
-export function investmentDataDetail() {
+export function investmentDataUpdate() {
     return request({
         url: '/caseManage/assetPackageStructure/month/generate',
         method: 'get',
@@ -26,7 +26,7 @@ export function investmentDataDetail(assetManageId) {
 }
 
 //详情页面手动更新数据，传递对应assetManageId
-export function investmentDataDetail(assetManageId) {
+export function investmentDataDetailUpdate(assetManageId) {
     return request({
         url: `/caseManage/assetPackageStructure/month/generate/${assetManageId}`,
         method: 'get',
