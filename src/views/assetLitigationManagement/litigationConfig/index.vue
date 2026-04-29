@@ -89,7 +89,7 @@
       />
       <el-table-column
         v-if="columns[1].visible"
-        label="法人代表姓名"
+        label="原告名称"
         align="center"
         prop="legalPerson"
         :formatter="formatLegalRepName"
@@ -230,7 +230,7 @@ const queryParams = reactive({
 
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
-  { key: 1, label: "法人代表姓名（原告）", visible: true },
+  { key: 1, label: "原告名称", visible: true },
   { key: 2, label: "贷款类型/项目名称/案由", visible: true },
   { key: 3, label: "债权转让时间/基准日/协议编号", visible: true },
   { key: 4, label: "登报信息/官网发布信息", visible: true },
