@@ -17,13 +17,21 @@ export function investmentDataUpdate() {
     })
 }
 
-//查询指定资产包详情数据列表
-export function investmentDataDetail(assetManageId) {
+//查询指定资产包详情数据列表s
+export function investmentDataDetail(assetManageId,params) {
     return request({
         url: `/caseManage/assetPackageStructure/month/detail/${assetManageId}`,
         method: 'get',
+        params
     })
 }
+// export function investmentDataDetail(params) {
+//     return request({
+//         url: `/caseManage/assetPackageStructure/month/detail`,
+//         method: 'get',
+//         params
+//     })
+// }
 
 //详情页面手动更新数据，传递对应assetManageId
 export function investmentDataDetailUpdate(params) {

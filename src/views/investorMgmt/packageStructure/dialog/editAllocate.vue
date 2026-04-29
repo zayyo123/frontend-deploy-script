@@ -46,6 +46,7 @@
                     clearable
                     filterable
                     class="full-width"
+                    @change="handleInvestorChange(categoryIndex, itemIndex, $event)"
                   >
                     <el-option
                       v-for="option in investorOptions"
@@ -151,14 +152,14 @@
 </template>
 
 <script setup name="EditAllocateDrawer">
+import { selectAllInfo } from "@/api/investorMgmt/investorMgmtIndex";
 import {
-  selectAllInfo,
- 
-} from "@/api/investorMgmt/investorMgmtIndex";
-import { editPkgStructureDetail,savePkgStructureDetail } from "@/api/investorMgmt/packageStructure.js";
+  editPkgStructureDetail,
+  savePkgStructureDetail,
+} from "@/api/investorMgmt/packageStructure.js";
 const emit = defineEmits(["success"]);
 const { proxy } = getCurrentInstance();
-const batchNumData = ref('')
+const batchNumData = ref("");
 
 const drawerVisible = ref(false);
 const categoryDialogVisible = ref(false);
@@ -190,12 +191,9 @@ function getCategoryTypeLabel(categoryType) {
 
   return matchedOption ? matchedOption.label : categoryType;
 }
-const investorOptions = ref([
-]);
+const investorOptions = ref([]);
 
-const currentRow = ref({});
 const form = ref({
-  id: undefined,
   categories: [],
 });
 
@@ -224,6 +222,8 @@ const categoryRules = {
 function createInvestorItem(data = {}) {
   return {
     uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    id: data.id ?? "",
+    funderId: data.funderId ?? "",
     investorName: data.investorName ?? data.funderName ?? "",
     ratio:
       data.ratio === null || data.ratio === undefined || data.ratio === ""
@@ -250,7 +250,7 @@ function createCategoryItem(data = {}) {
   };
 }
 
-function mapMockDetailsToCategories(details = []) {
+function mapDetailListToCategories(details = []) {
   if (!Array.isArray(details) || !details.length) {
     return [];
   }
@@ -260,7 +260,7 @@ function mapMockDetailsToCategories(details = []) {
   details.forEach((item) => {
     const categoryName = item.categoryName ?? "";
     const categoryType = normalizeCategoryTypeValue(item.categoryType);
-    const categoryKey = `${categoryName}-${categoryType}`;
+    const categoryKey = `${categoryId}-${categoryName}-${categoryType}`;
 
     if (!categoryMap.has(categoryKey)) {
       categoryMap.set(categoryKey, {
@@ -283,41 +283,21 @@ function isExpenseCategory(categoryType) {
 }
 
 function openDrawer(batchNum) {
-  batchNumData.value = batchNum
-  // const row = payload?.row ?? payload ?? {};
-  // currentRow.value = { ...row };
+  batchNumData.value = batchNum;
   //资产方下拉数据
   selectAllInfo({ assetBatchNames: batchNum }).then((res) => {
     investorOptions.value = res.rows;
   });
 
-  editPkgStructureDetail({batchNum:batchNum}).then((res) => {
-    const currentMock = res.data;
+  editPkgStructureDetail({ batchNum }).then((res) => {
+    const detailList = Array.isArray(res.data) ? res.data : [];
 
     form.value = {
-      id: currentMock.id,
-      categories: mapMockDetailsToCategories(currentMock),
+      categories: mapDetailListToCategories(detailList),
     };
 
     drawerVisible.value = true;
   });
-
-  const mockData = [
-    {
-      funderName: "AMC资产管理有限公司",
-      categoryName: "管理费",
-      categoryType: "费用",
-      allocationRatio: 20,
-      id: 1,
-    },
-    {
-      funderName: "诚誉资产管理公司",
-      categoryName: "管理服务费",
-      categoryType: "本金",
-      allocationRatio: 3,
-      id: 2,
-    },
-  ];
 }
 
 function handleClose() {
@@ -358,6 +338,25 @@ function confirmAddCategory() {
 
 function addInvestor(categoryIndex) {
   form.value.categories[categoryIndex].investors.push(createInvestorItem());
+}
+
+function handleInvestorChange(categoryIndex, investorIndex, investorName) {
+  const currentInvestor = form.value.categories[categoryIndex]?.investors?.[investorIndex];
+
+  if (!currentInvestor) {
+    return;
+  }
+
+  if (!investorName) {
+    currentInvestor.funderId = "";
+    return;
+  }
+
+  const matchedInvestor = investorOptions.value.find(
+    (option) => option.nickName === investorName,
+  );
+
+  currentInvestor.funderId = matchedInvestor?.userId ?? matchedInvestor?.id ?? "";
 }
 
 function removeInvestor(categoryIndex, investorIndex) {
@@ -402,19 +401,19 @@ function validateCategories() {
 
 function buildSubmitData() {
   return {
-    id: form.value.id,
-    // rowData: currentRow.value,
-    categories: form.value.categories.map((category, index) => ({
-      sort: index + 1,
-      categoryName: category.categoryName,
-      categoryType: normalizeCategoryTypeValue(category.categoryType),
-      investors: category.investors.map((item) => ({
-        investorName: item.investorName,
-        ratio: isExpenseCategory(category.categoryType)
+    batchNum: batchNumData.value,
+    details: form.value.categories.flatMap((category, categoryIndex) =>
+      category.investors.map((item, investorIndex) => ({
+        id: item.id ?? "",
+        categoryName: category.categoryName,
+        categoryType: normalizeCategoryTypeValue(category.categoryType),
+        funderId: item.funderId ?? "",
+        funderName: item.investorName,
+        allocationRatio: isExpenseCategory(category.categoryType)
           ? Number(item.ratio)
-          : undefined,
+          : 0,
       })),
-    })),
+    ),
   };
 }
 
@@ -429,15 +428,16 @@ function handleSave() {
   saving.value = true;
   const submitData = buildSubmitData();
   console.log("编辑分配结构保存数据:", submitData);
-  savePkgStructureDetail(submitData).then((res)=>{
-    proxy?.$modal?.msgSuccess?.("保存成功");
-    drawerVisible.value = false;
-  saving.value = false;
-  emit("success", submitData);
-  }).catch(()=>{
-    saving.value = false;
-  })
-
+  savePkgStructureDetail(submitData)
+    .then(() => {
+      proxy?.$modal?.msgSuccess?.("保存成功");
+      drawerVisible.value = false;
+      saving.value = false;
+      emit("success", submitData);
+    })
+    .catch(() => {
+      saving.value = false;
+    });
 }
 
 defineExpose({

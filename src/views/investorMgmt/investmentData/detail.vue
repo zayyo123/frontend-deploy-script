@@ -162,6 +162,7 @@ import AmountDrawer from "./dialog/amount.vue";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const loading = ref(false);
+const Updateloading = ref(false);
 const editDrawerRef = ref();
 const amountDrawerRef = ref();
 const assetManageId = route.query.assetManageId;
@@ -221,7 +222,7 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  investmentDataDetail(assetManageId)
+  investmentDataDetail(assetManageId,reqForm)
     .then((res) => {
       const rawList = res.rows || res.data || [];
       const normalizedList = Array.isArray(rawList) ? rawList : [rawList];
@@ -239,10 +240,14 @@ function getList() {
 getList();
 
 function handleUpdate(row) {
+  Updateloading.value= true;
   investmentDataDetailUpdate({ assetManageId: row.assetManageId }).then(() => {
-    proxy.$modal?.msgWarning?.("成功更新");
+    proxy.$modal?.msgSuccess?.("成功更新");
+    Updateloading.value= false;
     getList();
-  });
+  }).finally(()=>{
+    Updateloading.value= false;
+  });;
 }
 
 function handleEdit(row) {

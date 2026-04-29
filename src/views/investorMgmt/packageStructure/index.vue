@@ -17,8 +17,8 @@
           <el-option
             v-for="item in classifyList"
             :key="item.batchNum"
-            :label="item.assetPackage"
-            :value="item.assetPackage"
+            :label="`${item.packageName}(${item.batchNum})`"
+            :value="item.batchNum"
           />
         </el-select>
       </el-form-item>
@@ -98,7 +98,7 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtindex";
+import {  gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditAllocateDrawer from "./dialog/editAllocate.vue";
 import { packageStructureList } from "@/api/investorMgmt/packageStructure.js";
@@ -179,14 +179,19 @@ function getList() {
 getList();
 
 function getInvestorConfigList() {
-  selectBatchNumPackage().then((res) => {
-    classifyList.value = res.data || [];
-  });
+  gitManageList().then((res) => {
+    classifyList.value = res.rows
+  })
 }
 getInvestorConfigList();
 
 function changePackageName() {
-  queryParams.value.packageName = packageNameList.value;
+  //资产包名有重复，直接作为下拉框value值有重复值导致搜索出无关数据，所以反向查资产包名，
+  queryParams.value.packageName = packageNameList.value
+    .map((batchNum) =>
+      classifyList.value.find((item) => item.batchNum === batchNum)?.packageName,
+    )
+    .filter(Boolean);
 }
 
 function handleQuery() {

@@ -3,7 +3,7 @@
     <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
       <el-form-item label="资产包" prop="packageName">
         <el-select
-          v-model="queryParams.packageName"
+          v-model="packageNameList"
           style="width: 240px"
           clearable
           filterable
@@ -17,8 +17,8 @@
           <el-option
             v-for="item in classifyList"
             :key="item.batchNum"
-            :label="item.assetPackage"
-            :value="item.assetPackage"
+            :label="item.packageName"
+            :value="item.batchNum"
           />
         </el-select>
       </el-form-item>
@@ -32,7 +32,7 @@
     <div class="mb20 button-row">
       <div>
         <span class="red-text">最近更新时间:{{ updateTime }}</span>
-        <el-button type="primary" :loading="loading" plain @click="handleUpdate()">
+        <el-button type="primary" :loading="Updateloading" plain @click="handleUpdate()">
           更新数据
         </el-button>
       </div>
@@ -134,13 +134,14 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtindex";
+import {  gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { formatParamsArray } from "@/utils/ruoyi";
 import { investmentDataList, investmentDataUpdate } from "@/api/investorMgmt/investmentData.js";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
+const Updateloading = ref(false);
 
 const queryParams = ref({
   pageNum: 1,
@@ -211,20 +212,29 @@ function getList() {
 getList();
 
 function getInvestorConfigList() {
-  selectBatchNumPackage().then((res) => {
-    classifyList.value = res.data || [];
-  });
+  gitManageList().then((res) => {
+    classifyList.value = res.rows
+  })
 }
 getInvestorConfigList();
 
 function changePackageName() {
-  queryParams.value.packageName = packageNameList.value;
+  //资产包名有重复，直接作为下拉框value值有重复值导致搜索出无关数据，所以反向查资产包名，
+  queryParams.value.packageName = packageNameList.value
+    .map((batchNum) =>
+      classifyList.value.find((item) => item.batchNum === batchNum)?.packageName,
+    )
+    .filter(Boolean);
 }
 
 function handleUpdate() {
+  Updateloading.value= true;
   investmentDataUpdate().then(() => {
     proxy.$modal?.msgWarning?.("成功更新");
     getList();
+    Updateloading.value= false;
+  }).finally(()=>{
+    Updateloading.value= false;
   });
 }
 
