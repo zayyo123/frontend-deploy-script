@@ -19,10 +19,10 @@
           <el-option v-for="item in packageNameOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
-      <el-form-item label="法人代表代姓名（原告）" prop="legalPerson">
+      <el-form-item label="委托方名称" prop="legalPerson">
         <el-input
           v-model="queryParams.legalPerson"
-          placeholder="请输入法人代表姓名（原告）"
+          placeholder="请输入委托方名称"
           clearable
           style="width: 300px"
           @keyup.enter="handleQuery"
