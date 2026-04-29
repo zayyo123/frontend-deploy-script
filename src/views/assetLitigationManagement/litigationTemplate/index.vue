@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form
       ref="queryRef"
-      :model="queryParams" 
+      :model="queryParams"
       :inline="true"
       class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"  
-      label-width="160px"    
+      :class="{ 'h-auto': showSearch }"
+      label-width="160px"
     >
       <el-form-item label="模板名称" prop="templateName">
         <el-input
@@ -100,7 +100,7 @@
         min-width="120"
       >
         <template #default="{ row }">
-          <el-icon v-if="row.synchronous" color="#67C23A" size="18"><SuccessFilled /></el-icon>
+          <el-icon v-if="getIsSyncOk(row)" color="#67C23A" size="18"><SuccessFilled /></el-icon>
           <el-icon v-else color="#F56C6C" size="18"><CircleCloseFilled /></el-icon>
         </template>
       </el-table-column>
@@ -247,6 +247,12 @@ function mapPackageOptions(rows = []) {
       };
     })
     .filter((item) => item.label || item.value);
+}
+
+
+function getIsSyncOk(row) {
+  // isSyncResult 为布尔值：false 也要正确展示红色
+  return row?.isSyncResult ?? (row.isSyncResult ? true : false);
 }
 
 async function getBatchNumOptions() {
