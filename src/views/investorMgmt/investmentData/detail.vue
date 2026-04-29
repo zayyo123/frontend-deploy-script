@@ -14,9 +14,9 @@
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >查询</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">
+        查询
+      </el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="mb20 button-row">
@@ -26,9 +26,10 @@
           type="primary"
           :loading="loading"
           plain
-          @click="handleUpdate({assetManageId:1})"
-          >更新数据</el-button
+          @click="handleUpdate({ assetManageId })"
         >
+          更新数据
+        </el-button>
       </div>
     </div>
     <el-table
@@ -58,13 +59,7 @@
           {{ numFilter(row.currentMonthRepayment) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="状态"
-        prop="status"
-        align="center"
-        width="140"
-        v-if="columns[2].visible"
-      >
+      <el-table-column label="状态" prop="status" align="center" width="140" v-if="columns[2].visible">
         <template #default="{ row }">
           {{ row.status == 0 ? "待发送" : "已发送" }}
         </template>
@@ -133,16 +128,10 @@
         </template>
       </el-table-column>
 
-      <el-table-column
-        label="操作"
-        prop=""
-        align="center"
-        width="180"
-        fixed="right"
-      >
+      <el-table-column label="操作" prop="" align="center" width="180" fixed="right">
         <template #default="{ row }">
-          <el-button type="text" @click="send(row)">发送</el-button>
-          <el-button type="text" @click="handleEdit(row)">修改</el-button>
+          <el-button type="text" @click="send(row)" v-if="row.status == 0">发送</el-button>
+          <el-button type="text" @click="handleEdit(row)" >修改</el-button>
           <el-button type="text" @click="openAmount(row)">调账记录</el-button>
         </template>
       </el-table-column>
@@ -155,145 +144,27 @@
       @pagination="getList"
     />
     <EditDrawer ref="editDrawerRef" @success="getList" />
-    <AmountDrawer ref="amountDrawerRef"/>
+    <AmountDrawer ref="amountDrawerRef" />
   </div>
 </template>
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { investmentDataDetail ,sendInvestmentData,investmentDataUpdate} from "@/api/investorMgmt/investmentData.js";
-import { getManageAndBatchApi } from "@/api/options";
+import {
+  investmentDataDetail,
+  sendInvestmentData,
+  investmentDataDetailUpdate,
+} from "@/api/investorMgmt/investmentData.js";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditDrawer from "./dialog/edit.vue";
 import AmountDrawer from "./dialog/amount.vue";
 
 const { proxy } = getCurrentInstance();
+const route = useRoute();
 const loading = ref(false);
 const editDrawerRef = ref();
 const amountDrawerRef = ref();
-
-const mockData = [
-  {
-    id: 1,
-    statMonth: "2026-01",
-    status: 0,
-    currentMonthRepayment: 300000,
-    accumulatedSeniorPrincipalRecovery: 1200,
-    cumulativeMezzaninePrincipalRecovery: 800000,
-    cumulativeSubordinatedPrincipalRecovery: 320000,
-    adjustAmount: -30000,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 200,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 300000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 30000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 0,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 2,
-    statMonth: "2026-02",
-    status: 1,
-    currentMonthRepayment: 7939382,
-    accumulatedSeniorPrincipalRecovery: 1580,
-    cumulativeMezzaninePrincipalRecovery: 980000,
-    cumulativeSubordinatedPrincipalRecovery: 450000,
-    adjustAmount: 0,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 300000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 30000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 0,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 3,
-    statMonth: "2026-03",
-    status: "已发送",
-    currentMonthRepayment: 1685000,
-    accumulatedSeniorPrincipalRecovery: 1760,
-    cumulativeMezzaninePrincipalRecovery: 1120000,
-    cumulativeSubordinatedPrincipalRecovery: 520000,
-    adjustAmount: -12000,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 16000,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 220000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 15000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 26000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 18000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 8000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 5000,
-      },
-    ],
-  },
-];
+const assetManageId = route.query.assetManageId;
 
 const queryParams = ref({
   pageNum: 1,
@@ -301,7 +172,6 @@ const queryParams = ref({
   statMonth: "",
 });
 
-const backOptions = ref([]);
 const sourceList = ref([]);
 const total = ref(0);
 const columns = ref([
@@ -328,7 +198,7 @@ const dataList = computed(() => {
       estimatedAmount: allocation.estimatedAmount,
       allocationIndex: index,
       allocationLength: allocations.length,
-      rowKey: `${item.id}-${index}`,
+      rowKey: `${item.id ?? item.monthId ?? item.statMonth}-${index}`,
     }));
   });
 });
@@ -351,48 +221,42 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  if (queryParams.value.statMonth && typeof queryParams.value.statMonth === "string") {
-    reqForm.startMonth = queryParams.value.statMonth;
-    reqForm.endMonth = queryParams.value.statMonth;
-  }
-  delete reqForm.statMonth;
+  investmentDataDetail(assetManageId)
+    .then((res) => {
+      const rawList = res.rows || res.data || [];
+      const normalizedList = Array.isArray(rawList) ? rawList : [rawList];
+      const filteredList = reqForm.statMonth
+        ? normalizedList.filter((item) => item.statMonth === reqForm.statMonth)
+        : normalizedList;
 
-  // investmentDataDetail(reqForm)
-  //   .then((res) => {
-  //     sourceList.value = res.rows;
-  //     total.value = res.total;
-  //   })
-  //   .finally(() => (loading.value = false));
-
-  const filteredList = queryParams.value.statMonth
-    ? mockData.filter((item) => item.statMonth === queryParams.value.statMonth)
-    : mockData;
-
-  sourceList.value = filteredList;
-  total.value = filteredList.length;
-  loading.value = false;
+      sourceList.value = filteredList;
+      total.value = filteredList.length;
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
 
 function handleUpdate(row) {
-  investmentDataUpdate({assetManageId:row.assetManageId}).then((res)=>{
- proxy.$modal?.msgWarning?.("成功更新");
-  })
+  investmentDataDetailUpdate({ assetManageId: row.assetManageId }).then(() => {
+    proxy.$modal?.msgWarning?.("成功更新");
+    getList();
+  });
 }
 
 function handleEdit(row) {
-  editDrawerRef.value?.openDrawer({ row });
+  editDrawerRef.value?.openDrawer(row.id);
 }
 
-function send(row){
-  sendInvestmentData(row.id).then((res)=>{
-    console.log('发送成功')
-    getList()
-  })
+function send(row) {
+  sendInvestmentData(row.id).then(() => {
+    getList();
+  });
 }
 
-function openAmount(row){
-  amountDrawerRef.value?.openDrawer({ row });
+function openAmount(row) {
+  amountDrawerRef.value?.openDrawer(row.assetManageId);
 }
 
 function handleQuery() {
@@ -409,13 +273,6 @@ function resetQuery() {
   };
   getList();
 }
-
-function getPackList() {
-  getManageAndBatchApi().then((res) => {
-    backOptions.value = res.data;
-  });
-}
-getPackList();
 </script>
 <style lang="scss" scoped>
 .el-cascader {

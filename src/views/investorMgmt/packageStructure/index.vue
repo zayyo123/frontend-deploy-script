@@ -1,30 +1,32 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
-      <el-form-item label="" prop="packageName">
+      <el-form-item label="资产包" prop="packageName">
         <el-select
-          v-model="queryParams.packageName"
+          v-model="packageNameList"
+          style="width: 240px"
+          clearable
+          filterable
           multiple
           collapse-tags
           collapse-tags-tooltip
-          clearable
-          placeholder="资产包名称"
-          filterable
-          style="width: 280px"
+          max-collapse-tags="1"
+          @change="changePackageName"
+          placeholder="请选择资产包"
         >
           <el-option
-            v-for="item in backOptions"
+            v-for="item in classifyList"
             :key="item.batchNum"
-            :label="item.packageName"
-            :value="item.packageName"
+            :label="item.assetPackage"
+            :value="item.assetPackage"
           />
         </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center mb20">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >查询</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">
+        查询
+      </el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
@@ -96,41 +98,13 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { getManageAndBatchApi } from "@/api/options";
+import { selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtindex";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditAllocateDrawer from "./dialog/editAllocate.vue";
-import {packageStructureList} from "@/api/investorMgmt/packageStructure.js";
+import { packageStructureList } from "@/api/investorMgmt/packageStructure.js";
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const editAllocateDrawerRef = ref();
-
-const mockData = [
-  {
-    assetManageId: 1,
-    packageName: "华夏银行-信用卡20250102资产包",
-    updateTime: "2024-11-25 23:26:08",
-    updateBy: "旺达",
-    batchNum: "1111111",
-    details: [
-      {
-        funderName: "AMC资产管理有限公司",
-        categoryType: "管理费",
-        allocationRatio: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司",
-        categoryType: "管理服务费",
-        allocationRatio: 300000,
-      },
-      {
-        funderName: "AMC资产管理有限公司",
-        categoryType: "管理服务费",
-        allocationRatio: 20000,
-      },
-    ],
-  },
-];
-
 
 const queryParams = ref({
   pageNum: 1,
@@ -138,7 +112,8 @@ const queryParams = ref({
   packageName: [],
 });
 
-const backOptions = ref([]);
+const classifyList = ref([]);
+const packageNameList = ref([]);
 const sourceList = ref([]);
 const total = ref(0);
 const columns = ref([
@@ -151,8 +126,7 @@ const columns = ref([
   { key: 2, label: "最近更新时间", visible: true },
   { key: 3, label: "最近更新人", visible: true },
 ]);
-// 将“一个资产包下多条分配明细”拍平成表格可直接渲染的多行数据。
-// 最新明细结构中，资方名称与分配类别已拆分为独立字段，需要在这里重新拼装展示文案。
+
 const dataList = computed(() => {
   return sourceList.value.flatMap((item, itemIndex) => {
     const details = item.details?.length
@@ -177,47 +151,43 @@ const dataList = computed(() => {
   });
 });
 
-// 对非分配明细列做行合并：
-// 同一个资产包下，只有第一条明细所在行显示公共字段，其余行隐藏。
 function tableSpanMethod({ row, columnIndex }) {
   const mergeColumnIndexes = [0, 2, 3];
 
-  // 分配资方、预计回款分配两列保持逐行展示，不做合并。
   if (!mergeColumnIndexes.includes(columnIndex)) {
     return [1, 1];
   }
 
-  // 每组明细的首行负责承载整组公共字段，并向下合并 allocationLength 行。
   if (row.allocationIndex === 0) {
     return [row.allocationLength, 1];
   }
 
-  // 非首行隐藏已被首行合并覆盖的单元格。
   return [0, 0];
 }
 
 function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
-  console.log('reqForm',reqForm)
 
-  // packageStructureList(reqForm)
-  //   .then((res) => {
-  //     sourceList.value = res.rows;
-  //     total.value = res.total;
-  //   })
-  //   .finally(() => (loading.value = false));
-
-  const selectedPackages = reqForm.packageName || [];
-  const filteredList = selectedPackages.length
-    ? mockData.filter((item) => selectedPackages.includes(item.packageName))
-    : mockData;
-
-  sourceList.value = filteredList;
-  total.value = filteredList.length;
-  loading.value = false;
+  packageStructureList(reqForm)
+    .then((res) => {
+      sourceList.value = res.rows || [];
+      total.value = res.total || 0;
+    })
+    .finally(() => (loading.value = false));
 }
 getList();
+
+function getInvestorConfigList() {
+  selectBatchNumPackage().then((res) => {
+    classifyList.value = res.data || [];
+  });
+}
+getInvestorConfigList();
+
+function changePackageName() {
+  queryParams.value.packageName = packageNameList.value;
+}
 
 function handleQuery() {
   queryParams.value.pageNum = 1;
@@ -225,26 +195,18 @@ function handleQuery() {
 }
 
 function resetQuery() {
-  proxy.$refs["queryRef"].resetFields();
+  proxy.$refs.queryRef.resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
     packageName: [],
   };
+  packageNameList.value = [];
   getList();
 }
 
-function getPackList() {
-  getManageAndBatchApi().then((res) => {
-    backOptions.value = res.data;
-  });
-}
-getPackList();
-
 function toEdit(row) {
-  editAllocateDrawerRef.value?.openDrawer(
-    row.batchNum 
-  );
+  editAllocateDrawerRef.value?.openDrawer(row.batchNum);
 }
 </script>
 <style lang="scss" scoped>

@@ -68,74 +68,22 @@
 </template>
 
 <script setup name="InvestmentDataAmountDrawer">
+import { computed, ref } from "vue";
+import { offsetList } from "@/api/investorMgmt/investmentData.js";
 const drawerVisible = ref(false);
 const loading = ref(false);
-const currentRow = ref({});
 const total = ref(0);
+const sourceList = ref([]);
 
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
 });
 
-const mockList = [
-  {
-    id: 1,
-    offsetNo: "ADJ202503100001",
-    relatedBillId: 2025020001,
-    packageName: "华东资产包0001期",
-    caseId: 293938,
-    debtorName: "张三",
-    offsetType: 1,
-    offsetTypeName: "退款",
-    beforeAmount: 2000,
-    offsetAmount: -2000,
-    afterAmount: 0,
-    reason: "债务人申请退费，已审批",
-    targetPackageName: "华南资产包0003期",
-    operatorName: "王五",
-    operationTime: "2025-03-10 14:25:00",
-  },
-  {
-    id: 2,
-    offsetNo: "ADJ202503120002",
-    relatedBillId: 2025020002,
-    packageName: "华东资产包0002期",
-    caseId: 293956,
-    debtorName: "李四",
-    offsetType: 2,
-    offsetTypeName: "调账",
-    beforeAmount: 8500,
-    offsetAmount: -1500,
-    afterAmount: 7000,
-    reason: "案件回款拆分调整",
-    targetPackageName: "华中资产包0005期",
-    operatorName: "赵六",
-    operationTime: "2025-03-12 09:18:36",
-  },
-  {
-    id: 3,
-    offsetNo: "ADJ202503150003",
-    relatedBillId: 2025020003,
-    packageName: "华北资产包0006期",
-    caseId: 294001,
-    debtorName: "王五",
-    offsetType: 3,
-    offsetTypeName: "冲销",
-    beforeAmount: 12600,
-    offsetAmount: -2600,
-    afterAmount: 10000,
-    reason: "历史入账金额修正",
-    targetPackageName: "华东资产包0008期",
-    operatorName: "钱七",
-    operationTime: "2025-03-15 16:42:10",
-  },
-];
-
 const tableData = computed(() => {
   const start = (queryParams.value.pageNum - 1) * queryParams.value.pageSize;
   const end = start + queryParams.value.pageSize;
-  return mockList.slice(start, end);
+  return sourceList.value.slice(start, end);
 });
 
 function formatAmount(value) {
@@ -147,17 +95,23 @@ function formatAmount(value) {
 }
 
 function getList() {
-  loading.value = true;
-  total.value = mockList.length;
-  loading.value = false;
+  total.value = sourceList.value.length;
 }
 
-function openDrawer(payload) {
-  currentRow.value = payload?.row ?? payload ?? {};
+async function openDrawer(assetManageId) {
+  loading.value = true;
   queryParams.value.pageNum = 1;
   queryParams.value.pageSize = 10;
   drawerVisible.value = true;
-  getList();
+
+  try {
+    const res = await offsetList({assetManageId});
+    const list = res?.rows ?? res?.data ?? [];
+    sourceList.value = Array.isArray(list) ? list : [list];
+    getList();
+  } finally {
+    loading.value = false;
+  }
 }
 
 defineExpose({ openDrawer });

@@ -1,42 +1,40 @@
 <template>
   <div class="app-container">
     <el-form :model="queryParams" inline ref="queryRef" label-width="auto">
-      <el-form-item label="" prop="packageName">
+      <el-form-item label="资产包" prop="packageName">
         <el-select
           v-model="queryParams.packageName"
+          style="width: 240px"
+          clearable
+          filterable
           multiple
           collapse-tags
           collapse-tags-tooltip
-          clearable
-          placeholder="资产包名称"
-          filterable
-          style="width: 280px"
+          max-collapse-tags="1"
+          @change="changePackageName"
+          placeholder="请选择资产包"
         >
           <el-option
-            v-for="item in backOptions"
+            v-for="item in classifyList"
             :key="item.batchNum"
-            :label="item.packageName"
-            :value="item.packageName"
+            :label="item.assetPackage"
+            :value="item.assetPackage"
           />
         </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center">
-      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
-        >查询</el-button
-      >
+      <el-button type="primary" icon="Search" @click="antiShake(handleQuery)">
+        查询
+      </el-button>
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
     <div class="mb20 button-row">
       <div>
         <span class="red-text">最近更新时间:{{ updateTime }}</span>
-        <el-button
-          type="primary"
-          :loading="loading"
-          plain
-          @click="handleUpdate()"
-          >更新数据</el-button
-        >
+        <el-button type="primary" :loading="loading" plain @click="handleUpdate()">
+          更新数据
+        </el-button>
       </div>
     </div>
     <el-table
@@ -92,7 +90,7 @@
         label="分配资方（类别）"
         prop="funderName"
         align="center"
-        min-width="240" 
+        min-width="240"
         v-if="columns[4].visible"
       />
       <el-table-column
@@ -136,130 +134,13 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import { getManageAndBatchApi } from "@/api/options";
+import { selectBatchNumPackage } from "@/api/investorMgmt/investorMgmtindex";
 import { formatParamsArray } from "@/utils/ruoyi";
-import { investmentDataList,investmentDataUpdate } from "@/api/investorMgmt/investmentData.js";
+import { investmentDataList, investmentDataUpdate } from "@/api/investorMgmt/investmentData.js";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
 const loading = ref(false);
-
-const mockData = [
-  {
-    id: 1,
-    packageName: "华夏银行-信用卡20250102资产包",
-    historyTotalRepayment: 500000000,
-    lastMonthRepayment: 3000000,
-    currentMonthRepayment: 300000,
-    adjustAmount: -30000,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 300000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 30000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 0,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 2,
-    packageName: "中国银行-信用卡20250102资产包",
-    historyTotalRepayment: 500000000,
-    lastMonthRepayment: 23098300,
-    currentMonthRepayment: 7939382,
-    adjustAmount: 0,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 300000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 30000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 20000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 0,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 0,
-      },
-    ],
-  },
-  {
-    id: 3,
-    packageName: "建设银行-个贷20250102资产包",
-    historyTotalRepayment: 286500000,
-    lastMonthRepayment: 5120000,
-    currentMonthRepayment: 1685000,
-    adjustAmount: -12000,
-    allocations: [
-      {
-        funderName: "AMC资产管理有限公司（管理费）",
-        estimatedAmount: 16000,
-      },
-      {
-        funderName: "诚誉资产管理公司（管理服务费）",
-        estimatedAmount: 220000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（科技服务费）",
-        estimatedAmount: 15000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先资金-出资收益）",
-        estimatedAmount: 26000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层资金-出资收益）",
-        estimatedAmount: 18000,
-      },
-      {
-        funderName: "诚誉资产管理公司（优先投资本金净回收）",
-        estimatedAmount: 8000,
-      },
-      {
-        funderName: "AMC资产管理有限公司（夹层投资本金净回收）",
-        estimatedAmount: 5000,
-      },
-    ],
-  },
-];
 
 const queryParams = ref({
   pageNum: 1,
@@ -267,9 +148,11 @@ const queryParams = ref({
   packageName: [],
 });
 
-const backOptions = ref([]);
+const classifyList = ref([]);
+const packageNameList = ref([]);
 const sourceList = ref([]);
 const total = ref(0);
+const updateTime = ref("-");
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
   { key: 1, label: "历史总回款金额（元）", visible: true },
@@ -280,11 +163,8 @@ const columns = ref([
   { key: 6, label: "本月调账金额（元）", visible: true },
 ]);
 
-// 将“一个资产包下多条分配明细”拍平成表格可直接渲染的多行数据。
-// 这样“分配资方/预计回款分配”按明细逐行展示，其余公共字段再通过 span-method 做行合并。
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
-    // allocations 为空时补一条占位数据，避免当前资产包在表格中没有可渲染行。
     const allocations = item.allocations?.length
       ? item.allocations
       : [{ funderName: "-", estimatedAmount: 0 }];
@@ -293,31 +173,24 @@ const dataList = computed(() => {
       ...item,
       funderName: allocation.funderName,
       estimatedAmount: allocation.estimatedAmount,
-      // 标记当前是该资产包下的第几条分配明细，用于后续判断是否为合并起始行。
       allocationIndex: index,
-      // 记录当前资产包共有多少条分配明细，作为需要向下合并的行数。
       allocationLength: allocations.length,
       rowKey: `${item.id}-${index}`,
     }));
   });
 });
 
-// 对非分配明细列做行合并：
-// 同一个资产包下，只有第一条明细所在行显示公共字段，其余行隐藏。
 function tableSpanMethod({ row, columnIndex }) {
   const mergeColumnIndexes = [0, 1, 2, 3, 6, 7];
 
-  // 分配资方、预计回款分配两列保持逐行展示，不做合并。
   if (!mergeColumnIndexes.includes(columnIndex)) {
     return [1, 1];
   }
 
-  // 每组明细的首行负责承载整组公共字段，并向下合并 allocationLength 行。
   if (row.allocationIndex === 0) {
     return [row.allocationLength, 1];
   }
 
-  // 非首行隐藏已被首行合并覆盖的单元格。
   return [0, 0];
 }
 
@@ -325,29 +198,34 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  // investmentData(reqForm)
-  //   .then((res) => {
-  //     sourceList.value = res.rows;
-  //     total.value = res.total;
-  //   })
-  //   .finally(() => (loading.value = false));
-
-  const selectedPackages = reqForm.packageName || [];
-  const filteredList = selectedPackages.length
-    ? mockData.filter((item) => selectedPackages.includes(item.packageName))
-    : mockData;
-
-  sourceList.value = filteredList;
-  total.value = filteredList.length;
-  loading.value = false;
+  investmentDataList(reqForm)
+    .then((res) => {
+      sourceList.value = res.rows || [];
+      total.value = res.total || 0;
+      updateTime.value = res.updateTime || res.dataTime || res.latestUpdateTime || "-";
+    })
+    .finally(() => {
+      loading.value = false;
+    });
 }
 getList();
 
+function getInvestorConfigList() {
+  selectBatchNumPackage().then((res) => {
+    classifyList.value = res.data || [];
+  });
+}
+getInvestorConfigList();
+
+function changePackageName() {
+  queryParams.value.packageName = packageNameList.value;
+}
+
 function handleUpdate() {
-  investmentDataUpdate().then((res)=>{
- proxy.$modal?.msgWarning?.("成功更新");
-  })
- 
+  investmentDataUpdate().then(() => {
+    proxy.$modal?.msgWarning?.("成功更新");
+    getList();
+  });
 }
 
 function handleQuery() {
@@ -356,26 +234,20 @@ function handleQuery() {
 }
 
 function resetQuery() {
-  proxy.$refs["queryRef"].resetFields();
+  proxy.$refs.queryRef.resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
     packageName: [],
   };
+  packageNameList.value = [];
   getList();
 }
-
-function getPackList() {
-  getManageAndBatchApi().then((res) => {
-    backOptions.value = res.data;
-  });
-}
-getPackList();
 
 function toDetail(row) {
   router.push({
     path: "/investorMgmt/investmentData/investmentDetail",
-    query: { productId: row.id },
+    query: { assetManageId: row.assetManageId },
   });
 }
 </script>

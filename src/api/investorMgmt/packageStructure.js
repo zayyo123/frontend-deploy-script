@@ -1,11 +1,11 @@
 import request from '@/utils/request'
 
 //查询资产包分配结构列表
-export function packageStructureList(data) {
+export function packageStructureList(params) {
     return request({
         url: '/caseManage/assetPackageStructure/list',
-        method: 'post',
-        data: data
+        method: 'get',
+        params
     })
 }
 

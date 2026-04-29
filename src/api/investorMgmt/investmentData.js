@@ -26,23 +26,33 @@ export function investmentDataDetail(assetManageId) {
 }
 
 //详情页面手动更新数据，传递对应assetManageId
-export function investmentDataDetailUpdate(assetManageId) {
+export function investmentDataDetailUpdate(params) {
     return request({
-        url: `/caseManage/assetPackageStructure/month/generate/${assetManageId}`,
+        url: `/caseManage/assetPackageStructure/month/generate`,
         method: 'get',
+        params
     })
 }
 
 //查询调账记录
-export function offsetList() {
+export function offsetList(params) {
     return request({
-        url: '/caseManage/financial/bill/offset/list',
+        url: `/caseManage/financial/bill/offset/list`,
+        method: 'get',
+        params
+    })
+}
+
+//修改月度数据回显
+export function editInvestmentData(id){
+    return request({
+        url: `/caseManage/assetPackageStructure/month/info/${id}`,
         method: 'get',
     })
 }
 
 //修改月度数据
-export function editInvestmentData(data){
+export function editInvestment(data){
     return request({
         url: '/caseManage/assetPackageStructure/month/update',
         method: 'post',
@@ -51,11 +61,10 @@ export function editInvestmentData(data){
 }
 
 //发生月度数据
-export function sendInvestmentData(data){
+export function sendInvestmentData(id){
     return request({
         url: `/caseManage/assetPackageStructure/month/send/${id}`,
         method: 'post',
-        data
     })
 }
 
