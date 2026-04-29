@@ -36,7 +36,7 @@
           type="primary"
           :loading="Updateloading"
           plain
-          @click="handleUpdate()"
+          @click="handleUpdate"
         >
           更新数据
         </el-button>
@@ -52,82 +52,76 @@
       max-height="60vh"
     >
       <el-table-column
+        v-if="columns[0].visible"
         label="资产包名称"
         prop="packageName"
         align="center"
         min-width="220"
-        v-if="columns[0].visible"
       />
       <el-table-column
+        v-if="columns[1].visible"
         label="历史总回款金额（元）"
         prop="historyTotalRepayment"
         align="center"
         min-width="160"
-        v-if="columns[1].visible"
       >
         <template #default="{ row }">
           {{ numFilter(row.historyTotalRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
+        v-if="columns[2].visible"
         label="上月总回款金额（元）"
         prop="lastMonthRepayment"
         align="center"
         min-width="160"
-        v-if="columns[2].visible"
       >
         <template #default="{ row }">
           {{ numFilter(row.lastMonthRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
+        v-if="columns[3].visible"
         label="本月总回款金额（元）"
         prop="currentMonthRepayment"
         align="center"
         min-width="160"
-        v-if="columns[3].visible"
       >
         <template #default="{ row }">
           {{ numFilter(row.currentMonthRepayment) }}
         </template>
       </el-table-column>
       <el-table-column
+        v-if="columns[4].visible"
         label="分配资方（类别）"
         prop="funderName"
         align="center"
         min-width="240"
-        v-if="columns[4].visible"
       />
       <el-table-column
+        v-if="columns[5].visible"
         label="预计回款分配（元）"
         prop="estimatedAmount"
         align="center"
         min-width="180"
-        v-if="columns[5].visible"
       >
         <template #default="{ row }">
           {{ numFilter(row.estimatedAmount) }}
         </template>
       </el-table-column>
       <el-table-column
+        v-if="columns[6].visible"
         label="本月调账金额（元）"
         prop="adjustAmount"
         align="center"
         min-width="160"
-        v-if="columns[6].visible"
       >
         <template #default="{ row }">
           <span>{{ numFilter(row.adjustAmount) }}</span>
         </template>
       </el-table-column>
 
-      <el-table-column
-        label="操作"
-        prop=""
-        align="center"
-        width="180px"
-        fixed="right"
-      >
+      <el-table-column label="操作" prop="" align="center" width="180px" fixed="right">
         <template #default="{ row }">
           <el-button type="text" @click="toDetail(row)">详情</el-button>
         </template>
@@ -168,11 +162,6 @@ const packageNameList = ref([]);
 const sourceList = ref([]);
 const total = ref(0);
 const updateTime = ref("-");
-const categoryTypeEnum = {
-  1: "费用",
-  2: "收益",
-  3: "本金",
-};
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
   { key: 1, label: "历史总回款金额（元）", visible: true },
@@ -183,22 +172,19 @@ const columns = ref([
   { key: 6, label: "本月调账金额（元）", visible: true },
 ]);
 
-function getCategoryTypeLabel(categoryType) {
-  return categoryTypeEnum[Number(categoryType)] || categoryType || "";
-}
-
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
     const details = item.details?.length
       ? item.details
-      : [{ funderName: "-", categoryType: "-", estimatedAmount: 0 }];
+      : [{ funderName: "-", categoryName: "-", estimatedAmount: 0 }];
 
     return details.map((detail, index) => {
-      const categoryTypeLabel = getCategoryTypeLabel(detail.categoryType);
+      const funderName = detail.funderName ?? "-";
+      const categoryName = detail.categoryName ?? "-";
 
       return {
         ...item,
-        funderName: `${detail.funderName ?? "-"}(${categoryTypeLabel})`,
+        funderName: `${funderName}(${categoryName})`,
         estimatedAmount: detail.estimatedAmount ?? 0,
         allocationIndex: index,
         allocationLength: details.length,
@@ -290,6 +276,7 @@ function toDetail(row) {
   });
 }
 </script>
+
 <style lang="scss" scoped>
 .red-text {
   color: red;

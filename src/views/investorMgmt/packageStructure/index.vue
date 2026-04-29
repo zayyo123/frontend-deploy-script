@@ -104,15 +104,6 @@ import { packageStructureList } from "@/api/investorMgmt/packageStructure.js";
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const editAllocateDrawerRef = ref();
-const categoryTypeEnum = {
-  1: "费用",
-  2: "收益",
-  3: "本金",
-};
-
-function getCategoryTypeLabel(categoryType) {
-  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
-}
 
 const queryParams = ref({
   pageNum: 1,
@@ -139,18 +130,27 @@ const dataList = computed(() => {
   return sourceList.value.flatMap((item, itemIndex) => {
     const details = item.details?.length
       ? item.details
-      : [{ funderName: "-", categoryType: "-", allocationRatio: 0 }];
+      : [{ funderName: "-", categoryName: "-" }];
 
     return details.map((allocation, index) => {
       const funderName = allocation.funderName ?? "-";
-      const categoryType = getCategoryTypeLabel(allocation.categoryType);
-      const allocationRatio = Number(allocation.allocationRatio ?? 0);
+      const categoryName = allocation.categoryName ?? "-";
+      const hasAllocationRatio = ![
+        null,
+        undefined,
+        "",
+      ].includes(allocation.allocationRatio);
+      const allocationRatio = hasAllocationRatio
+        ? Number(allocation.allocationRatio)
+        : undefined;
 
       return {
         ...item,
-        allocationCategory: categoryType,
+        allocationCategory: categoryName,
         allocationRatio,
-        allocationDisplay: `${funderName}-${categoryType}（${allocationRatio}%）`,
+        allocationDisplay: hasAllocationRatio
+          ? `${funderName}-${categoryName}（${allocationRatio}%）`
+          : `${funderName}-${categoryName}`,
         allocationIndex: index,
         allocationLength: details.length,
         rowKey: `${item.id ?? item.assetManageId ?? item.packageName ?? itemIndex}-${index}`,

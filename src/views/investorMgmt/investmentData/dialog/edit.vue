@@ -14,23 +14,8 @@
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="本月回款金额（元）" prop="currentMonthRepayment">
-            <el-input
-              v-if="!isPastMonth"
-              v-model="form.currentMonthRepayment"
-              style="width: 100%"
-              :disabled="!isPastMonth"
-            />
-            <el-input-number
-              v-else
-              v-model="form.currentMonthRepayment"
-              :min="0"
-              :precision="2"
-              :controls="true"
-              controls-position="right"
-              style="width: 100%"
-              :disabled="!isPastMonth"
-            />
+          <el-form-item label="本月回款金额（元）">
+            <el-input v-model="form.currentMonthRepayment" disabled />
           </el-form-item>
         </el-col>
       </el-row>
@@ -83,34 +68,19 @@
         </el-col>
       </el-row>
 
-      <el-form-item label="分配资方" required>
+      <el-form-item label="分配资方">
         <el-table :data="form.details" border style="width: 100%">
-          <el-table-column
-            label="分配资方（类别）"
-            prop="funderName"
-            min-width="320"
-          />
+          <el-table-column label="分配资方（类别）" min-width="320">
+            <template #default="{ row }">
+              {{ row.funderName || "-" }}（{{ row.categoryName ||'-'}}）
+            </template>
+          </el-table-column>
           <el-table-column
             label="预计回款分配（元）"
             min-width="220"
             align="center"
-          >
-            <template #default="{ row, $index }">
-              <el-form-item
-                :prop="`details.${$index}.estimatedAmount`"
-                :rules="allocationAmountRules"
-                style="margin-bottom: 0"
-              >
-                <el-input-number
-                  v-model="row.estimatedAmount"
-                  :min="0"
-                  :precision="2"
-                  controls-position="right"
-                  style="width: 100%"
-                />
-              </el-form-item>
-            </template>
-          </el-table-column>
+            prop="estimatedAmount"
+          />
         </el-table>
       </el-form-item>
       <el-row :gutter="16">
@@ -158,15 +128,15 @@ const form = ref({
   details: [],
 });
 
-const isPastMonth = computed(() => {
-  if (!form.value.statMonth) return false;
-  const [y, m] = form.value.statMonth.split("-").map((v) => Number(v));
-  if (!y || !m) return false;
-  const selected = y * 100 + m;
-  const now = new Date();
-  const current = now.getFullYear() * 100 + (now.getMonth() + 1);
-  return selected < current;
-});
+const categoryTypeEnum = {
+  1: "费用",
+  2: "收益",
+  3: "本金",
+};
+
+function getCategoryTypeLabel(categoryType) {
+  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
+}
 
 const requiredNumber = (msg) => ({
   required: true,
@@ -176,28 +146,11 @@ const requiredNumber = (msg) => ({
 
 const rules = {
   statMonth: [{ required: true, message: "请选择月份", trigger: "change" }],
-  currentMonthRepayment: [requiredNumber("请输入本月回款金额")],
   cumulativePriorityPrincipalRecovery: [requiredNumber("请输入累计优先本金回收")],
   cumulativeMezzaninePrincipalRecovery: [requiredNumber("请输入累计夹层本金回收")],
   cumulativeSubordinatedPrincipalRecovery: [requiredNumber("请输入累计劣后本金回收")],
   adjustAmount: [requiredNumber("请输入调账金额")],
 };
-
-const allocationAmountRules = [
-  requiredNumber("请输入预计回款分配金额"),
-  {
-    validator: (_rule, value, callback) => {
-      if (value == null || value === "") {
-        return callback(new Error("请输入预计回款分配金额"));
-      }
-      if (Number(value) < 0) {
-        return callback(new Error("预计回款分配金额不能为负数"));
-      }
-      callback();
-    },
-    trigger: ["blur", "change"],
-  },
-];
 
 async function openDrawer(id) {
   const res = await editInvestmentData(id);
@@ -235,12 +188,7 @@ function handleClose() {
 }
 
 function validateBusinessRules() {
-  if (!isPastMonth.value && Number(form.value.currentMonthRepayment) < 0) {
-    throw new Error("本月回款金额不能为负数");
-  }
-
   const nonNegativeFields = [
-    { key: "currentMonthRepayment", label: "本月回款金额" },
     {
       key: "cumulativePriorityPrincipalRecovery",
       label: "累计优先本金回收",
@@ -259,10 +207,6 @@ function validateBusinessRules() {
     if (Number(form.value[f.key]) < 0) {
       throw new Error(`${f.label}不能为负数`);
     }
-  }
-
-  if (!Array.isArray(form.value.details) || form.value.details.length === 0) {
-    throw new Error("请配置分配资方的预计回款分配金额");
   }
 }
 

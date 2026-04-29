@@ -181,11 +181,6 @@ const queryParams = ref({
 
 const sourceList = ref([]);
 const total = ref(0);
-const categoryTypeEnum = {
-  1: "费用",
-  2: "收益",
-  3: "本金",
-};
 const columns = ref([
   { key: 0, label: "月份", visible: true },
   { key: 1, label: "本月回款金额（元）", visible: true },
@@ -198,22 +193,16 @@ const columns = ref([
   { key: 8, label: "调账金额（元）", visible: true },
 ]);
 
-function getCategoryTypeLabel(categoryType) {
-  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
-}
-
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
     const details = item.details?.length
       ? item.details
-      : [{ funderName: "-", categoryType: "-", estimatedAmount: 0 }];
+      : [{ funderName: "-", categoryName: "-", estimatedAmount: 0 }];
 
     return details.map((detail, index) => {
-      const categoryTypeLabel = getCategoryTypeLabel(detail.categoryType);
-
       return {
         ...item,
-        funderName: `${detail.funderName ?? "-"}(${categoryTypeLabel})`,
+        funderName: `${detail.funderName ?? "-"}(${detail.categoryName ?? "-"})`,
         estimatedAmount: detail.estimatedAmount ?? 0,
         allocationIndex: index,
         allocationLength: details.length,

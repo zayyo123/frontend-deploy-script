@@ -404,17 +404,22 @@ function validateCategories() {
 function buildSubmitData() {
   return {
     batchNum: batchNumData.value,
-    details: form.value.categories.flatMap((category, categoryIndex) =>
-      category.investors.map((item, investorIndex) => ({
-        id: item.id ?? "",
-        categoryName: category.categoryName,
-        categoryType: normalizeCategoryTypeValue(category.categoryType),
-        funderId: item.funderId ?? "",
-        funderName: item.investorName,
-        allocationRatio: isExpenseCategory(category.categoryType)
-          ? Number(item.ratio)
-          : 0,
-      })),
+    details: form.value.categories.flatMap((category) =>
+      category.investors.map((item) => {
+        const detail = {
+          id: item.id ?? "",
+          categoryName: category.categoryName,
+          categoryType: normalizeCategoryTypeValue(category.categoryType),
+          funderId: item.funderId ?? "",
+          funderName: item.investorName,
+        };
+
+        if (isExpenseCategory(category.categoryType)) {
+          detail.allocationRatio = Number(item.ratio);
+        }
+
+        return detail;
+      }),
     ),
   };
 }
