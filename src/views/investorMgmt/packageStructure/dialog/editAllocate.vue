@@ -183,7 +183,7 @@ function normalizeCategoryTypeValue(categoryType) {
 
   return matchedOption ? matchedOption.value : categoryType;
 }
-
+ 
 function getCategoryTypeLabel(categoryType) {
   const matchedOption = categoryTypeOptions.find(
     (option) => option.value === Number(categoryType) || option.label === categoryType,
@@ -258,12 +258,14 @@ function mapDetailListToCategories(details = []) {
   const categoryMap = new Map();
 
   details.forEach((item) => {
+    const categoryId = item.categoryId ?? "";
     const categoryName = item.categoryName ?? "";
     const categoryType = normalizeCategoryTypeValue(item.categoryType);
     const categoryKey = `${categoryId}-${categoryName}-${categoryType}`;
 
     if (!categoryMap.has(categoryKey)) {
       categoryMap.set(categoryKey, {
+        categoryId,
         categoryName,
         categoryType,
         investors: [],
@@ -290,7 +292,7 @@ function openDrawer(batchNum) {
   });
 
   editPkgStructureDetail({ batchNum }).then((res) => {
-    const detailList = Array.isArray(res.data) ? res.data : [];
+    const detailList = Array.isArray(res.data?.details) ? res.data.details : [];
 
     form.value = {
       categories: mapDetailListToCategories(detailList),

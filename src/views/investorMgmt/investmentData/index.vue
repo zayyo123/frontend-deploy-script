@@ -32,7 +32,12 @@
     <div class="mb20 button-row">
       <div>
         <span class="red-text">最近更新时间:{{ updateTime }}</span>
-        <el-button type="primary" :loading="Updateloading" plain @click="handleUpdate()">
+        <el-button
+          type="primary"
+          :loading="Updateloading"
+          plain
+          @click="handleUpdate()"
+        >
           更新数据
         </el-button>
       </div>
@@ -116,7 +121,13 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="操作" prop="" align="center" width="180px" fixed="right">
+      <el-table-column
+        label="操作"
+        prop=""
+        align="center"
+        width="180px"
+        fixed="right"
+      >
         <template #default="{ row }">
           <el-button type="text" @click="toDetail(row)">详情</el-button>
         </template>
@@ -134,9 +145,12 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import {  gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
+import { gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { formatParamsArray } from "@/utils/ruoyi";
-import { investmentDataList, investmentDataUpdate } from "@/api/investorMgmt/investmentData.js";
+import {
+  investmentDataList,
+  investmentDataUpdate,
+} from "@/api/investorMgmt/investmentData.js";
 
 const { proxy } = getCurrentInstance();
 const router = useRouter();
@@ -154,6 +168,11 @@ const packageNameList = ref([]);
 const sourceList = ref([]);
 const total = ref(0);
 const updateTime = ref("-");
+const categoryTypeEnum = {
+  1: "费用",
+  2: "收益",
+  3: "本金",
+};
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
   { key: 1, label: "历史总回款金额（元）", visible: true },
@@ -164,20 +183,28 @@ const columns = ref([
   { key: 6, label: "本月调账金额（元）", visible: true },
 ]);
 
+function getCategoryTypeLabel(categoryType) {
+  return categoryTypeEnum[Number(categoryType)] || categoryType || "";
+}
+
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
-    const allocations = item.allocations?.length
-      ? item.allocations
-      : [{ funderName: "-", estimatedAmount: 0 }];
+    const details = item.details?.length
+      ? item.details
+      : [{ funderName: "-", categoryType: "-", estimatedAmount: 0 }];
 
-    return allocations.map((allocation, index) => ({
-      ...item,
-      funderName: allocation.funderName,
-      estimatedAmount: allocation.estimatedAmount,
-      allocationIndex: index,
-      allocationLength: allocations.length,
-      rowKey: `${item.id}-${index}`,
-    }));
+    return details.map((detail, index) => {
+      const categoryTypeLabel = getCategoryTypeLabel(detail.categoryType);
+
+      return {
+        ...item,
+        funderName: `${detail.funderName ?? "-"}(${categoryTypeLabel})`,
+        estimatedAmount: detail.estimatedAmount ?? 0,
+        allocationIndex: index,
+        allocationLength: details.length,
+        rowKey: `${item.id ?? item.assetManageId ?? item.packageName}-${index}`,
+      };
+    });
   });
 });
 
@@ -203,7 +230,8 @@ function getList() {
     .then((res) => {
       sourceList.value = res.rows || [];
       total.value = res.total || 0;
-      updateTime.value = res.updateTime || res.dataTime || res.latestUpdateTime || "-";
+      updateTime.value =
+        res.updateTime || res.dataTime || res.latestUpdateTime || "-";
     })
     .finally(() => {
       loading.value = false;
@@ -213,29 +241,30 @@ getList();
 
 function getInvestorConfigList() {
   gitManageList().then((res) => {
-    classifyList.value = res.rows
-  })
+    classifyList.value = res.rows;
+  });
 }
 getInvestorConfigList();
 
 function changePackageName() {
-  //资产包名有重复，直接作为下拉框value值有重复值导致搜索出无关数据，所以反向查资产包名，
   queryParams.value.packageName = packageNameList.value
-    .map((batchNum) =>
-      classifyList.value.find((item) => item.batchNum === batchNum)?.packageName,
+    .map(
+      (batchNum) =>
+        classifyList.value.find((item) => item.batchNum === batchNum)?.packageName,
     )
     .filter(Boolean);
 }
 
 function handleUpdate() {
-  Updateloading.value= true;
-  investmentDataUpdate().then(() => {
-    proxy.$modal?.msgWarning?.("成功更新");
-    getList();
-    Updateloading.value= false;
-  }).finally(()=>{
-    Updateloading.value= false;
-  });
+  Updateloading.value = true;
+  investmentDataUpdate()
+    .then(() => {
+      proxy.$modal?.msgWarning?.("成功更新");
+      getList();
+    })
+    .finally(() => {
+      Updateloading.value = false;
+    });
 }
 
 function handleQuery() {

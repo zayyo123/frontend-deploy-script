@@ -17,7 +17,7 @@
           <el-option
             v-for="item in classifyList"
             :key="item.batchNum"
-            :label="`${item.packageName}(${item.batchNum})`"
+            :label="item.packageName"
             :value="item.batchNum"
           />
         </el-select>
@@ -63,16 +63,14 @@
         align="center"
         min-width="160"
         v-if="columns[2].visible"
-      >
-      </el-table-column>
+      />
       <el-table-column
         label="最近更新人"
         prop="updateBy"
         align="center"
         min-width="160"
         v-if="columns[3].visible"
-      >
-      </el-table-column>
+      />
       <el-table-column
         label="操作栏"
         prop=""
@@ -98,13 +96,23 @@
 
 <script setup name="InvestmentCost">
 import { computed, ref } from "vue";
-import {  gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
+import { gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditAllocateDrawer from "./dialog/editAllocate.vue";
 import { packageStructureList } from "@/api/investorMgmt/packageStructure.js";
+
 const { proxy } = getCurrentInstance();
 const loading = ref(false);
 const editAllocateDrawerRef = ref();
+const categoryTypeEnum = {
+  1: "费用",
+  2: "收益",
+  3: "本金",
+};
+
+function getCategoryTypeLabel(categoryType) {
+  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
+}
 
 const queryParams = ref({
   pageNum: 1,
@@ -135,7 +143,7 @@ const dataList = computed(() => {
 
     return details.map((allocation, index) => {
       const funderName = allocation.funderName ?? "-";
-      const categoryType = allocation.categoryType ?? "-";
+      const categoryType = getCategoryTypeLabel(allocation.categoryType);
       const allocationRatio = Number(allocation.allocationRatio ?? 0);
 
       return {
@@ -180,13 +188,12 @@ getList();
 
 function getInvestorConfigList() {
   gitManageList().then((res) => {
-    classifyList.value = res.rows
-  })
+    classifyList.value = res.rows;
+  });
 }
 getInvestorConfigList();
 
 function changePackageName() {
-  //资产包名有重复，直接作为下拉框value值有重复值导致搜索出无关数据，所以反向查资产包名，
   queryParams.value.packageName = packageNameList.value
     .map((batchNum) =>
       classifyList.value.find((item) => item.batchNum === batchNum)?.packageName,

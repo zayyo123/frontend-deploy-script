@@ -59,7 +59,13 @@
           {{ numFilter(row.currentMonthRepayment) }}
         </template>
       </el-table-column>
-      <el-table-column label="状态" prop="status" align="center" width="140" v-if="columns[2].visible">
+      <el-table-column
+        label="状态"
+        prop="status"
+        align="center"
+        width="140"
+        v-if="columns[2].visible"
+      >
         <template #default="{ row }">
           {{ row.status == 0 ? "待发送" : "已发送" }}
         </template>
@@ -72,7 +78,7 @@
         v-if="columns[3].visible"
       >
         <template #default="{ row }">
-          {{ numFilter(row.accumulatedSeniorPrincipalRecovery) }}
+          {{ numFilter(row.cumulativePriorityPrincipalRecovery) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -131,7 +137,7 @@
       <el-table-column label="操作" prop="" align="center" width="180" fixed="right">
         <template #default="{ row }">
           <el-button type="text" @click="send(row)" v-if="row.status == 0">发送</el-button>
-          <el-button type="text" @click="handleEdit(row)" >修改</el-button>
+          <el-button type="text" @click="handleEdit(row)" v-if="row.status == 0">修改</el-button>
           <el-button type="text" @click="openAmount(row)">调账记录</el-button>
         </template>
       </el-table-column>
@@ -175,6 +181,11 @@ const queryParams = ref({
 
 const sourceList = ref([]);
 const total = ref(0);
+const categoryTypeEnum = {
+  1: "费用",
+  2: "收益",
+  3: "本金",
+};
 const columns = ref([
   { key: 0, label: "月份", visible: true },
   { key: 1, label: "本月回款金额（元）", visible: true },
@@ -187,20 +198,28 @@ const columns = ref([
   { key: 8, label: "调账金额（元）", visible: true },
 ]);
 
+function getCategoryTypeLabel(categoryType) {
+  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
+}
+
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
-    const allocations = item.allocations?.length
-      ? item.allocations
-      : [{ funderName: "-", estimatedAmount: 0 }];
+    const details = item.details?.length
+      ? item.details
+      : [{ funderName: "-", categoryType: "-", estimatedAmount: 0 }];
 
-    return allocations.map((allocation, index) => ({
-      ...item,
-      funderName: allocation.funderName,
-      estimatedAmount: allocation.estimatedAmount,
-      allocationIndex: index,
-      allocationLength: allocations.length,
-      rowKey: `${item.id ?? item.monthId ?? item.statMonth}-${index}`,
-    }));
+    return details.map((detail, index) => {
+      const categoryTypeLabel = getCategoryTypeLabel(detail.categoryType);
+
+      return {
+        ...item,
+        funderName: `${detail.funderName ?? "-"}(${categoryTypeLabel})`,
+        estimatedAmount: detail.estimatedAmount ?? 0,
+        allocationIndex: index,
+        allocationLength: details.length,
+        rowKey: `${item.id ?? item.monthId ?? item.statMonth}-${index}`,
+      };
+    });
   });
 });
 
@@ -222,7 +241,7 @@ function getList() {
   loading.value = true;
   const reqForm = formatParamsArray(queryParams.value, []);
 
-  investmentDataDetail(assetManageId,reqForm)
+  investmentDataDetail(assetManageId, reqForm)
     .then((res) => {
       const rawList = res.rows || res.data || [];
       const normalizedList = Array.isArray(rawList) ? rawList : [rawList];
@@ -240,14 +259,16 @@ function getList() {
 getList();
 
 function handleUpdate(row) {
-  Updateloading.value= true;
-  investmentDataDetailUpdate({ assetManageId: row.assetManageId }).then(() => {
-    proxy.$modal?.msgSuccess?.("成功更新");
-    Updateloading.value= false;
-    getList();
-  }).finally(()=>{
-    Updateloading.value= false;
-  });;
+  Updateloading.value = true;
+  investmentDataDetailUpdate({ assetManageId: row.assetManageId })
+    .then(() => {
+      proxy.$modal?.msgSuccess?.("成功更新");
+      Updateloading.value = false;
+      getList();
+    })
+    .finally(() => {
+      Updateloading.value = false;
+    });
 }
 
 function handleEdit(row) {
