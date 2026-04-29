@@ -72,15 +72,21 @@
         <el-table :data="form.details" border style="width: 100%">
           <el-table-column label="分配资方（类别）" min-width="320">
             <template #default="{ row }">
-              {{ row.funderName || "-" }}（{{ row.categoryName ||'-'}}）
+              {{ row.funderName || "-" }}（{{ row.categoryName || "-" }}）
             </template>
           </el-table-column>
-          <el-table-column
-            label="预计回款分配（元）"
-            min-width="220"
-            align="center"
-            prop="estimatedAmount"
-          />
+          <el-table-column label="预计回款分配（元）" min-width="220" align="center">
+            <template #default="{ row }">
+              <el-input-number
+                v-model="row.estimatedAmount"
+                :min="0"
+                :precision="2"
+                controls-position="right"
+                style="width: 100%"
+                :disabled="Number(row.categoryType) === 1"
+              />
+            </template>
+          </el-table-column>
         </el-table>
       </el-form-item>
       <el-row :gutter="16">
@@ -127,16 +133,6 @@ const form = ref({
   adjustAmount: 0,
   details: [],
 });
-
-const categoryTypeEnum = {
-  1: "费用",
-  2: "收益",
-  3: "本金",
-};
-
-function getCategoryTypeLabel(categoryType) {
-  return categoryTypeEnum[Number(categoryType)] || categoryType || "-";
-}
 
 const requiredNumber = (msg) => ({
   required: true,
