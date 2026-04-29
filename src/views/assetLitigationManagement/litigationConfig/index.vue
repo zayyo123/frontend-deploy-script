@@ -19,10 +19,10 @@
           <el-option v-for="item in packageNameOptions" :key="item" :label="item" :value="item" />
         </el-select>
       </el-form-item>
-      <el-form-item label="法代姓名（原告）" prop="legalPerson">
+      <el-form-item label="法人代表代姓名（原告）" prop="legalPerson">
         <el-input
           v-model="queryParams.legalPerson"
-          placeholder="请输入法代姓名（原告）"
+          placeholder="请输入法人代表姓名（原告）"
           clearable
           style="width: 300px"
           @keyup.enter="handleQuery"
@@ -89,9 +89,10 @@
       />
       <el-table-column
         v-if="columns[1].visible"
-        label="法代姓名（原告）"
+        label="法人代表姓名"
         align="center"
         prop="legalPerson"
+        :formatter="formatLegalRepName"
         min-width="160"
         show-overflow-tooltip
       />
@@ -229,7 +230,7 @@ const queryParams = reactive({
 
 const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
-  { key: 1, label: "法代姓名（原告）", visible: true },
+  { key: 1, label: "法人代表姓名（原告）", visible: true },
   { key: 2, label: "贷款类型/项目名称/案由", visible: true },
   { key: 3, label: "债权转让时间/基准日/协议编号", visible: true },
   { key: 4, label: "登报信息/官网发布信息", visible: true },
@@ -425,6 +426,15 @@ function formatReceiptInfo(row) {
     `收款账户: ${showText(row?.receivingAccount)}`,
     `开户行: ${showText(row?.accountOpeningBank)}`,
   ]);
+}
+
+// 法人代表姓名展示：优先公司名称，其次自然人/法代名称
+function formatLegalRepName(row) {
+  const companyName = row?.companyName;
+  if (companyName !== undefined && companyName !== null && String(companyName).trim() !== "") {
+    return String(companyName);
+  }
+  return showText(row?.legalPerson);
 }
 
 function showText(value) {
