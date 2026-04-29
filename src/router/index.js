@@ -602,6 +602,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/finance/reconciliation-details',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'details/:assetManageId(\\d+)',
+        component: () => import('@/views/finance/reconciliation/details'),
+        name: 'reconciliationDetails',
+        meta: { title: '对账详情', activeMenu: '/finance/reconciliation' }
+      }
+    ]
+  },
+  {
     path: '/risk/calllog-details',
     component: Layout,
     hidden: true,
