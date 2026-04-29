@@ -160,7 +160,7 @@ const dataList = computed(() => {
 });
 
 function tableSpanMethod({ row, columnIndex }) {
-  const mergeColumnIndexes = [0, 2, 3];
+  const mergeColumnIndexes = [0, 2, 3,4];
 
   if (!mergeColumnIndexes.includes(columnIndex)) {
     return [1, 1];

@@ -24,7 +24,7 @@
         <span class="red-text">最近更新时间:</span>
         <el-button
           type="primary"
-          :loading="loading"
+          :loading="Updateloading"
           plain
           @click="handleUpdate({ assetManageId })"
         >
