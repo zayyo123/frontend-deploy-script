@@ -219,7 +219,7 @@ const dataList = computed(() => {
 });
 //表格合并行逻辑
 function tableSpanMethod({ row, columnIndex }) {
-  const mergeColumnIndexes = [0, 1, 2, 3, 4, 5, 8, 9];
+  const mergeColumnIndexes = [0, 1, 2, 3, 4, 5, 8, 9,10];
 
   if (!mergeColumnIndexes.includes(columnIndex)) {
     return [1, 1];

@@ -201,7 +201,7 @@ const dataList = computed(() => {
 });
 //表格合并行逻辑
 function tableSpanMethod({ row, columnIndex }) {
-  const mergeColumnIndexes = [0, 1, 2, 3, 6, 7];//哪些列需要做纵向合并
+  const mergeColumnIndexes = [0, 1, 2, 3, 6, 7,8];//哪些列需要做纵向合并
 
   if (!mergeColumnIndexes.includes(columnIndex)) {
     return [1, 1];//不需要合并的列直接正常显示,占 1 行 1 列
