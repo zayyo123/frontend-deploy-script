@@ -229,8 +229,8 @@ const queryParams = ref({
 function getList() {
   const params = { ...queryParams.value };
   if (params.offsetTime?.length === 2) {
-    params.offsetTimeStart = params.offsetTime[0];
-    params.offsetTimeEnd = params.offsetTime[1];
+    params.offsetTimeStart = params.offsetTime[0] + ' 00:00:00';
+    params.offsetTimeEnd = params.offsetTime[1] + ' 23:59:59';
   }
   delete params.offsetTime;
   loading.value = true;
