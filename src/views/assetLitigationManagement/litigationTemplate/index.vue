@@ -94,13 +94,13 @@
       />
       <el-table-column
         v-if="columns[3].visible"
-        label="推送调诉通结果"
+        label="同步给机构"
         align="center"
         prop="synchronous"
         min-width="120"
       >
         <template #default="{ row }">
-          <el-icon v-if="getIsSyncOk(row)" color="#67C23A" size="18"><SuccessFilled /></el-icon>
+          <el-icon v-if="row.synchronous === true" color="#67C23A" size="18"><SuccessFilled /></el-icon>
           <el-icon v-else color="#F56C6C" size="18"><CircleCloseFilled /></el-icon>
         </template>
       </el-table-column>
@@ -113,14 +113,14 @@
         show-overflow-tooltip
       />
       <el-table-column
-        v-if="columns[3].visible"
-        label="同步给机构"
+        v-if="columns[5].visible"
+        label="推送调诉通结果"
         align="center"
         prop="synchronous"
         min-width="120"
       >
         <template #default="{ row }">
-          <el-icon v-if="row.synchronous === true" color="#67C23A" size="18"><SuccessFilled /></el-icon>
+          <el-icon v-if="getIsSyncOk(row)" color="#67C23A" size="18"><SuccessFilled /></el-icon>
           <el-icon v-else color="#F56C6C" size="18"><CircleCloseFilled /></el-icon>
         </template>
       </el-table-column>
@@ -200,8 +200,9 @@ const columns = ref([
   { key: 0, label: "资产包名称", visible: true },
   { key: 1, label: "资产批次号", visible: true },
   { key: 2, label: "模板名称", visible: true },
-  { key: 3, label: "启停切换", visible: true },
+  { key: 3, label: "同步给机构", visible: true },
   { key: 4, label: "生成时间", visible: true },
+  { key: 5, label: "推送调诉通结果", visible: true },
 ]);
 
 const originList = ref([]);
@@ -260,7 +261,6 @@ function mapPackageOptions(rows = []) {
     })
     .filter((item) => item.label || item.value);
 }
-
 
 function getIsSyncOk(row) {
   // isSyncResult 为布尔值：false 也要正确展示红色
