@@ -123,9 +123,15 @@ const queryParams = ref({
   pageSize: 10,
 });
 
-function getList(assetManageId) {
+function getList(assetManageId, statMonth) {
   const req = JSON.parse(JSON.stringify(queryParams.value))
   req.assetManageId=assetManageId
+  if (statMonth) {
+    const [year, month] = statMonth.split('-').map(Number)
+    const lastDay = new Date(year, month, 0).getDate()
+    req.offsetTime1 = `${statMonth}-01 00:00:00`
+    req.offsetTime2 = `${statMonth}-${String(lastDay).padStart(2, '0')} 23:59:59`
+  }
   offsetList(req).then((res) => {
     const list = res?.rows ?? res?.data ?? [];
     sourceList.value = Array.isArray(list) ? list : [list];
@@ -136,12 +142,12 @@ function getList(assetManageId) {
   })
 }
 
-async function openDrawer(assetManageId) {
+async function openDrawer(assetManageId, statMonth) {
   loading.value = true;
   queryParams.value.pageNum = 1;
   queryParams.value.pageSize = 10;
   drawerVisible.value = true;
-  getList(assetManageId);
+  getList(assetManageId, statMonth);
 
 }
 
