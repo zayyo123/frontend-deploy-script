@@ -82,7 +82,7 @@
         </template>
       </el-table-column>
       <el-table-column
-        label="累计夹层本金回收"
+        label="累计夹层本金回收（万）"
         prop="cumulativeMezzaninePrincipalRecovery"
         align="center"
         width="180"
@@ -94,7 +94,7 @@
       </el-table-column>
 
       <el-table-column
-        label="累计劣后本金回收"
+        label="累计劣后本金回收（万）"
         prop="cumulativeSubordinatedPrincipalRecovery"
         align="center"
         width="180"
