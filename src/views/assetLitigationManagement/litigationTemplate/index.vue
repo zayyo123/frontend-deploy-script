@@ -94,7 +94,7 @@
       />
       <el-table-column
         v-if="columns[3].visible"
-        label="同步给机构"
+        label="推送调诉通结果"
         align="center"
         prop="synchronous"
         min-width="120"
@@ -112,6 +112,18 @@
         min-width="160"
         show-overflow-tooltip
       />
+      <el-table-column
+        v-if="columns[3].visible"
+        label="同步给机构"
+        align="center"
+        prop="synchronous"
+        min-width="120"
+      >
+        <template #default="{ row }">
+          <el-icon v-if="row.synchronous === true" color="#67C23A" size="18"><SuccessFilled /></el-icon>
+          <el-icon v-else color="#F56C6C" size="18"><CircleCloseFilled /></el-icon>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" align="center" width="220" fixed="right">
         <template #default="{ row }">
           <el-button

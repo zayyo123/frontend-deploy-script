@@ -145,7 +145,8 @@ function fillFormData(data = {}) {
   // 兼容列表页不同命名，统一映射成抽屉内部字段
   const assetPackageName = data?.assetPackageName || data?.packageName || "";
   const assetBatchNo = data?.assetBatchNo || data?.batchNum || "";
-  const enabled = typeof data?.enabled === "boolean" ? data.enabled : !!data?.synchronous;
+  // 关键点：编辑回显直接使用 synchronous
+  const enabled = !!data?.synchronous;
   const currentTemplateName = data?.currentTemplateName || data?.templateFileName || data?.templateName || "";
   const currentTemplateUrl = data?.currentTemplateUrl || data?.templateFileUrl || data?.templateUrl || "";
   const fileName = data?.fileName || data?.newTemplateFileName || "";
