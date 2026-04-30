@@ -271,7 +271,7 @@ function send(row) {
 }
 
 function openAmount(row) {
-  amountDrawerRef.value?.openDrawer(row.assetManageId);
+  amountDrawerRef.value?.openDrawer(row.assetManageId, row.statMonth);
 }
 
 function handleQuery() {
