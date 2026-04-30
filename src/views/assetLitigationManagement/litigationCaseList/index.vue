@@ -136,7 +136,13 @@
         align="center"
         prop="caseId"
         min-width="120"
-      />
+      >
+        <template #default="{ row }">
+          <el-button link type="primary" @click="handleCaseDetail(row)">
+            {{ row?.caseId || "--" }}
+          </el-button>
+        </template>
+      </el-table-column>
       <el-table-column
         v-if="columns[1].visible"
         label="资产包名称/原告/项目/委案批次/退案时间"
@@ -282,9 +288,11 @@ const cascaderProps = {
 };
 
 const registerAddressValues = computed(() =>
+  // 级联选择是数组结构，这里拍平成字符串后再用于接口查询
   registerList.value.map((item) => (Array.isArray(item) ? item.join("") : String(item || ""))).filter(Boolean)
 );
 
+// 将字典项统一映射为下拉框可用的 label/value 结构
 function mapCodeInfoOptions(rows = []) {
   return rows.map((item) => ({
     label: item?.info ?? item?.label ?? "",
@@ -292,6 +300,7 @@ function mapCodeInfoOptions(rows = []) {
   })).filter((item) => item.label || item.value);
 }
 
+// 将资产包接口数据转换为下拉框选项，兼容字符串/对象两种数据形态
 function mapPackageOptions(rows = []) {
   return rows
     .map((item) => {
@@ -306,10 +315,12 @@ function mapPackageOptions(rows = []) {
     .filter((item) => item.label || item.value);
 }
 
+// 通用文案兜底：空值统一展示为 "--"
 function showText(value) {
   return value === undefined || value === null || value === "" ? "--" : String(value);
 }
 
+// 金额格式化：优先使用全局 numFilter，其次使用本地千分位格式
 function formatAmount(value) {
   if (value === undefined || value === null || value === "") return "--";
   const numberValue = Number(value);
@@ -318,10 +329,12 @@ function formatAmount(value) {
   return numberValue.toLocaleString("zh-CN");
 }
 
+// 将多段文案按换行拼接，配合表格 multi-line 样式展示
 function joinLine(parts = []) {
   return parts.filter(Boolean).join("\n");
 }
 
+// 表格列格式化：资产包/原告/项目/批次/退案时间
 function formatAssetInfo(row) {
   const companyName = row?.companyName;
   const legalPerson = row?.legalPerson;
@@ -338,6 +351,7 @@ function formatAssetInfo(row) {
   ]);
 }
 
+// 表格列格式化：债务人基本信息
 function formatDebtorInfo(row) {
   return joinLine([
     `${showText(row.clientName)}`,
@@ -346,6 +360,7 @@ function formatDebtorInfo(row) {
   ]);
 }
 
+// 表格列格式化：户籍地址与法院信息
 function formatAddressInfo(row) {
   return joinLine([
     `户籍省市区：${showText(row.clientCensusProvince)}${showText(row.clientCensusCity)}${showText(row.clientCensusArea)}`,
@@ -354,6 +369,7 @@ function formatAddressInfo(row) {
   ]);
 }
 
+// 表格列格式化：债权金额相关信息
 function formatAmountInfo(row) {
   return joinLine([
     `债权总金额：${formatAmount(row.entrustMoney)}`,
@@ -363,6 +379,7 @@ function formatAmountInfo(row) {
   ]);
 }
 
+// 表格列格式化：跟进人及跟进内容
 function formatFlowInfo(row) {
   return joinLine([
     `操作人：${showText(row.flowUserName)}`,
@@ -370,6 +387,7 @@ function formatFlowInfo(row) {
   ]);
 }
 
+// 表格列格式化：法院审核信息
 function formatCourtInfo(row) {
   return joinLine([
     `实际提交法院：${showText(row.realCourt)}`,
@@ -379,6 +397,7 @@ function formatCourtInfo(row) {
   ]);
 }
 
+// 表格列格式化：诉前调/诉讼/执行案号与文书
 function formatLitigationInfo(row) {
   return joinLine([
     `诉前调案号：${showText(row.suqiantiaoCaseno)}`,
@@ -388,14 +407,18 @@ function formatLitigationInfo(row) {
   ]);
 }
 
+// 拉取省市区级联数据（仅首次加载）
 async function getProvince() {
+  // 已加载过则直接复用，避免重复请求
   if (areaOptions.value.length) return;
   const res = await getCityOptions();
   const rows = res?.data || res || [];
   areaOptions.value = Array.isArray(rows) ? rows : [];
 }
 
+// 初始化查询条件下拉项（并发请求，提高首屏效率）
 async function initQueryOptions() {
+  // 使用 allSettled，单个接口失败不影响其他选项回填
   const [packRes, ownersRes, labelsRes, batchRes] = await Promise.allSettled([
     getPackName(),
     getOwners(),
@@ -420,6 +443,7 @@ async function initQueryOptions() {
   }
 }
 
+// 查询列表数据并回填表格
 async function getList() {
   loading.value = true;
   try {
@@ -438,6 +462,7 @@ async function getList() {
     const contractNo = String(queryParams.contractNo || "").trim();
     const registerListParam = registerAddressValues.value.join(",");
 
+    // 仅传非空字段，避免把空字符串传给后端造成条件污染
     if (caseId) params.caseId = caseId;
     if (clientName) params.clientName = clientName;
     if (packageName) params.packageName = packageName;
@@ -456,6 +481,7 @@ async function getList() {
     if (registerListParam) params.registerList = registerListParam;
 
     const res = await selectLawsuitCaseList(params);
+    // 接口返回异常时兜底空数组，保证表格渲染稳定
     tableList.value = res?.rows || [];
     total.value = Number(res?.total) || 0;
   } finally {
@@ -463,11 +489,13 @@ async function getList() {
   }
 }
 
+// 触发搜索：重置到第一页并刷新列表
 function handleQuery() {
   queryParams.pageNum = 1;
   getList();
 }
 
+// 重置查询条件并重新加载列表
 function resetQuery() {
   proxy.resetForm("queryRef");
   Object.assign(queryParams, {
@@ -490,9 +518,18 @@ function resetQuery() {
   getList();
 }
 
+// “查看”按钮：跳转诉讼案件查看页（iframe详情）
 function handleView(row) {
   const caseId = row?.caseId || row?.id;
   router.push({ path: `/assetLitigationManagement/litigationCaseList-view/caseIframe/${caseId}` });
+}
+
+// 案件ID点击：跳转案件管理详情页
+function handleCaseDetail(row) {
+  const caseId = row?.caseId || row?.id;
+  // 无 caseId 时直接返回，防止拼接无效路由
+  if (!caseId) return;
+  router.push({ path: `/assets/caseManage-details/caseDetails/${caseId}` });
 }
 
 initQueryOptions();
