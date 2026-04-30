@@ -7,7 +7,7 @@
   >
     <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="可调整金额">
-        {{ initData.repaymentMoney }}
+        {{ initData.availableOffsetAmount }}
       </el-form-item>
       <el-form-item label="冲账类型" prop="offsetType">
         <el-select
@@ -30,7 +30,7 @@
         <el-input-number
           v-model="form.offsetAmount"
           :min="0"
-          :max="Number(initData.repaymentMoney) || 0"
+          :max="Number(initData.availableOffsetAmount) || 0"
           :precision="2"
           :controls="false"
           placeholder="请输入冲账金额"
@@ -126,8 +126,8 @@ const rules = computed(() => ({
           callback(new Error("冲账金额不能小于0"));
         else if (
           value !== undefined &&
-          Number(initData.value.repaymentMoney) &&
-          value > Number(initData.value.repaymentMoney)
+          Number(initData.value.availableOffsetAmount) &&
+          value > Number(initData.value.availableOffsetAmount)
         )
           callback(new Error("冲账金额不能超过可调整金额"));
         else callback();
