@@ -288,7 +288,9 @@ function openDrawer(batchNum) {
   batchNumData.value = batchNum;
   //资产方下拉数据
   selectAllInfo({ assetBatchNames: batchNum }).then((res) => {
-    investorOptions.value = res.rows;
+    investorOptions.value = (res.rows || []).filter(
+      (item) => String(item.status) === "0",
+    );
   });
 
   editPkgStructureDetail({ batchNum }).then((res) => {
