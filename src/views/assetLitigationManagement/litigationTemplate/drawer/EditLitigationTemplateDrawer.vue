@@ -94,6 +94,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:modelValue", "saved"]);
 
+// 通过 v-model 与父组件联动抽屉开关
 const visible = computed({
   get: () => props.modelValue,
   set: (v) => emit("update:modelValue", v),
@@ -105,12 +106,15 @@ const saving = ref(false);
 const submitting = ref(false);
 const fileList = ref([]);
 const upload = reactive({
+  // 复用系统 token 走统一文件上传接口
   headers: { Authorization: "Bearer " + getToken() },
   url: import.meta.env.VITE_APP_BASE_API + "/file/upload",
 });
 
 const emptyForm = {
+  // 模板主键ID（编辑时必有）
   id: undefined,
+  // 诉讼配置表关联ID（后端要求必传）
   productId: undefined,
   assetPackageName: "",
   assetBatchNo: "",
@@ -123,7 +127,9 @@ const emptyForm = {
 };
 const form = reactive({ ...emptyForm });
 
+// 重置抽屉内的表单与上传状态
 function resetFormData() {
+  // 关闭/销毁前清空上传组件内部状态，避免残留上次文件
   uploadRef.value?.clearFiles?.();
   fileList.value = [];
   Object.assign(form, { ...emptyForm });
@@ -132,9 +138,11 @@ function resetFormData() {
   nextTick(() => formRef.value?.clearValidate?.());
 }
 
+// 将父组件传入的行数据映射并回填到编辑表单
 function fillFormData(data = {}) {
   uploadRef.value?.clearFiles?.();
   fileList.value = [];
+  // 兼容列表页不同命名，统一映射成抽屉内部字段
   const assetPackageName = data?.assetPackageName || data?.packageName || "";
   const assetBatchNo = data?.assetBatchNo || data?.batchNum || "";
   const enabled = typeof data?.enabled === "boolean" ? data.enabled : !!data?.synchronous;
@@ -162,22 +170,28 @@ function fillFormData(data = {}) {
   nextTick(() => formRef.value?.clearValidate?.());
 }
 
+// 统一处理只读文本展示，空值显示为 "-"
 function showText(value) {
+  // 只读展示字段统一处理空值
   return value ? String(value) : "-";
 }
 
 const rules = {
+  // 新模板为必传，避免只改“是否同步”时漏传文件路径
   fileUrl: [{ required: true, message: "请上传新模板", trigger: ["change", "blur"] }],
 };
 
+// 监听抽屉打开事件，打开时执行一次数据回填
 watch(
   () => visible.value,
   (isOpen) => {
     if (!isOpen) return;
+    // 每次打开抽屉都用最新行数据回填，避免复用上次编辑态
     fillFormData(props.editData || {});
   }
 );
 
+// 校验并提交编辑数据到后端
 function handleSave() {
   if (saving.value || submitting.value) return;
   submitting.value = true;
@@ -187,16 +201,26 @@ function handleSave() {
       return;
     }
     saving.value = true;
+    // 编辑接口要求必传 productId，直接使用当前表单值
+    const normalizedProductId = form.productId ;
     const payload = {
       id: form.id ?? props.editData?.id,
-      productId: form.productId ?? props.editData?.productId ?? props.editData?.lawsuitConfigId,
+      productId: normalizedProductId,
       templateName: form.templateName || "",
       templatePath: form.fileUrl || "",
       synchronous: !!form.enabled,
     };
     editLawsuitTemplate(payload)
       .then(() => {
-        emit("saved", { data: { ...form, synchronous: payload.synchronous, templatePath: payload.templatePath } });
+        // 回传给父组件，便于列表页局部更新当前行
+        emit("saved", {
+          data: {
+            ...form,
+            productId: normalizedProductId,
+            synchronous: payload.synchronous,
+            templatePath: payload.templatePath,
+          },
+        });
         ElMessage.success("保存成功");
         visible.value = false;
       })
@@ -207,16 +231,20 @@ function handleSave() {
   });
 }
 
+// 下载当前已生效的模板文件
 function handleDownloadCurrentTemplate() {
   const url = form.currentTemplateUrl;
   if (!url) {
     ElMessage.warning("未获取到现模板下载地址");
     return;
   }
+  // 当前模板一般为 OSS/MinIO 链接，直接新开页下载
   window.open(url, "_blank");
 }
 
+// 上传前校验文件类型
 function beforeUpload(file) {
+  // 业务限制：仅允许上传 docx 模板
   const isDocx = String(file?.name || "").toLowerCase().endsWith(".docx");
   if (!isDocx) {
     ElMessage.warning("仅支持上传 .docx 文件");
@@ -225,9 +253,11 @@ function beforeUpload(file) {
   return true;
 }
 
+// 上传列表变更时维护文件状态，并限制最多一个文件
 function handleFileEditChange(file, uploadFiles) {
   fileList.value = uploadFiles || [];
   if (uploadFiles?.length > 1) {
+    // 双重限制：组件 limit=1 + 这里手动兜底，避免异常交互出现多文件
     ElMessage.warning("只能上传一个文件");
     uploadFiles.pop();
     fileList.value = uploadFiles;
@@ -235,13 +265,16 @@ function handleFileEditChange(file, uploadFiles) {
   }
 }
 
+// 移除上传文件后同步清空表单字段
 function handleRemove(file, uploadFiles) {
   fileList.value = uploadFiles || [];
   form.fileUrl = "";
   form.fileName = "";
+  // 删除文件后立即触发校验，提示“请上传新模板”
   nextTick(() => formRef.value?.validateField?.("fileUrl"));
 }
 
+// 上传成功回调：解析返回地址并写回表单
 function handleFileSuccess(response, file) {
   const { code, data } = response || {};
   if (code !== 200) {
@@ -250,12 +283,14 @@ function handleFileSuccess(response, file) {
     return false;
   }
   ElMessage.success("文件上传成功");
+  // 兼容不同上传接口的返回结构（url / fileUrl）
   const uploadedUrl = data?.url || data?.fileUrl || "";
   file.status = "success";
   file.url = uploadedUrl;
   fileList.value = [file];
   form.fileUrl = uploadedUrl;
   form.fileName = file.name || "";
+  // 上传成功后补触发一次校验，清除 fileUrl 的错误态
   nextTick(() => formRef.value?.validateField?.("fileUrl"));
 }
 </script>
