@@ -46,13 +46,6 @@
         align="center"
         show-overflow-tooltip
       />
-      <el-table-column
-        label="调账目标资产包名称"
-        prop="targetPackageName"
-        min-width="180"
-        align="center"
-        show-overflow-tooltip
-      />
       <el-table-column label="操作人" prop="operatorName" min-width="100" align="center" />
       <el-table-column label="操作时间" prop="operationTime" min-width="180" align="center" />
     </el-table>

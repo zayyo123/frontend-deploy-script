@@ -68,7 +68,7 @@
         </el-col>
       </el-row>
 
-      <el-form-item label="分配资方">
+      <el-form-item label="分配资方" required>
         <el-table :data="form.details" border style="width: 100%">
           <el-table-column label="分配资方（类别）" min-width="320">
             <template #default="{ row }">
@@ -76,15 +76,21 @@
             </template>
           </el-table-column>
           <el-table-column label="预计回款分配（元）" min-width="220" align="center">
-            <template #default="{ row }">
-              <el-input-number
-                v-model="row.estimatedAmount"
-                :min="0"
-                :precision="2"
-                controls-position="right"
-                style="width: 100%"
-                :disabled="Number(row.categoryType) === 1"
-              />
+            <template #default="{ row, $index }">
+              <el-form-item
+                :prop="`details.${$index}.estimatedAmount`"
+                :rules="getEstimatedAmountRules(row)"
+                style="margin-bottom: 0"
+              >
+                <el-input-number
+                  v-model="row.estimatedAmount"
+                  :min="0"
+                  :precision="2"
+                  controls-position="right"
+                  style="width: 100%"
+                  :disabled="Number(row.categoryType) === 1"
+                />
+              </el-form-item>
             </template>
           </el-table-column>
         </el-table>
@@ -140,6 +146,14 @@ const requiredNumber = (msg) => ({
   trigger: ["blur", "change"],
 });
 
+function getEstimatedAmountRules(row) {
+  if (Number(row.categoryType) === 1) {
+    return [];
+  }
+
+  return [requiredNumber("请输入预计回款分配金额")];
+}
+
 const rules = {
   statMonth: [{ required: true, message: "请选择月份", trigger: "change" }],
   cumulativePriorityPrincipalRecovery: [requiredNumber("请输入累计优先本金回收")],
@@ -168,7 +182,14 @@ async function openDrawer(id) {
     details: Array.isArray(row.details)
       ? row.details.map((item) => ({
           ...item,
-          estimatedAmount: Number(item?.estimatedAmount ?? 0),
+          estimatedAmount:
+            item?.estimatedAmount === null ||
+            item?.estimatedAmount === undefined ||
+            item?.estimatedAmount === ""
+              ? Number(item?.categoryType) === 1
+                ? 0
+                : undefined
+              : Number(item.estimatedAmount),
           allocationRatio: Number(item?.allocationRatio ?? 0),
         }))
       : [],
