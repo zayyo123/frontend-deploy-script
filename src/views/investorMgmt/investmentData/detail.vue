@@ -21,7 +21,7 @@
     </div>
     <div class="mb20 button-row">
       <div>
-        <span class="red-text">最近更新时间:</span>
+        <!-- <span class="red-text">最近更新时间:</span> -->
         <el-button
           type="primary"
           :loading="Updateloading"
@@ -133,7 +133,13 @@
           <span>{{ numFilter(row.adjustAmount) }}</span>
         </template>
       </el-table-column>
-
+      <el-table-column
+        label="更新时间"
+        prop="updateTime"
+        align="center"
+        min-width="160"
+        v-if="columns[2].visible"
+      />
       <el-table-column label="操作" prop="" align="center" width="180" fixed="right">
         <template #default="{ row }">
           <el-button type="text" @click="send(row)" v-if="row.status == 0">发送</el-button>
