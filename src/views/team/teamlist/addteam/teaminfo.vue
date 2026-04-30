@@ -215,6 +215,15 @@ const validateAccount = (rule, value, callback) => {
   }
 };
 
+// 机构名称校验：调诉通系统不允许下划线
+const validateCname = (rule, value, callback) => {
+  if (form.value.teamLevelType === "调诉通系统" && value && value.includes("_")) {
+    callback(new Error("机构名称不允许输入下划线"));
+  } else {
+    callback();
+  }
+};
+
 const categoryOptions = ref([]); //团队类型
 
 const data = reactive({
@@ -227,7 +236,10 @@ const data = reactive({
   rules: {
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "change" }],
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
-    cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
+    cname: [
+      { required: true, message: "请输入机构名称", trigger: "blur" },
+      { validator: validateCname, trigger: "blur" },
+    ],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
     machine: [{ required: true, validator: validateMachine, trigger: "blur" }],
