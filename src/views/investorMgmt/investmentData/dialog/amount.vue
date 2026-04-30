@@ -5,10 +5,25 @@
     size="1200px"
     destroy-on-close
   >
-    <el-table v-loading="loading" :data="tableData" border max-height="60vh">
-      <el-table-column label="冲账编号" prop="offsetNo" min-width="180" align="center" />
-      <el-table-column label="冲账时间" prop="operationTime" min-width="180" align="center" />
-      <el-table-column label="关联账单ID" prop="relatedBillId" min-width="140" align="center" />
+    <el-table v-loading="loading" :data="sourceList" border max-height="60vh">
+      <el-table-column
+        label="冲账编号"
+        prop="offsetNo"
+        min-width="180"
+        align="center"
+      />
+      <el-table-column
+        label="冲账时间"
+        prop="operationTime"
+        min-width="180"
+        align="center"
+      />
+      <el-table-column
+        label="关联账单ID"
+        prop="relatedBillId"
+        min-width="140"
+        align="center"
+      />
       <el-table-column
         label="关联资产包名称"
         prop="packageName"
@@ -16,27 +31,52 @@
         align="center"
         show-overflow-tooltip
       />
-      <el-table-column label="案件ID" prop="caseId" min-width="120" align="center" />
-      <el-table-column label="债务人姓名" prop="debtorName" min-width="120" align="center" />
+      <el-table-column
+        label="案件ID"
+        prop="caseId"
+        min-width="120"
+        align="center"
+      />
+      <el-table-column
+        label="债务人姓名"
+        prop="debtorName"
+        min-width="120"
+        align="center"
+      />
       <el-table-column
         label="冲账类型"
         prop="offsetTypeName"
         min-width="120"
         align="center"
       />
-      <el-table-column label="冲账前金额" prop="beforeAmount" min-width="120" align="center">
+      <el-table-column
+        label="冲账前金额"
+        prop="beforeAmount"
+        min-width="120"
+        align="center"
+      >
         <template #default="{ row }">
-          {{ formatAmount(row.beforeAmount) }}
+          {{ numFilter(row.beforeAmount) }}
         </template>
       </el-table-column>
-      <el-table-column label="冲账金额" prop="offsetAmount" min-width="120" align="center">
+      <el-table-column
+        label="冲账金额"
+        prop="offsetAmount"
+        min-width="120"
+        align="center"
+      >
         <template #default="{ row }">
-          {{ formatAmount(row.offsetAmount) }}
+          {{ numFilter(row.offsetAmount) }}
         </template>
       </el-table-column>
-      <el-table-column label="冲账后金额" prop="afterAmount" min-width="120" align="center">
+      <el-table-column
+        label="冲账后金额"
+        prop="afterAmount"
+        min-width="120"
+        align="center"
+      >
         <template #default="{ row }">
-          {{ formatAmount(row.afterAmount) }}
+          {{ numFilter(row.afterAmount) }}
         </template>
       </el-table-column>
       <el-table-column
@@ -46,8 +86,18 @@
         align="center"
         show-overflow-tooltip
       />
-      <el-table-column label="操作人" prop="operatorName" min-width="100" align="center" />
-      <el-table-column label="操作时间" prop="operationTime" min-width="180" align="center" />
+      <el-table-column
+        label="操作人"
+        prop="operatorName"
+        min-width="100"
+        align="center"
+      />
+      <el-table-column
+        label="操作时间"
+        prop="operationTime"
+        min-width="180"
+        align="center"
+      />
     </el-table>
 
     <pagination
@@ -61,7 +111,7 @@
 </template>
 
 <script setup name="InvestmentDataAmountDrawer">
-import { computed, ref } from "vue";
+import {  ref } from "vue";
 import { offsetList } from "@/api/investorMgmt/investmentData.js";
 const drawerVisible = ref(false);
 const loading = ref(false);
@@ -73,22 +123,17 @@ const queryParams = ref({
   pageSize: 10,
 });
 
-const tableData = computed(() => {
-  const start = (queryParams.value.pageNum - 1) * queryParams.value.pageSize;
-  const end = start + queryParams.value.pageSize;
-  return sourceList.value.slice(start, end);
-});
+function getList(assetManageId) {
+  const req = JSON.parse(JSON.stringify(queryParams.value))
+  req.assetManageId=assetManageId
+  offsetList(req).then((res) => {
+    const list = res?.rows ?? res?.data ?? [];
+    sourceList.value = Array.isArray(list) ? list : [list];
+    total.value = res.total
+  }).finally(()=>{
+    loading.value = false;
 
-function formatAmount(value) {
-  if (value === null || value === undefined || value === "") return "0";
-  return Number(value).toLocaleString("zh-CN", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  });
-}
-
-function getList() {
-  total.value = sourceList.value.length;
+  })
 }
 
 async function openDrawer(assetManageId) {
@@ -96,15 +141,8 @@ async function openDrawer(assetManageId) {
   queryParams.value.pageNum = 1;
   queryParams.value.pageSize = 10;
   drawerVisible.value = true;
+  getList(assetManageId);
 
-  try {
-    const res = await offsetList({assetManageId});
-    const list = res?.rows ?? res?.data ?? [];
-    sourceList.value = Array.isArray(list) ? list : [list];
-    getList();
-  } finally {
-    loading.value = false;
-  }
 }
 
 defineExpose({ openDrawer });

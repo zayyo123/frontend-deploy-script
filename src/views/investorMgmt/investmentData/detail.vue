@@ -192,7 +192,7 @@ const columns = ref([
   { key: 7, label: "预计回款分配（元）", visible: true },
   { key: 8, label: "调账金额（元）", visible: true },
 ]);
-
+//处理表格数据
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
     const details = item.details?.length
@@ -211,7 +211,7 @@ const dataList = computed(() => {
     });
   });
 });
-
+//表格合并行逻辑
 function tableSpanMethod({ row, columnIndex }) {
   const mergeColumnIndexes = [0, 1, 2, 3, 4, 5, 8, 9];
 
@@ -232,14 +232,8 @@ function getList() {
 
   investmentDataDetail(assetManageId, reqForm)
     .then((res) => {
-      const rawList = res.rows || res.data || [];
-      const normalizedList = Array.isArray(rawList) ? rawList : [rawList];
-      const filteredList = reqForm.statMonth
-        ? normalizedList.filter((item) => item.statMonth === reqForm.statMonth)
-        : normalizedList;
-
-      sourceList.value = filteredList;
-      total.value = filteredList.length;
+      sourceList.value = res.rows;
+      total.value = res.total;
     })
     .finally(() => {
       loading.value = false;

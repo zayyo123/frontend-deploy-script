@@ -171,7 +171,7 @@ const columns = ref([
   { key: 5, label: "预计回款分配（元）", visible: true },
   { key: 6, label: "本月调账金额（元）", visible: true },
 ]);
-
+//处理表格数据
 const dataList = computed(() => {
   return sourceList.value.flatMap((item) => {
     const details = item.details?.length
@@ -186,26 +186,26 @@ const dataList = computed(() => {
         ...item,
         funderName: `${funderName}(${categoryName})`,
         estimatedAmount: detail.estimatedAmount ?? 0,
-        allocationIndex: index,
-        allocationLength: details.length,
-        rowKey: `${item.id ?? item.assetManageId ?? item.packageName}-${index}`,
+        allocationIndex: index,//表示当前明细是这一组里的第几条
+        allocationLength: details.length,//这一组总共有多少条明细,用于合并单元格时向下合并几条
+        rowKey: `${item.id ?? item.assetManageId ?? item.packageName}-${index}`,//给每一行生成唯一 key
       };
     });
   });
 });
-
+//表格合并行逻辑
 function tableSpanMethod({ row, columnIndex }) {
-  const mergeColumnIndexes = [0, 1, 2, 3, 6, 7];
+  const mergeColumnIndexes = [0, 1, 2, 3, 6, 7];//哪些列需要做纵向合并
 
   if (!mergeColumnIndexes.includes(columnIndex)) {
-    return [1, 1];
+    return [1, 1];//不需要合并的列直接正常显示,占 1 行 1 列
   }
 
-  if (row.allocationIndex === 0) {
-    return [row.allocationLength, 1];
+  if (row.allocationIndex === 0) {//当前行是这一组里的第一条数据时
+    return [row.allocationLength, 1];// 该单元格纵向合并占该数组长度行
   }
 
-  return [0, 0];
+  return [0, 0];//该组其余单元格被合并，不显示
 }
 
 function getList() {
