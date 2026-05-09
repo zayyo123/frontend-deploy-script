@@ -52,7 +52,7 @@
 </template>
 
 <script setup>
-import { getImportList } from "@/api/assets/importlog";
+import { getImportList } from "@/api/assets/importLog";
 
 const route = useRoute();
 const { proxy } = getCurrentInstance();

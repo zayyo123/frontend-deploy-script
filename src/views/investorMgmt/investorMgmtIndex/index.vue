@@ -63,7 +63,7 @@
 
 <script setup name="investorMgmtIndex">
 import { checkPermi } from "@/utils/permission";
-import { selectAllInfo, gitManageList } from "@/api/investorMgmt/investorMgmtindex";
+import { selectAllInfo, gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { changeUserStatus } from "@/api/system/user"
 
 import bindAnAssetPack from './dialog/bindAnAssetPack.vue'

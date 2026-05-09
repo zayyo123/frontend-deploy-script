@@ -51,7 +51,7 @@ import IconTooltip from '@/components/IconTooltip/index.vue'
 // 富文本组件
 import myEditor from "@/components/myEditor";
 //导出弹窗
-import exportTip from "@/components/ExportTip/index.vue";
+import exportTip from "@/components/exportTip/index.vue";
 // 进度加载组件
 import divisionalLoad from "@/components/DivisionalLoad";
 // 本页选中组件
