@@ -83,7 +83,7 @@
 </template>
 
 <script setup>
-import { getImportState, imCaseList, getExclusiveImportLogApi } from "@/api/assets/importlog";
+import { getImportState, imCaseList, getExclusiveImportLogApi } from "@/api/assets/importLog";
 import { getPackName } from "@/api/assets/asset/asset";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
