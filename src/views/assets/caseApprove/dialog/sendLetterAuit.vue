@@ -22,7 +22,7 @@
     </el-dialog>
 </template>
 <script setup>
-import PreviewPdf from "@/components/PreviewPdf/previewPdf.vue"
+import PreviewPdf from "@/components/previewPdf/previewPdf"
 import { getAuitListApi, getAuitApi } from '@/api/approval/sendLetter';
 const props = defineProps({ getList: Function, default: () => { } });
 //全局配置

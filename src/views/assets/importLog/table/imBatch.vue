@@ -68,7 +68,7 @@
 
 <script setup>
 import { getPackName } from "@/api/assets/asset/asset";
-import { getImportState, imBatchList } from "@/api/assets/importlog";
+import { getImportState, imBatchList } from "@/api/assets/importLog";
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 
