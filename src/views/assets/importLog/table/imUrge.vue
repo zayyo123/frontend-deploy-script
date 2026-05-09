@@ -71,7 +71,7 @@
 </template>
 
 <script setup>
-import { getImportState, imUrgeList } from "@/api/assets/importLog";
+import { getImportState, imUrgeList } from "@/api/assets/importlog";
 const route = useRoute();
 const { proxy } = getCurrentInstance();
 const queryParams = ref({

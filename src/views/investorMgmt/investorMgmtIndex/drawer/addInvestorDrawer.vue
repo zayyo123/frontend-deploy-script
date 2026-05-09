@@ -67,7 +67,7 @@
 import { isNoEnum } from "@/utils/enum";
 import reportOptions from "../popover/reportOptions";
 import { getDictRedemptionOrderApi } from "@/api/options";
-import { updateInvestorConfig, getAssetBatchNumsByIdApi, gitInvestorList, selectBatchNumPackage,addInvestorConfig } from "@/api/investorMgmt/investorMgmtIndex";
+import { updateInvestorConfig, getAssetBatchNumsByIdApi, gitInvestorList, selectBatchNumPackage,addInvestorConfig } from "@/api/investorMgmt/investorMgmtindex";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);

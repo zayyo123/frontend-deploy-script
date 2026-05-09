@@ -151,7 +151,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'addproduct/:ownerId*',
-        component: () => import('@/views/assets/assetside/addproduct'),
+        component: () => import('@/views/assets/assetside/addProduct.vue'),
         name: 'AddProduct',
         meta: { title: '创建产品' }
       }
@@ -218,7 +218,7 @@ export const constantRoutes = [
     children: [
       {
         path: 'editProduct/:proId(\\d+)',
-        component: () => import('@/views/assets/assetside/editproduct'),
+        component: () => import('@/views/assets/assetside/editProduct.vue'),
         name: 'EditProduct',
         meta: { title: '编辑产品' }
       }
