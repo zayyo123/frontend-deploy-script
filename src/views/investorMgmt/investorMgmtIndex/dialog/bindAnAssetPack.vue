@@ -52,7 +52,7 @@ import { isNoEnum } from "@/utils/enum";
 import SelectBox from '../components/selectBox';
 import ReportInfo from "../popover/reportInfo";
 import { getDictRedemptionOrderApi } from "@/api/options";
-import { gitManageList, updateInvestorConfig, getAssetBatchNumsByIdApi } from "@/api/investorMgmt/investorMgmtIndex";
+import { gitManageList, updateInvestorConfig, getAssetBatchNumsByIdApi } from "@/api/investorMgmt/investorMgmtindex";
 const emit = defineEmits(["parentgetList"]);
 const { proxy } = getCurrentInstance();
 const open = ref(false);

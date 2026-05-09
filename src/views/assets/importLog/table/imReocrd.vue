@@ -70,7 +70,7 @@
 </template>
 
 <script setup>
-import { getImportState, selectCallFileLog } from "@/api/assets/importLog";
+import { getImportState, selectCallFileLog } from "@/api/assets/importlog";
 import { getInfoBatchBumOptionApi } from "@/api/options";
 const route = useRoute();
 const { proxy } = getCurrentInstance();

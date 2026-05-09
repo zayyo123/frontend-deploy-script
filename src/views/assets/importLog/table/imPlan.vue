@@ -72,7 +72,7 @@
 </template>
 
 <script setup>
-import { getImportState, imPlanList, getAllState } from "@/api/assets/importLog";
+import { getImportState, imPlanList, getAllState } from "@/api/assets/importlog";
 import { getPackName } from "@/api/assets/asset/asset";
 import { getBatchNums } from "@/api/assets/casemanage";
 const route = useRoute();

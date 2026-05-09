@@ -161,7 +161,7 @@
 </template>
 
 <script setup>
-import { selectSettleFileLog, getAllState } from "@/api/assets/importLog";
+import { selectSettleFileLog, getAllState } from "@/api/assets/importlog";
 import { getPackName } from "@/api/assets/asset/asset";
 import { importTypeEnum, importStateEnum } from "@/utils/enum";
 const route = useRoute();
