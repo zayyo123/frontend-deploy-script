@@ -160,7 +160,12 @@ function handleUpdate() {
 const router = useRouter();
 
 function handleDetail(row) {
-  router.push(`/finance/reconciliation-details/details/${row.assetManageId}`);
+  router.push({
+    path: `/finance/reconciliation-details/details/${row.assetManageId}`,
+    query: {
+      statMonth: row.statMonth || queryParams.value.statMonth,
+    },
+  });
 }
 
 function calcTableHeight() {

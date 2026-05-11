@@ -167,11 +167,13 @@ const total = ref(0);
 const packageOpts = ref([]);
 const tableMaxHeight = ref(600);
 const routeAssetManageId = route.params.assetManageId;
+const routeStatMonth = route.query.statMonth;
 
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   assetManageId: Number(routeAssetManageId) || undefined,
+  statMonth: routeStatMonth || undefined,
   orderNo: undefined,
   repaymentTime: undefined,
   repaymentMoneyStart: undefined,
@@ -207,6 +209,7 @@ function resetQuery() {
   proxy.resetForm("queryRef");
   queryParams.value.pageNum = 1;
   queryParams.value.assetManageId = Number(routeAssetManageId) || undefined;
+  queryParams.value.statMonth = routeStatMonth || undefined;
   getList();
 }
 
@@ -214,6 +217,7 @@ function handleUpdate() {
   updateLoading.value = true;
   updateAssetPackageRepayment({
     assetManageId: queryParams.value.assetManageId,
+    statMonth: queryParams.value.statMonth,
   })
     .then(() => {
       proxy.$modal.msgSuccess("更新成功");
