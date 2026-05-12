@@ -45,13 +45,13 @@
               <td>可分配案件总金额</td>
             </tr>
             <tr>
-              <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
+              <td>{{ proxy.formatCountWithComma(queryRes.caseNum || 0) }}</td>
               <td>{{ numFilter(queryRes.caseMoney || 0) }}</td>
               <td>
-                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
+                {{ proxy.formatCountWithComma(queryRes.unAssignedNum || 0) }}
               </td>
               <td>
-                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
+                {{ proxy.formatCountWithComma(queryRes.assignedNum || 0) }}
               </td>
               <td>{{ numFilter(queryRes.assignedMoney || 0) }}</td>
             </tr>
@@ -244,9 +244,9 @@
             </tr>
             <tr v-else v-for="item in previewData.teams" :key="item.teamId">
               <td>{{ item.teamName }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
+              <td>{{ proxy.formatCountWithComma(item.totalCaseNum || 0) }}</td>
               <td v-if="form.jointDebt">
-                {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
+                {{ proxy.formatCountWithComma(item.totalJointDebNum || 0) }}
               </td>
               <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
               <td>{{ item.entrustingCaseBatchNum }}</td>

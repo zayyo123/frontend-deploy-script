@@ -19,7 +19,7 @@
         show-overflow-tooltip
       >
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.number || 0) }}
+          {{ proxy.formatCountWithComma(row.number || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="债权总额" prop="moneyEntrust" key="moneyEntrust" align="center"

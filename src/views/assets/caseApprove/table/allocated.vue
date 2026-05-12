@@ -94,13 +94,13 @@
       <el-table-column label="分配案件量" align="center" key="caseQuantity" prop="caseQuantity" width="130"
         sortable="caseQuantity" v-if="columns[3].visible">
         <template #default="{ row }">
-          {{ proxy.formatAmountWithComma(row.caseQuantity || 0) }}
+          {{ proxy.formatCountWithComma(row.caseQuantity || 0) }}
         </template>
       </el-table-column>
       <el-table-column label="共债案件户数" align="center" key="totalJointDebNum" prop="totalJointDebNum" width="110"
         v-if="columns[4].visible">
         <template #default="{ row }">
-          <span>{{ row.totalJointDebNum == null ? "--" : proxy.formatAmountWithComma(row.totalJointDebNum) }}</span>
+          <span>{{ row.totalJointDebNum == null ? "--" : proxy.formatCountWithComma(row.totalJointDebNum) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="委托总金额" align="center" key="totalAmount" prop="totalAmount" width="130"

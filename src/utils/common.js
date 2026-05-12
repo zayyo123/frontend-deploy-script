@@ -290,6 +290,16 @@ export function formatAmountWithComma(amount) {
   return `${amountStr}.00`;
 }
 
+// 案件量等计数字段格式化（整数千分位，不保留小数）
+export function formatCountWithComma(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    return '0';
+  }
+  const intValue = Math.trunc(num);
+  return intValue.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 // 通过url进行文件下载
 // 文件下载
 export function downloadFile(url, name) {

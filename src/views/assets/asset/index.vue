@@ -142,7 +142,7 @@
           <el-table-column label="案件量" prop="caseNumber" key="caseNumber" align="center" sortable="caseNumber"
             width="110" v-if="columns[3].visible">
             <template #default="{ row }">
-              {{ proxy.formatAmountWithComma(row.caseNumber || 0) }}
+              {{ proxy.formatCountWithComma(row.caseNumber || 0) }}
             </template>
           </el-table-column>
           <el-table-column label="债权总金额（元）" prop="entrustMoneyTotal" sortable="entrustMoneyTotal" width="160"
