@@ -227,6 +227,12 @@
           {{ formatDateWithSlash(row.amcReconciliationTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="AMC结算时间" align="center" min-width="120" v-if="columns[42].visible"
+        prop="amcSettlementTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.amcSettlementTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime">
         <template #default="{ row }">
           {{ formatDateWithSlash(row.lockTime) }}
@@ -437,6 +443,7 @@ const columns = ref([
   { key: 39, label: "回款类型", visible: true },
   { key: 40, label: "还款日所属账龄", visible: true },
   { key: 41, label: "备注", visible: true },
+  { key: 42, label: "AMC结算时间", visible: true },
 ]);
 
 //获取列表

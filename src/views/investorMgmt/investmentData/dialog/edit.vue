@@ -103,6 +103,7 @@
               :precision="2"
               controls-position="right"
               style="width: 100%"
+              disabled
             />
           </el-form-item>
         </el-col>

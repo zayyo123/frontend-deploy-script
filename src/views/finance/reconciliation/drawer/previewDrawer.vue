@@ -1,0 +1,397 @@
+<template>
+  <el-drawer
+    v-model="drawerVisible"
+    :title="drawerTitle"
+    :size="1000"
+    :before-close="handleClose"
+    destroy-on-close
+  >
+    <div class="preview-drawer-content">
+      <div v-if="showBatchNav" class="batch-navigation">
+        <el-button link :disabled="!canGoPrev" @click="handlePrevItem">
+          {{ navPrevLabel }}
+        </el-button>
+        <span class="batch-count">{{ navCenterText }}</span>
+        <el-button link :disabled="!canGoNext" @click="handleNextItem">
+          {{ navNextLabel }}
+        </el-button>
+      </div>
+
+      <div class="pdf-preview-wrapper">
+        <div class="pdf-preview-container">
+          <div class="template-preview">
+            <div class="template-preview-content">
+              <!-- 文书批量：仅 PDF -->
+              <viewPdf
+                v-if="previewKind === 'batchDocument' && currentPdfUrl"
+                :key="currentPdfUrl"
+                :pdf-src="currentPdfUrl"
+                :total="currentPdfTotal"
+              />
+              <!-- 结算凭证：PDF -->
+              <viewPdf
+                v-else-if="
+                  previewKind === 'settlementVouchers' &&
+                  currentVoucherUrl &&
+                  isPdfUrl(currentVoucherUrl)
+                "
+                :key="'pdf-' + currentVoucherUrl"
+                :pdf-src="currentVoucherUrl"
+                :total="settlementPdfPageTotal"
+              />
+              <!-- 结算凭证：JPG / PNG -->
+              <div
+                v-else-if="
+                  previewKind === 'settlementVouchers' &&
+                  currentVoucherUrl &&
+                  isImageUrl(currentVoucherUrl)
+                "
+                class="image-preview-wrap"
+              >
+                <img
+                  class="preview-image"
+                  :src="currentVoucherUrl"
+                  alt=""
+                />
+              </div>
+              <!-- 结算凭证：不支持的扩展名 -->
+              <div
+                v-else-if="previewKind === 'settlementVouchers' && currentVoucherUrl"
+                class="no-pdf-tip"
+              >
+                <el-empty description="仅支持 PDF、JPG、PNG 预览" />
+              </div>
+              <div v-else class="no-pdf-tip">
+                <el-empty description="暂无预览" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </el-drawer>
+</template>
+
+<script setup name="PreviewDrawer">
+import viewPdf from "@/components/viewPdf/index.vue";
+import { selectWithDocumentAssets } from "@/api/docsManagement/batchProduction";
+
+const { proxy } = getCurrentInstance();
+
+/** batchDocument: 原文书任务预览；settlementVouchers: 列表行结算凭证 */
+const previewKind = ref("batchDocument");
+
+const drawerVisible = ref(false);
+const currentPageNumber = ref(1);
+const totalCount = ref(0);
+const currentCaseCount = ref(0);
+const currentPdfUrl = ref("");
+const currentPdfTotal = ref(1);
+
+const taskId = ref(null);
+
+/** 结算凭证 URL 列表（来自列表行字段） */
+const voucherUrls = ref([]);
+const settlementPdfPageTotal = ref(1);
+
+const canGoPrev = computed(() => currentPageNumber.value > 1);
+const canGoNext = computed(() => currentPageNumber.value < totalCount.value);
+
+const showBatchNav = computed(() => totalCount.value > 1);
+
+const drawerTitle = computed(() =>
+  previewKind.value === "settlementVouchers" ? "结算凭证预览" : "文书数"
+);
+
+const navPrevLabel = computed(() =>
+  previewKind.value === "settlementVouchers" ? "上一张" : "上一份"
+);
+
+const navNextLabel = computed(() =>
+  previewKind.value === "settlementVouchers" ? "下一张" : "下一份"
+);
+
+const navCenterText = computed(() => {
+  if (previewKind.value === "settlementVouchers") {
+    return `第${currentPageNumber.value}/${totalCount.value}张凭证`;
+  }
+  return `第${currentPageNumber.value}/${totalCount.value}份 提交含${currentCaseCount.value}个案件`;
+});
+
+const currentVoucherUrl = computed(() => {
+  if (previewKind.value !== "settlementVouchers") return "";
+  const list = voucherUrls.value;
+  const i = currentPageNumber.value - 1;
+  return list[i] || "";
+});
+
+function isPdfUrl(url) {
+  return /\.pdf(\?|#|$)/i.test(url || "");
+}
+
+function isImageUrl(url) {
+  return /\.(jpe?g|png)(\?|#|$)/i.test(url || "");
+}
+
+function parseSettlementVoucherUrls(row) {
+  if (!row || typeof row !== "object") return [];
+  const arr =
+    row.settlementVoucherUrls ??
+    row.voucherUrls ??
+    row.settlementVoucherUrlList;
+  if (Array.isArray(arr) && arr.length) {
+    return arr.map((u) => String(u).trim()).filter(Boolean);
+  }
+  const str =
+    row.settlementVoucherUrl ??
+    row.settlementVoucherUrlsStr ??
+    row.voucherUrlsStr;
+  if (str != null && String(str).trim() !== "") {
+    return String(str)
+      .split(/[,;]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+/**
+ * @param row 列表或任务行
+ * @param options.previewType 传 settlementVouchers 时按行内凭证 URL 预览（PDF/JPG/PNG）
+ */
+function openDrawer(row, options = {}) {
+  if (!row) return;
+
+  if (options.previewType === "settlementVouchers") {
+    const urls = parseSettlementVoucherUrls(row);
+    if (!urls.length) {
+      proxy.$modal?.msgWarning?.("暂无结算凭证");
+      return;
+    }
+    previewKind.value = "settlementVouchers";
+    voucherUrls.value = urls;
+    taskId.value = null;
+    currentPdfUrl.value = "";
+    currentCaseCount.value = 0;
+    currentPageNumber.value = 1;
+    totalCount.value = urls.length;
+    settlementPdfPageTotal.value = 1;
+    drawerVisible.value = true;
+    return;
+  }
+
+  previewKind.value = "batchDocument";
+  voucherUrls.value = [];
+  drawerVisible.value = true;
+
+  if (row.id) {
+    taskId.value = row.id;
+    totalCount.value = row.documentTotal || 0;
+    currentCaseCount.value = row.documentTotal || 0;
+    currentPageNumber.value = 1;
+    loadDocument();
+  }
+}
+
+function loadDocument() {
+  if (!taskId.value) return;
+
+  selectWithDocumentAssets({
+    batchId: taskId.value,
+    pageSize: 1,
+    pageNum: currentPageNumber.value,
+  })
+    .then((res) => {
+      const resultRows = Array.isArray(res)
+        ? res
+        : Array.isArray(res?.rows)
+          ? res.rows
+          : [];
+
+      if (!resultRows.length) {
+        currentPdfUrl.value = "";
+        currentPdfTotal.value = 1;
+        return;
+      }
+
+      const currentDoc = resultRows[0] || {};
+
+      if (currentDoc.signPreviewUrl) {
+        currentPdfUrl.value = currentDoc.signPreviewUrl;
+      } else {
+        currentPdfUrl.value = currentDoc.previewUrl || "";
+      }
+
+      currentPdfTotal.value = Number(currentDoc.previewPages) || 1;
+
+      if (typeof res?.total === "number") {
+        totalCount.value = res.total;
+      }
+    })
+    .catch((err) => {
+      proxy.$modal.msgError("加载文档失败");
+      console.error("加载文档失败:", err);
+    });
+}
+
+function handlePrevItem() {
+  if (!canGoPrev.value) return;
+  currentPageNumber.value--;
+  if (previewKind.value === "batchDocument") {
+    loadDocument();
+  }
+}
+
+function handleNextItem() {
+  if (!canGoNext.value) return;
+  currentPageNumber.value++;
+  if (previewKind.value === "batchDocument") {
+    loadDocument();
+  }
+}
+
+function handleClose() {
+  drawerVisible.value = false;
+  previewKind.value = "batchDocument";
+  currentPageNumber.value = 1;
+  totalCount.value = 0;
+  currentCaseCount.value = 0;
+  currentPdfUrl.value = "";
+  currentPdfTotal.value = 1;
+  taskId.value = null;
+  voucherUrls.value = [];
+  settlementPdfPageTotal.value = 1;
+}
+
+function handleKeyPress(event) {
+  if (!drawerVisible.value || totalCount.value <= 1) return;
+
+  if (event.key === "ArrowLeft") {
+    handlePrevItem();
+  } else if (event.key === "ArrowRight") {
+    handleNextItem();
+  }
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", handleKeyPress);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeyPress);
+});
+
+defineExpose({
+  openDrawer,
+});
+</script>
+
+<style lang="scss" scoped>
+.preview-drawer-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 20px 20px;
+}
+
+.batch-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 40px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e4e7ed;
+
+  :deep(.el-button) {
+    border: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    font-size: 14px;
+
+    &:hover,
+    &:focus,
+    &:active {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+    }
+
+    &.is-disabled,
+    &[disabled] {
+      border: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      outline: none !important;
+      opacity: 0.4;
+    }
+  }
+
+  .batch-count {
+    font-size: 16px;
+    font-weight: 500;
+    color: #303133;
+    margin: 0 20px;
+  }
+}
+
+.pdf-preview-wrapper {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.pdf-preview-container {
+  width: 794px;
+  min-height: 1123px;
+  background-color: #fff;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.template-preview {
+  position: relative;
+  width: 100%;
+}
+
+.template-preview-content {
+  position: relative;
+  z-index: 1;
+}
+
+.image-preview-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 400px;
+  padding: 16px;
+}
+
+.preview-image {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.no-pdf-tip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+:deep(.el-drawer__header) {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e4e7ed;
+}
+
+:deep(.el-drawer__body) {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+</style>

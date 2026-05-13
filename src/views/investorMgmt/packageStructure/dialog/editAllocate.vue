@@ -58,6 +58,21 @@
                 </div>
 
                 <div
+                  v-if="isPrincipalCategory(category.categoryType)"
+                  class="field-item amount-field"
+                >
+                  <div class="field-label required">投资金额</div>
+                  <el-input-number
+                    v-model="item.investmentPrincipalAmount"
+                    :min="0"
+                    :precision="2"
+                    :controls="false"
+                    class="full-width"
+                  />
+                  <span class="amount-suffix">万元</span>
+                </div>
+
+                <div
                   v-if="isExpenseCategory(category.categoryType)"
                   class="field-item ratio-field"
                 >
@@ -157,10 +172,14 @@ import {
   editPkgStructureDetail,
   savePkgStructureDetail,
 } from "@/api/investorMgmt/packageStructure.js";
+
+// 对外抛出“保存成功”事件，供父页面刷新列表使用。
 const emit = defineEmits(["success"]);
 const { proxy } = getCurrentInstance();
+// 当前编辑的资产包批次号，保存时需要回传后端。
 const batchNumData = ref("");
 
+// 抽屉、类别弹窗以及保存按钮 loading 状态。
 const drawerVisible = ref(false);
 const categoryDialogVisible = ref(false);
 const saving = ref(false);
@@ -172,6 +191,7 @@ const categoryTypeOptions = [
   { label: "本金", value: 3 },
 ];
 
+// 兼容接口返回类别值（中文/数字）并统一转为数字类型，便于前端判断。
 function normalizeCategoryTypeValue(categoryType) {
   if (categoryType === null || categoryType === undefined || categoryType === "") {
     return "";
@@ -191,17 +211,21 @@ function getCategoryTypeLabel(categoryType) {
 
   return matchedOption ? matchedOption.label : categoryType;
 }
+// 资方下拉选项（接口返回后仅保留启用状态）。
 const investorOptions = ref([]);
 
+// 页面主表单：一个 categories 下有多个类别，每个类别下有多个资方行。
 const form = ref({
   categories: [],
 });
 
+// “新增类别”弹窗表单。
 const categoryForm = ref({
   categoryName: "",
   categoryType: "",
 });
 
+// “新增类别”弹窗校验规则。
 const categoryRules = {
   categoryName: [
     {
@@ -219,6 +243,7 @@ const categoryRules = {
   ],
 };
 
+// 统一构造资方行数据：兼容编辑回显字段，同时将数值字段做空值兜底。
 function createInvestorItem(data = {}) {
   return {
     uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -233,9 +258,20 @@ function createInvestorItem(data = {}) {
           ? undefined
           : Number(data.allocationRatio)
         : Number(data.ratio),
+    investmentPrincipalAmount:
+      data.investmentPrincipalAmount === null ||
+      data.investmentPrincipalAmount === undefined ||
+      data.investmentPrincipalAmount === ""
+        ? data.investmentAmount === null ||
+          data.investmentAmount === undefined ||
+          data.investmentAmount === ""
+          ? undefined
+          : Number(data.investmentAmount)
+        : Number(data.investmentPrincipalAmount),
   };
 }
 
+// 统一构造类别数据；若该类别还没有资方，默认放一行空资方用于录入。
 function createCategoryItem(data = {}) {
   const investors =
     Array.isArray(data.investors) && data.investors.length
@@ -250,6 +286,7 @@ function createCategoryItem(data = {}) {
   };
 }
 
+// 将接口明细按“类别”聚合成页面所需结构：一个类别下包含多个资方。
 function mapDetailListToCategories(details = []) {
   if (!Array.isArray(details) || !details.length) {
     return [];
@@ -258,6 +295,7 @@ function mapDetailListToCategories(details = []) {
   const categoryMap = new Map();
 
   details.forEach((item) => {
+    // categoryId + 名称 + 类型 共同作为分组键，避免同名类别串组。
     const categoryId = item.categoryId ?? "";
     const categoryName = item.categoryName ?? "";
     const categoryType = normalizeCategoryTypeValue(item.categoryType);
@@ -284,9 +322,15 @@ function isExpenseCategory(categoryType) {
   return normalizeCategoryTypeValue(categoryType) === 1;
 }
 
+// 本金类（3）需要录入投资金额。
+function isPrincipalCategory(categoryType) {
+  return normalizeCategoryTypeValue(categoryType) === 3;
+}
+
+// 打开抽屉：并行请求资方下拉与历史分配明细，完成后回填页面数据。
 function openDrawer(batchNum) {
   batchNumData.value = batchNum;
-  //资产方下拉数据
+  // 获取资方下拉，仅保留启用状态资方。
   selectAllInfo({ assetBatchNames: batchNum }).then((res) => {
     investorOptions.value = (res.rows || []).filter(
       (item) => String(item.status) === "0",
@@ -304,12 +348,14 @@ function openDrawer(batchNum) {
   });
 }
 
+// 关闭抽屉时重置展示状态，避免下次打开沿用“保存中”状态。
 function handleClose() {
   drawerVisible.value = false;
   categoryDialogVisible.value = false;
   saving.value = false;
 }
 
+// 打开“新增类别”弹窗，并清空上次输入及校验提示。
 function openCategoryDialog() {
   categoryForm.value = {
     categoryName: "",
@@ -323,6 +369,7 @@ function closeCategoryDialog() {
   categoryDialogVisible.value = false;
 }
 
+// 新增类别前先校验弹窗必填项，通过后插入到 categories 末尾。
 function confirmAddCategory() {
   categoryFormRef.value?.validate((valid) => {
     if (!valid) {
@@ -340,10 +387,12 @@ function confirmAddCategory() {
   });
 }
 
+// 在指定类别下新增一行资方配置。
 function addInvestor(categoryIndex) {
   form.value.categories[categoryIndex].investors.push(createInvestorItem());
 }
 
+// 资方名称变化时，根据昵称反查资方 ID，保证提交时 funderId 与名称一致。
 function handleInvestorChange(categoryIndex, investorIndex, investorName) {
   const currentInvestor = form.value.categories[categoryIndex]?.investors?.[investorIndex];
 
@@ -360,23 +409,31 @@ function handleInvestorChange(categoryIndex, investorIndex, investorName) {
     (option) => option.nickName === investorName,
   );
 
+  // 选中资方名称后回填 funderId，便于提交给后端。
   currentInvestor.funderId = matchedInvestor?.userId ?? matchedInvestor?.id ?? "";
 }
 
+// 删除当前类别下的某一行资方。
 function removeInvestor(categoryIndex, investorIndex) {
   form.value.categories[categoryIndex].investors.splice(investorIndex, 1);
 }
 
+// 删除整个类别（包含该类别下的全部资方行）。
 function removeCategory(categoryIndex) {
   form.value.categories.splice(categoryIndex, 1);
 }
 
+// 保存前统一校验：
+// 1) 至少有一个类别；
+// 2) 每个类别的基础信息完整；
+// 3) 每个资方名称必填；
+// 4) 费用类必须有分配比例，本金类必须有且大于 0 的投资金额。
 function validateCategories() {
   if (!form.value.categories.length) {
     throw new Error("请选择或填写对应内容");
   }
 
-  form.value.categories.forEach((category) => {
+  form.value.categories.forEach((category, categoryIndex) => {
     if (!category.categoryName || !category.categoryType) {
       throw new Error("请选择或填写对应内容");
     }
@@ -385,11 +442,12 @@ function validateCategories() {
       throw new Error("请选择或填写对应内容");
     }
 
-    category.investors.forEach((item) => {
+    category.investors.forEach((item, itemIndex) => {
       if (!item.investorName) {
         throw new Error("请选择或填写对应内容");
       }
 
+      // 费用类校验分配比例。
       if (isExpenseCategory(category.categoryType)) {
         if (
           item.ratio === null ||
@@ -399,13 +457,32 @@ function validateCategories() {
           throw new Error("请选择或填写对应内容");
         }
       }
+
+      // 本金类投资金额必填且必须大于 0。
+      if (isPrincipalCategory(category.categoryType)) {
+        const amount = Number(item.investmentPrincipalAmount);
+        if (
+          item.investmentPrincipalAmount === null ||
+          item.investmentPrincipalAmount === undefined ||
+          item.investmentPrincipalAmount === "" ||
+          Number.isNaN(amount) ||
+          amount <= 0
+        ) {
+          throw new Error(
+            `第${categoryIndex + 1}个类别第${itemIndex + 1}行投资金额必须大于0`,
+          );
+        }
+      }
     });
   });
 }
 
+// 按后端接口格式组装提交数据：
+// 前端是“类别 -> 资方”的树结构，提交时需要拍平为 details 数组。
 function buildSubmitData() {
   return {
     batchNum: batchNumData.value,
+    // 将页面分组结构拍平为接口 details 数组结构。
     details: form.value.categories.flatMap((category) =>
       category.investors.map((item) => {
         const detail = {
@@ -419,6 +496,10 @@ function buildSubmitData() {
         if (isExpenseCategory(category.categoryType)) {
           detail.allocationRatio = Number(item.ratio);
         }
+        // 本金类额外提交 investmentPrincipalAmount。
+        if (isPrincipalCategory(category.categoryType)) {
+          detail.investmentPrincipalAmount = Number(item.investmentPrincipalAmount);
+        }
 
         return detail;
       }),
@@ -426,6 +507,7 @@ function buildSubmitData() {
   };
 }
 
+// 保存入口：先本地校验，再调用保存接口，成功后通知父页面刷新。
 function handleSave() {
   try {
     validateCategories();
@@ -436,7 +518,6 @@ function handleSave() {
 
   saving.value = true;
   const submitData = buildSubmitData();
-  console.log("编辑分配结构保存数据:", submitData);
   savePkgStructureDetail(submitData)
     .then(() => {
       proxy?.$modal?.msgSuccess?.("保存成功");
@@ -449,6 +530,7 @@ function handleSave() {
     });
 }
 
+// 暴露给父组件的方法：由列表页点击“编辑分配结构”时触发。
 defineExpose({
   openDrawer,
 });
@@ -553,6 +635,11 @@ defineExpose({
   position: relative;
 }
 
+.amount-field {
+  width: 220px;
+  position: relative;
+}
+
 .field-label {
   line-height: 20px;
   color: #606266;
@@ -574,6 +661,18 @@ defineExpose({
   bottom: 7px;
   color: #909399;
   pointer-events: none;
+}
+
+.amount-suffix {
+  position: absolute;
+  right: 10px;
+  bottom: 7px;
+  color: #909399;
+  pointer-events: none;
+}
+
+.amount-field :deep(.el-input-number .el-input__inner) {
+  padding-right: 44px;
 }
 
 .row-action {
