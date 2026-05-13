@@ -143,7 +143,7 @@
   </div>
 </template>
 
-<script setup name="InvestmentCost">
+<script setup name="InvestmentData">
 import { computed, ref } from "vue";
 import { gitManageList } from "@/api/investorMgmt/investorMgmtIndex";
 import { formatParamsArray } from "@/utils/ruoyi";
