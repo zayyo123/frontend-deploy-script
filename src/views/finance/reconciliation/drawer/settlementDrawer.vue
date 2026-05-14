@@ -26,7 +26,7 @@
             style="width: 100%"
           />
         </el-form-item>
-        <el-form-item label="结算凭证" prop="voucherUrls">
+        <el-form-item label="结算凭证" prop="voucherUrls" required>
           <div class="upload-content">
             <el-upload
               ref="uploadRef"

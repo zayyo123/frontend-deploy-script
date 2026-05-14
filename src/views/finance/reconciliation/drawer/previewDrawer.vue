@@ -1,11 +1,26 @@
 <template>
   <el-drawer
     v-model="drawerVisible"
-    :title="drawerTitle"
     :size="1000"
     :before-close="handleClose"
     destroy-on-close
   >
+    <template #header>
+      <div class="preview-drawer-header">
+        <span class="preview-drawer-header__title">{{ drawerTitle }}</span>
+        <div class="preview-drawer-header__actions">
+          <el-button
+            type="primary"
+            plain
+            :icon="Download"
+            :disabled="!canDownload"
+            @click="handleDownloadCurrent"
+          >
+            下载
+          </el-button>
+        </div>
+      </div>
+    </template>
     <div class="preview-drawer-content">
       <div v-if="showBatchNav" class="batch-navigation">
         <el-button link :disabled="!canGoPrev" @click="handlePrevItem">
@@ -73,8 +88,10 @@
 </template>
 
 <script setup name="PreviewDrawer">
+import { Download } from "@element-plus/icons-vue";
 import viewPdf from "@/components/viewPdf/index.vue";
 import { selectWithDocumentAssets } from "@/api/docsManagement/batchProduction";
+import { downloadFile } from "@/utils/common";
 
 const { proxy } = getCurrentInstance();
 
@@ -87,6 +104,8 @@ const totalCount = ref(0);
 const currentCaseCount = ref(0);
 const currentPdfUrl = ref("");
 const currentPdfTotal = ref(1);
+/** 文书批量：接口返回的文件名，用于下载保存名 */
+const currentBatchFileName = ref("");
 
 const taskId = ref(null);
 
@@ -125,6 +144,16 @@ const currentVoucherItem = computed(() => {
   return list[i] || null;
 });
 
+const canDownload = computed(() => {
+  if (previewKind.value === "batchDocument") {
+    return Boolean(String(currentPdfUrl.value || "").trim());
+  }
+  if (previewKind.value === "settlementVouchers") {
+    return Boolean(String(currentVoucherItem.value?.url || "").trim());
+  }
+  return false;
+});
+
 function isPdfVoucher(item) {
   if (!item?.url) return false;
   const url = item.url;
@@ -141,6 +170,68 @@ function isImageVoucher(item) {
   if (/\.(jpe?g|png)(\?|#|$)/i.test(url)) return true;
   if (/\.(jpe?g|png)$/i.test(name)) return true;
   return false;
+}
+
+function sanitizeDownloadFileName(name) {
+  return String(name || "")
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, "_");
+}
+
+/**
+ * @param item 结算凭证项时传入，用于无文件名时补全扩展名
+ */
+function buildPreviewDownloadFileName(url, preferredName, fallbackStem, item) {
+  let name = sanitizeDownloadFileName(preferredName || "");
+  if (!name) {
+    try {
+      const u = new URL(url, window.location.href);
+      const seg = u.pathname.split("/").pop();
+      if (seg && seg.includes(".")) {
+        name = sanitizeDownloadFileName(decodeURIComponent(seg.split("?")[0]));
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!name) {
+    let ext = ".pdf";
+    if (item && isImageVoucher(item)) {
+      const hint = `${item.url || ""}${item.name || ""}`.toLowerCase();
+      ext = /\.png(\?|#|$)/.test(hint) ? ".png" : ".jpg";
+    }
+    name = `${fallbackStem}${ext}`;
+  }
+  return name;
+}
+
+function handleDownloadCurrent() {
+  if (!canDownload.value) return;
+
+  let url = "";
+  let preferredName = "";
+  let fallbackStem = "download";
+  let typeItem = null;
+
+  if (previewKind.value === "batchDocument") {
+    url = currentPdfUrl.value;
+    preferredName = currentBatchFileName.value;
+    fallbackStem = `文书第${currentPageNumber.value}份`;
+  } else {
+    const item = currentVoucherItem.value;
+    url = item?.url || "";
+    preferredName = item?.name || "";
+    fallbackStem = `结算凭证_${currentPageNumber.value}`;
+    typeItem = item;
+  }
+
+  const filename = buildPreviewDownloadFileName(
+    url,
+    preferredName,
+    fallbackStem,
+    typeItem
+  );
+  downloadFile(url, filename);
 }
 
 function parseSettlementVoucherItems(row) {
@@ -202,6 +293,7 @@ function openDrawer(row, options = {}) {
     voucherItems.value = items;
     taskId.value = null;
     currentPdfUrl.value = "";
+    currentBatchFileName.value = "";
     currentCaseCount.value = 0;
     currentPageNumber.value = 1;
     totalCount.value = items.length;
@@ -212,6 +304,7 @@ function openDrawer(row, options = {}) {
 
   previewKind.value = "batchDocument";
   voucherItems.value = [];
+  currentBatchFileName.value = "";
   drawerVisible.value = true;
 
   if (row.id) {
@@ -240,11 +333,21 @@ function loadDocument() {
 
       if (!resultRows.length) {
         currentPdfUrl.value = "";
+        currentBatchFileName.value = "";
         currentPdfTotal.value = 1;
         return;
       }
 
       const currentDoc = resultRows[0] || {};
+
+      currentBatchFileName.value = sanitizeDownloadFileName(
+        currentDoc.fileName ||
+          currentDoc.documentName ||
+          currentDoc.attachmentName ||
+          currentDoc.docName ||
+          currentDoc.name ||
+          ""
+      );
 
       if (currentDoc.signPreviewUrl) {
         currentPdfUrl.value = currentDoc.signPreviewUrl;
@@ -288,6 +391,7 @@ function handleClose() {
   currentCaseCount.value = 0;
   currentPdfUrl.value = "";
   currentPdfTotal.value = 1;
+  currentBatchFileName.value = "";
   taskId.value = null;
   voucherItems.value = [];
   settlementPdfPageTotal.value = 1;
@@ -317,6 +421,32 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
+.preview-drawer-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding-right: 40px;
+}
+
+.preview-drawer-header__title {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: #303133;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-drawer-header__actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
 .preview-drawer-content {
   display: flex;
   flex-direction: column;
