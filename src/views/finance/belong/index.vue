@@ -273,8 +273,8 @@
           <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
             @click="handleOpenDialog('EntryTimeRef', null, row)">修正</el-button>
           <el-button
-            v-if="row.caseId && checkPermi(['finance:belong:offsetEntry'])" 
-            type="primary" 
+            v-if="showOffsetEntry(row)"
+            type="primary"
             link
             @click="handleOffsetEntry(row)"
           >冲账</el-button>
@@ -533,6 +533,15 @@ getList();
 //编辑
 function handleOpenDialog(refName, fileName, row) {
   proxy.$refs[refName].openDialog({ ...row, fileName, row })
+}
+
+// 冲账：列表返回 isOffset 为 true 表示已冲账，不再展示入口
+function showOffsetEntry(row) {
+  return Boolean(
+    row?.caseId &&
+    checkPermi(["finance:belong:offsetEntry"]) &&
+    !row?.isOffset,
+  );
 }
 
 // 冲账

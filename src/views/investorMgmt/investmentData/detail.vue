@@ -309,7 +309,7 @@ function openAmount(row) {
 }
 
 function openTransaction(row) {
-  transactionDrawerRef.value?.openDrawer(row.assetManageId, row.statMonth);
+  transactionDrawerRef.value?.openDrawer(row.id);
 }
 
 function handleQuery() {

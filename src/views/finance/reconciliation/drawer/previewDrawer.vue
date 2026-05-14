@@ -32,31 +32,31 @@
               <viewPdf
                 v-else-if="
                   previewKind === 'settlementVouchers' &&
-                  currentVoucherUrl &&
-                  isPdfUrl(currentVoucherUrl)
+                  currentVoucherItem &&
+                  isPdfVoucher(currentVoucherItem)
                 "
-                :key="'pdf-' + currentVoucherUrl"
-                :pdf-src="currentVoucherUrl"
+                :key="'pdf-' + currentVoucherItem.url"
+                :pdf-src="currentVoucherItem.url"
                 :total="settlementPdfPageTotal"
               />
               <!-- 结算凭证：JPG / PNG -->
               <div
                 v-else-if="
                   previewKind === 'settlementVouchers' &&
-                  currentVoucherUrl &&
-                  isImageUrl(currentVoucherUrl)
+                  currentVoucherItem &&
+                  isImageVoucher(currentVoucherItem)
                 "
                 class="image-preview-wrap"
               >
                 <img
                   class="preview-image"
-                  :src="currentVoucherUrl"
+                  :src="currentVoucherItem.url"
                   alt=""
                 />
               </div>
               <!-- 结算凭证：不支持的扩展名 -->
               <div
-                v-else-if="previewKind === 'settlementVouchers' && currentVoucherUrl"
+                v-else-if="previewKind === 'settlementVouchers' && currentVoucherItem"
                 class="no-pdf-tip"
               >
                 <el-empty description="仅支持 PDF、JPG、PNG 预览" />
@@ -90,8 +90,8 @@ const currentPdfTotal = ref(1);
 
 const taskId = ref(null);
 
-/** 结算凭证 URL 列表（来自列表行字段） */
-const voucherUrls = ref([]);
+/** 结算凭证项：url 可能不含扩展名（短链），name 为 attachmentName 用于判断类型 */
+const voucherItems = ref([]);
 const settlementPdfPageTotal = ref(1);
 
 const canGoPrev = computed(() => currentPageNumber.value > 1);
@@ -118,29 +118,58 @@ const navCenterText = computed(() => {
   return `第${currentPageNumber.value}/${totalCount.value}份 提交含${currentCaseCount.value}个案件`;
 });
 
-const currentVoucherUrl = computed(() => {
-  if (previewKind.value !== "settlementVouchers") return "";
-  const list = voucherUrls.value;
+const currentVoucherItem = computed(() => {
+  if (previewKind.value !== "settlementVouchers") return null;
+  const list = voucherItems.value;
   const i = currentPageNumber.value - 1;
-  return list[i] || "";
+  return list[i] || null;
 });
 
-function isPdfUrl(url) {
-  return /\.pdf(\?|#|$)/i.test(url || "");
+function isPdfVoucher(item) {
+  if (!item?.url) return false;
+  const url = item.url;
+  const name = item.name || "";
+  if (/\.pdf(\?|#|$)/i.test(url)) return true;
+  if (/\.pdf$/i.test(name)) return true;
+  return false;
 }
 
-function isImageUrl(url) {
-  return /\.(jpe?g|png)(\?|#|$)/i.test(url || "");
+function isImageVoucher(item) {
+  if (!item?.url) return false;
+  const url = item.url;
+  const name = item.name || "";
+  if (/\.(jpe?g|png)(\?|#|$)/i.test(url)) return true;
+  if (/\.(jpe?g|png)$/i.test(name)) return true;
+  return false;
 }
 
-function parseSettlementVoucherUrls(row) {
+function parseSettlementVoucherItems(row) {
   if (!row || typeof row !== "object") return [];
+
+  if (Array.isArray(row.attachments) && row.attachments.length) {
+    return row.attachments
+      .map((a) => {
+        if (!a || a.attachmentUrl == null) return null;
+        const url = String(a.attachmentUrl).trim();
+        if (!url) return null;
+        const name =
+          a.attachmentName != null ? String(a.attachmentName).trim() : "";
+        return { url, name };
+      })
+      .filter(Boolean);
+  }
+
   const arr =
     row.settlementVoucherUrls ??
     row.voucherUrls ??
     row.settlementVoucherUrlList;
   if (Array.isArray(arr) && arr.length) {
-    return arr.map((u) => String(u).trim()).filter(Boolean);
+    return arr
+      .map((u) => {
+        const url = String(u).trim();
+        return url ? { url, name: "" } : null;
+      })
+      .filter(Boolean);
   }
   const str =
     row.settlementVoucherUrl ??
@@ -150,7 +179,8 @@ function parseSettlementVoucherUrls(row) {
     return String(str)
       .split(/[,;]/)
       .map((s) => s.trim())
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((url) => ({ url, name: "" }));
   }
   return [];
 }
@@ -163,25 +193,25 @@ function openDrawer(row, options = {}) {
   if (!row) return;
 
   if (options.previewType === "settlementVouchers") {
-    const urls = parseSettlementVoucherUrls(row);
-    if (!urls.length) {
+    const items = parseSettlementVoucherItems(row);
+    if (!items.length) {
       proxy.$modal?.msgWarning?.("暂无结算凭证");
       return;
     }
     previewKind.value = "settlementVouchers";
-    voucherUrls.value = urls;
+    voucherItems.value = items;
     taskId.value = null;
     currentPdfUrl.value = "";
     currentCaseCount.value = 0;
     currentPageNumber.value = 1;
-    totalCount.value = urls.length;
+    totalCount.value = items.length;
     settlementPdfPageTotal.value = 1;
     drawerVisible.value = true;
     return;
   }
 
   previewKind.value = "batchDocument";
-  voucherUrls.value = [];
+  voucherItems.value = [];
   drawerVisible.value = true;
 
   if (row.id) {
@@ -259,7 +289,7 @@ function handleClose() {
   currentPdfUrl.value = "";
   currentPdfTotal.value = 1;
   taskId.value = null;
-  voucherUrls.value = [];
+  voucherItems.value = [];
   settlementPdfPageTotal.value = 1;
 }
 
