@@ -70,6 +70,11 @@
                 @click="templateDetails()">预览</el-button>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item class="el-form-item-label" label="入账清分账号:" prop="creditClearAccNo">
+              <el-input placeholder="请输入"  v-model="form.creditClearAccNo" style="width: 85%" />
+            </el-form-item>
+          </el-col>
         </el-form>
       </el-row>
 
@@ -104,6 +109,7 @@ const data = reactive({
     period: undefined,
     rate: undefined,
     expectedRevenue: undefined,
+    creditClearAccNo:undefined,
     beginPeriod: undefined,
     endPeriod: undefined,
     acquisitionDate: undefined,
@@ -187,6 +193,7 @@ function cancel() {
     period: undefined,
     rate: undefined,
     expectedRevenue: undefined,
+    creditClearAccNo:undefined,
     beginPeriod: undefined,
     endPeriod: undefined,
     acquisitionDate: undefined,
