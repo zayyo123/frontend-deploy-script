@@ -140,11 +140,19 @@
         min-width="160"
         v-if="columns[2].visible"
       />
-      <el-table-column label="操作" prop="" align="center" width="180" fixed="right">
+      <el-table-column label="操作" prop="" align="center" width="240" fixed="right">
         <template #default="{ row }">
-          <el-button type="text" @click="send(row)" v-if="row.status == 0">发送</el-button>
+          <el-button
+            type="text"
+            :loading="sendingIds.includes(row.id)"
+            @click="send(row)"
+            v-if="row.status == 0"
+          >
+            发送
+          </el-button>
           <el-button type="text" @click="handleEdit(row)" v-if="row.status == 0">修改</el-button>
           <el-button type="text" @click="openAmount(row)">调账记录</el-button>
+          <el-button type="text" @click="openTransaction(row)">交易流水</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -157,6 +165,7 @@
     />
     <EditDrawer ref="editDrawerRef" @success="getList" />
     <AmountDrawer ref="amountDrawerRef" />
+    <TransactionDrawer ref="transactionDrawerRef" />
   </div>
 </template>
 
@@ -170,13 +179,16 @@ import {
 import { formatParamsArray } from "@/utils/ruoyi";
 import EditDrawer from "./dialog/edit.vue";
 import AmountDrawer from "./dialog/amount.vue";
+import TransactionDrawer from "./dialog/transaction.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
 const loading = ref(false);
 const Updateloading = ref(false);
+const sendingIds = ref([]);
 const editDrawerRef = ref();
 const amountDrawerRef = ref();
+const transactionDrawerRef = ref();
 const assetManageId = route.query.assetManageId;
 
 const queryParams = ref({
@@ -265,13 +277,39 @@ function handleEdit(row) {
 }
 
 function send(row) {
-  sendInvestmentData(row.id).then(() => {
-    getList();
-  });
+  if (!row?.id || sendingIds.value.includes(row.id)) {
+    return;
+  }
+
+  proxy?.$modal
+    ?.confirm(
+      "此操作将发送月份回款及回款分配到投资人APP端，确认发送后无法撤回，是否确认发送?",
+      "系统提示",
+      {
+        confirmButtonText: "确认发送",
+        cancelButtonText: "取消",
+      },
+    )
+    .then(() => {
+      sendingIds.value.push(row.id);
+      return sendInvestmentData(row.id)
+        .then(() => {
+          proxy?.$modal?.msgSuccess?.("发送成功");
+          getList();
+        })
+        .finally(() => {
+          sendingIds.value = sendingIds.value.filter((id) => id !== row.id);
+        });
+    })
+    .catch(() => {});
 }
 
 function openAmount(row) {
   amountDrawerRef.value?.openDrawer(row.assetManageId, row.statMonth);
+}
+
+function openTransaction(row) {
+  transactionDrawerRef.value?.openDrawer(row.id);
 }
 
 function handleQuery() {

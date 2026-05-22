@@ -51,6 +51,15 @@ export function offsetList(params) {
     })
 }
 
+//资产包月度-交易流水分页（monthId：月度数据主键）
+export function transactionFlowList(monthId, params) {
+    return request({
+        url: `/caseManage/assetPackageStructure/transaction/list/${monthId}`,
+        method: 'get',
+        params
+    })
+}
+
 //修改月度数据回显
 export function editInvestmentData(id){
     return request({
