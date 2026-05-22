@@ -350,6 +350,7 @@ const selectedArr = ref([]);
 const loading = ref(true);
 const total = ref(0);
 const dataList = ref([]); //列表
+const multipleTableRef = ref();
 
 const cooperationRef = ref();
 const targetRef = ref();
@@ -474,17 +475,27 @@ function takeCaseRules(row) {
   proxy.$refs["taskCaseRulesRef"].opendialog(req);
 }
 
+/** 清空表格选中（搜索、筛选条件变化后需重置，避免 ids 仍保留旧的全选数据） */
+function clearSelection() {
+  ids.value = [];
+  selectedArr.value = [];
+  single.value = true;
+  multiple.value = true;
+  nextTick(() => {
+    multipleTableRef.value?.clearSelection();
+  });
+}
+
 //tabs
 function tabClick() {
   nextTick(() => {
-    ids.value = [];
-    single.value = true;
     handleQuery();
   });
 }
 
 function handleQuery() {
   queryParams.value.pageNum = 1;
+  clearSelection();
   getList();
 }
 
@@ -519,14 +530,17 @@ function handleSelectAll(selection) {
   proxy.handleSelectedAll(selection, dataList, ids, single, multiple, "id");
 }
 
-// 监听表格数组的变化
+// 监听表格数组的变化（先清空再回显，避免数据刷新后残留旧勾选）
 watch(
   () => dataList.value,
   () => {
     nextTick(() => {
+      const tableRef = multipleTableRef.value;
+      if (!tableRef) return;
+      tableRef.clearSelection();
       dataList.value.forEach((item) => {
         if (ids.value.includes(item.id)) {
-          proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
+          tableRef.toggleRowSelection(item, true);
         }
       });
     });
