@@ -121,6 +121,14 @@ const props = defineProps({
 
 const isOrgList = ref(false);
 
+/** 将 selectId 规范为一维 ID 数组，避免 teamIdList/userIdList 出现嵌套数组 */
+function getSelectIdList() {
+  const id = props.selectId;
+  if (!id || !id.length) return [];
+  const arr = Array.isArray(id) ? id : [id];
+  return arr.flat().filter((v) => v != null && v !== "");
+}
+
 // //确保dom更新后再执行其他操作,避免数据未渲染,判断表格使用默认数据还是返回数据
 const updateIsOrgList = () => {
   isOrgList.value = route.query.title === "已选机构列表";
@@ -133,14 +141,15 @@ onActivated(() => {
     if (!time || (route.query.newData !== time && route.query.newData)) {
       sessionStorage.setItem("newData", route.query.newData);
     }
+    const idList = getSelectIdList();
     if (route.query.title == "已选账号列表") {
       var req = {
-        userIdList: props.selectId,
+        userIdList: idList,
         pageSource: 2,
       };
     } else {
       var req = {
-        teamIdList: props.selectId,
+        teamIdList: idList,
         pageSource: 3,
       };
     }
@@ -191,9 +200,10 @@ function nativePlace() {
     dataList.value = JSON.parse(JSON.stringify(data));
   } else if (route.query.title == "已选账号列表") {
     let req = {
-      teamIdList: props.selectId,
-      pageSource: 3,
+      userIdList: getSelectIdList(),
+      pageSource: 2,
     };
+   
     initSelectedAccount(req).then((res) => {
       mainSwitch.value.state = 0;
       dataList.value = res.data.item || [];
@@ -252,13 +262,13 @@ function itemChange(row) {
   let requestData;
   if (props.isOtherClick) {
     if (route.query.title === "已选账号列表") {
-      requestData = { ...row, pageSource: 2, userIdList: props.selectId };
+      requestData = { ...row, pageSource: 2, userIdList: getSelectIdList() };
     } else if (route.query.title === "已选机构列表") {
       const statusMap = getDesensitizationStatusMap();
       requestData = {
         ...statusMap,
         pageSource: 3,
-        teamIdList: props.selectId,
+        teamIdList: getSelectIdList(),
       };
     }
   } else {

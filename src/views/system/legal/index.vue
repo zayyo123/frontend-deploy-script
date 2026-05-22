@@ -122,6 +122,23 @@ const operationType = ref(''); // 接收操作类型
 
 const tabActive = ref("0");
 
+/** 解析路由中的 selectId，保证为一维 ID 数组 */
+function normalizeSelectId(raw) {
+  if (raw == null || raw === "") return [];
+  let parsed = raw;
+  if (typeof raw === "string") {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = [raw];
+    }
+  }
+  if (!Array.isArray(parsed)) {
+    parsed = [parsed];
+  }
+  return parsed.flat().filter((id) => id != null && id !== "");
+}
+
 //检测权限
 function checkPower() {
   // 如果是批量禁用复制操作，跳转到页面限制
@@ -171,17 +188,7 @@ function getRoute() {
       const isOther = JSON.parse(route.query.isOther || false);
       isOtherClick.value = !!isOther;
       
-      // 正确解析selectId：可能是JSON字符串或直接值
-      if (route.query.selectId) {
-        try {
-          selectId.value = JSON.parse(route.query.selectId);
-        } catch (e) {
-          // 如果解析失败，可能是单个值
-          selectId.value = [route.query.selectId];
-        }
-      } else {
-        selectId.value = [];
-      }
+      selectId.value = normalizeSelectId(route.query.selectId);
       
       selectNum.value = selectId.value.length;
       operationType.value = route.query.type || ''; // 接收操作类型

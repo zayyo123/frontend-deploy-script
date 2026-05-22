@@ -24,8 +24,8 @@ function confirm() {
     path: "/system/legal",
     query: {
       isOther: true,
-      selectNum,
-      selectId,
+      selectNum: String(selectNum),
+      selectId: JSON.stringify(selectId),
       newData: new Date().getTime(),
       title: "已选机构列表",
     },
