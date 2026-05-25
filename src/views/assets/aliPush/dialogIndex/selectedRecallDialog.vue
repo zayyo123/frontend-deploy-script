@@ -202,9 +202,10 @@ async function submit() {
   }
   submitting.value = true;
   try {
-    const res = await externalRecallAlImportConfirm(buildConfirmPayload());
+    await externalRecallAlImportConfirm(buildConfirmPayload());
     proxy.$modal.msgSuccess("操作成功");
     cancel();
+    await nextTick();
     emit("getList");
   } catch (error) {
     console.error(error);

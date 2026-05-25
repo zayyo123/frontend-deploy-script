@@ -1099,25 +1099,25 @@
     <!-- 导入案件推送（三步抽屉） -->
     <importPushAliDrawer
       ref="importPushAliDrawerRef"
-      @getList="getList"
+      @getList="handleSelectDialogSuccess"
       @go-record="handleImportPushGoRecord"
     />
 
     <!-- 导入案件撤回（三步抽屉） -->
     <importRecallAliDrawer
       ref="importRecallAliDrawerRef"
-      @getList="getList"
+      @getList="handleSelectDialogSuccess"
       @go-record="handleImportRevokeGoRecord"
     />
 
     <!-- 导入撤回（旧模板上传，保留备用） -->
-    <templateAliOperation ref="templateAliOperationRef" @getList="getList" />
+    <templateAliOperation ref="templateAliOperationRef" @getList="handleSelectDialogSuccess" />
 
     <!-- 选中案件推送确认 -->
-    <selectedPushDialog ref="selectedPushDialogRef" @getList="getList" />
+    <selectedPushDialog ref="selectedPushDialogRef" @getList="handleSelectDialogSuccess" />
 
     <!-- 选中案件撤回确认 -->
-    <selectedRecallDialog ref="selectedRecallDialogRef" @getList="getList" />
+    <selectedRecallDialog ref="selectedRecallDialogRef" @getList="handleSelectDialogSuccess" />
   </div>
 </template>
 
@@ -1235,7 +1235,9 @@ const selectedArr = ref([]); //列表选中集合
 /** 推送/撤回「选中」：支持本页勾选或「搜索结果全选」 */
 const canAliSelectedCommand = computed(
   () =>
-    caseIds.value.length > 0 || checkedType.value[0] === "搜索结果全选"
+    caseIds.value.length > 0 ||
+    selectedArr.value.length > 0 ||
+    checkedType.value[0] === "搜索结果全选"
 );
 
 /** 选中案件推送：仅「未推送」「全部」Tab 且已选案件时可点 */
@@ -1329,6 +1331,40 @@ const filterHistoryData = [
 ];
 //委案时间区间
 const entrustingDate = ref([]);
+
+/** 批量操作成功后跳过一次 caseList 勾选恢复 */
+const skipRestoreSelection = ref(false);
+
+/** 清空表格勾选、搜索结果全选及底部统计（避免 getList 后 watch 又把行勾回来） */
+function clearTableSelection() {
+  skipRestoreSelection.value = true;
+  caseIds.value = [];
+  selectedArr.value = [];
+  checkedType.value = [];
+  queryParams.value.allQuery = false;
+  single.value = true;
+  checkStatus.value[0].indeterminate = false;
+  checkStatus.value[1].indeterminate = false;
+  statistics.value = {
+    totalClientMoney: 0,
+    caseNum: 0,
+    totalRemainingClaims: 0,
+    residualDebtPrincipal: 0,
+  };
+  nextTick(() => {
+    const table = multipleTableRef.value || proxy.$refs["multipleTableRef"];
+    table?.clearSelection?.();
+  });
+}
+
+/** 选中推送/撤回弹窗确认成功后：清空勾选并刷新表格 */
+function handleSelectDialogSuccess() {
+  clearTableSelection();
+  queryParams.value.pageNum = 1;
+  nextTick(() => {
+    getList();
+  });
+}
 
 /** 获取案件列表 */
 function getList() {
@@ -1542,10 +1578,13 @@ function settleStateChange() {
 
 /** 切换推送状态 Tab 后重新加载列表 */
 function tabChange() {
+  checkedType.value = [];
+  queryParams.value.allQuery = false;
   selectedArr.value = [];
   caseIds.value = [];
-  // entrustingList.value = [];
+  single.value = true;
   nextTick(() => {
+    proxy.$refs["multipleTableRef"]?.clearSelection?.();
     getList();
   });
 }
@@ -1634,27 +1673,30 @@ watch(
   }
 );
 
-// 列表刷新后恢复勾选状态（含搜索结果全选）
-watch(caseList, (newval, preval) => {
-  if (newval.length > 0) {
-    // 搜索结果全选时，表格复选框禁用，需临时关闭 allQuery 再勾选
-    if (queryParams.value.allQuery) {
-      queryParams.value.allQuery = false;
-      nextTick(() => {
-        selectTable().finally(() => {
-          queryParams.value.allQuery = true;
-        });
-      });
-    } else {
-      nextTick(() => {
-        caseList.value?.forEach((item, index) => {
-          if (caseIds.value?.includes(item.caseId)) {
-            proxy.$refs["multipleTableRef"].toggleRowSelection(item, true);
-          }
-        });
-      });
-    }
+// 列表刷新后恢复勾选状态（含搜索结果全选）；无勾选时不恢复
+watch(caseList, (newval) => {
+  if (skipRestoreSelection.value) {
+    skipRestoreSelection.value = false;
+    return;
   }
+  if (!newval?.length) return;
+  if (queryParams.value.allQuery) {
+    queryParams.value.allQuery = false;
+    nextTick(() => {
+      selectTable().finally(() => {
+        queryParams.value.allQuery = true;
+      });
+    });
+    return;
+  }
+  if (!caseIds.value?.length) return;
+  nextTick(() => {
+    caseList.value?.forEach((item) => {
+      if (caseIds.value?.includes(item.caseId)) {
+        proxy.$refs["multipleTableRef"]?.toggleRowSelection(item, true);
+      }
+    });
+  });
 });
 
 // 勾选变化时合并 caseIds 并更新统计
@@ -1703,19 +1745,35 @@ function selectTable() {
 function checkedTypeChange(val) {
   checkedType.value.length > 1 && checkedType.value.shift(); // 仅允许单选一种模式
   if (checkedType.value.length === 0) {
-    //全不选
-    multipleTableRef.value.clearSelection();
+    multipleTableRef.value?.clearSelection?.();
     checkStatus.value[0].indeterminate = false;
+    caseIds.value = [];
+    selectedArr.value = [];
+    single.value = true;
+    queryParams.value.allQuery = false;
+  } else if (checkedType.value[0] === "本页选中") {
+    caseIds.value = [];
+    selectedArr.value = [];
+    multipleTableRef.value?.clearSelection?.();
+    caseList.value.forEach((item) => {
+      multipleTableRef.value?.toggleRowSelection(item, true);
+    });
+    caseIds.value = caseList.value
+      .map((item) => item.caseId)
+      .filter((id) => id != null && id !== "");
+    selectedArr.value = [...caseList.value];
+    single.value = false;
+    queryParams.value.allQuery = false;
   } else {
-    caseList.value.length > 0 &&
-      caseList.value.map((item) => {
-        multipleTableRef.value.toggleRowSelection(item, true);
-      });
+    caseList.value.forEach((item) => {
+      multipleTableRef.value?.toggleRowSelection(item, true);
+    });
   }
   if (checkedType.value[0] == "搜索结果全选") {
     checkStatus.value[0].indeterminate = false;
     queryParams.value.allQuery = true;
-  } else {
+    single.value = false;
+  } else if (checkedType.value[0] !== "本页选中") {
     queryParams.value.allQuery = false;
   }
 }
@@ -1729,6 +1787,13 @@ function handleSelectionChange(selection) {
     } else {
       checkedType.value = [];
     }
+    const caseTableIds = caseList.value.map((item) => item.caseId);
+    const pageIds = selectedArr.value
+      .map((item) => item.caseId)
+      .filter((id) => id != null && id !== "");
+    const offPageIds = caseIds.value.filter((id) => !caseTableIds.includes(id));
+    caseIds.value = [...new Set([...offPageIds, ...pageIds])];
+    single.value = caseIds.value.length === 0;
   }
 }
 

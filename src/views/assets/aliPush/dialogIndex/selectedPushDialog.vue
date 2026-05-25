@@ -176,9 +176,10 @@ async function submit() {
   }
   submitting.value = true;
   try {
-    const res = await externalPushToAliImportConfirm({ taskId: taskId.value });
+    await externalPushToAliImportConfirm({ taskId: taskId.value });
     proxy.$modal.msgSuccess("操作成功");
     cancel();
+    await nextTick();
     emit("getList");
   } catch (error) {
     console.error(error);
