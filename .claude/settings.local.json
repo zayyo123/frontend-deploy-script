@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "Bash(ls ~/.claude/settings.json 2>/dev/null && echo \"EXISTS\" || echo \"NOT_EXISTS\")",
+      "Read(//c/Users/dynabook/.claude/**)"
+    ]
+  }
+}

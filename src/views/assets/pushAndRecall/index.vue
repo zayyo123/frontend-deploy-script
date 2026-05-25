@@ -2,10 +2,10 @@
   <div class="app-container push-and-recall-page">
     <el-tabs v-model="activeTab" class="push-recall-tabs">
       <el-tab-pane label="案件推送" name="push">
-        <pushRecord v-if="activeTab === 'push'" :key="tabContentKey" />
+        <pushRecord v-if="activeTab === 'push'" />
       </el-tab-pane>
       <el-tab-pane label="案件撤回" name="revoke">
-        <revokeRecord v-if="activeTab === 'revoke'" :key="tabContentKey" />
+        <revokeRecord v-if="activeTab === 'revoke'" />
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -18,12 +18,6 @@ import revokeRecord from "./table/revokeRecord.vue";
 const route = useRoute();
 const activeTab = ref("push");
 
-/** 随 query.type 变化重建子表，确保从抽屉「立即前往」跳转后列表会刷新 */
-const tabContentKey = computed(() => {
-  const tab = route.query.type || route.query.tab || activeTab.value;
-  return `${tab}-${route.fullPath}`;
-});
-
 function syncTabFromRoute() {
   const tab = route.query.type || route.query.tab;
   if (tab === "revoke" || tab === "push" || tab === "recall") {
@@ -35,14 +29,10 @@ function syncTabFromRoute() {
 
 onMounted(syncTabFromRoute);
 
-/** 菜单/标签页再次进入时 onBeforeMount 不会执行，需在 activated 同步 Tab */
+/** 菜单/标签页再次进入时 onMounted 不会执行，需在 activated 同步 Tab */
 onActivated(syncTabFromRoute);
 
-watch(
-  () => route.fullPath,
-  () => syncTabFromRoute(),
-  { immediate: true }
-);
+watch(() => route.fullPath, syncTabFromRoute, { immediate: true });
 </script>
 
 <style scoped lang="scss">

@@ -316,9 +316,7 @@ function downFailFile(row) {
 
 function initPage() {
   const batch = route.query.batch;
-  if (batch) {
-    queryParams.value.importBatchNum = batch;
-  }
+  queryParams.value.importBatchNum = batch || undefined;
   loadPackageOptions();
   getList();
 }
@@ -327,6 +325,18 @@ onMounted(initPage);
 
 /** 从 keep-alive 缓存再次进入时重新拉取列表 */
 onActivated(initPage);
+
+/** 同页 query 变化（如「立即前往」携带新 batch）时刷新 */
+watch(
+  () => route.query,
+  (q, old) => {
+    const type = route.query.type;
+    if (type !== "revoke" && type !== "recall") return;
+    if (q.batch === old?.batch && q.type === old?.type) return;
+    initPage();
+  },
+  { deep: true }
+);
 </script>
 
 <style scoped lang="scss">

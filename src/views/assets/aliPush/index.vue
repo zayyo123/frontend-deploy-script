@@ -1611,12 +1611,22 @@ function getStaticForQuery() {
       .then((res) => {
         statistics.value = res.data;
       })
+      .catch(() => {
+        /* 离开页面或参数不完整时忽略，避免 Uncaught (in promise) */
+      })
       .finally(() => {
         clearTimeout(timer.value);
         timer.value = null;
       });
   }, 500);
 }
+
+onUnmounted(() => {
+  if (timer.value != null) {
+    clearTimeout(timer.value);
+    timer.value = null;
+  }
+});
 watch(
   () => queryParams.value.pageSize,
   () => {

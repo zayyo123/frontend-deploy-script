@@ -3,7 +3,7 @@
     <!-- 全局消息最新消息通知展示 -->
     <messageScrooll />
     <router-view v-slot="{ Component, route }" :key="routeKey">
-      <transition name="fade-transform" mode="out-in">
+      <transition :name="pageTransitionName" :mode="pageTransitionMode">
         <keep-alive :include="cachedViews">
           <component :is="Component" :key="route.path" />
         </keep-alive>
@@ -22,11 +22,36 @@ const { proxy } = getCurrentInstance();
 const router = useRouter();
 const isRefresh = ref(true)
 const routeKey = ref(+new Date())
+
+/**
+ * 下列路径涉及 keep-alive + query 刷新，使用 out-in 时旧页先销毁会出现明显白屏
+ * 命中任一侧则：并行过渡 + 更短动画（fade-transform-fast）
+ */
+const SKIP_OUT_IN_PATH_PREFIXES = [
+  "/assets/alipush/",
+  "/assets/caseManage-details/caseDetails/",
+];
+
+function shouldUseParallelTransition(fromPath, toPath) {
+  return SKIP_OUT_IN_PATH_PREFIXES.some(
+    (prefix) => fromPath.indexOf(prefix) > -1 || toPath.indexOf(prefix) > -1
+  );
+}
+
+/** undefined = 并行过渡；out-in = 先出后进（仅用于其它业务页） */
+const pageTransitionMode = ref(undefined);
+const pageTransitionName = ref("fade-transform-fast");
+
+router.beforeEach((to, from) => {
+  const parallel = shouldUseParallelTransition(from.path, to.path);
+  pageTransitionMode.value = parallel ? undefined : "out-in";
+  pageTransitionName.value = parallel ? "fade-transform-fast" : "fade-transform";
+});
+
 store.dispatch("tagsView/addCachedView", route);
 const cachedViews = computed(() => {
   return store.state.tagsView.cachedViews;
 });
-
 
 watch(() => router, () => {
   if (router?.options?.history?.state?.back?.indexOf('/assessment/view-Report/operate') > -1 && isRefresh) {
@@ -36,18 +61,6 @@ watch(() => router, () => {
     isRefresh.value = true;
   }
 }, { deep: true })
-
-watch(
-  () => route.fullPath,
-  (path) => {
-    if (
-      path.indexOf("/assets/caseManage-details/caseDetails/") > -1 ||
-      path.indexOf("/assets/alipush/pushAndRecall") > -1
-    ) {
-      routeKey.value = +new Date();
-    }
-  }
-);
 
 onMounted(() => {
   const token = getToken()

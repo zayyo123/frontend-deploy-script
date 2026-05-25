@@ -11,20 +11,38 @@
   opacity: 0;
 }
 
-/* fade-transform */
+/* fade-transform：常规路由切换（可配合 out-in） */
 .fade-transform-leave-active,
 .fade-transform-enter-active {
-  transition: all .5s;
+  transition: all 0.28s ease;
 }
 
+.fade-transform-enter-from,
 .fade-transform-enter {
   opacity: 0;
-  transform: translateX(-30px);
+  transform: translateX(-20px);
 }
 
 .fade-transform-leave-to {
   opacity: 0;
-  transform: translateX(30px);
+  transform: translateX(20px);
+}
+
+/* fade-transform-fast：同模块/keep-alive 高频页并行过渡，缩短时长避免空窗感 */
+.fade-transform-fast-leave-active,
+.fade-transform-fast-enter-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.fade-transform-fast-enter-from,
+.fade-transform-fast-enter {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+
+.fade-transform-fast-leave-to {
+  opacity: 0;
+  transform: translateX(12px);
 }
 
 /* breadcrumb transition */
