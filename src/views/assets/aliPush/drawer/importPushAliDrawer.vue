@@ -433,7 +433,7 @@ function toCaseDetail(caseId) {
   visible.value = false;
   nextTick(() => {
     clearBodyPopupLock();
-    router.push({ path: `/redirect/assets/caseManage-details/caseDetails/${id}` });
+    router.push({ path: `/assets/caseManage-details/caseDetails/${id}` });
   });
 }
 

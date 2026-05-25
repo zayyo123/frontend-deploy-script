@@ -37,6 +37,18 @@ watch(() => router, () => {
   }
 }, { deep: true })
 
+watch(
+  () => route.fullPath,
+  (path) => {
+    if (
+      path.indexOf("/assets/caseManage-details/caseDetails/") > -1 ||
+      path.indexOf("/assets/alipush/pushAndRecall") > -1
+    ) {
+      routeKey.value = +new Date();
+    }
+  }
+);
+
 onMounted(() => {
   const token = getToken()
   // let viewTag = JSON.parse(sessionStorage.getItem(`viewTag`));

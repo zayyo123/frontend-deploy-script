@@ -1378,7 +1378,7 @@ function toDetails(row) {
     proxy.$modal.msgWarning("案件ID格式不正确，无法打开案件详情");
     return;
   }
-  router.push({ path: `/redirect/assets/caseManage-details/caseDetails/${id}` });
+  router.push({ path: `/assets/caseManage-details/caseDetails/${id}` });
 }
 
 provide("getList", Function, true);
@@ -1868,12 +1868,12 @@ function handlePushCommand(command) {
 
 /** 导入推送完成：前往推送记录（案件推送 Tab → pushRecord） */
 function handleImportPushGoRecord() {
-  router.push({ path: "/redirect/assets/alipush/pushAndRecall", query: { type: "push" } });
+  router.push({ path: "/assets/alipush/pushAndRecall", query: { type: "push" } });
 }
 
 /** 导入撤回完成：前往撤回记录（案件撤回 Tab → revokeRecord） */
 function handleImportRevokeGoRecord() {
-  router.push({ path: "/redirect/assets/alipush/pushAndRecall", query: { type: "revoke" } });
+  router.push({ path: "/assets/alipush/pushAndRecall", query: { type: "revoke" } });
 }
 
 /** 撤回案件下拉 */
