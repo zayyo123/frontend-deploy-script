@@ -1,6 +1,18 @@
+/** keep-alive 的 include 匹配组件 name（阿里推送后端路由名 aliPush1） */
+function resolveCacheName(view) {
+  if (view?.name === 'aliPush1') {
+    return 'aliPush1'
+  }
+  const path = view?.path || ''
+  if (path === '/assets/alipush/index' || path.startsWith('/assets/alipush/index')) {
+    return 'aliPush1'
+  }
+  return view?.name
+}
+
 const state = {
   visitedViews: [],
-  cachedViews: ["ApealInsurance","LawsuitCenter"]
+  cachedViews: ['ApealInsurance', 'LawsuitCenter', 'aliPush1']
 }
 
 const mutations = {
@@ -13,9 +25,10 @@ const mutations = {
     )
   },
   ADD_CACHED_VIEW: (state, view) => {
-    if (state.cachedViews.includes(view.name)) return
-    if (!view.meta.noCache) {
-      state.cachedViews.push(view.name)
+    const cacheName = resolveCacheName(view)
+    if (!cacheName || state.cachedViews.includes(cacheName)) return
+    if (!view.meta?.noCache) {
+      state.cachedViews.push(cacheName)
     }
   },
 
@@ -28,7 +41,8 @@ const mutations = {
     }
   },
   DEL_CACHED_VIEW: (state, view) => {
-    const index = state.cachedViews.indexOf(view.name)
+    const cacheName = resolveCacheName(view)
+    const index = state.cachedViews.indexOf(cacheName)
     index > -1 && state.cachedViews.splice(index, 1)
   },
 
@@ -38,7 +52,7 @@ const mutations = {
     })
   },
   DEL_OTHERS_CACHED_VIEWS: (state, view) => {
-    const index = state.cachedViews.indexOf(view.name)
+    const index = state.cachedViews.indexOf(resolveCacheName(view))
     if (index > -1) {
       state.cachedViews = state.cachedViews.slice(index, index + 1)
     } else {

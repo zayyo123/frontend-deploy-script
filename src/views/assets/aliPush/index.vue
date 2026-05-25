@@ -1121,7 +1121,7 @@
   </div>
 </template>
 
-<script setup name="AliPush">
+<script setup name="aliPush1">
 /**
  * 阿里推送页面
  * 功能：按条件查询案件、勾选后推送至阿里、导出案件、标签案件等
@@ -1418,7 +1418,11 @@ function toDetails(row) {
 }
 
 provide("getList", Function, true);
-getList();
+
+/** 仅首次进入页面拉列表；标签页切回由 keep-alive 缓存，不重复请求 */
+onMounted(() => {
+  getList();
+});
 
 /** 初始化推送状态 Tab 选项 */
 function AllocatedStateStr(val) {
