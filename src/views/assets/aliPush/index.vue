@@ -1,5 +1,7 @@
 <template>
+  <!-- 阿里推送：案件列表查询、推送、导出 -->
   <div class="app-container">
+    <!-- 搜索条件 -->
     <el-form
       class="form-content h-50"
       :class="{ 'h-auto': showSearch }"
@@ -163,9 +165,9 @@
         >
           <el-option
             v-for="item in backList"
-            :key="item"
-            :label="item"
-            :value="item"
+            :key="item.code"
+            :label="item.info"
+            :value="item.info"
           />
         </el-select>
       </el-form-item>
@@ -515,6 +517,7 @@
       </el-form-item>
     </el-form>
 
+    <!-- 搜索 / 重置 -->
     <div class="text-center">
       <el-button type="primary" icon="Search" @click="antiShake(handleQuery)"
         >搜索
@@ -522,7 +525,17 @@
       <el-button icon="Refresh" @click="antiShake(resetQuery)">重置</el-button>
     </div>
 
-    <el-row class="mb10 mt10 h32">
+    <!-- 右侧工具栏：显示搜索、刷新、列设置 -->
+    <el-row class="mb10 mt10 ali-push-toolbar-row">
+      <right-toolbar
+        v-model:showSearch="showSearch"
+        :columns="columns"
+        @queryTable="getList"
+      ></right-toolbar>
+    </el-row>
+
+    <!-- 操作按钮：标签案件、推送至阿里、撤回案件、导出 -->
+    <el-row class="mb10 h32 ali-push-action-row">
       <el-button
         v-hasPermi="['case:manage:tag']"
         plain
@@ -531,21 +544,54 @@
         @click="openLabelCase"
         >标签案件
       </el-button>
-      <el-button
+      <el-dropdown
         v-hasPermi="['case:manage:pushToAli']"
-        type="primary"
+        class="ml10"
+        @command="handlePushCommand"
+      >
+        <el-button type="primary">
+          推送至阿里
+          <el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="selected" :disabled="!canAliSelectedPushCommand">
+              选中案件推送
+            </el-dropdown-item>
+            <el-dropdown-item command="import">导入案件推送</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+      <el-dropdown
+        v-hasPermi="['case:manage:pushToAli']"
+        class="ml10"
+        @command="handleRevokeCommand"
+      >
+        <el-button plain >
+          撤回案件
+          <el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+          <el-dropdown-menu>
+            <el-dropdown-item command="selected" :disabled="!canAliSelectedRevokeCommand">
+              选中案件撤回
+            </el-dropdown-item>
+            <el-dropdown-item command="import">导入案件撤回</el-dropdown-item>
+          </el-dropdown-menu>
+        </template>
+      </el-dropdown>
+      <el-button
+        v-hasPermi="['case:manage:export:file']"
+        class="ali-push-export-btn"
+        plain
+        type="danger"
         :disabled="single"
-        @click="handlePushToAli"
-        >推送至阿里
+        @click="handleExport"
+        >导出
       </el-button>
-
-      <right-toolbar
-        v-model:showSearch="showSearch"
-        :columns="columns"
-        @queryTable="getList"
-      ></right-toolbar>
     </el-row>
 
+    <!-- 本页选中 / 搜索结果全选及统计信息 -->
     <el-row class="mb10 hint">
       <el-checkbox-group v-model="checkedType" @change="checkedTypeChange">
         <el-checkbox
@@ -557,38 +603,21 @@
         />
       </el-checkbox-group>
 
-      <el-tooltip effect="light" placement="bottom-start">
-        <div>
-          <svg-icon class="hint-item text-warning" icon-class="question" />
-        </div>
-        <template #content>
-          <div class="info-tip">
-            <el-icon class="info-tip-icon" :size="16">
-              <warning-filled />
-            </el-icon>
-            <div>
-              <p>
-                本页选中：数据范围是当前结果页选中的案件；搜索结果全选：数据范围是当前列表的所有数据或者是当前搜索结果的全部数据合集；
-              </p>
-              <p>
-                如需对案件进行操作，请先选择案件再进行操作，回收案件是指将分给机构名称的案件回收回来，分配状态变成资产未分配状态；
-              </p>
-              <p>
-                恢复案件是将已停催的案件恢复成资产未分配状态，已停催的案件不可分配出去，也不可做催记；
-              </p>
-              <p>
-                如需进行案件批量操作，请先下载模板，点击下载
-                <span
-                  class="text-danger"
-                  @click="downTpl"
-                  style="cursor: pointer"
-                  >案件批量操作模板</span
-                >
-              </p>
-            </div>
-          </div>
-        </template>
-      </el-tooltip>
+      <CaseSelectionHintTooltip>
+        <p>
+          本页选中：数据范围是当前结果页选中的案件；搜索结果全选：数据范围是当前列表的所有数据或者是当前搜索结果的全部数据合集；
+        </p>
+        <p>
+          如需对案件进行操作，请先选择案件再进行操作，回收案件是指将分给机构名称的案件回收回来，分配状态变成资产未分配状态；
+        </p>
+        <p>
+          恢复案件是将已停催的案件恢复成资产未分配状态，已停催的案件不可分配出去，也不可做催记；
+        </p>
+        <p>
+          如需进行案件批量操作，请先下载模板，点击下载
+          <span class="text-danger" style="cursor: pointer" @click="downTpl">案件批量操作模板</span>
+        </p>
+      </CaseSelectionHintTooltip>
 
       <div class="text-flex ml20">
         <span>债权总金额：</span>
@@ -619,6 +648,7 @@
 
     <el-row class="mb10"> </el-row>
 
+    <!-- 推送状态 Tab：未推送 / 已推送 / 推送已撤回 / 全部 -->
     <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
       <el-tab-pane
         v-for="item in allocation"
@@ -629,6 +659,7 @@
       </el-tab-pane>
     </el-tabs>
 
+    <!-- 案件列表 -->
     <el-table
       v-loading="loading"
       ref="multipleTableRef"
@@ -1039,6 +1070,7 @@
       </el-table-column>
     </el-table>
 
+    <!-- 分页 -->
     <pagination
       v-show="total > 0"
       :total="total"
@@ -1055,14 +1087,57 @@
 
     <!-- 分期计划 -->
     <installmentPlan ref="installmentPlanRef" />
+
+    <!-- 导出案件 -->
+    <exportDialog
+      :query="propData(queryParams)"
+      :caseIds="caseIds"
+      :checkedType="checkedType[0]"
+      ref="exportdialogRef"
+    />
+
+    <!-- 导入案件推送（三步抽屉） -->
+    <importPushAliDrawer
+      ref="importPushAliDrawerRef"
+      @getList="getList"
+      @go-record="handleImportPushGoRecord"
+    />
+
+    <!-- 导入案件撤回（三步抽屉） -->
+    <importRecallAliDrawer
+      ref="importRecallAliDrawerRef"
+      @getList="getList"
+      @go-record="handleImportRevokeGoRecord"
+    />
+
+    <!-- 导入撤回（旧模板上传，保留备用） -->
+    <templateAliOperation ref="templateAliOperationRef" @getList="getList" />
+
+    <!-- 选中案件推送确认 -->
+    <selectedPushDialog ref="selectedPushDialogRef" @getList="getList" />
+
+    <!-- 选中案件撤回确认 -->
+    <selectedRecallDialog ref="selectedRecallDialogRef" @getList="getList" />
   </div>
 </template>
 
 <script setup name="AliPush">
+/**
+ * 阿里推送页面
+ * 功能：按条件查询案件、勾选后推送至阿里、导出案件、标签案件等
+ */
+
+// 弹窗组件
 import labelCaseVue from "./dialogIndex/labelCase.vue";
+import exportDialog from "./dialogIndex/exportDialog.vue";
+import importPushAliDrawer from "./drawer/importPushAliDrawer.vue";
+import importRecallAliDrawer from "./drawer/importRecallAliDrawer.vue";
+import selectedPushDialog from "./dialogIndex/selectedPushDialog.vue";
+import selectedRecallDialog from "./dialogIndex/selectedRecallDialog.vue";
 import caseLabel from "@/components/CaseLabel/index.vue";
 import history from "./dialogIndex/history.vue";
 import installmentPlan from "./dialogIndex/installmentPlan.vue";
+import CaseSelectionHintTooltip from "@/components/CaseSelectionHintTooltip/index.vue";
 import { blobToOriginalData } from "@/utils/common";
 import {
   caseManageList,
@@ -1076,15 +1151,16 @@ import {
   getStopType,
   getQuestionTypeStates,
   getEntrustingCaseBatchNums,
-  externalPushToAli,
 } from "@/api/assets/casemanage.js";
 import { getTeamTree, selectDictData } from "@/api/team/team";
-import { getPackName } from "@/api/assets/asset/asset";
+import { selectAllPackageWithId } from "@/api/assets/asset/asset";
 import { checkPermi } from "@/utils/permission";
 import { numFilter } from "@/utils/common";
 
 const router = useRouter();
 const { proxy } = getCurrentInstance();
+
+// 列表加载与分页
 const loading = ref(false);
 const total = ref(0);
 
@@ -1104,8 +1180,9 @@ const rules = {
   ],
 };
 
-const categoryOptions = ref([]);
-const lawyerOptions = ref([]);
+// 下拉选项
+const categoryOptions = ref([]); // 机构类别
+const lawyerOptions = ref([]); // 律师
 
 const data = reactive({
   queryParams: {
@@ -1115,6 +1192,7 @@ const data = reactive({
     ticketType: [], // 工单类型列表
   },
 });
+/** 日期区间字段，提交前由 addFieldsRange 拆分为起止时间 */
 const rangfiles = [
   "clientOverdueStart",
   "entrustingCaseDate",
@@ -1127,30 +1205,52 @@ const rangfiles = [
 
 const { queryParams } = toRefs(data);
 
-const allocation = ref([]);
-const batchs = ref([]);
-const entrusts = ref([]);
-const teamOptions = ref([]);
-const tags = ref([]);
-const backList = ref([]);
-const packageNameList = ref([]);
-const entrustingList = ref([]);
-const batchOption = ref([]);
-const stopUrgingTypeOption = ref([]);
-const workOrderTypeOptions = ref([]);
+// 筛选项数据源
+const allocation = ref([]); // 推送状态 Tab
+const batchs = ref([]); // 批次号
+const entrusts = ref([]); // 转让方
+const teamOptions = ref([]); // 机构名称
+const tags = ref([]); // 标签
+const backList = ref([]); // 资产包名称
+const packageNameList = ref([]); // 已选资产包
+const entrustingList = ref([]); // 委案批次号
+const batchOption = ref([]); // 委案批次号选项
+const stopUrgingTypeOption = ref([]); // 停催类型
+const workOrderTypeOptions = ref([]); // 工单类型
 
-const showSearch = ref(false);
+const showSearch = ref(false); // 是否展开搜索区域
 
+// 表格与勾选
 const caseList = ref([]);
 const multipleTableRef = ref();
-const checkedType = ref([]);
+const checkedType = ref([]); // 本页选中 / 搜索结果全选
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
 ]);
 const caseIds = ref([]); //列表选中id集合
-const single = ref(true); //是否可操作
+const single = ref(true); //是否可操作（本页是否有勾选）
 const selectedArr = ref([]); //列表选中集合
+
+/** 推送/撤回「选中」：支持本页勾选或「搜索结果全选」 */
+const canAliSelectedCommand = computed(
+  () =>
+    caseIds.value.length > 0 || checkedType.value[0] === "搜索结果全选"
+);
+
+/** 选中案件推送：仅「未推送」「全部」Tab 且已选案件时可点 */
+const canAliSelectedPushCommand = computed(() => {
+  const tab = activeTab.value;
+  if (tab !== "0" && tab !== "全部") return false;
+  return canAliSelectedCommand.value;
+});
+
+/** 选中案件撤回：仅「已推送」「全部」Tab 且已选案件时可点 */
+const canAliSelectedRevokeCommand = computed(() => {
+  const tab = activeTab.value;
+  if (tab !== "1" && tab !== "全部") return false;
+  return canAliSelectedCommand.value;
+});
 
 // 单案操作是否禁用（只有选中1条数据时才可用）
 const singleCaseDisabled = computed(() => {
@@ -1162,8 +1262,9 @@ const reductionDisabled = computed(() => {
   return caseIds.value.length !== 1 || !selectedArr.value[0]?.reductionFlag;
 });
 
-const timer = ref(null); //计时器
+const timer = ref(null); // 统计接口防抖计时器
 
+// 勾选案件汇总统计
 const statistics = ref({
   totalClientMoney: 0,
   caseNum: 0,
@@ -1174,8 +1275,8 @@ const statistics = ref({
 // 选中的案件信息（用于减免申请弹框）
 const selectedCaseInfo = ref({});
 
-const settleState = ref([]);
-const activeTab = ref("0");
+const settleState = ref([]); // 还款状态筛选
+const activeTab = ref("0"); // 当前推送状态 Tab
 
 // 列显隐信息
 const columns = ref([
@@ -1229,16 +1330,17 @@ const filterHistoryData = [
 //委案时间区间
 const entrustingDate = ref([]);
 
-//获取列表数据
+/** 获取案件列表 */
 function getList() {
   if (queryParams.value.name) {
     queryParams.value.outsourcingTeamId = queryParams.value.name.split(":")[1];
   } else {
     queryParams.value.outsourcingTeamId = undefined;
   }
+  // 按 Tab 筛选外部推送状态
   queryParams.value.externalPushStatus =
     activeTab.value == "全部" ? undefined : activeTab.value;
-  // 处理还款状态参数，有值时转换为逗号分隔的字符串，无值时不传参数
+  // 还款状态：有值时转为逗号分隔字符串
   if (
     settleState.value &&
     (Array.isArray(settleState.value) ? settleState.value.length > 0 : true)
@@ -1269,15 +1371,20 @@ function getList() {
     })
     .finally(() => (loading.value = false));
 }
-// 跳转详情
+/** 跳转案件详情 */
 function toDetails(row) {
-  const path = `/assets/caseManage-details/caseDetails/${row.caseId}`;
-  router.push({ path });
+  const id = String(row?.caseId ?? "").trim();
+  if (!/^\d+$/.test(id)) {
+    proxy.$modal.msgWarning("案件ID格式不正确，无法打开案件详情");
+    return;
+  }
+  router.push({ path: `/redirect/assets/caseManage-details/caseDetails/${id}` });
 }
 
 provide("getList", Function, true);
 getList();
-//获取分配状态
+
+/** 初始化推送状态 Tab 选项 */
 function AllocatedStateStr(val) {
   allocation.value = [
     { code: "0", info: "未推送" },
@@ -1289,21 +1396,21 @@ function AllocatedStateStr(val) {
 
 AllocatedStateStr();
 
-//获取资产包
+/** 获取资产包名称列表 */
 function getPackList() {
-  getPackName().then((res) => {
-    backList.value = res.data;
+  selectAllPackageWithId().then((res) => {
+    backList.value = res.data || [];
   });
 }
 
 getPackList();
 
-//切换资产包
+/** 资产包多选变更 */
 function changePackageName() {
   queryParams.value.packageNameList = packageNameList.value?.toString();
 }
 
-// 处理委案批次号
+/** 委案批次号多选变更 */
 function changeEntrusting() {
   queryParams.value.entrustingBatchNums = entrustingList.value?.join(",");
 }
@@ -1396,7 +1503,7 @@ function GetStopTypeList() {
 }
 GetStopTypeList();
 
-// 获取工单类型
+/** 获取工单类型下拉 */
 function getWorkOrderTypes() {
   getQuestionTypeStates().then((res) => {
     workOrderTypeOptions.value = res.data;
@@ -1405,7 +1512,7 @@ function getWorkOrderTypes() {
 
 
 
-//搜索
+/** 搜索：校验通过后重置勾选并查询 */
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
     if (valid) {
@@ -1433,7 +1540,7 @@ function settleStateChange() {
   handleQuery();
 }
 
-//tab选择
+/** 切换推送状态 Tab 后重新加载列表 */
 function tabChange() {
   selectedArr.value = [];
   caseIds.value = [];
@@ -1443,7 +1550,7 @@ function tabChange() {
   });
 }
 
-//重置
+/** 重置查询条件与勾选状态 */
 function resetQuery() {
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
@@ -1461,6 +1568,7 @@ function resetQuery() {
   getList();
 }
 
+/** 根据当前勾选范围统计债权金额与案件数量（防抖 500ms） */
 function getStaticForQuery() {
   if (timer.value != null) {
     clearTimeout(timer.value);
@@ -1516,9 +1624,10 @@ watch(
   }
 );
 
+// 列表刷新后恢复勾选状态（含搜索结果全选）
 watch(caseList, (newval, preval) => {
   if (newval.length > 0) {
-    //处理禁用表格复选框时无法选中的情况
+    // 搜索结果全选时，表格复选框禁用，需临时关闭 allQuery 再勾选
     if (queryParams.value.allQuery) {
       queryParams.value.allQuery = false;
       nextTick(() => {
@@ -1538,12 +1647,13 @@ watch(caseList, (newval, preval) => {
   }
 });
 
+// 勾选变化时合并 caseIds 并更新统计
 watch([selectedArr, checkedType], (newval) => {
   nextTick(() => {
     let select = newval[0];
     let type = newval[1][0];
     let pageIds = select.map((item) => item.caseId).filter((item) => item);
-    //添加选择的数据
+    // 合并跨页已选案件 ID
     let caseTableIds = caseList.value.map((item) => item.caseId);
     caseIds.value = caseIds.value.filter(
       (item) => !caseTableIds.includes(item)
@@ -1565,7 +1675,7 @@ watch([selectedArr, checkedType], (newval) => {
   });
 });
 
-//表格选中
+/** 勾选当前页全部行（搜索结果全选时使用） */
 function selectTable() {
   return new Promise((reslove, reject) => {
     try {
@@ -1579,9 +1689,9 @@ function selectTable() {
   });
 }
 
-//全选类型
+/** 切换本页选中 / 搜索结果全选 */
 function checkedTypeChange(val) {
-  checkedType.value.length > 1 && checkedType.value.shift(); //单选
+  checkedType.value.length > 1 && checkedType.value.shift(); // 仅允许单选一种模式
   if (checkedType.value.length === 0) {
     //全不选
     multipleTableRef.value.clearSelection();
@@ -1600,7 +1710,7 @@ function checkedTypeChange(val) {
   }
 }
 
-//选择列表
+/** 表格行勾选变化 */
 function handleSelectionChange(selection) {
   selectedArr.value = selection;
   if (checkedType.value[0] != "搜索结果全选") {
@@ -1612,7 +1722,7 @@ function handleSelectionChange(selection) {
   }
 }
 
-//表格行能否选择
+/** 搜索结果全选时禁用行内复选框 */
 function checkSelectable(row, index) {
   return !queryParams.value.allQuery;
 }
@@ -1669,7 +1779,7 @@ function formatRepaymentState(state) {
   return stateMap[state] || stateMap["null"];
 }
 
-//标签案件
+/** 打开标签案件弹窗 */
 function openLabelCase() {
   let data = {};
   if (checkedType.value[0] == "本页选中" || caseIds.value.length > 0) {
@@ -1691,69 +1801,124 @@ function openLabelCase() {
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
 
-//查看分期计划
+/** 查看分期计划 */
 function openInstallmentPlan(row) {
   proxy.$refs["installmentPlanRef"].opendialog(row.caseId);
 }
 
-// 推送至阿里
+/** 打开导出案件弹窗 */
+function handleExport() {
+  proxy.$refs["exportdialogRef"].opendialog();
+}
+
+function buildAliQueryForm() {
+  const form = proxy.addFieldsRange(queryParams.value, rangfiles);
+  if (Array.isArray(form.batchNum)) {
+    form.batchNum = String(form.batchNum);
+  }
+  if (Array.isArray(form.ticketType)) {
+    form.ticketType = form.ticketType.join(",");
+  }
+  form.entrustingBatchNums = form.entrustingBatchNums
+    ? String(form.entrustingBatchNums)
+    : "";
+  delete form.pageNum;
+  delete form.pageSize;
+  return form;
+}
+
+/** 选中推送：select/validate 请求体 */
+function buildSelectPushPayload() {
+  if (checkedType.value[0] === "搜索结果全选") {
+    return {
+      queryParams: {
+        allQuery: true,
+        ...buildAliQueryForm(),
+      },
+    };
+  }
+  return {
+    caseIds: caseIds.value,
+  };
+}
+
+/** 构建选中/全选案件的请求参数（撤回等沿用原结构） */
+function buildAliOperationRequestData() {
+  if (checkedType.value[0] === "搜索结果全选") {
+    return {
+      allQuery: true,
+      queryParams: buildAliQueryForm(),
+    };
+  }
+  return {
+    queryParams: {
+      caseIds: caseIds.value,
+    },
+  };
+}
+
+/** 推送至阿里下拉 */
+function handlePushCommand(command) {
+  const actions = {
+    selected: () => handlePushToAli(),
+    import: () => proxy.$refs["importPushAliDrawerRef"]?.open(),
+  };
+  actions[command]?.();
+}
+
+/** 导入推送完成：前往推送记录（案件推送 Tab → pushRecord） */
+function handleImportPushGoRecord() {
+  router.push({ path: "/redirect/assets/alipush/pushAndRecall", query: { type: "push" } });
+}
+
+/** 导入撤回完成：前往撤回记录（案件撤回 Tab → revokeRecord） */
+function handleImportRevokeGoRecord() {
+  router.push({ path: "/redirect/assets/alipush/pushAndRecall", query: { type: "revoke" } });
+}
+
+/** 撤回案件下拉 */
+function handleRevokeCommand(command) {
+  const actions = {
+    selected: () => handleRevokePushToAli(),
+    import: () => proxy.$refs["importRecallAliDrawerRef"]?.open(),
+  };
+  actions[command]?.();
+}
+
+/** 将选中案件推送至阿里（先弹出确认与预估信息） */
 function handlePushToAli() {
-  if (caseIds.value.length === 0) {
+  const tab = activeTab.value;
+  if (tab !== "0" && tab !== "全部") {
+    return;
+  }
+  const isSearchAll = checkedType.value[0] === "搜索结果全选";
+  if (!isSearchAll && caseIds.value.length === 0) {
     proxy.$modal.msgWarning("请选择要推送的案件");
     return;
   }
-
-  proxy.$modal
-    .confirm("确定要将选中的案件推送至阿里吗？")
-    .then(() => {
-      let requestData = {};
-
-      if (checkedType.value[0] === "搜索结果全选") {
-        // 搜索结果全选
-        let form = proxy.addFieldsRange(queryParams.value, rangfiles);
-        if (Array.isArray(form.batchNum)) {
-          form.batchNum = String(form.batchNum);
-        }
-        if (Array.isArray(form.ticketType)) {
-          form.ticketType = form.ticketType.join(",");
-        }
-        form.entrustingBatchNums = form.entrustingBatchNums
-          ? String(form.entrustingBatchNums)
-          : "";
-        delete form.pageNum;
-        delete form.pageSize;
-
-        requestData = {
-          allQuery: true,
-          queryParams: form,
-        };
-      } else {
-        // 本页选中
-        requestData = {
-          queryParams: {
-            caseIds: caseIds.value,
-          },
-        };
-      }
-
-      externalPushToAli(requestData)
-        .then((res) => {
-          proxy.$modal.msgSuccess("推送成功");
-          getList(); // 刷新列表
-        })
-        .catch((error) => {
-          proxy.$modal.msgError("推送失败：" + (error.message || "未知错误"));
-        });
-    })
-    .catch(() => {});
+  proxy.$refs["selectedPushDialogRef"]?.opendialog(buildSelectPushPayload());
 }
 
-//案件分配历史
+/** 将选中案件从阿里撤回（打开三步撤回抽屉） */
+function handleRevokePushToAli() {
+  const tab = activeTab.value;
+  if (tab !== "1" && tab !== "全部") {
+    return;
+  }
+  const isSearchAll = checkedType.value[0] === "搜索结果全选";
+  if (!isSearchAll && caseIds.value.length === 0) {
+    proxy.$modal.msgWarning("请选择要撤回的案件");
+    return;
+  }
+  proxy.$refs["selectedRecallDialogRef"]?.opendialog(buildSelectPushPayload());
+}
+
+/** 查看案件分配历史 */
 function openHistory(row) {
   proxy.$refs["historyRef"].opendialog(row.caseId);
 }
 
-//子组件查询参数处理
+/** 传给子组件的查询参数（日期区间、批次号、工单类型等格式化） */
 function propData(query) {
   let form = proxy.addFieldsRange(query, rangfiles);
   if (Array.isArray(form.batchNum)) {
@@ -1787,6 +1952,31 @@ function handlesCommand(command) {
 </script>
 
 <style lang="scss" scoped>
+/* 工具栏行：取消绝对定位，避免与导出按钮重叠 */
+.ali-push-toolbar-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 32px;
+
+  :deep(.top-right-btn) {
+    position: static;
+    right: auto;
+  }
+}
+
+.ali-push-action-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 导出按钮靠右 */
+.ali-push-export-btn {
+  margin-left: auto;
+}
+
 .form-content {
   overflow: hidden;
 }
@@ -1813,15 +2003,9 @@ function handlesCommand(command) {
   line-height: 20px;
 }
 
-:deep(.hint .el-tooltip__trigger) {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 10px;
-}
-
+/* 表头问号提示（与 CaseSelectionHintTooltip 内样式一致） */
 .hint-item {
   font-size: 18px;
-  // color: #5a5e66;
   cursor: pointer;
 }
 

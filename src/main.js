@@ -16,7 +16,7 @@ import * as echarts from "echarts";
 
 // 注册指令
 import plugins from './plugins' // plugins
-import { download, downloadforjson, myAxios } from '@/utils/request'
+import { download, downloadGet, downloadforjson, myAxios } from '@/utils/request'
 import { ExportSavePdf } from '@/utils/htmlToPdf'
 
 
@@ -70,6 +70,7 @@ const app = createApp(App)
 // 全局方法挂载
 app.config.globalProperties.useDict = useDict
 app.config.globalProperties.download = download
+app.config.globalProperties.downloadGet = downloadGet
 app.config.globalProperties.downloadforjson = downloadforjson
 app.config.globalProperties.myAxios = myAxios
 app.config.globalProperties.parseTime = parseTime

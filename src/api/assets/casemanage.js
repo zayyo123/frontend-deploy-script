@@ -201,6 +201,14 @@ export function getExportCaseHeaders() {
   });
 }
 
+/** 第三方案件（阿里推送）导出表头 */
+export function getExportThirdPartyCaseHeaders() {
+  return request({
+    url: "/caseManage/case/manage/getExportThirdPartyCaseHeaders",
+    method: "get",
+  });
+}
+
 //获取导出催记表头字段
 export function getExportUrgeRecordHeaders() {
   return request({
@@ -403,6 +411,195 @@ export function getRegisterPayment(id) {
 export function externalPushToAli(data) {
   return request({
     url: '/caseManage/case/manage/externalPushToAl',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 选中案件推送前预览（预计成功/失败数量及金额；若后端未部署该接口，前端可忽略错误并走本地统计回退） */
+export function externalPushToAliPreview(data) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAl/preview',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 选中案件推送前校验 */
+export function externalPushToAliSelectValidate(data) {
+  return request({
+    url: '/caseManage/externalPushAl/select/validate',
+    method: 'post',
+    data: data
+  })
+}
+
+// 导入案件推送至阿里
+export function externalPushToAliImport(data) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAlImport',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入推送-上传文件后数据校验（返回批次号与统计） */
+export function externalPushToAliImportValidate(data) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAlImport/validate',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入推送-上传文件并校验（返回 taskId） */
+export function externalPushToAliImportUpload(data) {
+  return request({
+    url: '/caseManage/externalPushAl/import/upload',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入推送-校验任务汇总（total / successCount / failCount 等） */
+export function externalPushToAliImportSummary(params) {
+  return request({
+    url: '/caseManage/externalPushAl/import/summary',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入推送-校验失败明细分页 */
+export function externalPushToAliImportValidateList(params) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAlImport/validateList',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入推送-校验失败明细分页（externalPushAl） */
+export function externalPushToAliImportFailures(params) {
+  return request({
+    url: '/caseManage/externalPushAl/import/failures',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入推送-校验通过后提交生成推送任务 */
+export function externalPushToAliImportCommit(data) {
+  return request({
+    url: '/caseManage/case/manage/externalPushToAlImport/commit',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入推送-确认推送（跳过失败数据） */
+export function externalPushToAliImportConfirm(data) {
+  return request({
+    url: '/caseManage/externalPushAl/import/confirm',
+    method: 'post',
+    data: data
+  })
+}
+
+// 选中案件从阿里撤回
+export function externalRevokePushToAli(data) {
+  return request({
+    url: '/caseManage/case/manage/externalRevokePushToAl',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 选中案件撤回前校验 */
+export function externalRecallAlSelectValidate(data) {
+  return request({
+    url: '/caseManage/externalRecallAl/select/validate',
+    method: 'post',
+    data: data
+  })
+}
+
+/** @deprecated 使用 externalRecallAlSelectValidate */
+export function externalRevokePushToAliSelectValidate(data) {
+  return externalRecallAlSelectValidate(data)
+}
+
+// 导入案件从阿里撤回
+export function externalRevokePushToAliImport(data) {
+  return request({
+    url: '/caseManage/case/manage/externalRevokePushToAlImport',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入撤回-上传文件并校验（返回 taskId） */
+export function externalRecallAlImportUpload(data) {
+  return request({
+    url: '/caseManage/externalRecallAl/import/upload',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入撤回-校验任务汇总 */
+export function externalRecallAlImportSummary(params) {
+  return request({
+    url: '/caseManage/externalRecallAl/import/summary',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入撤回-校验失败明细分页 */
+export function externalRecallAlImportFailures(params) {
+  return request({
+    url: '/caseManage/externalRecallAl/import/failures',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入撤回-校验失败导出（POST，参数 taskId） */
+export const externalRecallAlImportFailuresExportUrl =
+  '/caseManage/externalRecallAl/import/failures/export'
+
+/** 导入撤回-确认撤回（跳过失败数据） */
+export function externalRecallAlImportConfirm(data) {
+  return request({
+    url: '/caseManage/externalRecallAl/import/confirm',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入撤回-上传文件后数据校验（旧接口，保留兼容） */
+export function externalRevokePushToAliImportValidate(data) {
+  return request({
+    url: '/caseManage/case/manage/externalRevokePushToAlImport/validate',
+    method: 'post',
+    data: data
+  })
+}
+
+/** 导入撤回-校验失败明细分页 */
+export function externalRevokePushToAliImportValidateList(params) {
+  return request({
+    url: '/caseManage/case/manage/externalRevokePushToAlImport/validateList',
+    method: 'get',
+    params: params
+  })
+}
+
+/** 导入撤回-校验通过后提交生成撤回任务 */
+export function externalRevokePushToAliImportCommit(data) {
+  return request({
+    url: '/caseManage/case/manage/externalRevokePushToAlImport/commit',
     method: 'post',
     data: data
   })

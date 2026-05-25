@@ -1,5 +1,7 @@
 import { createWebHistory, createRouter } from 'vue-router'
-import Layout from '@/layout'
+
+// 异步加载，避免 store → permission → router → layout → TopNav → router 循环依赖
+const Layout = () => import('@/layout')
 
 /**
  * Note: 路由配置项

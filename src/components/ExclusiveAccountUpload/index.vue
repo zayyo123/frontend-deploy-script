@@ -40,7 +40,7 @@
       <div class="el-upload__tip">
         <span>{{ resolvedAcceptTipText }}</span>
       </div>
-      <div class="text-danger tip-warn">
+      <div v-if="warningTipText" class="text-danger tip-warn">
         {{ warningTipText }}
       </div>
     </div>
@@ -73,11 +73,16 @@ const props = defineProps({
   },
   warningTipText: {
     type: String,
-    default: "注：如案件已存在1对1专属账户，本次导入将会更新1对1专属账户信息",
+    default: "",
   },
   disabled: {
     type: Boolean,
     default: false,
+  },
+  /** 单文件最大字节数，0 表示不限制 */
+  maxFileBytes: {
+    type: Number,
+    default: 0,
   },
 });
 
@@ -146,6 +151,12 @@ function beforeUpload(file) {
 
   if (props.maxFiles > 1 && uploadedData.value.length >= props.maxFiles) {
     proxy.$modal.msgWarning(`最多上传${props.maxFiles}个文件！`);
+    return false;
+  }
+
+  if (props.maxFileBytes > 0 && file.size > props.maxFileBytes) {
+    const maxMb = Math.round(props.maxFileBytes / 1024 / 1024);
+    proxy.$modal.msgWarning(`上传的单个文件不能超过${maxMb}M`);
     return false;
   }
   return true;
