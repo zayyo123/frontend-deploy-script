@@ -184,8 +184,8 @@ const execStatusOptions = [
 ];
 
 const operationTypeOptions = [
-  { label: "导入案件撤回", value: "35" },
-  { label: "选中案件撤回", value: "36" },
+  { label: "导入案件撤回", value: "36" },
+  { label: "选中案件撤回", value: "37" },
 ];
 
 const route = useRoute();

@@ -184,8 +184,8 @@ const execStatusOptions = [
 ];
 
 const operationTypeOptions = [
-  { label: "导入案件推送", value: "33" },
-  { label: "选中案件推送", value: "34" },
+  { label: "导入案件推送", value: "34" },
+  { label: "选中案件推送", value: "35" },
 ];
 
 const route = useRoute();
