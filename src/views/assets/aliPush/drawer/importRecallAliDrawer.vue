@@ -325,7 +325,7 @@ function setConfirmResultSuccess(data) {
     success: true,
     icon: "success",
     title: "操作成功",
-    subTitle: data?.msg || CONFIRM_SUCCESS_SUB_TITLE,
+    subTitle:  CONFIRM_SUCCESS_SUB_TITLE,
   };
 }
 
