@@ -26,6 +26,7 @@
             </el-form-item>
             <el-form-item label="上传文件">
               <ExclusiveAccountUpload
+                :key="uploadKey"
                 v-model="uploadFile"
                 :max-files="1"
                 accept=".xls,.xlsx"
@@ -166,6 +167,8 @@ const tableLoading = ref(false);
 const fileUrl = ref("");
 /** 与 ExclusiveAccountUpload 的 v-model 同步（内含 fileUrl） */
 const uploadFile = ref({ fileUrl: undefined, originalFilename: undefined });
+/** 变更 key 强制重置上传组件展示 */
+const uploadKey = ref(0);
 
 watch(
   uploadFile,
@@ -220,6 +223,7 @@ function reset() {
   validatePage.pageNum = 1;
   validatePage.pageSize = 10;
   uploadFile.value = { fileUrl: undefined, originalFilename: undefined };
+  uploadKey.value += 1;
   confirmResult.value = {
     success: false,
     icon: "success",
@@ -383,8 +387,29 @@ function handleValidatePagination() {
   loadFailureList();
 }
 
-function prevStep() {
+/** 返回第一步：清空已上传文件与校验数据 */
+function resetToUploadStep() {
   activeStep.value = 0;
+  fileUrl.value = "";
+  taskId.value = "";
+  importBatchId.value = "";
+  uploadFile.value = { fileUrl: undefined, originalFilename: undefined };
+  uploadKey.value += 1;
+  validateStepLoading.value = false;
+  stepLoading.value = false;
+  commitLoading.value = false;
+  tableLoading.value = false;
+  totalImport.value = 0;
+  successNum.value = 0;
+  failNum.value = 0;
+  validateRows.value = [];
+  validateTotal.value = 0;
+  validatePage.pageNum = 1;
+  validatePage.pageSize = 10;
+}
+
+function prevStep() {
+  resetToUploadStep();
 }
 
 function exportValidateFail() {
