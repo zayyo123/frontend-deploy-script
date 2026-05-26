@@ -1240,10 +1240,10 @@ const canAliSelectedCommand = computed(
     checkedType.value[0] === "搜索结果全选"
 );
 
-/** 选中案件推送：仅「未推送」「全部」Tab 且已选案件时可点 */
+/** 选中案件推送：「未推送」「推送已撤回」「全部」Tab 且已选案件时可点 */
 const canAliSelectedPushCommand = computed(() => {
   const tab = activeTab.value;
-  if (tab !== "0" && tab !== "全部") return false;
+  if (tab !== "0" && tab !== "3" && tab !== "全部") return false;
   return canAliSelectedCommand.value;
 });
 
@@ -1967,7 +1967,7 @@ function handleRevokeCommand(command) {
 /** 将选中案件推送至阿里（先弹出确认与预估信息） */
 function handlePushToAli() {
   const tab = activeTab.value;
-  if (tab !== "0" && tab !== "全部") {
+  if (tab !== "0" && tab !== "3" && tab !== "全部") {
     return;
   }
   const isSearchAll = checkedType.value[0] === "搜索结果全选";
