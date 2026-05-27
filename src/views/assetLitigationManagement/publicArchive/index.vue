@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form
       ref="queryRef"
-      :model="queryParams" 
+      :model="queryParams"
       :inline="true"
       class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"  
-      label-width="160px"    
+      :class="{ 'h-auto': showSearch }"
+      label-width="160px"
     >
       <el-form-item label="档案名称" prop="archiveName">
         <el-input
@@ -31,10 +31,10 @@
           v-hasPermi="['assetLitigationManagement:publicArchive:add']"
           type="primary"
           plain
-          icon="Plus"
-          @click="handleAdd"
+          icon="Upload"
+          @click="handleImportUpdate"
         >
-          新增
+          导入/更新
         </el-button>
       </el-col>
       <right-toolbar
@@ -69,7 +69,14 @@
       />
       <el-table-column
         v-if="columns[3].visible"
-        label="出借数量"
+        label="线下出借数量"
+        align="center"
+        prop="offlineBorrowNum"
+        min-width="120"
+      />
+      <el-table-column
+        v-if="columns[4].visible"
+        label="线上出借数量"
         align="center"
         prop="borrowNum"
         min-width="120"
@@ -112,12 +119,14 @@
       @saved="handleDrawerSaved"
     />
     <ViewPublicArchiveDrawer v-model="viewDrawerOpen" :detail-data="currentRow" />
+    <ImportUpdataDrawer ref="importUpdataDrawerRef" @get-list="getList" />
   </div>
 </template>
 
 <script setup name="PublicArchive">
 import AddPublicArchiveDrawer from "./drawer/AddPublicArchiveDrawer.vue";
 import ViewPublicArchiveDrawer from "./drawer/ViewPublicArchiveDrawer.vue";
+import ImportUpdataDrawer from "./drawer/importUpdataDrawer.vue";
 import { ElMessageBox } from "element-plus";
 import { removeLawsuitArchive, selectLawsuitArchiveList } from "@/api/assets/casemanage/publicArchive";
 const { proxy } = getCurrentInstance();
@@ -129,6 +138,7 @@ const total = ref(0);
 const tableList = ref([]);
 const addDrawerOpen = ref(false);
 const viewDrawerOpen = ref(false);
+const importUpdataDrawerRef = ref(null);
 const drawerMode = ref("add");
 const currentRow = ref({});
 
@@ -142,7 +152,8 @@ const columns = ref([
   { key: 0, label: "档案名称", visible: true },
   { key: 1, label: "档案数量", visible: true },
   { key: 2, label: "在库数量", visible: true },
-  { key: 3, label: "出借数量", visible: true },
+  { key: 3, label: "线下出借数量", visible: true },
+  { key: 4, label: "线上出借数量", visible: true },
 ]);
 
 const originList = ref([]);
@@ -181,10 +192,8 @@ function resetQuery() {
   getList();
 }
 
-function handleAdd() {
-  drawerMode.value = "add";
-  currentRow.value = {};
-  addDrawerOpen.value = true;
+function handleImportUpdate() {
+  importUpdataDrawerRef.value?.open();
 }
 
 function handleView(row) {

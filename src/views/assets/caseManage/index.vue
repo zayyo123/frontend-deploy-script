@@ -295,6 +295,15 @@
         </template>
       </el-cascader>
       </el-form-item>
+      <el-form-item label="户籍地法院" prop="clientCensusCourt">
+        <el-input
+          v-model="queryParams.clientCensusCourt"
+          placeholder="请输入户籍地法院"
+          clearable
+          style="width: 320px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
           <el-input v-model="queryParams.clientOverdueDays1" clearable />
@@ -1540,7 +1549,10 @@ const cascaderProps = {
 };
 
 const areaNameList = computed(() => {
-  return registerList.value.map((item) => item.join("")).join(",");
+  return registerList.value
+    .map((item) => (Array.isArray(item) ? item.join("/") : String(item || "")))
+    .filter(Boolean)
+    .join(",");
 });
 
 // 省市区三级联动假数据（后续可替换为接口返回的数据）

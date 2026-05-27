@@ -73,7 +73,7 @@ const props = defineProps({
   },
   warningTipText: {
     type: String,
-    default: "注：如案件已存在1对1专属账户，本次导入将会更新1对1专属账户信息",
+    default: "",
   },
   disabled: {
     type: Boolean,

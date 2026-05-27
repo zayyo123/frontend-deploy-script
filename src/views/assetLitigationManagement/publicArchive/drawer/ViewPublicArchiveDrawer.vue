@@ -2,25 +2,84 @@
   <el-drawer
     v-model="visible"
     title="查看公共档案"
-    size="520px"
+    size="900px"
     append-to-body
     destroy-on-close
   >
-    <div class="view-drawer-body">
-      <el-descriptions :column="1" class="view-desc">
-        <el-descriptions-item label="档案名称">
-          <span class="value-text">{{ showText(props.detailData?.archiveName) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="档案数量">
-          <span class="value-text">{{ showText(props.detailData?.archiveNum ?? props.detailData?.archiveCount) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="在库数量">
-          <span class="value-text">{{ showText(props.detailData?.stockNum ?? props.detailData?.inStockCount) }}</span>
-        </el-descriptions-item>
-        <el-descriptions-item label="出借数量">
-          <span class="value-text">{{ showText(props.detailData?.borrowNum ?? props.detailData?.lentCount) }}</span>
-        </el-descriptions-item>
-      </el-descriptions>
+    <div class="view-drawer-body" v-loading="borrowLoading">
+      <div class="section-block">
+        <div class="section-title">公共档案信息</div>
+        <div class="archive-info-list">
+          <div class="info-row">
+            <span class="info-label">档案名称</span>
+            <span class="info-value">{{ showText(props.detailData?.archiveName ?? props.detailData?.fileName) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">档案数量</span>
+            <span class="info-value">{{ showText(props.detailData?.archiveNum ?? props.detailData?.archiveCount) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">在库数量</span>
+            <span class="info-value">{{ showText(props.detailData?.stockNum ?? props.detailData?.inStockCount) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">线下出借数量</span>
+            <span class="info-value">{{ showText(props.detailData?.offlineBorrowNum) }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">线上出借数量</span>
+            <span class="info-value">{{ showText(props.detailData?.onlineBorrowNum) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block online-borrow-section">
+        <div class="section-header">
+          <div class="section-title">线上出借详情</div>
+          <el-select
+            v-model="statusFilter"
+            placeholder="状态筛选"
+            clearable
+            class="status-filter"
+            @change="loadBorrowList"
+          >
+            <el-option
+              v-for="item in statusOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </div>
+        <el-table :data="onlineBorrowList" border stripe max-height="420">
+          <el-table-column type="index" label="序号" width="60" align="center" />
+          <el-table-column label="借阅机构" min-width="120" align="center" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ showText(row.applicant) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="申请借阅时间" min-width="170" align="center" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ showText(row.applyDate) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="确认归还时间" min-width="170" align="center" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ showText(row.actualReturnTime) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="处理人" min-width="100" align="center" show-overflow-tooltip>
+            <template #default="{ row }">
+              {{ showText(row.examineBy) }}
+            </template>
+          </el-table-column>
+          <el-table-column label="状态" width="100" align="center">
+            <template #default="{ row }">
+              {{ showText(showBorrowStatusText(row)) }}
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
 
     <template #footer>
@@ -32,7 +91,8 @@
 </template>
 
 <script setup name="ViewPublicArchiveDrawer">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
+import { selectLawsuitArchiveWithDetail } from "@/api/assets/casemanage/publicArchive";
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -46,10 +106,83 @@ const visible = computed({
   set: (v) => emit("update:modelValue", v),
 });
 
+const borrowLoading = ref(false);
+const onlineBorrowListAll = ref([]);
+const statusFilter = ref("");
+
+const onlineBorrowList = computed(() => {
+  const list = onlineBorrowListAll.value;
+  if (!statusFilter.value) return list;
+  return list.filter((row) => showBorrowStatusText(row) === statusFilter.value);
+});
+
+/** 状态筛选项，value 与接口 borrowStatus 传参一致（中文） */
+const statusOptions = [
+  { label: "已借出", value: "已借出" },
+  { label: "待归还", value: "待归还" },
+];
+
+/** 展示/比对用中文状态（优先 borrowingStatus，兼容 borrowStatus 编码） */
+function showBorrowStatusText(row) {
+  if (row?.borrowingStatus) return row.borrowingStatus;
+  const status = row?.borrowStatus;
+  if (status === 0 || status === "0") return "已借出";
+  if (status === 1 || status === "1") return "待归还";
+  return status;
+}
+
 function showText(value) {
   if (value === 0) return "0";
   return value ? String(value) : "-";
 }
+
+function getFileName() {
+  return (props.detailData?.archiveName ?? props.detailData?.fileName)?.trim() || "";
+}
+
+async function loadBorrowList() {
+  const fileName = getFileName();
+  if (!fileName) {
+    onlineBorrowListAll.value = [];
+    return;
+  }
+
+  borrowLoading.value = true;
+  try {
+    const params = { fileName };
+    if (statusFilter.value) {
+      params.borrowStatus = statusFilter.value;
+    }
+    const res = await selectLawsuitArchiveWithDetail(params);
+    onlineBorrowListAll.value = res?.rows ?? [];
+  } catch (error) {
+    onlineBorrowListAll.value = [];
+    console.warn("线上出借详情加载失败:", error);
+  } finally {
+    borrowLoading.value = false;
+  }
+}
+
+watch(
+  () => visible.value,
+  (isOpen) => {
+    if (!isOpen) {
+      statusFilter.value = "";
+      onlineBorrowListAll.value = [];
+      return;
+    }
+    loadBorrowList();
+  }
+);
+
+watch(
+  () => props.detailData?.archiveName ?? props.detailData?.fileName,
+  () => {
+    if (visible.value) {
+      loadBorrowList();
+    }
+  }
+);
 </script>
 
 <style scoped>
@@ -59,27 +192,70 @@ function showText(value) {
   overflow-y: auto;
 }
 
-.view-desc {
-  padding-top: 8px;
+.section-block {
+  margin-bottom: 24px;
 }
 
-.view-desc :deep(.el-descriptions__label) {
-  width: 120px;
-  text-align: center;
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  padding-left: 10px;
+  position: relative;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 22px;
+}
+
+.section-title::before {
+  position: absolute;
+  content: "";
+  width: 3px;
+  height: 80%;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  background-color: #3f70ec;
+}
+
+.status-filter {
+  width: 140px;
+}
+
+.archive-info-list {
+  padding: 8px 0 20px;
+}
+
+.info-row {
+  display: flex;
+  align-items: baseline;
+  line-height: 32px;
+}
+
+.info-label {
+  flex: 0 0 120px;
+  text-align: right;
+  padding-right: 16px;
   color: #303133;
   font-weight: 500;
+  font-size: 14px;
 }
 
-.view-desc :deep(.el-descriptions__content) {
-  text-align: center;
-}
-
-.value-text {
-  display: inline-block;
-  max-width: 100%;
-  word-break: break-all;
+.info-value {
+  flex: 1;
   color: #303133;
   font-weight: 600;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.online-borrow-section :deep(.el-table th.el-table__cell) {
+  background-color: #f5f7fa;
 }
 
 .drawer-footer {
