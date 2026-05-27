@@ -118,6 +118,8 @@ const onlineBorrowList = computed(() => {
 
 /** 状态筛选项，value 与接口 borrowStatus 传参一致（中文） */
 const statusOptions = [
+  { label: "全部", value: "" },
+  { label: "审核中", value: "审核中" },
   { label: "已借出", value: "已借出" },
   { label: "待归还", value: "待归还" },
 ];

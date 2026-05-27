@@ -24,6 +24,10 @@
             <el-form-item label="档案数量" prop="archiveCount" required>
               <el-input v-model.number="form.archiveCount" placeholder="请输入" clearable />
             </el-form-item>
+            <el-form-item label="线下出借数量" prop="offlineBorrowNum" required>
+              <el-input v-model.number="form.offlineBorrowNum" placeholder="请输入" clearable />
+            </el-form-item>
+
           </el-col>
         </el-row>
       </el-form>
@@ -64,6 +68,7 @@ const emptyForm = {
   id: undefined,
   archiveName: "",
   archiveCount: 0,
+  offlineBorrowNum: 0,
 };
 
 const drawerTitle = computed(() => (props.mode === "edit" ? "编辑档案" : "新增档案"));
@@ -82,6 +87,9 @@ function fillFormData(data = {}) {
     ...data,
     archiveCount: Number.isFinite(Number(data.archiveCount ?? data.archiveNum))
       ? Number(data.archiveCount ?? data.archiveNum)
+      : 0,
+    offlineBorrowNum: Number.isFinite(Number(data.offlineBorrowNum))
+      ? Number(data.offlineBorrowNum)
       : 0,
   });
   formRef.value?.clearValidate?.();
@@ -104,6 +112,28 @@ const rules = {
         }
         if (num < 0) {
           callback(new Error("档案数量必须大于或等于0"));
+          return;
+        }
+        callback();
+      },
+      trigger: "blur",
+    },
+  ],
+  offlineBorrowNum: [
+    { required: true, message: "请输入线下出借数量", trigger: "blur" },
+    {
+      validator: (_rule, value, callback) => {
+        if (value === "" || value === null || value === undefined) {
+          callback(new Error("请输入线下出借数量"));
+          return;
+        }
+        const num = Number(value);
+        if (!Number.isFinite(num)) {
+          callback(new Error("线下出借数量必须为数字"));
+          return;
+        }
+        if (num < 0) {
+          callback(new Error("线下出借数量必须大于或等于0"));
           return;
         }
         callback();
@@ -138,6 +168,7 @@ function handleSave() {
       id: props.mode === "edit" ? (form.id ?? props.editData?.id) : undefined,
       archiveName: (form.archiveName || "").trim(),
       archiveNum: Number(form.archiveCount || 0),
+      offlineBorrowNum: Number(form.offlineBorrowNum || 0),
     };
     const api = props.mode === "edit" ? editLawsuitArchive : addLawsuitArchive;
     api(payload)

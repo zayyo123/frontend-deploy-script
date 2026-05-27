@@ -166,7 +166,7 @@ watch(
   { deep: true }
 );
 
-const CONFIRM_SUCCESS_SUB_TITLE = "本次公共档案数据导入已完成，请返回公共档案页面查看已导入数据";
+const CONFIRM_SUCCESS_SUB_TITLE = "导入/更新公共档案的任务已生成，请前往【资产管理-导入日志-导入档案】页面查看推送结果";
 
 const confirmResult = ref({
   success: false,
@@ -232,6 +232,11 @@ async function handleImport() {
 function goRecord() {
   visible.value = false;
   reset();
+  // 跳转资产管理-导入日志-导入档案页，并默认选中“导入档案”Tab
+  proxy.$router?.push?.({
+    path: "/operate/exportLogSys",
+    query: { tab: "导入档案" },
+  });
   emit("getList");
 }
 
