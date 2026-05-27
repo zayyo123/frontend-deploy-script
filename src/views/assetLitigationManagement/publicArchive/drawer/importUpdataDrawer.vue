@@ -166,7 +166,7 @@ watch(
   { deep: true }
 );
 
-const CONFIRM_SUCCESS_SUB_TITLE = "导入/更新公共档案的任务已生成，请前往【资产管理-导入日志-导入档案】页面查看推送结果";
+const CONFIRM_SUCCESS_SUB_TITLE = "导入/更新公共档案的任务已生成，请前往【资产管理-导入日志-导入档案】页面查看导入结果";
 
 const confirmResult = ref({
   success: false,
