@@ -268,7 +268,7 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="省份筛选" prop="registerList">
+      <el-form-item label="省份筛选" prop="censusRegion">
         <el-cascader
           @focus="getProvince"
           v-model="registerList"
@@ -1616,7 +1616,7 @@ function queryParamsHandle() {
     delete queryParams.value.caseIds;
   }
   let form = proxy.addFieldsRange(queryParams.value, rangfiles);
-  form.registerList = areaNameList.value || undefined;
+  form.censusRegion = areaNameList.value || undefined;
   form.preAllocationStatus =
     queryParams.value?.preAllocationStatus?.join(",") || undefined;
   form.previousCreate =

@@ -268,7 +268,7 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="省份筛选" prop="registerList">
+      <el-form-item label="省份筛选" prop="censusRegion">
         <el-cascader
           @focus="getProvince"
           v-model="registerList"
@@ -1605,7 +1605,7 @@ function getList() {
     delete form.caseId;
   }
 
-  form.registerList = areaNameList.value || undefined;
+  form.censusRegion = areaNameList.value || undefined;
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1856,7 +1856,7 @@ function getStaticForQuery() {
         .join(",");
       delete form.caseId;
     }
-    form.registerList = areaNameList.value || undefined;
+    form.censusRegion = areaNameList.value || undefined;
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -2083,7 +2083,7 @@ function toFast() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
-    obj.registerList = areaNameList.value || undefined;
+    obj.censusRegion = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2111,7 +2111,7 @@ function toRules() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
-    obj.registerList = areaNameList.value || undefined;
+    obj.censusRegion = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2161,7 +2161,7 @@ async function handleExport(i) {
         delete form.caseId;
       }
 
-      form.registerList = areaNameList.value || undefined;
+      form.censusRegion = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -2247,7 +2247,7 @@ function openLabelCase() {
     if (Array.isArray(data.queryParams.ticketType)) {
       data.queryParams.ticketType = data.queryParams.ticketType.join(",");
     }
-    data.queryParams.registerList = areaNameList.value || undefined;
+    data.queryParams.censusRegion = areaNameList.value || undefined;
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -2295,7 +2295,7 @@ function propData(query) {
     delete form.caseId;
   }
 
-  form.registerList = areaNameList.value || undefined;
+  form.censusRegion = areaNameList.value || undefined;
   return form;
 }
 //获取委案批次号
@@ -2508,7 +2508,7 @@ const toPreDivision = async () => {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
-      form.registerList = areaNameList.value || undefined;
+      form.censusRegion = areaNameList.value || undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
         ? String(form.entrustingBatchNums)
         : "";
