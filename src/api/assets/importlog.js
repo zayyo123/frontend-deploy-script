@@ -53,6 +53,15 @@ export function imBatchList(query) {
     })
 }
 
+// 导入档案列表
+export function imArchiveList(query) {
+    return request({
+        url: '/caseManage/asset/importLog/archiveList',
+        method: 'get',
+        params: query
+    })
+}
+
 // 导入资料
 export function imDataList(query) {
     return request({

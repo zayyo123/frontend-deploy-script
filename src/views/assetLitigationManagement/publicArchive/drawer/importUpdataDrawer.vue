@@ -232,10 +232,10 @@ async function handleImport() {
 function goRecord() {
   visible.value = false;
   reset();
-  // 跳转资产管理-导入日志-导入档案页，并默认选中“导入档案”Tab
+  // 跳转资产管理-导入日志，并默认选中“导入档案”Tab（type=10）
   proxy.$router?.push?.({
-    path: "/operate/exportLogSys",
-    query: { tab: "导入档案" },
+    path: "/assets/importLog",
+    query: { type: "10" },
   });
   emit("getList");
 }

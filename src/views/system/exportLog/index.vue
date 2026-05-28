@@ -67,10 +67,7 @@
 <script setup name="ExportLogSys">
 import { checkPermi } from "@/utils/permission";
 import { getNoteList } from "@/api/system/exportLog";
-import { useRoute } from "vue-router";
-import { watch } from "vue";
-const route = useRoute();
-const activeTab = ref("短信记录导出");
+const activeTab = ref('短信记录导出');
 //全局配置
 const { proxy } = getCurrentInstance();
 //查询参数
@@ -135,17 +132,12 @@ const exportTypeList = ref([
   },
   {
     code: 'system:exportLog:pre', info: '预分案处理导出'
-  },
-  {
-    code: 'system:exportLog:publicArchive', info: '导入档案'
   }
 ])
 //获取列表
 function getList() {
   loading.value = true;
-  // 根据当前激活的 Tab 文本，映射到对应的 code（如：导入档案 -> system:exportLog:publicArchive）
-  const currentClass = exportTypeList.value.find((item) => item.info === activeTab.value);
-  queryParams.value.exportClass = currentClass ? currentClass.code : undefined;
+  queryParams.value.exportClass = activeTab.value
   const reqForm = proxy.addFieldsRange(queryParams.value, rangfiles)
   getNoteList(proxy.formatMultipleField(reqForm, multipleField)).then((res) => {
     loading.value = false;
@@ -156,7 +148,7 @@ function getList() {
   });
 }
 provide("getList", Function, true);
-// 获取列表在权限校验完成后触发，确保 activeTab 已正确落到“有权限的Tab”
+getList();
 
 function tabChange() {
   queryParams.value.pageNum = 1;
@@ -247,31 +239,13 @@ function disabledDate(time) { return time.getTime() >= Date.now() }
 // 校验权限
 function checkPer() {
   const tabs = exportTypeList.value.filter(item => checkPermi([item.code]))
-  if (tabs.length == 0) {
-    activeTab.value = undefined;
-    return;
-  }
-  const requestedTab = route.query?.tab || route.query?.activeTab;
-  const match = requestedTab ? tabs.find((item) => item.info === requestedTab) : undefined;
-  activeTab.value = match ? match.info : tabs[0].info
+  activeTab.value = tabs.length == 0 ? undefined : tabs[0].info
 }
 
 // 单个操作权限设置
 const signPermi = computed(() => activeTab.value ? exportTypeList.value.find(item => item.info == activeTab.value)?.code : '')
 
 checkPer()
-getList();
-
-// 如果页面是 keep-alive，或只发生 query 变化，这里确保能同步切换 Tab
-watch(
-  () => route.query?.tab || route.query?.activeTab,
-  () => {
-    queryParams.value.pageNum = 1;
-    queryParams.value.exportType = undefined;
-    checkPer();
-    getList();
-  }
-);
 </script>
 
 <style></style>
