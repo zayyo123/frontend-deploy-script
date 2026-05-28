@@ -702,6 +702,8 @@ function openResidenceCourtInfo(row) {
   proxy.$refs["importResidenceCourtInfoDrawerRef"]?.opendrawer({
     batchNum: row?.batchNum,
     id: row?.id,
+    ownerId: row?.ownerId,
+    productId: row?.productId,
   });
 }
 
@@ -715,6 +717,9 @@ async function handleResidenceCourtInfoConfirm(payload) {
   const req = {
     fileUrl: payload?.fileUrl || "",
     originalFilename: payload?.fileName || payload?.originalFilename || "",
+    ownerId: payload?.ownerId,
+    productId: payload?.productId,
+    importBatchNum: payload?.batchNum,
   };
   if (!req.fileUrl || !req.originalFilename) {
     proxy.$modal?.msgWarning?.("请先上传文件");

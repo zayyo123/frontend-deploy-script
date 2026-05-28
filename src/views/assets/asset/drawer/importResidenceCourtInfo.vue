@@ -73,6 +73,8 @@ const upload = reactive({
 const form = reactive({
   id: undefined,
   batchNum: "",
+  ownerId: undefined,
+  productId: undefined,
   fileUrl: "",
   fileName: "",
 });
@@ -86,6 +88,8 @@ function reset() {
   fileList.value = [];
   form.id = undefined;
   form.batchNum = "";
+  form.ownerId = undefined;
+  form.productId = undefined;
   form.fileUrl = "";
   form.fileName = "";
   saving.value = false;
@@ -96,6 +100,8 @@ function opendrawer(payload = {}) {
   reset();
   form.id = payload?.id;
   form.batchNum = payload?.batchNum || "";
+  form.ownerId = payload?.ownerId;
+  form.productId = payload?.productId;
   open.value = true;
 }
 
@@ -151,6 +157,8 @@ function confirm() {
     emit("confirm", {
       id: form.id,
       batchNum: form.batchNum,
+      ownerId: form.ownerId,
+      productId: form.productId,
       fileUrl: form.fileUrl,
       fileName: form.fileName,
       originalFilename: form.fileName,
