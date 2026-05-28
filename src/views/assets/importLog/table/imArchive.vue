@@ -20,31 +20,6 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="资产包名称" prop="packageNameList">
-        <el-select
-          v-model="packageNameList"
-          placeholder="请输入或选择资产包名称"
-          clearable
-          filterable
-          :reserve-keyword="false"
-          multiple
-          collapse-tags
-          collapse-tags-tooltip
-          @change="changePackageName"
-          style="width: 240px"
-        >
-          <el-option v-for="item in backList" :key="item" :label="item" :value="item" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="压缩包文件名" prop="originalFilename">
-        <el-input
-          v-model="queryParams.originalFilename"
-          placeholder="请输入压缩包文件名"
-          clearable
-          style="width: 240px"
-          @keyup.enter="handleQuery"
-        />
-      </el-form-item>
       <el-form-item label="导入状态" prop="importStart">
         <el-select
           v-model="queryParams.importStart"
@@ -99,83 +74,23 @@
         v-if="columns[1].visible"
       />
       <el-table-column
-        label="压缩包文件名"
-        prop="originalFilename"
-        key="originalFilename"
-        align="center"
-        show-overflow-tooltip
-        v-if="columns[2].visible"
-      />
-      <el-table-column
-        label="资产包名称"
-        prop="packageName"
-        key="packageName"
-        align="center"
-        show-overflow-tooltip
-        v-if="columns[3].visible">
-        <template #default="{ row }">
-          {{ row.packageName || "--" }}
-        </template>
-      </el-table-column>
-      <el-table-column
         label="导入类型"
         prop="importTypeInfo"
         key="importTypeInfo"
         align="center"
-        v-if="columns[4].visible">
+        v-if="columns[2].visible">
         <template #default="{ row }">
           {{ row.importTypeInfo || formatImportType(row.importType) }}
         </template>
       </el-table-column>
-      <el-table-column
-        label="导入方式"
-        prop="importMethod"
-        key="importMethod"
-        align="center"
-        width="100"
-        v-if="columns[5].visible"
-      />
       <el-table-column
         label="成功数量"
         prop="successNumber"
         key="successNumber"
         align="center"
         width="120"
-        v-if="columns[6].visible"
+        v-if="columns[3].visible"
       />
-      <el-table-column
-        label="转让方"
-        prop="ownerName"
-        key="ownerName"
-        align="center"
-        show-overflow-tooltip
-        v-if="columns[7].visible">
-        <template #default="{ row }">
-          {{ row.ownerName || row.ownerNames || "--" }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品名称"
-        prop="productName"
-        key="productName"
-        align="center"
-        show-overflow-tooltip
-        v-if="columns[8].visible">
-        <template #default="{ row }">
-          {{ row.productName || row.productNames || "--" }}
-        </template>
-      </el-table-column>
-      <el-table-column
-        label="产品类型"
-        prop="productType"
-        key="productType"
-        align="center"
-        show-overflow-tooltip
-        v-if="columns[9].visible">
-        <template #default="{ row }">
-          {{ row.productType || "--" }}
-        </template>
-      </el-table-column>
       <el-table-column
         label="操作人"
         prop="operatorName"
@@ -183,7 +98,7 @@
         align="center"
         width="100"
         show-overflow-tooltip
-        v-if="columns[10].visible"
+        v-if="columns[4].visible"
       />
       <el-table-column
         label="导入时间"
@@ -191,7 +106,7 @@
         key="importTime"
         align="center"
         width="160"
-        v-if="columns[11].visible"
+        v-if="columns[5].visible"
       />
       <el-table-column
         label="导入状态"
@@ -199,7 +114,7 @@
         key="importStartInfo"
         align="center"
         width="100"
-        v-if="columns[12].visible">
+        v-if="columns[6].visible">
         <template #default="{ row }">
           {{ row.importStartInfo || "--" }}
         </template>
@@ -240,7 +155,6 @@
 
 <script setup>
 import { getImportState, imArchiveList } from "@/api/assets/importLog";
-import { getPackName } from "@/api/assets/asset/asset";
 
 const route = useRoute();
 const { proxy } = getCurrentInstance();
@@ -253,8 +167,6 @@ const total = ref(0);
 const loading = ref(false);
 const dataList = ref([]);
 const statesArr = ref([]);
-const backList = ref([]);
-const packageNameList = ref([]);
 const importTypeMap = {
   0: "导入案件",
   1: "更新案件",
@@ -270,26 +182,16 @@ const importTypeMap = {
 const columns = ref([
   { key: 0, label: "ID", visible: true },
   { key: 1, label: "导入批次号", visible: true },
-  { key: 2, label: "压缩包文件名", visible: true },
-  { key: 3, label: "资产包名称", visible: true },
-  { key: 4, label: "导入类型", visible: true },
-  { key: 5, label: "导入方式", visible: true },
-  { key: 6, label: "成功数量", visible: true },
-  { key: 7, label: "转让方", visible: true },
-  { key: 8, label: "产品名称", visible: true },
-  { key: 9, label: "产品类型", visible: true },
-  { key: 10, label: "操作人", visible: true },
-  { key: 11, label: "导入时间", visible: true },
-  { key: 12, label: "导入状态", visible: true },
+  { key: 2, label: "导入类型", visible: true },
+  { key: 3, label: "成功数量", visible: true },
+  { key: 4, label: "操作人", visible: true },
+  { key: 5, label: "导入时间", visible: true },
+  { key: 6, label: "导入状态", visible: true },
 ]);
 
 function getList() {
   loading.value = true;
   const reqForm = proxy.addFieldsRange(queryParams.value, ["importTime"]);
-  reqForm.packageNameList = packageNameList.value?.toString();
-  if (!reqForm.packageNameList) {
-    reqForm.packageNameList = undefined;
-  }
   imArchiveList(reqForm)
     .then((res) => {
       dataList.value = res.rows || [];
@@ -311,7 +213,6 @@ function resetQuery() {
     pageNum: 1,
     pageSize: 10,
   };
-  packageNameList.value = [];
   getList();
 }
 
@@ -335,23 +236,11 @@ function formatImportType(importType) {
   return importTypeMap[importType] || "--";
 }
 
-function changePackageName() {
-  queryParams.value.packageNameList = packageNameList.value?.toString();
-}
-
 function getstatesArr() {
   getImportState().then((res) => {
     statesArr.value = res.data || [];
   });
 }
-
-function getPackList() {
-  getPackName().then((res) => {
-    backList.value = res.data || [];
-  });
-}
-
-getPackList();
 
 onBeforeMount(() => {
   queryParams.value.importBatchNum = route.query.batch || undefined;
