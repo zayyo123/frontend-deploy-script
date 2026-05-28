@@ -73,6 +73,11 @@
     </el-form>
 
     <el-row class="mb8 toolbar-row">
+      <div class="revoke-hint">
+        <CaseSelectionHintTooltip>
+          第三方案件撤回说明：操作撤回已推送并已签约、且已逾期天数大于10天的案件，撤回结果是失败，但会在次日零点生效，并把案件的推送状态更新为推送已撤回，请留意观察案件推送状态的变化；
+        </CaseSelectionHintTooltip>
+      </div>
       <right-toolbar @queryTable="getList" :columns="columns" :types="[2, 3]" />
     </el-row>
 
@@ -173,6 +178,7 @@
 <script setup>
 import { selectAllPackageWithId } from "@/api/assets/asset/asset";
 import { selectPushRecallImportLogList } from "@/api/assets/pushAndRecall.js";
+import CaseSelectionHintTooltip from "@/components/CaseSelectionHintTooltip/index.vue";
 
 const TAB_IMPORT_TYPE = "案件撤回";
 
@@ -359,6 +365,13 @@ watch(
   :deep(.top-right-btn) {
     margin-left: auto;
   }
+}
+
+.revoke-hint {
+  display: inline-flex;
+  align-items: center;
+  color: #606266;
+  font-size: 14px;
 }
 
 .text-primary {

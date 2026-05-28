@@ -9,7 +9,7 @@
       ref="queryRef"
       :rules="rules"
       inline
-      label-width="130px"
+      label-width="140px"
     >
       <el-form-item label="案件ID" prop="caseId">
         <el-input
@@ -295,6 +295,40 @@
           <el-input v-model="queryParams.clientOverdueDays1" clearable />
           <span>-</span>
           <el-input v-model="queryParams.clientOverdueDays2" clearable />
+        </div>
+      </el-form-item>
+      <el-form-item label="第三方案件逾期状态" prop="hirdOverdueStatus">
+        <el-select
+          v-model="queryParams.hirdOverdueStatus"
+          placeholder="请选择"
+          clearable
+          filterable
+          :reserve-keyword="false"
+          style="width: 320px"
+        >
+          <el-option
+            v-for="item in thirdOverdueStatusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="第三方案件逾期天数">
+        <div class="range-area" style="width: 320px">
+          <el-input
+            v-model="queryParams.thirdOverdueDays1"
+            clearable
+            placeholder="最低值"
+            oninput="value=value.replace(/[^\d]/g, '')"
+          />
+          <span>-</span>
+          <el-input
+            v-model="queryParams.thirdOverdueDays2"
+            clearable
+            placeholder="最高值"
+            oninput="value=value.replace(/[^\d]/g, '')"
+          />
         </div>
       </el-form-item>
       <el-form-item label="委案批次号" prop="entrustingBatchNums">
@@ -929,6 +963,38 @@
         v-if="columns[17].visible"
       />
       <el-table-column
+        label="第三方案件逾期状态"
+        align="center"
+        key="hirdOverdueStatus"
+        prop="hirdOverdueStatus"
+        width="130px"
+        v-if="columns[30].visible"
+      >
+        <template #default="{ row }">
+          <span>{{ formatThirdOverdueStatus(row.hirdOverdueStatus) }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column
+        label="第三方案件逾期天数"
+        align="center"
+        key="thirdOverdueDays1"
+        prop="thirdOverdueDays1"
+        width="130px"
+        v-if="columns[31].visible"
+      >
+        <template #default="{ row }">
+          <span>
+            {{
+              row.thirdOverdueDays1 != null && row.thirdOverdueDays1 !== ""
+                ? row.thirdOverdueDays2 != null && row.thirdOverdueDays2 !== ""
+                  ? `${row.thirdOverdueDays1}-${row.thirdOverdueDays2}`
+                  : row.thirdOverdueDays1
+                : "-"
+            }}
+          </span>
+        </template>
+      </el-table-column>
+      <el-table-column
         label="剩余应还债权总额"
         align="center"
         key="remainingDue"
@@ -1190,6 +1256,9 @@ const data = reactive({
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
     ticketType: [], // 工单类型列表
+    hirdOverdueStatus: undefined,
+    thirdOverdueDays1: undefined,
+    thirdOverdueDays2: undefined,
   },
 });
 /** 日期区间字段，提交前由 addFieldsRange 拆分为起止时间 */
@@ -1313,6 +1382,8 @@ const columns = ref([
   { key: 27, label: "停催类型", visible: true },
   { key: 28, label: "账龄", visible: true },
   { key: 29, label: "还款状态", visible: true },
+  { key: 30, label: "第三方案件逾期状态", visible: true },
+  { key: 31, label: "第三方案件逾期天数", visible: true },
 ]);
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
@@ -1320,6 +1391,10 @@ const settlementStatus = [
   { label: "未还款", value: 0 },
   { label: "部分还款", value: 1 },
   { label: "结清还款", value: 2 },
+];
+const thirdOverdueStatusOptions = [
+  { label: "未逾期", value: "0" },
+  { label: "逾期", value: "1" },
 ];
 const productType = ref([]);
 const provinceScreening = ref([]);
@@ -1548,6 +1623,12 @@ function getWorkOrderTypes() {
   getQuestionTypeStates().then((res) => {
     workOrderTypeOptions.value = res.data;
   });
+}
+
+function formatThirdOverdueStatus(value) {
+  if (value === 0 || value === "0") return "未逾期";
+  if (value === 1 || value === "1") return "逾期";
+  return value || "-";
 }
 
 
