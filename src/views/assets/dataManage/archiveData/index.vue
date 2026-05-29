@@ -186,6 +186,14 @@
       />
       <el-table-column
         v-if="columns[6].visible"
+        label="档案类型"
+        align="center"
+        prop="fileType"
+        min-width="140"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        v-if="columns[7].visible"
         label="文件命名"
         align="center"
         prop="fileName"
@@ -193,7 +201,7 @@
         show-overflow-tooltip
       />
       <el-table-column
-        v-if="columns[7].visible"
+        v-if="columns[8].visible"
         label="是否交割"
         align="center"
         prop="isDelivered"
@@ -201,7 +209,7 @@
         show-overflow-tooltip
       />
       <el-table-column
-        v-if="columns[8].visible"
+        v-if="columns[9].visible"
         label="借阅状态"
         align="center"
         prop="borrowingStatus"
@@ -209,7 +217,7 @@
         show-overflow-tooltip
       />
       <el-table-column
-        v-if="columns[9].visible"
+        v-if="columns[10].visible"
         label="借阅机构名称"
         align="center"
         prop="teamName"
@@ -282,10 +290,11 @@ const columns = ref([
   { key: 3, label: "货架号", visible: true },
   { key: 4, label: "档案袋名称", visible: true },
   { key: 5, label: "档案袋顺序", visible: true },
-  { key: 6, label: "文件命名", visible: true },
-  { key: 7, label: "是否交割", visible: true },
-  { key: 8, label: "借阅状态", visible: true },
-  { key: 9, label: "借阅机构名称", visible: true },
+  { key: 6, label: "档案类型", visible: true },
+  { key: 7, label: "文件命名", visible: true },
+  { key: 8, label: "是否交割", visible: true },
+  { key: 9, label: "借阅状态", visible: true },
+  { key: 10, label: "借阅机构名称", visible: true },
 ]);
 
 function buildListQuery() {
