@@ -604,6 +604,19 @@ export const constantRoutes = [
     ]
   },
   {
+    path: '/finance/reconciliation-details',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'details/:assetManageId(\\d+)',
+        component: () => import('@/views/finance/reconciliation/page/details'),
+        name: 'reconciliationDetails',
+        meta: { title: '对账详情', activeMenu: '/finance/reconciliation' }
+      }
+    ]
+  },
+  {
     path: '/risk/calllog-details',
     component: Layout,
     hidden: true,
@@ -768,6 +781,19 @@ export const constantRoutes = [
         component: () => import('@/views/assets/preallocation/allocationpool/handOutCase/preCase'),
         name: 'PreCase',
         meta: { title: '预分案' }
+      }
+    ]
+  },
+  {
+    path: '/investorMgmt/investmentData',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: 'investmentDetail',
+        component: () => import('@/views/investorMgmt/investmentData/detail.vue'),
+        name: 'InvestmentDetail',
+        meta: { title: '资产包投资数据详情' }
       }
     ]
   },
