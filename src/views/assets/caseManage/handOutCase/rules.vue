@@ -32,7 +32,7 @@
             <div class="content-item">
               <div class="item-title">案件量</div>
               <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}
+                {{ proxy.formatCountWithComma(queryRes.caseNum || 0) }}
               </div>
             </div>
             <div class="content-item">
@@ -44,13 +44,13 @@
             <div class="content-item">
               <div class="item-title">不可分配案件量</div>
               <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.unAssignedNum || 0) }}
+                {{ proxy.formatCountWithComma(queryRes.unAssignedNum || 0) }}
               </div>
             </div>
             <div class="content-item">
               <div class="item-title">可分配案件量</div>
               <div class="item-content">
-                {{ proxy.formatAmountWithComma(queryRes.assignedNum || 0) }}
+                {{ proxy.formatCountWithComma(queryRes.assignedNum || 0) }}
               </div>
             </div>
             <div class="content-item">
@@ -214,10 +214,10 @@
               <div class="content-value-item" v-for="item in previewData.teams" :key="item.teamId">
                 <div class="value">{{ item.teamName }}</div>
                 <div class="value">
-                  {{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}
+                  {{ proxy.formatCountWithComma(item.totalCaseNum || 0) }}
                 </div>
                 <div class="value" v-if="form.jointDebt">
-                  {{ proxy.formatAmountWithComma(item.totalJointDebNum || 0) }}
+                  {{ proxy.formatCountWithComma(item.totalJointDebNum || 0) }}
                 </div>
                 <div class="value">
                   {{ numFilter(item.totalCaseMoney || 0) }}

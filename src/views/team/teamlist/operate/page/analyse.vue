@@ -42,7 +42,7 @@
         <el-table-column label="案件总量" prop="caseAmount" align="center"
         >
           <template #default="{ row }">
-            {{ proxy.formatAmountWithComma(row.caseAmount || 0) }}
+            {{ proxy.formatCountWithComma(row.caseAmount || 0) }}
           </template>
         </el-table-column>
         <el-table-column label="委案金额（元）" prop="caseMoney" align="center">

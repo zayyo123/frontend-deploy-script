@@ -141,7 +141,13 @@ const exportTypeList = ref([
     ]
   },
   {
-    code: 'system:exportLog:pre', info: '预分案处理导出'
+    code: 'system:exportLog:pre', info: '预分案处理导出', children: [
+      { code: '预分案结果下载', info: '预分案结果下载' },
+      { code: '导出预分案案件明细', info: '导出预分案案件明细' },
+      { code: '预分案池导出', info: '预分案池导出' },
+      { code: '导出预分案任务', info: '导出预分案任务' },
+      { code: '预分案明细下载', info: '预分案明细下载' },
+    ]
   },
   {
     code: 'system:exportLog:settlement', info: '结算文件导出'

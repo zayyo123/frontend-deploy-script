@@ -30,7 +30,7 @@ import './permission' // permission control
 import { useDict } from '@/utils/dict'
 import { orderEnum } from '@/utils/enum'
 import { parseTime, formatMultipleField, resetForm, addDateRange, addDateRangeNew, addFieldsRange, handleTree, selectDictLabel, copyUrl, antiShake, newAddFieldsRange } from '@/utils/ruoyi'
-import { numFilter, formatAmountWithComma } from '@/utils/common'
+import { numFilter, formatAmountWithComma, formatCountWithComma } from '@/utils/common'
 
 // 分页组件
 import Pagination from '@/components/Pagination'
@@ -89,6 +89,7 @@ app.config.globalProperties.handleSelected = handleSelected
 app.config.globalProperties.handleSelectedAll = handleSelectedAll
 app.config.globalProperties.numFilter = numFilter
 app.config.globalProperties.formatAmountWithComma = formatAmountWithComma
+app.config.globalProperties.formatCountWithComma = formatCountWithComma
 app.config.globalProperties.orderEnum = orderEnum
 
 

@@ -135,7 +135,7 @@
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
         <span class="text-danger">
-          {{ ids?.length > 0 ? proxy.formatAmountWithComma(statistics.caseNum || 0) : 0 }}</span>
+          {{ ids?.length > 0 ? proxy.formatCountWithComma(statistics.caseNum || 0) : 0 }}</span>
         <span class="ml10">还款总金额（元）：</span>
         <span class="text-danger">
           {{ statistics.caseNum > 0 ? proxy.numFilter(statistics.payMoney || 0) : 0 }}</span>

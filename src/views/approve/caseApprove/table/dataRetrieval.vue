@@ -86,7 +86,7 @@
 
       <div class="text-flex ml20">
         <span>案件量（件）：</span>
-        <span class="text-danger">{{ proxy.formatAmountWithComma(statistics.caseNum || 0) }}</span>
+        <span class="text-danger">{{ proxy.formatCountWithComma(statistics.caseNum || 0) }}</span>
       </div>
 
       <right-toolbar :columns="columns" @queryTable="getList" v-model:showSearch="showSearch"></right-toolbar>

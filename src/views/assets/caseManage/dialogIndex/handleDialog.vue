@@ -21,10 +21,10 @@
           <td v-show="handletype != 4">未分配</td>
         </tr>
         <tr>
-          <td>{{ proxy.formatAmountWithComma(data.caseNum||0) }}</td>
+          <td>{{ proxy.formatCountWithComma(data.caseNum || 0) }}</td>
           <td>{{ numFilter(data.totalMoney || 0) }}</td>
-          <td v-show="handletype != 4">{{ data.assignedNum }}</td>
-          <td v-show="handletype != 4">{{ data.unAssignedNum }}</td>
+          <td v-show="handletype != 4">{{ proxy.formatCountWithComma(data.assignedNum || 0) }}</td>
+          <td v-show="handletype != 4">{{ proxy.formatCountWithComma(data.unAssignedNum || 0) }}</td>
         </tr>
       </tbody>
     </table>

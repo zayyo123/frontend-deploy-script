@@ -227,6 +227,12 @@
           {{ formatDateWithSlash(row.amcReconciliationTime) }}
         </template>
       </el-table-column>
+      <el-table-column label="AMC结算时间" align="center" min-width="120" v-if="columns[42].visible"
+        prop="amcSettlementTime">
+        <template #default="{ row }">
+          {{ formatDateWithSlash(row.amcSettlementTime) }}
+        </template>
+      </el-table-column>
       <el-table-column label="锁定时间" align="center" min-width="160" v-if="columns[28].visible" prop="lockTime">
         <template #default="{ row }">
           {{ formatDateWithSlash(row.lockTime) }}
@@ -266,6 +272,12 @@
             @click="disassociate(row)">解除关联</el-button>
           <el-button v-if="row.caseId && checkPermi(['finance:belong:entryTime'])" type="primary" link
             @click="handleOpenDialog('EntryTimeRef', null, row)">修正</el-button>
+          <el-button
+            v-if="showOffsetEntry(row)"
+            type="primary"
+            link
+            @click="handleOffsetEntry(row)"
+          >冲账</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -277,6 +289,8 @@
     <BatchEntryTime ref="BatchEntryTimeRef" :getList="getList" />
     <UpdateBelong ref="UpdateBelongRef" :getList="getList" />
     <UpdateDate ref="UpdateDateRef" :getList="getList" :query="getParamsFun()" />
+    <!-- 冲账 -->
+    <offsetEntryDialog ref="OffsetEntryDialogRef" />
   </div>
 </template>
 
@@ -309,6 +323,7 @@ function formatDateWithSlash(dateStr) {
 }
 import UpdateBelong from "./dialog/updateBelong.vue";
 import UpdateDate from "./dialog/updateDate.vue";
+import offsetEntryDialog from './dialog/offsetEntryDialog.vue';
 import { getRelevanceTeamNameApi,  } from "@/api/options";
 import { getbelongList, deleteBill, batchDeleteBill, disassociateBill, financialUploadDataApi, selectAllTeamNameApi, selectEntrustingCaseBatchNumApi,selectBatchNumApi, countBill } from "@/api/finance/belong";
 
@@ -428,6 +443,7 @@ const columns = ref([
   { key: 39, label: "回款类型", visible: true },
   { key: 40, label: "还款日所属账龄", visible: true },
   { key: 41, label: "备注", visible: true },
+  { key: 42, label: "AMC结算时间", visible: true },
 ]);
 
 //获取列表
@@ -517,6 +533,20 @@ getList();
 //编辑
 function handleOpenDialog(refName, fileName, row) {
   proxy.$refs[refName].openDialog({ ...row, fileName, row })
+}
+
+// 冲账：列表返回 isOffset 为 true 表示已冲账，不再展示入口
+function showOffsetEntry(row) {
+  return Boolean(
+    row?.caseId &&
+    checkPermi(["finance:belong:offsetEntry"]) &&
+    !row?.isOffset,
+  );
+}
+
+// 冲账
+function handleOffsetEntry(row) {
+  proxy.$refs['OffsetEntryDialogRef'].openDialog(row)
 }
 
 // 专门处理日期弹窗的函数，根据选中状态传递不同的数据

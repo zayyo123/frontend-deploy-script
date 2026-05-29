@@ -142,7 +142,7 @@
             show-overflow-tooltip
           >
             <template #default="{ row }">
-              {{ proxy.formatAmountWithComma(row.caseTotalNum || 0) }}
+              {{ proxy.formatCountWithComma(row.caseTotalNum || 0) }}
             </template>
           </el-table-column>
           <el-table-column

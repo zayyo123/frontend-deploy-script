@@ -1,0 +1,690 @@
+<template>
+  <el-drawer
+    v-model="drawerVisible"
+    title="编辑分配结构（回款金额为基数）"
+    size="960px"
+    destroy-on-close
+  >
+    <div class="edit-allocate-drawer">
+      <div class="drawer-toolbar">
+        <el-button type="primary" @click="openCategoryDialog"
+          >新增类别</el-button
+        >
+      </div>
+
+      <div v-if="form.categories.length" class="category-list">
+        <div
+          v-for="(category, categoryIndex) in form.categories"
+          :key="category.uid"
+          class="category-card"
+        >
+          <div class="category-order">{{ categoryIndex + 1 }}</div>
+          <div class="category-content">
+            <div class="category-header">
+              <div class="category-title">
+                {{ category.categoryName }}
+                <span class="category-type"
+                  >（{{ getCategoryTypeLabel(category.categoryType) }}）</span
+                >
+              </div>
+              <el-button type="danger" @click="removeCategory(categoryIndex)">
+                删除
+              </el-button>
+            </div>
+
+            <div class="allocation-rows">
+              <div
+                v-for="(item, itemIndex) in category.investors"
+                :key="item.uid"
+                class="allocation-row"
+              >
+                <div class="field-item investor-field">
+                  <div class="field-label required">资方名称</div>
+                  <el-select
+                    v-model="item.investorName"
+                    placeholder="请选择资方名称"
+                    clearable
+                    filterable
+                    class="full-width"
+                    @change="handleInvestorChange(categoryIndex, itemIndex, $event)"
+                  >
+                    <el-option
+                      v-for="option in investorOptions"
+                      :key="option.nickName"
+                      :label="option.nickName"
+                      :value="option.nickName"
+                    />
+                  </el-select>
+                </div>
+
+                <div
+                  v-if="isPrincipalCategory(category.categoryType)"
+                  class="field-item amount-field"
+                >
+                  <div class="field-label required">投资金额</div>
+                  <el-input-number
+                    v-model="item.investmentPrincipalAmount"
+                    :min="0"
+                    :precision="2"
+                    :controls="false"
+                    class="full-width"
+                  />
+                  <span class="amount-suffix">万元</span>
+                </div>
+
+                <div
+                  v-if="isExpenseCategory(category.categoryType)"
+                  class="field-item ratio-field"
+                >
+                  <div class="field-label required">分配比例</div>
+                  <el-input-number
+                    v-model="item.ratio"
+                    :min="0"
+                    :max="100"
+                    :precision="2"
+                    controls-position="right"
+                    class="full-width"
+                  />
+                  <span class="ratio-suffix">%</span>
+                </div>
+
+                <div class="row-action">
+                  <el-button
+                    v-if="itemIndex === 0"
+                    type="primary"
+                    @click="addInvestor(categoryIndex)"
+                  >
+                    新增资方
+                  </el-button>
+                  <el-button
+                    v-else
+                    type="danger"
+                    @click="removeInvestor(categoryIndex, itemIndex)"
+                  >
+                    删除
+                  </el-button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <el-empty v-else description="暂无分配类别数据" />
+    </div>
+
+    <template #footer>
+      <div class="drawer-footer">
+        <el-button @click="handleClose">取消</el-button>
+        <el-button type="primary" :loading="saving" @click="handleSave">
+          保存
+        </el-button>
+      </div>
+    </template>
+  </el-drawer>
+
+  <el-dialog
+    v-model="categoryDialogVisible"
+    title="新增分配类别"
+    width="520px"
+    destroy-on-close
+  >
+    <el-form
+      ref="categoryFormRef"
+      :model="categoryForm"
+      :rules="categoryRules"
+      label-width="96px"
+    >
+      <el-form-item label="类别名称" prop="categoryName">
+        <el-input
+          v-model="categoryForm.categoryName"
+          placeholder="请输入类别名称"
+        />
+      </el-form-item>
+      <el-form-item label="分配类别" prop="categoryType">
+        <el-select
+          v-model="categoryForm.categoryType"
+          placeholder="请选择分配类别"
+          class="full-width"
+        >
+          <el-option
+            v-for="option in categoryTypeOptions"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
+      </el-form-item>
+    </el-form>
+
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button @click="closeCategoryDialog">取消</el-button>
+        <el-button type="primary" @click="confirmAddCategory">保存</el-button>
+      </div>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup name="EditAllocateDrawer">
+import { selectAllInfo } from "@/api/investorMgmt/investorMgmtIndex";
+import {
+  editPkgStructureDetail,
+  savePkgStructureDetail,
+} from "@/api/investorMgmt/packageStructure.js";
+
+// 对外抛出“保存成功”事件，供父页面刷新列表使用。
+const emit = defineEmits(["success"]);
+const { proxy } = getCurrentInstance();
+// 当前编辑的资产包批次号，保存时需要回传后端。
+const batchNumData = ref("");
+
+// 抽屉、类别弹窗以及保存按钮 loading 状态。
+const drawerVisible = ref(false);
+const categoryDialogVisible = ref(false);
+const saving = ref(false);
+const categoryFormRef = ref();
+
+const categoryTypeOptions = [
+  { label: "费用", value: 1 },
+  { label: "收益", value: 2 },
+  { label: "本金", value: 3 },
+];
+
+// 兼容接口返回类别值（中文/数字）并统一转为数字类型，便于前端判断。
+function normalizeCategoryTypeValue(categoryType) {
+  if (categoryType === null || categoryType === undefined || categoryType === "") {
+    return "";
+  }
+
+  const matchedOption = categoryTypeOptions.find(
+    (option) => option.value === Number(categoryType) || option.label === categoryType,
+  );
+
+  return matchedOption ? matchedOption.value : categoryType;
+}
+ 
+function getCategoryTypeLabel(categoryType) {
+  const matchedOption = categoryTypeOptions.find(
+    (option) => option.value === Number(categoryType) || option.label === categoryType,
+  );
+
+  return matchedOption ? matchedOption.label : categoryType;
+}
+// 资方下拉选项（接口返回后仅保留启用状态）。
+const investorOptions = ref([]);
+
+// 页面主表单：一个 categories 下有多个类别，每个类别下有多个资方行。
+const form = ref({
+  categories: [],
+});
+
+// “新增类别”弹窗表单。
+const categoryForm = ref({
+  categoryName: "",
+  categoryType: "",
+});
+
+// “新增类别”弹窗校验规则。
+const categoryRules = {
+  categoryName: [
+    {
+      required: true,
+      message: "请选择或填写对应内容",
+      trigger: ["blur", "change"],
+    },
+  ],
+  categoryType: [
+    {
+      required: true,
+      message: "请选择或填写对应内容",
+      trigger: ["blur", "change"],
+    },
+  ],
+};
+
+// 统一构造资方行数据：兼容编辑回显字段，同时将数值字段做空值兜底。
+function createInvestorItem(data = {}) {
+  return {
+    uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    id: data.id ?? "",
+    funderId: data.funderId ?? "",
+    investorName: data.investorName ?? data.funderName ?? "",
+    ratio:
+      data.ratio === null || data.ratio === undefined || data.ratio === ""
+        ? data.allocationRatio === null ||
+          data.allocationRatio === undefined ||
+          data.allocationRatio === ""
+          ? undefined
+          : Number(data.allocationRatio)
+        : Number(data.ratio),
+    investmentPrincipalAmount:
+      data.investmentPrincipalAmount === null ||
+      data.investmentPrincipalAmount === undefined ||
+      data.investmentPrincipalAmount === ""
+        ? data.investmentAmount === null ||
+          data.investmentAmount === undefined ||
+          data.investmentAmount === ""
+          ? undefined
+          : Number(data.investmentAmount)
+        : Number(data.investmentPrincipalAmount),
+  };
+}
+
+// 统一构造类别数据；若该类别还没有资方，默认放一行空资方用于录入。
+function createCategoryItem(data = {}) {
+  const investors =
+    Array.isArray(data.investors) && data.investors.length
+      ? data.investors.map((item) => createInvestorItem(item))
+      : [createInvestorItem()];
+
+  return {
+    uid: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    categoryName: data.categoryName ?? "",
+    categoryType: normalizeCategoryTypeValue(data.categoryType),
+    investors,
+  };
+}
+
+// 将接口明细按“类别”聚合成页面所需结构：一个类别下包含多个资方。
+function mapDetailListToCategories(details = []) {
+  if (!Array.isArray(details) || !details.length) {
+    return [];
+  }
+
+  const categoryMap = new Map();
+
+  details.forEach((item) => {
+    // categoryId + 名称 + 类型 共同作为分组键，避免同名类别串组。
+    const categoryId = item.categoryId ?? "";
+    const categoryName = item.categoryName ?? "";
+    const categoryType = normalizeCategoryTypeValue(item.categoryType);
+    const categoryKey = `${categoryId}-${categoryName}-${categoryType}`;
+
+    if (!categoryMap.has(categoryKey)) {
+      categoryMap.set(categoryKey, {
+        categoryId,
+        categoryName,
+        categoryType,
+        investors: [],
+      });
+    }
+
+    categoryMap.get(categoryKey).investors.push(item);
+  });
+
+  return Array.from(categoryMap.values()).map((item) =>
+    createCategoryItem(item),
+  );
+}
+
+function isExpenseCategory(categoryType) {
+  return normalizeCategoryTypeValue(categoryType) === 1;
+}
+
+// 本金类（3）需要录入投资金额。
+function isPrincipalCategory(categoryType) {
+  return normalizeCategoryTypeValue(categoryType) === 3;
+}
+
+// 打开抽屉：并行请求资方下拉与历史分配明细，完成后回填页面数据。
+function openDrawer(batchNum) {
+  batchNumData.value = batchNum;
+  // 获取资方下拉，仅保留启用状态资方。
+  selectAllInfo({ assetBatchNames: batchNum }).then((res) => {
+    investorOptions.value = (res.rows || []).filter(
+      (item) => String(item.status) === "0",
+    );
+  });
+
+  editPkgStructureDetail({ batchNum }).then((res) => {
+    const detailList = Array.isArray(res.data?.details) ? res.data.details : [];
+
+    form.value = {
+      categories: mapDetailListToCategories(detailList),
+    };
+
+    drawerVisible.value = true;
+  });
+}
+
+// 关闭抽屉时重置展示状态，避免下次打开沿用“保存中”状态。
+function handleClose() {
+  drawerVisible.value = false;
+  categoryDialogVisible.value = false;
+  saving.value = false;
+}
+
+// 打开“新增类别”弹窗，并清空上次输入及校验提示。
+function openCategoryDialog() {
+  categoryForm.value = {
+    categoryName: "",
+    categoryType: "",
+  };
+  categoryDialogVisible.value = true;
+  nextTick(() => categoryFormRef.value?.clearValidate?.());
+}
+
+function closeCategoryDialog() {
+  categoryDialogVisible.value = false;
+}
+
+// 新增类别前先校验弹窗必填项，通过后插入到 categories 末尾。
+function confirmAddCategory() {
+  categoryFormRef.value?.validate((valid) => {
+    if (!valid) {
+      proxy?.$modal?.msgWarning?.("请选择或填写对应内容");
+      return;
+    }
+
+    form.value.categories.push(
+      createCategoryItem({
+        categoryName: categoryForm.value.categoryName,
+        categoryType: categoryForm.value.categoryType,
+      }),
+    );
+    categoryDialogVisible.value = false;
+  });
+}
+
+// 在指定类别下新增一行资方配置。
+function addInvestor(categoryIndex) {
+  form.value.categories[categoryIndex].investors.push(createInvestorItem());
+}
+
+// 资方名称变化时，根据昵称反查资方 ID，保证提交时 funderId 与名称一致。
+function handleInvestorChange(categoryIndex, investorIndex, investorName) {
+  const currentInvestor = form.value.categories[categoryIndex]?.investors?.[investorIndex];
+
+  if (!currentInvestor) {
+    return;
+  }
+
+  if (!investorName) {
+    currentInvestor.funderId = "";
+    return;
+  }
+
+  const matchedInvestor = investorOptions.value.find(
+    (option) => option.nickName === investorName,
+  );
+
+  // 选中资方名称后回填 funderId，便于提交给后端。
+  currentInvestor.funderId = matchedInvestor?.userId ?? matchedInvestor?.id ?? "";
+}
+
+// 删除当前类别下的某一行资方。
+function removeInvestor(categoryIndex, investorIndex) {
+  form.value.categories[categoryIndex].investors.splice(investorIndex, 1);
+}
+
+// 删除整个类别（包含该类别下的全部资方行）。
+function removeCategory(categoryIndex) {
+  form.value.categories.splice(categoryIndex, 1);
+}
+
+// 保存前统一校验：
+// 1) 至少有一个类别；
+// 2) 每个类别的基础信息完整；
+// 3) 每个资方名称必填；
+// 4) 费用类必须有分配比例，本金类必须有且大于 0 的投资金额。
+function validateCategories() {
+  if (!form.value.categories.length) {
+    throw new Error("请选择或填写对应内容");
+  }
+
+  form.value.categories.forEach((category, categoryIndex) => {
+    if (!category.categoryName || !category.categoryType) {
+      throw new Error("请选择或填写对应内容");
+    }
+
+    if (!category.investors.length) {
+      throw new Error("请选择或填写对应内容");
+    }
+
+    category.investors.forEach((item, itemIndex) => {
+      if (!item.investorName) {
+        throw new Error("请选择或填写对应内容");
+      }
+
+      // 费用类校验分配比例。
+      if (isExpenseCategory(category.categoryType)) {
+        if (
+          item.ratio === null ||
+          item.ratio === undefined ||
+          item.ratio === ""
+        ) {
+          throw new Error("请选择或填写对应内容");
+        }
+      }
+
+      // 本金类投资金额必填且必须大于 0。
+      if (isPrincipalCategory(category.categoryType)) {
+        const amount = Number(item.investmentPrincipalAmount);
+        if (
+          item.investmentPrincipalAmount === null ||
+          item.investmentPrincipalAmount === undefined ||
+          item.investmentPrincipalAmount === "" ||
+          Number.isNaN(amount) ||
+          amount <= 0
+        ) {
+          throw new Error(
+            `第${categoryIndex + 1}个类别第${itemIndex + 1}行投资金额必须大于0`,
+          );
+        }
+      }
+    });
+  });
+}
+
+// 按后端接口格式组装提交数据：
+// 前端是“类别 -> 资方”的树结构，提交时需要拍平为 details 数组。
+function buildSubmitData() {
+  return {
+    batchNum: batchNumData.value,
+    // 将页面分组结构拍平为接口 details 数组结构。
+    details: form.value.categories.flatMap((category) =>
+      category.investors.map((item) => {
+        const detail = {
+          id: item.id ?? "",
+          categoryName: category.categoryName,
+          categoryType: normalizeCategoryTypeValue(category.categoryType),
+          funderId: item.funderId ?? "",
+          funderName: item.investorName,
+        };
+
+        if (isExpenseCategory(category.categoryType)) {
+          detail.allocationRatio = Number(item.ratio);
+        }
+        // 本金类额外提交 investmentPrincipalAmount。
+        if (isPrincipalCategory(category.categoryType)) {
+          detail.investmentPrincipalAmount = Number(item.investmentPrincipalAmount);
+        }
+
+        return detail;
+      }),
+    ),
+  };
+}
+
+// 保存入口：先本地校验，再调用保存接口，成功后通知父页面刷新。
+function handleSave() {
+  try {
+    validateCategories();
+  } catch (error) {
+    proxy?.$modal?.msgWarning?.(error.message || "请选择或填写对应内容");
+    return;
+  }
+
+  saving.value = true;
+  const submitData = buildSubmitData();
+  savePkgStructureDetail(submitData)
+    .then(() => {
+      proxy?.$modal?.msgSuccess?.("保存成功");
+      drawerVisible.value = false;
+      saving.value = false;
+      emit("success", submitData);
+    })
+    .catch(() => {
+      saving.value = false;
+    });
+}
+
+// 暴露给父组件的方法：由列表页点击“编辑分配结构”时触发。
+defineExpose({
+  openDrawer,
+});
+</script>
+
+<style scoped lang="scss">
+.edit-allocate-drawer {
+  min-height: 100%;
+}
+
+.drawer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.package-name {
+  color: #606266;
+  font-size: 14px;
+  word-break: break-all;
+}
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.category-card {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.category-order {
+  min-width: 40px;
+  font-size: 48px;
+  line-height: 1;
+  font-weight: 700;
+  color: #dcdfe6;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.category-content {
+  flex: 1;
+}
+
+.category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #ebeef5;
+  margin-bottom: 16px;
+}
+
+.category-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.category-type {
+  font-weight: 400;
+  color: #909399;
+}
+
+.allocation-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.allocation-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.field-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.investor-field {
+  width: 320px;
+}
+
+.ratio-field {
+  width: 220px;
+  position: relative;
+}
+
+.amount-field {
+  width: 220px;
+  position: relative;
+}
+
+.field-label {
+  line-height: 20px;
+  color: #606266;
+}
+
+.field-label.required::before {
+  content: "*";
+  color: #f56c6c;
+  margin-right: 4px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.ratio-suffix {
+  position: absolute;
+  right: 36px;
+  bottom: 7px;
+  color: #909399;
+  pointer-events: none;
+}
+
+.amount-suffix {
+  position: absolute;
+  right: 10px;
+  bottom: 7px;
+  color: #909399;
+  pointer-events: none;
+}
+
+.amount-field :deep(.el-input-number .el-input__inner) {
+  padding-right: 44px;
+}
+
+.row-action {
+  display: flex;
+  align-items: center;
+  padding-bottom: 1px;
+}
+
+.drawer-footer,
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+</style>

@@ -23,7 +23,7 @@
           </tr>
           <tr>
             <td>{{ proxy.formatAmountWithComma(queryRes.jointDebtNum || 0) }}</td>
-            <td>{{ proxy.formatAmountWithComma(queryRes.caseNum || 0) }}</td>
+            <td>{{ proxy.formatCountWithComma(queryRes.caseNum || 0) }}</td>
             <td>{{ numFilter(queryRes.totalRemainingClaims || 0) }}</td>
           </tr>
         </tbody>
@@ -156,7 +156,7 @@
             <tr v-else v-for="item in previewData.teams" :key="item.teamId">
               <td>{{ item.teamName }}</td>
               <td>{{ proxy.formatAmountWithComma(item.jointDebNumber || 0) }}</td>
-              <td>{{ proxy.formatAmountWithComma(item.totalCaseNum || 0) }}</td>
+              <td>{{ proxy.formatCountWithComma(item.totalCaseNum || 0) }}</td>
               <td>{{ numFilter(item.totalCaseMoney || 0) }}</td>
               <td>{{ item.entrustingCaseBatchNum }}</td>
               <td>{{ item.returnCaseDate }}</td>
