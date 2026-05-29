@@ -1293,6 +1293,7 @@ const showSearch = ref(false); // 是否展开搜索区域
 const caseList = ref([]);
 const multipleTableRef = ref();
 const checkedType = ref([]); // 本页选中 / 搜索结果全选
+const lastCheckedType = ref("");
 const checkStatus = ref([
   { label: "本页选中", is_settle: "1", indeterminate: false },
   { label: "搜索结果全选", is_settle: "2", indeterminate: false },
@@ -1300,6 +1301,7 @@ const checkStatus = ref([
 const caseIds = ref([]); //列表选中id集合
 const single = ref(true); //是否可操作（本页是否有勾选）
 const selectedArr = ref([]); //列表选中集合
+const isApplyingSelection = ref(false);
 
 /** 推送/撤回「选中」：支持本页勾选或「搜索结果全选」 */
 const canAliSelectedCommand = computed(
@@ -1334,6 +1336,7 @@ const reductionDisabled = computed(() => {
 });
 
 const timer = ref(null); // 统计接口防抖计时器
+let statisticsRequestSeq = 0;
 
 // 勾选案件汇总统计
 const statistics = ref({
@@ -1342,6 +1345,27 @@ const statistics = ref({
   totalRemainingClaims: 0,
   residualDebtPrincipal: 0,
 });
+
+function clearStaticTimer() {
+  if (timer.value != null) {
+    clearTimeout(timer.value);
+    timer.value = null;
+  }
+}
+
+function resetStatistics() {
+  statistics.value = {
+    totalClientMoney: 0,
+    caseNum: 0,
+    totalRemainingClaims: 0,
+    residualDebtPrincipal: 0,
+  };
+}
+
+function invalidateStatisticsRequest() {
+  statisticsRequestSeq++;
+  clearStaticTimer();
+}
 
 // 选中的案件信息（用于减免申请弹框）
 const selectedCaseInfo = ref({});
@@ -1413,22 +1437,23 @@ const skipRestoreSelection = ref(false);
 /** 清空表格勾选、搜索结果全选及底部统计（避免 getList 后 watch 又把行勾回来） */
 function clearTableSelection() {
   skipRestoreSelection.value = true;
+  invalidateStatisticsRequest();
+  isApplyingSelection.value = true;
   caseIds.value = [];
   selectedArr.value = [];
   checkedType.value = [];
+  lastCheckedType.value = "";
   queryParams.value.allQuery = false;
   single.value = true;
   checkStatus.value[0].indeterminate = false;
   checkStatus.value[1].indeterminate = false;
-  statistics.value = {
-    totalClientMoney: 0,
-    caseNum: 0,
-    totalRemainingClaims: 0,
-    residualDebtPrincipal: 0,
-  };
+  resetStatistics();
   nextTick(() => {
     const table = multipleTableRef.value || proxy.$refs["multipleTableRef"];
     table?.clearSelection?.();
+    nextTick(() => {
+      isApplyingSelection.value = false;
+    });
   });
 }
 
@@ -1637,8 +1662,12 @@ function formatThirdOverdueStatus(value) {
 function handleQuery() {
   proxy.$refs["queryRef"].validate((valid) => {
     if (valid) {
+      invalidateStatisticsRequest();
       caseIds.value = [];
       selectedArr.value = [];
+      checkedType.value = [];
+      lastCheckedType.value = "";
+      queryParams.value.allQuery = false;
       queryParams.value.pageNum = 1;
       // queryParams.value.entrustingDate1 = entrustingDate.value[0];
       // queryParams.value.entrustingDate2 = entrustingDate.value[1];
@@ -1663,29 +1692,38 @@ function settleStateChange() {
 
 /** 切换推送状态 Tab 后重新加载列表 */
 function tabChange() {
+  invalidateStatisticsRequest();
+  isApplyingSelection.value = true;
   checkedType.value = [];
+  lastCheckedType.value = "";
   queryParams.value.allQuery = false;
   selectedArr.value = [];
   caseIds.value = [];
   single.value = true;
   nextTick(() => {
     proxy.$refs["multipleTableRef"]?.clearSelection?.();
+    nextTick(() => {
+      isApplyingSelection.value = false;
+    });
     getList();
   });
 }
 
 /** 重置查询条件与勾选状态 */
 function resetQuery() {
+  invalidateStatisticsRequest();
   proxy.$refs["queryRef"].resetFields();
   queryParams.value = {
     pageNum: 1,
     pageSize: 10,
-    allQuery: checkedType.value[0] === "搜索结果全选" ? true : false,
+    allQuery: false,
   };
   // entrustingDate.value = [];
   caseIds.value = [];
   settleState.value = [];
   selectedArr.value = [];
+  checkedType.value = [];
+  lastCheckedType.value = "";
   packageNameList.value = [];
   lawyerOptions.value = [];
   entrustingList.value = [];
@@ -1694,12 +1732,21 @@ function resetQuery() {
 
 /** 根据当前勾选范围统计债权金额与案件数量（防抖 500ms） */
 function getStaticForQuery() {
-  if (timer.value != null) {
-    clearTimeout(timer.value);
-    timer.value = null;
+  const selectionType = checkedType.value[0];
+  const isSearchAll = selectionType === "搜索结果全选";
+  const selectedIds = caseIds.value.filter((id) => id != null && id !== "");
+  const querySnapshot = JSON.parse(JSON.stringify(queryParams.value));
+
+  if (!isSearchAll && selectedIds.length === 0) {
+    invalidateStatisticsRequest();
+    resetStatistics();
+    return;
   }
-  timer.value = setTimeout(() => {
-    let form = JSON.parse(JSON.stringify(queryParams.value));
+
+  const requestSeq = ++statisticsRequestSeq;
+  clearStaticTimer();
+  const currentTimer = setTimeout(() => {
+    let form = JSON.parse(JSON.stringify(querySnapshot));
     if (Array.isArray(form.batchNum)) {
       form.batchNum = String(form.batchNum);
     }
@@ -1714,47 +1761,59 @@ function getStaticForQuery() {
       ? String(form.entrustingBatchNums)
       : "";
     let req = proxy.addFieldsRange(form, rangfiles);
-    if (
-      checkedType.value[0] == "本页选中" ||
-      checkedType.value[0] == undefined
-    ) {
-      req = form;
-      req.caseIds = caseIds.value.toString();
+
+    if (!isSearchAll) {
+      req = {
+        caseIds: selectedIds,
+      };
     }
-    form.entrustingBatchNums = form.entrustingBatchNums
-      ? String(form.entrustingBatchNums)
-      : "";
-    
+
     // 转换 caseIds 参数为数组格式
     const requestParams = { ...req };
-    if (requestParams.caseIds && typeof requestParams.caseIds === 'string') {
-      requestParams.caseIds = requestParams.caseIds.split(',').filter(id => id.trim());
+    if (requestParams.caseIds && typeof requestParams.caseIds === "string") {
+      requestParams.caseIds = requestParams.caseIds
+        .split(",")
+        .filter((id) => id.trim());
     }
-    
+
     getCaseCount(requestParams)
       .then((res) => {
+        if (requestSeq !== statisticsRequestSeq) return;
         statistics.value = res.data;
       })
       .catch(() => {
         /* 离开页面或参数不完整时忽略，避免 Uncaught (in promise) */
       })
       .finally(() => {
-        clearTimeout(timer.value);
-        timer.value = null;
+        if (timer.value === currentTimer) {
+          timer.value = null;
+        }
       });
   }, 500);
+  timer.value = currentTimer;
 }
 
 onUnmounted(() => {
-  if (timer.value != null) {
-    clearTimeout(timer.value);
-    timer.value = null;
-  }
+  invalidateStatisticsRequest();
 });
 watch(
   () => queryParams.value.pageSize,
   () => {
+    invalidateStatisticsRequest();
+    isApplyingSelection.value = true;
+    caseIds.value = [];
     selectedArr.value = [];
+    checkedType.value = [];
+    lastCheckedType.value = "";
+    queryParams.value.allQuery = false;
+    single.value = true;
+    resetStatistics();
+    nextTick(() => {
+      multipleTableRef.value?.clearSelection?.();
+      nextTick(() => {
+        isApplyingSelection.value = false;
+      });
+    });
   }
 );
 
@@ -1766,10 +1825,14 @@ watch(caseList, (newval) => {
   }
   if (!newval?.length) return;
   if (queryParams.value.allQuery) {
+    isApplyingSelection.value = true;
     queryParams.value.allQuery = false;
     nextTick(() => {
       selectTable().finally(() => {
         queryParams.value.allQuery = true;
+        nextTick(() => {
+          isApplyingSelection.value = false;
+        });
       });
     });
     return;
@@ -1786,10 +1849,18 @@ watch(caseList, (newval) => {
 
 // 勾选变化时合并 caseIds 并更新统计
 watch([selectedArr, checkedType], (newval) => {
+  if (isApplyingSelection.value) return;
   nextTick(() => {
+    if (isApplyingSelection.value) return;
     let select = newval[0];
     let type = newval[1][0];
     let pageIds = select.map((item) => item.caseId).filter((item) => item);
+    if (type === "搜索结果全选") {
+      caseIds.value = [];
+      single.value = false;
+      getStaticForQuery();
+      return;
+    }
     // 合并跨页已选案件 ID
     let caseTableIds = caseList.value.map((item) => item.caseId);
     caseIds.value = caseIds.value.filter(
@@ -1802,12 +1873,8 @@ watch([selectedArr, checkedType], (newval) => {
     } else if (type === "搜索结果全选") {
       getStaticForQuery();
     } else {
-      statistics.value = {
-        statistics: 0,
-        caseNum: 0,
-        totalRemainingClaims: 0,
-        residualDebtPrincipal: 0,
-      };
+      invalidateStatisticsRequest();
+      resetStatistics();
     }
   });
 });
@@ -1828,15 +1895,30 @@ function selectTable() {
 
 /** 切换本页选中 / 搜索结果全选 */
 function checkedTypeChange(val) {
-  checkedType.value.length > 1 && checkedType.value.shift(); // 仅允许单选一种模式
+  const selectedType =
+    val.length > 1
+      ? val.find((item) => item !== lastCheckedType.value) || val[val.length - 1]
+      : val[0];
+  checkedType.value = selectedType ? [selectedType] : [];
+  lastCheckedType.value = selectedType || "";
+
   if (checkedType.value.length === 0) {
+    invalidateStatisticsRequest();
+    isApplyingSelection.value = true;
     multipleTableRef.value?.clearSelection?.();
     checkStatus.value[0].indeterminate = false;
     caseIds.value = [];
     selectedArr.value = [];
     single.value = true;
     queryParams.value.allQuery = false;
+    resetStatistics();
+    nextTick(() => {
+      isApplyingSelection.value = false;
+    });
   } else if (checkedType.value[0] === "本页选中") {
+    invalidateStatisticsRequest();
+    isApplyingSelection.value = true;
+    queryParams.value.allQuery = false;
     caseIds.value = [];
     selectedArr.value = [];
     multipleTableRef.value?.clearSelection?.();
@@ -1848,10 +1930,24 @@ function checkedTypeChange(val) {
       .filter((id) => id != null && id !== "");
     selectedArr.value = [...caseList.value];
     single.value = false;
-    queryParams.value.allQuery = false;
+    getStaticForQuery();
+    nextTick(() => {
+      isApplyingSelection.value = false;
+    });
   } else {
+    invalidateStatisticsRequest();
+    isApplyingSelection.value = true;
+    caseIds.value = [];
+    queryParams.value.allQuery = false;
     caseList.value.forEach((item) => {
       multipleTableRef.value?.toggleRowSelection(item, true);
+    });
+    selectedArr.value = [...caseList.value];
+    single.value = false;
+    queryParams.value.allQuery = true;
+    getStaticForQuery();
+    nextTick(() => {
+      isApplyingSelection.value = false;
     });
   }
   if (checkedType.value[0] == "搜索结果全选") {
@@ -1865,12 +1961,18 @@ function checkedTypeChange(val) {
 
 /** 表格行勾选变化 */
 function handleSelectionChange(selection) {
+  if (isApplyingSelection.value) return;
   selectedArr.value = selection;
   if (checkedType.value[0] != "搜索结果全选") {
-    if (selectedArr.value.length == caseList.value?.length) {
+    if (
+      caseList.value?.length > 0 &&
+      selectedArr.value.length == caseList.value.length
+    ) {
       checkedType.value[0] = "本页选中";
+      lastCheckedType.value = "本页选中";
     } else {
       checkedType.value = [];
+      lastCheckedType.value = "";
     }
     const caseTableIds = caseList.value.map((item) => item.caseId);
     const pageIds = selectedArr.value
