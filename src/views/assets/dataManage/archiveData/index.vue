@@ -2,11 +2,11 @@
   <div class="app-container">
     <el-form
       ref="queryRef"
-      :model="queryParams" 
+      :model="queryParams"
       :inline="true"
       class="form-content h-50 mt20"
-      :class="{ 'h-auto': showSearch }"  
-      label-width="160px"    
+      :class="{ 'h-auto': showSearch }"
+      label-width="100px"
     >
       <el-form-item label="案件ID" prop="caseId">
         <el-input
@@ -14,7 +14,7 @@
           placeholder="请输入"
           clearable
           maxlength="20"
-          style="width: 300px"
+          style="width: 280px"
           @input="handleCaseIdInput"
           @keyup.enter="handleQuery"
         />
@@ -24,9 +24,89 @@
           v-model="queryParams.clientName"
           placeholder="请输入"
           clearable
-          style="width: 300px"
+          style="width: 280px"
           @keyup.enter="handleQuery"
         />
+      </el-form-item>
+      <el-form-item label="唯一编码" prop="uniqueCode">
+        <el-input
+          v-model="queryParams.uniqueCode"
+          placeholder="请输入"
+          clearable
+          style="width: 280px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="货架号" prop="shelfNo">
+        <el-input
+          v-model="queryParams.shelfNo"
+          placeholder="请输入"
+          clearable
+          style="width: 280px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="档案袋名称" prop="folderName">
+        <el-input
+          v-model="queryParams.folderName"
+          placeholder="请输入"
+          clearable
+          style="width: 280px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="档案袋顺序" prop="folderOrder">
+        <el-input
+          v-model="queryParams.folderOrder"
+          placeholder="请输入"
+          clearable
+          style="width: 280px"
+          @keyup.enter="handleQuery"
+        />
+      </el-form-item>
+      <el-form-item label="借阅状态" prop="borrowStatus">
+        <el-select
+          v-model="queryParams.borrowStatus"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="请选择"
+          clearable
+          style="width: 280px"
+        >
+          <el-option
+            v-for="item in borrowStatusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
+      <el-form-item label="借阅机构名称" prop="borrowOrganization">
+        <el-select
+          v-model="queryParams.borrowOrganization"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          placeholder="请选择"
+          clearable
+          filterable
+          :reserve-keyword="false"
+          style="width: 280px"
+        >
+          <el-option-group
+            v-for="group in teamOption"
+            :key="group.label"
+            :label="group.label"
+          >
+            <el-option
+              v-for="item in group.children"
+              :key="item.id"
+              :label="item.label"
+              :value="item.id"
+            />
+          </el-option-group>
+        </el-select>
       </el-form-item>
     </el-form>
     <div class="text-center query-actions">
@@ -106,18 +186,42 @@
       />
       <el-table-column
         v-if="columns[6].visible"
-        label="文件命名"
+        label="档案类型"
         align="center"
-        prop="fileName"
-        min-width="200"
+        prop="fileType"
+        min-width="140"
         show-overflow-tooltip
       />
       <el-table-column
         v-if="columns[7].visible"
+        label="文件命名"
+        align="center"
+        prop="fileName"
+        min-width="280"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        v-if="columns[8].visible"
         label="是否交割"
         align="center"
         prop="isDelivered"
         min-width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        v-if="columns[9].visible"
+        label="借阅状态"
+        align="center"
+        prop="borrowingStatus"
+        min-width="120"
+        show-overflow-tooltip
+      />
+      <el-table-column
+        v-if="columns[10].visible"
+        label="借阅机构名称"
+        align="center"
+        prop="teamName"
+        min-width="160"
         show-overflow-tooltip
       />
     </el-table>
@@ -144,7 +248,17 @@
 import AddProjectInfoDrawer from "./drawer/AddProjectInfoDrawer.vue";
 import { ElMessageBox } from "element-plus";
 import { archiveManageList } from "@/api/assets/dataManage";
+import { getTeamTree } from "@/api/team/team";
+
 const { proxy } = getCurrentInstance();
+
+const borrowStatusOptions = [
+  { label: "未借出", value: "未借出" },
+  { label: "已借出", value: "已借出" },
+  { label: "已归还", value: "已归还" },
+];
+
+const teamOption = ref([]);
 
 const queryRef = ref(null);
 const loading = ref(false);
@@ -161,6 +275,12 @@ const queryParams = reactive({
   pageSize: 10,
   caseId: "",
   clientName: "",
+  uniqueCode: "",
+  shelfNo: "",
+  folderName: "",
+  folderOrder: "",
+  borrowStatus: [],
+  borrowOrganization: [],
 });
 
 const columns = ref([
@@ -170,19 +290,42 @@ const columns = ref([
   { key: 3, label: "货架号", visible: true },
   { key: 4, label: "档案袋名称", visible: true },
   { key: 5, label: "档案袋顺序", visible: true },
-  { key: 6, label: "文件命名", visible: true },
-  { key: 7, label: "是否交割", visible: true },
+  { key: 6, label: "档案类型", visible: true },
+  { key: 7, label: "文件命名", visible: true },
+  { key: 8, label: "是否交割", visible: true },
+  { key: 9, label: "借阅状态", visible: true },
+  { key: 10, label: "借阅机构名称", visible: true },
 ]);
 
-function getList() {
-  loading.value = true;
+function buildListQuery() {
   const req = {
-    caseId: queryParams.caseId ? Number(queryParams.caseId) || queryParams.caseId : undefined,
-    clientName: queryParams.clientName || undefined,
     pageNum: queryParams.pageNum,
     pageSize: queryParams.pageSize,
   };
-  archiveManageList(req)
+  if (queryParams.caseId) {
+    req.caseId = Number(queryParams.caseId) || queryParams.caseId;
+  }
+  if (queryParams.clientName) req.clientName = queryParams.clientName;
+  if (queryParams.uniqueCode) req.uniqueCode = queryParams.uniqueCode;
+  if (queryParams.shelfNo) req.shelfNo = queryParams.shelfNo;
+  if (queryParams.folderName) req.folderName = queryParams.folderName;
+  if (queryParams.folderOrder) req.folderOrder = queryParams.folderOrder;
+  if (queryParams.borrowStatus?.length) {
+    req.borrowStatus = String(queryParams.borrowStatus);
+  }
+  if (queryParams.borrowOrganization?.length) {
+    req.borrowOrganization = String(
+      queryParams.borrowOrganization.map(
+        (item) => String(item).split(":")[1] ?? item
+      )
+    );
+  }
+  return req;
+}
+
+function getList() {
+  loading.value = true;
+  archiveManageList(buildListQuery())
     .then((res) => {
       tableList.value = Array.isArray(res?.rows) ? res.rows : [];
       total.value = Number(res?.total) || 0;
@@ -212,9 +355,19 @@ function resetQuery() {
     pageSize: 10,
     caseId: "",
     clientName: "",
+    uniqueCode: "",
+    shelfNo: "",
+    folderName: "",
+    folderOrder: "",
+    borrowStatus: [],
+    borrowOrganization: [],
   });
   getList();
 }
+
+getTeamTree().then((res) => {
+  teamOption.value = res.data || [];
+});
 
 function handleAdd() {
   drawerMode.value = "add";
