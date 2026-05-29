@@ -597,7 +597,7 @@
         </template>
       </el-dropdown>
       <el-dropdown
-        v-hasPermi="['case:manage:pushToAli']"
+        v-hasPermi="['case:manage:recallToAli']"
         class="ml10"
         @command="handleRevokeCommand"
       >
