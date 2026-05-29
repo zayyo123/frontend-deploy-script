@@ -683,7 +683,7 @@
     <el-row class="mb10"> </el-row>
 
     <!-- 推送状态 Tab：未推送 / 已推送 / 推送已撤回 / 全部 -->
-    <el-tabs class="mb8" v-model="activeTab" @tab-click="tabChange">
+    <el-tabs class="mb8" v-model="activeTab" @tab-change="tabChange">
       <el-tab-pane
         v-for="item in allocation"
         :key="item.code"
@@ -1691,7 +1691,10 @@ function settleStateChange() {
 }
 
 /** 切换推送状态 Tab 后重新加载列表 */
-function tabChange() {
+function tabChange(tabName) {
+  if (tabName !== undefined) {
+    activeTab.value = tabName;
+  }
   invalidateStatisticsRequest();
   isApplyingSelection.value = true;
   checkedType.value = [];
