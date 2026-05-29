@@ -213,7 +213,7 @@ async function handleImport() {
   stepLoading.value = true;
   try {
     await importLawsuitArchiveExcel({
-      url: fileUrl.value,
+      fileUrl: fileUrl.value,
       originalFilename,
     });
     confirmResult.value = {
