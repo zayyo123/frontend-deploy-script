@@ -1,5 +1,4 @@
 import request from "@/utils/request";
-import { tansParams } from "@/utils/ruoyi";
 
 // 查询诉讼档案列表
 export function selectLawsuitArchiveList(query) {
@@ -46,13 +45,11 @@ export function selectLawsuitArchiveWithDetail(query) {
   });
 }
 
-// 导入/更新公共档案 Excel（表单传参）
+// 导入/更新公共档案 Excel
 export function importLawsuitArchiveExcel(data) {
   return request({
     url: "/caseManage/lawsuitArchive/importExcel",
     method: "post",
     data,
-    transformRequest: [(params) => tansParams(params)],
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
   });
 }
