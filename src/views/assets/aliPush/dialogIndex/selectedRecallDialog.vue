@@ -19,11 +19,8 @@
               <CaseSelectionHintTooltip placement="top" inline :show-leading-icon="false">
                 <p class="recall-rule-title">操作撤回阿里的案件，满足以下条件的不撤回：</p>
                 <ol>
-                  <li>未推送阿里或已撤回的案件不撤回；</li>
-                  <li>案件的还款状态为结清还款、部分还款的案件不撤回；</li>
-                  <li>案件状态为停催的案件不撤回；</li>
-                  <li>案件的结清状态为已结清的案件不撤回；</li>
-                  <li>案件的第三方逾期天数小于或等于10天的案件不撤回；</li>
+                  <li>未推送阿里或推送已撤回的案件不撤回；</li>
+                  <li>已推送且有承诺的案件，第三方逾期天数小于或等于10天的案件不撤回；</li>
                 </ol>
               </CaseSelectionHintTooltip>
             </span>
