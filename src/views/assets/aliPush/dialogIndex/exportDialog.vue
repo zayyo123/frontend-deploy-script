@@ -59,11 +59,12 @@ const { form, rules } = toRefs(data);
 /** 打开导出弹窗 */
 async function opendialog() {
   reset();
-  if (props.caseIds.length === 0) {
+  const isSearchAll = props.checkedType === "搜索结果全选";
+  if (!isSearchAll && props.caseIds.length === 0) {
     proxy.$modal.msgWarning("请选择案件");
     return false;
   }
-  if (props.checkedType === "本页选中" || props.checkedType === undefined) {
+  if (!isSearchAll) {
     form.value.caseIds = props.caseIds;
   } else {
     const querydata = JSON.parse(JSON.stringify(props.query || {}));
