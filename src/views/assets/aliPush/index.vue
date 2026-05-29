@@ -297,9 +297,9 @@
           <el-input v-model="queryParams.clientOverdueDays2" clearable />
         </div>
       </el-form-item>
-      <el-form-item label="第三方案件逾期状态" prop="hirdOverdueStatus">
+      <el-form-item label="第三方履约状态" prop="thirdOverdueStatus">
         <el-select
-          v-model="queryParams.hirdOverdueStatus"
+          v-model="queryParams.thirdOverdueStatus"
           placeholder="请选择"
           clearable
           filterable
@@ -314,7 +314,7 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="第三方案件逾期天数">
+      <el-form-item label="第三方逾期天数">
         <div class="range-area" style="width: 320px">
           <el-input
             v-model="queryParams.thirdOverdueDays1"
@@ -963,37 +963,25 @@
         v-if="columns[17].visible"
       />
       <el-table-column
-        label="第三方案件逾期状态"
+        label="第三方履约状态"
         align="center"
-        key="hirdOverdueStatus"
-        prop="hirdOverdueStatus"
+        key="thirdOverdueStatus"
+        prop="thirdOverdueStatus"
         width="130px"
         v-if="columns[30].visible"
       >
         <template #default="{ row }">
-          <span>{{ formatThirdOverdueStatus(row.hirdOverdueStatus) }}</span>
+          <span>{{ formatThirdOverdueStatus(row.thirdOverdueStatus) }}</span>
         </template>
       </el-table-column>
       <el-table-column
-        label="第三方案件逾期天数"
+        label="第三方逾期天数"
         align="center"
-        key="thirdOverdueDays1"
-        prop="thirdOverdueDays1"
+        key="thirdOverdueDays"
+        prop="thirdOverdueDays"
         width="130px"
         v-if="columns[31].visible"
-      >
-        <template #default="{ row }">
-          <span>
-            {{
-              row.thirdOverdueDays1 != null && row.thirdOverdueDays1 !== ""
-                ? row.thirdOverdueDays2 != null && row.thirdOverdueDays2 !== ""
-                  ? `${row.thirdOverdueDays1}-${row.thirdOverdueDays2}`
-                  : row.thirdOverdueDays1
-                : "-"
-            }}
-          </span>
-        </template>
-      </el-table-column>
+      />
       <el-table-column
         label="剩余应还债权总额"
         align="center"
@@ -1256,7 +1244,7 @@ const data = reactive({
     pageSize: 50,
     allQuery: false, // 是否搜索结果全选
     ticketType: [], // 工单类型列表
-    hirdOverdueStatus: undefined,
+    thirdOverdueStatus: undefined,
     thirdOverdueDays1: undefined,
     thirdOverdueDays2: undefined,
   },
@@ -1406,8 +1394,8 @@ const columns = ref([
   { key: 27, label: "停催类型", visible: true },
   { key: 28, label: "账龄", visible: true },
   { key: 29, label: "还款状态", visible: true },
-  { key: 30, label: "第三方案件逾期状态", visible: true },
-  { key: 31, label: "第三方案件逾期天数", visible: true },
+  { key: 30, label: "第三方履约状态", visible: true },
+  { key: 31, label: "第三方逾期天数", visible: true },
 ]);
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
@@ -1417,8 +1405,8 @@ const settlementStatus = [
   { label: "结清还款", value: 2 },
 ];
 const thirdOverdueStatusOptions = [
-  { label: "未逾期", value: "0" },
-  { label: "逾期", value: "1" },
+  { label: "正常履约", value: "0" },
+  { label: "已逾期", value: "1" },
 ];
 const productType = ref([]);
 const provinceScreening = ref([]);
@@ -1651,8 +1639,8 @@ function getWorkOrderTypes() {
 }
 
 function formatThirdOverdueStatus(value) {
-  if (value === 0 || value === "0") return "未逾期";
-  if (value === 1 || value === "1") return "逾期";
+  if (value === 0 || value === "0") return "正常履约";
+  if (value === 1 || value === "1") return "已逾期";
   return value || "-";
 }
 
