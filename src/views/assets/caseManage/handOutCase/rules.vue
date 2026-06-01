@@ -261,7 +261,9 @@
 
 <script setup name="Rules">
 import optTeam from "@/components/CaseOptTeam";
-import { previewAllocationResults } from "@/api/assets/casemanage.js";
+import {
+  previewAllocationResults,
+} from "@/api/assets/casemanage.js";
 import {
   getStrategyOption,
   getStrategyRulesChinese,
@@ -322,6 +324,27 @@ const previewData = ref({
 });
 
 const { form, rules } = toRefs(data);
+
+function startPreviewAllocation(reqFrom) {
+  isShowDivisionalLoad.value = "block";
+  localStorage.setItem(`case-manage-rules-loading-${route.query.time}`, "block");
+  previewAllocationResults(reqFrom)
+    .then((res) => {
+      localStorage.setItem(
+        `case-manage-rules-no-${route.query.time}`,
+        res.data.scheduleNo
+      );
+      proxy.$refs["divisionalLoadRef"].pollTime(
+        res.data.scheduleNo,
+        "0"
+      );
+      loading.value = false;
+      stepActive.value++;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
 
 onMounted(() => {
   goToRules();
@@ -424,7 +447,7 @@ function downloadDetails() {
 
 //下一步
 function nextstep() {
-  proxy.$refs["formRef"].validate((valid) => {
+  proxy.$refs["formRef"].validate(async (valid) => {
     if (valid) {
       form.value.queryParam = JSON.parse(JSON.stringify(reqQuery.value));
       delete form.value.queryParam.strategyId;
@@ -442,47 +465,30 @@ function nextstep() {
       
       let reqFrom = form.value;
       loading.value = true;
-      proxy.$refs["optteamRef"].exposeData().then((res) => {
-        if (res && res.length > 0) {
-          reqFrom.allocationTeamList = res;
-          reqFrom.allocationTeamList.forEach((item, index) => {
-            item.sort = index + 1;
-          });
-          isShowDivisionalLoad.value = "block";
-          localStorage.setItem(
-            `case-manage-rules-loading-${route.query.time}`,
-            "block"
-          );
-          if (reqFrom.bringDiary) {
-            reqFrom.historyPower = reqFrom.historicalCate
-              ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
-              .join("");
-          } else {
-            reqFrom.historyPower = reqFrom.aiDringDiary;
-          }
-          reqFrom = JSON.parse(JSON.stringify(reqFrom));
-          reqFrom.aiDringDiary = true;
-          reqFrom.bringDiary = false;
-          previewAllocationResults(reqFrom)
-            .then((res) => {
-              localStorage.setItem(
-                `case-manage-rules-no-${route.query.time}`,
-                res.data.scheduleNo
-              );
-              proxy.$refs["divisionalLoadRef"].pollTime(
-                res.data.scheduleNo,
-                "0"
-              );
-              loading.value = false;
-              stepActive.value++;
-            })
-            .catch(() => {
-              loading.value = false;
-            });
-        } else {
+      try {
+        const res = await proxy.$refs["optteamRef"].exposeData();
+        if (!res || res.length === 0) {
           loading.value = false;
+          return;
         }
-      });
+        reqFrom.allocationTeamList = res;
+        reqFrom.allocationTeamList.forEach((item, index) => {
+          item.sort = index + 1;
+        });
+        if (reqFrom.bringDiary) {
+          reqFrom.historyPower = reqFrom.historicalCate
+            ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+            .join("");
+        } else {
+          reqFrom.historyPower = reqFrom.aiDringDiary;
+        }
+        reqFrom = JSON.parse(JSON.stringify(reqFrom));
+        reqFrom.aiDringDiary = true;
+        reqFrom.bringDiary = false;
+        startPreviewAllocation(reqFrom);
+      } catch (_) {
+        loading.value = false;
+      }
     }
   });
 }

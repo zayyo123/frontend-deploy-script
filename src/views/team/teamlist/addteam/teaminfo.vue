@@ -7,7 +7,7 @@
           <el-col :span="24">
             <el-form-item label="一级分类" prop="teamLevelType">
               <el-radio-group v-model="form.teamLevelType">
-                <el-radio v-for="item in categoryOptions" :key="item.teamType" :label="item.teamType">
+                <el-radio v-for="item in levelTypeOptions" :key="item.teamType" :label="item.teamType">
                   {{ item.teamType }}
                 </el-radio>
               </el-radio-group>
@@ -215,6 +215,15 @@ const validateAccount = (rule, value, callback) => {
   }
 };
 
+// 机构名称校验：调诉通系统不允许下划线
+const validateCname = (rule, value, callback) => {
+  if (form.value.teamLevelType === "调诉通系统" && value && value.includes("_")) {
+    callback(new Error("机构名称不允许输入下划线"));
+  } else {
+    callback();
+  }
+};
+
 const categoryOptions = ref([]); //团队类型
 
 const data = reactive({
@@ -227,7 +236,10 @@ const data = reactive({
   rules: {
     teamLevelType: [{ required: true, message: "请选择一级类别", trigger: "change" }],
     category: [{ required: true, message: "请选择机构类别", trigger: "change" }],
-    cname: [{ required: true, message: "请输入机构名称", trigger: "blur" }],
+    cname: [
+      { required: true, message: "请输入机构名称", trigger: "blur" },
+      { validator: validateCname, trigger: "blur" },
+    ],
     contact: [{ required: true, validator: validatePhone, trigger: "blur" }],
     account: [{ required: true, validator: validateAccount, trigger: "blur" }],
     machine: [{ required: true, validator: validateMachine, trigger: "blur" }],
@@ -260,7 +272,22 @@ const teamTypeList = ref([]);
 
 let teamAttachments = inject("teamAttachments");
 
+const specialTeamLevelTypes = ["调诉通系统"];
+
+const levelTypeOptions = computed(() => {
+  const list = Array.isArray(categoryOptions.value) ? [...categoryOptions.value] : [];
+  specialTeamLevelTypes.forEach((typeName) => {
+    if (!list.some((item) => item?.teamType === typeName)) {
+      list.push({ teamType: typeName, categoryList: ["调诉通系统机构"] });
+    }
+  });
+  return list;
+});
+
 const changelawyer = computed(() => (value) => {
+  if (specialTeamLevelTypes.includes(value)) {
+    return ["调诉通系统机构"];
+  }
   let newLayer = [];
   if (categoryOptions.value.length > 0) {
     const lawyerArr = categoryOptions.value.filter(
@@ -281,6 +308,13 @@ const getSelectDictData = () => {
 };
 
 getSelectDictData();
+
+watch(
+  () => form.value.teamLevelType,
+  () => {
+    form.value.category = undefined;
+  }
+);
 
 function initMap() {
   // 百度地图API功能

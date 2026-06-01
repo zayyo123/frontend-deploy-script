@@ -197,7 +197,7 @@ function downloadExport(row) {
       const isZipFile = activeTab.value === '批量下载发函';
       const fileExtension = isZipFile ? 'zip' : 'xlsx';
       const contentType = isZipFile ? 'application/zip' : 'application/vnd.ms-excel';
-      
+
       // 生成文件名
       let fileName = row.fileName;
       if (isZipFile && row.createTime) {
@@ -205,7 +205,7 @@ function downloadExport(row) {
         const timeStr = row.createTime.replace(/[-:\s]/g, '');
         fileName = `${timeStr}_批量下载函件`;
       }
-      
+
       const downloadUrl = window.URL.createObjectURL(
         //new Blob() 对后端返回文件流类型处理
         new Blob([res], {

@@ -44,6 +44,7 @@ export function checkPreAllocationSuccess(data) {
         data
     });
 }
+
 //提交预分案
 
 export function submitAllocation(data) {

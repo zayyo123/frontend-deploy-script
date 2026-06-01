@@ -154,16 +154,35 @@ function handleUpload(options) {
   }).then(res => {
     const resp = res?.data;
     if (resp?.code === 200) {
-      // element-plus 的 file 对象最终会进入 fileList，并由父组件通过 v-model 获得成功文件
-      // 这里尽量直接修改传入的 `file`，避免 uid 查找失败导致父组件拿不到 url
       const target = fileItem || file;
+      const fileData = resp?.data || {};
+      const finalUrl = fileData.url || resp.url || "";
+      const finalName = fileData.originalFilename || fileData.fileName || fileData.name || resp.originalFilename || resp.fileName || resp.name || target?.name;
       if (target) {
         target.status = "success";
-        target.url = resp.url;
+        target.url = finalUrl;
         // 兼容业务层保存字段口径
-        target.fileUrl = resp.url;
-        target.fileName = resp.originalFilename || resp.fileName || resp.name || target.fileName;
-        target.name = resp.originalFilename || resp.fileName || resp.name || target.name;
+        target.fileUrl = finalUrl;
+        target.path = finalUrl;
+        target.fileName = finalName;
+        target.name = finalName;
+      }
+      // 兜底：确保成功文件一定落到 fileList，避免表单校验仍认为空
+      const existingIndex = fileList.value.findIndex((f) => f?.uid === (target?.uid || file?.uid));
+      const normalizedFile = {
+        ...(target || file || {}),
+        uid: target?.uid || file?.uid,
+        status: "success",
+        url: finalUrl,
+        fileUrl: finalUrl,
+        path: finalUrl,
+        fileName: finalName,
+        name: finalName,
+      };
+      if (existingIndex > -1) {
+        fileList.value.splice(existingIndex, 1, normalizedFile);
+      } else {
+        fileList.value.push(normalizedFile);
       }
 
       // 向外抛出完整接口返回值（res.data）

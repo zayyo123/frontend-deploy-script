@@ -87,7 +87,9 @@
 <script setup>
 import { getToken } from "@/utils/auth";
 import { templateAllocation } from "@/api/assets/casemanage.js";
+import { ElMessageBox } from "element-plus";
 const { proxy } = getCurrentInstance();
+const router = useRouter();
 const emits = defineEmits(["querylist"]);
 const open = ref(false);
 const loading = ref(false);
@@ -123,6 +125,7 @@ const upload = reactive({
 const files = ref([]); //上传成功文件列表
 
 const hintOpen = ref(false);
+const LITIGATION_CONFIG_PATH = "/assetLitigationManagement/litigationConfig";
 
 //打开弹窗
 function opendialog() {
@@ -236,8 +239,31 @@ function submit() {
           cancel();
           hintOpen.value = true;
         })
-        .catch(() => {
+        .catch(async (err) => {
           loading.value = false;
+          const msg =
+            err?.msg ||
+            err?.message ||
+            err?.response?.data?.msg ||
+            "";
+          if (!msg.includes("暂未关联诉讼配置")) return;
+          const lawsuitConfigErrorMessage =
+            "即将委案调诉通机构的案件，所属的资产批次，暂未关联诉讼配置，请先前往关联诉讼配置";
+          try {
+            await ElMessageBox.confirm(lawsuitConfigErrorMessage, "系统校验提示", {
+              type: "warning",
+              confirmButtonText: "立即前往",
+              cancelButtonText: "知道了",
+              closeOnClickModal: false,
+              closeOnPressEscape: false,
+              distinguishCancelAndClose: true,
+            });
+            open.value = false;
+            hintOpen.value = false;
+            router.push({ path: LITIGATION_CONFIG_PATH });
+          } catch (_) {
+
+          }
         });
     }
   });

@@ -268,7 +268,7 @@
           </el-option-group>
         </el-select>
       </el-form-item>
-      <el-form-item label="省份筛选" prop="registerList">
+      <el-form-item label="省份筛选" prop="censusRegion">
         <el-cascader
           @focus="getProvince"
           v-model="registerList"
@@ -294,6 +294,15 @@
           </el-checkbox>
         </template>
       </el-cascader>
+      </el-form-item>
+      <el-form-item label="户籍地法院" prop="clientCensusCourt">
+        <el-input
+          v-model="queryParams.clientCensusCourt"
+          placeholder="请输入户籍地法院"
+          clearable
+          style="width: 320px"
+          @keyup.enter="handleQuery"
+        />
       </el-form-item>
       <el-form-item label="实际逾期天数">
         <div class="range-area" style="width: 320px">
@@ -849,7 +858,7 @@
         key="ycContractNo"
         prop="ycContractNo"
         width="170px"
-        v-if="columns[31].visible"
+        v-if="columns[35].visible"
         show-overflow-tooltip
       />
       <el-table-column
@@ -858,7 +867,7 @@
         key="ticketType"
         prop="ticketType"
         width="120px"
-        v-if="columns[29].visible"
+        v-if="columns[33].visible"
         show-overflow-tooltip
       />
       <el-table-column
@@ -867,7 +876,7 @@
         key="promiseCustomers"
         prop="promiseCustomers"
         width="80px"
-        v-if="columns[26].visible"
+        v-if="columns[30].visible"
       >
         <template #default="{ row }">
           <span>{{ row.promiseCustomers ? "是" : "否" }}</span>
@@ -879,7 +888,7 @@
         key="stopUrgingType"
         prop="stopUrgingType"
         width="180px"
-        v-if="columns[27].visible"
+        v-if="columns[31].visible"
       />
       <el-table-column
         label="借据号"
@@ -912,7 +921,7 @@
         key="repaymentStatus"
         prop="repaymentStatu"
         width="120"
-        v-if="columns[29].visible"
+        v-if="columns[33].visible"
       >
         <template #default="{ row }">
           <span>{{ formatRepaymentState(row.repaymentStatus) }}</span>
@@ -999,29 +1008,52 @@
         v-if="columns[12].visible"
       />
       <el-table-column
-        label="证件号码【户籍地】"
+        label="证件号码"
         align="center"
         key="clientIdcard"
         prop="clientIdcard"
         v-if="columns[13].visible"
         width="180"
-      >
-        <template #default="{ row }">
-          <div>
-            {{ row.clientIdcard }}
-          </div>
-          <div class="text-ellipsis">
-            {{ `【${row.clientCensusRegister || "--"}】` }}
-          </div>
-        </template>
-      </el-table-column>
+      />
+      <el-table-column
+        label="户籍省"
+        align="center"
+        key="clientCensusProvince"
+        prop="clientCensusProvince"
+        v-if="columns[14].visible"
+        min-width="120"
+      />
+      <el-table-column
+        label="户籍市"
+        align="center"
+        key="clientCensusCity"
+        prop="clientCensusCity"
+        v-if="columns[15].visible"
+        min-width="120"
+      />
+      <el-table-column
+        label="户籍区"
+        align="center"
+        key="clientCensusArea"
+        prop="clientCensusArea"
+        v-if="columns[16].visible"
+        min-width="120"
+      />
       <el-table-column
         label="手机号码"
         width="110"
         align="center"
         key="clientPhone"
         prop="clientPhone"
-        v-if="columns[14].visible"
+        v-if="columns[17].visible"
+      />
+      <el-table-column
+        label="户籍地法院"
+        min-width="140"
+        align="center"
+        key="clientCensusCourt"
+        prop="clientCensusCourt"
+        v-if="columns[18].visible"
       />
       <el-table-column
         label="债权总金额"
@@ -1030,7 +1062,7 @@
         prop="clientMoney"
         sortable="clientMoney"
         width="180"
-        v-if="columns[15].visible"
+        v-if="columns[19].visible"
       >
         <template #header>
           <span>债权总金额</span>
@@ -1058,7 +1090,7 @@
         prop="clientResidualPrincipal"
         sortable="clientResidualPrincipal"
         width="180"
-        v-if="columns[16].visible"
+        v-if="columns[20].visible"
       >
         <template #header>
           <span>债权本金</span>
@@ -1084,7 +1116,7 @@
         prop="clientOverdueDays"
         sortable="clientOverdueDays"
         width="130px"
-        v-if="columns[17].visible"
+        v-if="columns[21].visible"
       />
       <el-table-column
         label="剩余应还债权总额"
@@ -1093,7 +1125,7 @@
         prop="remainingDue"
         sortable="remainingDue"
         width="190px"
-        v-if="columns[18].visible"
+        v-if="columns[22].visible"
       >
         <template #header>
           <span>剩余应还债权总额</span>
@@ -1119,7 +1151,7 @@
         sortable="syYhPrincipal"
         width="180px"
         prop="syYhPrincipal"
-        v-if="columns[19].visible"
+        v-if="columns[23].visible"
       >
         <template #header>
           <span>剩余债权本金</span>
@@ -1145,7 +1177,7 @@
         key="accountPeriod"
         prop="accountPeriod"
         sortable="accountPeriod"
-        v-if="columns[20].visible"
+        v-if="columns[24].visible"
       />
       <el-table-column
         label="账龄"
@@ -1154,7 +1186,7 @@
         key="accountPeriodNum"
         prop="accountPeriodNum"
         sortable="accountPeriodNum"
-        v-if="columns[28].visible"
+        v-if="columns[32].visible"
       />
       <el-table-column
         label="跟进状态"
@@ -1164,7 +1196,7 @@
         prop="followUpState"
         sortable="followUpState"
         width="100"
-        v-if="columns[21].visible"
+        v-if="columns[25].visible"
       />
       <el-table-column
         label="结清时间"
@@ -1172,7 +1204,7 @@
         key="clearDate"
         prop="clearDate"
         :width="160"
-        v-if="columns[22].visible"
+        v-if="columns[26].visible"
       />
       <el-table-column
         label="委案天数"
@@ -1182,14 +1214,14 @@
         :width="100"
         prop="commissionedDays"
         sortable="commissionedDays"
-        v-if="columns[23].visible"
+        v-if="columns[27].visible"
       />
       <el-table-column
         label="委案日期"
         align="center"
         key="entrustingCaseDate"
         prop="entrustingCaseDate"
-        v-if="columns[24].visible"
+        v-if="columns[28].visible"
         width="100"
       />
       <el-table-column
@@ -1197,7 +1229,7 @@
         align="center"
         key="returnCaseDate"
         prop="returnCaseDate"
-        v-if="columns[25].visible"
+        v-if="columns[29].visible"
         width="100"
       />
       <el-table-column
@@ -1205,7 +1237,7 @@
         align="center"
         key="isDishonest"
         prop="isDishonest"
-        v-if="columns[30].visible"
+        v-if="columns[34].visible"
         width="120"
       />
       <el-table-column label="操作" width="100" fixed="right">
@@ -1484,24 +1516,29 @@ const columns = ref([
   { key: 10, label: "员工工号", visible: true },
   { key: 11, label: "姓名", visible: true },
   { key: 12, label: "证件类型", visible: true },
-  { key: 13, label: "证件号码【户籍地】", visible: true },
-  { key: 14, label: "手机号码", visible: true },
-  { key: 15, label: "债权总金额", visible: true },
-  { key: 16, label: "债权本金", visible: true },
-  { key: 17, label: "实际逾期天数", visible: true },
-  { key: 18, label: "剩余应还债权总额", visible: true },
-  { key: 19, label: "剩余债权本金", visible: true },
-  { key: 20, label: "账期", visible: true },
-  { key: 21, label: "跟进状态", visible: true },
-  { key: 22, label: "结清时间", visible: true },
-  { key: 23, label: "委案天数", visible: true },
-  { key: 24, label: "委案日期", visible: true },
-  { key: 25, label: "退案日期", visible: true },
-  { key: 26, label: "承诺客户", visible: true },
-  { key: 27, label: "停催类型", visible: true },
-  { key: 28, label: "账龄", visible: true },
-  { key: 29, label: "还款状态", visible: true },
-  { key: 30, label: "是否失信被执行人", visible: true },
+  { key: 13, label: "证件号码", visible: true },
+  { key: 14, label: "户籍省", visible: true },
+  { key: 15, label: "户籍市", visible: true },
+  { key: 16, label: "户籍区", visible: true },
+  { key: 17, label: "手机号码", visible: true },
+  { key: 18, label: "户籍地法院", visible: true },
+  { key: 19, label: "债权总金额", visible: true },
+  { key: 20, label: "债权本金", visible: true },
+  { key: 21, label: "实际逾期天数", visible: true },
+  { key: 22, label: "剩余应还债权总额", visible: true },
+  { key: 23, label: "剩余债权本金", visible: true },
+  { key: 24, label: "账期", visible: true },
+  { key: 25, label: "跟进状态", visible: true },
+  { key: 26, label: "结清时间", visible: true },
+  { key: 27, label: "委案天数", visible: true },
+  { key: 28, label: "委案日期", visible: true },
+  { key: 29, label: "退案日期", visible: true },
+  { key: 30, label: "承诺客户", visible: true },
+  { key: 31, label: "停催类型", visible: true },
+  { key: 32, label: "账龄", visible: true },
+  { key: 33, label: "还款状态", visible: true },
+  { key: 34, label: "还款状态", visible: true },
+  { key: 35, label: "是否失信被执行人", visible: true },
 ]);
 
 //还款状态、产品类型、省份筛、委案团队选下拉框
@@ -1521,7 +1558,10 @@ const cascaderProps = {
 };
 
 const areaNameList = computed(() => {
-  return registerList.value.map((item) => item.join("")).join(",");
+  return registerList.value
+    .map((item) => (Array.isArray(item) ? item.join("/") : String(item || "")))
+    .filter(Boolean)
+    .join(",");
 });
 
 // 省市区三级联动假数据
@@ -1574,7 +1614,7 @@ function getList() {
     delete form.caseId;
   }
 
-  form.registerList = areaNameList.value || undefined;
+  form.censusRegion = areaNameList.value || undefined;
   caseManageList(form)
     .then((res) => {
       caseList.value = res.rows;
@@ -1825,7 +1865,7 @@ function getStaticForQuery() {
         .join(",");
       delete form.caseId;
     }
-    form.registerList = areaNameList.value || undefined;
+    form.censusRegion = areaNameList.value || undefined;
     delete form.pageNum;
     delete form.pageSize;
     form.entrustingBatchNums = form.entrustingBatchNums
@@ -2052,7 +2092,7 @@ function toFast() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
-    obj.registerList = areaNameList.value || undefined;
+    obj.censusRegion = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2080,7 +2120,7 @@ function toRules() {
     obj.entrustingBatchNums = obj.entrustingBatchNums
       ? String(obj.entrustingBatchNums)
       : "";
-    obj.registerList = areaNameList.value || undefined;
+    obj.censusRegion = areaNameList.value || undefined;
   }
   let time = new Date().getTime();
   let objStorage = {
@@ -2130,7 +2170,7 @@ async function handleExport(i) {
         delete form.caseId;
       }
 
-      form.registerList = areaNameList.value || undefined;
+      form.censusRegion = areaNameList.value || undefined;
       form.pageNum = undefined;
       form.pageSize = undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
@@ -2221,7 +2261,7 @@ function openLabelCase() {
     if (Array.isArray(data.queryParams.ticketType)) {
       data.queryParams.ticketType = data.queryParams.ticketType.join(",");
     }
-    data.queryParams.registerList = areaNameList.value || undefined;
+    data.queryParams.censusRegion = areaNameList.value || undefined;
   }
   proxy.$refs["labelCaseRef"].opendialog(data);
 }
@@ -2269,7 +2309,7 @@ function propData(query) {
     delete form.caseId;
   }
 
-  form.registerList = areaNameList.value || undefined;
+  form.censusRegion = areaNameList.value || undefined;
   return form;
 }
 //获取委案批次号
@@ -2482,7 +2522,7 @@ const toPreDivision = async () => {
       if (Array.isArray(form.ticketType)) {
         form.ticketType = form.ticketType.join(",");
       }
-      form.registerList = areaNameList.value || undefined;
+      form.censusRegion = areaNameList.value || undefined;
       form.entrustingBatchNums = form.entrustingBatchNums
         ? String(form.entrustingBatchNums)
         : "";

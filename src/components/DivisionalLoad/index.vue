@@ -14,9 +14,14 @@
 
 <script setup>
 import { scheduleAllocation } from "@/api/assets/casemanage.js"
+import { ElMessageBox } from "element-plus"
+import { useRouter } from "vue-router"
 const schedule = ref(0) // 进度值
 const timeId = ref(null) // 定时器
 const remarks = ref(undefined) // 描述
+const hasShowLawsuitConfigError = ref(false) // 诉讼配置缺失提示只弹一次
+const lawsuitConfigErrorMessage = "即将委案调诉通机构的案件，所属的资产批次，暂未关联诉讼配置，请先前往关联诉讼配置。"
+const router = useRouter()
 const props = defineProps({
   getData: {
     type: Function
@@ -28,6 +33,8 @@ const props = defineProps({
 const normal = ref(true)
 async function pollTime(scheduleNo, num) {
   normal.value = true
+  // 每次开始新一轮轮询时，允许再次弹出“诉讼配置缺失”提示
+  hasShowLawsuitConfigError.value = false
   if (num) {
     schedule.value = 0
   } else {
@@ -46,6 +53,29 @@ function getSchedule(scheduleNo) {
   const reqForm = { scheduleNo }
   scheduleAllocation(reqForm).then(res => {
     if (res.code == 200) {
+      if (res?.data?.tstLawsuitConfigError) {
+        normal.value = false
+        remarks.value = lawsuitConfigErrorMessage
+        props.getData({
+          ...res.data,
+          normal: false,
+          remarks: lawsuitConfigErrorMessage
+        })
+        if (!hasShowLawsuitConfigError.value) {
+          hasShowLawsuitConfigError.value = true
+          ElMessageBox.confirm(lawsuitConfigErrorMessage, "提示", {
+            confirmButtonText: "立即前往",
+            cancelButtonText: "知道了",
+            showClose: false,
+            closeOnClickModal: false,
+            closeOnPressEscape: false,
+            type: "warning"
+          }).then(() => {
+            router.push("/assetLitigationManagement/litigationConfig")
+          }).catch(() => {})
+        }
+        return
+      }
       if (res.data.normal) {
         sessionStorage.setItem(props.scheduleName, res.data.schedule)
         schedule.value = res.data.schedule

@@ -375,6 +375,22 @@ const previewData = ref({
 
 const { form, rules } = toRefs(data);
 
+function startPreviewAllocation(reqFrom) {
+  previewAllocationResults(reqFrom)
+    .then((res) => {
+      localStorage.setItem(
+        `case-manage-fast-no-${route.query.time}`,
+        res.data.scheduleNo
+      );
+      proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
+      loading.value = false;
+      stepActive.value++;
+    })
+    .catch(() => {
+      loading.value = false;
+    });
+}
+
 onActivated(() => {
   try {
     const { checkedType, query } = JSON.parse(
@@ -409,72 +425,67 @@ function bringDiaryChange(val) {
 }
 
 //下一步
-function nextstep() {
+async function nextstep() {
   let reqFrom = form.value;
   loading.value = true;
-  proxy.$refs["optteamRef"].exposeData().then((res) => {
-    if (res && res.length > 0) {
-      reqFrom.allocationTeamList = res;
-      reqFrom.allocationTeamList.forEach((item, index) => {
-        item.sort = index + 1;
-      });
-      if (reqFrom.bringDiary) {
-        reqFrom.historyPower = reqFrom.historicalCate
-          ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
-          .join("");
-      } else {
-        reqFrom.historyPower = reqFrom.aiDringDiary;
-      }
-      reqFrom = JSON.parse(JSON.stringify(reqFrom));
-      reqFrom.aiDringDiary = true;
-      reqFrom.bringDiary = false;
-      // 处理 queryParam 中的 ticketType 数组转字符串
-      if (reqFrom.queryParam && Array.isArray(reqFrom.queryParam.ticketType)) {
-        reqFrom.queryParam.ticketType = reqFrom.queryParam.ticketType.join(',');
-      }
-      isShowDivisionalLoad.value = "block";
-      localStorage.setItem(
-        `case-manage-fast-loading-${route.query.time}`,
-        "block"
-      );
-      checkPreAllocationSuccess({
-        preAllocationTaskBatchList: reqFrom.allocationTeamList?.map(
+  try {
+    const res = await proxy.$refs["optteamRef"].exposeData();
+    if (!res || res.length === 0) {
+      loading.value = false;
+      return;
+    }
+    reqFrom.allocationTeamList = res;
+    reqFrom.allocationTeamList.forEach((item, index) => {
+      item.sort = index + 1;
+    });
+    if (reqFrom.bringDiary) {
+      reqFrom.historyPower = reqFrom.historicalCate
+        ?.map((i) => `${reqFrom.aiDringDiary}${i}`)
+        .join("");
+    } else {
+      reqFrom.historyPower = reqFrom.aiDringDiary;
+    }
+    reqFrom = JSON.parse(JSON.stringify(reqFrom));
+    reqFrom.aiDringDiary = true;
+    reqFrom.bringDiary = false;
+    // 处理 queryParam 中的 ticketType 数组转字符串
+    if (reqFrom.queryParam && Array.isArray(reqFrom.queryParam.ticketType)) {
+      reqFrom.queryParam.ticketType = reqFrom.queryParam.ticketType.join(",");
+    }
+    isShowDivisionalLoad.value = "block";
+    localStorage.setItem(
+      `case-manage-fast-loading-${route.query.time}`,
+      "block"
+    );
+    checkPreAllocationSuccess({
+      preAllocationTaskBatchList:
+        reqFrom.allocationTeamList?.map(
           ({ entrustingCaseBatchNum, returnCaseDate, targetBackMoney, teamId }) => ({
             entrustingCaseBatchNum,
             returnCaseDate,
             targetBackMoney,
-            teamId
-          })
-        ) ?? []
-      }).then((res) => {
-        if (res.data != 0) {//已预分案过任务，提示合并
-          mergeConfirmMsg.value = res.data??'';
+            teamId,
+          }),
+        ) ?? [],
+    })
+      .then((res) => {
+        if (res.data != 0) {
+          // 已预分案过任务，提示合并
+          mergeConfirmMsg.value = res.data ?? "";
           mergeConfirmReqFrom.value = reqFrom;
           mergeConfirmVisible.value = true;
         } else {
-          //未预分案过任务，直接预分案
-          previewAllocationResults(reqFrom)
-            .then((res) => {
-              localStorage.setItem(
-                `case-manage-fast-no-${route.query.time}`,
-                res.data.scheduleNo
-              );
-              proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
-              loading.value = false;
-              stepActive.value++;
-            })
-            .catch(() => {
-              loading.value = false;
-            });
+          // 未预分案过任务，直接预分案
+          startPreviewAllocation(reqFrom);
         }
-      }).catch((e) => {
-        console.error(e)
+      })
+      .catch((e) => {
+        console.error(e);
         loading.value = false;
       });
-    } else {
-      loading.value = false;
-    }
-  });
+  } catch (_) {
+    loading.value = false;
+  }
 }
 
 watch(
@@ -599,19 +610,7 @@ function onMergeConfirmOk() {
   const reqFrom = mergeConfirmReqFrom.value;
   if (!reqFrom) return;
   mergeConfirmVisible.value = false;
-  previewAllocationResults(reqFrom)
-    .then((res) => {
-      localStorage.setItem(
-        `case-manage-fast-no-${route.query.time}`,
-        res.data.scheduleNo
-      );
-      proxy.$refs["divisionalLoadRef"]?.pollTime(res.data.scheduleNo, "0");
-      loading.value = false;
-      stepActive.value++;
-    })
-    .catch(() => {
-      loading.value = false;
-    });
+  startPreviewAllocation(reqFrom);
 }
 
 // 任务合并弹窗：关闭

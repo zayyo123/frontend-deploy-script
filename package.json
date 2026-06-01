@@ -45,6 +45,7 @@
     "jspdf": "^2.5.1",
     "mammoth": "^1.12.0",
     "nprogress": "0.2.0",
+    "pdfjs-dist": "2.16.105",
     "tinymce": "^5.8.0",
     "vue": "3.3.0",
     "vue-cropper": "1.0.2",
