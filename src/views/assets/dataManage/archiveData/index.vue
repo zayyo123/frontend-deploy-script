@@ -28,7 +28,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="唯一编码" prop="uniqueCode">
+      <el-form-item label="唯一编号" prop="uniqueCode">
         <el-input
           v-model="queryParams.uniqueCode"
           placeholder="请输入"
@@ -101,9 +101,9 @@
           >
             <el-option
               v-for="item in group.children"
-              :key="item.id"
+              :key="`${group.label}-${item.label}`"
               :label="item.label"
-              :value="item.id"
+              :value="item.label"
             />
           </el-option-group>
         </el-select>
@@ -314,11 +314,7 @@ function buildListQuery() {
     req.borrowStatus = String(queryParams.borrowStatus);
   }
   if (queryParams.borrowOrganization?.length) {
-    req.borrowOrganization = String(
-      queryParams.borrowOrganization.map(
-        (item) => String(item).split(":")[1] ?? item
-      )
-    );
+    req.borrowOrganization = String(queryParams.borrowOrganization);
   }
   return req;
 }
