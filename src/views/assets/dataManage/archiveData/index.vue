@@ -28,7 +28,7 @@
           @keyup.enter="handleQuery"
         />
       </el-form-item>
-      <el-form-item label="唯一编码" prop="uniqueCode">
+      <el-form-item label="唯一编号" prop="uniqueCode">
         <el-input
           v-model="queryParams.uniqueCode"
           placeholder="请输入"
