@@ -156,7 +156,6 @@ function handleUpload(options) {
     if (resp?.code === 200) {
       const fileData = resp?.data || {};
       const target = fileItem || file;
-      const fileData = resp?.data || {};
       const finalUrl = fileData.url || resp.url || "";
       const finalName = fileData.originalFilename || fileData.fileName || fileData.name || resp.originalFilename || resp.fileName || resp.name || target?.name;
       if (target) {
