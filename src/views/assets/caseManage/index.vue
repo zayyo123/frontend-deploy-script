@@ -340,28 +340,6 @@
           />
         </el-select>
       </el-form-item>
-      <el-form-item label="委案日期">
-        <el-date-picker
-          style="width: 320px"
-          v-model="queryParams.entrustingCaseDate"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
-      <el-form-item label="结清日期">
-        <el-date-picker
-          style="width: 320px"
-          v-model="queryParams.clearDate"
-          value-format="YYYY-MM-DD"
-          type="daterange"
-          range-separator="-"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-        />
-      </el-form-item>
       <el-form-item
         label="委案团队"
         prop="entrustingTeamIdList"
@@ -386,6 +364,28 @@
             :value="item.code"
           />
         </el-select>
+      </el-form-item>
+      <el-form-item label="委案日期">
+        <el-date-picker
+          style="width: 320px"
+          v-model="queryParams.entrustingCaseDate"
+          value-format="YYYY-MM-DD"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        />
+      </el-form-item>
+      <el-form-item label="结清日期">
+        <el-date-picker
+          style="width: 320px"
+          v-model="queryParams.clearDate"
+          value-format="YYYY-MM-DD"
+          type="daterange"
+          range-separator="-"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+        />
       </el-form-item>
       <el-form-item label="借据号">
         <el-input

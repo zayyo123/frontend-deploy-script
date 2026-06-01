@@ -289,6 +289,36 @@ export function download(url, params, filename) {
   })
 }
 
+// 通用下载方法（GET）
+export function downloadGet(url, params, filename) {
+  downloadLoadingInstance = ElLoading.service({ text: "正在下载数据，请稍候", background: "rgba(0, 0, 0, 0.7)", })
+
+  return service.get(url, {
+    params: params,
+    responseType: 'blob',
+    timeout: 30 * 60 * 1000
+  }).then(async (data) => {
+    const isLogin = await blobValidate(data);
+    if (isLogin) {
+      const blob = new Blob([data])
+      saveAs(blob, filename)
+    } else {
+      const resText = await data.text();
+      const rspObj = JSON.parse(resText);
+      const errMsg = errorCode[rspObj.code] || rspObj.msg || errorCode['default']
+      if (rspObj.code != 200) {
+        mymessage.msgWarning(errMsg)
+      }
+    }
+    downloadLoadingInstance.close();
+    return data;
+  }).catch((r) => {
+    console.error(r)
+    mymessage.msgWarning('下载文件出现错误，请联系管理员！')
+    downloadLoadingInstance.close();
+  })
+}
+
 //下载方法，json传参
 export function downloadforjson(url, data, filename) {
   downloadLoadingInstance = ElLoading.service({ text: "正在下载数据，请稍候", background: "rgba(0, 0, 0, 0.7)", })

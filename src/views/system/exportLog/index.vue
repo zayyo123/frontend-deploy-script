@@ -152,6 +152,11 @@ const exportTypeList = ref([
   {
     code: 'system:exportLog:settlement', info: '结算文件导出'
   },
+  {
+    code: 'system:exportLog:pushAndRecall', info: '第三方案件导出', children: [
+      { code: '导出第三方案件（需选择案件）', info: '导出第三方案件（需选择案件）' },
+    ]
+  },
 ])
 //获取列表
 function getList() {

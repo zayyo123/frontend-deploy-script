@@ -186,6 +186,15 @@ export function getPackName(query) {
     })
 }
 
+/** 资产包名称下拉（含资产管理 id：code=id，info=名称） */
+export function selectAllPackageWithId(query) {
+    return request({
+        url: '/caseManage/asset/manage/selectAllPackageWithId',
+        method: 'get',
+        params: query
+    })
+}
+
 //回款开户账号下拉选项
 export function getRepayAccountList(query) {
     return request({
