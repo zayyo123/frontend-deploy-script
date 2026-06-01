@@ -15,7 +15,7 @@
       <div class="upload-trigger">
         <el-icon><Plus /></el-icon>
       </div>
-      
+
       <template #tip v-if="tip">
         <div class="upload-tip">
           {{ tip }}
@@ -131,10 +131,10 @@ function beforeUpload(file) {
 
 function handleUpload(options) {
   const { file, onProgress, onSuccess, onError } = options;
-  
+
   // 找到当前正在上传的文件对象
   const fileItem = fileList.value.find(f => f.uid === file.uid);
-  
+
   const formData = new FormData();
   formData.append('file', file);
 
@@ -154,35 +154,17 @@ function handleUpload(options) {
   }).then(res => {
     const resp = res?.data;
     if (resp?.code === 200) {
+      const fileData = resp?.data || {};
       const target = fileItem || file;
       const fileData = resp?.data || {};
       const finalUrl = fileData.url || resp.url || "";
       const finalName = fileData.originalFilename || fileData.fileName || fileData.name || resp.originalFilename || resp.fileName || resp.name || target?.name;
       if (target) {
         target.status = "success";
-        target.url = finalUrl;
-        // 兼容业务层保存字段口径
-        target.fileUrl = finalUrl;
-        target.path = finalUrl;
-        target.fileName = finalName;
-        target.name = finalName;
-      }
-      // 兜底：确保成功文件一定落到 fileList，避免表单校验仍认为空
-      const existingIndex = fileList.value.findIndex((f) => f?.uid === (target?.uid || file?.uid));
-      const normalizedFile = {
-        ...(target || file || {}),
-        uid: target?.uid || file?.uid,
-        status: "success",
-        url: finalUrl,
-        fileUrl: finalUrl,
-        path: finalUrl,
-        fileName: finalName,
-        name: finalName,
-      };
-      if (existingIndex > -1) {
-        fileList.value.splice(existingIndex, 1, normalizedFile);
-      } else {
-        fileList.value.push(normalizedFile);
+        target.url = fileData.url || target.url;
+        target.fileUrl = fileData.url ;
+        target.fileName = fileData.originalFilename ;
+        target.name = fileData.originalFilename ;
       }
 
       // 向外抛出完整接口返回值（res.data）
@@ -237,12 +219,12 @@ function handleRemove(file) {
   cursor: pointer;
   transition: all 0.3s;
   background-color: #fff;
-  
+
   &:hover {
     border-color: var(--theme, #409eff);
     background-color: rgba(64, 158, 255, 0.02);
   }
-  
+
   .el-icon {
     font-size: 32px;
     color: #c0c4cc;
@@ -264,19 +246,19 @@ function handleRemove(file) {
 .custom-file-item {
   margin-bottom: 12px;
   position: relative;
-  
+
   .file-main {
     display: flex;
     align-items: center;
     padding: 4px 0;
-    
+
     .paperclip-icon {
       font-size: 16px;
       color: #909399;
       margin-right: 8px;
       transform: rotate(45deg);
     }
-    
+
     .file-name {
       font-size: 14px;
       color: #606266;
@@ -286,19 +268,19 @@ function handleRemove(file) {
       white-space: nowrap;
       margin-right: 12px;
     }
-    
+
     .close-icon {
       font-size: 14px;
       color: #909399;
       cursor: pointer;
       transition: color 0.2s;
-      
+
       &:hover {
         color: #f56c6c;
       }
     }
   }
-  
+
   .file-progress-wrapper {
     height: 2px;
     background-color: #f5f7fa;
@@ -306,7 +288,7 @@ function handleRemove(file) {
     overflow: hidden;
     margin-top: 2px;
     width: 80%;
-    
+
     .progress-bar {
       height: 100%;
       background-color: var(--theme, #409eff);

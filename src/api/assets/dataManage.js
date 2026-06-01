@@ -1,5 +1,23 @@
 import request from '@/utils/request'
 
+// 档案管理列表
+export function archiveManageList(query) {
+    return request({
+        url: '/caseManage/archive/manage/list',
+        method: 'get',
+        params: query
+    })
+}
+
+// 档案管理导入/更新
+export function archiveManageImport(data) {
+    return request({
+        url: '/caseManage/archive/manage/import',
+        method: 'post',
+        data
+    })
+}
+
 //查询获取案件信息以及案件资料路径信息
 export function dataManageList(query) {
     return request({
