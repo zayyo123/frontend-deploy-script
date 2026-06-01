@@ -121,7 +121,7 @@ const statusOptions = [
   { label: "全部", value: "" },
   { label: "审核中", value: "审核中" },
   { label: "已借出", value: "已借出" },
-  { label: "待归还", value: "待归还" },
+  { label: "已归还", value: "已归还" },
 ];
 
 /** 展示/比对用中文状态（优先 borrowingStatus，兼容 borrowStatus 编码） */
