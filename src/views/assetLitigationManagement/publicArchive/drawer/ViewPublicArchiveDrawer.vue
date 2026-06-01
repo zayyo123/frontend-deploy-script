@@ -41,7 +41,7 @@
             placeholder="状态筛选"
             clearable
             class="status-filter"
-            @change="loadBorrowList"
+            @change="handleStatusFilterChange"
           >
             <el-option
               v-for="item in statusOptions"
@@ -52,7 +52,7 @@
           </el-select>
         </div>
         <el-table :data="onlineBorrowList" border stripe max-height="420">
-          <el-table-column type="index" label="序号" width="60" align="center" />
+          <el-table-column type="index" label="序号" width="60" align="center" :index="tableIndex" />
           <el-table-column label="借阅机构" min-width="120" align="center" show-overflow-tooltip>
             <template #default="{ row }">
               {{ showText(row.applicant) }}
@@ -79,6 +79,14 @@
             </template>
           </el-table-column>
         </el-table>
+        <pagination
+          v-show="borrowTotal > 0"
+          v-model:page="borrowQueryParams.pageNum"
+          v-model:limit="borrowQueryParams.pageSize"
+          :total="borrowTotal"
+          :autoScroll="false"
+          @pagination="loadBorrowList"
+        />
       </div>
     </div>
 
@@ -91,7 +99,7 @@
 </template>
 
 <script setup name="ViewPublicArchiveDrawer">
-import { computed, ref, watch } from "vue";
+import { computed, reactive, ref, watch } from "vue";
 import { selectLawsuitArchiveWithDetail } from "@/api/assets/casemanage/publicArchive";
 
 const props = defineProps({
@@ -107,14 +115,23 @@ const visible = computed({
 });
 
 const borrowLoading = ref(false);
-const onlineBorrowListAll = ref([]);
+const onlineBorrowList = ref([]);
+const borrowTotal = ref(0);
 const statusFilter = ref("");
 
-const onlineBorrowList = computed(() => {
-  const list = onlineBorrowListAll.value;
-  if (!statusFilter.value) return list;
-  return list.filter((row) => showBorrowStatusText(row) === statusFilter.value);
+const borrowQueryParams = reactive({
+  pageNum: 1,
+  pageSize: 10,
 });
+
+function tableIndex(index) {
+  return (borrowQueryParams.pageNum - 1) * borrowQueryParams.pageSize + index + 1;
+}
+
+function handleStatusFilterChange() {
+  borrowQueryParams.pageNum = 1;
+  loadBorrowList();
+}
 
 /** 状态筛选项，value 与接口 borrowStatus 传参一致（中文） */
 const statusOptions = [
@@ -145,20 +162,27 @@ function getFileName() {
 async function loadBorrowList() {
   const fileName = getFileName();
   if (!fileName) {
-    onlineBorrowListAll.value = [];
+    onlineBorrowList.value = [];
+    borrowTotal.value = 0;
     return;
   }
 
   borrowLoading.value = true;
   try {
-    const params = { fileName };
+    const params = {
+      fileName,
+      pageNum: borrowQueryParams.pageNum,
+      pageSize: borrowQueryParams.pageSize,
+    };
     if (statusFilter.value) {
       params.borrowStatus = statusFilter.value;
     }
     const res = await selectLawsuitArchiveWithDetail(params);
-    onlineBorrowListAll.value = res?.rows ?? [];
+    onlineBorrowList.value = res?.rows ?? [];
+    borrowTotal.value = Number(res?.total ?? 0) || 0;
   } catch (error) {
-    onlineBorrowListAll.value = [];
+    onlineBorrowList.value = [];
+    borrowTotal.value = 0;
     console.warn("线上出借详情加载失败:", error);
   } finally {
     borrowLoading.value = false;
@@ -170,7 +194,10 @@ watch(
   (isOpen) => {
     if (!isOpen) {
       statusFilter.value = "";
-      onlineBorrowListAll.value = [];
+      onlineBorrowList.value = [];
+      borrowTotal.value = 0;
+      borrowQueryParams.pageNum = 1;
+      borrowQueryParams.pageSize = 10;
       return;
     }
     loadBorrowList();
@@ -181,6 +208,7 @@ watch(
   () => props.detailData?.archiveName ?? props.detailData?.fileName,
   () => {
     if (visible.value) {
+      borrowQueryParams.pageNum = 1;
       loadBorrowList();
     }
   }
