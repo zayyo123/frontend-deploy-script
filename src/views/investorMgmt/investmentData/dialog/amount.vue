@@ -36,6 +36,16 @@
         align="center"
       />
       <el-table-column
+        label="关联交易流水号"
+        min-width="180"
+        align="center"
+        show-overflow-tooltip
+      >
+        <template #default="{ row }">
+          {{ getFirstValue(row, relatedTransactionNoKeys) || "-" }}
+        </template>
+      </el-table-column>
+      <el-table-column
         label="关联资产包名称"
         prop="packageName"
         min-width="180"
@@ -91,6 +101,15 @@
         </template>
       </el-table-column>
       <el-table-column
+        label="实际冲账月份"
+        min-width="140"
+        align="center"
+      >
+        <template #default="{ row }">
+          {{ formatMonthValue(getFirstValue(row, actualOffsetMonthKeys)) || "-" }}
+        </template>
+      </el-table-column>
+      <el-table-column
         label="冲账原因"
         prop="reason"
         min-width="220"
@@ -135,12 +154,45 @@ const sourceList = ref([]);
 // 记录当前弹窗上下文，供分页和导出复用同一查询条件。
 const currentAssetManageId = ref("");
 const currentStatMonth = ref("");
+const relatedTransactionNoKeys = [
+  "relatedTransactionNo",
+  "relatedOrderNo",
+  "transactionNo",
+  "transactionFlowNo",
+  "orderNo",
+  "serialNumber",
+];
+const actualOffsetMonthKeys = [
+  "actualOffsetMonth",
+  "actualWriteOffMonth",
+  "offsetMonth",
+  "operationMonth",
+  "offsetTime",
+  "operationTime",
+];
 
 // 分页参数（由分页组件双向绑定）。
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
 });
+
+function getFirstValue(row, keys) {
+  const matchedKey = keys.find(
+    (key) => row?.[key] !== null && row?.[key] !== undefined && row?.[key] !== "",
+  );
+
+  return matchedKey ? row[matchedKey] : "";
+}
+
+function formatMonthValue(value) {
+  if (!value) {
+    return "";
+  }
+
+  const text = String(value).trim();
+  return /^\d{4}[-/]\d{2}/.test(text) ? text.slice(0, 7) : text;
+}
 
 // 组装查询参数：
 // 1) 带上资产包 ID；
