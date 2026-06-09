@@ -9,10 +9,18 @@
     >
       <el-row :gutter="16">
         <el-col :span="12">
+          <el-form-item label="资产包名称">
+            <el-input v-model="form.packageName" disabled />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="月份" prop="statMonth">
             <el-input v-model="form.statMonth" disabled />
           </el-form-item>
         </el-col>
+      </el-row>
+
+      <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item label="本月回款金额（元）">
             <el-input v-model="form.currentMonthRepayment" disabled />
@@ -23,7 +31,7 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item
-            label="优先本金回收"
+            label="优先本金回收（万元）"
             prop="cumulativePriorityPrincipalRecovery"
           >
             <el-input-number
@@ -37,7 +45,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item
-            label="夹层本金回收"
+            label="夹层本金回收（万元）"
             prop="cumulativeMezzaninePrincipalRecovery"
           >
             <el-input-number
@@ -54,7 +62,7 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item
-            label="劣后本金回收"
+            label="劣后本金回收（万元）"
             prop="cumulativeSubordinatedPrincipalRecovery"
           >
             <el-input-number
@@ -71,7 +79,7 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item
-            label="优先出资收益"
+            label="优先出资收益（万元）"
             prop="priorityInvestmentIncome"
           >
             <el-input-number
@@ -85,7 +93,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item
-            label="夹层出资收益"
+            label="夹层出资收益（万元）"
             prop="mezzanineInvestmentIncome"
           >
             <el-input-number
@@ -163,6 +171,7 @@ const formRef = ref();
 
 const form = ref({
   id: undefined,
+  packageName: "",
   statMonth: "",
   currentMonthRepayment: 0,
   cumulativePriorityPrincipalRecovery: 0,
@@ -204,6 +213,7 @@ async function openDrawer(id) {
 
   form.value = {
     ...row,
+    packageName: row.packageName ?? row.assetPackageName ?? "",
     currentMonthRepayment: Number(row.currentMonthRepayment ?? 0),
     cumulativePriorityPrincipalRecovery: Number(
       row.cumulativePriorityPrincipalRecovery ?? 0,
