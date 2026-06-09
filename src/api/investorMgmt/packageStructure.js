@@ -27,7 +27,7 @@ export function savePkgStructureDetail(data) {
     })
 }
 
-// 查询资方指定分配属性已分配月份
+// 查询资方指定分配属性已分配月份，供费用单月分配的月份选择器置灰使用。
 export function allocatedMonths(data) {
     return request({
         url: '/caseManage/assetPackageStructure/allocatedMonths',

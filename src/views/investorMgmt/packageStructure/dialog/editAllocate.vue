@@ -57,6 +57,7 @@
                   </el-select>
                 </div>
 
+                <!-- 本金类别保持旧交互：只录入投资金额，不展示费用分配属性。 -->
                 <div
                   v-if="isPrincipalCategory(category.categoryType)"
                   class="field-item amount-field"
@@ -72,6 +73,7 @@
                   <span class="amount-suffix">万元</span>
                 </div>
 
+                <!-- 费用类别使用新的分配属性配置；收益和本金类别不展示这些新增项。 -->
                 <div
                   v-if="isExpenseCategory(category.categoryType)"
                   class="field-item allocation-attribute-field"
@@ -267,6 +269,7 @@ const allocationAttributeValueMap = {
   按金额每月分配: "amount_monthly",
 };
 
+// 将可编辑数字字段统一转成数字或 undefined，避免空字符串参与计算和提交。
 function normalizeNumberValue(value) {
   if (value === null || value === undefined || value === "") {
     return undefined;
@@ -301,6 +304,7 @@ function isExpenseCategory(categoryType) {
   return normalizeCategoryTypeValue(categoryType) === 1;
 }
 
+// 本金类别继续沿用旧交互：录入投资金额并提交 investmentPrincipalAmount。
 function isPrincipalCategory(categoryType) {
   return normalizeCategoryTypeValue(categoryType) === 3;
 }
@@ -317,6 +321,7 @@ function normalizeAllocationAttributeValue(allocationAttribute) {
   return allocationAttributeValueMap[allocationAttribute] ?? allocationAttribute;
 }
 
+// 分配属性提交给后端使用枚举值，错误提示里仍需要展示中文说明。
 function getAllocationAttributeLabel(allocationAttribute) {
   const normalizedValue = normalizeAllocationAttributeValue(allocationAttribute);
   const matchedOption = allocationAttributeOptions.find(
@@ -570,6 +575,7 @@ function handleAllocationAttributeChange(categoryIndex, investorIndex) {
   refreshAllocatedMonths(categoryIndex, investorIndex);
 }
 
+// 同一资方在不同分配属性下有各自的已分配月份列表。
 function getAllocatedMonthKey(item) {
   return [
     item.investorName || "",
@@ -577,6 +583,7 @@ function getAllocatedMonthKey(item) {
   ].join("-");
 }
 
+// 兼容接口直接返回数组、rows 或 data 数组的情况，最终统一为 yyyy-MM 字符串列表。
 function normalizeAllocatedMonths(data) {
   const list = Array.isArray(data)
     ? data
@@ -597,6 +604,7 @@ function normalizeAllocatedMonths(data) {
     .filter(Boolean);
 }
 
+// 费用类别选择单月分配时，按资方和分配属性查询已占用月份。
 function refreshAllocatedMonths(categoryIndex, investorIndex) {
   const category = form.value.categories[categoryIndex];
   const currentInvestor = category?.investors?.[investorIndex];
@@ -627,6 +635,7 @@ function refreshAllocatedMonths(categoryIndex, investorIndex) {
   });
 }
 
+// 编辑回显后批量拉取已有单月配置的不可选月份。
 function refreshAllAllocatedMonths() {
   form.value.categories.forEach((category, categoryIndex) => {
     category.investors.forEach((_, investorIndex) => {
@@ -635,12 +644,14 @@ function refreshAllAllocatedMonths() {
   });
 }
 
+// Element Plus month picker 的 disabled-date 传入 Date，这里转成 yyyy-MM 比对。
 function formatMonth(date) {
   const year = date.getFullYear();
   const month = `${date.getMonth() + 1}`.padStart(2, "0");
   return `${year}-${month}`;
 }
 
+// 已分配月份在月份选择器中置灰，防止用户重复选择。
 function isAllocationMonthDisabled(item, date) {
   const allocatedMonthKey = getAllocatedMonthKey(item);
   const disabledMonths = allocatedMonthMap.value[allocatedMonthKey] || [];
@@ -788,6 +799,7 @@ function buildSubmitData() {
         };
 
         if (isExpenseCategory(category.categoryType)) {
+          // 费用类别提交新增的分配属性字段；金额/月度字段按属性类型条件提交。
           detail.allocationProperty = normalizeAllocationAttributeValue(
             item.allocationAttribute,
           );
@@ -802,6 +814,7 @@ function buildSubmitData() {
             detail.allocationMonth = item.allocationMonth;
           }
         } else if (isPrincipalCategory(category.categoryType)) {
+          // 本金类别保持原接口字段，不提交费用类别的分配属性字段。
           detail.investmentPrincipalAmount = Number(item.investmentPrincipalAmount);
         }
 

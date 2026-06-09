@@ -97,6 +97,7 @@
           numFilter(row.repaymentAmount)
         }}</template>
       </el-table-column>
+      <!-- 展示当前资产包月份维度的调账汇总金额，便于在列表直接识别差异。 -->
       <el-table-column
         label="调账金额（元）"
         align="center"
@@ -211,6 +212,7 @@ const queryParams = ref({
 });
 
 const statusOptions = ref([]);
+// 将状态字典转成 map，表格渲染时可用状态 code 快速取中文说明。
 const statusLabelMap = computed(() => {
   const map = {};
   (statusOptions.value || []).forEach((it) => {
@@ -223,6 +225,7 @@ const STATUS_PENDING_AMC_RECONCILE = 1;
 const STATUS_PENDING_AMC_SETTLEMENT = 2;
 const STATUS_AMC_SETTLED = 3;
 
+// 以下按钮显隐与后端状态流转保持一致，避免非当前阶段出现不允许的操作。
 function showReconcileComplete(row) {
   return row?.status === STATUS_PENDING_AMC_RECONCILE;
 }
@@ -243,6 +246,7 @@ function showSettlementVoucherPreview(row) {
   return row?.status === STATUS_AMC_SETTLED;
 }
 
+// 列表接口要求多选状态以逗号字符串传递，未选择时不传该参数。
 function buildListQueryParams() {
   const q = { ...queryParams.value };
   if (Array.isArray(q.statusList) && q.statusList.length) {
@@ -274,6 +278,7 @@ function resetQuery() {
   getList();
 }
 
+// 按当前筛选资产包和月份触发回款对账汇总更新。
 function handleUpdate() {
   updateLoading.value = true;
   updateAssetPackageRepayment({
@@ -289,6 +294,7 @@ function handleUpdate() {
 
 const router = useRouter();
 
+// 进入详情页时保留月份条件，详情页默认按该月份查询流水明细。
 function handleDetail(row) {
   router.push({
     path: `/finance/reconciliation-details/details/${row.assetManageId}`,
@@ -318,6 +324,7 @@ function calcTableHeight() {
   tableMaxHeight.value = window.innerHeight - 320;
 }
 
+// 状态字典加载失败时使用兜底枚举，保证按钮显隐逻辑仍可工作。
 function loadStatusOptions() {
   assetPackageRepaymentStatusOptions()
     .then((res) => {

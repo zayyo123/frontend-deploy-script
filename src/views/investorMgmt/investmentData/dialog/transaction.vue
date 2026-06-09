@@ -27,6 +27,7 @@
         align="center"
         show-overflow-tooltip
       />
+      <!-- 调账后资产包名称按后端明确字段展示；无值时保持空白。 -->
       <el-table-column
         label="调账后资产包名称"
         prop="adjustedPackageName"
@@ -182,6 +183,7 @@ import { numFilter } from "@/utils/common";
 
 const { proxy } = getCurrentInstance();
 
+// 后端日期字段可能带时间或 T 分隔，这里统一为 yyyy/MM/dd 方便列表扫描。
 function formatDateWithSlash(dateStr) {
   if (!dateStr) return "";
   let s = String(dateStr).trim();
@@ -205,6 +207,7 @@ const queryParams = ref({
   pageSize: 10,
 });
 
+// 按月度数据 ID 查询交易流水；没有 ID 时清空列表避免展示上一次数据。
 function getList() {
   if (!currentMonthId.value) {
     sourceList.value = [];
@@ -223,6 +226,7 @@ function getList() {
     });
 }
 
+// 导出当前月度数据下的交易流水。
 function handleExport() {
   if (!currentMonthId.value) return;
   exportLoading.value = true;
@@ -237,6 +241,7 @@ function handleExport() {
     });
 }
 
+// 父页面传入月度数据 ID 后打开抽屉并加载第一页流水。
 function openDrawer(monthId) {
   if (monthId == null || monthId === "") {
     proxy?.$modal?.msgWarning?.("月度数据ID无效");

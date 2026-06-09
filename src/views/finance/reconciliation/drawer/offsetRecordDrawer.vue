@@ -153,6 +153,7 @@ const queryParams = ref({
   pageSize: 10,
 });
 
+// 根据资产包和月份组装调账记录查询参数；月份会转换成当月起止时间。
 function getRequestParams(assetManageId, statMonth) {
   const req = JSON.parse(JSON.stringify(queryParams.value));
   req.assetManageId = assetManageId;
@@ -165,6 +166,7 @@ function getRequestParams(assetManageId, statMonth) {
   return req;
 }
 
+// 调账记录抽屉复用投资数据调账接口，分页时沿用当前打开抽屉的上下文。
 function getList(
   assetManageId = currentAssetManageId.value,
   statMonth = currentStatMonth.value,
@@ -182,6 +184,7 @@ function getList(
     });
 }
 
+// 导出当前资产包和月份下的调账记录。
 function handleExport() {
   if (!currentAssetManageId.value) {
     return;
@@ -199,6 +202,7 @@ function handleExport() {
     });
 }
 
+// 父页面打开抽屉时传入资产包和月份，先重置分页再查询第一页。
 function openDrawer(assetManageId, statMonth) {
   currentAssetManageId.value = assetManageId;
   currentStatMonth.value = statMonth;

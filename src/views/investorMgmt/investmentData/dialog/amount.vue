@@ -35,6 +35,7 @@
         min-width="140"
         align="center"
       />
+      <!-- 后端已明确返回 orderNo，直接作为关联交易流水号展示。 -->
       <el-table-column
         label="交易流水号"
         prop="orderNo"
@@ -97,6 +98,7 @@
           {{ numFilter(row.afterAmount) }}
         </template>
       </el-table-column>
+      <!-- 实际冲账月份使用后端明确字段 actualOffsetMonth。 -->
       <el-table-column
         label="实际冲账月份"
         prop="actualOffsetMonth"
