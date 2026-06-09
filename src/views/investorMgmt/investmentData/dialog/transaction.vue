@@ -29,14 +29,11 @@
       />
       <el-table-column
         label="调账后资产包名称"
+        prop="adjustedPackageName"
         min-width="180"
         align="center"
         show-overflow-tooltip
-      >
-        <template #default="{ row }">
-          {{ getFirstValue(row, adjustedPackageNameKeys) }}
-        </template>
-      </el-table-column>
+      />
       <el-table-column label="产品" prop="productName" min-width="120" align="center" />
       <el-table-column label="批次号" prop="batchNum" min-width="180" align="center" />
       <el-table-column
@@ -202,26 +199,11 @@ const exportLoading = ref(false);
 const total = ref(0);
 const sourceList = ref([]);
 const currentMonthId = ref(undefined);
-const adjustedPackageNameKeys = [
-  "adjustedPackageName",
-  "afterAdjustPackageName",
-  "afterOffsetPackageName",
-  "offsetAfterPackageName",
-  "adjustmentPackageName",
-];
 
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
 });
-
-function getFirstValue(row, keys) {
-  const matchedKey = keys.find(
-    (key) => row?.[key] !== null && row?.[key] !== undefined && row?.[key] !== "",
-  );
-
-  return matchedKey ? row[matchedKey] : "";
-}
 
 function getList() {
   if (!currentMonthId.value) {

@@ -97,6 +97,16 @@
           numFilter(row.repaymentAmount)
         }}</template>
       </el-table-column>
+      <el-table-column
+        label="调账金额（元）"
+        align="center"
+        min-width="140"
+        prop="adjustmentAmount"
+      >
+        <template #default="{ row }">{{
+          numFilter(row.adjustmentAmount)
+        }}</template>
+      </el-table-column>
       <el-table-column label="状态" align="center" min-width="140" prop="status">
         <template #default="{ row }">
           {{ statusLabelMap[row.status] ?? row.status ?? "" }}

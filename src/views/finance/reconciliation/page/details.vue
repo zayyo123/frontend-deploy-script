@@ -74,20 +74,27 @@
         >重置</el-button
       >
     </div>
-    <div class="mb8">
+    <div class="mb8 action-bar">
+      <div>
+        <el-button
+          type="primary"
+          plain
+          :loading="updateLoading"
+          @click="handleUpdate"
+          >更新</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          :loading="exportLoading"
+          @click="handleExport"
+          >导出</el-button
+        >
+      </div>
       <el-button
-        type="primary"
-        plain
-        :loading="updateLoading"
-        @click="handleUpdate"
-        >更新</el-button
-      >
-      <el-button
-        type="primary"
-        plain
-        :loading="exportLoading"
-        @click="handleExport"
-        >导出</el-button
+        type="warning"
+        @click="handleOffsetRecord"
+        >调账记录</el-button
       >
     </div>
 
@@ -146,6 +153,7 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
+    <OffsetRecordDrawer ref="offsetRecordDrawerRef" />
   </div>
 </template>
 
@@ -156,6 +164,7 @@ import {
   updateAssetPackageRepayment,
 } from "@/api/finance/offsetEntry";
 import { numFilter } from "@/utils/common";
+import OffsetRecordDrawer from "../drawer/offsetRecordDrawer.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -166,6 +175,7 @@ const dataList = ref([]);
 const total = ref(0);
 const packageOpts = ref([]);
 const tableMaxHeight = ref(600);
+const offsetRecordDrawerRef = ref(null);
 const routeAssetManageId = route.params.assetManageId;
 const routeStatMonth = route.query.statMonth;
 
@@ -243,6 +253,17 @@ function handleExport() {
     .finally(() => (exportLoading.value = false));
 }
 
+function handleOffsetRecord() {
+  if (!queryParams.value.assetManageId) {
+    proxy.$modal.msgWarning("请选择资产包");
+    return;
+  }
+  offsetRecordDrawerRef.value?.openDrawer?.(
+    queryParams.value.assetManageId,
+    queryParams.value.statMonth,
+  );
+}
+
 function calcTableHeight() {
   tableMaxHeight.value = window.innerHeight - 320;
 }
@@ -257,3 +278,11 @@ onBeforeUnmount(() => window.removeEventListener("resize", calcTableHeight));
 
 getList();
 </script>
+
+<style scoped lang="scss">
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+</style>

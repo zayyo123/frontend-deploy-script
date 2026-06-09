@@ -57,7 +57,25 @@
                   </el-select>
                 </div>
 
-                <div class="field-item allocation-attribute-field">
+                <div
+                  v-if="isPrincipalCategory(category.categoryType)"
+                  class="field-item amount-field"
+                >
+                  <div class="field-label required">投资金额</div>
+                  <el-input-number
+                    v-model="item.investmentPrincipalAmount"
+                    :min="0"
+                    :precision="2"
+                    :controls="false"
+                    class="full-width"
+                  />
+                  <span class="amount-suffix">万元</span>
+                </div>
+
+                <div
+                  v-if="isExpenseCategory(category.categoryType)"
+                  class="field-item allocation-attribute-field"
+                >
                   <div class="field-label required">配置分配属性</div>
                   <el-select
                     v-model="item.allocationAttribute"
@@ -76,7 +94,10 @@
                 </div>
 
                 <div
-                  v-if="isAmountAllocationAttribute(item.allocationAttribute)"
+                  v-if="
+                    isExpenseCategory(category.categoryType) &&
+                    isAmountAllocationAttribute(item.allocationAttribute)
+                  "
                   class="field-item amount-field"
                 >
                   <div class="field-label required">分配金额</div>
@@ -91,7 +112,10 @@
                 </div>
 
                 <div
-                  v-if="isRatioAllocationAttribute(item.allocationAttribute)"
+                  v-if="
+                    isExpenseCategory(category.categoryType) &&
+                    isRatioAllocationAttribute(item.allocationAttribute)
+                  "
                   class="field-item ratio-field"
                 >
                   <div class="field-label required">分配比例</div>
@@ -107,7 +131,10 @@
                 </div>
 
                 <div
-                  v-if="isSingleMonthAllocationAttribute(item.allocationAttribute)"
+                  v-if="
+                    isExpenseCategory(category.categoryType) &&
+                    isSingleMonthAllocationAttribute(item.allocationAttribute)
+                  "
                   class="field-item allocation-month-field"
                 >
                   <div class="field-label required">分配月份</div>
@@ -117,6 +144,7 @@
                     placeholder="请选择分配月份"
                     format="YYYY-MM"
                     value-format="YYYY-MM"
+                    :disabled-date="(date) => isAllocationMonthDisabled(item, date)"
                     class="full-width"
                   />
                 </div>
@@ -202,6 +230,7 @@
 <script setup name="EditAllocateDrawer">
 import { selectAllInfo } from "@/api/investorMgmt/investorMgmtIndex";
 import {
+  allocatedMonths,
   editPkgStructureDetail,
   savePkgStructureDetail,
 } from "@/api/investorMgmt/packageStructure.js";
@@ -268,6 +297,14 @@ function getCategoryTypeLabel(categoryType) {
   return matchedOption ? matchedOption.label : categoryType;
 }
 
+function isExpenseCategory(categoryType) {
+  return normalizeCategoryTypeValue(categoryType) === 1;
+}
+
+function isPrincipalCategory(categoryType) {
+  return normalizeCategoryTypeValue(categoryType) === 3;
+}
+
 function normalizeAllocationAttributeValue(allocationAttribute) {
   if (
     allocationAttribute === null ||
@@ -306,6 +343,9 @@ function isSingleMonthAllocationAttribute(allocationAttribute) {
 
 // 资方下拉选项（接口返回后仅保留启用状态）。
 const investorOptions = ref([]);
+
+// 已分配月份缓存：key 为 资方名称 + 分配属性，value 为接口返回的 yyyy-MM 列表。
+const allocatedMonthMap = ref({});
 
 // 页面主表单：一个 categories 下有多个类别，每个类别下有多个资方行。
 const form = ref({
@@ -357,12 +397,10 @@ function createInvestorItem(data = {}) {
           ? undefined
           : Number(data.allocationRatio)
         : Number(data.ratio),
-    allocationAmount: normalizeNumberValue(
-      data.allocationAmount ??
-        data.distributionAmount ??
-        data.investmentPrincipalAmount ??
-        data.investmentAmount,
+    investmentPrincipalAmount: normalizeNumberValue(
+      data.investmentPrincipalAmount ?? data.investmentAmount,
     ),
+    allocationAmount: normalizeNumberValue(data.allocationAmount ?? data.distributionAmount),
     allocationMonth:
       data.allocationMonth ??
       data.distributionMonth ??
@@ -421,6 +459,7 @@ function mapDetailListToCategories(details = []) {
 // 打开抽屉：并行请求资方下拉与历史分配明细，完成后回填页面数据。
 function openDrawer(batchNum) {
   batchNumData.value = batchNum;
+  allocatedMonthMap.value = {};
   // 获取资方下拉，仅保留启用状态资方。
   selectAllInfo({ assetBatchNames: batchNum }).then((res) => {
     investorOptions.value = (res.rows || []).filter(
@@ -435,6 +474,7 @@ function openDrawer(batchNum) {
       categories: mapDetailListToCategories(detailList),
     };
 
+    refreshAllAllocatedMonths();
     drawerVisible.value = true;
   });
 }
@@ -502,6 +542,8 @@ function handleInvestorChange(categoryIndex, investorIndex, investorName) {
 
   // 选中资方名称后回填 funderId，便于提交给后端。
   currentInvestor.funderId = matchedInvestor?.userId ?? matchedInvestor?.id ?? "";
+
+  refreshAllocatedMonths(categoryIndex, investorIndex);
 }
 
 // 配置分配属性切换时，清空当前属性不需要提交的输入值。
@@ -524,6 +566,86 @@ function handleAllocationAttributeChange(categoryIndex, investorIndex) {
   if (!isSingleMonthAllocationAttribute(currentInvestor.allocationAttribute)) {
     currentInvestor.allocationMonth = "";
   }
+
+  refreshAllocatedMonths(categoryIndex, investorIndex);
+}
+
+function getAllocatedMonthKey(item) {
+  return [
+    item.investorName || "",
+    normalizeAllocationAttributeValue(item.allocationAttribute),
+  ].join("-");
+}
+
+function normalizeAllocatedMonths(data) {
+  const list = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.rows)
+      ? data.rows
+      : Array.isArray(data?.data)
+        ? data.data
+        : Array.isArray(data?.data?.rows)
+          ? data.data.rows
+          : [];
+
+  return list
+    .map((item) =>
+      typeof item === "string"
+        ? item
+        : item?.allocationMonth ?? item?.month ?? item?.statMonth ?? "",
+    )
+    .filter(Boolean);
+}
+
+function refreshAllocatedMonths(categoryIndex, investorIndex) {
+  const category = form.value.categories[categoryIndex];
+  const currentInvestor = category?.investors?.[investorIndex];
+
+  if (
+    !category ||
+    !currentInvestor ||
+    !isExpenseCategory(category.categoryType) ||
+    !currentInvestor.investorName ||
+    !isSingleMonthAllocationAttribute(currentInvestor.allocationAttribute)
+  ) {
+    return;
+  }
+
+  const allocationProperty = normalizeAllocationAttributeValue(
+    currentInvestor.allocationAttribute,
+  );
+  const allocatedMonthKey = getAllocatedMonthKey(currentInvestor);
+
+  allocatedMonths({
+    batchNum: batchNumData.value,
+    funderName: currentInvestor.investorName,
+    allocationProperty,
+  }).then((res) => {
+    allocatedMonthMap.value[allocatedMonthKey] = normalizeAllocatedMonths(res);
+  }).catch(() => {
+    allocatedMonthMap.value[allocatedMonthKey] = [];
+  });
+}
+
+function refreshAllAllocatedMonths() {
+  form.value.categories.forEach((category, categoryIndex) => {
+    category.investors.forEach((_, investorIndex) => {
+      refreshAllocatedMonths(categoryIndex, investorIndex);
+    });
+  });
+}
+
+function formatMonth(date) {
+  const year = date.getFullYear();
+  const month = `${date.getMonth() + 1}`.padStart(2, "0");
+  return `${year}-${month}`;
+}
+
+function isAllocationMonthDisabled(item, date) {
+  const allocatedMonthKey = getAllocatedMonthKey(item);
+  const disabledMonths = allocatedMonthMap.value[allocatedMonthKey] || [];
+
+  return disabledMonths.includes(formatMonth(date));
 }
 
 // 删除当前类别下的某一行资方。
@@ -539,9 +661,11 @@ function removeCategory(categoryIndex) {
 // 保存前统一校验：
 // 1) 至少有一个类别；
 // 2) 每个类别的基础信息完整；
-// 3) 每个资方名称、配置分配属性必填；
-// 4) 按比例分配必须有分配比例，按金额分配必须有且大于 0 的分配金额；
-// 5) 单月分配必须选择分配月份。
+// 3) 每个资方名称必填；
+// 4) 本金类别必须有且大于 0 的投资金额；
+// 5) 费用类别必须配置分配属性；
+// 6) 费用类别按比例分配必须有分配比例，按金额分配必须有且大于 0 的分配金额；
+// 7) 费用类别单月分配必须选择分配月份。
 function validateCategories() {
   if (!form.value.categories.length) {
     throw new Error("请选择或填写对应内容");
@@ -561,6 +685,25 @@ function validateCategories() {
     category.investors.forEach((item, itemIndex) => {
       if (!item.investorName) {
         throw new Error("请选择或填写对应内容");
+      }
+
+      if (isPrincipalCategory(category.categoryType)) {
+        const amount = Number(item.investmentPrincipalAmount);
+        if (
+          item.investmentPrincipalAmount === null ||
+          item.investmentPrincipalAmount === undefined ||
+          item.investmentPrincipalAmount === "" ||
+          Number.isNaN(amount) ||
+          amount <= 0
+        ) {
+          throw new Error(
+            `第${categoryIndex + 1}个类别第${itemIndex + 1}行投资金额必须大于0`,
+          );
+        }
+      }
+
+      if (!isExpenseCategory(category.categoryType)) {
+        return;
       }
 
       if (!item.allocationAttribute) {
@@ -642,17 +785,24 @@ function buildSubmitData() {
           categoryType: normalizeCategoryTypeValue(category.categoryType),
           funderId: item.funderId ?? "",
           funderName: item.investorName,
-          allocationProperty: normalizeAllocationAttributeValue(item.allocationAttribute),
         };
 
-        if (isRatioAllocationAttribute(item.allocationAttribute)) {
-          detail.allocationRatio = Number(item.ratio);
-        }
-        if (isAmountAllocationAttribute(item.allocationAttribute)) {
-          detail.allocationAmount = Number(item.allocationAmount);
-        }
-        if (isSingleMonthAllocationAttribute(item.allocationAttribute)) {
-          detail.allocationMonth = item.allocationMonth;
+        if (isExpenseCategory(category.categoryType)) {
+          detail.allocationProperty = normalizeAllocationAttributeValue(
+            item.allocationAttribute,
+          );
+
+          if (isRatioAllocationAttribute(item.allocationAttribute)) {
+            detail.allocationRatio = Number(item.ratio);
+          }
+          if (isAmountAllocationAttribute(item.allocationAttribute)) {
+            detail.allocationAmount = Number(item.allocationAmount);
+          }
+          if (isSingleMonthAllocationAttribute(item.allocationAttribute)) {
+            detail.allocationMonth = item.allocationMonth;
+          }
+        } else if (isPrincipalCategory(category.categoryType)) {
+          detail.investmentPrincipalAmount = Number(item.investmentPrincipalAmount);
         }
 
         return detail;
