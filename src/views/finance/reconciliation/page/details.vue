@@ -262,9 +262,15 @@ function handleOffsetRecord() {
     proxy.$modal.msgWarning("请选择资产包");
     return;
   }
+  const currentPackageName =
+    dataList.value.find((item) => item.assetManageId === queryParams.value.assetManageId)
+      ?.packageName ||
+    packageOpts.value.find((item) => item.assetManageId === queryParams.value.assetManageId)
+      ?.packageName;
   offsetRecordDrawerRef.value?.openDrawer?.(
     queryParams.value.assetManageId,
     queryParams.value.statMonth,
+    currentPackageName,
   );
 }
 

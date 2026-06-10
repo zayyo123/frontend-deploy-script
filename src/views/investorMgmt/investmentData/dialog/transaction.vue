@@ -149,9 +149,9 @@
         </template>
       </el-table-column>
       <el-table-column label="导入人员" prop="createBy" min-width="120" align="center" />
-      <el-table-column label="导入时间" prop="createTime" min-width="160" align="center">
+      <el-table-column label="导入时间" prop="importTime" min-width="160" align="center">
         <template #default="{ row }">
-          {{ formatDateWithSlash(row.createTime) }}
+          {{ formatDateWithSlash(row.importTime) }}
         </template>
       </el-table-column>
       <el-table-column label="更新人员" prop="updateBy" min-width="120" align="center" />

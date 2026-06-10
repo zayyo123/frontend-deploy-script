@@ -1,7 +1,7 @@
 <template>
   <el-drawer
     v-model="drawerVisible"
-    title="调账记录"
+    :title="drawerTitle"
     size="1200px"
     destroy-on-close
   >
@@ -147,10 +147,17 @@ const total = ref(0);
 const sourceList = ref([]);
 const currentAssetManageId = ref(undefined);
 const currentStatMonth = ref(undefined);
+const currentPackageName = ref("");
 
 const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
+});
+
+const drawerTitle = computed(() => {
+  const name = currentPackageName.value || "-";
+  const month = currentStatMonth.value || "-";
+  return `调账记录（资产包：${name}，月份：${month}）`;
 });
 
 // 根据资产包和月份组装调账记录查询参数；月份会转换成当月起止时间。
@@ -202,10 +209,11 @@ function handleExport() {
     });
 }
 
-// 父页面打开抽屉时传入资产包和月份，先重置分页再查询第一页。
-function openDrawer(assetManageId, statMonth) {
+// 父页面打开抽屉时传入资产包、月份和标题信息，先重置分页再查询第一页。
+function openDrawer(assetManageId, statMonth, packageName) {
   currentAssetManageId.value = assetManageId;
   currentStatMonth.value = statMonth;
+  currentPackageName.value = packageName || "";
   queryParams.value.pageNum = 1;
   queryParams.value.pageSize = 10;
   drawerVisible.value = true;
