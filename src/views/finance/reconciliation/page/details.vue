@@ -74,20 +74,28 @@
         >重置</el-button
       >
     </div>
-    <div class="mb8">
+    <!-- 左侧是详情数据操作，右侧进入当前资产包月份下的调账记录。 -->
+    <div class="mb8 action-bar">
+      <div>
+        <el-button
+          type="primary"
+          plain
+          :loading="updateLoading"
+          @click="handleUpdate"
+          >更新</el-button
+        >
+        <el-button
+          type="primary"
+          plain
+          :loading="exportLoading"
+          @click="handleExport"
+          >导出</el-button
+        >
+      </div>
       <el-button
-        type="primary"
-        plain
-        :loading="updateLoading"
-        @click="handleUpdate"
-        >更新</el-button
-      >
-      <el-button
-        type="primary"
-        plain
-        :loading="exportLoading"
-        @click="handleExport"
-        >导出</el-button
+        type="warning"
+        @click="handleOffsetRecord"
+        >调账记录</el-button
       >
     </div>
 
@@ -146,6 +154,7 @@
       v-model:limit="queryParams.pageSize"
       @pagination="getList"
     />
+    <OffsetRecordDrawer ref="offsetRecordDrawerRef" />
   </div>
 </template>
 
@@ -156,6 +165,7 @@ import {
   updateAssetPackageRepayment,
 } from "@/api/finance/offsetEntry";
 import { numFilter } from "@/utils/common";
+import OffsetRecordDrawer from "../drawer/offsetRecordDrawer.vue";
 
 const { proxy } = getCurrentInstance();
 const route = useRoute();
@@ -166,6 +176,8 @@ const dataList = ref([]);
 const total = ref(0);
 const packageOpts = ref([]);
 const tableMaxHeight = ref(600);
+const offsetRecordDrawerRef = ref(null);
+// 从列表页进入时携带资产包和月份，详情页默认锁定该上下文查询。
 const routeAssetManageId = route.params.assetManageId;
 const routeStatMonth = route.query.statMonth;
 
@@ -184,6 +196,7 @@ function handleClearAssetManageId() {
   queryParams.value.assetManageId = Number(routeAssetManageId) || undefined;
 }
 
+// 查询明细前把日期范围拆成接口需要的开始/结束日期字段。
 function getList() {
   const params = { ...queryParams.value };
   if (params.repaymentTime?.length === 2) {
@@ -226,6 +239,7 @@ function handleUpdate() {
     .finally(() => (updateLoading.value = false));
 }
 
+// 导出与列表查询使用同一套条件转换，保证导出结果与当前筛选一致。
 function handleExport() {
   const params = { ...queryParams.value };
   if (params.repaymentTime?.length === 2) {
@@ -243,6 +257,24 @@ function handleExport() {
     .finally(() => (exportLoading.value = false));
 }
 
+function handleOffsetRecord() {
+  if (!queryParams.value.assetManageId) {
+    proxy.$modal.msgWarning("请选择资产包");
+    return;
+  }
+  const currentPackageName =
+    dataList.value.find((item) => item.assetManageId === queryParams.value.assetManageId)
+      ?.packageName ||
+    packageOpts.value.find((item) => item.assetManageId === queryParams.value.assetManageId)
+      ?.packageName;
+  offsetRecordDrawerRef.value?.openDrawer?.(
+    queryParams.value.assetManageId,
+    queryParams.value.statMonth,
+    currentPackageName,
+  );
+}
+
+// 表格高度随窗口变化重新计算，减少页面底部滚动和分页遮挡。
 function calcTableHeight() {
   tableMaxHeight.value = window.innerHeight - 320;
 }
@@ -257,3 +289,11 @@ onBeforeUnmount(() => window.removeEventListener("resize", calcTableHeight));
 
 getList();
 </script>
+
+<style scoped lang="scss">
+.action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+</style>

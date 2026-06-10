@@ -9,10 +9,18 @@
     >
       <el-row :gutter="16">
         <el-col :span="12">
+          <el-form-item label="资产包名称">
+            <el-input v-model="form.packageName" disabled />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
           <el-form-item label="月份" prop="statMonth">
             <el-input v-model="form.statMonth" disabled />
           </el-form-item>
         </el-col>
+      </el-row>
+
+      <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item label="本月回款金额（元）">
             <el-input v-model="form.currentMonthRepayment" disabled />
@@ -23,7 +31,7 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item
-            label="累计优先本金回收"
+            label="优先本金回收（万元）"
             prop="cumulativePriorityPrincipalRecovery"
           >
             <el-input-number
@@ -37,7 +45,7 @@
         </el-col>
         <el-col :span="12">
           <el-form-item
-            label="累计夹层本金回收"
+            label="夹层本金回收（万元）"
             prop="cumulativeMezzaninePrincipalRecovery"
           >
             <el-input-number
@@ -54,11 +62,42 @@
       <el-row :gutter="16">
         <el-col :span="12">
           <el-form-item
-            label="累计劣后本金回收"
+            label="劣后本金回收（万元）"
             prop="cumulativeSubordinatedPrincipalRecovery"
           >
             <el-input-number
               v-model="form.cumulativeSubordinatedPrincipalRecovery"
+              :min="0"
+              :precision="2"
+              controls-position="right"
+              style="width: 100%"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row :gutter="16">
+        <el-col :span="12">
+          <el-form-item
+            label="优先出资收益（万元）"
+            prop="priorityInvestmentIncome"
+          >
+            <el-input-number
+              v-model="form.priorityInvestmentIncome"
+              :min="0"
+              :precision="2"
+              controls-position="right"
+              style="width: 100%"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item
+            label="夹层出资收益（万元）"
+            prop="mezzanineInvestmentIncome"
+          >
+            <el-input-number
+              v-model="form.mezzanineInvestmentIncome"
               :min="0"
               :precision="2"
               controls-position="right"
@@ -132,11 +171,14 @@ const formRef = ref();
 
 const form = ref({
   id: undefined,
+  packageName: "",
   statMonth: "",
   currentMonthRepayment: 0,
   cumulativePriorityPrincipalRecovery: 0,
   cumulativeMezzaninePrincipalRecovery: 0,
   cumulativeSubordinatedPrincipalRecovery: 0,
+  priorityInvestmentIncome: 0,
+  mezzanineInvestmentIncome: 0,
   adjustAmount: 0,
   details: [],
 });
@@ -157,9 +199,11 @@ function getEstimatedAmountRules(row) {
 
 const rules = {
   statMonth: [{ required: true, message: "请选择月份", trigger: "change" }],
-  cumulativePriorityPrincipalRecovery: [requiredNumber("请输入累计优先本金回收")],
-  cumulativeMezzaninePrincipalRecovery: [requiredNumber("请输入累计夹层本金回收")],
-  cumulativeSubordinatedPrincipalRecovery: [requiredNumber("请输入累计劣后本金回收")],
+  cumulativePriorityPrincipalRecovery: [requiredNumber("请输入优先本金回收")],
+  cumulativeMezzaninePrincipalRecovery: [requiredNumber("请输入夹层本金回收")],
+  cumulativeSubordinatedPrincipalRecovery: [requiredNumber("请输入劣后本金回收")],
+  priorityInvestmentIncome: [requiredNumber("请输入优先出资收益")],
+  mezzanineInvestmentIncome: [requiredNumber("请输入夹层出资收益")],
   adjustAmount: [requiredNumber("请输入调账金额")],
 };
 
@@ -169,6 +213,7 @@ async function openDrawer(id) {
 
   form.value = {
     ...row,
+    packageName: row.packageName ?? row.assetPackageName ?? "",
     currentMonthRepayment: Number(row.currentMonthRepayment ?? 0),
     cumulativePriorityPrincipalRecovery: Number(
       row.cumulativePriorityPrincipalRecovery ?? 0,
@@ -179,6 +224,8 @@ async function openDrawer(id) {
     cumulativeSubordinatedPrincipalRecovery: Number(
       row.cumulativeSubordinatedPrincipalRecovery ?? 0,
     ),
+    priorityInvestmentIncome: Number(row.priorityInvestmentIncome ?? 0),
+    mezzanineInvestmentIncome: Number(row.mezzanineInvestmentIncome ?? 0),
     adjustAmount: Number(row.adjustAmount ?? 0),
     details: Array.isArray(row.details)
       ? row.details.map((item) => ({
@@ -209,15 +256,23 @@ function validateBusinessRules() {
   const nonNegativeFields = [
     {
       key: "cumulativePriorityPrincipalRecovery",
-      label: "累计优先本金回收",
+      label: "优先本金回收",
     },
     {
       key: "cumulativeMezzaninePrincipalRecovery",
-      label: "累计夹层本金回收",
+      label: "夹层本金回收",
     },
     {
       key: "cumulativeSubordinatedPrincipalRecovery",
-      label: "累计劣后本金回收",
+      label: "劣后本金回收",
+    },
+    {
+      key: "priorityInvestmentIncome",
+      label: "优先出资收益",
+    },
+    {
+      key: "mezzanineInvestmentIncome",
+      label: "夹层出资收益",
     },
   ];
 
@@ -226,6 +281,16 @@ function validateBusinessRules() {
       throw new Error(`${f.label}不能为负数`);
     }
   }
+}
+
+function buildSubmitData() {
+  const submitData = {
+    ...form.value,
+    priorityInvestmentIncome: Number(form.value.priorityInvestmentIncome ?? 0),
+    mezzanineInvestmentIncome: Number(form.value.mezzanineInvestmentIncome ?? 0),
+  };
+
+  return submitData;
 }
 
 function handleSave() {
@@ -240,8 +305,9 @@ function handleSave() {
 
     saving.value = true;
     try {
-      await editInvestment(form.value);
-      emit("success", form.value);
+      const submitData = buildSubmitData();
+      await editInvestment(submitData);
+      emit("success", submitData);
       proxy?.$modal?.msgSuccess?.("保存成功");
       handleClose();
     } finally {

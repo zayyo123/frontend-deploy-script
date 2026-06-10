@@ -126,6 +126,25 @@ const columns = ref([
   { key: 3, label: "最近更新人", visible: true },
 ]);
 
+function hasValue(value) {
+  return ![null, undefined, ""].includes(value);
+}
+
+// 按金额分配展示金额，按比例分配展示比例，保持在同一列内追加括号说明。
+function getAllocationSuffix(allocation) {
+  const allocationProperty = allocation.allocationProperty || "";
+
+  if (allocationProperty.startsWith("amount_") && hasValue(allocation.allocationAmount)) {
+    return `${Number(allocation.allocationAmount)}元`;
+  }
+
+  if (hasValue(allocation.allocationRatio)) {
+    return `${Number(allocation.allocationRatio)}%`;
+  }
+
+  return "";
+}
+
 const dataList = computed(() => {
   return sourceList.value.flatMap((item, itemIndex) => {
     const details = item.details?.length
@@ -135,21 +154,13 @@ const dataList = computed(() => {
     return details.map((allocation, index) => {
       const funderName = allocation.funderName ?? "-";
       const categoryName = allocation.categoryName ?? "-";
-      const hasAllocationRatio = ![
-        null,
-        undefined,
-        "",
-      ].includes(allocation.allocationRatio);
-      const allocationRatio = hasAllocationRatio
-        ? Number(allocation.allocationRatio)
-        : undefined;
+      const allocationSuffix = getAllocationSuffix(allocation);
 
       return {
         ...item,
         allocationCategory: categoryName,
-        allocationRatio,
-        allocationDisplay: hasAllocationRatio
-          ? `${funderName}-${categoryName}（${allocationRatio}%）`
+        allocationDisplay: allocationSuffix
+          ? `${funderName}-${categoryName}（${allocationSuffix}）`
           : `${funderName}-${categoryName}`,
         allocationIndex: index,
         allocationLength: details.length,
