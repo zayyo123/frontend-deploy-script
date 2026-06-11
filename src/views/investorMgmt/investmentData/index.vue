@@ -100,7 +100,7 @@
       />
       <el-table-column
         v-if="columns[5].visible"
-        label="预计回款分配（元）"
+        label="本月预计回款分配（元）"
         prop="estimatedAmount"
         align="center"
         min-width="180"
@@ -174,7 +174,7 @@ const columns = ref([
   { key: 2, label: "上月总回款金额（元）", visible: true },
   { key: 3, label: "本月总回款金额（元）", visible: true },
   { key: 4, label: "分配资方（类别）", visible: true },
-  { key: 5, label: "预计回款分配（元）", visible: true },
+  { key: 5, label: "本月预计回款分配（元）", visible: true },
   { key: 6, label: "本月调账金额（元）", visible: true },
 ]);
 //处理表格数据
