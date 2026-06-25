@@ -353,3 +353,7 @@ $env:DEPLOY_HEALTHCHECK_TIMEOUT_SEC = "15"
 那一个写得足够稳的 PowerShell 部署脚本，其实已经能解决 80% 的问题。
 
 这类方案不一定“高大上”，但非常务实，尤其适合资源有限、节奏快、需要先跑起来的团队。
+
+## 友链
+
+- [LINUX DO](https://linux.do/)
